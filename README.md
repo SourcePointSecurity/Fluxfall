@@ -87,7 +87,7 @@ Each one is 90 seconds. They were captured in the game engine, with scripted act
 | [Field partners](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Partners.html) | Plan pet talents and paired perks |
 | [District atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Atlas.html) | Look around 162 district layouts |
 | [Workshop](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Workshop.html) | Preview weapon traits and rewards |
-| [Arsenal](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Arsenal.html) | Compare all 480 weapons (a large page: 46 MB) |
+| [Arsenal](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Arsenal.html) | Compare all 480 weapons (takes a few seconds to load) |
 
 ## Controls
 
