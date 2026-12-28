@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fluxfall: a looter shooter with magic, for Windows</title>
+<meta name="description" content="A first-person looter shooter with magic. 22 operators, 480 permanent weapons and eight spell schools. Free download for Windows.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://sourcepointsecurity.github.io/Fluxfall/">
+<meta property="og:title" content="Fluxfall: a looter shooter with magic">
+<meta property="og:description" content="22 operators, 480 permanent weapons, eight spell schools. Watch the trailers and download it free for Windows.">
+<meta property="og:image" content="https://sourcepointsecurity.github.io/Fluxfall/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico">
+<style>
+:root{color-scheme:dark;--ink:#eaf5fc;--shade:#08121e;--slab:#0e2030;--wave:#55eee2;--gold:#ffbd55;--dull:#acc2d6;--border:#244155;--type:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{margin:0;background:var(--shade);color:var(--ink);font:17px/1.55 var(--type);overflow-wrap:anywhere}
+h1,h2,h3,p,ol{margin:0} h1,h2,h3{line-height:1.15;letter-spacing:-.028em}
+h2{font-size:clamp(27px,2.8vw,40px)} h3{font-size:21px}
+a{color:var(--wave);text-underline-offset:3px} img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{width:min(calc(100% - 48px),1260px);margin-inline:auto}
+.tag{display:block;font:bold 13px/1.35 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.gray{color:var(--dull)} .small{font-size:15px}
+header{position:sticky;top:0;z-index:9;background:rgba(6,16,28,.97);border-bottom:1px solid var(--border)}
+.bar{display:flex;align-items:center;gap:32px;min-height:68px}
+.bar img{width:150px} nav{display:flex;gap:28px;margin-left:auto}
+nav a{color:var(--dull);font-weight:600;font-size:15px;text-decoration:none;padding:12px 0} nav a:hover{color:var(--ink)}
+.hero{position:relative;background:#050f1e url(img/hero.webp) 68% 30%/cover no-repeat;border-bottom:1px solid #275063}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#051120 0%,#051120e0 26%,#05112070 46%,transparent 64%)}
+.lead{position:relative;padding:clamp(56px,7vw,116px) 0;max-width:620px}
+h1{font-size:clamp(34px,4.3vw,60px);letter-spacing:-.05em;line-height:1.03}
+.lead p{color:#c4d7e8;font-size:19px;margin:20px 0 28px;max-width:470px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:10px 24px;border-radius:4px;background:var(--wave);color:#05252b;font-weight:700;text-decoration:none;line-height:1.25}
+.btn:hover{background:#9bfff7} .btn.alt{background:#0e2738e6;color:var(--ink);box-shadow:inset 0 0 0 1px #396075} .btn.alt:hover{box-shadow:inset 0 0 0 1px var(--wave);color:var(--wave)}
+.lead .small{font-size:15px;margin:18px 0 0;color:var(--dull)}
+section.band{padding:clamp(46px,5vw,76px) 0;border-bottom:1px solid var(--border)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px 28px;flex-wrap:wrap;margin-bottom:26px} .head p{color:var(--dull);max-width:640px;margin-top:10px}
+.cinema{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:24px;align-items:start}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:4px;border:1px solid var(--border)}
+.films{display:grid;gap:12px}
+.film{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;text-align:left;padding:10px;background:var(--slab);border:1px solid var(--border);border-radius:4px}
+.film img{aspect-ratio:16/10;object-fit:cover;border-radius:2px} .film strong{display:block;font-size:18px;line-height:1.2;margin:5px 0 3px} .film .gray{font-size:14px;line-height:1.35;display:block}
+.film:hover,.film[aria-pressed=true]{border-color:var(--wave);background:#123041}
+.under{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;margin-top:14px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;padding:0}
+.steps li{padding:22px;border-top:2px solid #318587;background:linear-gradient(149deg,#11293b,#0d2031)} .steps h3{margin:10px 0} .steps p{color:var(--dull);font-size:16px} .steps strong{color:var(--ink)}
+.help{margin-top:22px;display:grid;gap:8px} details{background:var(--slab);border:1px solid var(--border);border-radius:4px} summary{padding:14px 18px;font-weight:650;cursor:pointer} details>p{padding:0 18px 16px;color:var(--dull);max-width:85ch}
+code{font:15px var(--mono);color:#ffc873}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tiles>a{display:flex;flex-direction:column;background:var(--slab);border:1px solid var(--border);border-radius:4px;color:var(--ink);text-decoration:none;overflow:hidden} .tiles>a:hover{border-color:var(--wave);background:#123041}
+.tiles>a>span{padding:20px 22px 24px} .tiles strong{display:block;font-size:22px;line-height:1.2;margin:8px 0} .tiles .gray{font-size:16px;line-height:1.5}
+.crew{display:flex;flex-wrap:wrap;justify-content:center;gap:10px} .crew a{flex:0 0 calc((100% - 70px)/8)}
+.crew a{background:#13273b;border:1px solid var(--border);border-radius:4px;overflow:hidden;color:var(--ink);text-decoration:none;padding-bottom:11px;line-height:1.3} .crew a:hover{border-color:var(--wave)}
+.crew strong,.crew span{display:block;padding:0 11px} .crew strong{margin-top:9px;font-size:18px} .crew span{color:var(--gold);font-size:14px}
+.guide{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:var(--slab);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.guide>a img{width:100%;height:100%;object-fit:cover;object-position:left top} .guide>div{padding:clamp(24px,3vw,46px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:16px} .guide p{color:#c4d7e8}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px} .plans a{padding:17px 20px;background:var(--slab);border:1px solid var(--border);border-radius:4px;text-decoration:none;color:var(--ink)} .plans a:hover{border-color:var(--wave);background:#123041} .plans strong{display:block;font-size:18px} .plans .gray{font-size:15px}
+footer{padding:34px 0 48px;color:var(--dull);font-size:14px} footer p+p{margin-top:10px}
+@media(max-width:1020px){.crew a{flex-basis:calc((100% - 50px)/6)}.cinema{grid-template-columns:minmax(0,1fr)}.films{grid-template-columns:repeat(3,minmax(0,1fr))}.film{grid-template-columns:1fr;align-content:start}.steps{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:1fr 1fr}.guide{grid-template-columns:1fr}}
+@media(max-width:700px){.wrap{width:calc(100% - 32px)}.bar{flex-wrap:wrap;gap:0 20px;padding-top:12px}nav{margin:0;width:100%;justify-content:space-between;gap:14px}nav a{font-size:14px;padding:10px 0}html{scroll-padding-top:100px}
+.hero{background-size:auto 300px;background-position:84% 0}.hero::before{background:linear-gradient(0deg,#051120 0,#051120 calc(100% - 300px),transparent 100%)}.lead{padding:236px 0 40px}.films,.tiles,.steps,.plans{grid-template-columns:minmax(0,1fr)}.film{grid-template-columns:120px 1fr;align-items:center}.crew a{flex-basis:calc((100% - 10px)/2)}.btn{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><a href="#top" aria-label="Fluxfall"><img src="img/logo.webp" alt="Fluxfall" width="900" height="115"></a>
+<nav aria-label="Main"><a href="#trailers">Trailers</a><a href="#install">Install</a><a href="#crew">Operators</a><a href="guide/">Player guide</a><a href="https://github.com/SourcePointSecurity/Fluxfall">GitHub</a></nav></div></header>
+<main id="top">
+<div class="hero"><div class="wrap"><div class="lead">
+<h1>A rifle in one hand. <br>Magic in the other.</h1>
+<p>Fluxfall is a first-person looter shooter. Take back a changing city one sector at a time, and keep every weapon you find.</p>
+<div class="btns"><a class="btn" href="https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-Windows-x64.zip">Download for Windows</a><a class="btn alt" href="#trailers">Watch the trailers</a></div>
+<p class="small">Free. Version 1.1.0, 812 MB. Single-player, controller or keyboard and mouse.</p>
+</div></div></div>
+
+<section class="band" id="trailers"><div class="wrap">
+<div class="head"><div><h2>Three trailers, 90 seconds each</h2><p>Captured in the game engine, with scripted action and directed cameras. They have fast cuts and flashing lights.</p></div></div>
+<div class="cinema"><div><video id="player" src="video/trailer-1.mp4" poster="img/poster-1.webp" controls playsinline preload="metadata" aria-label="Fluxfall trailer"></video>
+<div class="under small"><strong id="title">Gameplay &amp; enemies</strong><a id="hd" href="https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-01-Gameplay-and-Enemies.mp4">Download in full quality (224 MB)</a></div></div>
+<div class="films" role="group" aria-label="Choose a trailer"><button type="button" class="film" data-n="1" data-hd="https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-01-Gameplay-and-Enemies.mp4" data-size="224 MB" aria-pressed="true"><img src="img/poster-1.webp" alt="" loading="lazy" width="1600" height="900"><span><span class="tag">01 &nbsp; 1:30</span><strong>Gameplay &amp; enemies</strong><span class="gray">Districts, enemies and Wardens</span></span></button><button type="button" class="film" data-n="2" data-hd="https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-02-Skills-and-Leveling.mp4" data-size="139 MB" aria-pressed="false"><img src="img/poster-2.webp" alt="" loading="lazy" width="1600" height="900"><span><span class="tag">02 &nbsp; 1:30</span><strong>Skills &amp; leveling</strong><span class="gray">Skill trees, spells and pets</span></span></button><button type="button" class="film" data-n="3" data-hd="https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-03-Armor-Weapons-and-Operators.mp4" data-size="186 MB" aria-pressed="false"><img src="img/poster-3.webp" alt="" loading="lazy" width="1600" height="900"><span><span class="tag">03 &nbsp; 1:30</span><strong>Armor, weapons &amp; operators</strong><span class="gray">New operators, armor and guns</span></span></button></div></div>
+</div></section>
+
+<section class="band" id="install"><div class="wrap">
+<div class="head"><div><h2>Install and play</h2><p>You need 64-bit Windows and a graphics card with DirectX 12 and Shader Model 6. The unpacked game takes 1.1 GB.</p></div><a href="https://github.com/SourcePointSecurity/Fluxfall/releases/tag/v1.1.0">All release files</a></div>
+<ol class="steps">
+<li><span class="tag">Step 1</span><h3>Download</h3><p><a href="https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-Windows-x64.zip">Get the Windows ZIP</a> (812 MB).</p></li>
+<li><span class="tag">Step 2</span><h3>Extract everything</h3><p>Right-click the ZIP and choose <strong>Extract All</strong>. Don’t start the game from inside the ZIP.</p></li>
+<li><span class="tag">Step 3</span><h3>Open Flux.exe</h3><p>It’s in the new <strong>Fluxfall-1.1.0</strong> folder. Keep the <strong>Engine</strong> and <strong>Flux</strong> folders beside it.</p></li>
+<li><span class="tag">Step 4</span><h3>Deploy</h3><p>Pick an operator and press <strong>A</strong> or <strong>Space</strong>. Try Vega for steady fire or Moss for protection.</p></li>
+</ol>
+<div class="help">
+<details><summary>Windows says it protected your PC</summary><p>The game isn’t signed with a paid certificate, so Windows may warn you the first time. If you downloaded it from this page, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p></details>
+<details><summary>A file is missing or the game doesn’t start</summary><p>Extract the whole ZIP again to a new folder with a short path. If Windows names a VCRUNTIME or MSVCP file, run the installer in <code>Engine\Extras\Redist\en-us</code> once. Then update your graphics driver.</p></details>
+<details><summary>Where are my saves?</summary><p>In <code>%LOCALAPPDATA%\Flux\Saved\SaveGames</code>. Close the game and copy that folder before you update. To remove the game, delete its folder; delete the Flux folder in <code>%LOCALAPPDATA%</code> too if you want your progress gone.</p></details>
+<details><summary>Check the download</summary><p>In PowerShell, run <code>Get-FileHash Fluxfall-1.1.0-Windows-x64.zip</code>. The result should be <code>281b9edce523024932255c992410937dfe5201e73a5c22235c4402fec23d451e</code></p></details>
+</div></div></section>
+
+<section class="band"><div class="wrap"><div class="head"><div><h2>What you’ll do in the city</h2></div></div><div class="tiles"><a href="guide/#read/Wardens"><img src="img/wardens.webp" alt="" loading="lazy" width="800" height="450"><span><span class="tag">Bosses</span><strong>Break the Wardens</strong><span class="gray">Each boss has a guard to open, parts to break and attacks to learn. Fire and thunder calls can be dodged or shot down.</span></span></a><a href="guide/#read/Afterstorm"><img src="img/guns.webp" alt="" loading="lazy" width="800" height="450"><span><span class="tag">Weapons</span><strong>480 guns to collect</strong><span class="gray">57 families, from burst rifles to paired pistols and staves. Every gun you find is yours for good, even after a defeat.</span></span></a><a href="guide/#read/Arcanum"><img src="img/spells.webp" alt="" loading="lazy" width="800" height="450"><span><span class="tag">Magic</span><strong>Combine two spell schools</strong><span class="gray">Choose two of eight. Hit one enemy with Chain Lightning and Fireball within three seconds to set off Plasma.</span></span></a><a href="guide/#read/Partners"><img src="img/partners.webp" alt="" loading="lazy" width="800" height="450"><span><span class="tag">Pets</span><strong>Bring a partner</strong><span class="gray">Five field partners heal, reload, mark, stun or chain lightning. Each has three talent trees.</span></span></a><a href="guide/#read/Builds"><img src="img/builds.webp" alt="" loading="lazy" width="800" height="450"><span><span class="tag">Builds</span><strong>Plan it in the Build room</strong><span class="gray">Train your class, operator, weapon, spells and armor. Preview a path first. Refunds are free.</span></span></a><a href="guide/#read/Outrider"><img src="img/journeys.webp" alt="" loading="lazy" width="800" height="450"><span><span class="tag">Modes</span><strong>Three journeys</strong><span class="gray">Play the Campaign, a PvE Expedition with contracts, or Endless Swarm. Each keeps its own progress.</span></span></a></div></div></section>
+
+<section class="band" id="crew"><div class="wrap"><div class="head"><div><h2>22 operators, 22 powers</h2><p>Swap between fights without losing progress on your guns. Choose one to see how to use its power.</p></div></div><div class="crew"><a href="guide/#roster/vega"><img src="img/op-vega.webp" alt="Vega" loading="lazy" width="480" height="400"><strong>Vega</strong><span>Quickdraw</span></a><a href="guide/#roster/moss"><img src="img/op-moss.webp" alt="Moss" loading="lazy" width="480" height="400"><strong>Moss</strong><span>Sanctuary</span></a><a href="guide/#roster/lux"><img src="img/op-lux.webp" alt="Lux" loading="lazy" width="480" height="400"><strong>Lux</strong><span>Singularity</span></a><a href="guide/#roster/flint"><img src="img/op-flint.webp" alt="Flint" loading="lazy" width="480" height="400"><strong>Flint</strong><span>Firestorm</span></a><a href="guide/#roster/nyx"><img src="img/op-nyx.webp" alt="Nyx" loading="lazy" width="480" height="400"><strong>Nyx</strong><span>Phase step</span></a><a href="guide/#roster/sol"><img src="img/op-sol.webp" alt="Sol" loading="lazy" width="480" height="400"><strong>Sol</strong><span>Sun swarm</span></a><a href="guide/#roster/rook"><img src="img/op-rook.webp" alt="Rook" loading="lazy" width="480" height="400"><strong>Rook</strong><span>Aegis net</span></a><a href="guide/#roster/iris"><img src="img/op-iris.webp" alt="Iris" loading="lazy" width="480" height="400"><strong>Iris</strong><span>Tidal well</span></a><a href="guide/#roster/tern"><img src="img/op-tern.webp" alt="Tern" loading="lazy" width="480" height="400"><strong>Tern</strong><span>Updraft</span></a><a href="guide/#roster/briar"><img src="img/op-briar.webp" alt="Briar" loading="lazy" width="480" height="400"><strong>Briar</strong><span>Field Kite</span></a><a href="guide/#roster/lyra"><img src="img/op-lyra.webp" alt="Lyra" loading="lazy" width="480" height="400"><strong>Lyra</strong><span>Star Loom</span></a><a href="guide/#roster/beryl"><img src="img/op-beryl.webp" alt="Beryl" loading="lazy" width="480" height="400"><strong>Beryl</strong><span>Ward Bell</span></a><a href="guide/#roster/echo"><img src="img/op-echo.webp" alt="Echo" loading="lazy" width="480" height="400"><strong>Echo</strong><span>Backtrace</span></a><a href="guide/#roster/ferris"><img src="img/op-ferris.webp" alt="Ferris" loading="lazy" width="480" height="400"><strong>Ferris</strong><span>Lodestone</span></a><a href="guide/#roster/kora"><img src="img/op-kora.webp" alt="Kora" loading="lazy" width="480" height="400"><strong>Kora</strong><span>Sunsteel</span></a><a href="guide/#roster/vale"><img src="img/op-vale.webp" alt="Vale" loading="lazy" width="480" height="400"><strong>Vale</strong><span>Waystones</span></a><a href="guide/#roster/juno"><img src="img/op-juno.webp" alt="Juno" loading="lazy" width="480" height="400"><strong>Juno</strong><span>Slipcut</span></a><a href="guide/#roster/cairn"><img src="img/op-cairn.webp" alt="Cairn" loading="lazy" width="480" height="400"><strong>Cairn</strong><span>Tremor</span></a><a href="guide/#roster/rill"><img src="img/op-rill.webp" alt="Rill" loading="lazy" width="480" height="400"><strong>Rill</strong><span>Foxfire</span></a><a href="guide/#roster/orris"><img src="img/op-orris.webp" alt="Orris" loading="lazy" width="480" height="400"><strong>Orris</strong><span>Peal</span></a><a href="guide/#roster/suri"><img src="img/op-suri.webp" alt="Suri" loading="lazy" width="480" height="400"><strong>Suri</strong><span>Sunprint</span></a><a href="guide/#roster/kest"><img src="img/op-kest.webp" alt="Kest" loading="lazy" width="480" height="400"><strong>Kest</strong><span>Ramjet</span></a></div></div></section>
+
+<section class="band" id="guide"><div class="wrap">
+<div class="guide"><a href="guide/" tabindex="-1" aria-hidden="true"><img src="img/guide.webp" alt="" loading="lazy" width="1280" height="800"></a>
+<div><h2>The player guide</h2><p>First steps, controls for controller and keyboard, every operator, and a field manual you can search. It’s also in your download as <strong>Start Here.html</strong>.</p><a class="btn" href="guide/">Open the player guide</a></div></div>
+<div class="plans"><a href="guide/Handbook/Arsenal.html"><strong>Arsenal</strong><span class="gray">Compare all 480 weapons. Large page: 46 MB.</span></a><a href="guide/Handbook/Crew.html"><strong>Crew</strong><span class="gray">Try talent builds for the 22 operators.</span></a><a href="guide/Handbook/Spellbook.html"><strong>Spellbook</strong><span class="gray">Pair two spell schools and see the combo.</span></a><a href="guide/Handbook/Atlas.html"><strong>District atlas</strong><span class="gray">Look around 162 district layouts.</span></a><a href="guide/Handbook/Workshop.html"><strong>Workshop</strong><span class="gray">Preview weapon traits and rewards.</span></a><a href="guide/Handbook/Partners.html"><strong>Field partners</strong><span class="gray">Plan pet talents and paired perks.</span></a></div></div></section>
+</main>
+<footer><div class="wrap"><p>Built with AI agents, Unreal Engine 5.9 and Blender. <a href="https://github.com/SourcePointSecurity/Fluxfall">Source code and release files on GitHub</a>.</p>
+<p>Fluxfall uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved. Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.</p></div></footer>
+<script>
+const v=document.getElementById('player'),films=[...document.querySelectorAll('.film')];
+films.forEach(b=>b.onclick=()=>{const n=b.dataset.n;films.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+v.poster='img/poster-'+n+'.webp';v.src='video/trailer-'+n+'.mp4';document.getElementById('title').textContent=b.querySelector('strong').textContent;
+const hd=document.getElementById('hd');hd.href=b.dataset.hd;hd.textContent='Download in full quality ('+b.dataset.size+')';v.play().catch(()=>{});
+if(innerWidth<1021)v.scrollIntoView({block:'center'});});
+</script>
+</body>
+</html>
