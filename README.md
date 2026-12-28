@@ -145,7 +145,7 @@ The game is written in C++ for Unreal Engine 5.9. Its models are made by scripts
 | `Rounds` | Development notes and tests |
 | `Docs/Handbook` | The player handbook as text |
 
-This repository has the code and the text. Models, textures, sounds and Blender files are too large for it, so the whole project is a separate download: [Fluxfall-1.1.0-Project.zip](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-Project.zip) (1.07 GB).
+This repository has the code and the text. Models, textures, sounds and Blender files are too large for it, so the whole project is a separate download: [Fluxfall-1.1.0-Project.zip](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-Project.zip) (1.1 GB).
 
 **To open the project in Unreal**
 
