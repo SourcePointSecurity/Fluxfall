@@ -19,8 +19,8 @@ A single-player, first-person looter shooter for Windows.<br>Take back a changin
 
 1. **[Download the Windows ZIP](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-Windows-x64.zip)** (812 MB).
 2. **Extract everything.** Right-click the ZIP and choose **Extract All**. Don't start the game from inside the ZIP.
-3. **Open `Flux.exe`** in the new `Fluxfall-1.1.0` folder. Keep the `Engine` and `Flux` folders beside it.
-4. **Pick an operator and press A or Space.** Try Vega for steady fire or Moss for protection.
+3. **Open `Flux.exe`.** Go into the extracted folder, then into `Fluxfall-1.1.0` inside it. Keep the `Engine` and `Flux` folders beside `Flux.exe`.
+4. **Pick an operator and press A or Space.** Try Vega for gunplay or Moss for protection.
 
 > **You need:** 64-bit Windows, a graphics card with DirectX 12 and Shader Model 6, and about 2 GB of free disk space for the ZIP and the game. Use an Xbox-style controller, or keyboard and mouse. The game needs no internet.
 
@@ -35,7 +35,7 @@ The game is not signed with a paid certificate, so Windows may warn you the firs
 <br>
 
 - Extract the whole ZIP again to a new folder with a short path.
-- If Windows names a VCRUNTIME or MSVCP file, run the installer in `Engine\Extras\Redist\en-us` once.
+- If Windows names a VCRUNTIME or MSVCP file, run `vc_redist.x64.exe` in `Engine\Extras\Redist\en-us` once.
 - Update the driver of your graphics card.
 
 </details>
@@ -117,10 +117,10 @@ Each one is 90 seconds. They were captured in the game engine, with scripted act
 <table>
 <tr>
 <td width="50%"><img src="Docs/Images/furnaceback.jpg" alt="Furnaceback, a field hunt" width="100%"></td>
-<td width="50%"><img src="Docs/Images/moonsail.jpg" alt="Moonsail, a hunt boss" width="100%"></td>
+<td width="50%"><img src="Docs/Images/moonsail.jpg" alt="Moonsail, an optional boss fight before a Warden" width="100%"></td>
 </tr>
 <tr>
-<td width="50%"><img src="Docs/Images/spells.jpg" alt="Casting a spell while firing" width="100%"></td>
+<td width="50%"><img src="Docs/Images/spells.jpg" alt="Casting Fireball with a rifle in the other hand" width="100%"></td>
 <td width="50%"><img src="Docs/Images/mask.jpg" alt="A masked enemy up close" width="100%"></td>
 </tr>
 <tr>
@@ -143,6 +143,7 @@ The game is written in C++ for Unreal Engine 5.9. Its models are made by scripts
 | `Config` | Project settings |
 | `Art` | Scripts that make and check the models, textures and sounds, and notes on how they work |
 | `Rounds` | Development notes and tests |
+| `Unity` | An optional importer that lets Unity read the model files. The game itself needs Unreal |
 | `Docs/Handbook` | The player handbook as text |
 
 This repository has the code and the text. Models, textures, sounds and Blender files are too large for it, so the whole project is a separate download: [Fluxfall-1.1.0-Project.zip](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-Project.zip) (1.1 GB).
@@ -150,14 +151,14 @@ This repository has the code and the text. Models, textures, sounds and Blender 
 **To open the project in Unreal**
 
 1. Download and extract the project ZIP to a folder with a short path.
-2. Open `Flux.uproject` with Unreal Engine 5.9 and let it build.
+2. Open `Flux.uproject` with Unreal Engine 5.9 and let it build. You also need Visual Studio with its C++ game development tools.
 3. Press Play on the empty map. The game builds the city itself.
 
 `Build.cmd`, `Play.cmd` and `PackageWindows.ps1` expect the engine in `%USERPROFILE%\Epic Games\UE_5.9`. Change the path if yours is elsewhere. Building from this public copy has not been tested yet. The preview renders (2.8 GB) are left out, so some links in the notes inside the ZIP do not open.
 
 ## How it was made
 
-Fluxfall was built with AI agents, directed by a person. Most of the art comes from scripts for Blender and Unreal, and a few pictures are AI-generated. The automated tests play the game with simulated input. The finished Windows build has been started and checked up to the title screen, but results on other graphics cards and controllers may differ. If something breaks, please [open an issue](https://github.com/SourcePointSecurity/Fluxfall/issues).
+Fluxfall was built with AI agents, directed by a person. The art comes from scripts for Blender and Unreal, plus some AI-generated pictures. The automated tests play the game with simulated input. The finished Windows build has been started and checked up to the title screen, but results on other graphics cards and controllers may differ. If something breaks, please [open an issue](https://github.com/SourcePointSecurity/Fluxfall/issues).
 
 ## Credits and license
 
