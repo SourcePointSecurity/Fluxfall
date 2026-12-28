@@ -5,6 +5,7 @@
 <meta name="description" content="The Fluxfall player guide: first steps, controls, all 22 operators, a searchable field manual and build planners.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Fluxfall • Field manual</title>
+<meta property="og:title" content="Fluxfall player guide"><meta property="og:description" content="First steps, controls, all 22 operators and a searchable field manual."><meta property="og:url" content="https://sourcepointsecurity.github.io/Fluxfall/guide/"><meta property="og:image" content="https://sourcepointsecurity.github.io/Fluxfall/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/d9547351b470.ico">
 <style>
 :root{color-scheme:dark;--ink:#eaf5fc;--shade:#08121e;--slab:#0e2030;--wave:#55eee2;--gold:#ffbd55;--dull:#acc2d6;--border:#244155;--fixed:74px;--max:1260px;--type:'Segoe UI',system-ui,sans-serif;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace}
@@ -184,6 +185,8 @@ footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
 @media(max-width:730px){:root{--fixed:107px}.wrap{width:calc(100% - 34px)}.bar{flex-wrap:wrap;gap:0;height:auto;padding-top:11px}.brand img{width:127px}.nav{order:3;width:100%;justify-content:space-between;gap:18px;overflow-x:auto;height:52px;scrollbar-width:none}.nav a{font-size:14px}.find span{display:block}.find{font-size:13px;padding:8px}.heroArt{bottom:auto;background-size:auto 100%;height:clamp(235px,58vw,370px);background-position:88% 10%}.hero::before{background:linear-gradient(0deg,#051120 0%,#051120 52%,transparent 78%)}.lead{width:100%;padding:clamp(175px,44vw,275px) 0 36px}.lead h1{font-size:44px;max-width:none}.lead p{max-width:550px;margin:15px 0 20px}.lead .kicker{margin-bottom:10px}.btns .link{min-height:43px;padding-inline:14px}.band,.section,.reader{padding-top:30px}.band{padding-bottom:28px}.operator,.gallery{grid-template-columns:1fr}.operator{min-height:0}.operator .bio{padding:24px}.slots{gap:23px}.instructions{font-size:15px}.reader .top{gap:12px}#article{font-size:16px}.cards,.library{grid-template-columns:1fr}.library a,.cards a{padding:18px}.roster button{font-size:14px}}
 @media(max-width:560px){.slots{grid-template-columns:1fr}.spread{gap:14px}.lead h1{font-size:40px}.lead p{max-width:95%}.nav{gap:16px}.brand span{display:none}dl div{font-size:15px}.band>.spread{margin-bottom:20px}.link{gap:14px}.choice{width:100%}}
 @media print{header,footer,#outline,.reader .top button,dialog,.heroArt,.hero::before,.choice,.btns,.skip{display:none!important}*{background:none!important;color:#111!important;text-shadow:none!important;box-shadow:none!important}.reader{display:block;padding:0}.wrap{width:100%}.lead{width:100%;padding:0}.scrolltable{overflow:visible}table,#article{font-size:10pt}th,td{min-width:0;padding:4pt}h1,h2,h3,h4{break-after:avoid}tr{break-inside:avoid}}
+.choice button,.close{white-space:nowrap;overflow-wrap:normal;flex-shrink:0}
+@media(max-width:560px){.nav,.nav a{gap:9px;font-size:12.5px}.nav{letter-spacing:-.01em}}
 </style>
 </head>
 
@@ -193,7 +196,7 @@ footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
  <div class="bar wrap">
   <a class="brand" href="#start"><img src="img/24f7ec05d1b7.webp" alt="Fluxfall"><span class="cap">1.1.0</span></a>
   <nav class="nav" aria-label="Primary">
-   <a href="../">Game page</a><a href="#start">Start here</a><a href="#roster">Operators</a><a href="#manual">Manual</a><a href="#tools">Planners</a><a href="#gallery">Gallery</a>
+   <a href="../">Game</a><a href="#start">Start here</a><a href="#roster">Operators</a><a href="#manual">Manual</a><a href="#tools">Planners</a><a href="#gallery">Gallery</a>
   </nav>
   <button type="button" class="find" id="openSearch" aria-label="Search all guides"><svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 6 6"/></svg><span>Search guides</span><kbd>/</kbd></button>
  </div>

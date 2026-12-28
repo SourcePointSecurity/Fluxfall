@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:">
 <title>Fluxfall · Operator workshop</title>
+<link rel="icon" href="../../favicon.ico"><meta property="og:title" content="Fluxfall Crew planner"><meta property="og:description" content="Plan your next run in Fluxfall, a free looter shooter with magic."><meta property="og:url" content="https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Crew.html"><meta property="og:image" content="https://sourcepointsecurity.github.io/Fluxfall/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <style>
 :root{color-scheme:dark;--ice:#83efda;--accent:#72daff;--muted:#a2b8c8;--ink:#081018;--line:#2a3a48;--panel:#101d29;--pad:clamp(12px,1.3vw,24px)}
 *{box-sizing:border-box}
@@ -131,7 +132,7 @@ main{gap:10px;margin-top:10px}.portrait{height:134px}.node{min-height:6em}.pair{
 @media(max-width:740px){#pathGrid{grid-template-columns:1fr}}
 @media(min-width:1600px){#roster button{font-size:12px;letter-spacing:0;gap:4px;padding-right:3px}#roster img{width:44px;height:44px}}
 </style></head>
-<body><header><div class="row"><div class="mark"></div><span class="brand">Fluxfall</span><h1>Operator planner</h1></div>
+<body><nav aria-label="Fluxfall" style="display:flex;flex-wrap:wrap;gap:6px 22px;padding:9px 14px;font:600 14px/1.5 'Segoe UI',system-ui,sans-serif"><a style="color:#55eee2" href="../">← Player guide</a><a style="color:#55eee2" href="../../">Fluxfall game page and download</a></nav><header><div class="row"><div class="mark"></div><span class="brand">Fluxfall</span><h1>Operator planner</h1></div>
 <div class="row"><span class="tag">Offline preview · No save access</span><button id="help">Controls &amp; rules</button></div></header>
 <nav id="roster" aria-label="Operators"></nav>
 <section class="tools" aria-label="Build controls"><div class="row"><label for="shards">Earned shards</label><input id="shards" type="range" min="0" max="20" value="9" step="1"><output id="count" for="shards">9</output><span id="shardInfo"></span></div><div class="actions"><button id="goTrain">Training</button><button id="undo">Undo</button><button id="reset">Reset operator</button><button id="share">Copy build</button></div></section>
