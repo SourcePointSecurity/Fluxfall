@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Fluxfall • Field manual</title>
+<link rel="icon" href="%%ICON%%">
+<style>
+:root{color-scheme:dark;--ink:#eaf5fc;--shade:#08121e;--slab:#0e2030;--wave:#55eee2;--gold:#ffbd55;--dull:#acc2d6;--border:#244155;--fixed:74px;--max:1260px;--type:'Segoe UI',system-ui,sans-serif;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--shade);font:16px/1.55 var(--type);color:var(--ink);overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+a,button{cursor:pointer}
+button{border:0;background:none;padding:0}
+a{color:var(--wave);text-underline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{line-height:1.15;letter-spacing:-.028em}
+h1{font-size:clamp(30px,3.55vw,53px)}
+h2{font-size:clamp(25px,2.4vw,37px)}
+h3{font-size:21px}
+[hidden]{display:none!important}
+.kicker,kbd,.tag,.choice button,.cap{font:bold 13px/1.35 var(--mono);letter-spacing:.06em}
+.kicker,.tag,.cap{text-transform:uppercase}
+.kicker{color:var(--wave);margin-bottom:13px}
+.tag{display:inline-block;color:var(--gold)}
+.cap{color:var(--dull);font-size:12px}
+.wrap{width:min(calc(100% - 84px),var(--max));margin-inline:auto}
+header{position:sticky;z-index:20;top:0;background:rgba(6,16,28,.985);border-bottom:1px solid var(--border)}
+.bar,.brand,.nav,.spread,.btns,.choice,.link,.find{display:flex;align-items:center}
+.bar{height:var(--fixed);gap:clamp(18px,4vw,74px)}
+.brand{gap:15px;flex-shrink:0;text-decoration:none}
+.brand img{width:150px;display:block;max-height:44px;object-fit:contain}
+.brand span{display:grid;border:1px solid #395467;line-height:1;border-radius:4px;padding:5px 7px}
+.nav{gap:clamp(18px,2.2vw,40px);height:100%}
+.nav a{height:100%;display:flex;align-items:center;position:relative;color:var(--dull);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
+.nav a[aria-current],.nav a:hover{color:var(--ink)}
+.nav a[aria-current]::after{content:"";position:absolute;width:100%;height:3px;background:var(--wave);bottom:-1px}
+.find{margin-left:auto;gap:12px;padding:7px 9px 7px 12px;background:#102234;border:1px solid #2a455b;border-radius:5px;color:var(--dull);font-size:14px}
+.find:hover{border-color:var(--wave);color:var(--ink)}
+.find svg{width:17px;height:17px}
+kbd{display:inline-block;border-radius:4px;border:1px solid #38586e;border-bottom-width:2px;background:#102638;padding:4px 7px;letter-spacing:0;color:#d7f6ff}
+.hero{position:relative;isolation:isolate;border-bottom:1px solid #275063;overflow:hidden;background:#050f1e}
+.heroArt{position:absolute;inset:0;z-index:-2;background-image:url("%%COVER%%");background-repeat:no-repeat;background-size:cover;background-position:64% 37%}
+.hero::before{position:absolute;inset:0;z-index:-1;content:"";background:linear-gradient(90deg,#051120 0%,#051120ea 19%,#05112085 43%,transparent 63%)}
+.lead{padding:clamp(58px,5.3vw,94px) 0 clamp(60px,5.7vw,104px);width:46%;max-width:525px}
+.lead h1{font-size:clamp(42px,5.1vw,78px);letter-spacing:-.055em;line-height:1.02;max-width:9em}
+.lead p,.intro{color:#c4d7e8;font-size:clamp(16px,1.23vw,19px);line-height:1.55}
+.lead p{max-width:425px;margin:21px 0 26px}
+.lead .kicker{display:flex;gap:10px;align-items:center}
+.lead .kicker::before{content:"";width:34px;height:2px;background:var(--wave)}
+.btns{gap:12px;flex-wrap:wrap}
+.link{text-decoration:none;min-height:47px;gap:24px;justify-content:space-between;font-weight:700;line-height:1.3;padding:0 20px;background:var(--wave);color:#05252b;border-radius:4px}
+.link:hover{background:#9bfff7}
+.link::after{content:"→";font-size:1.35em}
+.link.alt{color:var(--ink);background:#0e2738e6;border:1px solid #396075}
+.link.alt:hover{border-color:var(--wave);color:var(--wave)}
+.link.alt::after{content:none}
+.spread{justify-content:space-between;gap:20px;flex-wrap:wrap}
+#expedition{scroll-margin-top:calc(var(--fixed) + 6px)}
+#expedition .spread{gap:14px;flex-wrap:wrap}
+.hunt{display:grid;grid-template-columns:minmax(230px, .8fr) minmax(0,2fr);gap:clamp(19px,3.2vw,42px);padding:26px;margin-top:21px;background:var(--slab);border:1px solid var(--border);border-radius:5px}
+.hunt form{display:grid;align-content:start;gap:12px}
+.hunt label{font-weight:600;color:var(--dull);font-size:14px}
+.hunt input,.hunt select{width:100%;background:#08192a;border:1px solid #466078;border-radius:4px;padding:9px 10px;margin-top:5px;color:var(--ink);font-size:16px;min-height:45px}
+.hunt input[aria-invalid=true]{border-color:var(--gold)}
+.hunt .control{display:flex;align-items:center;justify-content:space-between;gap:13px;margin-top:6px}
+.hunt .control button{padding:9px 12px;font-weight:650;border-radius:4px;min-height:44px;background:#1c394a}
+.hunt .control button:last-child{background:var(--wave);color:#06192a}
+.hunt button:disabled{opacity:.55;cursor:default}
+.hunt .control button:enabled:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.hunt .small{font-size:14px;color:var(--dull)}
+#itinerary{display:grid;align-content:start;gap:14px}
+#itinerary h3{font-size:clamp(22px,2.1vw,30px)}
+#itinerary p{color:#ccdfed}
+#road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:2px 0;padding:0;list-style:none}
+#road li{border-top:3px solid #446276;padding:10px 8px;background:#102a3c;color:var(--dull);font:bold 15px/1.25 var(--mono)}
+#road li:last-child{border-color:var(--gold)}
+#road li[aria-current]{background:#133841;color:var(--wave);border-top-color:var(--wave)}
+#road small{display:block;font:13px/1.3 var(--type);margin-top:5px}
+#road li.done{color:#99afc2;background:#0c1c2c}
+#prize{border-left:3px solid var(--gold);padding:2px 0 2px 14px}
+#prize strong{display:block;color:var(--gold);margin-bottom:4px}
+#itinerary .btns{gap:10px 20px;font-size:15px;font-weight:650}
+@media(max-width:800px){.hunt{grid-template-columns:minmax(0,1fr);padding:18px}.hunt .control{justify-content:flex-start;flex-wrap:wrap}}
+@media(max-width:480px){#road{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.band{padding-block:42px;border-bottom:1px solid var(--border)}
+.band>.spread,.overview>.spread{margin-bottom:25px}
+.flow,.slots,.library,.cards{display:grid;gap:14px}
+.flow{grid-template-columns:repeat(3,minmax(0,1fr))}
+.flow section{padding:23px 25px 25px;min-width:0;border-top:2px solid #318587;background:linear-gradient(149deg,#11293b,#0d2031)}
+.flow section strong,.flow section a,.instructions strong{color:var(--ink)}
+.flow p,.gray{color:var(--dull)}
+.flow p{font-size:15.5px;margin:12px 0 0}
+.flow .tag{margin-bottom:11px}
+.choice{background:#071522;min-width:214px;border:1px solid var(--border);border-radius:5px;padding:3px}
+.choice button{color:var(--dull);flex:1;letter-spacing:0;border-radius:3px;padding:9px 14px}
+.choice button[aria-pressed=true]{background:#164245;color:#6effee}
+.slots{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.slots h3{font-size:18px;margin:0 0 9px}
+dl{margin:0}
+dl div{border-bottom:1px solid #1b3446;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:43px;padding:5px 0;font-size:14px}
+dd{margin:0;text-align:right;flex-shrink:0}
+dt{color:#bfd2e3}
+.slots kbd{font-size:12px}
+.instructions{color:var(--dull);margin:22px 0 0}
+.section{padding-top:48px;padding-bottom:32px}
+.section>p{margin-top:14px;max-width:740px}
+.gallery{margin-top:24px;display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0}
+figure img{display:block;width:100%;border-radius:4px;border:1px solid var(--border);background:#0a1b27}
+figcaption{padding-top:10px;color:var(--dull)}
+figcaption strong{display:block;color:var(--ink);font-size:18px}
+figure button{display:block;width:100%;position:relative}
+figure button:hover img{border-color:var(--wave)}
+.full{position:absolute;right:10px;top:10px;border-radius:3px;padding:5px 9px;background:#041423e8;color:var(--ink)}
+.operator{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:stretch;background:var(--slab);border:1px solid var(--border);min-height:330px}
+.portrait{aspect-ratio:640/448;position:relative;overflow:hidden;background:#13273b}
+.portrait img{width:200%;height:auto;display:block;position:absolute;top:-18.75%;left:-92.8125%}
+.operator .bio{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:32px clamp(24px,3.5vw,65px);gap:13px}
+.bio h2{font-size:clamp(40px,4.6vw,69px);line-height:.95;margin:4px 0 0}
+.bio .power{color:var(--gold);font-weight:700;font-size:22px}
+.bio .intro{font-size:17px}
+.bio .link{margin-top:12px}
+.roster{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin-top:10px}
+.roster button{padding:10px 5px;border:1px solid var(--border);border-radius:3px;color:var(--dull);font-weight:600}
+.roster button:hover,.roster button[aria-pressed=true]{color:var(--wave);background:#143237;border-color:var(--wave)}
+.tip{background:#102638;border-left:3px solid var(--gold);padding:19px 24px;line-height:1.55}
+.tip strong{color:var(--gold)}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:27px}
+.cards a,.library a{display:block;text-decoration:none;background:var(--slab);border:1px solid var(--border);padding:26px;border-radius:4px;line-height:1.35}
+.cards a:hover,.library a:hover{border-color:var(--wave);background:#123041}
+.cards strong,.library strong{display:block;font-size:22px;color:var(--ink);margin:14px 0 8px}
+.cards strong::after{content:" ↗";color:var(--wave)}
+.cards a>span:last-child,.library a>span:last-child{display:block;color:var(--dull);font-size:15px;line-height:1.5}
+.library{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px}
+.library strong{font-size:19px;margin:8px 0}
+.library a{padding:20px 23px}
+.reader{display:grid;grid-template-columns:260px minmax(0,850px);gap:clamp(32px,5vw,72px);justify-content:center;padding-block:44px}
+#outline{position:sticky;top:calc(var(--fixed) + 26px);max-height:calc(100vh - var(--fixed) - 58px);overflow:auto;align-self:start;scrollbar-color:#345973 transparent;scrollbar-width:thin}
+#outline .tag{margin-block:20px 10px}
+#outline a{display:block;color:#c0d6e6;text-decoration:none;font-size:14px;line-height:1.4;padding:8px 15px;border-left:2px solid var(--border)}
+#outline a[aria-current],#outline a:hover{background:#132c3d;color:var(--wave);border-color:var(--wave)}
+#outline .back{color:var(--wave);padding-left:0;border:0}
+.reader section{min-width:0}
+.reader .top{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:20px}
+.reader .top button{text-decoration:underline;text-underline-offset:3px}
+#article{font-size:17px;line-height:1.66;color:#cddeec}
+#article p,#article ol,#article ul,#article blockquote{margin:16px 0}
+#article h2,#article h3,#article h4{scroll-margin-top:calc(var(--fixed) + 24px);color:#f1f8fc;margin-top:38px;margin-bottom:15px}
+#article h2{font-size:clamp(23px,2vw,30px);padding-top:24px;border-top:1px solid var(--border)}
+#article strong{color:#f5fbff}
+#article li+li{margin-top:8px}
+#article code{font:15px var(--mono);color:#ffc873;overflow-wrap:anywhere}
+#article blockquote{border-left:3px solid #3e6d87;padding:0 15px}
+.scrolltable{max-width:100%;overflow:auto;margin:14px 0}
+table{display:table;min-width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
+td,th{border-bottom:1px solid var(--border);padding:13px 14px;min-width:115px;vertical-align:top;text-align:left}
+th{color:var(--wave);background:#143340}
+tr:nth-child(odd) td{background:#0d2030}
+.scrolltable td:first-child{font-weight:600;color:var(--ink)}
+dialog{max-width:min(760px,94vw);max-height:88vh;background:#0c2030;border:1px solid #447086;padding:0;border-radius:8px;box-shadow:0 20px 70px #0009}
+dialog::backdrop{background:#03080fdb}
+.modalTop{padding:16px;display:flex;gap:14px;align-items:center;background:#10283a}
+.modalTop input{width:100%;padding:10px 16px;color:#ecf7ff;border:1px solid #42657c;background:#0a1827;border-radius:4px;min-width:0}
+.close{border:1px solid #49677c;border-radius:4px;padding:7px 12px}
+#search{width:720px}
+#results{overflow:auto;max-height:57vh;padding:0 18px 12px}
+#total{padding:13px 20px}
+#results a{display:block;text-decoration:none;border-top:1px solid var(--border);padding:13px 5px;color:var(--ink)}
+#results a:hover{background:#173047}
+#results small{display:block;color:#c3d3df;margin-top:5px;font-size:14px}
+mark{background:#abf8e9;color:#002830}
+#lightbox{width:min(1440px,96vw);max-width:none}
+#lightbox img{display:block;max-width:100%;max-height:calc(88vh - 76px);margin:auto}
+.skip{position:fixed;left:12px;top:-100px;z-index:100;background:var(--wave);color:var(--shade);padding:10px}
+.skip:focus{top:10px}
+footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
+#controls{scroll-margin-top:var(--fixed)}
+@media(max-width:1120px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{gap:16px}.bar{gap:26px}.brand img{width:130px}.find kbd{display:none}.heroArt{background-position:57% center}.lead{width:48%}.wrap{width:calc(100% - 56px)}}
+@media(max-width:915px){.find span,.brand span{display:none}.nav a{font-size:14px}.find{padding:11px}.lead p{font-size:16px}.flow{grid-template-columns:1fr}.flow section{padding:19px 21px}.flow section p{max-width:72ch}.cards,.library{grid-template-columns:repeat(2,minmax(0,1fr))}.operator{grid-template-columns:1fr 1fr}.portrait{align-self:center}.reader{grid-template-columns:minmax(0,1fr);gap:18px}#outline{position:static;max-height:none}#outline a:not(.back),#outline .tag{display:none}.roster{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:730px){:root{--fixed:107px}.wrap{width:calc(100% - 34px)}.bar{flex-wrap:wrap;gap:0;height:auto;padding-top:11px}.brand img{width:127px}.nav{order:3;width:100%;justify-content:space-between;gap:18px;overflow-x:auto;height:52px;scrollbar-width:none}.nav a{font-size:14px}.find span{display:block}.find{font-size:13px;padding:8px}.heroArt{bottom:auto;background-size:auto 100%;height:clamp(235px,58vw,370px);background-position:88% 10%}.hero::before{background:linear-gradient(0deg,#051120 0%,#051120 52%,transparent 78%)}.lead{width:100%;padding:clamp(175px,44vw,275px) 0 36px}.lead h1{font-size:44px;max-width:none}.lead p{max-width:550px;margin:15px 0 20px}.lead .kicker{margin-bottom:10px}.btns .link{min-height:43px;padding-inline:14px}.band,.section,.reader{padding-top:30px}.band{padding-bottom:28px}.operator,.gallery{grid-template-columns:1fr}.operator{min-height:0}.operator .bio{padding:24px}.slots{gap:23px}.instructions{font-size:15px}.reader .top{gap:12px}#article{font-size:16px}.cards,.library{grid-template-columns:1fr}.library a,.cards a{padding:18px}.roster button{font-size:14px}}
+@media(max-width:560px){.slots{grid-template-columns:1fr}.spread{gap:14px}.lead h1{font-size:40px}.lead p{max-width:95%}.nav{gap:16px}.brand span{display:none}dl div{font-size:15px}.band>.spread{margin-bottom:20px}.link{gap:14px}.choice{width:100%}}
+@media print{header,footer,#outline,.reader .top button,dialog,.heroArt,.hero::before,.choice,.btns,.skip{display:none!important}*{background:none!important;color:#111!important;text-shadow:none!important;box-shadow:none!important}.reader{display:block;padding:0}.wrap{width:100%}.lead{width:100%;padding:0}.scrolltable{overflow:visible}table,#article{font-size:10pt}th,td{min-width:0;padding:4pt}h1,h2,h3,h4{break-after:avoid}tr{break-inside:avoid}}
+</style>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <div class="bar wrap">
+  <a class="brand" href="#start"><img src="%%BRAND%%" alt="Fluxfall"><span class="cap">%%VERSION%%</span></a>
+  <nav class="nav" aria-label="Primary">
+   <a href="#start">Start here</a><a href="#roster">Operators</a><a href="#manual">Manual</a><a href="#tools">Planners</a><a href="#gallery">Gallery</a>
+  </nav>
+  <button type="button" class="find" id="openSearch" aria-label="Search all guides"><svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 6 6"/></svg><span>Search guides</span><kbd>/</kbd></button>
+ </div>
+</header>
+<main id="main" tabindex="-1">
+ <div data-view="start">
+  <section class="hero">
+   <div class="heroArt" aria-hidden="true"></div>
+   <div class="wrap">
+    <div class="lead">
+     <div class="kicker">Field guide &nbsp; / &nbsp; 01</div>
+     <h1>Your first deployment</h1>
+     <p>Take back the city one sector at a time. Pair gunfire with spells and keep every weapon you find, even after a defeat.</p>
+     <div class="btns"><a class="link" href="#controls">See controls</a><a class="link alt" href="#roster">Meet the crew</a><a href="#expedition">Plan a keep</a></div>
+    </div>
+   </div>
+  </section>
+  <div class="wrap">
+   <section class="band">
+    <div class="spread"><h2>From the title to your first drop</h2><a href="#read/README">Full quick start →</a></div>
+    <div class="flow">
+     <section><div class="tag">01 &nbsp; Set up</div><h3>Open Flux.exe</h3><p>Extract the full Windows ZIP to a fresh folder. Keep <strong>Engine</strong> and <strong>Flux</strong> beside the launcher. Use Windows x64 with DirectX 12 and Shader Model 6.</p></section>
+     <section><div class="tag">02 &nbsp; Deploy</div><h3>Choose a journey</h3><p>At the title press <strong data-pad="D-pad up" data-key="M">D-pad up</strong> to choose <a href="#read/Outrider">Campaign, PvE Expedition or Swarm</a>. Try <a href="#roster/vega">Vega</a> for sustained fire or <a href="#roster/moss">Moss</a> for protection. Press <strong data-pad="A" data-key="Space">A</strong> to deploy. Want to practice first? Press <strong data-pad="X" data-key="T">X</strong> for the Proofroom.</p></section>
+     <section><div class="tag">03 &nbsp; Upgrade</div><h3>Keep your first find</h3><p>Clear the horde and the boss. Loot goes straight to your armory. Open it with <strong data-pad="Menu" data-key="Tab">Menu</strong>. Choose a weapon and press <strong data-pad="A" data-key="Enter">A</strong> to equip it.</p></section>
+    </div>
+   </section>
+   <section id="controls" class="band">
+    <div class="spread"><div><div class="kicker">Quick reference</div><h2>Controls</h2></div>
+     <div class="choice" role="group" aria-label="Input type"><button type="button" id="pad" aria-pressed="true">Controller</button><button type="button" id="kb" aria-pressed="false">Keyboard</button></div>
+    </div>
+    <div class="slots" id="commands"></div>
+    <p class="instructions" id="advice"></p>
+    <p class="instructions">Try <strong>Chain Lightning</strong> and <strong>Fireball</strong> on one target within three seconds to trigger Plasma. Mana replenishes automatically. <a href="#read/Arcanum">Explore the eight spell schools →</a></p>
+   </section>
+   <section id="expedition" class="band">
+    <div class="spread"><div><div class="kicker">PvE Expedition</div><h2>Plan your next keep</h2></div><a href="#read/TripFinder">Find a saved trip →</a></div>
+    <div class="hunt">
+     <form id="routePlan" autocomplete="off">
+      <label>Current sector<input id="runSector" type="number" value="1" min="1" max="100000000" step="1" inputmode="numeric" required></label>
+      <label>Operator level<input id="runLevel" type="number" value="1" min="1" max="100000000" step="1" inputmode="numeric" required></label>
+      <label>Contract type<select id="runKind"><option value="regular">Standard</option><option value="scored">Watch or Overcurrent</option></select></label>
+      <div class="control"><button id="prevKeep" type="button">← Previous</button><button id="nextKeep" type="button">Next keep →</button></div>
+      <p class="small">Enter your numbers to preview a route. This guide has no access to your save.</p>
+     </form>
+     <div id="itinerary" aria-live="polite" aria-atomic="true">
+      <div id="runMark" class="tag"></div><h3 id="runTitle"></h3>
+      <ol id="road" aria-label="The four sectors in this keep"></ol>
+      <p id="runTip"></p>
+      <div id="prize"><strong id="windMark"></strong><p id="windTip"></p></div>
+      <div class="btns"><a href="#read/Wardens">Warden tactics</a><a href="#read/Zenith/put-a-score-on-a-keep">Scored keeps</a><a href="%%TOOLS%%Partners.html">Train a partner ↗</a></div>
+     </div>
+    </div>
+   </section>
+   <section class="band">
+    <div class="spread"><h2>Before your next run</h2><a href="#read/Fieldbook/progress-and-saves">Save and recovery guide →</a></div>
+    <p class="tip"><strong>Updating from an older version?</strong> Close Fluxfall. Back up the entire <code>%LOCALAPPDATA%\Flux\Saved\SaveGames</code> folder before updating. Campaign, PvE Expedition and Endless Swarm each use a separate pair of checkpoints.</p>
+    <p class="instructions">To quit from a campaign, open the main armory, press <strong data-pad="View" data-key="Backspace">View</strong> to return to the title, then <strong data-pad="B" data-key="Esc">B</strong> and <strong data-pad="A" data-key="Enter">A</strong> to confirm.</p>
+   </section>
+  </div>
+ </div>
+ <div class="wrap" data-view="roster" hidden>
+  <div class="section"><div class="kicker">Flight deck &nbsp; / &nbsp; %%OPERATORS%% operators</div><h1>Choose your power</h1><p class="intro">Browse with the bumpers or arrow keys at the title. In combat, trigger your power with D-pad down or Z. Use Crew to change operators between fights.</p></div>
+  <div class="operator"><div class="portrait"><img id="portrait" alt=""></div><div class="bio" aria-live="polite"><span class="cap" id="sector"></span><h2 id="name"></h2><p class="power" id="power"></p><p class="intro" id="adviceHero"></p><a class="link" href="%%TOOLS%%Crew.html">Plan a build</a></div></div>
+  <div id="crew" role="group" class="roster" aria-label="Browse operators"></div>
+  <p class="instructions">You can switch operators without losing weapon mastery. Each has a personal talent tree. <a href="#read/Paths">Explore advanced paths →</a></p>
+ </div>
+ <div class="wrap" data-view="manual" hidden>
+  <div class="section"><div class="kicker">Field library</div><h1>Field manual</h1><p class="intro">Pick a chapter or press the slash key to search every guide. For a first build, start with Skills and weapon mastery.</p></div>
+  <div class="library" id="chapters"></div>
+ </div>
+ <div class="wrap reader" data-view="read" hidden>
+  <nav id="outline" aria-label="Chapter sections"></nav>
+  <section><div class="top"><span class="tag" id="group"></span><button type="button" class="gray" id="print">Print chapter</button></div><h1 id="title" tabindex="-1"></h1><article id="article"></article><a href="#manual">← All chapters</a></section>
+ </div>
+ <div class="wrap" data-view="tools" hidden>
+  <div class="section"><div class="kicker">Build lab</div><h1>Planning tools</h1><p class="intro">Try combinations offline. These tools leave your campaign untouched. Use your browser’s Back button to return to the manual.</p></div>
+  <div class="cards">
+   <a href="%%TOOLS%%Arsenal.html"><span class="tag">01 &nbsp; Weapons</span><strong>Arsenal</strong><span>Compare %%WEAPONS%% weapons. Look up firing patterns, level gates and signature effects.</span></a>
+   <a href="%%TOOLS%%Crew.html"><span class="tag">02 &nbsp; Operators</span><strong>Crew</strong><span>Compare all %%OPERATORS%% powers and spend a sample talent budget.</span></a>
+   <a href="%%TOOLS%%Spellbook.html"><span class="tag">03 &nbsp; Magic</span><strong>Spellbook</strong><span>Pair two schools, inspect the branches and choose your equipment.</span></a>
+   <a href="%%TOOLS%%Atlas.html"><span class="tag">04 &nbsp; Routes</span><strong>District atlas</strong><span>Explore 162 district plans, spot indoor caches and rehearse crossings.</span></a>
+   <a href="%%TOOLS%%Workshop.html"><span class="tag">05 &nbsp; Craft</span><strong>Workshop</strong><span>Preview traits and rewards before you commit your Alloy and Sparks.</span></a>
+   <a href="%%TOOLS%%Partners.html"><span class="tag">06 &nbsp; Pets</span><strong>Field partners</strong><span>Try all five pets. Plan two finishers and see how medals improve your paired perk.</span></a>
+  </div>
+ </div>
+ <div class="wrap" data-view="gallery" hidden>
+  <div class="section"><div class="kicker">In the field</div><h1>Game gallery</h1><p class="intro">%%GALLERY%% views from Unreal. These captures use staged encounters and scripted controls. Choose an image to inspect it.</p></div>
+  <div class="gallery" id="photos"></div>
+ </div>
+</main>
+<footer class="wrap spread"><span>Fluxfall &nbsp; / &nbsp; %%VERSION%% &nbsp; · &nbsp; Windows x64</span><a href="#read/Fieldbook/tune-your-controller">Calibrate your controller →</a></footer>
+<dialog id="search" aria-label="Search the manual">
+ <div class="modalTop"><input id="query" type="search" placeholder="Search for a spell, weapon or control" aria-label="Search every guide" autocomplete="off" maxlength="140"><button type="button" class="close">Close</button></div>
+ <div id="total" role="status" class="cap"></div><div id="results"></div>
+</dialog>
+<dialog id="lightbox" aria-labelledby="caption"><div class="modalTop spread"><strong id="caption"></strong><button type="button" class="close">Close</button></div><img id="frame" alt=""></dialog>
+<script type="application/json" id="data">%%DATA%%</script>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const all=selector=>[...document.querySelectorAll(selector)];
+const {docs,heroes,controls,gallery,keepRules}=JSON.parse($('data').textContent);
+const node=(el,text,cl)=>{const item=document.createElement(el);if(text!==undefined)item.textContent=text;if(cl)item.className=cl;return item};
+const two=i=>String(i).padStart(2,'0');
+const link=(to,title,cl)=>{const a=node('a',title,cl);a.href='#'+to;return a};
+const active=(e,yes)=>{if(yes)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current')};
+function input(keys){
+ $('pad').setAttribute('aria-pressed',String(!keys));$('kb').setAttribute('aria-pressed',String(keys));
+ all('[data-pad]').forEach(e=>e.textContent=keys?e.dataset.key:e.dataset.pad);
+ $('commands').replaceChildren();
+ for(const [title,rows] of controls){
+  const card=node('section'),d=node('dl');card.append(node('h3',title),d);$('commands').append(card);
+  for(const [action,pad,kb] of rows){
+   const row=node('div'),key=node('dd');key.append(node('kbd',keys?kb:pad));
+   row.append(node('dt',action),key);d.append(row);
+  }
+ }
+ $('advice').textContent=keys?'The two mouse buttons control aiming and shooting. Keys 1 and 2 cast your equipped spells. Press O for controller, sound and display settings.':'Arrows mean D-pad directions. L3 and R3 mean clicking the left and right sticks. Release LT before using Heal or Nova. Press View for settings and controller calibration.';
+}
+$('pad').onclick=()=>input(false);$('kb').onclick=()=>input(true);input(false);
+function itinerary(){
+ const wave=$('runSector').valueAsNumber,level=$('runLevel').valueAsNumber;
+ const scored=$('runKind').value==='scored';
+ const valid=n=>Number.isSafeInteger(n)&&n>=1&&n<=100000000;
+ for(const field of ['runSector','runLevel'])$(field).setAttribute('aria-invalid',String(!valid($(field).valueAsNumber)));
+ const ok=valid(wave)&&valid(level),finish=Math.ceil(wave/4)*4;
+ $('prevKeep').disabled=!ok||finish<=4;$('nextKeep').disabled=!ok||finish>=100000000;
+ $('road').replaceChildren();
+ if(!ok){
+  $('runMark').textContent='Check your entry';
+  $('runTitle').textContent='Use whole numbers from 1 to 100,000,000.';
+  for(const id of ['runTip','windMark','windTip'])$(id).textContent='';
+  $('prize').hidden=true;return;
+ }
+ $('prize').hidden=false;
+ const sector=n=>n.toLocaleString('en-US');
+ const next=Math.max(keepRules.first,Math.ceil(wave/12)*12);
+ const current=finish===wave;
+ $('runMark').textContent='Chapter '+sector(Math.ceil(wave/12))+'  /  Keep '+(1+Math.floor((wave-1)%12/4))+' of 3';
+ $('runTitle').textContent=current?'Fight the Warden now':'Face the Warden in sector '+sector(finish);
+ for(let n=finish-3;n<=finish;n++){
+  const el=node('li',sector(n));
+  if(n===wave)el.setAttribute('aria-current','step');
+  if(n<wave)el.className='done';
+  const tag=n===finish?'Warden':n<wave?'Cleared':n===wave?'You are here':'District';
+  el.append(node('small',tag));$('road').append(el);
+ }
+ if(scored){
+  $('runTip').textContent='Break the captain’s guard for a damage boost. Finish the keep to bank your score. Scored keeps skip crest marks, pet medals and Prizewind stamps.';
+  $('windMark').textContent='Next standard Prizewind fight';
+  $('windTip').textContent='Choose a standard contract for the keep ending in sector '+sector(next<=finish?next+12:next)+'. Switch before you sign.';
+ }else{
+  $('runTip').textContent=(current?'Read the opening condition on the left. ':'Complete the optional district goals to extend your opening. ')+(finish>=8?'Dodge or interrupt fire and lightning calls to break the two sigils.':'Take down the Warden and any remaining escorts to claim the contract.');
+  const [,one,two]=keepRules.tiers.find(t=>level>=t[0]);
+  $('windMark').textContent=(next===wave?'Prizewind now':next===finish?'Prizewind this keep':'Next Prizewind')+'  /  Sector '+sector(next);
+  $('windTip').textContent='At level '+sector(level)+', the Warden weapon drops at '+one+' or better with one stamp and '+two+' or better with two. A duplicate can upgrade gear you already own.';
+ }
+}
+$('routePlan').onsubmit=e=>e.preventDefault();
+$('routePlan').oninput=itinerary;$('runKind').onchange=itinerary;
+for(const [id,dir] of [['prevKeep',-1],['nextKeep',1]])$(id).onclick=()=>{
+ $('runSector').value=4*(Math.floor(($('runSector').valueAsNumber-1)/4)+dir)+1;itinerary();
+};
+itinerary();
+const routeHero=i=>'roster/'+heroes[i].name.toLowerCase();
+const buttons=heroes.map((h,i)=>{
+ const b=node('button',h.name);b.type='button';
+ b.onclick=()=>{location.hash=routeHero(i)};
+ b.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  const n=e.key==='Home'?0:e.key==='End'?heroes.length-1:(i+(e.key==='ArrowLeft'?-1:1)+heroes.length)%heroes.length;
+  e.preventDefault();buttons[n].focus();buttons[n].click();
+ };
+ $('crew').append(b);return b;
+});
+function choose(n){
+ let i=heroes.findIndex(h=>h.name.toLowerCase()===n);if(i<0)i=0;
+ const h=heroes[i];buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ $('name').textContent=h.name;$('portrait').src=h.frame;$('portrait').alt=h.name+' on the flight deck';
+ $('power').textContent=h.power;$('adviceHero').textContent=h.advice;
+ $('sector').textContent='Operator '+two(i+1)+' / '+two(heroes.length);
+}
+const index=[{label:"PvE Expedition  /  Plan your next keep",to:"expedition",description:"Sector calendar, Warden fights, Prizewind stamps, weapon rarity and rewards."}];
+docs.forEach((doc,i)=>{
+ const a=link('read/'+doc.name);a.append(node('span',two(i+1)+'   /   '+doc.group,'tag'),node('strong',doc.title),
+ node('span',doc.parts.length>1?doc.parts.length+' sections':'View chapter'));$('chapters').append(a);
+ const container=node('div');container.innerHTML=doc.html;
+ let head=doc.title,current='',text=[];
+ function emit(){
+  const description=text.join(' ').replace(/\s+/g,' ').trim();
+  index.push({label:doc.title+(current?'  /  '+head:''),to:'read/'+doc.name+(current?'/'+current:''),description});
+ }
+ for(const part of container.children){
+  if(/^H[2-4]$/.test(part.tagName)){
+   emit();head=part.textContent.trim();current=part.id.slice(5);text=[];
+  }else{
+   text.push(part.textContent);
+  }
+ }
+ emit();
+});
+for(const [i,h] of heroes.entries())index.push({label:h.name+'  /  '+h.power,to:routeHero(i),description:h.advice});
+const chapter=name=>docs.find(d=>d.name===name)||docs[0];
+function read(name,section){
+ const doc=chapter(name);
+ $('outline').replaceChildren(link('manual','← All chapters','back'),node('span',doc.group,'tag'));
+ const add=(title,sub)=>{
+  const a=link('read/'+doc.name+(sub?'/'+sub:''),title);active(a,sub===(section||''));$('outline').append(a);
+ };
+ add(doc.title,'');for(const [slug,title] of doc.parts)add(title,slug);
+ $('group').textContent=doc.group+'  /  '+two(docs.indexOf(doc)+1);
+ $('title').textContent=doc.title;
+ $('article').innerHTML=doc.html;
+ $('outline').scrollTop=0;
+}
+$('print').onclick=()=>window.print();
+function showGallery(){
+ if($('photos').childElementCount)return;
+ for(const g of gallery){
+  const fig=node('figure'),b=node('button'),image=node('img'),note=node('figcaption');
+  b.setAttribute('aria-label','Enlarge '+g.title);
+  image.alt=g.title;image.loading='lazy';image.src=g.frame;
+  b.onclick=()=>{$('frame').src=g.frame;$('frame').alt=g.title;$('caption').textContent=g.title;$('lightbox').showModal()};
+  b.append(image,node('span','↗','full'));note.append(node('strong',g.title),g.sub);fig.append(b,note);$('photos').append(fig);
+ }
+}
+const clean=s=>s.toLocaleLowerCase('en').replace(/[’]/g,"'");
+const search=$('search'),query=$('query'),results=$('results');
+function runSearch(){
+ const words=[...new Set(clean(query.value).trim().split(/\s+/).filter(Boolean))].slice(0,9);
+ const hits=[];
+ for(const p of index){
+  const title=clean(p.label),body=clean(p.description);
+  if(!words.every(w=>title.includes(w)||body.includes(w)))continue;
+  const score=words.reduce((s,w)=>s+(title.startsWith(w)?6:title.includes(w)?3:1),0);
+  const pos=words.map(w=>body.indexOf(w)).filter(x=>x>=0);
+  hits.push({p,score,offset:pos.length?Math.max(0,Math.min(...pos)-65):0});
+ }
+ results.replaceChildren();
+ if(!words.length){
+  $('total').textContent='Common searches';
+  for(const term of ['Firing controls','Chain Lightning','Training','Recovery','Cistern','Shield Hound']){
+   const a=link('manual',term);a.onclick=e=>{e.preventDefault();query.value=term;runSearch();query.focus()};results.append(a);
+  }
+ }else{
+  $('total').textContent=hits.length?hits.length+' result'+(hits.length===1?'':'s'):'No matches. Try a shorter word or operator name.';
+  const highlight=(el,value)=>{
+   const line=clean(value);
+   let at=0;
+   while(at<line.length){
+    let next=line.length,n=0;
+    for(const w of words){const i=line.indexOf(w,at);if(i>=0&&i<next){next=i;n=w.length}}
+    el.append(value.slice(at,next));
+    if(n)el.append(node('mark',value.slice(next,next+n)));
+    at=next+n;
+   }
+  };
+  for(const {p,offset} of hits.sort((a,b)=>b.score-a.score)){
+   const a=link(p.to),more=node('small');
+   highlight(a,p.label);
+   highlight(more,(offset?'…':'')+p.description.slice(offset,offset+165)+(p.description.length>offset+165?'…':''));
+   a.append(more);a.onclick=()=>{search.close();if(location.hash==='#'+p.to)navigate()};results.append(a);
+  }
+ }
+ results.scrollTop=0;
+}
+function ask(){search.showModal();runSearch();query.focus();query.select()}
+$('openSearch').onclick=ask;query.oninput=runSearch;
+query.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();search.close();return}if(e.key==='Enter'){e.preventDefault();results.querySelector('a')?.click()}};
+for(const b of all('dialog .close'))b.onclick=()=>b.closest('dialog').close();
+document.addEventListener('keydown',e=>{
+ if(search.open||$('lightbox').open||e.altKey)return;
+ if(e.key==='/'||(e.key.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey))){e.preventDefault();ask()}
+});
+let last='';
+function navigate(){
+ let [view,arg,place]=location.hash.slice(1).split('/');
+ const controls=view==='controls'||view==='expedition'?view:null;
+ if(!all('[data-view]').some(el=>el.dataset.view===view))view='start';
+ const browsing=view==='roster'&&last===view;
+ all('[data-view]').forEach(el=>{el.hidden=el.dataset.view!==view});
+ all('.nav a').forEach(a=>active(a,a.hash==='#'+(view==='read'?'manual':view)));
+ let title={start:'Start here',roster:'Operators',manual:'Field manual',tools:'Planning tools',gallery:'Gallery'}[view];
+ if(view==='read'){read(arg,place);title=chapter(arg).title}
+ if(view==='roster')choose(arg);
+ if(view==='gallery')showGallery();
+ document.title=title+' • Fluxfall';
+ if(!browsing){
+  if(last)$('main').focus({preventScroll:true});
+  const dest=controls?$(controls):view==='read'&&place?$('read-'+place):null;
+  if(dest)dest.scrollIntoView({block:'start'});else window.scrollTo(0,0);
+ }
+ last=view;
+}
+window.addEventListener('hashchange',navigate);
+navigate();
+</script>
+</body>
+</html>

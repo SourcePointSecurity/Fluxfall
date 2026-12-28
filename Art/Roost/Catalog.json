@@ -1,0 +1,492 @@
+[
+ {
+  "model": "skypet_nori_shell",
+  "triangles": 2196,
+  "channel": 1,
+  "bytes": 142157,
+  "sha256": "0d7a382845b21ba52d92d12e1e5da5b1779e03429fdba53b2965417a38c9f7ca"
+ },
+ {
+  "model": "skypet_nori_shell_lo",
+  "triangles": 902,
+  "channel": 1,
+  "bytes": 56961,
+  "sha256": "68642ed2ba819d656c8c2449fd4d8754596f0e2dd1c38952a7b2cb58e8a8302b"
+ },
+ {
+  "model": "skypet_nori_head",
+  "triangles": 4114,
+  "channel": -1,
+  "bytes": 282719,
+  "sha256": "9aa5c361fa5417221ce5851e4e2c1067ea91f9c47b036b02409170e39441105b"
+ },
+ {
+  "model": "skypet_nori_head_lo",
+  "triangles": 1056,
+  "channel": -1,
+  "bytes": 70487,
+  "sha256": "17032c03ca45885a91a5579769d9b73f1aeb4de8fcd55871c05df95e50e5b994"
+ },
+ {
+  "model": "skypet_nori_jaw",
+  "triangles": 616,
+  "channel": 1,
+  "bytes": 39377,
+  "sha256": "ff018f78936092501d0edf2c679ab510ec3ad13e386880e72325127b9fb6df7c"
+ },
+ {
+  "model": "skypet_nori_jaw_lo",
+  "triangles": 138,
+  "channel": 1,
+  "bytes": 8804,
+  "sha256": "40a644c3ad2336f9e2e79f923696e9793d520f36db52405bb41f3190e12f8cf1"
+ },
+ {
+  "model": "skypet_nori_eye_l",
+  "triangles": 1854,
+  "channel": 0,
+  "bytes": 118976,
+  "sha256": "b003ce4bfc382d86de6776ff447ea8f3347c4d742486ac2d3da07b4d8f315e25"
+ },
+ {
+  "model": "skypet_nori_eye_l_lo",
+  "triangles": 498,
+  "channel": 0,
+  "bytes": 31281,
+  "sha256": "c2fb426c30df0e0c8f5ef377d2839adf50cd63c0b0203c9a3a97c8421fd6f384"
+ },
+ {
+  "model": "skypet_nori_eye_r",
+  "triangles": 1854,
+  "channel": 0,
+  "bytes": 119459,
+  "sha256": "7ee78424640bcd10ed5bfed06156cbfde6ed4fc067de4b35091c15f8ecb53ed1"
+ },
+ {
+  "model": "skypet_nori_eye_r_lo",
+  "triangles": 498,
+  "channel": 0,
+  "bytes": 31334,
+  "sha256": "81f30853ff5539987f366ee747806d5a49d3240e03261b53c992149a75fcaa47"
+ },
+ {
+  "model": "skypet_nori_plume_l",
+  "triangles": 1714,
+  "channel": 1,
+  "bytes": 124741,
+  "sha256": "16a0d8c9ad382f7413dddb893102424140cb25a2643313a7833a4a75686ac4f8"
+ },
+ {
+  "model": "skypet_nori_plume_l_lo",
+  "triangles": 408,
+  "channel": 1,
+  "bytes": 29286,
+  "sha256": "ecc84dd8d3cf458d0e37aa05391fd82ee4940169359f27b2dfe89a117a38c67f"
+ },
+ {
+  "model": "skypet_nori_plume_r",
+  "triangles": 1714,
+  "channel": 1,
+  "bytes": 120001,
+  "sha256": "d54680cc3df930f106db8f4c0fa99ba74d2551123ac7fa322bfdf5c560cf1efb"
+ },
+ {
+  "model": "skypet_nori_plume_r_lo",
+  "triangles": 408,
+  "channel": 1,
+  "bytes": 28152,
+  "sha256": "a6cd63e76490895edbbb6e8ff8207eea32aa282a9d34e271960d03abf92ec441"
+ },
+ {
+  "model": "skypet_nori_frill_l",
+  "triangles": 1714,
+  "channel": 1,
+  "bytes": 124388,
+  "sha256": "bcc2b886a019b592c4d370d033a05cda59d155fe839ff2a64b823eadfd830146"
+ },
+ {
+  "model": "skypet_nori_frill_l_lo",
+  "triangles": 408,
+  "channel": 1,
+  "bytes": 29136,
+  "sha256": "f56b7b83f0b8817b95d7c9b43bc4cb4ffba70aff0fab50b1463f73173ceb6763"
+ },
+ {
+  "model": "skypet_nori_frill_r",
+  "triangles": 1714,
+  "channel": 1,
+  "bytes": 119651,
+  "sha256": "c42af45e43c3ee1ed33c5bf818261df000f7c4675f5715f465978e0a0e62ab36"
+ },
+ {
+  "model": "skypet_nori_frill_r_lo",
+  "triangles": 408,
+  "channel": 1,
+  "bytes": 27998,
+  "sha256": "d2c673df7e6b27e4b25d36a93751dc64b520cea837b48fa5ace14beb1f0ea9cf"
+ },
+ {
+  "model": "skypet_nori_silk_l",
+  "triangles": 1714,
+  "channel": 1,
+  "bytes": 127075,
+  "sha256": "98a8e4f3a1739f4b44b9261c8b2b82ddd6ea062062e064602a63648cb9d60134"
+ },
+ {
+  "model": "skypet_nori_silk_l_lo",
+  "triangles": 408,
+  "channel": 1,
+  "bytes": 29897,
+  "sha256": "a53562c397ee87ee66156c11d982b8617ee2a319b8220fd8a8da78678275fe96"
+ },
+ {
+  "model": "skypet_nori_silk_r",
+  "triangles": 1714,
+  "channel": 1,
+  "bytes": 122356,
+  "sha256": "f377c389f7ad83b153fb1a58aaa4ed18e5929220996810821baeb032b2a23eed"
+ },
+ {
+  "model": "skypet_nori_silk_r_lo",
+  "triangles": 408,
+  "channel": 1,
+  "bytes": 28759,
+  "sha256": "7450bd9fc4a12a5ef577a2515565cb08eb3b1ec9cd50edc15d90789953c5744d"
+ },
+ {
+  "model": "skypet_nori_palm_l",
+  "triangles": 848,
+  "channel": -1,
+  "bytes": 60406,
+  "sha256": "9e6e7b876512a88eda7bd1be385d33deb94917eaa807c2056aba8e4e1a421989"
+ },
+ {
+  "model": "skypet_nori_palm_l_lo",
+  "triangles": 192,
+  "channel": -1,
+  "bytes": 13532,
+  "sha256": "e9f512fa33069f86b08cc78f6927988277ee87f710c14c7f1d179ec022bc6c12"
+ },
+ {
+  "model": "skypet_nori_palm_r",
+  "triangles": 848,
+  "channel": -1,
+  "bytes": 57885,
+  "sha256": "cc4b246253ef478beff91ea5b1c1f4e9e68fad3e214acf9d5de54b37a2acb528"
+ },
+ {
+  "model": "skypet_nori_palm_r_lo",
+  "triangles": 192,
+  "channel": -1,
+  "bytes": 12979,
+  "sha256": "1e6b516cf8255531fd9974eb76c35488c507ed18f41064c2ed590635434c15b3"
+ },
+ {
+  "model": "skypet_nori_foot_l",
+  "triangles": 864,
+  "channel": -1,
+  "bytes": 64393,
+  "sha256": "2892b7d00e4ee703df6eb1eaa146e3ef230c400e1dad7c751ab2bf78871e9420"
+ },
+ {
+  "model": "skypet_nori_foot_l_lo",
+  "triangles": 172,
+  "channel": -1,
+  "bytes": 12538,
+  "sha256": "b78299f39d352c6aa5bb95068d9978e57ed748cf0fe2c14c83c50eb2ed40d5cb"
+ },
+ {
+  "model": "skypet_nori_foot_r",
+  "triangles": 864,
+  "channel": -1,
+  "bytes": 61837,
+  "sha256": "f349512ceeb926cdc2a0b747fedc12e6f191a98f01e3132ec6482517780dc7fb"
+ },
+ {
+  "model": "skypet_nori_foot_r_lo",
+  "triangles": 172,
+  "channel": -1,
+  "bytes": 12042,
+  "sha256": "64355d911195e4cca12a6df2e654838d72f7e886e6a65677a636675e6d794d37"
+ },
+ {
+  "model": "skypet_nori_caudal",
+  "triangles": 710,
+  "channel": -1,
+  "bytes": 48528,
+  "sha256": "79ea8398ac11cf8290b27034a4d359d75255223aba37232e8dcd17255c20daed"
+ },
+ {
+  "model": "skypet_nori_caudal_lo",
+  "triangles": 392,
+  "channel": -1,
+  "bytes": 26144,
+  "sha256": "5f8b4e074b6be278de392eb522ff00a23740641259fc5bae1d263fae8d3fb959"
+ },
+ {
+  "model": "skypet_nori_fin",
+  "triangles": 500,
+  "channel": -1,
+  "bytes": 34748,
+  "sha256": "ba576792a69152f88487ffa1822ab9084510efa608171c4678a8c7ceb8dcf57a"
+ },
+ {
+  "model": "skypet_nori_fin_lo",
+  "triangles": 284,
+  "channel": -1,
+  "bytes": 19453,
+  "sha256": "324f7a8ed0d95a23349e4adba772384afb5cf617767c5ad9f536bf74881249b0"
+ },
+ {
+  "model": "skypet_nori_veil",
+  "triangles": 778,
+  "channel": -1,
+  "bytes": 54435,
+  "sha256": "825ce72a49227e0156dfe65e956278f2b657f1d5d9a0414a6ce4005d41ec6506"
+ },
+ {
+  "model": "skypet_nori_veil_lo",
+  "triangles": 396,
+  "channel": -1,
+  "bytes": 26776,
+  "sha256": "772e4f72e5b6d5525a504df4523f5e46ce749524511e1108777bbf4f1103dfc0"
+ },
+ {
+  "model": "skypet_cirrus_shell",
+  "triangles": 2988,
+  "channel": 1,
+  "bytes": 199976,
+  "sha256": "4bac82870ee348d12b061b3b43f4178a9e36120cd4235918d953125d71616c71"
+ },
+ {
+  "model": "skypet_cirrus_shell_lo",
+  "triangles": 1044,
+  "channel": 1,
+  "bytes": 67155,
+  "sha256": "65ca713787ec6d4c24879814b12372f36f4d3976228c0a90f0f0cf89481b6c0e"
+ },
+ {
+  "model": "skypet_cirrus_head",
+  "triangles": 2638,
+  "channel": -1,
+  "bytes": 173917,
+  "sha256": "f01abeba207d98a9111d23c603c643fa369bf2e5caa5c16747e137285bb150a9"
+ },
+ {
+  "model": "skypet_cirrus_head_lo",
+  "triangles": 1186,
+  "channel": -1,
+  "bytes": 76800,
+  "sha256": "d3437f314ce7d9d1212a8160a244894da9e950c24b59400b0c852738596030c1"
+ },
+ {
+  "model": "skypet_cirrus_jaw",
+  "triangles": 394,
+  "channel": 1,
+  "bytes": 24534,
+  "sha256": "5e7dfe887240ffbec7c5927ece4172f8c74a86fddac3b41719781cbb45723d12"
+ },
+ {
+  "model": "skypet_cirrus_jaw_lo",
+  "triangles": 150,
+  "channel": 1,
+  "bytes": 9249,
+  "sha256": "d22702b6f555f72a96766cc6de3118f342d7ae091e0367ddbad623c76df01de3"
+ },
+ {
+  "model": "skypet_cirrus_eye_l",
+  "triangles": 2048,
+  "channel": 0,
+  "bytes": 131206,
+  "sha256": "6e59d3824c4e58df9ddfafe6c19376f0a8151857a559057e5d8dfe87b3d36df9"
+ },
+ {
+  "model": "skypet_cirrus_eye_l_lo",
+  "triangles": 478,
+  "channel": 0,
+  "bytes": 30009,
+  "sha256": "dc892e3b584c2202144e35ea2a3aeafeebfc1d6d0aaad2fd440f468efe83a9be"
+ },
+ {
+  "model": "skypet_cirrus_eye_r",
+  "triangles": 2048,
+  "channel": 0,
+  "bytes": 131732,
+  "sha256": "61fefeaae7717d14abc2ab69bfa6e3bff8a28b2e48ddb0e23724e7a6599a66aa"
+ },
+ {
+  "model": "skypet_cirrus_eye_r_lo",
+  "triangles": 478,
+  "channel": 0,
+  "bytes": 30125,
+  "sha256": "73d68837a274b0205a15da094d516e3eefbf3f2a5f505909861eb2fc65ae96e5"
+ },
+ {
+  "model": "skypet_cirrus_crown",
+  "triangles": 602,
+  "channel": -1,
+  "bytes": 41062,
+  "sha256": "9250fe2b6399a23e5c26dfa3e90a67ec8d7fdeb668d51bf3db7363350e045d6b"
+ },
+ {
+  "model": "skypet_cirrus_crown_lo",
+  "triangles": 160,
+  "channel": -1,
+  "bytes": 10593,
+  "sha256": "5fe224ed303dc43790c3493fffdb58f3026f56e8eb61e1fc74ca0e1f8cf5a93a"
+ },
+ {
+  "model": "skypet_cirrus_arm_l",
+  "triangles": 2876,
+  "channel": -1,
+  "bytes": 203675,
+  "sha256": "e3d439d159d4e5aba6d0888f3fa3fcc3eddca41aa891979e4a13f9502a22f54d"
+ },
+ {
+  "model": "skypet_cirrus_arm_l_lo",
+  "triangles": 698,
+  "channel": -1,
+  "bytes": 48709,
+  "sha256": "1149a130bfb67c54811625fd02acc2c459b7642295ac60feb4efb550fc9226ce"
+ },
+ {
+  "model": "skypet_cirrus_arm_r",
+  "triangles": 2876,
+  "channel": -1,
+  "bytes": 196317,
+  "sha256": "ff902ce5c81cc56a2293d6e788808be047ba185b80fa1d297a7d006a41bb9dc1"
+ },
+ {
+  "model": "skypet_cirrus_arm_r_lo",
+  "triangles": 698,
+  "channel": -1,
+  "bytes": 47006,
+  "sha256": "6ed92628cce6033f463fb497115c485f5f3be7b7332feb583e1324e91c466db7"
+ },
+ {
+  "model": "skypet_cirrus_wrist_l",
+  "triangles": 2246,
+  "channel": -1,
+  "bytes": 159803,
+  "sha256": "d47709845088b296528b61f6a331a2041d4127615b1c0a3f5b662d75f7baa827"
+ },
+ {
+  "model": "skypet_cirrus_wrist_l_lo",
+  "triangles": 550,
+  "channel": -1,
+  "bytes": 38256,
+  "sha256": "08af8cecd31e2b328f06b1a689c1642ba560fe7efbcf35cced7d99cdb3174c20"
+ },
+ {
+  "model": "skypet_cirrus_wrist_r",
+  "triangles": 2246,
+  "channel": -1,
+  "bytes": 154977,
+  "sha256": "0ac3692f288be21cdbe61b9838f40b382c464dd07d7f56e7779c4e58a79980b3"
+ },
+ {
+  "model": "skypet_cirrus_wrist_r_lo",
+  "triangles": 550,
+  "channel": -1,
+  "bytes": 37157,
+  "sha256": "93e278975e22c94979b73daaca2f3f3256491a89e55b2bd49a524a66d4d046ba"
+ },
+ {
+  "model": "skypet_cirrus_flight_l",
+  "triangles": 2364,
+  "channel": 1,
+  "bytes": 167564,
+  "sha256": "e707c52052aef6c3b7de3c2af4f1d701f9d1c381b554b869103760a4e7b4144d"
+ },
+ {
+  "model": "skypet_cirrus_flight_l_lo",
+  "triangles": 542,
+  "channel": 1,
+  "bytes": 37565,
+  "sha256": "36423f25a34072f2342d234e4cfc16d83450208acfd230ac21f19ced431eb25f"
+ },
+ {
+  "model": "skypet_cirrus_flight_r",
+  "triangles": 2364,
+  "channel": 1,
+  "bytes": 161761,
+  "sha256": "47615a43c1b0c6b4c796c950f42bc630a050afc284b09d52bfad917f2d1e33fb"
+ },
+ {
+  "model": "skypet_cirrus_flight_r_lo",
+  "triangles": 542,
+  "channel": 1,
+  "bytes": 36270,
+  "sha256": "627b86652584fe72db77059b08addc18ff5cd616e47b23622909378857c1f028"
+ },
+ {
+  "model": "skypet_cirrus_talon_l",
+  "triangles": 782,
+  "channel": -1,
+  "bytes": 52955,
+  "sha256": "4beed8b2e1f3fc518621944b395c670b1c693105b0d59e92091a679a40a07385"
+ },
+ {
+  "model": "skypet_cirrus_talon_l_lo",
+  "triangles": 282,
+  "channel": -1,
+  "bytes": 18197,
+  "sha256": "cc56c41cd86bc684a96971fe004da18dd06f769377beeeafc642a3cd7e522fcd"
+ },
+ {
+  "model": "skypet_cirrus_talon_r",
+  "triangles": 782,
+  "channel": -1,
+  "bytes": 52771,
+  "sha256": "692c240cff2e173c3987cce5057615a7c9bcdfa2bf8313818fdf15e3f558c727"
+ },
+ {
+  "model": "skypet_cirrus_talon_r_lo",
+  "triangles": 282,
+  "channel": -1,
+  "bytes": 18177,
+  "sha256": "3c7fcd6f34c72e7d60dd5fd5dfaece6981ae7465d70bdc4478a1aa2d334b5315"
+ },
+ {
+  "model": "skypet_cirrus_tail",
+  "triangles": 1076,
+  "channel": -1,
+  "bytes": 72753,
+  "sha256": "d34e4a8341ad8cf6668711f9443ebdc4215a653b793a6b7b09f294d8df23530f"
+ },
+ {
+  "model": "skypet_cirrus_tail_lo",
+  "triangles": 252,
+  "channel": -1,
+  "bytes": 15976,
+  "sha256": "7da64d6e18ed44c3cf232387062cc4374b8787f0141121b6e0f67fba8b2688fa"
+ },
+ {
+  "model": "skypet_cirrus_fan_l",
+  "triangles": 342,
+  "channel": -1,
+  "bytes": 24792,
+  "sha256": "6bee591c6daa84f9224fcab23c6d5640daf732cc2fbb85150213f54b0d215de4"
+ },
+ {
+  "model": "skypet_cirrus_fan_l_lo",
+  "triangles": 84,
+  "channel": -1,
+  "bytes": 6037,
+  "sha256": "f2faee79648942967b13434c521480927ca16b8392f1a775a01782b4284e04e3"
+ },
+ {
+  "model": "skypet_cirrus_fan_r",
+  "triangles": 342,
+  "channel": -1,
+  "bytes": 23857,
+  "sha256": "3f6d4720fc834ca9de2bef2568c894ff27ba12ef2607f07b9b99099097962551"
+ },
+ {
+  "model": "skypet_cirrus_fan_r_lo",
+  "triangles": 84,
+  "channel": -1,
+  "bytes": 5831,
+  "sha256": "db8a1ac78cf39e883c30e465eed1bb54faa4f183f689c4a421be6feb8cea3d3a"
+ }
+]

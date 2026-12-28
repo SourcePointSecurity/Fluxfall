@@ -1,0 +1,290 @@
+[
+ {
+  "name": "rayvolt_keel",
+  "triangles": 3402,
+  "bytes": 225951,
+  "sha256": "84d3a0d45930f46b30e0103f3f7f0f41dc9911a00822a59ae1213add2b1ee082"
+ },
+ {
+  "name": "rayvolt_keel_lo",
+  "triangles": 328,
+  "bytes": 20144,
+  "sha256": "8a9a4ca75417bd554b5ece8c732277e442bed4d2d833de4eb199730b4f3bbbca"
+ },
+ {
+  "name": "rayvolt_mask",
+  "triangles": 2298,
+  "bytes": 152381,
+  "sha256": "35a6ac948224c583924e4017a199dbcc047bcbf188221fb4d82f7c803f54fb47"
+ },
+ {
+  "name": "rayvolt_mask_lo",
+  "triangles": 298,
+  "bytes": 18661,
+  "sha256": "5a1f7b02f235e5a70388670c170ebfbfdc238d2643ab9c4071f2fc8d672ff8a0"
+ },
+ {
+  "name": "rayvolt_eye",
+  "triangles": 2619,
+  "bytes": 176502,
+  "sha256": "8448fda388e476bd9d6798242dd2fb66806f218225755eb92436da96a3d91ac4"
+ },
+ {
+  "name": "rayvolt_eye_lo",
+  "triangles": 644,
+  "bytes": 38691,
+  "sha256": "fbfbebec93bbb7a14703a3ba3365b08db4f6634ea988170e2256c63fee2ca9ab"
+ },
+ {
+  "name": "rayvolt_brow",
+  "triangles": 870,
+  "bytes": 58875,
+  "sha256": "65a1bb048cf3b4728e15811ecc13c6c86d949bdb4f6411e52e98103b42646c53"
+ },
+ {
+  "name": "rayvolt_brow_lo",
+  "triangles": 308,
+  "bytes": 20654,
+  "sha256": "8fdd7f05faebf085a705b9cbb294c3e89b705138627a09063935795be2d33ae9"
+ },
+ {
+  "name": "rayvolt_cheek",
+  "triangles": 850,
+  "bytes": 60194,
+  "sha256": "b257a246a86e9aed389866a779743856fb3138ddce0b6eef96151ab4912b3394"
+ },
+ {
+  "name": "rayvolt_cheek_lo",
+  "triangles": 308,
+  "bytes": 21578,
+  "sha256": "767d3334d306bc2e63cc304d41fdbdd75653cfe06b4979bac4a6f7f2e37974cc"
+ },
+ {
+  "name": "rayvolt_horn_l",
+  "triangles": 598,
+  "bytes": 43266,
+  "sha256": "946150c760bd05203f16a297772d1aee17989556e4ebabf60f98c207c02dfe35"
+ },
+ {
+  "name": "rayvolt_horn_l_lo",
+  "triangles": 276,
+  "bytes": 19667,
+  "sha256": "853a79b3a3677d4baa284bddf98bd27213a6467c63175c29fb9366df1d5d7791"
+ },
+ {
+  "name": "rayvolt_horn_r",
+  "triangles": 598,
+  "bytes": 41753,
+  "sha256": "3bf83242152ad8379cb9efb316f34590320c8f4dcb805f6410a6cea7954a808d"
+ },
+ {
+  "name": "rayvolt_horn_r_lo",
+  "triangles": 276,
+  "bytes": 18992,
+  "sha256": "590ac53c30d63fddf4736cadc26c77323afcca74419258d0bfd5b821197cd377"
+ },
+ {
+  "name": "rayvolt_arm_l",
+  "triangles": 2092,
+  "bytes": 154945,
+  "sha256": "84f0c8bf6ea6dad94ec46e5a1fc9fcf34db28bbb518f7859421ea985be5e4a70"
+ },
+ {
+  "name": "rayvolt_arm_l_lo",
+  "triangles": 626,
+  "bytes": 44095,
+  "sha256": "4c760b0b98c6a2b49a0c56b255ff3eb46691bea8b3d3fc980f2ca8207e1aa030"
+ },
+ {
+  "name": "rayvolt_arm_r",
+  "triangles": 2091,
+  "bytes": 149986,
+  "sha256": "1340bb5c7b28af82a8d481298a699e8754eb10989177587dcb25a395c3363d82"
+ },
+ {
+  "name": "rayvolt_arm_r_lo",
+  "triangles": 625,
+  "bytes": 42499,
+  "sha256": "5f0011a0842a8368005d357e642c89bdef8adcf3849281a03de18f72e86f7f0d"
+ },
+ {
+  "name": "rayvolt_sail_l",
+  "triangles": 1946,
+  "bytes": 144016,
+  "sha256": "c083d3030f585e54acab3db40cf4776be7ad04479db6fe3ababf259912cef790"
+ },
+ {
+  "name": "rayvolt_sail_l_lo",
+  "triangles": 519,
+  "bytes": 37029,
+  "sha256": "0197f4be05e202a6ec2a94e94caa879c364104570278668bcc8f034f7ccfd4e7"
+ },
+ {
+  "name": "rayvolt_sail_r",
+  "triangles": 1946,
+  "bytes": 139604,
+  "sha256": "d935264a9758b9daaf53535aa13b1537fe4e9792b220323ff6eb2ab7c4a449b1"
+ },
+ {
+  "name": "rayvolt_sail_r_lo",
+  "triangles": 519,
+  "bytes": 35786,
+  "sha256": "37278993ed5cebd83f84805492be7fe159285377371dfc1787d69212c05670ab"
+ },
+ {
+  "name": "rayvolt_foil_l",
+  "triangles": 1577,
+  "bytes": 115326,
+  "sha256": "3e17c60dfeb40b048cb954cdd4e7bb9435f8855cffd8e6877732aedcfbadf212"
+ },
+ {
+  "name": "rayvolt_foil_l_lo",
+  "triangles": 436,
+  "bytes": 30658,
+  "sha256": "35e519e4f056856ad4307487eeace918b611e7ebeb15e7b1db5c2d11204e9dfc"
+ },
+ {
+  "name": "rayvolt_foil_r",
+  "triangles": 1577,
+  "bytes": 112520,
+  "sha256": "b5cb171c644774120e29b1d7fd764c7f05c7979eaaca9f599a86fecc5bb1d5e7"
+ },
+ {
+  "name": "rayvolt_foil_r_lo",
+  "triangles": 436,
+  "bytes": 29850,
+  "sha256": "c7ea92487904e87f9dbc637e646bebbe211d1528ba6c0dbf6ebfc8f14cc03408"
+ },
+ {
+  "name": "rayvolt_coil",
+  "triangles": 2602,
+  "bytes": 174850,
+  "sha256": "43ea9e7c1d95cab1711f53e54aeb8bc7a28583e483f204bb1504f8caa03bc1af"
+ },
+ {
+  "name": "rayvolt_coil_lo",
+  "triangles": 611,
+  "bytes": 39001,
+  "sha256": "b7ba95d71a3d3d9a758c96fa2af67d3cb9da59026d9576d47f8d19ff6c517e8d"
+ },
+ {
+  "name": "rayvolt_hub",
+  "triangles": 922,
+  "bytes": 59391,
+  "sha256": "a69824191632937606bcaaed3064026c9f7ca152b083e35f5c75372e1fbffed6"
+ },
+ {
+  "name": "rayvolt_hub_lo",
+  "triangles": 306,
+  "bytes": 18838,
+  "sha256": "b06686e82111be5473889284dc02d1880b9ed7d400b1b3b7bdc8f7606263f0f5"
+ },
+ {
+  "name": "rayvolt_shutter",
+  "triangles": 261,
+  "bytes": 16034,
+  "sha256": "8c325406bd34cb9e00dd8d38c9f550401740ba4217e49d2b6eb9ef668eccea90"
+ },
+ {
+  "name": "rayvolt_shutter_lo",
+  "triangles": 70,
+  "bytes": 3733,
+  "sha256": "d8c70c118aa27d3ad6fa794ad9c7d49bca9c2f47c91992ef5b2b8931b54bd08c"
+ },
+ {
+  "name": "rayvolt_crown",
+  "triangles": 653,
+  "bytes": 45980,
+  "sha256": "95154bc00ddb106dd1e6adb527a3e84c0467a82f87dee399dae20b88e6cb7302"
+ },
+ {
+  "name": "rayvolt_crown_lo",
+  "triangles": 295,
+  "bytes": 19561,
+  "sha256": "cf96edd45090f29a896d4fcdbb31741bdc553772bba5ddbff1a61ec6207b5a88"
+ },
+ {
+  "name": "rayvolt_clasper_l",
+  "triangles": 380,
+  "bytes": 28454,
+  "sha256": "7732891b45362a48c733a39b4d7b131ac4fd66dd809a8170c9a8fe6a504d2b02"
+ },
+ {
+  "name": "rayvolt_clasper_l_lo",
+  "triangles": 180,
+  "bytes": 13266,
+  "sha256": "e0abfcf4d6ecb908c5c23067494a8e228cce84df12fde8ca03c6530badd38834"
+ },
+ {
+  "name": "rayvolt_clasper_r",
+  "triangles": 380,
+  "bytes": 27472,
+  "sha256": "53ace877e3aa80c7dea67b1870cf30b6d9c7cb399424287e1d50990dc6950ecb"
+ },
+ {
+  "name": "rayvolt_clasper_r_lo",
+  "triangles": 180,
+  "bytes": 12792,
+  "sha256": "45c7541a6b79d99aba42694ef9aa87786126b3d67e5996940c0ea1d836f02f92"
+ },
+ {
+  "name": "rayvolt_root",
+  "triangles": 511,
+  "bytes": 33097,
+  "sha256": "b884aef6fd73b186427bcbbd758dd0c1a2010cff5bf224b2d6ff3f741d28abac"
+ },
+ {
+  "name": "rayvolt_root_lo",
+  "triangles": 202,
+  "bytes": 12685,
+  "sha256": "9d9fbc1a97683b7fd46e84ee960f1c285e3568e0daeb9e8bc091594919b812cb"
+ },
+ {
+  "name": "rayvolt_spine",
+  "triangles": 511,
+  "bytes": 32816,
+  "sha256": "1ce66eb82623d8863bf5d2e6d98eaf1f58e2b80f26d29195623cc842900f5ab0"
+ },
+ {
+  "name": "rayvolt_spine_lo",
+  "triangles": 202,
+  "bytes": 12665,
+  "sha256": "11572482d73fb6bca86bac277ab76dd2e1c15720de3657067d54c9a0d6f2b9d7"
+ },
+ {
+  "name": "rayvolt_fluke",
+  "triangles": 526,
+  "bytes": 33303,
+  "sha256": "f7eee7a62de423c0c96b8ad5ebc0bf0ab2a64f2c9f6cace810b8276bd411fe07"
+ },
+ {
+  "name": "rayvolt_fluke_lo",
+  "triangles": 202,
+  "bytes": 12513,
+  "sha256": "85cf0ca5056195545568d5cfca65ffe86a74f20c1e4b0687b6ff78f76aadac89"
+ },
+ {
+  "name": "rayvolt_whip",
+  "triangles": 526,
+  "bytes": 32804,
+  "sha256": "d29cd20de0bcabdd173b55c9827a25af6fbaa6bf755cc9a7dc0033e518e5ef03"
+ },
+ {
+  "name": "rayvolt_whip_lo",
+  "triangles": 202,
+  "bytes": 12349,
+  "sha256": "452517ca1b76e6d14cc44913f1b0a94c24e3b4ac1e44f360bd5d3cc672768e9b"
+ },
+ {
+  "name": "rayvolt_barb",
+  "triangles": 495,
+  "bytes": 32621,
+  "sha256": "600c0709ba3c17c482d1b7e0dfc42f9c5e884f52303ceed7fa70c7bd9b69b7bf"
+ },
+ {
+  "name": "rayvolt_barb_lo",
+  "triangles": 218,
+  "bytes": 13764,
+  "sha256": "724fbe2e0bc49885869e30e0f09ff587bda686e83c70972f6359e48f5c7a8f47"
+ }
+]

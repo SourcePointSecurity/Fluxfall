@@ -1,0 +1,89 @@
+{
+ "1": {
+  "name": "Hearthrift",
+  "parts": [
+   {
+    "name": "atlas_hearthrift",
+    "faces": 9138,
+    "bytes": 742874,
+    "sha256": "a6463e69456e1a367a4219fa56050590c9cdf682f0f728a15c1a5c7e69a34e6d",
+    "lamps": false,
+    "pulse": true
+   }
+  ]
+ },
+ "2": {
+  "name": "Frostharp",
+  "parts": [
+   {
+    "name": "atlas_frostharp",
+    "faces": 6224,
+    "bytes": 499960,
+    "sha256": "53d0c878a75ed8bd254d3651ba043670e34cdc5f1cf58d72664a225daa3bbd76",
+    "lamps": true,
+    "pulse": true
+   },
+   {
+    "name": "atlas_frostharp_west",
+    "faces": 948,
+    "bytes": 65444,
+    "sha256": "390591e0fd7fabdd66ff387cdddf58992de5eea59e021737c16ff674201539f5",
+    "lamps": true,
+    "pulse": false
+   },
+   {
+    "name": "atlas_frostharp_summit",
+    "faces": 948,
+    "bytes": 66644,
+    "sha256": "013eef1bf935c51e6e659c6d700580929eb85bb194d7c28d7a45f214deaaedc9",
+    "lamps": true,
+    "pulse": false
+   },
+   {
+    "name": "atlas_frostharp_east",
+    "faces": 948,
+    "bytes": 65743,
+    "sha256": "8e4e7250bcfa9c95b2df8c7e1aadc48ff6f635fd6daae027a99f205fe8c15c11",
+    "lamps": true,
+    "pulse": false
+   },
+   {
+    "name": "atlas_frostharp_lift",
+    "faces": 320,
+    "bytes": 20770,
+    "sha256": "62e9a42d88ee46886be9128d91604f6df3059a329b26bdd8278d768ac9eae99d",
+    "lamps": true,
+    "pulse": false
+   }
+  ]
+ },
+ "3": {
+  "name": "Rainwright",
+  "parts": [
+   {
+    "name": "atlas_rainwright",
+    "faces": 8438,
+    "bytes": 592343,
+    "sha256": "b5425ec16f709368aeff1af56c28daf4f849844d156f9cbbf340e22faed1d75e",
+    "lamps": true,
+    "pulse": true
+   },
+   {
+    "name": "atlas_rainwright_left",
+    "faces": 350,
+    "bytes": 22930,
+    "sha256": "5d653449fc5261388c8cb3af5065788ad271576b64e07ea9f434247c5aa4c048",
+    "lamps": true,
+    "pulse": false
+   },
+   {
+    "name": "atlas_rainwright_right",
+    "faces": 350,
+    "bytes": 22040,
+    "sha256": "72c3bad9adcae0384bcff63aefb9eeff0c5a9da960ade8695293c61c9e4fd5a1",
+    "lamps": true,
+    "pulse": false
+   }
+  ]
+ }
+}

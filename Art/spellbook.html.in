@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluxfall · Spellbook planner</title>
+<style>
+:root{color-scheme:dark;--ink:#08131e;--a:#5af2dd;--line:#304358;--muted:#a6bed0;--gold:#ffcf83;--c:#c9a8ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 5% -10%,#17344b 0,transparent 45%),#060f18;color:#eff8ff;font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1480px;margin:auto;padding:24px clamp(16px,3.6vw,55px) 36px}
+.flex,header,.bar,.tabs button,.actions,.pairtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar,header{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid var(--line)}.brand{font:bold 19px/1.2 "Segoe UI",sans-serif;letter-spacing:4px}.brand span{color:var(--a)}
+small,.tag,.hint,label,.stat span,.idx,.mono{font:650 12px/1.4 Consolas,"Courier New",monospace;letter-spacing:.08em;text-transform:uppercase}
+small,label,.stat span,.idx,.hint{color:var(--muted)}.tag{border:1px solid #377065;background:#113637;color:var(--a);padding:6px 11px;border-radius:4px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.5vw,48px);letter-spacing:-.035em;line-height:1.2}h2{font-size:24px;line-height:1.24}h3{font-size:19px}
+p{color:var(--muted)}.intro{margin:22px 0}.intro p{margin-top:6px;font-size:15px}
+button,input,select{color:#eaf5ff;line-height:1.3;font-family:inherit;font-size:15px;background:#162a3b;border:1px solid #395168;border-radius:5px;padding:9px 13px;min-height:39px}
+label{display:flex;flex-direction:column;gap:5px}input,select{font-weight:600;letter-spacing:0;text-transform:none}
+input{width:91px}button,select{cursor:pointer}button{font-weight:650;transition:background .12s,border-color .12s}
+button:hover:enabled{border-color:var(--a);background:#224358}button:disabled{cursor:default;opacity:.42}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.tabs,.grid,.stats,.pairs,.slots{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs button{background:#102130;color:var(--tone);padding:14px 16px;position:relative;flex-wrap:nowrap;text-align:left;font-size:clamp(15px,1.45vw,20px);border-top:3px solid var(--tone)}
+.tabs button[aria-pressed=true]{background:var(--tone);color:var(--ink);border-color:var(--tone)}
+.tabs button[aria-pressed=true] small{color:#193146}.tabs span{display:grid;gap:4px}.tabs svg{width:40px;height:40px;flex:none}
+svg{display:block;flex-shrink:0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(352px,1fr);gap:18px;margin-top:18px;align-items:start}
+.panel{background:#0e1e2d;border:1px solid #253c4e;border-radius:8px;padding:clamp(15px,1.7vw,25px)}
+.title small{display:block;margin-bottom:4px;color:var(--c)}.points{font-weight:750;color:var(--gold);font-size:18px}
+.actions{gap:7px;margin:17px 0}.actions button{padding:7px 11px;font-size:14px}.reset{margin-left:auto}
+.grid,.pairs{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{row-gap:23px;column-gap:11px}
+.node{display:flex;flex-direction:column;position:relative;gap:6px;border-radius:5px;min-width:0;padding:12px;background:#162a3b;border:1px solid #29465c;box-shadow:inset 3px 0 0 #37536a}
+.node.locked{background:#102233}.node.learned{box-shadow:inset 3px 0 0 var(--c);background:#1a3446}.node.learned .idx{color:var(--c)}
+.node:nth-child(n+4):before{position:absolute;content:"";width:2px;height:23px;left:50%;top:-24px;background:#35516a}
+.node.linked:before{background:var(--c)}.node strong{font-size:17px;line-height:1.25}.node p{font-size:14px;line-height:1.32;color:#c5d5e5;margin-bottom:3px}
+.node .rank{display:flex;gap:7px;align-items:center;margin-top:auto}.rank b{font:600 14px Consolas,monospace;white-space:nowrap;color:var(--c)}
+.rank button{min-height:34px;width:34px;flex:none;padding:0;font-size:19px;line-height:1}.rank button:last-child{background:var(--c);color:#05131c;border:none}.rank button:last-child:hover:enabled{background:white}
+.bars{flex:auto;display:flex;gap:4px}.bars i{background:#395268;height:5px;flex:1}.bars .lit{background:var(--c)}
+.lock{display:block;font-size:12px;line-height:1.25;color:var(--muted)}.lock.open{color:var(--a)}.node:nth-child(n+7) .idx{color:var(--gold)}
+#message{min-height:24px;margin-top:14px;color:var(--a);font-size:14px}.footnote{font-size:14px;margin-top:10px;line-height:1.55}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:15px}
+.stat{background:#172b3c;padding:10px;border-radius:5px;min-width:0}.stat strong{display:block;font-size:clamp(18px,1.7vw,25px);font-weight:700;line-height:1.35;overflow-wrap:anywhere}.stat span{font-size:11px}.stat:first-child{color:var(--c)}
+.gear{display:grid;grid-template-columns:1fr 97px;gap:11px;margin-top:15px}.gear select,.gear input{width:100%;min-width:0}.wide{grid-column:1/-1}
+#bonus{font-size:14px;color:var(--gold);min-height:23px;margin-top:8px}.divider{height:1px;background:var(--line);margin:17px 0}
+.slots{grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.slots button{text-align:left;padding:10px}.slots small,.pair small{display:block}.slots button[aria-pressed=true]{border-color:var(--c)}.slots b{display:block;font-size:16px;margin:4px 0}.slots span{color:var(--a);font-size:13px}
+#res{background:#123637;border-left:3px solid var(--a);padding:11px 14px;line-height:1.45;border-radius:2px}.teal,#res b{color:var(--a)}#res p{font-size:14px;color:#c3dfdf;margin-top:5px}
+#swap{padding:6px 11px;min-height:33px}.pairs{margin-top:16px}.pair{text-align:left;background:#132639;padding:16px}
+.pair h3{font-size:19px}.pair span{margin-top:6px;display:block;color:#d7e4ed;font-size:15px}.pairtop{gap:7px;flex-wrap:nowrap;margin-bottom:8px}.pair small{margin-left:4px}.pair[aria-pressed=true]{border-color:var(--a);box-shadow:inset 0 3px var(--a);background:#113436}
+.reactions{margin-top:18px}.reactions>p{margin-top:8px;max-width:1060px;font-size:15px}.notes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}.notes p{font-size:14px;line-height:1.65}.notes h3{margin-bottom:5px}
+@media(max-width:1030px){.workspace{grid-template-columns:1fr}.tabs button{padding:11px}.tabs svg{width:30px}.stats{grid-template-columns:repeat(6,1fr)}.gear{grid-template-columns:1fr 120px 1fr}.wide{grid-column:auto}.pairs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){main{padding-top:14px}.tabs,.notes{grid-template-columns:1fr 1fr;gap:8px}.tabs button{gap:6px;padding:10px 7px}.tabs svg{width:25px}.stats{grid-template-columns:repeat(3,1fr)}.grid{column-gap:6px}.node{padding:10px 7px}.node strong{font-size:15px}.rank .bars{display:none}.rank{justify-content:space-between}.node .rank{gap:4px}.rank b{font-size:12px}.rank button{width:29px}.reset{margin-left:0}.gear{grid-template-columns:1fr 100px}.wide{grid-column:1/-1}}
+@media(max-width:535px){.tabs button{font-size:14px}.tabs small{font-size:10px}.tabs svg{width:21px} .pairs,.grid,.notes{grid-template-columns:1fr}.grid{gap:7px}.node:nth-child(n+4):before{display:none}.node{display:grid;grid-template-columns:1fr 108px;gap:3px 8px;padding:11px}.node .rank{grid-column:2;grid-row:1/4;margin:auto 0}.node .lock{grid-column:1/-1}.node:nth-child(4),.node:nth-child(7){margin-top:10px}.node strong{font-size:17px}.actions button{font-size:13px;padding:6px}.slots button{padding:8px}.slots b{font-size:14px}.stat{padding:8px}.brand{font-size:16px}.intro{margin-top:18px}.panel{padding:12px}.tabs{gap:5px}.node p{font-size:13px}}
+.moon{margin-top:18px;padding:clamp(14px,1.65vw,24px);background:linear-gradient(117deg,#102633,#101b2c);border:1px solid #365367;border-radius:9px;--tone:#53ecf2}
+.moon small{color:var(--tone)}.moon h2{font-size:22px}.moon p{font-size:15px;line-height:1.45}
+.moon .bar{gap:8px}.moon .bar div,.formgrid,.giftset,.scenario,.moonfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.moon .bar button{font-size:14px;padding:6px 11px}
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0;gap:10px}
+.formgrid button{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px;min-height:100px;background:radial-gradient(ellipse at 0 0,#1a3c4e,#0c1826 75%)}
+.formgrid img{width:clamp(82px,8.4vw,122px);height:auto;display:block;filter:drop-shadow(0 5px 4px #0006)}
+.formgrid strong{font-size:clamp(16px,1.6vw,22px);color:var(--tone)}
+.formgrid span span{display:block;color:#d3e4ef;font-weight:500;font-size:14px;margin-top:4px}
+.formgrid button[aria-pressed=true]{border-color:var(--tone);box-shadow:inset 0 -3px var(--tone);background:linear-gradient(135deg,#214258,#162638)}
+.formgrid button[aria-pressed=true] strong:after{content:' ✓';font-size:.85em}
+.moonbody{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.giftset{gap:6px;margin-bottom:9px}.giftset button{padding:7px 11px;font-size:14px}
+.giftset button[aria-pressed=true]{background:var(--tone);color:#06141c;border-color:var(--tone)}
+.giftset small{margin-right:4px}.moonbody>div{min-width:0}
+.scenario{margin-top:9px;justify-content:space-between;gap:6px}
+.moon label{display:flex;align-items:center;flex-direction:row;color:#eff8ff;text-transform:none;letter-spacing:0;font:600 14px/1.3 system-ui;gap:6px;min-height:28px}
+.moon input{accent-color:var(--tone);min-height:0;padding:0;cursor:pointer}.moon input[type=checkbox]{width:18px;height:18px;margin:0}
+.moon input[type=range]{width:clamp(90px,9vw,150px)}.moon [hidden]{display:none}
+.forecast{background:#091924;border-left:3px solid var(--tone);padding:12px 16px;border-radius:3px}
+#impact{display:flex;gap:12px 22px;flex-wrap:wrap;margin-bottom:6px}
+#impact strong{font-size:20px;display:block;font-variant-numeric:tabular-nums}
+.forecast p{font-size:14px}#unlock{color:var(--gold);margin:6px 0}
+.moonfoot{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);align-items:baseline;gap:4px}
+.moonfoot summary{cursor:pointer;color:var(--a);font-size:14px;font-weight:650}
+.moonfoot p{font-size:14px;margin-top:8px}.moonfoot a{color:var(--a)}
+#bondMk{color:var(--gold)}
+.stat strong,#impact strong{overflow-wrap:anywhere}
+.gear label,.tabs button,.tabs button span,.slots button,.formgrid button,.panel,.pair{min-width:0}
+.pairtop small{overflow-wrap:anywhere}
+@media(max-width:990px){.formgrid button{flex-direction:column;text-align:center;gap:2px;padding:8px}.formgrid img{width:94px}.formgrid button{height:100%}}
+@media(max-width:760px){.moonbody{grid-template-columns:1fr;gap:11px}.moon .bar div{gap:7px}.formgrid{gap:6px}.formgrid img{width:min(20vw,90px)}.formgrid span span{font-size:13px}.formgrid strong{font-size:15px}.giftset small{margin-right:0}}
+@media(max-width:535px){.formgrid button{padding:5px 3px 9px}.formgrid span span{display:none}.formgrid strong{font-size:14px}.formgrid button[aria-pressed=true] strong:after{content:''}.giftset button{padding:7px 8px}.giftset small{width:100%}.giftset{flex-wrap:wrap}.moon .bar div{flex-wrap:wrap}.moon h2{font-size:20px}.moon p{font-size:14px}.forecast{padding:10px}.tabs button{padding:7px}.gear{grid-template-columns:minmax(0,1fr) 84px}.stat strong{font-size:16px}.pairtop{flex-wrap:wrap}}
+@media(max-width:370px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs svg{display:none}.node{grid-template-columns:minmax(0,1fr) 100px}.node strong{font-size:15px}.node p{overflow-wrap:anywhere}.formgrid strong{font-size:13px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+@media(min-width:721px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1240px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs button{gap:8px;padding:12px 10px;font-size:16px}.tabs svg{width:27px}.tabs small{font-size:12px}}
+#vault{margin-top:14px;border:1px solid #334859;border-radius:8px;padding:16px;display:flex;align-items:center;gap:18px;background:linear-gradient(120deg,#142f3c,#101928)}
+#vault[hidden],#vault img[hidden]{display:none}
+#vault img{width:clamp(64px,9vw,118px);height:auto;align-self:center}
+#vault p{margin:5px 0;line-height:1.5;color:#c9dfe9}
+#vault h2{color:var(--c);font-size:20px}
+#vault label{font-weight:bold;color:var(--c);cursor:pointer}
+#vault input{accent-color:var(--c);width:18px;height:18px;vertical-align:middle}
+#vault .copy{flex:1}
+@media(max-width:620px){#vault{flex-wrap:wrap;gap:8px}#vault .copy{flex-basis:100%}#vault img{width:82px}}
+</style></head>
+<body><main>
+<header><div class="brand">FLUX<span>FALL</span>　<span>／</span>　ARCANUM</div><div class="tag">Preview only　·　Offline</div></header>
+<div class="bar intro"><div><h1>Spellbook planner</h1><p>Glass garden · Try eight schools and 28 reactions. Your game saves stay untouched.</p></div>
+<div class="flex"><label>Operator LV<input type="number" id="level" value="1" min="1" max="100000000"></label><label>Specialization<select id="spec"><option value="0">Gunner / Medic</option><option value="1">Arcanist</option></select></label></div></div>
+<nav class="tabs" id="schools" aria-label="Choose a school"></nav>
+<section id="vault" aria-labelledby="focusTitle" hidden>
+ <img src="@PORTRAIT3@" width="512" height="512" alt="Conch Seal" id="conch" hidden>
+ <img src="@PORTRAIT4@" width="512" height="512" alt="Halo Pearl" id="pearl" hidden>
+ <img src="@PORTRAIT5@" width="768" height="768" alt="Mossmantle" id="moss" hidden>
+ <img src="@PORTRAIT6@" width="768" height="768" alt="Daybreak" id="daybreak" hidden>
+ <div class="copy"><h2 id="focusTitle"></h2><p id="tactic"></p><small id="hunt"></small></div>
+ <div><label><input id="focusItem" type="checkbox"> Equip focus</label><p id="worn" aria-live="polite"></p></div>
+</section>
+<section class="moon" id="moon" aria-labelledby="bondTitle">
+<div class="bar">
+ <div><h2 id="bondTitle">Moonwell</h2><small>Companion forms</small></div>
+ <div><span id="bindStatus"></span><button id="bondEquip" type="button">Bind left</button></div>
+</div>
+<div role="group" aria-label="Companion form" class="formgrid">
+ <button data-form="0" aria-pressed="true" style="--tone:#53ecf2"><img src="@PORTRAIT0@" alt="" width="110" height="110"><span><strong>Spirit Wolf</strong><span>Full bite damage</span><span>Interrupt or recover mana</span></span></button>
+ <button data-form="1" aria-pressed="false" style="--tone:#ffbb5f"><img src="@PORTRAIT1@" alt="" width="110" height="110"><span><strong>Shield Hound</strong><span>72% bite damage</span><span>Block incoming bolts</span></span></button>
+ <button data-form="2" aria-pressed="false" style="--tone:#d799ff"><img src="@PORTRAIT2@" alt="" width="110" height="110"><span><strong>Rift Hart</strong><span>88% bite damage</span><span>Rush distant prey</span></span></button>
+</div>
+<div class="moonbody">
+ <div>
+  <div class="giftset" role="group" aria-label="Choose one gift">
+   <small id="bondMk">Gift</small><button data-gift="0">Base</button><button data-gift="1">Pin</button><button data-gift="2">Scent</button>
+  </div>
+  <p id="effect"></p>
+  <div class="scenario">
+   <label><input type="checkbox" id="bell">Pack Bell focus</label><small>Unlock with Prism Fork, Ember Snare and Squall. Equipping replaces your other focus.</small>
+   <label id="distanceLabel" hidden>Gap <input type="range" min="0" max="20" step="0.1" id="gap" value="10" aria-label="Distance from Hart to target"><output id="metres" for="gap">10 m</output></label>
+  </div>
+ </div>
+ <div class="forecast" aria-live="polite" aria-atomic="true"><div id="impact"></div><p id="advice"></p></div>
+</div>
+<div class="moonfoot">
+ <div><p id="unlock"></p>
+ <details><summary>Track a form and summon it in game</summary>
+ <p>Open Spellbook with LT + D-pad Up or G, then press R3 or N. Browse forms with up and down, preview gifts with left and right. A or Enter selects a choice or tracks a locked form. X or R changes tracking. B or Tab returns to the book.</p>
+ <p>Each form can earn one mark per sector, even on retries. The first eligible boss fills a missing mark, favoring the tracked form. Two marks unlock a form. Four marks and Spirit Wolf MK 3 open its gifts. The original Wolf only needs MK 3, reached after five casts. This preview assumes all hunts are complete.</p>
+ <p>In the book, choose Spirit Wolf with Y or C. Bind with LT or RT, or use U or P. The pack shares one cooldown, one gift and one budget for its special actions. Changes apply on the next summon. Finish Prism Fork, Ember Snare and Squall to unlock Pack Bell in Foci.</p>
+ <p>Briar’s base Field Kite can restore mana while linked. Try it with your pack. @CREW@</p>
+ </details></div>
+</div>
+</section>
+<div class="workspace">
+<section class="panel">
+<div class="bar"><div class="title"><small id="which"></small><h2 id="title"></h2></div>
+<div class="flex"><span class="points" id="points"></span><label>School MK<input id="mk" type="number" min="1" max="14653"></label></div></div>
+<div class="actions" id="presets"><small>Presets</small><button id="pre0" data-preset="0">Echo</button><button id="pre1" data-preset="1">Execute</button><button id="pre2" data-preset="2">Leech</button><button class="reset" id="reset">Reset ranks</button></div>
+<div class="grid" id="tree"></div>
+<p id="message" role="status"></p>
+<p class="footnote" id="earning"></p>
+<p class="footnote">Learn the skill above each choice. Spend three points in the top row to reach the middle and seven across both rows to open a capstone. Refunds remove dependent ranks. Presets replace this school’s ranks.</p>
+</section>
+<aside class="panel">
+<div class="bar"><h2>Cast preview</h2><small id="classLabel"></small></div>
+<div id="stats" class="stats" aria-live="polite"></div>
+<p class="footnote" id="detail"></p>
+<div class="gear"><label>Tome grade<select id="grade"><option>None</option><option>Rare</option><option>Epic</option><option>Legendary</option></select></label><label>Book rank<input type="number" id="rank" min="0" max="2147483647"></label>
+<label class="wide">Equipped catalyst<select id="cat"><option>Unbound</option><option>Emberglass</option><option>Wellspring</option><option>Clockwork</option><option>Starshard</option><option>Arc Stitch</option><option>Furnace</option><option>Mercy</option><option>Skytrace</option></select></label></div>
+<p id="bonus"></p>
+<div class="divider"></div>
+<div class="bar"><h3>Spell slots</h3><button id="swap">⇄　Swap order</button></div>
+<div id="slots" class="slots"></div>
+<div id="res" aria-live="polite"></div>
+</aside></div>
+<section class="panel reactions">
+<div class="bar"><h2>Resonance</h2><small class="teal">Select a pair to equip both spells</small></div>
+<p>Land two different primary spells on the same enemy less than three seconds apart. The second hit triggers the reaction. Either order works. Repeating a school refreshes its mark. After a reaction, that enemy cannot be marked again for two seconds.</p>
+<div id="pairs" class="pairs"></div>
+<p class="footnote">Stuns use the longer of the spell and reaction durations. Bosses take 18% of the listed stun time. Healing and shielding scale with maximum HP. Shield gains from reactions stop at 50% of maximum HP.</p>
+</section>
+<div class="notes"><section><h3>In-game controls</h3><p>Hold LT and tap D-pad up, or press G, to open the spellbook. R3 or N opens Moonwell. Y / C changes schools. A / Enter learns, X / R refunds and LB / Z resets the school. RB / V cycles catalysts. View or Backspace opens focus hunts. Then press Y or C for Vanguard sigils. Bind slots with LT / U and RT / P. Hold LT and press LB or RB to cast, or use 1 and 2.</p></section>
+<section><h3>Reading the preview</h3><p>Damage shows one primary hit before defenses, falloff, execution bonuses, echoes and burning. One focus applies across the whole spellbook. Tracking a hunt adds one shared bonus step per sector from that quarry or your first boss reward. A legendary tome unlocks Starshard. Every fourth elite tome is legendary, prioritizing missing schools. Form bonuses use the upgraded spell base. Mana and cooldown previews are rounded. This sandbox allows gear you may not own. Selecting a catalyst can raise the minimum tome grade. Builds live only in this tab and reset on reload.</p></section></div>
+</main><script>
+const nodes=[["High Voltage","+10% damage"],["Arc Span","+1.2 m jump range"],["Grounding","-6% mana cost"],["Flash Coil","-8% cooldown"],["Forked Bolt","+2 targets"],["Thunderclap","+0.22s stun"],["Aftershock","Hits repeat for 50% damage"],["Short Circuit","+60% damage below 35% enemy HP"],["Recharge","Heal 1% per hit, 5% per cast max"],["Cinder","+10% damage"],["Heat Wave","+0.65 m blast radius"],["Kindling","-6% cooldown"],["Slow Burn","-8% mana cost"],["Split Flame","+1 shot, -15% damage per shot"],["Warmth","Heal 4% of max HP on cast"],["Reignite","Hits repeat for 50% damage"],["Ashes","+60% damage below 35% enemy HP"],["Devour","Heal 1% per hit, 5% per cast max"],["Black Ice","+9% pulse damage"],["Whiteout","+1.1 m storm radius"],["Permafrost","-5% cooldown"],["Hailstorm","-8% time between pulses"],["Deep Winter","+2 pulses"],["Ice Armor","Gain 5% max HP as shield on cast"],["Mirror Ice","Hits repeat for 50% damage"],["Brittle","+60% damage below 35% enemy HP"],["Meltwater","Heal 1% per hit, 5% per cast max"],["Fangs","+8% bite damage"],["Frenzy","-6% time between bites"],["Pact","-6% mana cost"],["Long Hunt","+2s wolf duration"],["Wolf Pack","+1 wolf, -15% damage per wolf"],["Keen Scent","+2.5 m hunting range"],["Twin Fang","Hits repeat for 50% damage"],["Blood Moon","+60% damage below 35% enemy HP"],["Soul Bond","Heal 1% per hit, 5% per cast max"],["Hydraulic","+9% wave damage per rank"],["Shoal","+55 cm wave radius per rank"],["Siphon","-6% mana cost per rank"],["Springtide","-8% cooldown per rank"],["Undercurrent","+3.5 m travel per rank"],["Shipwreck","+0.12 s stagger per rank"],["Ebb","Return through foes for 55% damage"],["Split Sea","Fan out 18 degrees each side, -16% damage"],["Lifeline","Heal 1% per hit, 5% per cast max"],["Silver Edge","+8% blade damage per rank"],["High Orbit","+3 m launch reach, +65 cm orbit radius"],["Waxing","-6% mana cost per rank"],["Transit","-8% cooldown per rank"],["Satellite","+1 blade and +2 launches per rank"],["Night Watch","+0.8 s uptime per rank"],["Dark Moon","Auto slash nearby at 62%, no launches"],["Moon Ward","First 2 returns shield 5% each, -20% damage"],["Blood Price","Heal 1% per hit, 5% per cast max"],["Needlepoint","+10% burst damage per rank"],["Taproot","+36 cm blast radius per rank"],["Water table","-6% mana cost per rank"],["Spring bud","-7% cooldown per rank"],["Seed drill","+1 pod along the line per rank"],["Coppice","+1.2 s on patrol per rank"],["Furrow","Plant forward. +50% echo after 0.42s"],["Barkguard","Wide catch. Intercepts shield 4% each"],["Heartwood","Heal 1% per hit, 5% per cast max"],["Sunspot","+9% beam damage per rank"],["Aperture","+8 cm beam and +32 cm bloom radius"],["Sundial","-6% mana cost per rank"],["Quick silver","-8% cooldown per rank"],["Facet","+1 beam per rank"],["Fast shutter","-12% time to full power per rank"],["Lighthouse","Auto-fire at full charge for 75% damage"],["Starburst","First hit explodes. 60% area damage"],["Bright blood","Heal 1% per hit, 5% per cast max"]],rules=[["Plasma","+40% damage",1.4,0.0,0.0,0.0,0.0],["Conduction","1.2s stun and +4 mana",1.0,1.2,4.0,0.0,0.0],["Stormfang","+20% damage and 3% shield",1.2,0.0,0.0,0.03,0.0],["Steam burst","+25% damage and 1s stun",1.25,1.0,0.0,0.0,0.0],["Cinder hunt","+15% damage and 2% heal",1.15,0.0,0.0,0.0,0.02],["Icefang","+30% damage and 0.8s stun",1.3,0.8,0.0,0.0,0.0],["Riptide","1s stun and +3 mana",1.0,1.0,3.0,0.0,0.0],["Geyser","+30% damage",1.3,0.0,0.0,0.0,0.0],["Frazil","1s stun and 2% shield",1.0,1.0,0.0,0.02,0.0],["Undertow","+20% damage and 2% heal",1.2,0.0,0.0,0.0,0.02],["Corona","+20% damage and +2 mana",1.2,0.0,2.0,0.0,0.0],["Solar flare","+25% damage and 0.6s stun",1.25,0.6,0.0,0.0,0.0],["Moon frost","+15% damage and 3% shield",1.15,0.0,0.0,0.03,0.0],["Night hunt","2% heal and +3 mana",1.0,0.0,3.0,0.0,0.02],["Spring tide","+25% damage and 2% shield",1.25,0.0,0.0,0.02,0.0],["Storm hedge","+28% damage and 0.5s stun",1.28,0.5,0,0,0],["Wildfire","+36% damage",1.36,0,0,0,0],["Permafrost","1.1s stun and 2% shield",1,1.1,0,0.02,0],["Briar den","3% heal and +2 mana",1,0,2,0,0.03],["Monsoon","+18% damage and +4 mana",1.18,0,4,0,0],["Night bloom","+20% damage and 3% shield",1.2,0,0,0.03,0],["Ball lightning","+30% damage and +2 mana",1.3,0,2,0,0],["Flare glass","+32% damage and 0.4s stun",1.32,0.4,0,0,0],["Sundog","+24% damage and 2% shield",1.24,0,0,0.02,0],["Morning hunt","+16% damage and 3% heal",1.16,0,0,0,0.03],["Lightwell","3% shield and +3 mana",1,0,3,0.03,0],["Eclipse","+38% damage",1.38,0,0,0,0],["Photosynthesis","3% heal and +4 mana",1,0,4,0,0.03]];
+const names=['Chain Lightning','Fireball','Ice Storm','Spirit Wolf','Undertide','Moon Gate','Thornwake','Sun Lens'],colors=['#c5acff','#ff9762','#80d7ff','#71edb8','#55f6ee','#bfaaff','#b9fd50','#ffbd62'];
+const patterns=['M24 3 8 22h10L12 37l21-23H22Z','M19 3c2 9-8 11-7 18-2-2-4-4-4-7C-3 35 21 43 31 31c6-7 3-15-2-21 0 6-3 8-3 8S27 8 19 3ZM20 20c-1 6-8 8-3 14m3-14c2 6 8 7 3 14','M20 3v34M5 11l30 18M5 29l30-18M15 6l5 5 5-5M15 34l5-5 5 5M5 17l7-2-2-7m20 24-2-7 7-2M5 23l7 2-2 7M30 8l-2 7 7 2','M4 4l11 8h10L36 4l-2 19-14 14L6 23ZM8 19l8 4M32 19l-8 4M16 29h8l-4 4Z','M3 21Q10 12 20 19T37 15M3 32Q10 23 20 30T37 26M9 11Q16 1 22 10','M25 3A17 17 0 1 0 36 26A15 15 0 0 1 25 3ZM31 7V17M26 12H36','M20 37V16M20 22C8 21 5 13 5 6C16 6 20 12 20 22ZM20 28C30 28 35 21 36 14C27 13 20 18 20 28ZM20 16C16 11 18 6 22 3C25 10 23 13 20 16Z','M20 3V8M37 20H32M20 37V32M3 20H8M8 8L12 12M32 8L28 12M8 32L12 28M32 32L28 28M20 11L29 20L20 29L11 20Z'];
+const pairMap=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4],[0,5],[1,5],[2,5],[3,5],[4,5],[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]];
+const books=names.map(()=>({mk:12,grade:0,rank:0,cat:0,r:Array(9).fill(0)}));
+let school=6,slots=[6,7],level=1,arc=false;
+const $=id=>document.getElementById(id),sum=r=>r.reduce((a,b)=>a+b,0),limit=i=>3-Math.floor(i/3),free=b=>Math.min(12,b.mk)-sum(b.r);
+const fmt=v=>Number(v.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2});
+function glyph(i,size=36){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+patterns[i]+'"/></svg>'}
+function lock(b,i){
+ if(b.r[i]>=limit(i))return 'Fully ranked';
+ if(i>=6&&sum(b.r.slice(6)))return 'One capstone only';
+ if(i>=3&&!b.r[i-3])return 'Needs '+nodes[school*9+i-3][0];
+ const need=[0,3,7][Math.floor(i/3)]-sum(b.r.slice(0,3*Math.floor(i/3)));
+ if(need>0)return 'Spend '+need+' more above';
+ if(!free(b))return b.mk<12?'Next point at MK '+(b.mk+1):'Refund a point';
+ return '';
+}
+function restore(b){
+ const old=b.r;b.r=Array(9).fill(0);
+ for(let i=0;i<9;i++)for(let j=0;j<old[i]&&!lock(b,i);j++)b.r[i]++;
+}
+function preset(b,col){
+ b.r.fill(0);
+ const a=col,z=(a+1)%3,c=(a+2)%3;
+ for(const i of [a,z,c,a+3,a,c+3,z+3,a+6,a+3,a,z,c])if(!lock(b,i))b.r[i]++;
+}
+function equip(slot,id){if(slots[1-slot]===id)slots.reverse();else slots[slot]=id}
+function pairId(){return pairMap.findIndex(p=>p.includes(slots[0])&&p.includes(slots[1]))}
+function gear(b){
+ if(b.cat===4)b.grade=3;
+ if(b.cat>0&&b.cat<5&&!b.grade)b.grade=1;
+ b.rank=b.grade?Math.max(b.rank,1<<(b.grade-1)):0;
+}
+const forms=['Spirit Wolf','Shield Hound','Rift Hart'];
+const gifts=[['Base','Pin','Scent'],['Base','Bulwark','Riposte'],['Base','Pursuit','Rend']];
+const bondTips=[
+ ['Full bites interrupt ordinary foes.','Add 0.18s of stun to each ordinary foe.','Gain 3 mana from each new foe, up to 12 per cast.'],
+ ['Intercept a bolt within 3.3 m of you every 3s. Up to 3 per pack.','Intercept up to 4 bolts per pack, at least 2s apart, within 3.3 m of you.','A block primes one bite for +75% of base. Up to 3 blocks, 3s apart, within 3.3 m.'],
+ ['Rush adds 55% of base damage. The pack shares a 2.4s recovery.','After a rush, switch foes to rush again at 1.6s. The same foe needs 2.4s.','After a rush, the next two ordinary bites against that foe add 22% of base each.']
+];
+const hunts=['Available from the start.','Hunt Sentinel or Bastion.','Hunt Wisp or Specter.'];
+const bond={form:0,choice:[0,0,0],bell:false,gap:10};
+function liveGift(){return books[3].mk>=3?bond.choice[bond.form]:0}
+function pack(base,reach){
+ const f=bond.form,g=liveGift(),normal=base*[1,.72,.88][f];
+ const rush=f===2&&bond.gap>=5&&bond.gap<=17.1&&bond.gap<=reach;
+ const bonus=f===1&&g===2?.75:f===2&&rush?.55:0;
+ const pin=f===0&&g===1?.18:0;
+ return {normal,rush,event:normal+base*bonus,after:normal+(rush&&g===2?.22*base:0),stun:.22+pin,wind:.22*(bond.bell?2:1)+pin,blocks:f===1?(g===1?4:3):0,guard:g===1?2:3,scent:f===0&&g===2?12:0};
+}
+function bondRender(s){
+ $('moon').hidden=school!==3;
+ if(school!==3)return;
+ const f=bond.form,g=liveGift(),mk=books[3].mk,p=s.pack;
+ const slot=slots.indexOf(3);
+ $('bindStatus').textContent=slot<0?'Unbound':(slot?'Right · LT + RB / 2':'Left · LT + LB / 1');
+ $('bondEquip').textContent=slot===0?'Move right':slot===1?'Move left':'Bind left';
+ $('moon').style.setProperty('--tone',['#53ecf2','#ffbb5f','#d799ff'][f]);
+ document.querySelectorAll('[data-form]').forEach((el,i)=>el.setAttribute('aria-pressed',String(f===i)));
+ document.querySelectorAll('[data-gift]').forEach((el,i)=>{
+  el.textContent=gifts[f][i];el.disabled=i>0&&mk<3;el.setAttribute('aria-pressed',String(i===g))
+ });
+ $('bondMk').textContent=mk<3?'Gifts at MK 3':'Gift · MK '+mk;
+ $('effect').textContent=bondTips[f][g];
+ $('bell').checked=bond.bell;
+ $('distanceLabel').hidden=f!==2;
+ $('metres').textContent=fmt(bond.gap)+' m';
+ $('gap').setAttribute('aria-valuetext',fmt(bond.gap)+' metres');
+ $('unlock').textContent=hunts[f]+(f?' Two marks unlock the form. Four and MK 3 unlock gifts.':' Gifts open at Spirit Wolf MK 3.');
+ let values=[['Bite',fmt(p.normal)]],tip='';
+ if(f===0){
+  values.push(['Stun',fmt(p.stun)+'s'],g===2?['Mana cap','+'+p.scent]:['On windup',fmt(p.wind)+'s']);
+  tip=g===2?'Meet four distinct targets for the full mana return, capped by missing mana.':'Interrupt ordinary enemies as they prepare an attack. Bosses resist stun.';
+ }else if(f===1){
+  values.push(['Blocks',p.blocks],g===2?['Primed bite',fmt(p.event)]:['Recovery',p.guard+'s']);
+  tip=g===2?'The block bonus is spent on one bite and cannot stack.':'Stay within reach of incoming bolts. Extra packmates share the block limit.';
+ }else{
+  values.push(['Rush hit',p.rush?fmt(p.event):'Outside'],g===2?['Follow-up',p.rush?fmt(p.after):'No rush']:['New foe',g===1?'1.6s':'2.4s']);
+  tip='A clear 5–17.1 m gap and a ready pack are required. '+(p.rush?'In range.':bond.gap<5?'Start farther away.':'Start closer.');
+ }
+ if(bond.bell)tip+=' Pack Bell trades 20% damage for 35% more hunt range and favors windups. Interrupt stun is '+fmt(p.wind)+'s on ordinary foes.';
+ if(books[3].r[4])tip+=' '+s.count+' packmates share the budget. Values are per bite.';
+ $('impact').innerHTML=values.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
+ $('advice').textContent=tip;
+}
+let artifact=-1;
+function setArtifact(i){artifact=i;bond.bell=i===3}
+const titles=['Prism Fork','Ember Snare','Squall','Pack Bell','Conch Seal','Halo Pearl','Mossmantle','Daybreak'];
+const quarry=['Prism','Weevil','Sentry','','Scorpion','Hornet','Harvester','Specter'];
+const tactic=['Lightning branches through groups and favors active Prisms. Trade 15% damage for 30% more jump range.',
+ 'Fireballs become traps. Trade 20% blast radius for 20% damage. Enemies can set them off before the 1.8s fuse.',
+ 'Ice Storm follows you with 20% faster pulses and 30% less radius.',
+ '',
+ 'Aim down a clear lane to pull foes toward its center. Conch Seal pulls 75% harder and cuts travel time to 1.05s per leg for 14% less damage.',
+ 'Gun hits launch blades at the victim. Dark Moon sweeps nearby instead. Halo Pearl cuts return and sweep times by 22% for 12% less damage.',
+ 'Aim at clear ground. A pod catches one enemy shot or bursts when a foe comes close. Mossmantle trades 18% damage and a shorter planting distance for 30% more blast radius.',
+ 'Hold aim to charge. Release at 30% or more to pierce up to three targets. Opening a menu cancels the charge. Daybreak cuts charge time by 37% for 20% less damage.'];
+function showGear(){
+ const k=school,buttons=k===4?['Ebb','Split Sea','Leech']:k===5?['Dark Moon','Moon Ward','Leech']:k===6?['Furrow','Barkguard','Heartwood']:k===7?['Lighthouse','Starburst','Bright blood']:['Echo','Execute','Leech'];
+ buttons.forEach((n,i)=>$('pre'+i).textContent=n);
+ $('vault').hidden=k===3;
+ $('conch').hidden=k!==4;$('pearl').hidden=k!==5; $('moss').hidden=k!==6;$('daybreak').hidden=k!==7;
+ if(k===3)return;
+ $('focusTitle').textContent=titles[k]+'   /   Legendary focus';
+ $('tactic').textContent=tactic[k];
+ $('hunt').textContent='Hunt '+quarry[k]+' for four marks. Track to earn bonus marks. Press View or Backspace to open hunts in game.';
+ $('focusItem').checked=k===artifact;
+ $('worn').textContent=artifact<0?'One slot for all schools':'Equipped · '+titles[artifact];
+}
+function stats(i){
+ const b=books[i],[a,m,c,d,e,f]=b.r;
+ let cost,damage,cd,reach,count,stun,interval=0,duration=0,heal=0,ward=0;
+ if(i===0){cost=22*(1-.06*c);damage=72*(1+.10*a);cd=6*(1-.08*d);reach=7.6+1.2*m;count=4+2*e;stun=.4+.22*f}
+ if(i===1){cost=30*(1-.08*d);damage=130*(1+.1*a)*(1-.15*e);cd=8*(1-.06*c);reach=4.8+.65*m;count=1+e;stun=.15;heal=4*f}
+ if(i===2){cost=36;damage=29*(1+.09*a);cd=12*(1-.05*c);reach=7.2+1.1*m;count=7+2*e;stun=.65;interval=.7*(1-.08*d);duration=count*interval;ward=5*f}
+ if(i===3){cost=38*(1-.06*c);damage=50*(1+.08*a)*(1-.15*e);cd=15;reach=19+2.5*f;count=1+e;stun=.22;interval=.78*(1-.06*m);duration=10+2*d}
+ const mode=i>=4?(b.r[6]?1:b.r[7]?2:0):0;
+ let distance=0,pull=0,budget=0;
+ if(i===4){cost=32*(1-.06*c);damage=94*(1+.09*a)*(mode===2?.84:1);cd=9*(1-.08*d);reach=2.9+.55*m;distance=16+3.5*e;duration=1.25;pull=1.8;count=1;stun=.28+.12*f}
+ if(i===5){cost=36*(1-.06*c);damage=58*(1+.08*a)*(mode===1?.62:mode===2?.80:1);cd=14*(1-.08*d);count=2+e;budget=4+2*count;reach=mode===1?3.9+.65*m:24+3*m;duration=6+.8*f;interval=mode===1?.70:.58;stun=0}
+ if(i===6){cost=34*(1-.06*c);damage=95*(1+.10*a);cd=13*(1-.07*d);count=3+e;reach=3.1+.36*m;distance=17.5;interval=.42;duration=6.5+1.2*f;stun=.48}
+ if(i===7){cost=32*(1-.06*c);damage=138*(1+.09*a)*(mode===1?.75:1);cd=15*(1-.08*d);count=2+e;reach=.33+.08*m;distance=82;duration=8.5;interval=1.16*(1-.12*f);stun=.16}
+ damage*=(1+.044*(level-1))*(1+.06*Math.sqrt(b.mk-1))*(1+.05*b.grade+.045*Math.log2(1+b.rank));
+ if(arc){cost*=.85;cd*=.8}
+ if(b.cat===1){damage*=1.18;cost*=1.1}
+ if(b.cat===2){damage*=.92;cost*=.78}
+ if(b.cat===3){cd*=.83;reach*=.92}
+ if(b.cat===4){damage*=1.12;reach*=1.15;ward+=4}
+ if(i===artifact){
+  if(i===0){damage*=.85;reach*=1.3}
+  if(i===1){damage*=1.2;reach*=.8}
+  if(i===2){reach*=.70;interval/=1.2;duration=count*interval}
+  if(i===4){pull*=1.75;duration=1.05;damage*=.86}
+  if(i===5){interval*=.78;damage*=.88}
+  if(i===6){distance=6.5;reach*=1.30;damage*=.82}
+  if(i===7){interval*=.63;damage*=.80}
+ }
+ let companion=null;
+ if(i===3){
+  if(bond.bell){damage*=.80;reach*=1.35}
+  companion=pack(damage,reach);
+  damage=companion.normal;
+  stun=companion.stun;
+ }
+ return {damage,cost,cd,reach,count,stun,interval,duration,heal,ward,mode,pull,distance,budget,pack:companion}
+}
+function render(msg=''){
+ const b=books[school],s=stats(school);
+ const focus=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.focus:null;
+ document.documentElement.style.setProperty('--c',colors[school]);
+ showGear();bondRender(s);
+ $('schools').innerHTML=names.map((n,i)=>'<button style="--tone:'+colors[i]+'" data-focus="school'+i+'" data-school="'+i+'" aria-pressed="'+(school===i)+'">'+glyph(i)+'<span>'+n+'<small>MK '+books[i].mk+'　'+(slots.includes(i)?'Slot '+(slots.indexOf(i)+1):'Unbound')+'</small></span></button>').join('');
+ $('which').textContent='School 0'+(school+1)+'　/　Skill tree';
+ $('title').textContent=names[school];$('mk').value=b.mk;
+ $('points').textContent=free(b)+' of '+Math.min(b.mk,12)+' points free';
+ $('tree').innerHTML=b.r.map((r,i)=>{
+  const [n,text]=nodes[school*9+i],why=lock(b,i);
+  const button=(delta,disable)=>'<button data-focus="rank'+i+'x'+delta+'" data-node="'+i+'" data-delta="'+delta+'" aria-label="'+(delta>0?'Learn ':'Refund ')+n+'" '+(disable?'disabled':'')+'>'+(delta>0?'+':'−')+'</button>';
+  return '<div class="node '+(r?'learned':why?'locked':'')+(i>=3&&b.r[i-3]?' linked':'')+'"><span class="idx">'+(i>=6?'Capstone':i>=3?'Tier 02':'Tier 01')+'</span><strong>'+n+'</strong><p>'+text+'</p><div class="rank">'+button(-1,r===0)+'<b>'+r+' / '+limit(i)+'</b><div class="bars">'+Array.from({length:limit(i)},(_,k)=>'<i class="'+(k<r?'lit':'')+'"></i>').join('')+'</div>'+button(1,!!why)+'</div><span class="lock '+(!why?'open':'')+'">'+(why||'Learn · 1 point')+'</span></div>';
+ }).join('');
+ $('message').textContent=msg||'Choose a preset or use + and − to shape this school.';
+ $('earning').textContent='MK '+b.mk+' starts at '+fmt(10*(b.mk-1)*(b.mk+2))+' school XP. '+(b.mk<12?'Each cast earns 20 XP. The next MK takes '+(b.mk+1)+' casts from here.':'The 12-point budget is full. Higher MK still boosts damage.');
+ $('grade').selectedIndex=b.grade;$('rank').value=b.rank;$('rank').disabled=!b.grade;$('rank').min=[0,1,2,4][b.grade];$('cat').selectedIndex=b.cat;
+ $('bonus').textContent=['No catalyst bonus','+18% damage · +10% mana cost','−22% mana cost · −8% damage','−17% cooldown · −8% reach','+12% damage · +15% reach · 4% shield','Loom · After a spell hit, crit to stun two nearby ordinary enemies.','Kilnback · After a spell hit, shoot within 10 m to refill a quarter magazine.','Haven · After a spell hit, shoot two foes or a boss twice to recover 6% HP.','Zenith · After a spell hit, connect at 16 m or from midair for 6 mana and 1.5s off evade.'][b.cat]+(b.cat>=5?' You have 4s to follow up, or 6s if etched.':'');
+ $('classLabel').textContent=arc?'Arcanist':'Standard';
+ $('stats').innerHTML=[[school===3?'Bite damage':'Hit damage',fmt(s.damage)],['Mana',fmt(s.cost)],['Cooldown',fmt(s.cd)+'s'],[['Targets','Shots','Pulses','Pack size','Travel','Blades','Pods','Beams'][school],school===4?fmt(s.distance)+' m':s.count],[['Jump range','Radius','Radius','Hunt range','Radius',s.mode===1?'Orbit':'Range','Burst radius','Beam radius'][school],fmt(s.reach)+' m'],school>=5?['Uptime',fmt(s.duration)+'s']:['Stun',fmt(s.stun)+'s']].map(([k,v])=>'<div class="stat"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+ let detail=[arc?'Arcanist cuts mana cost by 15% and cooldown by 20%.':'Gunner and Medic share the standard spell costs.'];
+ if(school<4&&s.duration)detail.push(fmt(s.duration)+'s duration with '+fmt(s.interval)+'s between '+(school===2?'pulses.':'bites.'));
+ if(school===4)detail.push(fmt(s.duration)+'s per leg. Pull up to '+fmt(s.pull)+' m. One terminal burst for '+fmt(s.damage*.65)+' damage.'+(s.mode===1?' The returning wave can hit again for '+fmt(s.damage*.55)+'.':s.mode===2?' Two paths share the same hit limit.':''));
+ if(school===5)detail.push(s.mode===1?'Sweep up to '+s.count+' nearby foes every '+fmt(s.interval)+'s. Up to '+s.budget+' sweeps.':'Up to '+s.budget+' launches. Return in '+fmt(s.interval)+'s with '+(artifact===5?'0.25':'0.32')+'s shared lock. Fire at a surviving foe.'+(s.mode===2?' First two successful returns each grant 5% shield up to 25%.':''));
+ if(school===6)detail.push('Plant up to '+fmt(s.distance)+' m away.'+(s.mode===1?' Pods run along your aim and pulse again after 0.42s for '+fmt(s.damage*.5)+' damage.':s.mode===2?' Each shot caught grants 4% of max HP as shield.':' Each pod covers 1.12 m around its center.'))
+ if(school===7)detail.push('Range 82 m. '+(s.mode===1?'Fires every '+fmt(s.interval+.21)+'s after the first '+fmt(s.interval)+'s charge while aiming.':'Ready at '+fmt(s.interval*.30)+'s, full power at '+fmt(s.interval)+'s.')+
+  (s.mode===2?' First target takes the beam. The blast hits others within '+fmt(2.2+4*s.reach)+' m for '+fmt(.6*s.damage)+' at full charge.':' Clear sight can line up three hits.'))
+ if(school===3)detail.push(forms[bond.form]+' · '+gifts[bond.form][liveGift()]+'. Echo and execution estimates use a normal bite.');
+ if(s.heal)detail.push('Heal '+s.heal+'% max HP on cast.');
+ if(s.ward)detail.push('Gain '+s.ward+'% max HP as shield on cast.');
+ if(school<4&&b.r[6])detail.push('An echo adds '+fmt(.5*s.damage)+' damage if the target survives.');
+ if(school<4&&b.r[7])detail.push('Execute hits for '+fmt(1.6*s.damage)+' below 35% enemy HP.');
+ if(b.r[8])detail.push('Recover 1% HP per damaging hit, up to 5% per cast.');
+ $('detail').textContent=detail.join(' ');
+ $('slots').innerHTML=slots.map((id,k)=>'<button data-focus="slot'+k+'" data-slot="'+k+'" aria-pressed="'+(id===school)+'"><small>Slot 0'+(k+1)+' · LT + '+(k?'RB':'LB')+'</small><b style="color:'+colors[id]+'">'+(id===3?forms[bond.form]:names[id])+'</b><span>'+(id===school?'Selected school':'Bind '+names[school])+'</span></button>').join('');
+ const active=pairId(),rule=rules[active],first=stats(slots[0]),second=stats(slots[1]);
+ $('res').innerHTML='<b>'+rule[0]+'</b>　'+rule[1]+'<p>Slot 1 → 2 · '+fmt(first.cost+second.cost)+' mana spent. '+(slots[1]===3?forms[bond.form]:names[slots[1]])+' deals '+fmt(second.damage*rule[2])+(slots[1]===3?' on a triggering normal bite.':' on the triggering hit.')+'</p>';
+ $('pairs').innerHTML=pairMap.map(([x,y],i)=>'<button class="pair" data-focus="pair'+i+'" data-pair="'+i+'" aria-pressed="'+(active===i)+'"><div class="pairtop"><span style="color:'+colors[x]+'">'+glyph(x,24)+'</span><span style="color:'+colors[y]+'">'+glyph(y,24)+'</span><small>'+names[x]+' + '+names[y]+'</small></div><h3>'+rules[i][0]+'</h3><span>'+rules[i][1]+'</span></button>').join('');
+ if(focus){
+  let next=document.querySelector('[data-focus="'+focus+'"]');
+  if(next?.disabled&&focus.startsWith('rank'))next=next.parentElement.querySelector('button:enabled');
+  if(next&&!next.disabled)next.focus({preventScroll:true})
+ }
+}
+document.addEventListener('click',ev=>{
+ const btn=ev.target.closest('button');if(!btn||btn.disabled)return;
+ const data=btn.dataset,b=books[school];let msg='';
+ if(data.form!==undefined)bond.form=+data.form;
+ else if(data.gift!==undefined){if(+data.gift===0||books[3].mk>=3)bond.choice[bond.form]=+data.gift}
+ else if(btn.id==='bondEquip')equip(slots[0]===3?1:0,3);
+ else if(data.school!==undefined)school=+data.school;
+ else if(data.preset!==undefined){preset(b,+data.preset);msg=btn.textContent+' preset loaded.'+(b.mk<8?' Reach MK 8 to use its capstone.':'')}
+ else if(data.node!==undefined){
+  const i=+data.node,step=+data.delta,prev=free(b);
+  if(step===1&&!lock(b,i))b.r[i]++;
+  else if(step===-1&&b.r[i]){b.r[i]--;restore(b);msg='Refunded '+(free(b)-prev)+' point'+(free(b)-prev===1?'':'s')+'.'}
+ }else if(data.slot!==undefined)equip(+data.slot,school);
+ else if(data.pair!==undefined){slots=pairMap[+data.pair].slice();school=slots[0];msg='Pair equipped. Swap order to compare the second hit.'}
+ else if(btn.id==='swap')slots.reverse();
+ else if(btn.id==='reset'){b.r.fill(0);msg='Ranks cleared for '+names[school]+'.'}
+ render(msg);
+});
+document.addEventListener('change',ev=>{
+ const t=ev.target,b=books[school];let msg='';
+ const clamp=()=>Math.min(+t.max,Math.max(+t.min,Math.floor(+t.value||0)));
+ if(t.id==='level'){level=clamp();t.value=level}
+ else if(t.id==='bell'||t.id==='focusItem')setArtifact(t.checked?school:-1);
+ else if(t.id==='spec')arc=!!t.selectedIndex;
+ else if(t.id==='mk'){b.mk=clamp();if(school===3&&b.mk<3)bond.choice.fill(0);const before=sum(b.r);restore(b);if(sum(b.r)<before)msg='Ranks adjusted to fit the lower MK.'}
+ else if(t.id==='grade'){b.grade=t.selectedIndex;if((!b.grade&&b.cat<5)||b.grade<3&&b.cat===4)b.cat=0}
+ else if(t.id==='rank')b.rank=clamp();
+ else if(t.id==='cat')b.cat=t.selectedIndex;
+ else return;
+ gear(b);render(msg)
+});
+$('gap').addEventListener('input',ev=>{bond.gap=Number(ev.target.value);bondRender(stats(3))});
+render();
+</script></body></html>

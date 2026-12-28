@@ -1,0 +1,205 @@
+[
+  {
+    "name": "foxfire_hull",
+    "triangles": 3064,
+    "sections": 8,
+    "bytes": 203862,
+    "sha256": "cde31c06cfce69f71b867e1e0b1ce00873b4e1ae7235b901b3aa4c3d31f97f01"
+  },
+  {
+    "name": "foxfire_mask",
+    "triangles": 2090,
+    "sections": 8,
+    "bytes": 136771,
+    "sha256": "0e6f3decf834befb1470f8b1b891915ccfac40b19fed61d46f3a40556b5dc798"
+  },
+  {
+    "name": "foxfire_earl",
+    "triangles": 266,
+    "sections": 6,
+    "bytes": 17673,
+    "sha256": "be65da02dfe9c8b4a23b0397f0dac72f88b8c0a0bcabfc38ad13bd6f16b0a18a"
+  },
+  {
+    "name": "foxfire_earr",
+    "triangles": 266,
+    "sections": 6,
+    "bytes": 17644,
+    "sha256": "aadf4b9a377fb1aef87d301de4e5a6a755db970e3ba46da0a35b4a0f77e26bb0"
+  },
+  {
+    "name": "foxfire_brush1",
+    "triangles": 874,
+    "sections": 6,
+    "bytes": 62216,
+    "sha256": "46ca5749d0b3b79d7b250a9210ec4f58d9e4b1bbb9dacd0526fe789c46a50ce1"
+  },
+  {
+    "name": "foxfire_brush2",
+    "triangles": 874,
+    "sections": 6,
+    "bytes": 63294,
+    "sha256": "4d9f6a512835bee93139211d0577a007f09f2c3753666e299a0f72b64dcb30c9"
+  },
+  {
+    "name": "foxfire_brush3",
+    "triangles": 422,
+    "sections": 2,
+    "bytes": 31096,
+    "sha256": "50c5b3ce6e6e7efed29df529a6378a620d2a35e564ce82aa2eb84fcd2780c46f"
+  },
+  {
+    "name": "foxfire_forel",
+    "triangles": 438,
+    "sections": 7,
+    "bytes": 29543,
+    "sha256": "2cf8b4fbe5f14578dd07d2ebc9d384ba729242f1eb28ea9140dacd3081235b67"
+  },
+  {
+    "name": "foxfire_forel_shin",
+    "triangles": 480,
+    "sections": 5,
+    "bytes": 32522,
+    "sha256": "4646c1f6f246b0604997589c32c77942c1fefb359f42a11417a825e9182d610b"
+  },
+  {
+    "name": "foxfire_forel_paw",
+    "triangles": 286,
+    "sections": 3,
+    "bytes": 18697,
+    "sha256": "aabba69c19a2068cab8222e04ab0690ac569d22c07c1e57b58850cc1415b8c33"
+  },
+  {
+    "name": "foxfire_forer",
+    "triangles": 438,
+    "sections": 7,
+    "bytes": 28945,
+    "sha256": "4ef69da9be4103a047fb9217f6f8a7f7bdcf244228a1f32773e1e61037f07e9a"
+  },
+  {
+    "name": "foxfire_forer_shin",
+    "triangles": 480,
+    "sections": 5,
+    "bytes": 32033,
+    "sha256": "213533d899faa9fc6930a48b23fab4dbb598ed04c2968e0d7dfd4f43675a1ee9"
+  },
+  {
+    "name": "foxfire_forer_paw",
+    "triangles": 286,
+    "sections": 3,
+    "bytes": 18697,
+    "sha256": "aabba69c19a2068cab8222e04ab0690ac569d22c07c1e57b58850cc1415b8c33"
+  },
+  {
+    "name": "foxfire_hindl",
+    "triangles": 438,
+    "sections": 7,
+    "bytes": 29551,
+    "sha256": "5240b2c61a0b63aa16f550b4a60b1069bc687c976274b271a8bd10fb7cb80e3b"
+  },
+  {
+    "name": "foxfire_hindl_shin",
+    "triangles": 480,
+    "sections": 5,
+    "bytes": 32434,
+    "sha256": "31dde8776e5a5a2c1830449e8f60f94bd7824d40af5e79fc215ac9fac9cf917a"
+  },
+  {
+    "name": "foxfire_hindl_paw",
+    "triangles": 286,
+    "sections": 3,
+    "bytes": 18697,
+    "sha256": "aabba69c19a2068cab8222e04ab0690ac569d22c07c1e57b58850cc1415b8c33"
+  },
+  {
+    "name": "foxfire_hindr",
+    "triangles": 438,
+    "sections": 7,
+    "bytes": 28953,
+    "sha256": "699944b2b9b1067a1f1bddb109e386187cffbded4fbdf4bcb8961e690c90b764"
+  },
+  {
+    "name": "foxfire_hindr_shin",
+    "triangles": 480,
+    "sections": 5,
+    "bytes": 31945,
+    "sha256": "f8955d3ade1754d2c5dc02e137cd2272241cea6aaf8f0c17f90174e11da1dc03"
+  },
+  {
+    "name": "foxfire_hindr_paw",
+    "triangles": 286,
+    "sections": 3,
+    "bytes": 18697,
+    "sha256": "aabba69c19a2068cab8222e04ab0690ac569d22c07c1e57b58850cc1415b8c33"
+  },
+  {
+    "name": "peal_crown",
+    "triangles": 4044,
+    "sections": 6,
+    "bytes": 294256,
+    "sha256": "974d986263af721fcfe2617b1191bd3a76b277973a88b97b7dd37d7847bd56f4"
+  },
+  {
+    "name": "peal_cup",
+    "triangles": 6152,
+    "sections": 6,
+    "bytes": 453704,
+    "sha256": "270cc1ae223b6ebc287fc056d9f0492a841360d6def160f795449f4077e51610"
+  },
+  {
+    "name": "peal_clapper",
+    "triangles": 646,
+    "sections": 4,
+    "bytes": 48401,
+    "sha256": "b41549720c5c0d3fa4f9b7b67b6b8ae72f1b3995e6a9b772724b7545cd67cff0"
+  },
+  {
+    "name": "peal_ripple",
+    "triangles": 936,
+    "sections": 2,
+    "bytes": 72584,
+    "sha256": "0d5a68b684d16503fde29e3abaff648b37f2ff966003a3e704490332f88392e8"
+  },
+  {
+    "name": "peal_note1",
+    "triangles": 768,
+    "sections": 4,
+    "bytes": 54144,
+    "sha256": "df83321eed1ed59ea8c0a0930b823cf2c3e195f7219d70d18f518de0d7bf16a8"
+  },
+  {
+    "name": "peal_note2",
+    "triangles": 768,
+    "sections": 4,
+    "bytes": 54167,
+    "sha256": "98bb3eb1fc4afe09eab0490bac46ecddbf8df70c010c3b9344e2623f17fe65e7"
+  },
+  {
+    "name": "peal_note3",
+    "triangles": 768,
+    "sections": 4,
+    "bytes": 53940,
+    "sha256": "b34bb8dfb34229f6481fe4f35b028e20f7cc9c18ce77ae49f7f5753b9db6bb09"
+  },
+  {
+    "name": "peal_note4",
+    "triangles": 768,
+    "sections": 4,
+    "bytes": 54157,
+    "sha256": "c25cfff9716c3a60e481d0982f19d58d3f5dbd70a681358420225d8ace580a6e"
+  },
+  {
+    "name": "peal_note5",
+    "triangles": 768,
+    "sections": 4,
+    "bytes": 54075,
+    "sha256": "8775ccd1cac2df4d227e99eab2935a6bb6b7c19878f73d336cb604687db06fa2"
+  },
+  {
+    "name": "peal_note6",
+    "triangles": 768,
+    "sections": 4,
+    "bytes": 54114,
+    "sha256": "62f6c1bd0e52a0abe8db3cd9c8203715f669f48d23fab9f33d6c367226b402e6"
+  }
+]

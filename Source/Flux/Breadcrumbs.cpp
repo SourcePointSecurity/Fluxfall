@@ -1,0 +1,238 @@
+#include "Breadcrumbs.h"
+#include "Field.h"
+#include "Type.h"
+#include "Engine/Canvas.h"
+#include "Engine/World.h"
+#include "Camera/CameraComponent.h"
+
+namespace HeadingHints
+{
+using G=FBreadcrumbs::EGoal;
+using M=FBreadcrumbs::EFocus;
+static bool Fork(const AField& F){return F.Courier.Step==FRelayRun::EStep::Fork;}
+static bool Two(const AField& F){return Fork(F)&&F.Courier.Stops.IsValidIndex(F.Courier.Path.Alternate);}
+static bool Case(const AField& F){return !F.Courier.Running()&&F.Cabinet.Stand.IsValid()&&F.Cabinet.Wave==F.P->Wave;}
+static const TCHAR* Name(G Goal)
+{
+    switch(Goal)
+    {
+        case G::Relay:return TEXT("RELAY");
+        case G::Start:return TEXT("START");
+        case G::GateA:return TEXT("GATE A");
+        case G::GateB:return TEXT("GATE B");
+        case G::Finish:return TEXT("FINISH");
+        case G::Enemy:return TEXT("ENEMY");
+        case G::Survey:return TEXT("SURVEY");
+        case G::Chest:return TEXT("BOX");
+        case G::Valve:return TEXT("VALVE");
+        default:return TEXT("");
+    }
+}
+static G Select(AField& F,M Mode,FVector& Place,bool Hidden,G Last)
+{
+    const auto& Run=F.Courier;
+    if(Run.Running())
+    {
+        bool SideB=Two(F)&&Mode==M::Second;
+        if(Two(F)&&Mode==M::Auto&&Run.Stops.IsValidIndex(Run.Path.Via))
+        {
+            SideB=FBreadcrumbPath::PreferB((Run.Stops[Run.Path.Via]-F.GetActorLocation()).Size2D(),
+                (Run.Stops[Run.Path.Alternate]-F.GetActorLocation()).Size2D(),
+                Last==G::GateA?1:Last==G::GateB?2:0);
+        }
+        const int Slot=Fork(F)?SideB?Run.Path.Alternate:Run.Path.Via:Run.Path.Finish;
+        if(!Run.Stops.IsValidIndex(Slot))return G::None;
+        Place=Run.Stops[Slot];
+        return !Fork(F)?G::Finish:SideB?G::GateB:G::GateA;
+    }
+    if(F.Sluice.Destination(F,Place))return G::Valve;
+    if(Mode==M::Strongbox&&Case(F))
+    {
+        Place=F.Cabinet.Place+F.Cabinet.Facing*216.;
+        return G::Chest;
+    }
+    const auto& Scan=F.Soundings;
+    if(Scan.Track&&Scan.Next>=0&&Scan.Next<Scan.Count&&Scan.Next<3&&Scan.Rig[Scan.Next].IsValid())
+    {
+        Place=Scan.Site[Scan.Next];return G::Survey;
+    }
+    if(Hidden)
+    {
+        Place=F.Bots[0].Pos;return G::Enemy;
+    }
+    if(F.LineOps.Present){Place=F.LineOps.Site;return G::Relay;}
+    if(Run.Step==FRelayRun::EStep::Offer&&Run.Stops.IsValidIndex(Run.Path.Start))
+    {
+        Place=Run.Stops[Run.Path.Start];return G::Start;
+    }
+    return G::None;
+}
+}
+
+void FBreadcrumbs::Reset()
+{
+    const bool Off=Mode==EFocus::Off;
+    Classic=FParse::Param(FCommandLine::Get(),TEXT("ClassicGuidance"));
+    Mode=Off?EFocus::Off:EFocus::Auto;Goal=EGoal::None;
+    Hidden=Refresh=Steady=0;Obstructed=false;Path.Reset();Other.Reset();
+}
+
+void FBreadcrumbs::Cycle(AField& F)
+{
+    if(Classic||F.Proof.Active||F.Practice)return;
+    using namespace HeadingHints;
+    if(Mode==EFocus::Off)Mode=EFocus::Auto;
+    else if(Mode==EFocus::Auto&&Two(F))Mode=EFocus::First;
+    else if(Mode==EFocus::First&&Two(F))Mode=EFocus::Second;
+    else if(Mode==EFocus::Auto&&Case(F))Mode=EFocus::Strongbox;
+    else Mode=EFocus::Off;
+    Tick(F,0,true);
+}
+
+void FBreadcrumbs::Tick(AField& F,float Dt,bool Force)
+{
+    using namespace HeadingHints;
+    if(Classic||Mode==EFocus::Off||!F.P||!F.Ready||F.Practice||F.Proof.Active||F.Dead||F.Clear||F.Wait>0)
+    {
+        Goal=EGoal::None;Path.Reset();Other.Reset();Hidden=Refresh=Steady=0;Obstructed=false;return;
+    }
+    if((Mode==EFocus::Strongbox&&!Case(F))||((Mode==EFocus::First||Mode==EFocus::Second)&&!Two(F)))Mode=EFocus::Auto;
+
+    // Only reveal an existing radar contact once the fight has stalled.
+    // The chart and ring retain the original enemy bearings.
+    const bool Last=!F.Left&&!F.BossPending&&F.Bots.Num()==1&&F.Bots[0].HP>0&&!F.Bots[0].Cloaked&&
+        IsValid(F.Bots[0].Actor)&&!F.Bots[0].Actor->IsHidden();
+    Hidden=Last?Hidden+Dt:0.f;
+    const auto Here=F.GetActorLocation();
+    if((Refresh-=Dt)>0&&!Force&&!(Goal==EGoal::Enemy&&!Last)&&
+       (Path.Legs.Num()<2||((Path.Legs[1]-Here).Size2D()>118.&&FBreadcrumbPath::Straight(F.Nav,Here,Path.Legs[1]))))
+        return;
+    const float Passed=Force?0.f:FMath::Clamp(.16f-Refresh,0.f,.21f);
+    Refresh=.16f;
+    if(Last)
+    {
+        const auto Eye=F.Eye->GetComponentLocation();
+        const auto& B=F.Bots[0];
+        const FCollisionQueryParams Q(NAME_None,false,&F);
+        if(!F.GetWorld()->LineTraceTestByChannel(Eye,B.At(108),ECC_Visibility,Q)||
+           !F.GetWorld()->LineTraceTestByChannel(Eye,Wildhunt::Aim(B),ECC_Visibility,Q))Hidden=0;
+    }
+    FVector Place{};
+    const auto New=HeadingHints::Select(F,Mode,Place,Last&&Hidden>=1.8f,Goal);
+    const bool Same=Goal==New&&(Place-Destination).Size2D()<125.;
+    if(!Same)Steady=0;
+    Goal=New;
+    Destination=Place;
+    if(New==EGoal::None||!Path.Build(F.Nav,Here,Place,Same))
+    {
+        Path.Reset();Other.Reset();Obstructed=false;Steady=0;return;
+    }
+    if(Two(F)&&F.Courier.Stops.IsValidIndex(F.Courier.Path.Via))
+    {
+        const int OtherIndex=Goal==EGoal::GateA?F.Courier.Path.Alternate:F.Courier.Path.Via;
+        Other.Build(F.Nav,Here,F.Courier.Stops[OtherIndex],Same);
+    }
+    else Other.Reset();
+    Obstructed=Path.Legs.Num()>2;
+    Steady=Obstructed?Steady+Passed:0;
+}
+
+bool FBreadcrumbs::Guided(FVector Target)const
+{
+    return Goal!=EGoal::None&&Path.Legs.Num()>2&&Obstructed&&(Target-Destination).Size2D()<50.;
+}
+
+static bool StageHidden(const AField& F)
+{
+    return F.Menu||F.Dead||F.Clear||F.Wait>0||F.Firing||F.SpellAim||F.Reload>0||F.Aim>.35f||
+        F.SinceHit<.7f||F.Hurt>0||F.Hit>0||F.Quick.Active||F.Cast>0||F.Slip.Traveling()||F.Cabinet.Near||F.Foundry.Heat.Busy()||
+        F.ToastTime>0||F.BossReportTime>0||F.ContractFlash>0||F.Courier.Banner>0||F.LineOps.Rewards>0;
+}
+bool FBreadcrumbs::Visible(const AField& F)const
+{
+    const bool Valve=Goal==EGoal::Valve;
+    if((!Valve&&!Obstructed)||Path.Legs.Num()<(Valve?2:3)||StageHidden(F)||F.Sluice.Near>=0)return false;
+    if(Goal==EGoal::Enemy&&(!F.Bots.Num()||F.Bots.Num()>1||F.Bots[0].Cloaked))return false;
+    const auto Here=F.GetActorLocation();
+    const auto Ahead=Destination-Here;
+    const bool OtherFloor=F.Sluice.District>=0&&FMath::Abs(Destination.Z-(Here.Z-98.))>210.;
+    if((!OtherFloor&&Ahead.Size2D()<385.)||(Path.Legs[1]-Here).Size2D()<90.||!FBreadcrumbPath::Straight(F.Nav,Here,Path.Legs[1]))return false;
+    if(Goal==EGoal::Relay||Goal==EGoal::Start)
+    {
+        // No automatic nag while exploring or looking away from an optional objective.
+        if(Steady<.75f||FMath::Abs(FRotator::NormalizeAxis(Ahead.Rotation().Yaw-F.GetControlRotation().Yaw))>53.)return false;
+    }
+    for(const auto& Z:F.Zones)if(!Z.Wave&&FVector::DistSquared2D(Here,Z.Pos)<FMath::Square(Z.Radius+95.f))return false;
+    for(const auto& B:F.Bots)if(B.Wind>0||B.Dash>0)return false;
+    return true;
+}
+
+void FBreadcrumbs::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas,bool Chart)const
+{
+    using namespace HeadingHints;
+    if(Classic||F.Practice||F.Proof.Active||!F.Ready||F.Dead||F.Clear)return;
+    const float U=FMath::Min(Canvas.SizeX/1280.f,Canvas.SizeY/720.f);
+    const float C=Canvas.SizeX*.5f/U,Y=Canvas.SizeY*.5f/U;
+    const FLinearColor Ink(.0024f,.0086f,.0203f,1),Paper(.87f,.958f,1),Glow(.14f,.94f,.92f);
+    auto Line=[&](FVector2D P,FVector2D Q,float Width,FLinearColor Color)
+    {
+        HUD.DrawLine(P.X*U,P.Y*U,Q.X*U,Q.Y*U,Color,FMath::Max(1.f,Width*U));
+    };
+    auto Label=[&](FString S,float X,float At,float Size,FLinearColor Color,bool Centered)
+    {
+        FluxText(&Canvas,S,X*U,At*U,Size*U,Color,Centered);
+    };
+    if(Chart)
+    {
+        if(F.Foundry.Panel||F.TrailHunt.Details||F.Soundings.Panel||F.Dossier.Active)return;
+        const auto Focus=Goal==EGoal::Valve?TEXT("VALVE"):Mode==EFocus::Off?TEXT("OFF"):Mode==EFocus::Auto?TEXT("AUTO"):TEXT("PINNED");
+        const auto Next=Mode==EFocus::Off?TEXT("AUTO"):Mode==EFocus::First?TEXT("B"):
+            Mode!=EFocus::Auto?TEXT("OFF"):Two(F)?TEXT("A"):Case(F)?TEXT("BOX"):TEXT("OFF");
+        const auto Status=FString::Printf(TEXT("L3 / T    Route    %s   >   %s"),Focus,Next);
+        Label(Status,C-48,Y-301,16,Glow,false);
+        if(Path.Legs.Num()<2||Goal==EGoal::None)return;
+        const auto Info=FString::Printf(TEXT("%s    %dm"),Name(Goal),FMath::CeilToInt32(Path.Length/100.));
+        Label(Info,C+385,Y-301,16,Paper,true);
+        auto At=[&](FVector P)
+        {
+            const float K=548.f/(FluxWorldHalf*2);
+            return FVector2D(C+220+P.Y*K,Y-P.X*K);
+        };
+        // All pins are painted by the original map after the path.
+        if(Two(F))for(int Pass=0;Pass<2;++Pass)
+        for(int I=1;I<Other.Legs.Num();++I)
+        {
+            auto Start=Other.Legs[I-1],End=Other.Legs[I];
+            if(!F.Sluice.Segment(F,Start,End))continue;
+            const auto A=At(Start),B=At(End);
+            Line(A,B,Pass?1.6f:3.5f,Pass?Paper:Ink);
+        }
+        for(int Pass=0;Pass<2;++Pass)
+        for(int I=1;I<Path.Legs.Num();++I)
+        {
+            auto Start=Path.Legs[I-1],End=Path.Legs[I];
+            if(!F.Sluice.Segment(F,Start,End))continue;
+            const auto A=At(Start),B=At(End);
+            if(!Pass){Line(A,B,5.1f,Ink);continue;}
+            const auto D=B-A;
+            const int N=FMath::Clamp(FMath::RoundToInt32(D.Size()/14.),1,48);
+            for(int K=0;K<N;++K)
+                Line(A+D*(double(K)/N),A+D*((K+(K+1==N?1.:.76))/N),2.45f,Glow);
+            if(I>1)HUD.DrawRect(Paper,(A.X-2)*U,(A.Y-2)*U,4*U,4*U);
+        }
+        return;
+    }
+    if(!Visible(F))return;
+    const auto Turn=Path.Legs[1]-F.GetActorLocation();
+    const double Angle=FMath::DegreesToRadians(Turn.Rotation().Yaw-F.GetControlRotation().Yaw);
+    const FVector2D D(FMath::Sin(Angle),-FMath::Cos(Angle)),R(-D.Y,D.X);
+    const FVector2D Hub(C-51,Y+118);
+    HUD.DrawRect(Ink,(C-69)*U,(Y+102)*U,138*U,32*U);
+    Line(Hub-D*9.,Hub+D*9.,3.3f,Paper);
+    for(int I:{-1,1})Line(Hub+D*9.,Hub+R*(7.*I),3.7f,Glow);
+    const int Metres=FMath::Max(1,FMath::CeilToInt32(Turn.Size2D()*.01));
+    const double Rise=Path.Legs[1].Z-(F.GetActorLocation().Z-98.);
+    const auto* Verb=F.Sluice.District>=0&&Rise>115.?TEXT("RAMP UP"):F.Sluice.District>=0&&Rise< -115.?TEXT("RAMP DOWN"):Name(Goal);
+    Label(Verb,C+15,Y+102,13,Paper,true);
+    Label(FString::Printf(TEXT("Turn in %dm"),Metres),C+15,Y+117,14,Paper,true);
+}
