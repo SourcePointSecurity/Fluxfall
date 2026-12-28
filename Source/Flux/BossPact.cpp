@@ -78,6 +78,7 @@ bool FBossPact::Warn(AField& F,FHostile& B)
     !FluxContact::GroundPath(&F,Floor,At)))continue;
   F.Zone(At,BossPact::Radius(Electric),BossPact::Power(Wave,Warden),Delay);
   auto& Z=F.Zones.Last();
+  Z.BossStrike=true;
   Z.Element=Electric?Sunforge::EMark::Storm:Sunforge::EMark::Fire;
   Z.PactId=MarkId;
   const auto Contact=At+FVector(0,0,26);

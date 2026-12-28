@@ -95,7 +95,7 @@ void FSwarmRun::Begin(AField& F)
     Kind=Endless::Front(uint32(F.Seed),District,0);
     // Left always counts *all* remaining regulars across the three fronts.
     // Hold the native boss latch until the signalled third-surge deployment.
-    F.Left=Endless::Horde(District);
+    F.Left=F.Opening.Siege.Enabled?3*FluxSiege::Front(District):Endless::Horde(District);
     F.BossPending=true;
     F.Spawn=District<=10?.62f:1.65f;
 }
@@ -209,7 +209,17 @@ void FSwarmRun::Release(AField& F)
         }
     }
     F.Spawn=Endless::Cadence(District,Kind,Clock.Issued,Escort);
-    if(!F.HasBoss&&!Escort)F.Spawn=F.Orders.State.NextArrival(F.Spawn);
+    if(F.Opening.Siege.Enabled&&!Escort)
+    {
+        const int Batch=FluxSiege::Front(District)/3;
+        F.Spawn=FluxSiege::Delay(Clock.Issued);
+        if(Clock.Issued%Batch==0&&Clock.Issued<3*Batch)
+        {
+            F.Spawn=4.5f;
+            F.Message(FString::Printf(TEXT("NEXT WAVE   /   %d OF 9"),3*Clock.Surge+Clock.Issued/Batch+1),10);
+        }
+    }
+    else if(!F.HasBoss&&!Escort)F.Spawn=F.Orders.State.NextArrival(F.Spawn);
 }
 
 void FSwarmRun::Unlink(AField& F)
@@ -379,8 +389,8 @@ bool FSwarmRun::Step(AField& F,float Dt)
         Rest(F,Dt);
         return true;
     }
-    const int Quota=Endless::Quota(District,Clock.Surge);
-    if(Clock.Surge<2&&Clock.Issued>=Quota)
+    const int Quota=F.Opening.Siege.Enabled?FluxSiege::Front(District):Endless::Quota(District,Clock.Surge);
+    if(Clock.AtBreak(Quota))
     {
         if(F.Bots.IsEmpty())
         {
@@ -393,7 +403,7 @@ bool FSwarmRun::Step(AField& F,float Dt)
     if(F.Bots.Num()>=Endless::Cap(District,Clock.Surge,Clock.Finale))return true;
     if(!Pending)
     {
-        Chief=Clock.Surge==2&&!Clock.Finale&&F.Left<=Endless::Escort(District,F.HasBoss);
+        Chief=Clock.CallBoss(F.Left,Endless::Escort(District,F.HasBoss));
         if(Chief&&F.Bots.Num()>2)return true;
         const float Warning=Chief?1.18f:.42f;
         if(F.Spawn>Warning)return true;

@@ -5,7 +5,7 @@ from urllib.parse import unquote
 from Editions import VERSION, PAGES
 
 ROOT = Path(__file__).resolve().parents[1]
-ROOT_FILES = ('Build.cmd', 'Play.cmd', 'Flux.uproject', 'README.md', 'Skills.md',
+ROOT_FILES = ('QA/FluxSiege12.cpp', 'Build.cmd', 'Play.cmd', 'Flux.uproject', 'README.md', 'Skills.md',
               'Arcanum.md', 'Starfall.md', 'Relics.md', 'Paths.md', 'Glassworks.md', 'Orders.md', 'Prismforge.md', 'Rootwake.md', 'Ironwork.md', 'Lens.md', 'Whitecap.md', 'Lodestar.md', 'Galleria.md', 'Afterimage.md', 'Breakwater.md', 'Pathfinder.md', 'Crosswind.md', 'Solarium.md', 'Headwater.md', 'Heirloom.md', 'Studio.md', 'Launch.md', 'Fieldbook.md', 'Start Here.html', 'Build/Windows/Application.ico', 'Verify.ps1', 'Capture.ps1', 'VerifyPackage.ps1',
               'PackageWindows.ps1', '.gitignore')
 ROOT_FILES += tuple(page+'.md' for _,page,_ in PAGES)

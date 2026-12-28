@@ -54,7 +54,7 @@ static void Beam(AField& F,FHostile& B,float Dt)
     if(R.Heat.Step(Dt,Clear&&Gap<Radius*Radius&&Free(F,R.Source,Here),Gap))
     {
         ++R.Contacts;
-        F.TakeHit(F.HasBoss?18.f:13.f);
+        F.TakeHit(F.HasBoss?18.f:13.f,true);
     }
     R.Clock-=Dt;
     if(R.Clock<=0&&Clear)

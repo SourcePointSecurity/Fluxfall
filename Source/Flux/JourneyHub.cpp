@@ -1,4 +1,5 @@
 #include "JourneyHub.h"
+#include "Continuity.h"
 #include "Field.h"
 #include "Hero.h"
 #include "AudioFX.h"
@@ -19,16 +20,91 @@ const TCHAR* FJourneyHub::Title(int32 Mode)
 
 UFluxSave* FJourneyHub::Preview(AField& F,int32 Mode)
 {
-    if(!FluxJourney::Valid(Mode))return nullptr;
-    if(F.P->JourneyId==Mode)return F.P.Get();
-    if(!F.Test&&!F.Automation&&!GIsAutomationTesting&&!IsRunningCommandlet())
-        return UFluxSave::Load(Mode);
-    // Even selecting a different mode from a scripted title must never
-    // open a local slot. The save backend tests have their own memory stores.
-    auto* Fresh=NewObject<UFluxSave>();
-    Fresh->JourneyId=Mode;
-    Fresh->Normalize();
-    return Fresh;
+    if(F.P->JourneyId==Mode&&FluxJourney::ValidProfile(F.P->ProfileSlot))return F.P.Get();
+    return F.PreviewSlot(Mode,0);
+}
+
+UFluxSave* AField::PreviewSlot(int32 Mode,int32 Slot)
+{
+    if(!FluxJourney::Valid(Mode)||!FluxJourney::ValidProfile(Slot)||Practice||Proof.Active)return nullptr;
+    const int32 Index=Mode*FluxJourney::ProfilesPerMode+Slot;
+    if(SlotFiles.Num()<=Index)SlotFiles.SetNum(FluxJourney::Count*FluxJourney::ProfilesPerMode);
+    auto& Entry=SlotFiles[Index];
+    if(P&&P->JourneyId==Mode&&P->ProfileSlot==Slot)Entry=P;
+    if(!Entry)
+    {
+        // Browsing is read-only. Simulated title input never opens player storage.
+        if(!Test&&!Automation&&!GIsAutomationTesting&&!IsRunningCommandlet())
+            Entry=UFluxSave::Load(Mode,Slot);
+        else
+        {
+            Entry=NewObject<UFluxSave>();
+            Entry->JourneyId=Mode;
+            Entry->ProfileSlot=Slot;
+            Entry->Normalize();
+        }
+    }
+    return Entry.Get();
+}
+
+bool AField::SelectSlot(int32 Mode,int32 Slot)
+{
+    Journey.Notice.Reset();
+    if(!P||Ready||Practice||Proof.Active)return false;
+    auto* Target=PreviewSlot(Mode,Slot);
+    if(!Target||Target->JourneyId!=Mode||Target->ProfileSlot!=Slot)
+    {
+        Journey.Notice=TEXT("Unable to open that profile.");
+        return false;
+    }
+    if(Target->ReadOnly())
+    {
+        Journey.Notice=TEXT("Protected checkpoint. Select another profile.");
+        return false;
+    }
+    if(Target!=P.Get()&&SavePending&&!P->ReadOnly())Store();
+    JourneyFiles.SetNum(FluxJourney::Count);
+    JourneyFiles[Mode]=Target;
+    Journey.Screen.Selected=Mode;
+    if(!Journey.Choose(*this))return false;
+    Journey.Screen.Open=false;
+    GateMode=Mode;
+    GateSlot=Slot;
+    return true;
+}
+bool AField::DeleteSlot(int32 Mode,int32 Slot)
+{
+    Journey.Notice.Reset();
+    if(!P||Ready||Practice||Proof.Active||!GateEnabled||GatePage!=1||
+       GateMode!=Mode||GateSlot!=Slot)return false;
+    UFluxSave* Target=PreviewSlot(Mode,Slot);
+    if(!Target||Target->JourneyId!=Mode||Target->ProfileSlot!=Slot||Target->ReadOnly()||
+       (!Target->CampaignSeed&&!Target->SaveRevision()))
+    {
+        Journey.Notice=TEXT("Only occupied, writable slots can be deleted.");
+        return false;
+    }
+    if(!Test&&!Automation&&!GIsAutomationTesting&&!IsRunningCommandlet()&&
+        !FFluxContinuity::EraseLocal(*Target))
+    {
+        Journey.Notice=TEXT("Delete failed. Check storage and restart before retrying.");
+        return false;
+    }
+    if(JourneyFiles.IsValidIndex(Mode)&&JourneyFiles[Mode].Get()==Target)JourneyFiles[Mode]=nullptr;
+    SlotFiles[Mode*FluxJourney::ProfilesPerMode+Slot]=nullptr;
+    if(P.Get()==Target)
+    {
+        // Returning to the title or quitting must never autosave a deleted operator.
+        P=NewObject<UFluxSave>();
+        P->JourneyId=Mode;
+        P->ProfileSlot=INDEX_NONE;
+        P->Normalize();
+        SavePending=false;
+        SaveFail=false;
+        Quick.Reset();
+        Deck.Selected=P->Hero;
+    }
+    return true;
 }
 void FJourneyHub::Begin(AField& F)
 {
@@ -234,3 +310,271 @@ void FJourneyHub::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
     Type(TEXT("A  /  SPACE     Select"),640,677,20,Active,true);
     Type(TEXT("B  /  ESC     Back"),1020,677,19,White);
 }
+
+namespace LaunchGate
+{
+    static FluxTitle::FRect Card(int32 Page,int32 Id)
+    {
+        if(Page)return {52.f+598*(Id%2),158.f+87*(Id/2),578,76};
+        return {52.f+398*Id,158,380,419};
+    }
+}
+void AField::GateInput(APlayerController& PC)
+{
+    using Action=FluxTitle::EAction;
+    auto Press=[&](FKey Key){return PC.WasInputKeyJustPressed(Key);};
+    auto TickSound=[&](){FluxSound(GetWorld(),13);};
+    const bool RemoveKey=Press(EKeys::Gamepad_FaceButton_Left)||Press(EKeys::Delete);
+    if(Journey.DeletePrompt){
+        const bool CancelDelete=Press(EKeys::Escape)||Press(EKeys::Gamepad_FaceButton_Right)||
+            Press(EKeys::Enter)||Press(EKeys::SpaceBar)||Press(EKeys::Gamepad_FaceButton_Bottom)||Pointer.Hit(319,402,312,56);
+        const bool ConfirmDelete=GateClock>=Journey.DeleteReady&&(RemoveKey||Pointer.Hit(649,402,312,56));
+        if(CancelDelete||ConfirmDelete){
+            Journey.DeletePrompt=false;
+            Journey.StickReady=false;
+            Journey.Notice.Reset();
+            if(!CancelDelete&&GatePage==1&&DeleteSlot(GateMode,GateSlot))
+                Journey.Notice=FString::Printf(TEXT("Slot %02d cleared."),GateSlot+1);
+            Quick.Fence(*this,PC);TickSound();
+        }
+        return;
+    }
+    if(Press(EKeys::Escape)||Press(EKeys::Gamepad_FaceButton_Right)||Pointer.Click(Action::Exit)){
+        if(GatePage)GatePage=0;
+        else ConfirmQuit=true;
+        Journey.StickReady=false;
+        Journey.Notice.Reset();
+        Quick.Fence(*this,PC);
+        TickSound();return;
+    }
+    if(Press(EKeys::Gamepad_Special_Left)||Press(EKeys::O)||Pointer.Click(Action::Settings)){
+        PadFeel.Page=PadFeel.ConfirmReset=PadFeel.Sprinting=false;
+        Settings=Menu=true;
+        Journey.StickReady=false;
+        Quick.Fence(*this,PC);return;
+    }
+    if(Press(EKeys::Gamepad_RightThumbstick)||Press(EKeys::I)||Pointer.Click(Action::Invert)){
+        Tune[4]=Tune[4]<0.f?1.f:-1.f;Options(true);TickSound();return;
+    }
+    const int32 Count=GatePage?FluxJourney::ProfilesPerMode:FluxJourney::Count;
+    int32& Pick=GatePage?GateSlot:GateMode;
+    const int32 Stride=GatePage?2:1;
+    const float X=float(PadFeel.MoveRaw.X),Y=float(PadFeel.MoveRaw.Y);
+    const float Strength=FMath::Max(FMath::Abs(X),FMath::Abs(Y));
+    int32 Step=0;
+    if(Strength<.36f){
+        Journey.StickReady=true;
+        Journey.GateDirection=0;
+    }else if(Journey.StickReady&&Strength>.64f){
+        const int32 Direction=FMath::Abs(X)>FMath::Abs(Y)?(X<0?-1:1):(Y>0?-Stride:Stride);
+        const bool Repeat=Direction==Journey.GateDirection;
+        if(!Repeat||GateClock>=Journey.GateRepeat){
+            Step=Direction;
+            Journey.GateDirection=Direction;
+            Journey.GateRepeat=GateClock+(Repeat?.19f:.46f);
+        }
+    }
+    if(Press(EKeys::Left)||Press(EKeys::Gamepad_DPad_Left))Step=-1;
+    if(Press(EKeys::Right)||Press(EKeys::Gamepad_DPad_Right))Step=1;
+    if(Press(EKeys::Up)||Press(EKeys::Gamepad_DPad_Up))Step=-Stride;
+    if(Press(EKeys::Down)||Press(EKeys::Gamepad_DPad_Down))Step=Stride;
+    if(Step){
+        Pick=(Pick+Count+Step)%Count;
+        Journey.Notice.Reset();TickSound();
+    }
+    bool Chosen=Press(EKeys::Gamepad_FaceButton_Bottom)||Press(EKeys::Enter)||Press(EKeys::SpaceBar)||Pointer.Hit(548,659,490,48);
+    bool RequestDelete=GatePage&&RemoveKey;
+    for(int32 Id=0;Id<Count;++Id){
+        const auto R=LaunchGate::Card(GatePage,Id);
+        if(GatePage&&Pointer.Hit(R.X+467,R.Y+15,98,46)){
+            const auto* Target=PreviewSlot(GateMode,Id);
+            if(Target&&Target->CampaignSeed&&!Target->ReadOnly()){
+                Pick=Id;RequestDelete=true;break;
+            }
+        }
+        if(Pointer.Hit(R.X,R.Y,R.W,R.H)){Pick=Id;Chosen=true;break;}
+    }
+    if(RequestDelete){
+        const auto* Target=PreviewSlot(GateMode,GateSlot);
+        if(!Target||Target->ReadOnly())Journey.Notice=TEXT("Protected checkpoints cannot be deleted.");
+        else if(!Target->CampaignSeed)Journey.Notice=TEXT("This slot is already empty.");
+        else{
+            Journey.Notice.Reset();
+            Journey.DeletePrompt=true;
+            Journey.DeleteReady=GateClock+.36f;
+            Quick.Fence(*this,PC);
+        }
+        TickSound();return;
+    }
+    if(!Chosen)return;
+    Journey.StickReady=false;
+    Journey.Notice.Reset();
+    if(!GatePage){
+        GatePage=1;
+        GateSlot=P->JourneyId==GateMode?FMath::Max(0,P->ProfileSlot):0;
+        Quick.Fence(*this,PC);TickSound();return;
+    }
+    if(SelectSlot(GateMode,GateSlot)){
+        GateEnabled=false;
+        Journey.Close(*this,PC);
+    }
+}
+
+void FJourneyHub::DrawGate(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
+{
+    const float U=FMath::Min(Canvas.SizeX/1280.f,Canvas.SizeY/720.f);
+    const float L=(Canvas.SizeX-1280*U)*.5f,T=(Canvas.SizeY-720*U)*.5f;
+    auto Box=[&](float X,float Y,float W,float H,FLinearColor Color){
+        HUD.DrawRect(Color,L+X*U,T+Y*U,W*U,H*U);
+    };
+    auto Label=[&](const FString& S,float X,float Y,float Size,FLinearColor Color,bool Center=false){
+        FluxText(&Canvas,S,L+X*U,T+Y*U,Size*U,Color,Center);
+    };
+    auto Stroke=[&](float X,float Y,float X2,float Y2,FLinearColor Color,float Weight){
+        HUD.DrawLine(L+X*U,T+Y*U,L+X2*U,T+Y2*U,Color,FMath::Max(1.f,U*Weight));
+    };
+    const FLinearColor Ink(.004f,.009f,.017f),Panel(.012f,.025f,.042f),Raised(.020f,.044f,.071f),
+        White(.95f,.98f,1.f),Soft(.48f,.64f,.79f),Grid(.068f,.122f,.175f),Danger(1.f,.34f,.16f);
+    const FLinearColor Tints[]={FLinearColor(.19f,.96f,.80f),FLinearColor(.64f,.49f,1.f),FLinearColor(1.f,.45f,.13f)};
+    const FLinearColor Active=Tints[F.GateMode];
+    const bool Slots=F.GatePage!=0;
+    const float Intro=F.Tune[6]>.5f?FMath::Clamp(F.GateClock/.62f,0.f,1.f):1.f;
+    HUD.DrawRect(Ink,0,0,Canvas.SizeX,Canvas.SizeY);
+    Box(0,0,1280*Intro,5,Active);
+    for(int J=0;J<3;J++){
+        const float Y=57+21*J;
+        const auto Tint=J==2?Tints[2]:Tints[0];
+        Stroke(61-6*J,Y,124-22*J,Y,Tint,11);
+        Stroke(59-6*J,Y-3,54-6*J,Y+13,Tint,11);
+    }
+    Label(TEXT("FLUXFALL"),145,27,81,White);
+    Label(TEXT("1.2"),496,68,16,Soft,true);
+    Label(TEXT("01    MODE"),705,48,17,Slots?Soft:Active);
+    Label(TEXT("02    SAVE SLOT"),855,48,17,Slots?Active:Soft);
+    Label(TEXT("03    OPERATOR"),1060,48,17,Soft);
+    Box(705,78,513,2,Grid);
+    Box(Slots?855:705,78,Slots?145:100,3,Active);
+    Label(Slots?FString(Title(F.GateMode)).ToUpper()+TEXT("    /    CHOOSE A SLOT"):FString(TEXT("CHOOSE A MODE")),705,94,23,White);
+    const TCHAR* Tags[]={TEXT("STORY"),TEXT("TARGET LOOT"),TEXT("ENDURANCE")};
+    const TCHAR* First[]={TEXT("Follow the signal through the city."),TEXT("Hunt a weapon. Raid a dungeon."),TEXT("Hold your ground against the tide.")};
+    const TCHAR* Second[]={TEXT("Defeat each sector's boss."),TEXT("Bring down the strongholds."),TEXT("Resupply between assaults.")};
+    auto* Art=JourneyArt::Cover();
+    for(int32 Id=0;Id<(Slots?FluxJourney::ProfilesPerMode:FluxJourney::Count);++Id){
+        const auto R=LaunchGate::Card(F.GatePage,Id);
+        const float X=R.X,Y=R.Y,W=R.W,H=R.H;
+        const bool Picked=Id==(Slots?F.GateSlot:F.GateMode);
+        const bool Hover=F.Pointer.Over(X,Y,W,H);
+        const auto Hue=Slots?Active:Tints[Id];
+        Box(X-2,Y-2,W+4,H+4,Picked?Hue:Hover?Soft:Grid);
+        Box(X,Y,W,H,Picked||Hover?Raised:Panel);
+        if(Slots){
+            const auto* Save=F.PreviewSlot(F.GateMode,Id);
+            const bool Protected=!Save||Save->ReadOnly();
+            const bool Used=Save&&Save->CampaignSeed;
+            Box(X,Y,65,H,Picked?Hue:Grid);
+            Label(FString::Printf(TEXT("%02d"),Id+1),X+32,Y+20,27,Picked?Ink:White,true);
+            Label(Used?Crew::Name(Save->Hero):Protected?TEXT("Unavailable"):TEXT("New operator"),X+86,Y+9,23,White);
+            Label(Protected?TEXT("Protected checkpoint"):Used?FString::Printf(TEXT("Level %d    /    Sector %d    /    %d weapons"),Save->Level,Save->Wave,Save->Owned.Num()):FString(TEXT("Start a new build")),X+86,Y+42,17,Protected?Danger:Soft);
+            if(Used&&!Protected){
+                const bool OverDelete=F.Pointer.Over(X+467,Y+15,98,46);
+                Box(X+467,Y+15,98,46,OverDelete?Danger:Ink);
+                Label(TEXT("X  Delete"),X+516,Y+27,16,OverDelete?Ink:Danger,true);
+                if(Save->Recovered())Label(TEXT("BACKUP"),X+390,Y+13,15,Tints[2],true);
+            }else Label(Protected?TEXT("LOCKED"):TEXT("NEW"),X+514,Y+26,17,Protected?Danger:Hue,true);
+        }else{
+            if(Art)HUD.DrawTexture(Art,L+X*U,T+Y*U,W*U,187*U,0,(512*Id+4)/1536.f,1,504/1536.f,Picked||Hover?FLinearColor::White:FLinearColor(.64f,.70f,.78f));
+            else Label(FString::Printf(TEXT("0%d"),Id+1),X+190,Y+40,83,Hue,true);
+            Box(X,Y+187,W,Picked?5:2,Hue);
+            Label(FString::Printf(TEXT("0%d    /    %s"),Id+1,Tags[Id]),X+20,Y+209,16,Hue);
+            Label(Title(Id),X+18,Y+238,36,White);
+            Label(First[Id],X+20,Y+297,19,Soft);
+            Label(Second[Id],X+20,Y+324,19,Soft);
+            Box(X+20,Y+373,340,1,Grid);
+            Label(TEXT("10   SAVE SLOTS"),X+20,Y+384,16,Hue);
+            Label(Picked?TEXT("SELECTED"):TEXT(">"),X+306,Y+384,16,Picked?White:Soft,true);
+        }
+    }
+    Label(Notice.IsEmpty()?FString(Slots?TEXT("Each slot keeps its own operator, gear and progress."):TEXT("Use the left stick, D-pad or arrow keys to move. Click a card to select it.")):Notice,640,602,20,Notice.IsEmpty()?Soft:Danger,true);
+    Box(0,646,1280,1,Grid);
+    auto Button=[&](float X,float W,const FString& Caption,FLinearColor Color,bool Primary=false){
+        const bool Bright=Primary||F.Pointer.Over(X,659,W,48);
+        Box(X,659,W,48,Bright?Color:Raised);
+        Box(X,659,3,48,Color);
+        Label(Caption,X+W*.5f,672,18,Bright?Ink:White,true);
+    };
+    Button(52,208,TEXT("VIEW / O    Settings"),Active);
+    Button(272,264,F.Tune[4]<0?TEXT("R3 / I    Invert Y    ON"):TEXT("R3 / I    Invert Y    OFF"),Active);
+    Button(548,490,Slots?TEXT("A / ENTER    Choose operator"):TEXT("A / ENTER    Choose save slot"),Active,true);
+    Button(1050,196,Slots?TEXT("B / ESC    Back"):TEXT("B / ESC    Exit"),Slots?Active:Danger);
+    if(DeletePrompt){
+        HUD.DrawRect(FLinearColor(0,0,0,.8f),0,0,Canvas.SizeX,Canvas.SizeY);
+        Box(280,215,720,282,Panel);
+        Box(280,215,720,4,Danger);
+        Label(FString::Printf(TEXT("Delete %s slot %02d?"),Title(F.GateMode),F.GateSlot+1),640,245,32,White,true);
+        const auto* Target=F.PreviewSlot(F.GateMode,F.GateSlot);
+        if(Target)Label(FString::Printf(TEXT("%s     /     Level %d     /     Sector %d"),Crew::Name(Target->Hero),Target->Level,Target->Wave),640,308,22,Active,true);
+        Label(TEXT("All gear, skills and progress in this slot will be removed."),640,350,20,Soft,true);
+        Box(319,402,312,56,Active);
+        Label(TEXT("A / ENTER     Keep slot"),475,418,19,Ink,true);
+        const bool Armed=F.GateClock>=DeleteReady;
+        const bool Hot=Armed&&F.Pointer.Over(649,402,312,56);
+        Box(649,402,312,56,Hot?Danger:Ink);
+        Label(TEXT("X / DEL     Delete slot"),805,418,19,Hot?Ink:Armed?Danger:Soft,true);
+    }
+}
+
+#if !UE_BUILD_SHIPPING
+#include "InputKeyEventArgs.h"
+#include "UnrealClient.h"
+void FluxLaunchGateTrial(AField& F,APlayerController& PC,float Before)
+{
+    auto At=[&](float T){return Before<T&&F.Clock>=T;};
+    const auto Device=FInputDeviceId::CreateFromInternalId(0);
+    auto Tap=[&](FKey Key,float T){
+        if(At(T)||At(T+.08f))
+            PC.InputKey(FInputKeyEventArgs(nullptr,Device,Key,At(T)?IE_Pressed:IE_Released,FPlatformTime::Cycles64()));
+    };
+    auto Check=[&](bool Valid,const TCHAR* StepName){
+        if(!Valid){
+            F.TrialFail=true;
+            UE_LOG(LogTemp,Error,TEXT("LaunchGate FAIL %s mode=%d slot=%d page=%d open=%d ready=%d"),StepName,F.GateMode,F.GateSlot,F.GatePage,F.GateEnabled,F.Ready);
+        }
+    };
+    if((At(.78f)||At(1.94f)||At(3.35f))&&FParse::Param(FCommandLine::Get(),TEXT("FluxShots")))
+        FScreenshotRequest::RequestScreenshot(false);
+    if(At(.6f))Check(F.GateEnabled&&!F.GatePage&&!F.Ready,TEXT("startup"));
+    Tap(EKeys::Gamepad_DPad_Right,1.f);
+    Tap(EKeys::Gamepad_FaceButton_Bottom,1.3f);
+    Tap(EKeys::Gamepad_DPad_Down,1.6f);
+    if(At(2.f))Check(F.GateEnabled&&F.GatePage==1&&F.GateMode==1&&F.GateSlot==2,TEXT("slot navigation"));
+    Tap(EKeys::Gamepad_FaceButton_Bottom,2.2f);
+    if(At(3.f))Check(!F.GateEnabled&&!F.Ready&&F.P->JourneyId==1&&F.P->ProfileSlot==2,TEXT("operator"));
+    Tap(EKeys::Gamepad_FaceButton_Right,3.55f);
+    if(At(3.82f))Check(F.GateEnabled&&F.GatePage==1&&F.GateSlot==2,TEXT("back to slots"));
+    Tap(EKeys::Gamepad_FaceButton_Left,3.95f);
+    if(At(4.5f)){
+        Check(F.Journey.DeletePrompt,TEXT("confirmation"));
+        if(FParse::Param(FCommandLine::Get(),TEXT("FluxShots")))FScreenshotRequest::RequestScreenshot(false);
+    }
+    Tap(EKeys::Gamepad_FaceButton_Bottom,4.7f);
+    if(At(4.95f))Check(!F.Journey.DeletePrompt&&F.P->CampaignSeed!=0,TEXT("cancel deletion"));
+    Tap(EKeys::Gamepad_FaceButton_Left,5.1f);
+    Tap(EKeys::Gamepad_FaceButton_Left,5.7f);
+    if(At(6.f)){
+        const auto* Cleared=F.PreviewSlot(1,2);
+        Check(!F.Journey.DeletePrompt&&Cleared&&!Cleared->CampaignSeed,TEXT("slot cleared"));
+    }
+    Tap(EKeys::Gamepad_FaceButton_Right,6.15f);
+    if(At(6.4f))Check(F.GateEnabled&&F.GatePage==0,TEXT("back to title"));
+    if(At(6.6f)||At(6.9f)){
+        F.Pointer.Synthetic=true;
+        F.Pointer.Px=1000;F.Pointer.Py=At(6.6f)?300:540;
+        F.Pointer.Inject=true;
+    }
+    if(At(7.4f)){
+        Check(!F.GateEnabled&&!F.Ready&&F.P->JourneyId==2&&F.P->ProfileSlot==9,TEXT("click swarm slot 10"));
+        UE_LOG(LogTemp,Display,TEXT("LaunchGate complete %s"),F.TrialFail?TEXT("FAIL"):TEXT("PASS"));
+        FPlatformMisc::RequestExit(false);
+    }
+}
+#endif

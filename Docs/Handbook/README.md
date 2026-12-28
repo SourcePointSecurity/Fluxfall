@@ -1,14 +1,14 @@
-# Fluxfall 1.1.0
+# Fluxfall 1.2.0
 
-[Start Here](https://sourcepointsecurity.github.io/Fluxfall/guide/) · [Operator and weapon builds](Skills.md) · [Spellbook guide](Arcanum.md) · [Field manual](Fieldbook.md) · [First steps in 1.1](Production.md) · [Journeys and optical sights](Outrider.md)
+[Start Here](https://sourcepointsecurity.github.io/Fluxfall/guide/) · [Operator and weapon builds](Skills.md) · [Spellbook guide](Arcanum.md) · [Field manual](Fieldbook.md) · [First steps in 1.2](Production.md) · [Journeys and optical sights](Outrider.md)
 
 Fight through a changing city with a rifle in one hand and magic in the other. Pick one of **22 operators**, collect **480 permanent weapons** across 57 families, and combine two of **eight spell schools**. You keep your collection and experience when you die. The fight restarts in the same sector.
 
 ## Get into a fight
 
 1. **Windows** — Extract the whole Windows ZIP into a fresh folder. Open **Flux.exe** with the Engine and Flux folders beside it. The game needs Windows x64 and DirectX 12 with Shader Model 6. The runtime installer is under `Engine/Extras/Redist/en-us`.
-2. **Choose a journey** — Stay in Campaign or press **D-pad up or M** at the title to choose PvE Expedition or Endless Swarm. Confirm the highlighted card with A or Space. Your three profiles progress separately.
-3. **Pick an operator** — Browse with the left stick, LB and RB or the left and right arrows. Try Vega for gunplay or Moss for protection. Press **A or Space** to deploy. Use **D-pad down or L** on the title screen for a short guide.
+2. **Choose a journey and slot.** Choose Campaign, PvE Expedition or Endless Swarm on the title screen. Use the stick, D-pad or arrows and confirm with **A or Enter**. Choose one of ten slots, then pick an operator. **B or Esc** goes back one screen.
+3. **Pick an operator** — Browse with the left stick, LB and RB or the left and right arrows. Try Vega for gunplay or Moss for protection. Press **A or Space** to deploy. Use **D-pad down or L** on the operator screen for a short guide.
 4. **Clear the sector** — Keep moving between cover, kill the horde and defeat the boss. Optional objectives can wait. Walk into a violet gear cache for a weapon reward. Drops go straight to your inventory.
 5. **Build around the first drop** — Open the armory with **Menu or Tab**. Browse with up and down. Compare with your equipped gun, then use A or Enter to equip. Open Skills with RB or K to spend a point. B or Esc backs out one screen at a time.
 
@@ -71,20 +71,23 @@ For controller calibration, switch pages with a bumper or Q or E. Test both stic
 
 ## Practice without changing your campaign
 
-- **Proofroom** — X or T at the title. Try a loan kit or a copy of your own build. Open the desk with D-pad right or M. View or Backspace from the desk returns to the title.
-- **Warden Gauntlet** — Y or G at the title. Try a level 300 operator with all 480 guns. To practice a specific boss, back out of Skills, open relics with X or R, select a target with Y or C and confirm. Practice rewards stay in practice.
+- **Proofroom** — X or T on the operator screen. Try a loan kit or a copy of your own build. Open the desk with D-pad right or M. View or Backspace from the desk returns to the title.
+- **Warden Gauntlet** — Y or G on the operator screen. Try a level 300 operator with all 480 guns. To practice a specific boss, back out of Skills, open relics with X or R, select a target with Y or C and confirm. Practice rewards stay in practice.
 
 ## Save, quit and update
 
 **To leave a campaign**, go back to the main armory, then press View or Backspace to return to the title. Choose **Exit Game**, then **Save & exit**. You can also press **B or Esc**, then **A or Enter**. Relaunching starts the current sector with fresh enemies, health, ammo and timers.
 
-Windows keeps each journey in a separate pair of files under `%LOCALAPPDATA%\Flux\Saved\SaveGames`. Close Fluxfall and back up the entire folder before updating. Extract the new Windows release into a fresh folder. It uses the existing Windows profiles automatically.
+Each of the 30 slots keeps its own operators, build, inventory and progress. Slot 01 in each mode continues your existing save. Choose an empty slot to try a different build. The table shows slot 01. Slots 02 through 10 add a number before the checkpoint letter, as in `Flux_02_A.sav`. Windows keeps each slot in a separate pair of files under `%LOCALAPPDATA%\Flux\Saved\SaveGames`. Close Fluxfall and back up the entire folder before updating. Extract the new Windows release into a fresh folder. It uses the existing Windows profiles automatically.
+
 
 | Journey | Checkpoint A | Checkpoint B |
 | --- | --- | --- |
 | Campaign | Flux_A.sav | Flux_B.sav |
 | PvE Expedition | Flux_Expedition_A.sav | Flux_Expedition_B.sav |
 | Endless Swarm | Flux_Swarm_A.sav | Flux_Swarm_B.sav |
+
+**Delete a character** by highlighting an occupied slot and pressing X on the controller or Delete on the keyboard. Check the mode, number, operator and level. A or Enter keeps the slot. Press X or Delete again after the prompt unlocks to clear the slot for a new character. You can also click the buttons. Both checkpoints are backed up under names starting with `Deleted_` in the SaveGames folder. There is no in-game undo.
 
 Development checkpoints live in the project’s `Saved/SaveGames` folder. To transfer progress, copy all available files for one journey together into an empty Windows save folder before launching. Keep existing backups separate. A new journey can have just one file until its next save.
 

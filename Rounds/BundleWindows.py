@@ -16,9 +16,12 @@ SKIP = {'.log','.sav','.pdb','.dmp','.bak','.pyc','.tmp','.obj','.part'}
 QUICKSTART = rf"""FLUXFALL    /    {VERSION}
 
 1. Extract the complete ZIP to a new folder. Keep Engine and Flux beside Flux.exe.
-2. Open Flux.exe. To switch journeys at the title, press D-pad up or M.
+2. Open Flux.exe. The title lists all three modes.
    Select Campaign, PvE Expedition or Endless Swarm with the arrow keys or D-pad.
-   Confirm with A or Space. Each journey keeps its own progress.
+   Press A or Enter, then choose a slot. Slot 01 continues your old save.
+   Each mode has ten independent slots. Use B or Esc to go back.
+   X / Delete opens the delete prompt on an occupied slot. A / Enter cancels.
+   Check the slot name before pressing X / Delete again to confirm.
 3. Select an operator with the left stick, LB / RB or left and right.
 4. Press A or Space to start or resume. Press X or T for the practice range.
    In Expedition, choose a route at the junction and press A or Enter.

@@ -1,6 +1,6 @@
 # Start your first Expedition
 
-**Fluxfall 1.1.0** is the Windows release. If you are coming from a development build, back up the entire SaveGames folder with the game closed and extract the Windows ZIP to a fresh folder. Open Flux.exe with the Engine and Flux folders beside it.
+**Fluxfall 1.2.0** is the Windows release. If you are coming from a development build, back up the entire SaveGames folder with the game closed and extract the Windows ZIP to a fresh folder. Open Flux.exe with the Engine and Flux folders beside it.
 
 ## Set up your controller
 
@@ -11,7 +11,9 @@
 
 ## Choose how to play
 
-Press **D-pad up or M** at the title. Each journey has its own progress. Returning to a journey restores its collection.
+Choose Campaign, PvE Expedition or Endless Swarm on the title screen. Use the stick, D-pad or arrows and confirm with **A or Enter**. Choose one of ten slots, then pick an operator. **B or Esc** goes back one screen. Each of the 30 slots keeps its own operators, build, inventory and progress. Slot 01 in each mode continues your existing save. Choose an empty slot to try a different build.
+
+**Delete a character** by highlighting an occupied slot and pressing X on the controller or Delete on the keyboard. Check the mode, number, operator and level. A or Enter keeps the slot. Press X or Delete again after the prompt unlocks to clear the slot for a new character. You can also click the buttons. Both checkpoints are backed up under names starting with `Deleted_` in the SaveGames folder. There is no in-game undo.
 
 | Journey | Pick this for |
 | --- | --- |
@@ -19,7 +21,7 @@ Press **D-pad up or M** at the title. Each journey has its own progress. Returni
 | PvE Expedition | A solo adventure with contracts, optional missions, dungeons and targeted rewards. |
 | Endless Swarm | A sustained fight against waves of enemies. Push for a higher personal best. |
 
-For the controls below, the controller button is first and the keyboard key follows it. The legends use Xbox labels. You can try the controls in the Proofroom with **X or T** at the title. Practice uses a temporary character.
+For the controls below, the controller button is first and the keyboard key follows it. The legends use Xbox labels. You can try the controls in the Proofroom with **X or T** on the operator screen. Practice uses a temporary character.
 
 ## First contact
 
@@ -82,3 +84,12 @@ Early Campaign and Expedition districts open with a group of five. Watch for the
 In the main armory, press **View or Backspace** to return to the title. Use **B or Esc**, then **A or Enter** to save and leave. A save warning means you should keep playing until you can retry.
 
 For controller calibration and backup instructions, see the [field manual](Fieldbook.md). See Skills.md for operator builds.
+
+
+## Longer battles in 1.2
+
+Standard Campaign and Expedition sectors now run for nine waves, rising to ten at sector 11 and eleven at sector 21. Reinforcements arrive in groups. Reload between groups and use the 15% health refill between waves to prepare for the next push. Allow roughly 5 to 15 minutes for a standard sector. Special missions use their own objectives and timing.
+
+Regular enemies have 25% more health. Bosses have ten times the previous health and hit for ten times the previous damage in sector 1. That damage rises by 0.2 times the original per sector up to 15 times at sector 26. Keep health at or above 80% to survive a lethal boss hit and get a brief chance to evade. Heal immediately.
+
+Each ordinary kill has a 22% base weapon roll with a guaranteed roll by the sixth kill. When an ordinary kill takes your lifetime total to a multiple of 18 you also earn armor. Missing pieces come first. Full collections earn eight alloy instead.

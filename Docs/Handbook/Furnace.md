@@ -1,6 +1,6 @@
 # The cutter and the cannon
 
-Select **Juno** or **Cairn** at the title with LB or RB. Both follow Vale. Press **D-pad down or Z** in a fight to use the selected operator’s power. Either can use both new spells.
+Select **Juno** or **Cairn** on the operator screen with LB or RB. Both follow Vale. Press **D-pad down or Z** in a fight to use the selected operator’s power. Either can use both new spells.
 
 ## Juno
 

@@ -287,7 +287,8 @@ void AFluxHUD::DrawHUD(){
   return;
  }
  if(!F->Ready){
-  if(F->Journey.Screen.Open)F->Journey.Draw(*this,*F,*Canvas);
+  if(F->GateEnabled)F->Journey.DrawGate(*this,*F,*Canvas);
+  else if(F->Journey.Screen.Open)F->Journey.Draw(*this,*F,*Canvas);
   else F->Deck.Draw(*this,*F,*Canvas);
   return;
  }
@@ -398,16 +399,19 @@ void AFluxHUD::DrawHUD(){
  }
  const int WakeRemaining=F->Left+F->Bots.Num()+int(F->BossPending);
  const FString WakeLabel=F->Trek.Mode(*F)&&!F->Dead&&!F->Clear?F->Trek.Wake.Status(*F,WakeRemaining):FString();
+ const auto& Siege=F->Opening.Siege;
+ const FString WaveLine=Siege.Total&&F->BossPending?FString::Printf(TEXT("WAVE %d/%d   /   %d LEFT"),Siege.Round,Siege.Total,WakeRemaining-1):FString();
  if(FSwarmRun::Active(*F))F->Swarm.Draw(*this,*F,Canvas);
  else if(CompactHud){
   // Keep timed Wake directions and the tier marker. Reuse the count row only during an offer.
   const FString Encore=WakeLabel.IsEmpty()?F->Trek.EncorePrompt(*F):FString();
   if(!Encore.IsEmpty())Label(Encore,48,65,15,Gold);
+  else if(!WaveLine.IsEmpty()&&WakeLabel.IsEmpty())Label(WaveLine,48,65,15,Gold);
   else
   Label(F->Redoubt.Active()?F->Redoubt.Progress():F->Passage.Active()?F->Passage.Progress():F->Opera.Active()?F->Opera.Progress():F->Estuary.Active()?F->Estuary.Progress():F->Lantern.Active()?F->Lantern.Progress():!WakeLabel.IsEmpty()?WakeLabel:F->Dungeon.Active()?F->Dungeon.Hint(*F):(F->Summit.Active()||F->Summit.Feedback(*F))?F->Summit.Hint(*F):FString::Printf(TEXT("%d LEFT  /  WARDEN %02d"),F->Left+F->Bots.Num()+int(F->BossPending),F->NextBoss),48,65,15,Gold);
   if(F->ChallengeTier>0)Label(FString::Printf(TEXT("T%d"),F->ChallengeTier),263,65,15,Ice);
  }else{
- Label(F->Redoubt.Active()?F->Redoubt.Progress():F->Passage.Active()?F->Passage.Progress():F->Opera.Active()?F->Opera.Progress():F->Estuary.Active()?F->Estuary.Progress():F->Lantern.Active()?F->Lantern.Progress():!WakeLabel.IsEmpty()?WakeLabel:Num(WakeRemaining)+(WakeRemaining==1?TEXT("   HOSTILE REMAINS"):TEXT("   HOSTILES REMAIN")),48,66,16,Gold);
+ Label(F->Redoubt.Active()?F->Redoubt.Progress():F->Passage.Active()?F->Passage.Progress():F->Opera.Active()?F->Opera.Progress():F->Estuary.Active()?F->Estuary.Progress():F->Lantern.Active()?F->Lantern.Progress():!WakeLabel.IsEmpty()?WakeLabel:!WaveLine.IsEmpty()?WaveLine:Num(WakeRemaining)+(WakeRemaining==1?TEXT("   HOSTILE REMAINS"):TEXT("   HOSTILES REMAIN")),48,66,16,Gold);
  Label(F->Trek.Mode(*F)?F->Trek.Hint(*F):FString::Printf(TEXT("WARDEN    /    SECTOR %02d"),F->NextBoss),48,89,15,Grey);
  if(F->ChallengeTier>0)Label(FString::Printf(TEXT("T%d"),F->ChallengeTier),249,88,15,Ice);
  }

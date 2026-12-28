@@ -1,11 +1,12 @@
 #pragma once
 
-// File ids are fixed. The only storage names are the three literal,
-// rotating pairs. Do not derive them from input, labels or save bytes.
+// The original A/B pairs remain the first profile of each mode.
 namespace FluxJourney
 {
 constexpr int Campaign=0,Expedition=1,Swarm=2,Count=3;
 constexpr bool Valid(int N){return N>=0&&N<Count;}
+constexpr int ProfilesPerMode=10;
+constexpr bool ValidProfile(int Slot){return Slot>=0&&Slot<ProfilesPerMode;}
 constexpr int Move(int N,int Direction)
 {
     return (N+(Direction>0?1:Direction<0?-1:0)+Count)%Count;

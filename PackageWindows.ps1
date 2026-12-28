@@ -1,4 +1,4 @@
-param([switch]$SkipCompile,[string]$Output='Releases/Production11')
+param([switch]$SkipCompile,[string]$Output='Releases/Production12')
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $ue="$HOME\Epic Games\UE_5.9\Engine"

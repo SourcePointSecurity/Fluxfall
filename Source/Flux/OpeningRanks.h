@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "SiegeRules.h"
 
 class AField;
 
@@ -21,6 +22,7 @@ struct FOpeningRanks
   const float Old=1.34f-.055f*float(Wave);
   return Wave<=8?.53f+.041f*float(Wave):Old>.36f?Old:.36f;
  }
+ FluxSiege::FSchedule Siege;
  bool Active=false;
  int32 Issued=0,Placed=0;
  void Begin(AField& Field);

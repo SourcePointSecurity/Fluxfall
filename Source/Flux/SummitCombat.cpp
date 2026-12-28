@@ -308,6 +308,7 @@ static void Launch(AField& F,FHostile& B)
             const FVector Target=A.Aim+Side*Gap;
             if(FVector::DistSquared(Origin,Target)<1.||F.Bolts.Num()>=54)continue;
             F.Bolt(Origin,Target,Speed,Strength*(Twin?.82f:1.f));
+            F.Bolts.Last().BossStrike=true;
         }
         F.Flare(Origin,Hue(B.Type),115,.17f,1,1.6f);
         for(int J=0;J<4;++J)
@@ -327,7 +328,7 @@ static void Harm(AField& F,FHostile& B,float Power,const FVector& Source,bool To
     // the player. A wall that the player reaches during the windup counts.
     if(!Clear(F,B.At(182),Target)||!Clear(F,Source,Target))return;
     const float Since=F.SinceHit;
-    F.TakeHit(Power*SummitDuel::ThreatScale(A.Beat.Level));
+    F.TakeHit(Power*SummitDuel::ThreatScale(A.Beat.Level),true);
     if(Since>=.26f&&F.SinceHit<=0.f)
     {
         ++A.Contacts;A.Hit=true;

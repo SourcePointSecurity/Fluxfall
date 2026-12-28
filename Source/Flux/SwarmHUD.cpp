@@ -25,6 +25,11 @@ FString FSwarmRun::Status(const AField& F)const
     }
     if(Linked)return FString::Printf(TEXT("GUARD LINK   /   %.1f s"),GuardTime);
     if(Pending&&Chief)return F.HasBoss?TEXT("WARDEN APPROACHING"):TEXT("BOSS APPROACHING");
+    if(F.Opening.Siege.Enabled)
+    {
+        const int Round=3*Clock.Surge+1+FMath::Min(2,Clock.Issued/(FluxSiege::Front(District)/3));
+        return FString::Printf(TEXT("SWARM %d/9   /   %d LEFT"),Round,F.Left+F.Bots.Num()+int32(F.BossPending));
+    }
     return FString::Printf(TEXT("SWARM %d/3   /   %d LEFT"),Clock.Surge+1,
         F.Left+F.Bots.Num()+int32(F.BossPending));
 }

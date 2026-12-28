@@ -32,6 +32,7 @@ namespace FluxResume { bool Requested(); void Step(AField&,float); void Store(AF
 #include "SurfaceFinish.h"
 #include "LootUI.h"
 #include "ArmoryPointer.h"
+#include "FieldSalvage.h"
 #include "SkillUI.h"
 #include "Components/PointLightComponent.h"
 #include "UnrealClient.h"
@@ -306,6 +307,10 @@ void AField::BeginPlay(){
  Automation=FParse::Param(FCommandLine::Get(),TEXT("FluxAutomation"));
 #endif
  Options(false);
+ GateEnabled=!Test&&!Automation&&!GIsAutomationTesting&&!IsRunningCommandlet();
+#if !UE_BUILD_SHIPPING
+ if(Test&&TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxLaunchGate")))GateEnabled=true;
+#endif
  Rejoin.Begin(*this);
  OutputCab.Init(*this);
  Motes.Load(*this);
@@ -313,7 +318,10 @@ void AField::BeginPlay(){
   Screen->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube")));
   Screen->SetMaterial(0,Paint(this,FLinearColor(.026f,.048f,.083f),true));
  }
- P=Test||Automation?NewObject<UFluxSave>():UFluxSave::Load();
+ // Title scenery has no checkpoint identity. Only a confirmed journey
+ // can bind the field to a player's file, even on first launch.
+ P=NewObject<UFluxSave>();
+ if(!Test&&!Automation){P->ProfileSlot=INDEX_NONE;P->Normalize();}
  SaveFail=P->ReadOnly();
 #if !UE_BUILD_SHIPPING
  // FirstLight receives only a new, normalized campaign from an empty
@@ -328,7 +336,7 @@ void AField::BeginPlay(){
  if(Test&&TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxStronghold")))P->JourneyId=FluxJourney::Expedition;
  if(Test&&TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxSwarmRun")))P->JourneyId=FluxJourney::Swarm;
 #endif
- if(!P->CampaignSeed){P->CampaignSeed=Test?757:FMath::RandRange(1,MAX_int32-1);if(!Automation)Store();}
+ if(!P->CampaignSeed){P->CampaignSeed=Test?757:FMath::RandRange(1,MAX_int32-1);if(!Automation&&P->ProfileSlot!=INDEX_NONE)Store();}
  P->Skins.SetNumZeroed(P->GunCount());
  P->Hero=FMath::Clamp(P->Hero,0,Crew::Count-1);
  P->HeroRanks.SetNumZeroed(Crew::RankSlots);P->HeroChoices.SetNumZeroed(Crew::ChoiceSlots);
@@ -346,7 +354,7 @@ void AField::Store(){
 #endif
  if(Proof.Active){Proof.Edit(*this);return;}
  if(!Proof.Leaving&&Trek.Mode(*this))Inlay.Settle(*this);
- if(!Proof.Leaving&&!Test&&!Practice&&!Automation) SaveFail=!P->Store();
+ if(!Proof.Leaving&&!Test&&!Practice&&!Automation&&P->ProfileSlot!=INDEX_NONE) SaveFail=!P->Store();
 }
 void AField::Message(FString Text,int32 Sound){
  Cabinet.DropLine.Reset();
@@ -382,6 +390,10 @@ void AField::ReturnHome(){
  if(Passage.Active()){Passage.Travel=false;Store();}
  if(Practice){P=Story;Story=nullptr;Practice=false;}
  Seed=P->CampaignSeed;Ready=false;Node=0;Cursor=0;Sector();
+ if(!Test&&!Automation){
+  GateEnabled=true;GatePage=0;GateMode=P->JourneyId;GateSlot=FMath::Max(0,P->ProfileSlot);
+  Journey.StickReady=false;Journey.Notice.Reset();
+ }
 }
 namespace {
  float ChallengeHealth(const FHostile& B,int32 Tier,bool IsWarden){
@@ -578,6 +590,8 @@ void AField::Sector(){
  if(Controller) Controller->SetControlRotation(FRotator::ZeroRotator);
  GetCharacterMovement()->StopMovementImmediately();
  Opening={};
+ // Preserve the scripted timing of legacy replays. -FluxSiege exercises production pacing.
+ Opening.Siege.Enabled=!Practice&&!Proof.Active&&(!Test||FParse::Param(FCommandLine::Get(),TEXT("FluxSiege")));
  HP=P->MaxHP(); Left=8+2*FMath::Min(26,P->Wave); Spawn=Flow=Wait=Fire=Heal=Pulse=Hurt=Hit=0;
  PadFeel.PadZoom=false;Stick=FVector2D::ZeroVector;
  Dead=Clear=false; Aim=0; Eye->SetFieldOfView(94); Mags.Reset(); Equip(); Kick=0;
@@ -606,8 +620,13 @@ void AField::Sector(){
  else if(Passage.Active())Passage.Start(*this);
  else if(FSwarmRun::Active(*this))Swarm.Begin(*this);
  else{
-  AddBot(HasBoss?BossType:0);
-  Spawn=HasBoss?2.5f:1.f;
+  if(Opening.Siege.Enabled&&!Summit.Active()&&!Vigil.Active){
+   Opening.Siege.Begin(P->Wave);
+   BossPending=true;
+   if(HasBoss)Left=FOpeningRanks::Regulars(P->Wave);
+  }
+  AddBot(HasBoss&&!BossPending?BossType:0);
+  Spawn=HasBoss&&!BossPending?2.5f:1.f;
   Opening.Begin(*this);
  }
  Swap=0;
@@ -736,7 +755,7 @@ void AField::AddBot(int32 Override){
  if(B.Boss()&&!HasBoss)B.Scale*=SummitDuel::Boss(B.Type)?.68f:.8f;
  B.HP=B.Max=BaseHP[B.Type]*(1+.088f*(P->Wave-1)+.055f*FMath::Max(0,P->Wave-15));
  if(B.Principal()){
-  // Warden durability follows campaign progress while district encounters stay short.
+  // Wardens retain their campaign and encounter-specific multipliers.
   if(!HasBoss)B.Max*=.48f;
   else B.Max*=1+FMath::Min(4.f,.045f*FMath::Max(0,P->Wave-15));
   if(HasBoss)B.Max*=Trek.Health();
@@ -811,6 +830,7 @@ void AField::AddBot(int32 Override){
   Shape(Part,FString(Keys[B.Type])+(I==5?TEXT("_core"):I==4?TEXT("_body"):I<(B.Type==26?3:2)?TEXT("_leg"):TEXT("_arm")));
   Part->RegisterComponent();
  }
+ if(Opening.Siege.Enabled)B.HP=B.Max=FluxSiege::Health(B.Max,B.Principal());
  BossPact.Begin(*this,B);
  if(B.Mael)Maelstrom::Fit(*this,B,0.f);
  Bots.Add(B); Left--;
@@ -1022,6 +1042,18 @@ void AField::Damage(int32 Index,float Amount,bool Crit,int32 SourceGun){
  if(Drop>=0)Prize(Drop,LootAt);
  else if(Old!=P->Level) Message(FString::Printf(TEXT("OPERATOR   /   LEVEL %d"),P->Level),13);
  else FluxSound(GetWorld(),8);
+ if(!Practice&&!Proof.Active&&Ready&&P->PlateStock.Num()==UndertowPlate::Count){
+  const int Part=FieldSalvage::Deposit(P->PlateStock.GetData(),P->Kills,P->CampaignSeed,P->PlateOrder);
+  if(Part>=0){
+   const FString Find=FString::Printf(TEXT("ARMOR   /   %s   +1   (%d/40)"),FFluxArmor::Name(Part),P->PlateStock[Part]);
+   if((Drop>=0||Old!=P->Level)&&ToastTime>0)Cabinet.DropLine=Find;
+   else Message(Find,13);
+   Flare(LootAt+FVector(0,0,92),FFluxArmor::Tint(Part)*2.f,155,.65f,1,2.2f,true);
+  }else if(Part==FieldSalvage::Overflow){
+   P->GrantAlloy(8);
+   if(Drop<0&&Old==P->Level)Message(TEXT("ARMOR SALVAGE   /   +8 ALLOY"),13);
+  }
+ }
  TrailHunt.Finish(*this,TrailTags,SourceGun,LootAt);
  if(MaskKind&&MaskBreaks>0)FieldPrizes::Mask(*this,MaskKind,MaskBreaks,LootAt);
  if(Carrier.Earned){
@@ -1193,6 +1225,10 @@ void AField::Tick(float Dt){
  auto Tap=[&](float T){return Before<T && Clock>=T;};
 #if !UE_BUILD_SHIPPING
  if(FluxResume::Requested())FluxResume::Step(*this,Before);
+ else if(TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxLaunchGate"))){
+  extern void FluxLaunchGateTrial(AField&,APlayerController&,float);
+  FluxLaunchGateTrial(*this,*PC,Before);
+ }
  else
 #endif
  if(EclipseMode)EclipseTest(Before);
@@ -1248,6 +1284,9 @@ void AField::Tick(float Dt){
  Quick.Release(*PC);
  Pointer.Update(*this,*PC);
  using TitleAction=FluxTitle::EAction;
+ if(GateEnabled&&!Ready&&!Menu&&!Settings&&!ConfirmQuit){
+  GateClock+=Dt;GateInput(*PC);return;
+ }
  auto Held=[&](FKey Key){
   return !Quick.Blocked(Key)&&(Key==EKeys::LeftMouseButton?Rejoin.Mouse:!Test&&PC->IsInputKeyDown(Key));
  };
@@ -1306,7 +1345,15 @@ void AField::Tick(float Dt){
  }
  if(Dossier.Active){Dossier.Input(*this,*PC);return;}
  if(Settings&&OutputCab.Active){OutputCab.Input(*this,*PC,Accept);return;}
- if(!Ready&&Journey.Input(*this,*PC,Accept,Dt))return;
+ if(!Ready&&!Settings&&!ConfirmQuit&&!Menu&&!Practice&&!Proof.Active&&!Proof.Picker&&!Proof.Console&&!Proof.TitleLatch&&!Quick.Active&&!Deck.Fitting&&!Lighthouse.Book.Active()&&GateClock>0){
+  const bool Modes=Press(EKeys::Gamepad_DPad_Up,EKeys::M)||Pointer.Click(TitleAction::Modes);
+  if(Modes||Press(EKeys::Gamepad_FaceButton_Right,EKeys::Escape)||Pointer.Hit(548,659,490,48)){
+   GateEnabled=true;GatePage=Modes?0:1;GateMode=P->JourneyId;GateSlot=FMath::Max(0,P->ProfileSlot);
+   Journey.StickReady=false;Journey.Notice.Reset();Deck.Hide(*this,true);
+   Quick.Fence(*this,*PC);FluxSound(GetWorld(),13);return;
+  }
+ }
+ if(!Ready&&GateClock==0&&Journey.Input(*this,*PC,Accept,Dt))return;
  if(Lighthouse.Input(*this,*PC))return;
  if(Technique.Board){Technique.Input(*this,*PC,Accept);return;}
  if(Quick.Active){Quick.Input(*this,*PC,Dt,Accept);return;}

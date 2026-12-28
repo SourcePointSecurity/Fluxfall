@@ -470,7 +470,8 @@ public:
     Tempest::FStatus ApplyTempest(int32 Id,Tempest::EAction Action,int32 Choice,bool Practice);
 
     UPROPERTY(SaveGame) int32 JourneyId=0; // 0 original campaign, 1 expedition, 2 swarm
-    static UFluxSave* Load(int32 Journey=0);
+    UPROPERTY(SaveGame) int32 ProfileSlot=0; // Original checkpoints default to the first profile.
+    static UFluxSave* Load(int32 Journey=0,int32 Profile=0);
     bool Store();
     bool ReadOnly() const { return SessionLocked; }
     bool Recovered() const { return UsingBackup; }
@@ -739,6 +740,7 @@ private:
     friend class FFluxDossierTest;
     friend class FPathProfileTest;
     friend class FFluxTeamDrive;
+    friend class AField;
     void Normalize();
     friend class FDriftTrailTest;
     float Bonus(int32 Id, int32 Stat) const;

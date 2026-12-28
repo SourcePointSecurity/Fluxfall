@@ -1,8 +1,11 @@
 """Player handbook and delivery metadata shared by the offline build checks."""
-EDITION = "Production11"
-VERSION = "1.1.0"
+EDITION = "Production12"
+VERSION = "1.2.0"
 OPERATORS = 22
 HIGHLIGHTS = [
+    ["ModeGate12","Choose a mode","Pick Campaign, PvE Expedition or Endless Swarm. Each mode has ten independent slots."],
+    ["SlotGate12","Choose a slot","Choose slot 01 for an existing 1.1 journey. Use an empty slot for another build."],
+    ["EraseGate12","Check before deleting","Check the operator, mode and number. Press A or Enter to keep this slot."],
     ["FieldContract","Expedition contracts","Pick Discovery to find a gun or Mastery to train one. Compare the Warden on each card."],
     ["TalentRoom","Build room","Connect the operator, class, weapon, spells and armor you use."],
     ["PetPairPlan4","Cirrus and Swift return","Compare two finished branches before you apply a pair."],

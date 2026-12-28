@@ -153,7 +153,8 @@ with sync_playwright() as engine:
         screen('transfer')
     page.locator('header .nav a[href="#gallery"]').click()
     title('gallery')
-    assert len(HIGHLIGHTS)==18 and len({row[0] for row in HIGHLIGHTS})==18
+    assert len(HIGHLIGHTS)==21 and len({row[0] for row in HIGHLIGHTS})==21
+    assert {"ModeGate12","SlotGate12","EraseGate12"} <= {row[0] for row in HIGHLIGHTS}
     total_photos=len(HIGHLIGHTS)+6
     assert page.locator('#photos button').count()==total_photos
     assert str(total_photos)+' views from Unreal' in page.locator('[data-view="gallery"] .intro').inner_text()

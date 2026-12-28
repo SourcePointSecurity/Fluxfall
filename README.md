@@ -6,7 +6,7 @@
 A single-player, first-person looter shooter for Windows.<br>Take back a changing city one sector at a time, and keep every weapon you find.</p>
 
 <p align="center">
-<a href="https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-Windows-x64.zip"><img alt="Download for Windows" src="https://img.shields.io/badge/DOWNLOAD-Windows%20%C2%B7%20812%20MB-55eee2?style=for-the-badge&labelColor=0e2030" height="46"></a>
+<a href="https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.0/Fluxfall-1.2.0-Windows-x64.zip"><img alt="Download for Windows" src="https://img.shields.io/badge/DOWNLOAD-Windows%20%C2%B7%20814%20MB-55eee2?style=for-the-badge&labelColor=0e2030" height="46"></a>
 &nbsp;
 <a href="https://sourcepointsecurity.github.io/Fluxfall/#trailers"><img alt="Watch the trailers" src="https://img.shields.io/badge/WATCH-3%20trailers-ffbd55?style=for-the-badge&labelColor=0e2030" height="46"></a>
 &nbsp;
@@ -17,10 +17,10 @@ A single-player, first-person looter shooter for Windows.<br>Take back a changin
 
 ## Play it in 4 steps
 
-1. **[Download the Windows ZIP](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-Windows-x64.zip)** (812 MB).
+1. **[Download the Windows ZIP](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.0/Fluxfall-1.2.0-Windows-x64.zip)** (814 MB).
 2. **Extract everything.** Right-click the ZIP and choose **Extract All**. Don't start the game from inside the ZIP.
-3. **Open `Flux.exe`.** Go into the extracted folder, then into `Fluxfall-1.1.0` inside it. Keep the `Engine` and `Flux` folders beside `Flux.exe`.
-4. **Pick an operator and press A or Space.** Try Vega for gunplay or Moss for protection.
+3. **Open `Flux.exe`.** Go into the extracted folder, then into `Fluxfall-1.2.0` inside it. Keep the `Engine` and `Flux` folders beside `Flux.exe`.
+4. **Pick a mode, an empty save slot and an operator, then press A or Space.** Try Vega for gunplay or Moss for protection.
 
 > **You need:** 64-bit Windows, a graphics card with DirectX 12 and Shader Model 6, and about 2 GB of free disk space for the ZIP and the game. Use an Xbox-style controller, or keyboard and mouse. The game needs no internet.
 
@@ -44,7 +44,7 @@ The game is not signed with a paid certificate, so Windows may warn you the firs
 <summary><b>Where are my saves, and how do I update or remove the game?</b></summary>
 <br>
 
-Saves are in `%LOCALAPPDATA%\Flux\Saved\SaveGames`. Before you update, close the game and copy that folder somewhere safe. Then extract the new version to a new folder. It finds your progress by itself.
+Saves are in `%LOCALAPPDATA%\Flux\Saved\SaveGames`. Before you update, close the game and copy that folder somewhere safe. Then extract the new version to a new folder. Your 1.1 progress is in slot 01 of each mode.
 
 To remove the game, delete its folder. Delete `%LOCALAPPDATA%\Flux` too if you want your progress gone.
 </details>
@@ -56,15 +56,26 @@ To remove the game, delete its folder. Delete `%LOCALAPPDATA%\Flux` too if you w
 Run this in PowerShell, in the folder with the ZIP:
 
 ```powershell
-Get-FileHash Fluxfall-1.1.0-Windows-x64.zip
+Get-FileHash Fluxfall-1.2.0-Windows-x64.zip
 ```
 
-The result should be `281b9edce523024932255c992410937dfe5201e73a5c22235c4402fec23d451e`.
+The result should be `d2e3588ce8d02b89e9cd6ca0aaf10a93a95aef8525e9c25586462feee81c6e6a`.
 </details>
+
+## New in 1.2
+
+- **A new start screen.** Pick a mode, then a save slot, then an operator.
+- **30 save slots.** Ten in each mode, so you can try another build without touching your main one. Your 1.1 progress is in slot 01.
+- **Safer deleting.** The game asks you to confirm before it clears a slot, and keeps a backup file.
+- **Longer fights.** Standard sectors now run 9 to 11 waves, with 15% of your health back between waves.
+- **Much tougher bosses.** Ten times the health, and hits 10 to 15 times as hard. Stay at 80% health or more to survive a killing blow.
+- **More loot.** A gun by the sixth kill at the latest, and armor on every 18th.
+
+<p align="center"><img src="Docs/Images/modes.jpg" alt="The new start screen" width="80%"></p>
 
 ## Watch the trailers
 
-Each one is 90 seconds. They were captured in the game engine, with scripted action and directed cameras, and have fast cuts and flashing lights.
+Each one is 90 seconds and shows version 1.1. They were captured in the game engine, with scripted action and directed cameras, and have fast cuts and flashing lights.
 
 <table>
 <tr>
@@ -112,7 +123,7 @@ Each one is 90 seconds. They were captured in the game engine, with scripted act
 - **5 pets** that heal, reload, mark, stun or chain lightning
 - **10 armor sets**, crafting, relics and builds you can preview before you commit
 - **Wardens and hunts** with guards to open and parts to break
-- **3 journeys:** Campaign, PvE Expedition and Endless Swarm, each with its own progress
+- **3 modes:** Campaign, PvE Expedition and Endless Swarm, each with ten save slots
 
 <table>
 <tr>
@@ -143,10 +154,11 @@ The game is written in C++ for Unreal Engine 5.9. Its models are made by scripts
 | `Config` | Project settings |
 | `Art` | Scripts that make and check the models, textures and sounds, and notes on how they work |
 | `Rounds` | Development notes and tests |
+| `QA` | A standalone check of the wave rules |
 | `Unity` | An optional importer that lets Unity read the model files. The game itself needs Unreal |
 | `Docs/Handbook` | The player handbook as text |
 
-This repository has the code and the text. Models, textures, sounds and Blender files are too large for it, so the whole project is a separate download: [Fluxfall-1.1.0-Project.zip](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.1.0/Fluxfall-1.1.0-Project.zip) (1.1 GB).
+This repository has the code and the text. Models, textures, sounds and Blender files are too large for it, so the whole project is a separate download: [Fluxfall-1.2.0-Project.zip](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.0/Fluxfall-1.2.0-Project.zip) (1.1 GB).
 
 **To open the project in Unreal**
 
@@ -158,7 +170,7 @@ This repository has the code and the text. Models, textures, sounds and Blender 
 
 ## How it was made
 
-Fluxfall was built with AI agents, directed by a person. The art comes from scripts for Blender and Unreal, plus some AI-generated pictures. The automated tests play the game with simulated input. The finished Windows build has been started and checked up to the title screen, but results on other graphics cards and controllers may differ. If something breaks, please [open an issue](https://github.com/SourcePointSecurity/Fluxfall/issues).
+Fluxfall was built with AI agents, directed by a person. The art comes from scripts for Blender and Unreal, plus some AI-generated pictures. The automated tests play the game with simulated input. The finished 1.2 Windows build has been started with an empty save and taken into its first fight, but results on other graphics cards and controllers may differ. If something breaks, please [open an issue](https://github.com/SourcePointSecurity/Fluxfall/issues).
 
 ## Credits and license
 

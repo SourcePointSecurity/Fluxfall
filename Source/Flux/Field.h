@@ -203,6 +203,7 @@ struct FVolley {
  FVector PreviousPawn=FVector::ZeroVector;
  bool StitchProtected=false;
  bool Thunder=false;
+ bool BossStrike=false;
 };
 struct FZone {
  FVector Pos;
@@ -213,6 +214,7 @@ struct FZone {
  Sunforge::EMark Element=Sunforge::EMark::Plain;
  int32 PactId=0;
  bool Thunder=false;
+ bool BossStrike=false;
 };
 struct FFloatText {
  FVector Pos;
@@ -257,6 +259,14 @@ public:
  FOpticMount Sights;
  FOpticZoom Optic;
  UPROPERTY(Transient) TArray<TObjectPtr<UFluxSave>> JourneyFiles;
+ UPROPERTY(Transient) TArray<TObjectPtr<UFluxSave>> SlotFiles;
+ int32 GatePage=0,GateMode=0,GateSlot=0;
+ bool GateEnabled=false;
+ float GateClock=0.f;
+ void GateInput(APlayerController& PC);
+ UFluxSave* PreviewSlot(int32 Mode,int32 Slot);
+ bool SelectSlot(int32 Mode,int32 Slot);
+ bool DeleteSlot(int32 Mode,int32 Slot);
  UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Weapon;
  UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> HandParts;
  UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> ArgentParts;
@@ -363,7 +373,7 @@ public:
  void UpdateEnemies(float Dt);
  void Anim(FHostile& B,float Dt,float Speed);
  void EnemyAttack(FHostile& B);
- void TakeHit(float Power);
+ void TakeHit(float Power,bool BossStrike=false);
  void Nova(FVector Point,float Factor,bool Routed=false);
  void Zone(FVector Point,float Radius,float Power,float Delay);
  void Bolt(FVector Start,FVector AimAt,float Speed,float Power);

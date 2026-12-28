@@ -29,7 +29,7 @@ namespace FluxContact
 {
  bool Due(bool Pending,int32 Remaining,int32 Alive)
  {
-  return Pending && Remaining<=0 && Alive<=2;
+  return FluxSiege::Due(Pending,Remaining,Alive);
  }
  bool Path(AField* Field,FVector From,FVector To)
  {
@@ -207,10 +207,12 @@ void AField::Nova(FVector Point,float Factor,bool Routed){
  }
  FluxSound(GetWorld(),Routed?282:11);
 }
-void AField::TakeHit(float Power){
+void AField::TakeHit(float Power,bool BossStrike){
  if(Aviary.Active()&&(Aviary.Won||Aviary.Failed))return;
  if(Swarm.Clock.Rest&&Swarm.Resting(*this))return;
  if(Wait>0||Dead||Clear||Evade>0||SinceHit<.26f)return;
+ const bool SiegeHit=BossStrike&&Opening.Siege.Enabled;
+ if(SiegeHit)Power*=FluxSiege::Strike(P->Wave);
  Power*=Foundry.Heat.Incoming();
  if(P->Hero==1)Power*=1-.05f*Crew::Rank(P,1);
  const float AreaScale=1.032f+.05f*(P->Wave-1)+.078f*FMath::Max(0,P->Wave-15);
@@ -219,6 +221,10 @@ void AField::TakeHit(float Power){
  const float DrillHP=HP;
  float Absorb=FMath::Min(Shield,Power); Shield-=Absorb;
  HP-=Technique.Intercept(*this,Ward.Intercept(*this,Power-Absorb,Absorb>0&&Shield<=0)); SinceHit=0; Hurt=.33f; Shock=1;
+ if(SiegeHit&&FluxSiege::Brace(DrillHP,P->MaxHP(),HP)){
+  HP=1.f;Evade=FMath::Max(Evade,1.25f);
+  Message(TEXT("LAST STAND   /   HEAL TO 80% TO REARM"),10);
+ }
  if(HP>0&&HP<DrillHP)Inlay.Wound(*this,DrillHP-HP);
  if(Proof.Exercise.Enabled&&Proof.Current.Live()){
   Proof.Exercise.Run.Lost+=FMath::Clamp(DrillHP-HP,0.f,DrillHP);
@@ -236,6 +242,7 @@ void AField::Bolt(FVector Start,FVector AimAt,float Speed,float Power){
  FVector Dir=(AimAt-Start).GetSafeNormal();
  auto* Orb=Sprite(2,Start,FVector(54,11,11));Orb->SetWorldRotation(Dir.Rotation());
  Bolts.Add({Start,Dir*Speed,Orb,5.f,Power,GetActorLocation()});
+ Bolts.Last().BossStrike=Opening.Siege.FromBoss;
 }
 void AField::Zone(FVector Point,float Radius,float Power,float Delay){
  // Start at the aim point rather than at the sky, so a room's roof can never
@@ -273,9 +280,11 @@ void AField::Zone(FVector Point,float Radius,float Power,float Delay){
  ClockFace->SetRelativeScale3D(FVector(.24,.24,1));
  ClockFace->RegisterComponent();
  Zones.Add({Point,Ring,Delay,Radius,Power});
+ Zones.Last().BossStrike=Opening.Siege.FromBoss;
  FluxContact::FitContour(Nav,Zones.Last());
 }
 void AField::Overload(FHostile& B){
+ TGuardValue<bool> BossSource(Opening.Siege.FromBoss,B.Principal());
  B.Enraged=true;
  if(B.CrownFight){SummitCombat::Change(*this,B);return;}
  if(B.Mael){Maelstrom::Change(*this,B);return;}
@@ -387,7 +396,7 @@ void AField::UpdateFX(float Dt){
    Beam->SetMaterial(0,Paints[2]);
    Beam->SetWorldScale3D(FVector((BeamEnd-BeamStart).Size()/100,.19,.19));
    if(FVector::Dist(FMath::ClosestPointOnSegment(Here,BeamStart,BeamEnd),Here)<90 &&
-    !GetWorld()->LineTraceTestByChannel(BeamStart,Here,ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)))TakeHit(22);
+    !GetWorld()->LineTraceTestByChannel(BeamStart,Here,ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)))TakeHit(22,true);
   }
   if(BeamTime<0){Recycle(Beam);Beam=nullptr;}
  }
@@ -475,7 +484,7 @@ void AField::UpdateFX(float Dt){
    if(Contact&&(Sol.Parry(*this,End,B.Pos,B.Velocity)||Magic.GuardBolt(*this,End))){
     Recycle(B.Orb);Bolts.RemoveAtSwap(I);continue;
    }
-   if(Contact&&!Patterns.Stop(*this,End)) TakeHit(B.Power);
+   if(Contact&&!Patterns.Stop(*this,End)) TakeHit(B.Power,B.BossStrike);
    Flare(End,FLinearColor(2,.3f,.13f),98,.13f,3);Burst(End,5);Recycle(B.Orb);Bolts.RemoveAtSwap(I);
   }else{B.Pos=End;B.Orb->SetWorldLocation(End);}
  }
@@ -506,7 +515,7 @@ void AField::UpdateFX(float Dt){
    Z.Ring->SetWorldScale3D(FVector(Radius/880,Radius/880,1));
    FluxContact::FitContour(Nav,Z);
    if(!Z.Spent&&FluxTactics::QuakeTouches(Z.Life,PriorLife,Radius,FVector::Dist2D(Here,Z.Pos))){
-    if(Here.Z-Highline::Floor(Nav.Spans,Here)<139&&FluxContact::GroundPath(this,Z.Pos,Here))TakeHit(Z.Power);
+    if(Here.Z-Highline::Floor(Nav.Spans,Here)<139&&FluxContact::GroundPath(this,Z.Pos,Here))TakeHit(Z.Power,Z.BossStrike);
     Z.Spent=true;
    }
    if(Z.Life<=0){FluxContact::DestroyMarker(Z.Ring);Zones.RemoveAtSwap(I);}
@@ -517,7 +526,7 @@ void AField::UpdateFX(float Dt){
   if(Z.Life>0)continue;
   if((!Z.Thunder||FMath::Abs(Here.Z-Z.Pos.Z-90.)<124.)&&FVector::Dist2D(Here,Z.Pos)<Z.Radius&&FluxContact::Path(this,FluxContact::ImpactOrigin(Z.Pos),Here)){
    const bool Exposed=SinceHit>=.26f&&Evade<=0&&Wait<=0&&!Dead&&!Clear;
-   TakeHit(Z.Power);
+   TakeHit(Z.Power,Z.BossStrike);
    if(Z.PactId&&Exposed&&SinceHit==0)BossPact.Hurt(Z.PactId);
   }
   const bool Plain=Z.Element==Sunforge::EMark::Plain;
@@ -554,6 +563,7 @@ void AField::UpdateFX(float Dt){
  Pyro.Tick(*this,Dt);
 }
 void AField::EnemyAttack(FHostile& B){
+ TGuardValue<bool> BossSource(Opening.Siege.FromBoss,B.Principal());
  if(B.Pursuit.Kind)return;
  if(B.Court.Kind){FoldedCourt::Attack(*this,B);return;}
  if(B.Caravan.Kind){Caravan::Attack(*this,B);return;}
@@ -732,9 +742,17 @@ void AField::UpdateEnemies(float Dt){
  Flow-=Dt;if(Flow<=0){Nav.Update(Here);Flow=.2f;}
  Spawn-=Dt;
  if(!Pursuers.Stop(*this,Dt)&&!Swarm.Step(*this,Dt)){
- if(FluxContact::Due(BossPending,Left,Bots.Num())){
+ auto& Siege=Opening.Siege;
+ if(HP>0&&BossPending&&Siege.Advance(P->Wave,Left,Bots.Num())){
+  Opening.Active=false;
+  Left=Siege.Count;Spawn=4.5f;
+  HP=FMath::Min(P->MaxHP(),HP+.15f*P->MaxHP());
+  Message(FString::Printf(TEXT("WAVE %d / %d   /   REGROUP   +15%% HEALTH"),Siege.Round,Siege.Total),10);
+ }
+ if(!Siege.More()&&FluxContact::Due(BossPending,Left,Bots.Num())){
   if(Convoy.Offered)Caravan::Intro(*this);
-  BossPending=false;Left=1;AddBot(BossType);
+  BossPending=false;Left=FluxSiege::Arrival(HasBoss&&Siege.Total,P->Wave);AddBot(BossType);
+  if(HasBoss&&Siege.Total)Spawn=2.5f;
   Message(FString(TEXT("BOSS INBOUND   /   "))+FluxRun::Name(BossType),16);
  }
  const int32 Capacity=Opening.Active?FOpeningRanks::Cap(P->Wave):FMath::Min(18,6+P->Wave);
@@ -742,7 +760,8 @@ void AField::UpdateEnemies(float Dt){
   if(Opening.Active)Opening.Add(*this);
   else{
    AddBot();Spawn=HasBoss&&Bots.ContainsByPredicate([](const FHostile& B){return B.Boss();})?2.6f:FMath::Max(.36f,1.34f-P->Wave*.055f);
-   if(Left>0&&!HasBoss)Spawn=Orders.State.NextArrival(Spawn);
+   if(BossPending&&Siege.Round>1)Spawn=FluxSiege::Delay(Siege.Count-Left);
+   else if(Left>0&&!HasBoss)Spawn=Orders.State.NextArrival(Spawn);
   }
  }
  }
@@ -859,7 +878,7 @@ void AField::UpdateEnemies(float Dt){
     if(FluxContact::ClearStep(Nav,B.Pos,Step)&&FluxContact::GroundPath(this,B.Pos,B.Pos+Step))B.Pos=Nav.OnFloor(B.Pos+Step);
     else B.Dash=0;
     const FVector Nearest=FMath::ClosestPointOnSegment(Here,Start,B.Pos);
-    if(FVector::Dist2D(Nearest,Here)<145&&FluxContact::MeleePath(this,B,Here)){TakeHit(B.Type==25?23:17);B.Dash=0;}
+    if(FVector::Dist2D(Nearest,Here)<145&&FluxContact::MeleePath(this,B,Here)){TakeHit(B.Type==25?23:17,B.Principal());B.Dash=0;}
     if(B.Type==25&&B.Dash<=0){
      B.Exposure=2.45f;B.Attack=2.63f;B.Strike=.32f;
      Burst(B.At(85),19);Flare(B.At(132),FLinearColor(2.74f,.71f,.22f),205,.32f,1,1.82f);
@@ -1081,7 +1100,7 @@ void AField::Simulate(float Dt){
  else if(Estuary.Active()){Estuary.Step(*this,Dt);return;}
  else if(Lantern.Active()){Lantern.Step(*this,Dt);return;}
  else if(Dungeon.Active()){Dungeon.Tick(*this,Dt);return;}
- else if(!BossPending&&!Left && !Bots.Num()&&!Courier.Running()){
+ else if(FluxSiege::Clearable(BossPending,Left,Bots.Num(),Courier.Running())){
   Clear=true;Magic.EndPack();Wait=2.6f;
   if(Summit.Active()){Summit.Finish(*this);return;}
   if(FSwarmRun::Active(*this))Swarm.Award(*this);

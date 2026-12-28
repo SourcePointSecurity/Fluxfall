@@ -1,4 +1,4 @@
-param([string]$Folder="$PSScriptRoot\Releases\Production11\Windows")
+param([string]$Folder="$PSScriptRoot\Releases\Production12\Windows")
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $Folder=(Resolve-Path -LiteralPath $Folder).Path

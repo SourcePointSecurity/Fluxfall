@@ -4,7 +4,7 @@ Use the short field guide to find your next action. On the title screen, press *
 
 ## Your first few minutes
 
-1. Press **D-pad up or M** at the title and choose PvE Expedition. Confirm with **A or Space**, select an operator and deploy.
+1. Select PvE Expedition at the title, then choose a slot with **A or Enter**. Pick your operator and deploy.
 2. Review the two contracts. Pick Discovery if you want another weapon. Pick Mastery if you want to build up a gun.
 3. Sign a contract. Use **D-pad right or M** in the field for the district map. Follow the objective and the optional conditions. On the fourth sector, read the map for the warden’s guard break.
 4. After the fight, check the rewards. At the next unsigned junction, open the Atlas with **Menu or M**, then press **LT or L** for Departures.

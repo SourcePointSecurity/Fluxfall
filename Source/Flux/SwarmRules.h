@@ -106,8 +106,10 @@ struct FClock
     int Surge=0,Issued=0;
     bool Rest=false,Finale=false,Done=false;
     float Left=0;
-    void BeginRest(){Rest=true;Left=6.5f;}
-    bool Advance(float Dt)
+    constexpr bool AtBreak(int Count)const{return Surge<2&&Issued>=Count;}
+    constexpr bool CallBoss(int Remaining,int Guards)const{return Surge==2&&!Finale&&Remaining<=Guards;}
+    constexpr void BeginRest(){Rest=true;Left=6.5f;}
+    constexpr bool Advance(float Dt)
     {
         if(!Rest)return false;
         Left-=Dt;

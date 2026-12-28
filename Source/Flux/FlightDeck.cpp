@@ -207,7 +207,7 @@ void FFlightDeck::Inspect(AField& F,APlayerController& PC,float Dt)
 #if !UE_BUILD_SHIPPING
  if((F.Test||F.Automation)&&!FParse::Param(FCommandLine::Get(),TEXT("FluxPortraits"))&&!FParse::Param(FCommandLine::Get(),TEXT("FluxPadCheck"))&&!FParse::Param(FCommandLine::Get(),TEXT("FluxDeck"))&&!FParse::Param(FCommandLine::Get(),TEXT("FluxTailor"))&&!FParse::Param(FCommandLine::Get(),TEXT("FluxGuide"))&&!FParse::Param(FCommandLine::Get(),TEXT("FluxJourney"))&&
     !FParse::Param(FCommandLine::Get(),TEXT("FluxPilgrimage"))&&!FParse::Param(FCommandLine::Get(),TEXT("FluxTraverse"))&&!FParse::Param(FCommandLine::Get(),TEXT("FluxWelcome"))&&
-    !FParse::Param(FCommandLine::Get(),TEXT("FluxHuntGuide"))&&
+    !FParse::Param(FCommandLine::Get(),TEXT("FluxHuntGuide"))&&!FParse::Param(FCommandLine::Get(),TEXT("FluxLaunchGate"))&&
     !FParse::Param(FCommandLine::Get(),TEXT("FluxPairings"))&&!FParse::Param(FCommandLine::Get(),TEXT("FluxPassageProof"))&&
     !FParse::Param(FCommandLine::Get(),TEXT("FluxSignal"))&&!FParse::Param(FCommandLine::Get(),TEXT("FluxEncore")))return;
 #endif
@@ -305,7 +305,7 @@ void FFlightDeck::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
   Stroke(59-6*J,Y-3,54-6*J,Y+13,J==2?Gold:Ice,11);
  }
  Label(TEXT("FLUXFALL"),145,49,81,White);
- Label(TEXT("1.1"),496,90,16,Soft,true);
+ Label(TEXT("1.2"),496,90,16,Soft,true);
  const bool Trek=P->JourneyId==FluxJourney::Expedition,Swarm=P->JourneyId==FluxJourney::Swarm;
  Label(FString(FJourneyHub::Title(P->JourneyId)).ToUpper(),51,172,20,Trek?FLinearColor(.64f,.49f,1):Swarm?Gold:Ice);
  Box(52,205,452,1,Grid);
@@ -325,10 +325,10 @@ void FFlightDeck::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
   Label(Signed?TEXT("Finish this keep to reopen the Atlas."):
    TEXT("After deploying, open Menu / M for the Atlas."),51,324,17,White);
  }else{
-  Label(Swarm?FString(TEXT("Three surges and a boss each sector.")):FString(FluxRun::Story(P->Wave)),51,297,19,Soft);
+  Label(Swarm?FString(TEXT("Survive the surges. Hunt the boss.")):FString(FluxRun::Story(P->Wave)),51,297,19,Soft);
   if(P->Wave<=3)Label(TEXT("Clear the horde and boss. Keep every find."),51,324,17,White);
  }
- Label(FString::Printf(TEXT("Sector %02d"),P->Wave),51,143,17,Soft);
+ Label(FString::Printf(TEXT("Slot %02d    /    Sector %02d"),P->ProfileSlot+1,P->Wave),51,143,17,Soft);
  using TitleButton=FluxTitle::EAction;
  for(auto Item:{TitleButton::Modes,TitleButton::Guide,TitleButton::Practice,TitleButton::Range}){
   const auto R=FluxTitle::Bounds(Item);
@@ -364,7 +364,11 @@ void FFlightDeck::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
  };
  Footer(TitleButton::Settings,TEXT("VIEW / O"),TEXT("Settings"),Ice,104);
  Footer(TitleButton::Invert,TEXT("R3 / I"),F.Tune[4]<0.f?TEXT("Invert Y    ON"):TEXT("Invert Y    OFF"),F.Tune[4]<0.f?Gold:Ice,89);
- Footer(TitleButton::Exit,TEXT("B / ESC"),TEXT("Exit Game"),FLinearColor(1,.39f,.25f),86);
+ Footer(TitleButton::Exit,F.GateClock>0?TEXT("CLICK"):TEXT("B / ESC"),TEXT("Exit Game"),FLinearColor(1,.39f,.25f),86);
+ if(F.GateClock>0){
+  Box(548,659,490,48,F.Pointer.Over(548,659,490,48)?Grid:Panel);
+  Label(TEXT("B  /  ESC     Back to slots"),793,671,19,White,true);
+ }
 
  // Keep ticks outside the largest silhouette at all supported aspect ratios.
  Label(TEXT("SELECT OPERATOR"),597,24,21,White);

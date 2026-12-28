@@ -2518,9 +2518,9 @@ int32 UFluxSave::Kill()
         XP -= NextXP();
         if (Level < 100000000) ++Level;
     }
-    DryKills = FMath::Min(8, DryKills + 1);
+    DryKills = FMath::Min(6, DryKills + 1);
     FRandomStream RNG(int32(uint32(CampaignSeed)^uint32(Kills)*0x27d4eb2du));
-    return (DryKills == 8 || RNG.FRand() < .155f) ? RollLoot(false,VaultTrail::ESource::Foe) : INDEX_NONE;
+    return (DryKills == 6 || RNG.FRand() < .22f) ? RollLoot(false,VaultTrail::ESource::Foe) : INDEX_NONE;
 }
 
 int32 UFluxSave::Advance()
@@ -2748,13 +2748,16 @@ bool FFluxLootTest::RunTest(const FString& Parameters)
         const int32 Id=P->Kill();
         if (Id>=0)
         {
-            if (!TestTrue(TEXT("Eligible and timely"),I-Last<=8 && P->Gun(Id).Unlock<=P->Level &&
+            if (!TestTrue(TEXT("Eligible and timely"),I-Last<=6 && P->Gun(Id).Unlock<=P->Level &&
                 P->Roll(Id).FirstValue>0)) return false;
             Last=I;
             ++Count;
         }
     }
-    TestTrue(TEXT("Frequent loot"),Count>720 && Count<1250);
+    // Truncated geometric waiting time with a guaranteed sixth drop.
+    const double Expected=4800.*.22/(1.-FMath::Pow(.78,6.));
+    AddInfo(FString::Printf(TEXT("Weapon rolls in 4800 kills: %d (expected %.1f)"),Count,Expected));
+    TestTrue(TEXT("Weapon frequency with six-kill guarantee"),FMath::Abs(double(Count)-Expected)<120.);
     for (int32 Id=0;Id<180;++Id) TestTrue(TEXT("Every pre-320 unlock found"),P->Owned.Contains(Id));
     for (int32 I=4801; I<=6600; ++I) P->Kill();
     for (int32 Id=0;Id<184;++Id) TestTrue(TEXT("Every legacy gun still arrives by 6600 kills"),P->Owned.Contains(Id));

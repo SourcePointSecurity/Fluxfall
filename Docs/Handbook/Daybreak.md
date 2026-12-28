@@ -1,6 +1,6 @@
 # Four operators to try
 
-Pick your journey, then use the left stick, **LB / RB** or the arrow keys at the title. **D-pad down or Z** activates an operator power during play. Powers have their own recovery timers. Spellcasting, gunfire and movement can change what happens while a power is running.
+Pick your journey, then use the left stick, **LB / RB** or the arrow keys on the operator screen. **D-pad down or Z** activates an operator power during play. Powers have their own recovery timers. Spellcasting, gunfire and movement can change what happens while a power is running.
 
 ## Rill and Foxfire
 

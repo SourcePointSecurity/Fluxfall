@@ -4,13 +4,13 @@ Your job is to get a signal through a city that rearranges itself. The next sect
 
 ## Start with a short run
 
-1. **Pick Vega** with LB and RB or the arrow keys at the title. Press A or Space to deploy. Switch operators later in Crew.
+1. **Pick Vega** with LB and RB or the arrow keys on the operator screen. Press A or Space to deploy. Switch operators later in Crew.
 2. **Use your first magazine.** Try the Kestrel at midrange. Press D-pad down or Z for Quickdraw. Watch the magazine refill and use the short burst of faster fire.
 3. **Combine your starting spells.** Hit the same target with Chain Lightning and Fireball within three seconds. Hold LT, then tap LB and RB, or use 1 and 2. The spellbook shows the cost and result of both possible bindings when you highlight another school.
 4. **Follow a detour.** Open the map with D-pad right or M. Click the left stick or press T to cycle pins. Walk up to a violet equipment case. Back in the Armory, hold D-pad left or press End to review what dropped.
 5. **Spend your first points.** Open Skills with D-pad up or K. The hint tells you which page has a purchase. A weapon’s mastery stays with that gun. You can build a second favorite without giving up the first.
 
-If you want to practice first, press X or T at the title. Proofroom supplies targets and a loaner loadout. Y or G opens Warden Gauntlet. Practice keeps a separate inventory.
+If you want to practice first, press X or T on the operator screen. Proofroom supplies targets and a loaner loadout. Y or G opens Warden Gauntlet. Practice keeps a separate inventory.
 
 ## Try three builds
 

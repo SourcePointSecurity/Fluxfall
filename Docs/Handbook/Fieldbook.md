@@ -19,7 +19,9 @@ In the campaign open **Map** with D-pad right or M. From the main map use **L3 o
 
 **Skyvault** has 24 districts. Use A or Space on a launch pad while facing the destination. Land on both upper decks by powered launch in any order for the route stamp. Two different routes in the same region unlock that region's finish. Regular ramps remain available.
 
-At the title, press **D-pad up or M** for [Journeys](Outrider.md). Select a profile with left or right, then press A or Space. B or Esc returns without changing modes.
+Choose Campaign, PvE Expedition or Endless Swarm on the title screen. Use the stick, D-pad or arrows and confirm with **A or Enter**. Choose one of ten slots, then pick an operator. **B or Esc** goes back one screen. Each of the 30 slots keeps its own operators, build, inventory and progress. Slot 01 in each mode continues your existing save. Choose an empty slot to try a different build. See [Journeys](Outrider.md).
+
+**Delete a character** by highlighting an occupied slot and pressing X on the controller or Delete on the keyboard. Check the mode, number, operator and level. A or Enter keeps the slot. Press X or Delete again after the prompt unlocks to clear the slot for a new character. You can also click the buttons. Both checkpoints are backed up under names starting with `Deleted_` in the SaveGames folder. There is no in-game undo.
 
 On the flight deck, browse operators with **LB / RB** or the left and right arrows. Rotate the model with the right stick or **A / D**. Check the power and cooldown below the model. Browsing leaves your campaign choice untouched until you deploy.
 
@@ -37,7 +39,7 @@ On the flight deck, browse operators with **LB / RB** or the left and right arro
 
 **Field Orders** start in sector 5. Watch for a diamond over a squad officer. Move to the edge of a Crossfire, stun the leader of a Screen Push or hide from a Cover Relay. Breaking an order scatters the squad and restores up to 18 missing mana. [Read the field guide](Orders.md)
 
-**Breakwater** adds 24 rail districts. Sprint through a switch during the warning to turn the track against a horde. D-pad down or L at the title opens the guide. On the map, the same control opens the 18 field dossiers. See [three boss counters and two relic powers](Breakwater.md).
+**Breakwater** adds 24 rail districts. Sprint through a switch during the warning to turn the track against a horde. D-pad down or L on the operator screen opens the guide. On the map, the same control opens the 18 field dossiers. See [three boss counters and two relic powers](Breakwater.md).
 
 **Afterimage** adds two operators. Echo replays gunfire from your previous route. Ferris can hit several targets with one blade and catch it for a shield. See [abilities, controls and builds](Afterimage.md).
 
@@ -190,7 +192,7 @@ For lower-detail transit vehicles and kiosks, add **-LiteTransit** to the launch
 
 ## Try a build in the Proofroom
 
-Press **X / T** at the title. Choose **Loan kit** for a level-100 operator with every gun at MK 3, all eight schools and Legendary tomes. Choose **My kit** to practice with a disposable copy of your current build. Changes made in the range disappear when you leave.
+Press **X / T** on the operator screen. Choose **Loan kit** for a level-100 operator with every gun at MK 3, all eight schools and Legendary tomes. Choose **My kit** to practice with a disposable copy of your current build. Changes made in the range disappear when you leave.
 
 1. Set a distance and pattern using the D-pad or arrows. Pick a weapon family with the bumpers or Q / E. Release the trigger and press **A / Enter**.
 2. Start shooting or cast a spell. The ten-second timer includes reloads. Test your aim against **Strafe**, line up a piercing shot in **Pierce** or try **Cluster** for chain lightning.
@@ -439,13 +441,13 @@ Campaign, PvE Expedition and Endless Swarm have separate saves. Copy the complet
 
 Older saves receive eight spell schools, two bindings and an initial point in each tree. Your unlocks, catalysts, ranks and slots stay with the campaign across operator changes. Each sector starts at full mana. Keep a backup before moving between versions. A previous build cannot retain the new spellbook fields if it resaves your campaign.
 
-A standard kill grants 20 operator XP and 20 weapon mastery XP. A launcher shell already in flight keeps its mastery credit if you swap weapons. The first mastery promotion takes four kills. Promotions improve damage, reload speed and eventually magazine capacity. Ordinary kills have a 15.5% base chance to roll loot. The eighth kill since the last roll guarantees a find. The first boss defeat and each indoor cache in a sector guarantee Rare or better. Retrying an unfinished sector still grants normal kill rewards on a repeat boss defeat. Sector clears add a roll. A duplicate improves the original gun, keeping its traits and your mastery. New guns enter the drop pool through level 974. Each of the 480 weapons has a signature bonus. See [Skills](Skills.md) for build examples and upgrade details.
+A standard kill grants 20 operator XP and 20 weapon mastery XP. A launcher shell already in flight keeps its mastery credit if you swap weapons. The first mastery promotion takes four kills. Promotions improve damage, reload speed and eventually magazine capacity. Ordinary kills have a 22% base chance to roll loot. The sixth kill since the last roll guarantees a find. An ordinary kill at a multiple of 18 lifetime kills also awards an armor piece, favoring missing sets. A full collection converts this reward to eight alloy. The first boss defeat and each indoor cache in a sector guarantee Rare or better. Retrying an unfinished sector still grants normal kill rewards on a repeat boss defeat. Sector clears add a roll. A duplicate improves the original gun, keeping its traits and your mastery. New guns enter the drop pool through level 974. Each of the 480 weapons has a signature bonus. See [Skills](Skills.md) for build examples and upgrade details.
 
 Earlier standalone versions use the same save slots. Back up the pair before switching versions. An in-progress Arcanum sector keeps its layout and claimed cache locations until you advance. The next sector uses the expanded generator.
 
 The standalone version stores saves under `%LOCALAPPDATA%\Flux\Saved\SaveGames`. With the game closed, back up your entire save folder. Each journey uses different filenames. Consult the [transfer guide](README.md#save-quit-and-update) before moving a checkpoint.
 
-Development checkpoints are in Saved/SaveGames. Campaign rotates Flux_A.sav and Flux_B.sav. Expedition rotates Flux_Expedition_A.sav and Flux_Expedition_B.sav. Swarm uses Flux_Swarm_A.sav and Flux_Swarm_B.sav. Death, returning to the title or relaunching restarts the current sector. Your level, armory, mastery, build, boss rewards and sector layout persist. Active enemies, health, magazines and cooldowns reset. Practice equipment never transfers to the campaign.
+Development checkpoints are in Saved/SaveGames. The following filenames are for slot 01. Slots 02 to 10 add their number before the checkpoint letter. Campaign rotates Flux_A.sav and Flux_B.sav. Expedition rotates Flux_Expedition_A.sav and Flux_Expedition_B.sav. Swarm uses Flux_Swarm_A.sav and Flux_Swarm_B.sav. Death, returning to the title or relaunching restarts the current sector. Your level, armory, mastery, build, boss rewards and sector layout persist. Active enemies, health, magazines and cooldowns reset. Practice equipment never transfers to the campaign.
 
 The loader checks both checkpoints and uses the latest readable supported revision. If a checkpoint cannot be safely decoded, the game may open read only. Keep the original files together and make a separate backup. Check free space and that the folder is writable, then retry from the title with A or Enter. Use the latest compatible version when a file comes from a newer build. If both copies are unusable, restore a matching backup with the game closed. Avoid opening an upgraded campaign in a previous build.
 

@@ -1,10 +1,17 @@
-# Production 1.1.0
+# Production 1.2.0
 
 [Player guide](../Docs/Handbook/Production.md) · Selected views · [Building from source](../Docs/Handbook/Fieldbook.md#development)
 
-This edition uses Fluxfall 1.1.0 as its release identifier. The named development milestones and their numbering are a separate series. Use one extracted Windows directory and keep the previous save folder backed up before updating. The entry map, project name, profile slots and Windows save location are unchanged.
+This edition uses Fluxfall 1.2.0 as its release identifier. The named development milestones and their numbering are a separate series. Use one extracted Windows directory and keep the previous save folder backed up before updating. The entry map, project name, original slot 01 names and Windows save location are unchanged.
 
-## Production 1.1 additions
+## Production 1.2 checks
+
+- Run `./Verify.ps1 -Only AutomationCheck,LaunchGateCheck,PadJourneyCheck,RelayCheck,SwarmRunCheck` after compiling FluxEditor. LaunchGateCheck exercises startup, gamepad selection, back navigation, cancellation, deletion and pointer input using synthetic profiles.
+- The automation suite includes Flux.Journey.ThirtySlots, Flux.Arena.SiegeRelease and Flux.Release12.FieldSalvage. The first checks independent profile identity, backup fallback and deletion failures. The combat and salvage cases exercise the scheduling and inventory rules independently of frame rate.
+- Use `-FluxSiege` to opt legacy scripted game trials into the new reinforcement schedule. Ordinary play enables the schedule automatically. Story side missions keep their objective-specific rules.
+- Back up all of SaveGames before installing. The original pair in each journey remains slot 01. Additional pairs use a two-digit slot number. Deletion verifies the current checkpoint bytes against the loaded profile before creating a recovery copy of each half.
+
+## Earlier additions in 1.1
 
 [Field partners](Partners.md) · [Build room](Builds.md) · [Operator powers](Daybreak.md) · [Armory and armor](Afterstorm.md)
 
@@ -29,7 +36,7 @@ Use a clean Windows source extraction, a local Unreal Engine 5.9 installation, t
 3. For a visual regression run `./Capture.ps1 -ZenithOnly` followed by `python -B Rounds/CheckScope.py`. Use `./Capture.ps1 -AetherOnly` and `python -B Rounds/CheckMotes.py` to check for visible particle changes in ten matched scenes. To compare lighting across ten scenes with separate timing samples use `./Rounds/ApertureReview.ps1 -Paced`. The screen captures and timings describe the editor's offscreen renderer.
 4. Run `python -B Art/validate.py`, `python -B Art/AuditAssets.py . --full --launch`, `python -B Rounds/StartBook.py` and `python -B Rounds/CheckBook.py "Start Here.html" --thorough`. The local browser test covers the offline articles, search, controllers, keyboard and operator gallery.
 5. Create a source archive with `python -B Rounds/BundleSource.py`. Check every member against the live selection with `python -B Rounds/ReleaseAudit.py source --extract Saved/CleanSource`. Each extraction requires a new empty destination name inside Saved. A source copy excludes checkpoints, personal editor configuration, generated binaries and cache directories.
-6. Run `./PackageWindows.ps1` using a fresh destination. It tests and extracts the pak, verifies the game mode and project version, checks the executable format and compares each audio, model and portrait file against source. Run `./Rounds/CheckRuntime.ps1 -Folder Releases/Production11/Windows -Version 1.1.0` to inspect direct and delayed imports. API set names are counted separately from Windows libraries available on this PC.
+6. Run `./PackageWindows.ps1` using a fresh destination. It tests and extracts the pak, verifies the game mode and project version, checks the executable format and compares each audio, model and portrait file against source. Run `./Rounds/CheckRuntime.ps1 -Folder Releases/Production12/Windows -Version 1.2.0` to inspect direct and delayed imports. API set names are counted separately from Windows libraries available on this PC.
 7. Use `python -B Rounds/BundleWindows.py`, then `python -B Rounds/ReleaseAudit.py windows --extract Saved/InstallCheck`. Confirm that the extracted Start Here.html passes the same browser checks. Each outer ZIP has its own SHA-256 file. Handbook/Files.sha256 lists every other member of the extracted Windows package.
 
 ## Handbook and editable art

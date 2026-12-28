@@ -4,7 +4,7 @@ The fastest way to earn a permanent upgrade is to play one sector with a field s
 
 ## Three pages you can open any time
 
-Press D-pad down or L at the title. During a campaign, open Control Room with View or O, then press Y or L on the first page. Use the bumpers, D-pad left and right or arrow keys to turn pages. Press B or Escape to return to the same screen.
+Press D-pad down or L on the operator screen. During a campaign, open Control Room with View or O, then press Y or L on the first page. Use the bumpers, D-pad left and right or arrow keys to turn pages. Press B or Escape to return to the same screen.
 
 Check your current power, sprint mode, spell costs, cooldowns, mastery and unspent points. The guide reads your selected build. Opening it won’t spend points or change the operator.
 

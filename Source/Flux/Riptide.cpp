@@ -250,6 +250,7 @@ static void Ripple(AField& F,FHostile& B,FVector Target,float Radius,float Power
 {
     if(!ValidFloor(F,B,Target)){++B.Surge.Denied;return;}
     F.Zone(Floor(F,Target,68.),Radius,Power,Delay);
+    F.Zones.Last().BossStrike=true;
     ++B.Surge.Salvos;
 }
 static bool Emit(AField& F,FHostile& B,int I,FVector Target,float Speed,float Power)
@@ -259,7 +260,7 @@ static bool Emit(AField& F,FHostile& B,int I,FVector Target,float Speed,float Po
     // that part of the volley is lost; never respawn bolts beyond cover.
     if(!Outlet(F,B,I)||!Free(F,From,Target)||FVector::DistSquared(From,Target)<225.*225.)
     {++B.Surge.Denied;return false;}
-    F.Bolt(From,Target,Speed,Power);++B.Surge.Salvos;return true;
+    F.Bolt(From,Target,Speed,Power);F.Bolts.Last().BossStrike=true;++B.Surge.Salvos;return true;
 }
 static void Blade(AField& F,FHostile& B,float Dt)
 {
@@ -284,7 +285,7 @@ static void Blade(AField& F,FHostile& B,float Dt)
            Free(F,End,Player)&&Free(F,B.At(116),Player))
         {
             S.Spent=1;
-            if(F.Evade<=0){F.TakeHit(F.HasBoss?19.f:13.f);++S.Contacts;}
+            if(F.Evade<=0){F.TakeHit(F.HasBoss?19.f:13.f,true);++S.Contacts;}
         }
     }
     if(!S.Primed||S.Travel<=0)

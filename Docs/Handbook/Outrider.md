@@ -1,8 +1,10 @@
 # Three ways to play
 
-On the title screen, open **Journeys** with D-pad up or M. Choose a card with the D-pad, shoulders or arrow keys. Press **A or Space** to select it, then choose an operator and deploy from the title. **B or Esc** closes the cards. Browsing a card leaves all three profiles alone.
+Choose Campaign, PvE Expedition or Endless Swarm on the title screen. Use the stick, D-pad or arrows and confirm with **A or Enter**. Choose one of ten slots, then pick an operator. **B or Esc** goes back one screen. From operator selection, press D-pad up or M to change modes.
 
-The first card is Campaign. The second is PvE Expedition. The third is Endless Swarm. Each keeps your operators, collection, spells, experience and progress together in a separate profile. A fresh Expedition starts with its own starter kit. Try switching back to Campaign to revisit your original equipment.
+Each of the 30 slots keeps its own operators, build, inventory and progress. Slot 01 in each mode continues your existing save. Choose an empty slot to try a different build. Browsing the list leaves your saves alone.
+
+**Delete a character** by highlighting an occupied slot and pressing X on the controller or Delete on the keyboard. Check the mode, number, operator and level. A or Enter keeps the slot. Press X or Delete again after the prompt unlocks to clear the slot for a new character. You can also click the buttons. Both checkpoints are backed up under names starting with `Deleted_` in the SaveGames folder. There is no in-game undo.
 
 ## PvE Expedition
 
@@ -16,7 +18,7 @@ The first card is Campaign. The second is PvE Expedition. The third is Endless S
 
 ## Endless Swarm
 
-Survive three surges per district. The first district opens with 25 regular enemies split across those surges, plus a boss. Look for the two lit markers before each arrival. The short break after each of the first two lets you walk into a supply. **Field Dressing** restores health and shield. **Quick Charge** helps your magazine, mana and cooldowns. Pick the one you need or keep moving. Watch for a district boss during the final push.
+Survive three fronts of three waves each. The first district brings 216 regular enemies plus a boss. Look for the two lit markers before each arrival. The short break after each of the first two lets you walk into a supply. **Field Dressing** restores health and shield. **Quick Charge** helps your magazine, mana and cooldowns. Pick the one you need or keep moving. Watch for a district boss during the final push.
 
 If you fall, the current district restarts. You keep experience and equipment. Swarm has its own record and does not advance your Campaign or Expedition sector.
 
@@ -25,3 +27,13 @@ If you fall, the current district restarts. You keep experience and equipment. S
 Hold **LT or right mouse** to aim. Click **L3** or press **T** to change power, even as the sight comes up. The mouse wheel changes power once the sight has settled. After a reload or weapon swap, aim again. Look sensitivity changes with zoom. Release aim before sprinting.
 
 The square window, steel ring and long tube suit different distances. Try an open sight for close packs and a long sight to pick out a weak point across a district. Use the [controller guide](Fieldbook.md#tune-your-controller) to adjust stick response.
+
+
+
+## Longer battles in 1.2
+
+Standard Campaign and Expedition sectors now run for nine waves, rising to ten at sector 11 and eleven at sector 21. Reinforcements arrive in groups. Reload between groups and use the 15% health refill between waves to prepare for the next push. Allow roughly 5 to 15 minutes for a standard sector. Special missions use their own objectives and timing.
+
+Regular enemies have 25% more health. Bosses have ten times the previous health and hit for ten times the previous damage in sector 1. That damage rises by 0.2 times the original per sector up to 15 times at sector 26. Keep health at or above 80% to survive a lethal boss hit and get a brief chance to evade. Heal immediately.
+
+Each ordinary kill has a 22% base weapon roll with a guaranteed roll by the sixth kill. When an ordinary kill takes your lifetime total to a multiple of 18 you also earn armor. Missing pieces come first. Full collections earn eight alloy instead.
