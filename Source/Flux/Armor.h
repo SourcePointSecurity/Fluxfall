@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "ArmorRules.h"
+#include "ArmorShop.h"
 
 class AField;
 class AFluxHUD;
@@ -10,6 +11,8 @@ class UFluxSave;
 
 struct FFluxArmor : public UndertowPlate::FState
 {
+ FArmorShop Shop;
+ FAttireCombat Kit;
  bool Active=false;
  int32 Row=0,Style=0;
  UndertowPlate::FQuote Offer;

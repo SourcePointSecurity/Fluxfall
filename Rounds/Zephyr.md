@@ -1,6 +1,6 @@
 # Zephyr
 
-[Player guide](../Docs/Handbook/Zephyr.md) · In-game gallery · [Field research](ExpeditionDesign.md)
+[Player guide](../Zephyr.md) · [In-game gallery](../Previews/Zephyr.md) · [Field research](ExpeditionDesign.md)
 
 The district selector places twelve upper streets among the earlier 150 layouts. Each group of 162 draws includes every layout once and preserves the relative order of the older cards. Four new rooftops belong to each of three regions. The selector check covers eight draws per seed.
 

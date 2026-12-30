@@ -1,6 +1,6 @@
 # Rehearsal
 
-[Player guide](../Docs/Handbook/Rehearsal.md) · In-game gallery · [Field research](ExpeditionDesign.md)
+[Player guide](../Rehearsal.md) · [In-game gallery](../Previews/Rehearsal.md) · [Field research](ExpeditionDesign.md)
 
 Proofroom uses a disposable copy of an Expedition build. Two recording slots preserve the full kit for a rematch within the current visit. An abandoned attempt leaves the previous result intact. The charge and action logic is shared with field combat. Damage credit stops at remaining health and at the exact end of a round.
 

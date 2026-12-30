@@ -11,9 +11,10 @@ void FluxTechniqueTrial(AField& F,float Previous)
  static TWeakObjectPtr<AField> Owner;
  static bool Done;
  static int Views;
- static float Deadline;
+ static float Deadline,PulseLeft;
+ static unsigned Epoch;
  static FFluxOffense Old;
- if(Previous<=0||Owner.Get()!=&F){Owner=&F;Views=0;Done=false;Deadline=0;}
+ if(Previous<=0||Owner.Get()!=&F){Owner=&F;Views=0;Done=false;Deadline=PulseLeft=0;Epoch=0;}
  if(Done)return;
  const float T=F.Clock;
  const bool Gallery=FParse::Param(FCommandLine::Get(),TEXT("FluxShots"));
@@ -39,8 +40,9 @@ void FluxTechniqueTrial(AField& F,float Previous)
   if(OK){UE_LOG(LogTemp,Display,TEXT("Techniques OK %s"),Label);}
   else{
    F.TrialFail=true;
-   UE_LOG(LogTemp,Error,TEXT("Techniques FAILED %s t=%.2f page=%d board=%d spec=%d code=%d step=%d ammo=%d reload=%.2f magic=%d/%d"),
-     Label,T,int(F.Tree),int(G.Board),P.Spec,G.Run.Code,G.Run.Step,F.Ammo,F.Reload,F.Magic.Casts[0],F.Magic.Casts[1]);
+   UE_LOG(LogTemp,Error,TEXT("Techniques FAILED %s t=%.2f page=%d board=%d spec=%d code=%d step=%d ammo=%d reload=%.2f magic=%d/%d class=%d picker=%d focus=%d lock=%.3f age=%.3f live=%d"),
+     Label,T,int(F.Tree),int(G.Board),P.Spec,G.Run.Code,G.Run.Step,F.Ammo,F.Reload,F.Magic.Casts[0],F.Magic.Casts[1],
+     P.Calling(),int(F.Classes.Active),F.Classes.Id,G.Run.Unlock,F.Age,int(G.Live(F)));
   }
  };
  auto Snap=[&](const TCHAR* Name){
@@ -49,7 +51,8 @@ void FluxTechniqueTrial(AField& F,float Previous)
   FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("Screenshots")/(FString(Name)+TEXT(".png")),false,false);++Views;
  };
  auto Prepare=[&](int S){
-  P.CampaignSeed=F.Seed=757;P.Wave=10;P.Level=150;P.Spec=S;P.Hero=0;P.CacheWave=0;P.Equip(0);
+  P.CampaignSeed=F.Seed=757;P.Wave=10;P.Level=150;P.Hero=0;P.CacheWave=0;P.Equip(0);
+  if(!P.ChooseCalling(S,0,0)||P.Spec!=S||P.Calling()!=S){Stop(false);return;}
   P.EquipSpell(0,0);P.EquipSpell(1,1);
   P.RepairLens();
   if(S){
@@ -64,8 +67,8 @@ void FluxTechniqueTrial(AField& F,float Previous)
   F.HP=P.MaxHP();F.Ammo=P.Magazine();F.Mags.Add(0,F.Ammo);
  };
  if(At(.14f))Prepare(0);
- if(At(9.4f))Prepare(1);
- if(At(13.2f))Prepare(2);
+ if(At(11.4f))Prepare(1);
+ if(At(15.2f))Prepare(2);
  if(T>=.3f&&F.Bots.IsEmpty()){Stop(false);return;}
  if(!F.Menu&&!F.Bots.IsEmpty()){
   auto& B=F.Bots[0];B.Stun=30;B.Attack=60;
@@ -88,8 +91,8 @@ void FluxTechniqueTrial(AField& F,float Previous)
  Key(3.40f,EKeys::Gamepad_FaceButton_Right);
  Key(3.60f,EKeys::Gamepad_FaceButton_Right);
  Axis(EKeys::Gamepad_RightTriggerAxis,Span(3.88f,4.13f)||Span(6.59f,6.84f)||Span(7.65f,7.88f)||
-  Span(10.02f,10.26f)||Span(11.09f,11.38f)||Span(14.f,14.24f)||Span(18.56f,19.19f));
- Axis(EKeys::Gamepad_LeftTriggerAxis,Span(10.45f,10.92f)||Span(14.36f,14.84f)||Span(17.97f,18.4f));
+  Span(12.02f,12.26f)||Span(13.09f,13.38f)||Span(16.f,16.24f)||Span(20.56f,21.19f));
+ Axis(EKeys::Gamepad_LeftTriggerAxis,Span(12.45f,12.92f)||Span(16.36f,16.84f)||Span(19.97f,20.4f));
  if(At(4.25f))Check(!F.Menu&&G.Run.Step==1&&F.Ammo<P.Magazine(),TEXT("Gun hit advances one step only"));
  Key(4.36f,EKeys::Gamepad_FaceButton_Left);
  if(At(6.50f)){
@@ -109,40 +112,65 @@ void FluxTechniqueTrial(AField& F,float Previous)
   Snap(TEXT("LensCrossfire"));
  }
  if(At(8.02f))Check(G.Run.Victim,TEXT("Gunfire during Crossfire tracked the victim"));
- Key(8.10f,EKeys::K);Key(8.31f,EKeys::C);Key(8.55f,EKeys::C);Key(8.79f,EKeys::C);
- if(At(8.96f))Check(F.Tree&&P.Spec==0&&G.Enabled(F)&&!G.Live(F)&&!G.Run.Step&&G.Run.Unlock==Deadline,TEXT("Round trip via spec hotkeys cannot duplicate a release"));
- Key(9.01f,EKeys::Tab);Key(9.19f,EKeys::Tab);
- Key(10.66f,EKeys::Gamepad_RightShoulder);
- if(At(11.53f)){
+ // C opens the class gallery. Merely browsing must keep Crossfire
+ // live. Committing a different base cancels it and carries the lock.
+ Key(8.10f,EKeys::K);Key(8.31f,EKeys::C);Key(8.51f,EKeys::Right);
+ if(At(8.67f)){
+  Check(F.Menu&&F.Tree&&F.Classes.Active&&F.Classes.Id==FluxClasses::Medic&&
+    P.Calling()==FluxClasses::Gunner&&G.Live(F)&&G.Run.Unlock==Deadline&&F.Pulse>0,
+    TEXT("Browsing Medic preserves Gunner and active Crossfire"));
+  Epoch=G.Run.Epoch;PulseLeft=F.Pulse/P.Cooldown();
+ }
+ auto Committed=[&](int Id,const TCHAR* Description){
+  Check(F.Menu&&F.Tree&&!F.Classes.Active&&P.Calling()==Id&&P.Spec==Id&&G.Run.Spec==Id&&
+    G.Run.Epoch!=Epoch&&!G.Live(F)&&!G.Ready(F)&&!G.Run.Step&&!G.Run.Victim&&
+    G.Run.Unlock==Deadline&&Deadline>F.Age&&P.LensCode(0)==89&&
+    FMath::IsNearlyEqual(F.Pulse/P.Cooldown(),PulseLeft,.0001f),Description);
+  Epoch=G.Run.Epoch;
+ };
+ Key(8.73f,EKeys::F);
+ if(At(8.89f))Committed(FluxClasses::Medic,TEXT("Applying Medic clears the active release and preserves both cooldowns"));
+ Key(9.01f,EKeys::C);Key(9.21f,EKeys::Right);Key(9.41f,EKeys::F);
+ if(At(9.57f))Committed(FluxClasses::Arcanist,TEXT("Applying Arcanist preserves the lock across the second switch"));
+ Key(9.69f,EKeys::C);Key(9.88f,EKeys::Left);Key(10.07f,EKeys::Left);Key(10.26f,EKeys::F);
+ if(At(10.43f)){
+  Committed(FluxClasses::Gunner,TEXT("Round trip via class hotkeys cannot duplicate a release"));
+  Check(G.Enabled(F)&&G.Run.Code==89,TEXT("Returning to Gunner restores its four technique choices"));
+ }
+ Key(10.64f,EKeys::Tab);Key(10.84f,EKeys::Tab);
+ if(At(11.06f))Check(!F.Menu&&!F.Classes.Active&&G.Enabled(F)&&!G.Live(F)&&!G.Ready(F)&&
+   !G.Run.Step&&G.Run.Unlock==Deadline&&Deadline>F.Age&&F.Pulse>0,TEXT("Cooldown remains spent when combat resumes"));
+ Key(12.66f,EKeys::Gamepad_RightShoulder);
+ if(At(13.53f)){
   Check(G.Ready(F)&&F.Magic.Casts[1]==1,TEXT("Medic requires gun-spell-gun"));
   F.HP=P.MaxHP()*.55f;
  }
- Key(11.72f,EKeys::Gamepad_LeftShoulder);
- if(At(11.92f)){
+ Key(13.72f,EKeys::Gamepad_LeftShoulder);
+ if(At(13.92f)){
   Check(G.Live(F)&&F.Heal>0&&F.HP>P.MaxHP()*.55f,TEXT("Heal releases Sanctuary"));
   Snap(TEXT("LensSanctuary"));
  }
- if(At(12.38f)){
+ if(At(14.38f)){
   F.SinceHit=5;F.Shield=F.Evade=0;
   const float Before=F.HP;F.TakeHit(35);
   Check(G.Run.Rooted&&G.Run.Guard>0&&G.Run.Guard<.2f&&F.HP<Before&&F.HP>Before-35,TEXT("Actual hostile hit consumed bounded anchored guard"));
  }
- Key(14.57f,EKeys::Gamepad_RightShoulder);
- Key(15.f,EKeys::R);
- if(At(17.25f))Check(G.Ready(F)&&F.Magic.Casts[1]==1&&F.Reload<=0,TEXT("Arcanist Spellsteel charged from an actual school cast and reload"));
- Key(17.47f,EKeys::Gamepad_RightShoulder);
- if(At(17.69f)){
+ Key(16.57f,EKeys::Gamepad_RightShoulder);
+ Key(17.f,EKeys::R);
+ if(At(19.25f))Check(G.Ready(F)&&F.Magic.Casts[1]==1&&F.Reload<=0,TEXT("Arcanist Spellsteel charged from an actual school cast and reload"));
+ Key(19.47f,EKeys::Gamepad_RightShoulder);
+ if(At(19.69f)){
   Check(G.Live(F)&&G.Run.School<0&&F.Pulse>0,TEXT("Nova opens Parallax, no automatic spell"));
   Snap(TEXT("LensParallax"));
  }
- Key(18.17f,EKeys::Gamepad_LeftShoulder);
- if(At(18.45f)){
+ Key(20.17f,EKeys::Gamepad_LeftShoulder);
+ if(At(20.45f)){
   Check(G.Run.School==0&&G.Run.Threads==3&&F.Magic.Casts[0]==1,TEXT("First spell binds three threads"));
   Old=FFluxShotCredit::Capture(F);
  }
- if(At(19.36f))Check(!G.Run.Threads&&F.Magic.Cooldown[0]<P.Spell(0).Cooldown-2,TEXT("Three direct contacts return school recovery"));
- Key(19.53f,EKeys::K);Key(19.75f,EKeys::BackSpace);Key(19.96f,EKeys::R);
- if(At(20.14f)){
+ if(At(21.36f))Check(!G.Run.Threads&&F.Magic.Cooldown[0]<P.Spell(0).Cooldown-2,TEXT("Three direct contacts return school recovery"));
+ Key(21.53f,EKeys::K);Key(21.75f,EKeys::BackSpace);Key(21.96f,EKeys::R);
+ if(At(22.14f)){
   Check(G.Board&&!G.Enabled(F)&&!G.Live(F)&&G.Run.Unlock>F.Age&&P.LensCode(0)==89,TEXT("Keyboard disable preserves other specs and lockout"));
   Stop(!Gallery||Views==5);
  }

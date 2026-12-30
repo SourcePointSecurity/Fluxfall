@@ -74,9 +74,9 @@ void FluxNightglassTrial(AField& F,float Previous)
         TWeakObjectPtr<UBoxComponent> Wall;
         TWeakObjectPtr<UProceduralMeshComponent> Old;
         TWeakObjectPtr<UFluxSave> Profile;
-        bool Done=false,Seen[4]={};
-        int32 Count=0,Shots=0,Start=0,Marks=0,Spent=0,Hits=0,BeforeFlight=0;
-        float PriorHP=0;
+        bool Done=false,Seen[4]={},FanSwapped=false;
+        int32 Count=0,Shots=0,Start=0,Marks=0,Spent=0,Hits=0,BeforeFlight=0,SignatureStarts=0;
+        float PriorHP=0,FanTime=-1;
     };
     static FChecks S;
     if(Previous<=0||S.Owner.Get()!=&F){S=FChecks{};S.Owner=&F;}
@@ -250,7 +250,7 @@ void FluxNightglassTrial(AField& F,float Previous)
         Check(G.Live.IsEmpty()&&G.Path.IsEmpty(),TEXT("switch clears aim guide"));
     }
     if(During(5.40f,11.92f))Aim(FVector(1180,0,121));
-    if(During(5.72f,7.23f)||During(10.39f,11.36f))LT=1;
+    if((S.FanTime<0&&During(5.72f,7.23f))||During(10.39f,11.36f))LT=1;
     if(During(5.92f,6.01f)||During(6.48f,7.13f))RT=1;
     if(At(6.35f))
         Check(G.Fired[2]==1&&G.Shards==1&&G.Shatters==0&&G.Live.Num()==1&&G.Live[0].Embedded,
@@ -266,13 +266,25 @@ void FluxNightglassTrial(AField& F,float Previous)
     {
         Check(G.Live.Num()==3&&G.Fired[2]==2&&S.Start-F.Ammo==4&&!G.Charging(),TEXT("fan commits on release"));
         Snap(TEXT("GlassBlades"));
-        Button(EKeys::Gamepad_FaceButton_Top,true);
+        // The fan is committed. Release aim before tapping Y so LT+Y
+        // remains reserved for the class signature.
+        S.FanTime=F.Clock;S.SignatureStarts=F.Calling.Starts;LT=0;
     }
-    // Weapon cycling in flight checks the real source and earnings path.
-    if(At(7.38f))Button(EKeys::Gamepad_FaceButton_Top,false);
+    if(S.FanTime>=0&&During(7.12f,7.54f))
+    {
+        if(At(S.FanTime+.020f))Button(EKeys::Gamepad_FaceButton_Top,true);
+        if(At(S.FanTime+.055f))Button(EKeys::Gamepad_FaceButton_Top,false);
+        if(!S.FanSwapped&&F.P->Equipped==260)
+        {
+            S.FanSwapped=true;
+            Check(G.Live.Num()==3&&G.Shards==1&&G.Landed[2]==1&&G.Techniques[2]==0&&
+                  F.Calling.Starts==S.SignatureStarts&&Marks(248)==S.Marks&&F.Mags.FindRef(248)==S.Start-4,
+                  TEXT("neutral Y tap swaps before any fan impact and never casts a signature"));
+        }
+    }
     if(At(7.54f))
     {
-        Check(F.P->Equipped==260&&G.Shards==4&&G.Landed[2]==2&&G.Techniques[2]==1&&Marks(248)==S.Marks+1&&
+        Check(S.FanSwapped&&F.P->Equipped==260&&G.Shards==4&&G.Landed[2]==2&&G.Techniques[2]==1&&Marks(248)==S.Marks+1&&
               Marks(260)==0&&G.Streak()==0&&F.Mags.FindRef(248)==S.Start-4,
               TEXT("old blades stay attached and credit one Shiver technique after a switch"));
     }

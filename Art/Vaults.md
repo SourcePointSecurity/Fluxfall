@@ -1,6 +1,6 @@
 # Dungeon selection art
 
-The built-in imagegen tool produced this illustration for the solo dungeon cards. The three painted panels identify the destinations in the menu. In-game screenshots and Blender studies are separately labelled.
+The built-in imagegen tool produced [this illustration](../Content/Portraits/Vaults.png) for the solo dungeon cards. The three painted panels identify the destinations in the menu. In-game screenshots and Blender studies are separately labelled.
 
 ## Generation prompt
 

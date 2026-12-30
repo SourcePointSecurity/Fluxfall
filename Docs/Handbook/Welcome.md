@@ -1,6 +1,6 @@
 # Learn the first route
 
-Use the short field guide to find your next action. On the title screen, press **D-pad down or L**. While the tip option is visible, press **X or R** to silence or restore tips for this session. Each journey remembers its own introductory steps when you switch between modes.
+Use the short field guide to find your next action. At the three-mode title, press **L3 or L**. On the operator screen, press **D-pad down or L**. While the tip option is visible, press **X or R** to silence or restore tips for this session. Each journey remembers its own introductory steps when you switch between modes.
 
 ## Your first few minutes
 
@@ -12,4 +12,4 @@ Use the short field guide to find your next action. On the title screen, press *
 
 The tip about a new weapon follows the journey where you earned it. Returning to Campaign leaves your Expedition equipment and rewards there for your next visit.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Welcome.md)

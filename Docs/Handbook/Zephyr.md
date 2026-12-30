@@ -14,4 +14,4 @@ Use the runway and face the opposite landing. Sprint with **L3 or Shift**, jump 
 
 A successful crossing adds **12 alloy and 45 weapon XP** once per sector. The rings and gap together are worth **68 alloy and 225 weapon XP**. Check for “Crossing paid” on the map before moving on.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Zephyr.md)

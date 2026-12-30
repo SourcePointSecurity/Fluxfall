@@ -1,6 +1,6 @@
 # Eclipse loot and weapon progression
 
-The [operator manual](../Docs/Handbook/Skills.md) covers controls and examples. Blizzard's [Loot Reborn overview](https://news.blizzard.com/en-gb/article/24077223/galvanize-your-legend-in-season-4-loot-reborn) describes repeatable crafting choices. Its [2.5 patch notes](https://news.blizzard.com/en-us/article/24244466/diablo-iv-patch-notes-2-5) explain rising upgrade costs and affix growth. The design here separates the permanent cost of improving a weapon from the player's choice of a conditional bonus. Changing the bonus stays free.
+The [operator manual](../Skills.md) covers controls and examples. Blizzard's [Loot Reborn overview](https://news.blizzard.com/en-gb/article/24077223/galvanize-your-legend-in-season-4-loot-reborn) describes repeatable crafting choices. Its [2.5 patch notes](https://news.blizzard.com/en-us/article/24244466/diablo-iv-patch-notes-2-5) explain rising upgrade costs and affix growth. The design here separates the permanent cost of improving a weapon from the player's choice of a conditional bonus. Changing the bonus stays free.
 
 ## Implementation rounds
 

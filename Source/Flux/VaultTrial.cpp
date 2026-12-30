@@ -87,7 +87,7 @@ void FluxVaultTrial(AField& F,float Previous)
  if(At(6.35f))Check(V.Active&&V.Timeline,TEXT("Keyboard route"));
  Key(6.45f,EKeys::Gamepad_FaceButton_Right);
  if(At(6.65f)){
-  Check(!V.Active&&F.Menu&&P.LootSerial==Prior&&P.Alloy==Gold&&P.Owned.Num()==480&&!P.Equipped,TEXT("No rerolls, loss, or equip"));
+  Check(!V.Active&&F.Menu&&P.LootSerial==Prior&&P.Alloy==Gold&&P.Owned.Num()==1120&&!P.Equipped,TEXT("No rerolls, loss, or equip"));
   End(!Gallery||Shots==4);
  }
 }

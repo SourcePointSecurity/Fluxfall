@@ -30,7 +30,9 @@ def layout(index,part=0):
     height=z+floor*scale+.024-bottom
     assert .10<height<16.
     if part:yield 'prism_shoe',(x,0,top-.072),(2.67*width,2.02*width,.446)
-    yield 'optic_shoe',(x,0,bottom),(width,width,height)
+    # Mirrors OutriderGlass::FPress::Saddle. Keep the aperture and housing fixed.
+    span,depth,drop=(1.,1.,0.) if part else (2.28,1.87,1.16) if index==18 else (1.50,1.22,.48)
+    yield 'optic_shoe',(x,0,bottom-drop),(width*span,width*depth,height+drop)
     yield 'prism'+str(part)if part else 'optic_'+('quay','beacon','zenith')[g],(x,0,z),(length,scale,scale)
 def gun(index):
     return rows[index][0]+'_preview'

@@ -53,8 +53,9 @@ void FluxInlayTrial(AField& F,float Previous)
    UE_LOG(LogTemp,Display,TEXT("FiligreeTrial OK %s"),Label);
   }else{
    F.TrialFail=true;
-   UE_LOG(LogTemp,Error,TEXT("FiligreeTrial FAIL %s t=%.2f sector=%d armor=%d atelier=%d view=%d id=%d kit=%d expected=%d aim=%.2f shots=%d ready=%.2f"),
-    Label,T,P.Wave,int(F.Ward.Active),int(A.Active),int(A.Viewer.Viewing),A.Cursor.AtId,Kit(P),A.Beat.Code,F.Aim,F.Ammo,A.Beat.Still);
+   UE_LOG(LogTemp,Error,TEXT("FiligreeTrial FAIL %s t=%.2f sector=%d armor=%d atelier=%d view=%d id=%d kit=%d expected=%d aim=%.2f shots=%d ready=%.2f crew=%d reel=%d lt=%.2f"),
+    Label,T,P.Wave,int(F.Ward.Active),int(A.Active),int(A.Viewer.Viewing),A.Cursor.AtId,Kit(P),A.Beat.Code,F.Aim,F.Ammo,A.Beat.Still,
+    int(F.HeroPage),int(F.Reel.Active),PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis));
   }
  };
  auto Snap=[&](const TCHAR* Tag){
@@ -112,17 +113,24 @@ void FluxInlayTrial(AField& F,float Previous)
  }
  F.Spawn=120;
  for(auto& B:F.Bots)B.Attack=120;
- const bool Zoom=During(.43f,1.05f)||During(1.28f,1.45f)||During(13.28f,13.46f)||
+ // LT alone in Crew now plays the operator reel. Squeeze on the same
+ // sample as L3 so Armor inherits a held trigger on its first input frame.
+ constexpr float Rack=.60f;
+ const bool Zoom=During(Rack,1.05f)||During(1.28f,1.45f)||During(13.28f,13.46f)||
    During(10.48f,12.05f)||During(15.44f,17.11f)||During(26.96f,28.16f);
  Axis(EKeys::Gamepad_LeftTriggerAxis,Zoom?.95f:0.f);
  Axis(EKeys::Gamepad_RightX,During(2.13f,2.64f)||During(2.85f,3.52f)?.76f:0.f);
  Axis(EKeys::Gamepad_RightTriggerAxis,During(5.06f,5.34f)||During(11.66f,11.94f)||During(16.66f,16.94f)||During(24.64f,25.11f)?.93f:0.f);
  // Controller on an empty collection. A carried trigger cannot enter.
- Key(.29f,EKeys::Gamepad_DPad_Left);Key(.60f,EKeys::Gamepad_LeftThumbstick);
+ Key(.29f,EKeys::Gamepad_DPad_Left);Key(Rack,EKeys::Gamepad_LeftThumbstick);
+ if(At(.48f))Check(F.Menu&&F.HeroPage&&!F.Ward.Active&&!F.Reel.Active,TEXT("Crew opens before armor"));
  if(At(.88f)){
-  Check(F.Ward.Active&&!A.Active&&F.HeroPage&&!P.InlayBag,TEXT("held LT stays on armor"));
+  Check(F.Ward.Active&&!A.Active&&F.HeroPage&&!P.InlayBag&&!F.Reel.Active&&
+    PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis)>.8f,TEXT("held LT stays on armor"));
   Snap(TEXT("Entry"));
  }
+ if(At(1.18f))Check(F.Ward.Active&&!A.Active&&A.Entry.Ready,TEXT("neutral LT rearms the Atelier"));
+ if(At(1.57f))Check(F.Ward.Active&&A.Active&&!F.Reel.Active,TEXT("a fresh LT enters the Atelier"));
  Key(1.68f,EKeys::Gamepad_FaceButton_Left);
  Key(1.94f,EKeys::Gamepad_FaceButton_Bottom);
  if(At(2.08f)){

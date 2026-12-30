@@ -1,6 +1,6 @@
 # Carillon • work 741–780
 
-Encounter gallery · [Relic guide](../Docs/Handbook/Relics.md) · [Clockwork model](../Art/Carillon.md) · [Previous release](Starfall.md)
+[Encounter gallery](../Previews/Carillon.md) · [Relic guide](../Relics.md) · [Clockwork model](../Art/Carillon.md) · [Previous release](Starfall.md)
 
 ## A timing challenge
 

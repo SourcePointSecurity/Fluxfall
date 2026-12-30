@@ -73,7 +73,7 @@ void FLoadoutMenu::GuideDraw(AFluxHUD& Hud,const AField& F,UCanvas& Canvas)const
   Text(I?TEXT("Bosses"):TEXT("Packs"),X+97,46,21,On?Dark:White,true);
  }
  Box(42,104,455,428,Card);Box(42,104,455,4,Accent);
- Text(FString::Printf(TEXT("%s    /    %s"),Crew::Name(P.Hero),P.SpecName()),63,123,17,Muted);
+ Text(FString::Printf(TEXT("%s    /    %s"),Crew::Name(P.Hero),*P.CallingName()),63,123,17,Muted);
  Text(P.Gun().Name,61,151,29,White);
  const int Next=GuideDesk::NextPoint(P);
  const int MK=P.GunLevel(P.Equipped);

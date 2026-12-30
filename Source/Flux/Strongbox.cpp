@@ -166,10 +166,15 @@ void FGalleryCase::Tick(AField& F,float Dt)
                  PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis)>.32f;
  const bool Shoot=PC->IsInputKeyDown(EKeys::LeftMouseButton)||PC->IsInputKeyDown(EKeys::Gamepad_RightTrigger)||
                   PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis)>.15f;
- Guard=!Shoot&&!F.Firing&&F.Fire<=0&&F.Reload<=0&&F.Swap<=0&&F.Slide<=0&&F.Cast<=0&&F.Hurt<=0&&
+ // LT + Y is a class signature, and a held Y can also select a path.
+ // Cancel the offer on the input edge, even for a cast still on cooldown.
+ // A power that lasts several seconds must still allow a fresh aim hold.
+ const auto Used=[PC](const FKey& Key){return PC->WasInputKeyJustPressed(Key)||PC->IsInputKeyDown(Key);};
+ const bool Skill=Used(EKeys::Gamepad_FaceButton_Top)||Used(EKeys::Gamepad_LeftShoulder)||Used(EKeys::Gamepad_RightShoulder)||
+    Used(EKeys::One)||Used(EKeys::Two)||Used(EKeys::Three)||Used(EKeys::Four)||Used(EKeys::Five)||Used(EKeys::Six);
+ Guard=!Shoot&&!Skill&&!F.Firing&&F.Fire<=0&&F.Reload<=0&&F.Swap<=0&&F.Slide<=0&&F.Cast<=0&&F.Hurt<=0&&
        F.SinceHit>.65f&&!F.PadFeel.BlockLeft&&!F.Slip.Traveling()&&
-       !PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder)&&!PC->IsInputKeyDown(EKeys::Gamepad_RightShoulder)&&
-       !PC->IsInputKeyDown(EKeys::One)&&!PC->IsInputKeyDown(EKeys::Two)&&F.GetVelocity().SizeSquared2D()<75.*75.&&
+       F.GetVelocity().SizeSquared2D()<75.*75.&&
        F.GetCharacterMovement()->IsMovingOnGround();
  const bool Was=Hold.Pressing;
  const bool Pay=Hold.Step(Index,Down,Guard&&Offer.Valid(),Dt);

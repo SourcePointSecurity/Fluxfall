@@ -15,4 +15,4 @@ The bonus adds up to 8% of the warden’s base health plus one percentage point 
 
 Spot Tidewing’s paddlewheel in the orbital district, Rookery’s crane above the foundry, Lifeline’s rescue gondola at the glacier and Bellgarden’s flowering shrine above the garden. These passing craft are scenery. The optional Sky Tithe patrol has a separate objective and a shootable pearl.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Parallax.md)

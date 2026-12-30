@@ -1,6 +1,6 @@
 # Galleria • rounds 1141–1180
 
-[Field guide](../Docs/Handbook/Galleria.md) · 48 in-game frames · [Blender reference](../Art/Galleria.md)
+[Field guide](../Galleria.md) · [48 in-game frames](../Previews/Galleria.md) · [Blender reference](../Art/Galleria.md)
 
 ## Art and gameplay
 

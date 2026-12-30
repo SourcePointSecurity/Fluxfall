@@ -45,7 +45,7 @@ void AField::FrontierTest(float Previous){
    }
   }
   P->Level=60;P->Shards=8;P->GrantAlloy(500);
-  Check(P->GunCount()==480,TEXT("catalog"));
+  Check(P->GunCount()==1120,TEXT("catalog"));
   Check(!Enamel::Owned(P,3)&&Enamel::Owned(P,2),TEXT("starter skins"));
   Contract=3;Counted=0;
   for(int K=0;K<7;K++)AdvanceContract(3);

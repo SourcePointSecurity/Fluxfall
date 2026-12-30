@@ -1,6 +1,6 @@
 # Filigree
 
-[Player guide](../Docs/Handbook/Filigree.md) · In-game gallery · [Field research](ExpeditionDesign.md)
+[Player guide](../Filigree.md) · [In-game gallery](../Previews/Filigree.md) · [Field research](ExpeditionDesign.md)
 
 The six sets use a 24-bit collection with individual operator equipment. Existing profiles default to empty sockets. Pair and set bonuses share cooldowns across swaps. The trial checks a pinned piece, two paired effects, one full set and the difference between the two types of delayed heat. The art starts in Art/Finery.blend.
 

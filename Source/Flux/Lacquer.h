@@ -12,6 +12,7 @@ namespace FluxLacquer
 struct FPanel
 {
     UMaterialInterface* Parent = nullptr;
+    bool Wardrobe=false;
     explicit FPanel(const FString& Model);
     UMaterialInstanceDynamic* Apply(UProceduralMeshComponent* Part, FColor Swatch,
         const TArray<FVector>& Normals,TArray<FProcMeshTangent>& Basis) const;

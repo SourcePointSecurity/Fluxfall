@@ -9,23 +9,11 @@
 // own payment, checkpoint and exit views. This display never settles a reward.
 namespace FluxKeepReport
 {
-inline bool Draw(AFluxHUD& Hud,AField& F,UCanvas& Target)
+template<class TWriter>
+inline void Common(AField& F,TWriter Add)
 {
- if(!F.Clear||F.Dead||F.Wait<=0||!F.HasBoss||F.Practice||F.Proof.Active||
-    !F.Trek.Mode(F)||F.Trek.Receipt.IsEmpty()||F.Vigil.Active||
-    F.Redoubt.Active()||F.Passage.Active()||F.Opera.Active()||F.Estuary.Active()||
-    F.Lantern.Active()||F.Dungeon.Active()||F.Summit.Active())return false;
- auto& P=*F.P;
  const FLinearColor Sky(.13f,.94f,.88f),Gold(1,.61f,.16f),Paper(.92f,.98f,1.f),
-  Ash(.49f,.67f,.76f),Alert(1.f,.33f,.23f),Lilac(.76f,.58f,1.f);
- struct FEntry {FString Kind,Value;FLinearColor Mark;};
- TArray<FEntry,TInlineAllocator<16>> List;
- auto Add=[&](FString Kind,FString Value,FLinearColor Mark){
-  if(Value.IsEmpty())return;
-  for(const FEntry& Previous:List)if(Previous.Value==Value)return;
-  List.Add(FEntry{MoveTemp(Kind),MoveTemp(Value),Mark});
- };
- if(F.SaveFail)Add(TEXT("SAVE WARNING"),P.ReadOnly()?TEXT("Read only. Progress will be lost on exit."):TEXT("Save failed. Check free space before leaving."),Alert);
+  Ash(.49f,.67f,.76f),Lilac(.76f,.58f,1.f);
  Add(TEXT("CONTRACT"),F.Trek.Receipt,Gold);
  if(F.BossPact.Paid&&F.BossPact.Prize.Press.Stamps>0)
   Add(TEXT("PRIZEWIND"),FString::Printf(TEXT("%d/2 stamps   /   Warden drop at least %s"),
@@ -54,6 +42,26 @@ inline bool Draw(AFluxHUD& Hud,AField& F,UCanvas& Target)
  Add(TEXT("RESEARCH"),F.Dossier.Receipt,Gold);
  Add(TEXT("CALIBRATION"),F.Soundings.Receipt,Ash);
  Add(TEXT("WAKE"),F.Trek.Wake.Prize,Lilac);
+}
+
+inline bool Draw(AFluxHUD& Hud,AField& F,UCanvas& Target)
+{
+ if(!F.Clear||F.Dead||F.Wait<=0||!F.HasBoss||F.Practice||F.Proof.Active||
+    !F.Trek.Mode(F)||F.Trek.Receipt.IsEmpty()||F.Vigil.Active||
+    F.Redoubt.Active()||F.Passage.Active()||F.Opera.Active()||F.Estuary.Active()||
+    F.Lantern.Active()||F.Dungeon.Active()||F.Summit.Active())return false;
+ auto& P=*F.P;
+ const FLinearColor Sky(.13f,.94f,.88f),Gold(1,.61f,.16f),Paper(.92f,.98f,1.f),
+  Ash(.49f,.67f,.76f),Alert(1.f,.33f,.23f);
+ struct FEntry {FString Kind,Value;FLinearColor Mark;};
+ TArray<FEntry,TInlineAllocator<16>> List;
+ auto Add=[&](FString Kind,FString Value,FLinearColor Mark){
+  if(Value.IsEmpty())return;
+  for(const FEntry& Previous:List)if(Previous.Value==Value)return;
+  List.Add(FEntry{MoveTemp(Kind),MoveTemp(Value),Mark});
+ };
+ if(F.SaveFail)Add(TEXT("SAVE WARNING"),P.ReadOnly()?TEXT("Read only. Progress will be lost on exit."):TEXT("Save failed. Check free space before leaving."),Alert);
+ Common(F,Add);
 
  const float Scale=FMath::Min(Target.SizeX/1280.f,Target.SizeY/720.f);
  const float W=Target.SizeX/Scale,H=Target.SizeY/Scale;

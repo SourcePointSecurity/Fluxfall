@@ -1,4 +1,5 @@
 #include "Argent.h"
+#include "Wardrobe.h"
 #include "Field.h"
 #include "ProceduralMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -88,22 +89,26 @@ void Drive(AField& F,int32 Active,float Finger,float Gesture,float Charge)
 UMaterialInstanceDynamic* Surface(UProceduralMeshComponent* Mesh,FColor Color,
     const TArray<FVector>& Normals,TArray<FProcMeshTangent>& Basis)
 {
-    static TWeakObjectPtr<UMaterialInterface> Cached;
-    static bool Missing=false;
-    if(Missing)return nullptr;
-    if(!Cached.IsValid())Cached=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Finish/M_Argent.M_Argent"),nullptr,LOAD_NoWarn);
-    if(!Cached.IsValid()){Missing=true;return nullptr;}
-    auto* MID=UMaterialInstanceDynamic::Create(Cached.Get(),Mesh);
-    if(!MID)return nullptr;
     const bool Fabric=Color==FColor(60,67,77)||Color==FColor(41,85,116)||
         Color==FColor(70,40,83)||Color==FColor(177,145,110);
     const bool Rubber=Color==FColor(18,22,36);
     const bool Steel=Color==FColor(135,153,163)||Color==FColor(119,125,130)||Color==FColor(234,184,95);
-    MID->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(Color));
-    MID->SetScalarParameterValue(TEXT("Weave"),Fabric?1.f:0.f);
-    MID->SetScalarParameterValue(TEXT("Strength"),Fabric?1.18f:Rubber?.76f:.53f);
-    MID->SetScalarParameterValue(TEXT("Roughness"),Fabric?.74f:Rubber?.58f:Steel?.29f:.39f);
-    MID->SetScalarParameterValue(TEXT("Metal"),Fabric||Rubber?.015f:Steel?.81f:.22f);
+    FLinearColor GloveColor;
+    auto* MID=FluxWardrobe::Glove(Mesh,Color,Fabric,Rubber,Steel,GloveColor);
+    if(!MID){
+        static TWeakObjectPtr<UMaterialInterface> Cached;
+        static bool Missing=false;
+        if(Missing)return nullptr;
+        if(!Cached.IsValid())Cached=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Finish/M_Argent.M_Argent"),nullptr,LOAD_NoWarn);
+        if(!Cached.IsValid()){Missing=true;return nullptr;}
+        MID=UMaterialInstanceDynamic::Create(Cached.Get(),Mesh);
+        if(!MID)return nullptr;
+        MID->SetVectorParameterValue(TEXT("Color"),GloveColor);
+        MID->SetScalarParameterValue(TEXT("Weave"),Fabric?1.f:0.f);
+        MID->SetScalarParameterValue(TEXT("Strength"),Fabric?1.18f:Rubber?.76f:.53f);
+        MID->SetScalarParameterValue(TEXT("Roughness"),Fabric?.74f:Rubber?.58f:Steel?.29f:.39f);
+        MID->SetScalarParameterValue(TEXT("Metal"),Fabric||Rubber?.015f:Steel?.81f:.22f);
+    }
     Basis.Reset(Normals.Num());
     for(const auto& N:Normals)
     {

@@ -25,7 +25,7 @@ bool FPetFootprintTest::RunTest(const FString&)
         void Refresh(){}
         void Probe(FVector,double,double,double){}
     };
-    for(int Id=1;Id<=5;++Id)
+    for(int Id=1;Id<=FieldPet::Count;++Id)
     for(int Hz:{20,30,60,120,240})
     {
         FOpen W;W.Slope=Id%2?.25:-.25;
@@ -67,6 +67,8 @@ bool FPetFootprintTest::RunTest(const FString&)
 #include "UnrealClient.h"
 #include "UObject/Package.h"
 
+bool FluxPartnerRoom(AField& F,FEscortRuntime& R);
+
 void FluxPetEscortTrial(AField& F,float Previous)
 {
     struct FRun
@@ -83,6 +85,7 @@ void FluxPetEscortTrial(AField& F,float Previous)
     if(S.Pawn.Get()!=&F||Previous<=0){S={};S.Pawn=&F;}
     if(S.Finished)return;
     const float Now=F.Clock,Dt=Now-Previous;
+    const bool Partners=FParse::Param(FCommandLine::Get(),TEXT("FluxPartnerView"));
     auto* PC=Cast<APlayerController>(F.GetController());
     float Forward=0;
     bool Send=false;
@@ -140,7 +143,7 @@ void FluxPetEscortTrial(AField& F,float Previous)
     {
         F.Ready=true;P.CampaignSeed=F.Seed=757;P.Equipped=0;P.Level=8;
         P.Wave=Ascent?30:1;P.PetSlot=Id;
-        P.PetTrees.Init(0,5);P.PetXP.Init(0,5);
+        P.PetTrees.Init(0,FieldPet::Count);P.PetXP.Init(0,FieldPet::Count);
         P.PetXP[Id-1]=FieldPet::Threshold(Id%2?6:12)-6;
         if(Ascent)PolarGallery::Restore44(P);
         F.Sector();F.Spawn=999;F.Anomaly=0;F.ToastTime=0;
@@ -160,9 +163,10 @@ void FluxPetEscortTrial(AField& F,float Previous)
     constexpr float Start=.30f,Length=6.60f;
     if(Now<Start)return;
     S.Images=FParse::Param(Flags,TEXT("FluxShots"));
-    for(int Id=1;Id<=5;++Id)
+    const int First=Partners?FieldPet::Rime:FieldPet::Faro;
+    for(int Id=First;Id<First+5;++Id)
     {
-        const float From=Start+(Id-1)*Length;
+        const float From=Start+(Id-First)*Length;
         if(Now<From||Now>=From+Length)continue;
         if(At(From)){if(!Begin(Id,false))return;}
         if(At(From+.59f))
@@ -171,6 +175,10 @@ void FluxPetEscortTrial(AField& F,float Previous)
             TInlineComponentArray<UPrimitiveComponent*> Pieces;
             R->Actor->GetComponents(Pieces);
             if(!Check(Pieces.Num()>=12,TEXT("articulated parts bound")))return;
+            if(Partners&&!Check(bool(R->Air)==Escort::Sky(Id)&&bool(R->Ground)!=Escort::Sky(Id)&&
+               (Id!=FieldPet::Rime||Pieces.Num()==24)&&(Id!=FieldPet::Brim||Pieces.Num()==26)&&
+               (Id!=FieldPet::Mica||Pieces.Num()==26)&&(Id!=FieldPet::Fin||Pieces.Num()==17)&&
+               (Id!=FieldPet::Lux||Pieces.Num()==18),TEXT("new companion joint count and locomotion")))return;
             for(auto* Piece:Pieces)
                 if(!Check(Piece&&Piece->GetCollisionEnabled()==ECollisionEnabled::NoCollision&&
                     !Piece->CanEverAffectNavigation()&&!Piece->GetGenerateOverlapEvents(),
@@ -187,9 +195,20 @@ void FluxPetEscortTrial(AField& F,float Previous)
             Box->SetCanEverAffectNavigation(false);Box->RegisterComponent();
             Screen->SetActorLocation((F.Eye->GetComponentLocation()+R->Mouth)*.5);
             const bool Fallback=F.PetEscort.Source(F).IsNearlyZero();
+            if(Partners)
+            {
+                // A short obstacle at the paws, or an intervening shutter
+                // at wing height, must block this pose without a physics body.
+                const auto Offset=Escort::Face(R->Motion.Yaw)*36.;
+                const auto Height=Escort::Sky(Id)?R->Motion.Offset:12.;
+                Box->SetBoxExtent(FVector(6,6,8));
+                Screen->SetActorLocation(R->Motion.Feet+Offset+Escort::Lift(Height));
+                if(!Check(!FluxPartnerRoom(F,*R),TEXT("partner sweep rejects obstacle")))return;
+            }
             Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Screen->Destroy();
             if(!Check(Fallback&&Live(Id),TEXT("wall fallback and removal")))return;
+            if(Partners&&!Check(FluxPartnerRoom(F,*R),TEXT("partner sweep clears after removal")))return;
         }
         if(At(From+1.30f))
         {
@@ -219,7 +238,7 @@ void FluxPetEscortTrial(AField& F,float Previous)
         {
             if(!Check(Live(Id)&&!S.Old.IsValid()&&R->Motion.Pose.Joy>.3f&&
                 R->Tier==(Id%2?1:2),TEXT("promotion rebind and joy")))return;
-            if(Id==1)View(TEXT("Promotion"));
+            if(Id==First)View(TEXT("Promotion"));
         }
         // Reproducible displacement comparable with a travel skill. The walk
         // and the later full bridge crossing are driven by controller events.
@@ -231,7 +250,7 @@ void FluxPetEscortTrial(AField& F,float Previous)
         if(At(From+4.94f))
         {
             if(!Check(R&&R->Motion.Pose.Low,TEXT("far detail threshold")))return;
-            ++S.Low;if(Id==4)View(TEXT("Distance"));
+            ++S.Low;if(Id==First+3)View(TEXT("Distance"));
         }
         if(At(From+5.75f))
         {
@@ -244,7 +263,7 @@ void FluxPetEscortTrial(AField& F,float Previous)
     }
     if(!S.Ramp)
     {
-        if(!Begin(FieldPet::Faro,true))return;
+        if(!Begin(First,true))return;
         if(!Check(!F.Nav.Spans.IsEmpty()&&!F.Nav.Layered(),TEXT("authored incline")))return;
         const auto& Span=F.Nav.Spans[0];
         Settle(Span.At(-Span.Outer()-205,0,99),FRotator(0,Span.Vertical?90:0,0));

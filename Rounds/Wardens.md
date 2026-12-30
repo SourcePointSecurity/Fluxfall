@@ -1,6 +1,6 @@
 # Warden crests
 
-[Player guide](../Docs/Handbook/Wardens.md) · Rendered examples
+[Player guide](../Wardens.md) · [Rendered examples](../Previews/Wardens.md)
 
 After compiling FluxEditor, run `python -B Rounds/VerifyTogether.py --workers 1 --only CrestCheck PrizewindCheck VigilCheck LongExpeditionCheck` from the project root. The editor fixtures use disposable profiles. Read the fresh per-case logs in `Saved/Verification` for failures.
 

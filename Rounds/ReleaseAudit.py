@@ -13,7 +13,7 @@ import stat
 import zipfile
 
 from Editions import EDITION, VERSION
-from BundleSource import enumerate_files, check_files, desktop_config
+from BundleSource import enumerate_files, check_files, portable_bytes, project_file
 from BundleWindows import collect, digest, check_target, require, MANIFEST
 from CheckDelivery import artwork, verify
 
@@ -36,7 +36,7 @@ def game_version():
     require(re.fullmatch(r'\d+\.\d+(?:\.\d+)?', VERSION), 'Unexpected version')
     expected = VERSION + '.0' * (3 - VERSION.count('.'))
     require(rows == [expected] and 'ProjectName=Fluxfall' in ini, 'Incorrect project identity')
-    readme=(ROOT/'README.md').read_text(encoding='utf-8-sig').splitlines()
+    readme=project_file(ROOT, 'README.md').read_text(encoding='utf-8-sig').splitlines()
     require(readme[0] == '# Fluxfall ' + VERSION, 'README is from another build')
     require("'Releases/"+EDITION+"'" in (ROOT/'PackageWindows.ps1').read_text(encoding='utf-8-sig'), 'Packaging directory')
     require("Releases\\"+EDITION+"\\Windows" in (ROOT/'VerifyPackage.ps1').read_text(encoding='utf-8-sig'), 'Verifier directory')
@@ -47,7 +47,6 @@ def snapshot(mode, archive, unpack=None, installed=None):
     expected=game_version()
     stamp=archive.with_suffix('.zip.sha256').read_text(encoding='utf-8-sig').strip()
     require(stamp == digest(archive)+'  '+archive.name, 'ZIP checksum or name differs')
-    config='Config/DefaultEngine.ini'
     prefix=''
     if mode=='source':
         files=enumerate_files()
@@ -74,8 +73,8 @@ def snapshot(mode, archive, unpack=None, installed=None):
         for item in rows:
             rel=item.filename[len(prefix):]
             src=files[rel]
-            if mode=='source' and rel==config:
-                portable=desktop_config(src.read_text(encoding='utf-8-sig')).encode('utf-8')
+            portable = portable_bytes(rel, src) if mode=='source' else None
+            if portable is not None:
                 wanted=hashlib.sha256(portable).hexdigest()
                 size=len(portable)
             else:

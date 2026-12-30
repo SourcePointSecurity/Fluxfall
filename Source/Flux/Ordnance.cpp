@@ -6,6 +6,7 @@
 #include "Hero.h"
 
 void AField::Recycle(UStaticMeshComponent* Part){
+ if(!IsValid(Part))return;
  if(FXPool.Num()>=192){Part->DestroyComponent();return;}
  Part->SetVisibility(false);
  FXPool.Add(Part);
@@ -62,6 +63,7 @@ void AField::GunFX(FVector Muzzle,FVector Dir,int Model){
  }
 }
 void AField::ImpactFX(FVector At,FVector Normal,int Model){
+ if(At.Z>=-7&&At.Z<20&&Normal.Z>.65)if(auto* Tide=Rainfront::Find(GetWorld()))Tide->Splash(*this,At,true);
  FluxWorldImpact(GetWorld(),At,Normal,Model==19||Model==20?2.f:1.f);
  Motes.Emit(*this,AetherFX::ECue::Skip,At+Normal*5,Normal);
  const bool Electric=Model==28||Model==29||Model==24||Model==9||Model==12||Model==13||Model==17||Model==18||Model==20;

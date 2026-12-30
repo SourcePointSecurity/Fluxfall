@@ -113,11 +113,27 @@ namespace FluxTactics
  {
   return Smooth(1-Seconds/.82f);
  }
+ // The inset on the moving edge is also the start of the on-screen
+ // countdown. Measure from the player's current position on every frame.
+ inline constexpr float QuakeLife=2.6f,QuakeStart=100.f,QuakeSpeed=1000.f,QuakeWidth=66.f;
+ inline constexpr float QuakeNotice=1.f,QuakeJump=.46f;
+ constexpr float QuakeRadius(float Remaining)
+ {
+  return QuakeStart+(Remaining>=QuakeLife?0.f:QuakeLife-Remaining)*QuakeSpeed;
+ }
+ constexpr float QuakeLead(float Remaining,double Distance)
+ {
+  if(Remaining<=0||Distance<=QuakeStart-QuakeWidth||
+     Distance>=QuakeRadius(0)+QuakeWidth)return -1.f;
+  const double Gap=Distance-QuakeStart-QuakeWidth;
+  const float Arrival=Remaining-QuakeLife+(Gap>0?float(Gap/QuakeSpeed):0.f);
+  return Arrival>=0.f&&Arrival<=QuakeNotice?Arrival:-1.f;
+ }
  // A waiting ring is a warning. Its first moving frame must still cover
  // the original inner edge, even if that frame advances a full 50 cm.
  constexpr bool QuakeTouches(float Remaining,float PriorLife,float Radius,double Distance)
  {
-  const float Inner=PriorLife>2.6f?100.f:Radius;
-  return Remaining<=2.6f&&Distance>Inner-66.&&Distance<Radius+66.;
+  const float Inner=PriorLife>QuakeLife?QuakeStart:Radius;
+  return Remaining<=QuakeLife&&Distance>Inner-QuakeWidth&&Distance<Radius+QuakeWidth;
  }
 }

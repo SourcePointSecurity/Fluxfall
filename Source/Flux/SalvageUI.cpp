@@ -11,7 +11,7 @@
 
 namespace FluxRequestUI
 {
- static const TCHAR* Family(int32 Model)
+ const TCHAR* Family(int32 Model)
  {
   static constexpr const TCHAR* Names[]={TEXT("ASSAULT RIFLE"),TEXT("PISTOL"),TEXT("SHOTGUN"),TEXT("LIGHT MG"),
    TEXT("SMG"),TEXT("MARKSMAN"),TEXT("HEAVY RIFLE"),TEXT("REVOLVER"),TEXT("DRUM SHOTGUN"),TEXT("RAILGUN"),
@@ -21,11 +21,15 @@ namespace FluxRequestUI
    TEXT("HARPOON"),TEXT("CROSSBOW"),TEXT("SLUG SHOTGUN"),TEXT("CHARGE COIL"),TEXT("BANK DISC"),
    TEXT("CADENCE PISTOL"),TEXT("BELLOWS LMG"),TEXT("CLEAVER TWIN"),TEXT("TRIDENT BURST"),TEXT("PITCH LAUNCHER"),
    TEXT("DUET PAIR"),TEXT("HAILSTONE CANNON"),TEXT("SHIVER BLADES"),TEXT("DIADEM STAFF"),   TEXT("SUNDOG CARBINE"),TEXT("CHASM TWIN"),TEXT("BELLVINE CASTER"),TEXT("KRAIT LMG"),
-   TEXT("BOBBIN RIFLE"),TEXT("RATCHET DRUM"),TEXT("ACCORD LMG"),TEXT("SHRIKE PISTOL")};
-  static_assert(UE_ARRAY_COUNT(Names)==47,"Keep Elite Request family labels aligned with the catalog.");
+   TEXT("BOBBIN RIFLE"),TEXT("RATCHET DRUM"),TEXT("ACCORD LMG"),TEXT("SHRIKE PISTOL"),
+   TEXT("FANLIGHT BOW"),TEXT("TAPPER PUMP"),TEXT("STOKER TORCH"),TEXT("LONGSPUR RIFLE"),TEXT("CICADA BELT"),TEXT("TINE PISTOL"),
+   TEXT("MAINSPRING"),TEXT("TURNSTILE"),TEXT("CROSSTIE"),TEXT("PALISADE"),TEXT("GANNET"),TEXT("KILLICK"),TEXT("SNOWLINE"),
+   TEXT("THRESHER"),TEXT("FULMAR"),TEXT("CATSPAW"),TEXT("POLESTAR"),TEXT("CUTWATER"),TEXT("HELMSMAN"),TEXT("SHEARWATER")};
+  static_assert(UE_ARRAY_COUNT(Names)==Arsenal::FirstModel,"Keep Elite Request family labels aligned with the catalog.");
+  if(Arsenal::Handles(Model))return Arsenal::Label(Model).Name;
   return Model>=0&&Model<int32(UE_ARRAY_COUNT(Names))?Names[Model]:TEXT("FIREARM");
  }
- static FString Technique(int32 Id)
+ FString Technique(int32 Id)
  {
   const int32 Model=UFluxSave::Gun(Id).Model;
   if(Model>=22)return UFluxSave::WeaponBehavior(Id);
@@ -49,7 +53,8 @@ namespace FluxRequestUI
 
 void FSalvageScreen::Open(AField& F)
 {
- if(F.Practice||!F.Menu||!F.P||F.P->Requests.Cards.Num()!=3||!F.P->Requests.Enabled)return;
+ if(F.Practice||F.Proof.Active||!F.Menu||!F.P||F.P->Requests.Cards.Num()!=3||!F.P->Requests.Enabled)return;
+ Finder={};
  auto* P=F.P.Get();
  const auto& Book=P->Requests;
  Active=true;ConfirmReady=false;Notice.Reset();Row=0;F.Vector.PinReady=false;F.Vector.PageHeld=0;
@@ -85,8 +90,10 @@ void FSalvageScreen::Open(AField& F)
 void FSalvageScreen::Input(AField& F,APlayerController& PC,bool Accept)
 {
  auto Press=[&](FKey Pad,FKey Key){return PC.WasInputKeyJustPressed(Pad)||PC.WasInputKeyJustPressed(Key);};
- auto Close=[&](){Active=false;F.Vector.PinReady=false;F.Vector.PageHeld=0;};
- if(!F.Menu||F.Practice||!F.P||Press(EKeys::Gamepad_FaceButton_Right,EKeys::Escape)||
+ auto Close=[&](){Active=false;Finder={};F.Vector.PinReady=false;F.Vector.PageHeld=0;};
+ if(!F.Menu||F.Practice||F.Proof.Active||!F.P||F.P->Requests.Cards.Num()!=3){Close();return;}
+ if(Finder.Open){Search(F,PC,Accept);return;}
+ if(Press(EKeys::Gamepad_FaceButton_Right,EKeys::Escape)||
     Press(EKeys::Gamepad_Special_Right,EKeys::Tab)||Press(EKeys::Gamepad_Special_Left,EKeys::BackSpace)){
   Close();return;
  }
@@ -96,6 +103,11 @@ void FSalvageScreen::Input(AField& F,APlayerController& PC,bool Accept)
   if(Confirm||PC.IsInputKeyDown(EKeys::Enter)||PC.IsInputKeyDown(EKeys::SpaceBar)||
      PC.IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom))return;
   ConfirmReady=true;
+ }
+ if(PC.WasInputKeyJustPressed(EKeys::F)||(!F.Rejoin.BlockPad&&PC.WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top))||
+    F.Pointer.Hit(1014,45,216,47)){
+  Finder.Start(*P,INDEX_NONE,Book.Pending);
+  ConfirmReady=false;Notice.Reset();FluxSound(F.GetWorld(),13);return;
  }
  if(!Book.OpenFor(*P)){
   if(Confirm&&Book.Received>=0&&P->Owned.Contains(Book.Received)){
@@ -120,6 +132,7 @@ void FSalvageScreen::Input(AField& F,APlayerController& PC,bool Accept)
 void FSalvageScreen::Draw(AHUD* HUD,AField& F,UCanvas* Canvas)const
 {
  using namespace FluxRequestUI;
+ if(Finder.Open){Finder.Draw(HUD,F,Canvas);return;}
  const auto* P=F.P.Get();
  const auto& Book=P->Requests;
  const bool Done=!Book.OpenFor(*P);
@@ -138,9 +151,16 @@ void FSalvageScreen::Draw(AHUD* HUD,AField& F,UCanvas* Canvas)const
  const bool Queued=Book.Pending>=0;
  const int32 ActiveId=Done?Book.Received:Book.Pending;
  if(ActiveId>=0){
-  Text(FString(Done?TEXT("DELIVERED    /    "):TEXT("REQUESTED    /    "))+P->Gun(ActiveId).Name,889,45,20,Gold,true);
-  Text(Done?FString(TEXT("Permanent    /    "))+P->RarityName(ActiveId):Book.Reason(*P,ActiveId),889,74,16,Soft,true);
- }else Text(TEXT("ONE REQUEST PER SECTOR    /    FREE"),922,58,17,Soft,true);
+  const FString Heading=FString(Done?TEXT("DELIVERED    /    "):TEXT("REQUESTED    /    "))+P->Gun(ActiveId).Name;
+  Text(Heading,781,45,FMath::Min(20.f,20.f*437.f/FMath::Max(1.f,FluxTextWidth(Heading,20.f))),Gold,true);
+  Text(Done?FString(TEXT("Permanent    /    "))+P->RarityName(ActiveId):Book.Reason(*P,ActiveId),781,74,16,Soft,true);
+ }else Text(TEXT("ONE REQUEST PER SECTOR    /    FREE"),781,58,17,Soft,true);
+ const bool Browse=F.Pointer.Over(1014,45,216,47);
+ Rect(1014,45,216,47,Browse?White:!Done&&P->TrailPaid()>=2?Mint:Edge);
+ Text(TEXT("Y / F    Find a gun"),1122,50,17,Browse||(!Done&&P->TrailPaid()>=2)?Ink:White,true);
+ const TCHAR* Hint=Done?TEXT("Browse collection"):P->TrailPaid()<2?TEXT("Silver unlocks custom picks"):
+    Queued?TEXT("Change your target"):TEXT("Silver request ready");
+ Text(Hint,1122,72,14,Browse||(!Done&&P->TrailPaid()>=2)?Ink:Soft,true);
  Text(Done?TEXT("Your gun is in the armory. The next sector brings three new offers."):
   TEXT("Pick a gun for your next eligible elite drop from a gear cache, beacon, boss, gold hunt or chapter."),52,105,18,White);
 

@@ -1,6 +1,6 @@
 # Undertow • work 661–700
 
-Play and fitting gallery · Interactive district atlas · [Armor guide](../Docs/Handbook/README.md) · [Previous release](Kiln.md)
+[Play and fitting gallery](../Previews/Undertow.md) · [Interactive district atlas](../Previews/Atlas.html) · [Armor guide](../README.md) · [Previous release](Kiln.md)
 
 Two players in the same corridor can make different use of the current. With Skiff, dash onto a live strip and sprint down the center while it catches incoming bolts. With Ballast, stop by an open firing slit and aim. The shutter changes sides when the surge ends. Both builds have a reason to track the arrows.
 
@@ -27,7 +27,7 @@ The Unreal run measured a sprint speed of 1,060 cm/s before entering a live curr
 
 The first captures showed that the wall reliefs lost their silhouettes in the darker rooms. A small offset light now picks out each raised design. All eight positions were captured again at the same angle. The light has a short cutoff and casts no shadows. The title preview and fitting room reuse the same six plate assets. The controller trial inspects each plate, rotates the view, tries it on and checks the original equipment, currency and combat camera on the way back.
 
-[Architecture study](../Art/Undertow.md) · Plate study · Fitting tests
+[Architecture study](../Art/Undertow.md) · [Plate study](../Art/Tailor.png) · [Fitting tests](../Art/TailorFit.png)
 
 
 ## Release validation

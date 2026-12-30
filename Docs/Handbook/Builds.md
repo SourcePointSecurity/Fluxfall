@@ -32,4 +32,4 @@ A board has 15 skills and room for ten. Start in the top row, use a neighboring 
 - **Linked firing effects.** Pick Perfect link if your favorite gun can trigger both of its signature traits together at Tier 2 or higher. The linked hit deals 22% more damage. Read the signature conditions first.
 - **Sustained casting.** Train Regrowth on a spell to recover health with each cast. Use Nori to recover mana. Try Wingman on the operator to bring assists closer together.
 
-[Train a reserve gun](Reserve.md) to develop a second weapon while using your favorite. The [offline crew planner](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Crew.html) lets you experiment with operator ranks, signature powers and paths without touching a save.
+[Train a reserve gun](Reserve.md) to develop a second weapon while using your favorite. The [offline crew planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#operators) lets you experiment with operator ranks, signature powers and paths without touching a save.

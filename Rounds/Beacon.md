@@ -1,6 +1,6 @@
 # Beacon
 
-[Player guide](../Docs/Handbook/Beacon.md) · Gallery · [Moving frames](../Art/KeeperInstruments.md) · [Receivers](../Art/KeeperSignals.md)
+[Player guide](../Beacon.md) · [Gallery](../Previews/Beacon.md) · [Moving frames](../Art/KeeperInstruments.md) · [Receivers](../Art/KeeperSignals.md)
 
 This solo mission lets the player choose a reward before departure and change how a weapon works on the next trip. Three optional charts, clear floor checkpoints and a Veteran route let players earn the improved mechanism without a weekly deadline.
 

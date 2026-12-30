@@ -25,7 +25,7 @@ struct FUnit
     FVector Shade=FVector::ZeroVector,Arrival=FVector::ZeroVector;
     int Portal=INDEX_NONE,Posted=0;
     float Scan=0,Visible=0,Retreat=0,Recover=0,CoverUntil=0,RestUntil=0,Warning=0,Retry=0;
-    bool Aiming=false,Waiting=false,Backing=false,Narrowing=false;
+    bool Signal=false,Aiming=false,Waiting=false,Backing=false,Narrowing=false;
 };
 inline constexpr float AimTime=.24f,Separation=.34f,Hold=.38f;
 inline constexpr bool Shoots(int Type){return Type==1||Type==18||Type==19;}
@@ -141,6 +141,7 @@ struct FDoorPlay
     double TotalUs=0,PeakUs=0;
     void Reset(AField& F);
     void Admit(AField& F,FHostile& B);
+    void Arrived(AField& F,FHostile& B);
     bool Observe(AField& F,FHostile& B,bool Idle,bool Sight,float Dt);
     bool Free(const FHostile& B,float Age)const;
     void Commit(AField& F,FHostile& B);

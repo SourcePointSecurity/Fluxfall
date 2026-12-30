@@ -19,7 +19,13 @@ void FFluxArmor::Open(AField& F)
 void FFluxArmor::Input(AField& F,APlayerController& PC,bool Accept,float Dt)
 {
  using namespace UndertowPlate;
- if(!F.P||!F.Menu||!F.HeroPage||!Active||!Valid(Row)){F.Inlay.Close(F);if(F.Deck.Fitting)F.Deck.Hide(F,true);Active=false;Offer={};return;}
+ if(!F.P||!F.Menu||!F.HeroPage||!Active||!Valid(Row)){Shop.Leave(F,&PC);F.Inlay.Close(F);if(F.Deck.Fitting)F.Deck.Hide(F,true);Active=false;Offer={};return;}
+ if(Shop.Active){Shop.Input(F,PC,Accept,Dt);return;}
+ if(!Offer.Open()&&!F.Inlay.Active&&!F.Deck.Fitting&&
+    (PC.WasInputKeyJustPressed(EKeys::G)||(!F.Rejoin.BlockPad&&PC.WasInputKeyJustPressed(EKeys::Gamepad_RightTrigger))||
+     F.Pointer.Hit(624,31,319,58))){
+  Shop.Open(F);return;
+ }
  if(F.Inlay.Input(F,PC,Accept,Dt))return;
  if(F.Deck.Look(F,PC,Dt))return;
  auto& P=*F.P;
@@ -173,6 +179,7 @@ void FFluxArmor::Draw(AFluxHUD* HUD,const AField& F,UCanvas* Canvas) const
 {
  using namespace UndertowPlate;
  if(!HUD||!Canvas||!F.P||!F.P->PlateStock.IsValidIndex(Row)||!Valid(Row))return;
+ if(Shop.Active){Shop.Draw(*HUD,F,*Canvas);return;}
  if(F.Inlay.Active){F.Inlay.Draw(*HUD,F,*Canvas);return;}
  const auto& P=*F.P;
  const int32 Pieces=P.PlateStock[Row],R=P.PlateRank(Row),Cost=Price(Pieces,P.Level);
@@ -195,34 +202,52 @@ void FFluxArmor::Draw(AFluxHUD* HUD,const AField& F,UCanvas* Canvas) const
   }
  };
  if(F.Deck.Fitting){
+  const bool Match=F.Deck.PlateMatch&&Valid(P.Plate);
+  const int32 Display=Match?P.Plate:Row;
+  const int32 VisibleRank=P.PlateRank(Display),VisibleStyle=Match?P.Lining:Style;
+  const auto PlateColor=Tint(Display);
+  const auto Acting=Match?Stats(P):Selected;
+  const auto Detail=UndertowRack::Explain(Acting);
   const float Margin=X0/U,Top=Y0/U;
   Box(-Margin,-Top,451+Margin,720+2*Top,Ink);
   Box(451,-Top,829+Margin,83+Top,Card);
   Box(451,616,829+Margin,104+Top,Card);
-  Box(36,45,68,5,Accent);
-  Text(TEXT("ARMOR    /    FITTING ROOM"),36,66,17,Accent);
-  Text(Name(Row),33,103,53,White);
-  Text(R?FString::Printf(TEXT("RANK  %02d    /    %s"),R,StyleName(Row,Style)):TEXT("PREVIEW   /   RANK 1"),36,180,19,Accent);
+  Box(36,45,68,5,PlateColor);
+  Text(TEXT("ARMOR    /    FITTING ROOM"),36,66,17,PlateColor);
+  Text(Name(Display),33,103,53,White);
+  Text(VisibleRank?FString::Printf(TEXT("RANK  %02d    /    %s"),VisibleRank,StyleName(Display,VisibleStyle)):TEXT("PREVIEW   /   RANK 1"),36,180,19,PlateColor);
   Box(36,231,374,1,Line);
   Text(TEXT("TRIGGER"),36,251,15,Muted);
-  Text(Info.Trigger,36,277,16,White);
+  Text(Detail.Trigger,36,277,16,White);
   Text(TEXT("EFFECT"),36,324,15,Muted);
-  Text(Info.Effect,36,350,16,White);
-  Text(FString::Printf(TEXT("%.1f s    /    Recovery"),Selected.Delay),36,381,16,Accent);
+  Text(Detail.Effect,36,350,16,White);
+  Text(FString::Printf(TEXT("%.1f s    /    Recovery"),Acting.Delay),36,381,16,PlateColor);
   Box(36,439,374,1,Line);
-  Text(TEXT("GEAR NOTES"),36,462,15,Muted);
-  Text(Info.Use,36,490,16,White);
-  Text(TEXT("Inspecting keeps your loadout unchanged."),36,534,16,Muted);
-  Text(TEXT("RS   /   ARROWS     Turn and tilt"),36,629,18,White);
-  Text(TEXT("B   /   ESC     Back to armor"),36,666,18,Accent);
-  Text(F.Deck.Dressed?TEXT("WORN PREVIEW"):TEXT("PLATE DETAIL"),488,30,20,White);
-  Text(FString::Printf(TEXT("%02d    /    %02d"),Row+1,Count),1182,32,19,Accent,true);
-  for(int J=0;J<Count;++J)Box(490+J*39,659,31,4,J==Row?Accent:Line);
-  Text(F.Deck.Dressed?TEXT("Y   /   C     Inspect plate"):TEXT("Y   /   C     Try on operator"),910,645,22,White);
+  if(F.Deck.Dressed)F.Deck.Wardrobe.Draw(*HUD,F,*Canvas);
+  else{
+   Text(TEXT("GEAR NOTES"),36,462,15,Muted);
+   Text(Detail.Use,36,490,16,White);
+   Text(TEXT("Y  /  C    Preview operator outfits"),36,534,17,Mint);
+   Text(TEXT("Trying a plate keeps your armor unchanged."),36,566,15,Muted);
+  }
+  Text(TEXT("RS   /   ARROWS   /   DRAG     Turn and tilt"),36,629,16,White);
+  Text(TEXT("B   /   ESC     Back to armor"),36,666,18,PlateColor);
+  Text(F.Deck.Dressed?TEXT("WORN PREVIEW"):Match?TEXT("EQUIPPED"):TEXT("PLATE DETAIL"),488,30,20,Match?Gold:White);
+  Box(714,20,163,44,F.Deck.PlateZoom||F.Pointer.Over(714,20,163,44)?Line:Tile);
+  Text(F.Deck.PlateZoom?TEXT("X / Z   Fit"):TEXT("X / Z   Zoom"),796,32,17,White,true);
+  if(!F.Deck.Dressed&&Valid(P.Plate)){
+   Box(889,20,211,44,Match||F.Pointer.Over(889,20,211,44)?Line:Tile);
+   Text(Match?TEXT("LT / U   Preview"):TEXT("LT / U   Equipped"),994,32,17,Gold,true);
+  }
+  Text(FString::Printf(TEXT("%02d    /    %02d"),Display+1,Count),1182,32,19,PlateColor,true);
+  for(int J=0;J<Count;++J)
+   Box(490+J*39,651,31,6,J==Display?PlateColor:(!F.Deck.Dressed&&F.Pointer.Over(488+J*39,635,38,46))?Muted:Line);
+  Text(F.Deck.Dressed?TEXT("LB / RB   or   Q / E     Browse outfits"):TEXT("LB / RB   or   Q / E     Browse armor"),490,671,15,Muted);
+  Text(F.Deck.Dressed?TEXT("Y   /   C     Inspect plate"):TEXT("Y   /   C     Try on & outfits"),910,645,22,White);
   for(int J=0;J<4;++J){
    const float X=J&1?1246:485,Y=J&2?584:114;
-   Box(X-(J&1?21:0),Y,22,2,Accent);
-   Box(X,Y-(J&2?21:0),2,22,Accent);
+   Box(X-(J&1?21:0),Y,22,2,PlateColor);
+   Box(X,Y-(J&2?21:0),2,22,PlateColor);
   }
   return;
  }
@@ -230,13 +255,16 @@ void FFluxArmor::Draw(AFluxHUD* HUD,const AField& F,UCanvas* Canvas) const
  Box(39,26,49,4,Mint);
  Text(TEXT("Armor"),37,37,43,White);
  Text(F.Proof.Active?TEXT("RANGE   /   PREVIEW"):F.Practice?TEXT("PRACTICE   /   UNSAVED"):F.Trek.Mode(F)?TEXT("CREW   /   EXPEDITION"):TEXT("CREW   /   CAMPAIGN"),205,56,16,Mint);
- Text(FString(TEXT("WORN    /    "))+Summary(P),471,51,20,Tint(P.Plate));
+ Box(624,31,319,58,F.Pointer.Over(624,31,319,58)?Line:Tile);Box(624,86,319,3,Gold);
+ Text(TEXT("RT / G    Armor shop"),644,36,20,Gold);
+ Text(FString::Printf(TEXT("3D fitting     /     %d of 24 equipped"),P.Attire.Current.Worn),645,62,15,White);
+ Text(FString(TEXT("SET  /  "))+(Valid(P.Plate)?Name(P.Plate):TEXT("None")),447,54,15,Tint(P.Plate));
  Text(FString::Printf(TEXT("LV %d     /     %d ALLOY"),P.Level,P.Alloy),1112,53,18,Gold,true);
  if(F.Trek.Mode(F)){
-  Text(TEXT("R3 / I    Inspect armor"),40,106,16,Muted);
+  Text(TEXT("R3 / I    Inspect & outfits"),40,106,16,Muted);
   Box(291,97,225,37,Tile);Box(291,97,4,37,Gold);
   Text(FString::Printf(TEXT("LT / L    Atelier    %d / 24"),Filigree::Size(P.InlayBag)),404,105,17,Gold,true);
- }else Text(TEXT("R3 / I    Inspect armor       D-pad or wheel    Select"),40,106,17,Muted);
+ }else Text(TEXT("R3 / I    Inspect & outfits      D-pad or wheel    Select"),40,106,17,Muted);
  for(int I=0;I<Count;++I){
   const float X=40+(I%2)*244,Y=143+(I/2)*82;
   const int N=P.PlateRank(I);
@@ -317,6 +345,7 @@ void FFluxArmor::Draw(AFluxHUD* HUD,const AField& F,UCanvas* Canvas) const
 void FFluxArmor::Status(AFluxHUD* HUD,const AField& F,UCanvas* Canvas) const
 {
  if(!F.P||F.Proof.Active||!HUD||!Canvas||F.Wait>0||F.Dead||F.Clear)return;
+ Kit.Draw(*HUD,F,*Canvas);
  const int I=F.P->Plate;
  if(!UndertowPlate::Valid(I))return;
  const auto S=Stats(*F.P);

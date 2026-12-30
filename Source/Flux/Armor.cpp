@@ -6,6 +6,7 @@
 void UFluxSave::RepairArmor()
 {
  using namespace UndertowPlate;
+ Attire.Repair(Kills);
  PlateStock.SetNumZeroed(Count);
  for(auto& Pieces:PlateStock)Pieces=Clean(Pieces);
  PlateStock[Reef]=FMath::Max(PlateStock[Reef],1);
@@ -132,7 +133,9 @@ void FFluxArmor::Cue(AField& F,UndertowPlate::EEvent Reason,int32 Loaded)
 
 float FFluxArmor::Intercept(AField& F,float Incoming,bool Broken)
 {
- if(!F.P||F.Proof.Active||F.P->Plate<0)return Incoming;
+ if(!F.P||F.Proof.Active)return Incoming;
+ Incoming*=F.P->Attire.Current.Reduce(FluxAttire::Guard);
+ if(F.P->Plate<0)return Incoming;
  const int32 Before=Serial;
  const float Block=React(Stats(*F.P),{UndertowPlate::EEvent::Impact,F.HP,F.P->MaxHP(),Incoming,Broken,F.Ammo,F.P->Magazine()});
  if(Before!=Serial)FluxTalent::Activated(F,FluxTalent::Plate,F.P->Plate);

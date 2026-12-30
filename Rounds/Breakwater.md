@@ -1,6 +1,6 @@
 # Breakwater • Application, gamepad and encounter checks
 
-[Player guide](../Docs/Handbook/Breakwater.md) · Captures · District atlas
+[Player guide](../Breakwater.md) · [Captures](../Previews/Breakwater.md) · [District atlas](../Previews/Atlas.html)
 
 ## 1221–1260 • Lighthouse
 
@@ -47,6 +47,6 @@ Offscreen image review and instrumented scenarios use temporary profiles. The Wi
 
 ## Release validation
 
-All 102 editor checks passed. These included 101 Unreal automation cases, controller and HUD routing, two controller routes totaling 540.9 meters, raised-deck combat and an accelerated run through 321 kills and four boss wins to sector 17. The sector survey loaded 832 maps from 104 plans and counted 10,347 rooms, 6,656 caches, 4,160 objective sites, 840 atria and 208 warden encounters. The 15 screenshot sessions produced 163 views. See the capture index.
+All 102 editor checks passed. These included 101 Unreal automation cases, controller and HUD routing, two controller routes totaling 540.9 meters, raised-deck combat and an accelerated run through 321 kills and four boss wins to sector 17. The sector survey loaded 832 maps from 104 plans and counted 10,347 rooms, 6,656 caches, 4,160 objective sites, 840 atria and 208 warden encounters. The 15 screenshot sessions produced 163 views. See the [capture index](../Previews/Breakwater.md).
 
 The Windows Shipping cook reported no errors or warnings. The integrity check covered the launcher, executable, prerequisites and 1,405 required entries. Both existing development checkpoints retained their original hashes. All interactive runs were editor checks with separate or synthetic state. The packaged executable remained closed.

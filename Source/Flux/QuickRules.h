@@ -1,4 +1,5 @@
 #pragma once
+#include "ArsenalBook.h"
 #include <cmath>
 
 namespace QuickRules
@@ -54,14 +55,15 @@ namespace QuickRules
  // Deliberately small matching groups. The automatic fill prioritizes a
  // player's pins, then a different role, then the best sheet DPS within it.
  constexpr int Role(int Model){
+  if(Arsenal::Handles(Model))return Arsenal::Quick(Model);
   switch(Model){
-   case 1:case 7:case 30:case 35:return 1;
-   case 2:case 8:case 14:case 19:case 27:case 32:return 2;
-   case 3:case 10:case 16:case 21:case 31:return 3;
+   case 1:case 7:case 30:case 35:case 62:return 1;
+   case 2:case 8:case 14:case 19:case 27:case 32:case 64:return 2;
+   case 3:case 10:case 16:case 21:case 31:case 65:return 3;
    case 4:case 11:case 15:case 37:return 4;
-   case 5:case 9:case 13:case 20:case 26:case 28:return 5;
+   case 5:case 9:case 13:case 20:case 26:case 28:case 63:return 5;
    case 23:case 34:case 36:return 6;
-   case 24:case 25:case 29:case 38:return 7;
+   case 24:case 25:case 29:case 38:case 66:return 7;
    default:return 0;
   }
  }

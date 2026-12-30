@@ -69,7 +69,7 @@ bool FVaultDesk::Handle(AField& F,APlayerController& PC,float Dt,bool Accept)
    !F.Settings&&F.StyleView<0&&F.ForgeRow<0&&F.Wait<=0&&!F.Clear&&!F.Dead&&!F.Quick.Active&&
    !F.Workshop.Active&&!F.Prism.Active&&!F.RequestMenu.Active&&!F.Vault.Active&&
    !F.Builds.Active&&!F.Ward.Active&&!F.Paths.Active&&!F.Technique.Board;
- if(!Allowed){Medal=0;Active=false;Gesture.Sign=0;return false;}
+ if(!Allowed){Medal=0;Active=false;Gesture.Sign=0;Lens={};return false;}
  auto Tap=[&](FKey A,FKey B){return PC.WasInputKeyJustPressed(A)||PC.WasInputKeyJustPressed(B);};
  const bool Left=PC.IsInputKeyDown(EKeys::Gamepad_DPad_Left)||PC.IsInputKeyDown(EKeys::Left);
  const bool Right=PC.IsInputKeyDown(EKeys::Gamepad_DPad_Right)||PC.IsInputKeyDown(EKeys::Right);
@@ -101,11 +101,16 @@ bool FVaultDesk::Handle(AField& F,APlayerController& PC,float Dt,bool Accept)
   return true;
  }
  F.Vector.PinReady=false;F.Vector.PageHeld=0;
+ if(!Medal&&Lens.Open)return Lens.Handle(F,PC);
  if(Back){if(Medal)Medal=0;else Active=false;return true;}
  if(WaitRelease){WaitRelease=Left||Right;return true;}
  const int X=int(Tap(EKeys::Gamepad_DPad_Right,EKeys::Right))-int(Tap(EKeys::Gamepad_DPad_Left,EKeys::Left));
  const int Y=int(Tap(EKeys::Gamepad_DPad_Down,EKeys::Down)||PC.WasInputKeyJustPressed(EKeys::MouseScrollDown))
              -int(Tap(EKeys::Gamepad_DPad_Up,EKeys::Up)||PC.WasInputKeyJustPressed(EKeys::MouseScrollUp));
+ if(!Medal&&((!F.Rejoin.BlockPad&&PC.WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder))||
+   PC.WasInputKeyJustPressed(EKeys::L)||Hit(955,36,277,32))){
+  Lens.Start(F);return true;
+ }
  if(Tap(EKeys::Gamepad_FaceButton_Top,EKeys::G)||(!Medal&&Hit(719,69,226,52))){
   if(Medal)Medal=0;
   else{Medal=Honors.Validate(F.P->WornHonor);if(!Medal)Medal=1;}
@@ -126,6 +131,11 @@ bool FVaultDesk::Handle(AField& F,APlayerController& PC,float Dt,bool Accept)
   return true;
  }
  if(Tap(EKeys::Gamepad_FaceButton_Left,EKeys::R)||Hit(949,68,277,55)){Timeline=!Timeline;return true;}
+ if(!Timeline){
+  const int Shift=int(Tap(EKeys::Gamepad_RightTrigger,EKeys::PageDown)||Hit(193,639,137,43))-
+   int(Tap(EKeys::Gamepad_LeftTrigger,EKeys::PageUp)||Hit(46,639,136,43));
+  if(Shift){Cell=VaultTrail::Turn(Cell,Shift);return true;}
+ }
  if(F.Pointer.Pressed){
   Accept=Hit(599,638,368,46);
   if(Timeline){
@@ -142,8 +152,9 @@ bool FVaultDesk::Handle(AField& F,APlayerController& PC,float Dt,bool Accept)
    }
   }else{
    for(int I=0;I<VaultTrail::Cells;++I){
-    const int Index=VaultTrail::Position(I);
-    if(Hit(49+(Index%6)*198,128+(Index/6)*50,192,44)){
+    if(VaultTrail::Page(I)!=VaultTrail::Page(Cell))continue;
+    const int Index=VaultTrail::Local(I);
+    if(Hit(49+(Index%6)*198,128+(Index/6)*41,192,37)){
      Cell=I;
      Accept=true;break;
     }
@@ -181,6 +192,7 @@ void FVaultDesk::Draw(AFluxHUD& H,AField& F,UCanvas& Canvas)const
 {
  if(!Active||!F.P)return;
  const auto& P=*F.P;
+ if(Lens.Open){Lens.Draw(H,F,Canvas);return;}
  if(Medal){Heirloom::Draw(H,Canvas,Honors,Medal,P.WornHonor);return;}
  const auto& Log=P.Findings;
  const float U=FMath::Min(Canvas.SizeX/1280.f,Canvas.SizeY/720.f);
@@ -196,6 +208,9 @@ void FVaultDesk::Draw(AFluxHUD& H,AField& F,UCanvas& Canvas)const
  H.DrawRect(Dark,0,0,Canvas.SizeX,Canvas.SizeY);
  Box(42,30,1196,4,Mint);
  Label(TEXT("ARMORY    /    VAULT"),52,50,16,Mint);
+ const bool On=F.Pointer.Over(955,36,277,32);
+ Box(955,36,277,32,On?White:ActiveRow);
+ Label(TEXT("LB  /  L      Loot priorities"),1093,43,17,On?Dark:Mint,true);
  Label(Timeline?TEXT("Recent weapons"):TEXT("Browse collection"),50,76,34,White);
  Label(FString::Printf(TEXT("%d / %d   OWNED"),P.Owned.Num(),P.GunCount()),524,85,18,Grey);
  if(Honors.Validate(P.WornHonor))Heirloom::Badge(H,P.WornHonor,(L+472)*U,(T+87)*U,23*U);
@@ -203,18 +218,48 @@ void FVaultDesk::Draw(AFluxHUD& H,AField& F,UCanvas& Canvas)const
  Label(Timeline?TEXT("X / R    Collection"):TEXT("X / R    Recent weapons"),966,82,19,Gold);
  if(!Timeline){
   for(int I=0;I<VaultTrail::Cells;++I){
-   const int Position=VaultTrail::Position(I);
-   const float X=49+(Position%6)*198,Y=128+(Position/6)*50;
+   if(VaultTrail::Page(I)!=VaultTrail::Page(Cell))continue;
+   const int Position=VaultTrail::Local(I);
+   const float X=49+(Position%6)*198,Y=128+(Position/6)*41;
    const bool Here=I==Cell,History=I==VaultTrail::Recent;
    const FString Name=History?FString(TEXT("Recent weapons")):FString(FluxArmory::FilterName(I));
-   const FLinearColor Hue=Here?Mint:History?Gold:Counts[I]?White:Grey;
-   Box(X,Y,192,44,Here||F.Pointer.Over(X,Y,192,44)?ActiveRow:Panel);
-   if(Here)Box(X,Y,5,44,Mint);
-   if(I==F.LootFilter)Box(X+8,Y+40,177,2,Gold);
-   Label(Name,X+9,Y+12,Name.Len()>15?15:16,Hue);
-   Label(FString::FromInt(Counts[I]),X+171,Y+12,15,Hue,true);
+   const bool House=I>=Arsenal::HouseFilter&&I<Arsenal::Filter;
+   const FLinearColor Hue=Here?Mint:History||House?Gold:Counts[I]?White:Grey;
+   Box(X,Y,192,37,Here||F.Pointer.Over(X,Y,192,37)?ActiveRow:Panel);
+   if(Here)Box(X,Y,5,37,Mint);
+   if(I==F.LootFilter)Box(X+8,Y+33,177,2,Gold);
+   Label(Name,X+9,Y+10,Name.Len()>15?15:16,Hue);
+   Label(FString::FromInt(Counts[I]),X+171,Y+10,Counts[I]>=1000?13:15,Hue,true);
+  }
+  if(VaultTrail::Page(Cell)){
+   const bool House=Cell<Arsenal::Filter;
+   const int Row=House?Arsenal::HouseStart[Cell-Arsenal::HouseFilter]:Cell-Arsenal::Filter;
+   const int Model=Row+Arsenal::FirstModel,Id=Arsenal::FirstIn(Row);
+   const auto& Plan=Arsenal::Design(Model);
+   const auto& Word=Arsenal::Label(Model);
+   const int First=Arsenal::HouseStart[Plan.House],Size=Arsenal::HouseStart[Plan.House+1]-First;
+   const auto End=First+Size==Arsenal::Models?Arsenal::End:Arsenal::FirstIn(First+Size);
+   const int Goal=House?End-Arsenal::FirstIn(First):Arsenal::Variants(Row);
+   Box(49,391,1182,181,Panel);
+   FluxArmory::Preview(&Canvas,Model,nullptr,FVector2D((L+272)*U,(T+472)*U),U);
+   Label(Word.Name,272,543,16,Mint,true);
+   Label(FString::Printf(TEXT("%s    /    %d of %d owned"),FluxArmory::FilterName(Plan.House+Arsenal::HouseFilter),Counts[Cell],Goal),511,406,18,Gold);
+   if(House){
+    Label(FString::Printf(TEXT("%d weapon families"),Size),511,442,28,White);
+    Label(TEXT("Choose a gold heading to browse its entire collection."),511,487,18,Grey);
+    Label(TEXT("Choose a family to compare individual weapons."),511,521,18,Grey);
+   }else{
+    Label(FString::Printf(TEXT("%s    /    %s"),Word.Name,Word.Flight),511,442,28,White);
+    Label(FString::Printf(TEXT("%s     >     %s"),Word.Idle,Word.Ready),511,487,18,Mint);
+    Label(FString::Printf(TEXT("First drop   LV %d     /     %d rounds     /     %d ms"),P.Gun(Id).Unlock,P.Gun(Id).Mag,Plan.Period),511,521,18,Grey);
+   }
   }
   Label(Cell==VaultTrail::Recent?TEXT("Open the last 24 discoveries and upgrades this session."):
+   Cell>=Arsenal::Filter?Arsenal::Effect(Arsenal::FirstIn(Cell-Arsenal::Filter)):
+   Cell>=Arsenal::HouseFilter?TEXT("Visit the Armory or earn loot to add weapons to this collection."):
+   Cell>=59?Archipelago::Effect(Archipelago::First+(Cell-59)*Archipelago::Variants):
+   Cell==58?TEXT("Find weapons with temper ranks left to earn. Land a family technique to train them."):
+   Cell>=53?TEXT("Build an arc, hit a marked foe again, hold aim for an ice lance or land pellets to prime a salvo."):
    Cell==52?TEXT("Guns fitted with Kilnheart or Stormwake. Visit Forge, then RT / P to change a brand."):
    Cell>=47?TEXT("Strafe to wind Mainspring, fan Turnstile, pierce a line with Crosstie or aim to rotate Palisade."):
    Cell==46?TEXT("Expedition dungeons unlock Sunspoke, Counterflow and Lockwing. Other modes start at LV 690."):
@@ -229,7 +274,10 @@ void FVaultDesk::Draw(AFluxHUD& H,AField& F,UCanvas& Canvas)const
    if(I==Selection)Box(49,Y,5,49,Mint);
    Label(FString::Printf(TEXT("%02d"),I+1),62,Y+15,16,Grey);
    Label(P.Gun(E.Id).Name,106,Y+13,18,I==Selection?White:Grey);
-   Label(E.Fresh?TEXT("NEW"):TEXT("UPGRADE"),470,Y+15,15,E.Fresh?Gold:Mint,true);
+   const auto Match=FluxLootLens::Check(P,P.Priorities.Read(),E);
+   const TCHAR* Text=E.Fresh?TEXT("NEW"):FluxLootLens::Improved(E)?TEXT("UPGRADE"):TEXT("REPEAT");
+   Label(Text,470,Y+15,15,E.Fresh?Gold:Mint,true);
+   if(Match.Active())Label(TEXT("*"),530,Y+13,19,Gold,true);
   }
   const int Id=Row->Id;
   Box(562,134,669,434,Panel);Box(562,134,669,3,Mint);
@@ -246,6 +294,11 @@ void FVaultDesk::Draw(AFluxHUD& H,AField& F,UCanvas& Canvas)const
   Trait(Row->Primary,Row->A,Row->NextA,305);
   Trait(Row->Secondary,Row->B,Row->NextB,334);
   if(Row->Alloy||Row->Sparks)Label(FString::Printf(TEXT("+%d alloy       +%d Sparks"),Row->Alloy,Row->Sparks),589,372,17,Grey);
+  if(Row->Teacher>0){
+   const auto Note=Row->Training?FluxLootLens::Detail(P,*Row):
+    FString::Printf(TEXT("Training   /   +%d   /   %d of 4"),Row->Steps,Row->After);
+   Label(Note,845,373,FMath::Min(17.f,354.f*17.f/FMath::Max(1.f,FluxTextWidth(Note,17))),Gold);
+  }
   Box(589,411,611,1,Edge);
   Label(FString::Printf(TEXT("NOW    /    %s    /    MK %d"),P.RarityName(Id),P.GunLevel(Id)),589,433,18,P.LootColor(Id));
   Label(FString::Printf(TEXT("Base cycle DPS    %.0f    /    %s  %.0f"),P.DPSFor(Id),P.Gun(P.Equipped).Name,P.DPSFor(P.Equipped)),589,468,18,White);
@@ -257,11 +310,17 @@ void FVaultDesk::Draw(AFluxHUD& H,AField& F,UCanvas& Canvas)const
   Label(TEXT("Open a cache or defeat enemies. Your next weapon will appear here."),640,338,20,Grey,true);
  }
  Box(49,635,1182,2,Edge);
- if(Timeline&&Log.Count>8){
+ if(!Timeline){
+  Box(46,639,136,43,F.Pointer.Over(46,639,136,43)?ActiveRow:Panel);
+  Box(193,639,137,43,F.Pointer.Over(193,639,137,43)?ActiveRow:Panel);
+  Label(TEXT("<   Previous"),114,653,16,White,true);
+  Label(TEXT("Next   >"),261,653,16,White,true);
+  Label(FString::Printf(TEXT("LT / RT   PgUp / PgDn    %d / %d"),VaultTrail::Page(Cell)+1,VaultTrail::Pages),345,654,15,Grey);
+ }else if(Log.Count>8){
   Label(TEXT("<   Previous"),52,654,17,White);
   Label(TEXT("Next   >"),206,654,17,White);
   Label(TEXT("D-pad L / R   Page    |    Wheel   Browse"),305,655,15,Grey);
- }else Label(Timeline?TEXT("UP / DOWN    Browse       LEFT / RIGHT    Page"):TEXT("D-PAD / ARROWS    Move"),52,654,17,White);
+ }else Label(TEXT("UP / DOWN    Browse       LEFT / RIGHT    Page"),52,654,17,White);
  Label(Timeline?TEXT("A / ENTER    Inspect in armory"):TEXT("A / ENTER    Choose filter"),612,654,17,Mint);
  Label(TEXT("B / ESC    Back"),1046,654,17,White);
 }

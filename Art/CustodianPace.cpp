@@ -2,6 +2,7 @@
 // MagazineFor, IntervalFor and ReloadFor. No profile IO. These are hypotheses,
 // not measured players. Cues and HP thresholds come from the live duel headers.
 #include "CustodianDuel.h"
+#include "../Source/Flux/WaymarkRules.h"
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
@@ -17,7 +18,7 @@ struct FProfile
         int XP=20*Kills;
         while(XP>=Threshold(Level))XP-=Threshold(Level++);
     }
-    static int Threshold(int L){return 140+10*std::min(L-1,16);}
+    static int Threshold(int L){return FluxWaymark::Cost(L);}
     int Eligible(int Unlock)const{
         int XP=0;
         for(int J=1;J<Unlock;++J)XP+=Threshold(J);

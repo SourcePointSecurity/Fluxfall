@@ -25,12 +25,12 @@ void FluxPetPairTrial(AField& F,float Previous)
  auto End=[&](bool Good){
   S.Finished=true;F.TrialFail|=!Good;
   if(F.TrialFail){UE_LOG(LogTemp,Error,TEXT("PetPair complete FAIL checks=%d t=%.2f"),S.Checks,T);}
-  else{UE_LOG(LogTemp,Display,TEXT("PetPair complete PASS checks=%d views=%d pets=5 abilities=15 saves=0"),S.Checks,S.Views);}
+  else{UE_LOG(LogTemp,Display,TEXT("PetPair complete PASS checks=%d views=%d pets=%d abilities=%d saves=0"),S.Checks,S.Views,FieldPet::Count,S.Fired);}
   FPlatformMisc::RequestExit(false);
  };
  const auto* Flags=FCommandLine::Get();
  if(!F.Test||!F.TrialMode||F.Automation||F.Practice||F.Proof.Active||F.Story||F.TrialFail||!PC||!F.P||
-    F.Dead||T>34||F.P->GetOuter()!=GetTransientPackage()||F.P->ReadOnly()||F.P->SaveRevision()||F.SaveFail||
+    F.Dead||T>54||F.P->GetOuter()!=GetTransientPackage()||F.P->ReadOnly()||F.P->SaveRevision()||F.SaveFail||
     !FParse::Param(Flags,TEXT("FluxPetPair"))||!FParse::Param(Flags,TEXT("NoGamepad"))||
     !FParse::Param(Flags,TEXT("RenderOffscreen"))){End(false);return;}
  auto& P=*F.P;
@@ -64,8 +64,9 @@ void FluxPetPairTrial(AField& F,float Previous)
  if(At(.19f)){
   Check(!F.Ready&&P.PetSlot==0,TEXT("untouched starter"));
   F.Ready=true;P.CampaignSeed=F.Seed=757;P.Level=12;
-  FieldPet::Repair(P);P.PetXP.Init(FieldPet::MaxXP,5);
-  P.PetMedals={1,8,20,48,100};
+  FieldPet::Repair(P);P.PetXP.Init(FieldPet::MaxXP,FieldPet::Count);
+  P.PetMedals={1,8,20,48,100};PetLaurel::Repair(P);
+  for(int Id=FieldPet::Rime;Id<=FieldPet::Count;++Id)P.PetMedals[Id-1]=100;
   F.Sector();F.Spawn=999;F.Anomaly=0;
   for(auto& V:F.Bots){V.Attack=88.f;V.Stun=55.f;}
   S.Before=P.Points(0);
@@ -82,7 +83,7 @@ void FluxPetPairTrial(AField& F,float Previous)
  if(At(2.54f))Check(M.Pairs&&M.Pair==1&&!Spent(1),TEXT("held navigation does not fit"));
  Key(2.66f,B);
  if(At(2.86f))Check(!M.Pairs&&M.Active&&!Spent(1)&&P.PetSlot==1,TEXT("cancel preview"));
- for(int Pet=1;Pet<=5;++Pet){
+ for(int Pet=1;Pet<=FieldPet::Count;++Pet){
   const float AtPet=3.1f+(Pet-1)*1.38f;
   const int Expected=Pet%3;
   if(Pet>1)Key(AtPet,Next);
@@ -102,18 +103,19 @@ void FluxPetPairTrial(AField& F,float Previous)
        PetLaurel::Route(FieldPet::Code(P,Pet))==Expected&&P.Points(0)==S.Before,TEXT("isolated pair applied"));
   }
  }
- Key(10.10f,Open);
- if(At(10.35f)){
-  Check(M.Pair==2&&M.Pairs,TEXT("restore active pair"));
-  P.PetMedals[4]=98;
+ constexpr float IndexEnd=3.1f+FieldPet::Count*1.38f;
+ Key(IndexEnd+.1f,Open);
+ if(At(IndexEnd+.35f)){
+  Check(M.Pair==FieldPet::Count%3&&M.Pairs,TEXT("restore active pair"));
+  P.PetMedals[FieldPet::Count-1]=98;
  }
- if(At(10.57f))Check(!M.Pairs&&M.Active&&P.PetMedals[4]==98,TEXT("stale preview dismissed"));
- Key(10.68f,EKeys::Gamepad_Special_Right);
- if(At(10.96f))Check(!F.Menu&&!M.Active&&!F.Firing,TEXT("resume without firing"));
- // Patient stationary targets isolate each of the fifteen real release paths.
- for(int I=0;I<15;++I){
+ if(At(IndexEnd+.57f))Check(!M.Pairs&&M.Active&&P.PetMedals[FieldPet::Count-1]==98,TEXT("stale preview dismissed"));
+ Key(IndexEnd+.68f,EKeys::Gamepad_Special_Right);
+ if(At(IndexEnd+.96f))Check(!F.Menu&&!M.Active&&!F.Firing,TEXT("resume without firing"));
+ constexpr int Routes=FieldPet::Count*FieldPet::Trees;
+ for(int I=0;I<Routes;++I){
   const int Pet=1+I/3,Route=I%3;
-  const float Start=11.2f+I*.97f;
+  const float Start=IndexEnd+1.2f+I*.97f;
   if(At(Start)){
    F.Ready=true;P.PetSlot=Pet;
    P.PetTrees[Pet-1]=PetLaurel::Plan(Pet,Route,12);P.PetMedals[Pet-1]=100;
@@ -135,7 +137,8 @@ void FluxPetPairTrial(AField& F,float Previous)
    if(I==2||I==14){FString Label=FString::Printf(TEXT("Field%d"),Pet);Snap(*Label);}
   }
  }
- if(At(26.04f)){
+ constexpr float Last=IndexEnd+1.49f+Routes*.97f;
+ if(At(Last)){
   if(F.Bots.Num()!=1){End(false);return;}
   P.PetSlot=FieldPet::Faro;
   auto& Team=F.Pets;Team.Reset(F);Team.Cooldown=0;
@@ -158,6 +161,6 @@ void FluxPetPairTrial(AField& F,float Previous)
   Check(Team.Assists==1&&Team.Contacts==1&&Other.HP<90000&&F.Bots[0].HP==1,TEXT("redirect in flight"));
   F.Bots[0].Caravan={};F.Bots[0].Wind=0;
  }
- if(At(26.24f))End(S.Fired==15&&S.Views==8&&!F.SaveFail&&!P.SaveRevision());
+ if(At(Last+.2f))End(S.Fired==Routes&&S.Views==FieldPet::Count+3&&!F.SaveFail&&!P.SaveRevision());
 }
 #endif

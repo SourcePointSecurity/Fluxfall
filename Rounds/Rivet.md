@@ -1,6 +1,6 @@
 # Rivet
 
-[Spell Loom](../Docs/Handbook/Rivet.md) · In-game frames · [Receivers](../Art/MachinedFrames.md) · [Ejection and fit](../Art/Rivet.md)
+[Spell Loom](../Rivet.md) · [In-game frames](../Previews/Rivet.md) · [Receivers](../Art/MachinedFrames.md) · [Ejection and fit](../Art/Rivet.md)
 
 The 27 configurations use one short-lived line per spell activation. A shot ID and the set's cooldown prevent a single pellet burst or secondary effect from issuing extra releases. Three full sets trade flexibility for stronger area denial, mana recovery or an additional cut.
 

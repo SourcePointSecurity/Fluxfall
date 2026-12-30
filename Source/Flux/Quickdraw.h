@@ -12,6 +12,10 @@ struct FQuickdraw
 {
  QuickRules::FPointer Pointer;
  bool Active=false,Setup=false,CloseLook=false,Visible=false;
+#if !UE_BUILD_SHIPPING
+ // Explicit hold input during the isolated modifier-key segment only.
+ bool TrialModifiers=false;
+#endif
  int At=0,Candidate=-1,Remember=-1,InHand=-1,Confirm=0,BlockKeys=0;
  float Pulse=0,Noise=0;
  double Distance=15;

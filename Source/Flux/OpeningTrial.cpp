@@ -19,6 +19,7 @@ void FluxOpeningTrial(AField& F,float Previous)
  static FReview Run;
  if(Previous<=0)Run={};
  const float Elapsed=F.Clock-Run.Start;
+ const bool Delayed=FParse::Param(FCommandLine::Get(),TEXT("FluxSiege"));
  auto& P=*F.P;
  auto Check=[&](bool Success,const TCHAR* Reason){
   if(Success)return;
@@ -29,7 +30,7 @@ void FluxOpeningTrial(AField& F,float Previous)
  if(!F.Test||!F.TrialMode||!FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"))||F.Clock>225.f){
   Check(false,TEXT("fixture guard"));FPlatformMisc::RequestExit(false);return;
  }
- if(Elapsed>=3.25f||(Run.Sample>=0&&F.HasBoss&&Elapsed>=.8f)){
+ if(Elapsed>=3.25f||(Run.Sample>=0&&F.HasBoss&&!Delayed&&Elapsed>=.8f)){
   ++Run.Sample;
   if(Run.Sample==60){
    Check(Run.Observed>=40&&Run.Guards>=6,TEXT("both regular and boss openings"));
@@ -50,10 +51,10 @@ void FluxOpeningTrial(AField& F,float Previous)
   P.TrekLane=2;P.TrekGun=0;P.TrekSeals=0;P.CacheWave=0;
   F.Sector();
   Check(!F.Trek.Pending&&!F.Practice&&!F.Dungeon.Active(),TEXT("ordinary district"));
-  Check(F.HasBoss!=F.Opening.Active,TEXT("separate warden director"));
+  Check(Delayed?(F.Opening.Active&&F.BossPending&&F.Opening.Siege.Total>0):F.HasBoss!=F.Opening.Active,TEXT("separate warden director"));
   return;
  }
- if(F.HasBoss){
+ if(F.HasBoss&&!Delayed){
   if(!Run.Sampled&&Elapsed>=.60f){
    Check(F.Bots.Num()==1&&F.Bots[0].Boss()&&F.Opening.Issued==0,TEXT("warden stays solo until escorts"));
    Run.Sampled=true;++Run.Guards;
@@ -62,6 +63,7 @@ void FluxOpeningTrial(AField& F,float Previous)
  }
  if(!Run.Sampled&&Elapsed>=.68f){
   Run.Sampled=true;++Run.Observed;
+  if(Delayed&&F.HasBoss)++Run.Guards;
   Check(F.Bots.Num()==5&&F.Left+F.Bots.Num()==FOpeningRanks::Regulars(P.Wave)&&F.BossPending,TEXT("opening quota"));
   const FVector Eye=F.Eye->GetComponentLocation(),Facing=F.GetControlRotation().Vector();
   int Visible=0;

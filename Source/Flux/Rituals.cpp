@@ -90,8 +90,30 @@ int32 UFluxSave::RitualCredit(int32 EnemyType,bool FirstBoss,bool Practice)
 bool FRitualMenu::Input(AField& F,APlayerController& PC,bool Accept)
 {
     auto Press=[&](FKey Pad,FKey Key){return PC.WasInputKeyJustPressed(Pad)||PC.WasInputKeyJustPressed(Key);};
+    if(Review.Active()){
+        const bool Back=Press(EKeys::Gamepad_FaceButton_Right,EKeys::Escape)||
+            Press(EKeys::Gamepad_Special_Right,EKeys::Tab)||Press(EKeys::Gamepad_Special_Left,EKeys::BackSpace)||
+            PC.WasInputKeyJustPressed(EKeys::G)||SpellDesk::Cancel.Hit(F.Pointer);
+        if(Back||F.P->ReadOnly()||!Review.Same(F.School,F.Node-60,SpellDesk::Snapshot(*F.P,F.School))){
+            Review={};Flick={};return true;
+        }
+        if(!Review.Neutral){
+            Review.Neutral=!PC.IsInputKeyDown(EKeys::LeftMouseButton)&&!PC.IsInputKeyDown(EKeys::Enter)&&
+                !PC.IsInputKeyDown(EKeys::SpaceBar)&&!PC.IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom)&&
+                !PC.IsInputKeyDown(EKeys::Gamepad_FaceButton_Left)&&!PC.IsInputKeyDown(EKeys::R)&&
+                !PC.IsInputKeyDown(EKeys::Gamepad_LeftShoulder)&&!PC.IsInputKeyDown(EKeys::Z);
+            return true;
+        }
+        if(Accept||SpellDesk::Confirm.Hit(F.Pointer)){
+            const bool Changed=Review.All?F.P->SpellReset(Review.SchoolId):F.P->SpellRefund(Review.SchoolId,Review.Node);
+            Review={};Flick={};
+            if(Changed){F.Store();FluxSound(F.GetWorld(),17);}
+        }
+        return true;
+    }
     if(Open&&F.Insignia.Input(F,PC,Accept))return true;
-    const bool Toggle=Press(EKeys::Gamepad_Special_Left,EKeys::BackSpace);
+    const bool Toggle=Press(EKeys::Gamepad_Special_Left,EKeys::BackSpace)||
+        (!Open&&SpellDesk::Foci.Hit(F.Pointer))||(Open&&SpellDesk::Back.Hit(F.Pointer));
     if(!Open)
     {
         if(!Toggle)return false;
@@ -102,10 +124,12 @@ bool FRitualMenu::Input(AField& F,APlayerController& PC,bool Accept)
     {
         Open=false;return true;
     }
+    for(int I=0;I<UFluxSave::SchoolCount;++I)if(SpellDesk::Focus(I).Hit(F.Pointer)){Row=I;return true;}
     const int32 Delta=int32(Press(EKeys::Gamepad_DPad_Down,EKeys::Down))-int32(Press(EKeys::Gamepad_DPad_Up,EKeys::Up));
     if(Delta){Row=(Row+UFluxSave::SchoolCount+Delta)%UFluxSave::SchoolCount;return true;}
-    const bool Clear=Press(EKeys::Gamepad_FaceButton_Left,EKeys::R);
-    if((Accept||Clear)&&F.P->RitualAction(Row,Clear,F.Practice&&(!F.Proof.Active||!F.P->RitualOwned(Row))))
+    const bool Clear=Press(EKeys::Gamepad_FaceButton_Left,EKeys::R)||SpellDesk::Unequip.Hit(F.Pointer);
+    Accept|=SpellDesk::Wear.Hit(F.Pointer);
+    if((Accept!=Clear)&&!F.P->ReadOnly()&&F.P->RitualAction(Row,Clear,F.Practice&&(!F.Proof.Active||!F.P->RitualOwned(Row))))
     {
         F.WearFocus();F.Store();
         FluxSound(F.GetWorld(),F.P->RitualOwned(Row)&&!Clear?49:17);

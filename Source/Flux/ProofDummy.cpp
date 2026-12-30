@@ -74,9 +74,15 @@ void Pose(FHostile& B,float Dt)
         if(Before.Equals(Rest,.005))return;
         Part->SetRelativeRotation(FQuat::Slerp(Before.Quaternion(),Rest.Quaternion(),double(Alpha)));
     };
-    Aim(0,4.6f*Kick,1.5f*Return);
-    Aim(1,9.5f*Kick,18.f*Return);
-    Aim(2,4+22*Kick,6+26*Kick);
-    Aim(3,4+22*Kick,-6-26*Kick);
+    // Let the counterweights swing against carriage travel. The short torso
+    // lean keeps the sight disk within six centimetres of the hit sample.
+    const FVector Motion=Dt>0?(B.Pos-B.Prev)/Dt:FVector::ZeroVector;
+    const double Lateral=FMath::Clamp(Motion.Y/485.,-1.,1.);
+    const double Advance=FMath::Clamp(-Motion.X/730.,0.,1.);
+    const double Swing=Advance*FMath::Sin(B.Pos.X*.026+B.Pos.Y*.018)*19.;
+    Aim(0,4.6f*Kick-1.8*Advance,1.5f*Return+2.7*Lateral);
+    Aim(1,9.5f*Kick+1.5*Advance,18.f*Return-2.5*Lateral);
+    Aim(2,4+22*Kick+Swing,6+26*Kick-9.*Lateral);
+    Aim(3,4+22*Kick-Swing,-6-26*Kick-9.*Lateral);
 }
 }

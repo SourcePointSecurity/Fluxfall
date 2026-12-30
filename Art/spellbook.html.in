@@ -95,10 +95,19 @@ svg{display:block;flex-shrink:0}
 #vault input{accent-color:var(--c);width:18px;height:18px;vertical-align:middle}
 #vault .copy{flex:1}
 @media(max-width:620px){#vault{flex-wrap:wrap;gap:8px}#vault .copy{flex-basis:100%}#vault img{width:82px}}
+.weave-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.weave-grid article{border:1px solid var(--line);border-top:3px solid var(--tone);background:#0a1724;border-radius:7px;padding:16px}
+.weave-grid h3{margin:5px 0 9px;color:var(--tone)}
+.weave-grid p{margin:6px 0;font-size:15px}
+.weave-grid strong{color:var(--tone)}
+.weave-grid b{color:var(--gold)}
+#weave-total{color:var(--a);margin:10px 0 5px;font-weight:600}
+#weave .bar{margin-bottom:9px}
+@media(max-width:860px){.weave-grid{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body><main>
 <header><div class="brand">FLUX<span>FALL</span>　<span>／</span>　ARCANUM</div><div class="tag">Preview only　·　Offline</div></header>
-<div class="bar intro"><div><h1>Spellbook planner</h1><p>Glass garden · Try eight schools and 28 reactions. Your game saves stay untouched.</p></div>
+<div class="bar intro"><div><h1>Spellbook planner</h1><p>Fluxfall 1.2.1 · Try eight schools, 28 reactions and 56 casting orders. Your game saves stay untouched.</p></div>
 <div class="flex"><label>Operator LV<input type="number" id="level" value="1" min="1" max="100000000"></label><label>Specialization<select id="spec"><option value="0">Gunner / Medic</option><option value="1">Arcanist</option></select></label></div></div>
 <nav class="tabs" id="schools" aria-label="Choose a school"></nav>
 <section id="vault" aria-labelledby="focusTitle" hidden>
@@ -164,6 +173,13 @@ svg{display:block;flex-shrink:0}
 <div id="slots" class="slots"></div>
 <div id="res" aria-live="polite"></div>
 </aside></div>
+<section id="weave" class="panel reactions" aria-labelledby="weave-title">
+<div class="bar"><h2 id="weave-title">Canticles and recasts</h2><button type="button" id="weave-swap">Swap spell order</button></div>
+<p id="weave-order"></p>
+<div class="weave-grid" id="weave-cards" aria-live="polite"></div>
+<p id="weave-total"></p>
+<p>At MK 2, press the same spell again when its bar lights up. You have 2.5 seconds after the windup. The extra spell costs mana and leaves the normal cooldown running. It earns no additional mastery.</p>
+</section>
 <section class="panel reactions">
 <div class="bar"><h2>Resonance</h2><small class="teal">Select a pair to equip both spells</small></div>
 <p>Land two different primary spells on the same enemy less than three seconds apart. The second hit triggers the reaction. Either order works. Repeating a school refreshes its mark. After a reaction, that enemy cannot be marked again for two seconds.</p>
@@ -173,6 +189,28 @@ svg{display:block;flex-shrink:0}
 <div class="notes"><section><h3>In-game controls</h3><p>Hold LT and tap D-pad up, or press G, to open the spellbook. R3 or N opens Moonwell. Y / C changes schools. A / Enter learns, X / R refunds and LB / Z resets the school. RB / V cycles catalysts. View or Backspace opens focus hunts. Then press Y or C for Vanguard sigils. Bind slots with LT / U and RT / P. Hold LT and press LB or RB to cast, or use 1 and 2.</p></section>
 <section><h3>Reading the preview</h3><p>Damage shows one primary hit before defenses, falloff, execution bonuses, echoes and burning. One focus applies across the whole spellbook. Tracking a hunt adds one shared bonus step per sector from that quarry or your first boss reward. A legendary tome unlocks Starshard. Every fourth elite tome is legendary, prioritizing missing schools. Form bonuses use the upgraded spell base. Mana and cooldown previews are rounded. This sandbox allows gear you may not own. Selecting a catalyst can raise the minimum tome grade. Builds live only in this tab and reset on reload.</p></section></div>
 </main><script>
+const canticles=@CANTICLES@,recasts=@RECASTS@;
+function planChain(left,right,leftMK,rightMK){
+ const lead=canticles[left],finish=canticles[right];
+ const prices=[leftMK>=2?recasts[left][3]:0,rightMK>=2?recasts[right][3]:0];
+ return {lead:lead[2],bonus:leftMK>=3,finish:finish[0],effect:finish[1],master:rightMK>=6,upgrade:finish[3],
+    prices,extra:prices[0]+prices[1],improved:[leftMK>=5,rightMK>=5]};
+}
+function drawChain(total){
+ const [a,b]=slots,mk=slots.map(i=>books[i].mk),plan=planChain(a,b,...mk);
+ $('weave-order').textContent=names[a]+' (LT + LB / 1)  →  Operator power (D-pad down / Z)  →  '+names[b]+' (LT + RB / 2). Allow up to six seconds per step.';
+ const gate=(open,rank)=>open?'<strong>MK '+rank+' active</strong>':'<b>MK '+rank+' required</b>';
+ const follow=(i,t)=>{
+   const [name,effect,evolution,price]=recasts[i];
+   return '<article style="--tone:'+colors[i]+'"><small>Slot '+(t+1)+' · '+names[i]+' MK '+mk[t]+'</small><h3>'+name+' · '+price+' mana</h3>'+
+   '<p>'+gate(plan.prices[t]>0,2)+' · '+effect+'</p><p>'+gate(plan.improved[t],5)+' · '+evolution+'</p></article>';
+ };
+ const order='<article style="--tone:var(--gold)"><small>Canticle · Slot 1 to slot 2</small><h3>'+plan.finish+'</h3>'+
+   '<p>'+plan.effect+'</p><p>'+gate(plan.bonus,3)+' · '+plan.lead+' from '+names[a]+'</p>'+
+   '<p>'+gate(plan.master,6)+' · '+plan.upgrade+' from '+names[b]+'</p></article>';
+ $('weave-cards').innerHTML=follow(a,0)+order+follow(b,1);
+ $('weave-total').textContent=fmt(total)+' mana for the pair · '+(plan.extra?fmt(total+plan.extra)+' including unlocked recasts':'Recasts unlock at school MK 2')+'.';
+}
 const nodes=[["High Voltage","+10% damage"],["Arc Span","+1.2 m jump range"],["Grounding","-6% mana cost"],["Flash Coil","-8% cooldown"],["Forked Bolt","+2 targets"],["Thunderclap","+0.22s stun"],["Aftershock","Hits repeat for 50% damage"],["Short Circuit","+60% damage below 35% enemy HP"],["Recharge","Heal 1% per hit, 5% per cast max"],["Cinder","+10% damage"],["Heat Wave","+0.65 m blast radius"],["Kindling","-6% cooldown"],["Slow Burn","-8% mana cost"],["Split Flame","+1 shot, -15% damage per shot"],["Warmth","Heal 4% of max HP on cast"],["Reignite","Hits repeat for 50% damage"],["Ashes","+60% damage below 35% enemy HP"],["Devour","Heal 1% per hit, 5% per cast max"],["Black Ice","+9% pulse damage"],["Whiteout","+1.1 m storm radius"],["Permafrost","-5% cooldown"],["Hailstorm","-8% time between pulses"],["Deep Winter","+2 pulses"],["Ice Armor","Gain 5% max HP as shield on cast"],["Mirror Ice","Hits repeat for 50% damage"],["Brittle","+60% damage below 35% enemy HP"],["Meltwater","Heal 1% per hit, 5% per cast max"],["Fangs","+8% bite damage"],["Frenzy","-6% time between bites"],["Pact","-6% mana cost"],["Long Hunt","+2s wolf duration"],["Wolf Pack","+1 wolf, -15% damage per wolf"],["Keen Scent","+2.5 m hunting range"],["Twin Fang","Hits repeat for 50% damage"],["Blood Moon","+60% damage below 35% enemy HP"],["Soul Bond","Heal 1% per hit, 5% per cast max"],["Hydraulic","+9% wave damage per rank"],["Shoal","+55 cm wave radius per rank"],["Siphon","-6% mana cost per rank"],["Springtide","-8% cooldown per rank"],["Undercurrent","+3.5 m travel per rank"],["Shipwreck","+0.12 s stagger per rank"],["Ebb","Return through foes for 55% damage"],["Split Sea","Fan out 18 degrees each side, -16% damage"],["Lifeline","Heal 1% per hit, 5% per cast max"],["Silver Edge","+8% blade damage per rank"],["High Orbit","+3 m launch reach, +65 cm orbit radius"],["Waxing","-6% mana cost per rank"],["Transit","-8% cooldown per rank"],["Satellite","+1 blade and +2 launches per rank"],["Night Watch","+0.8 s uptime per rank"],["Dark Moon","Auto slash nearby at 62%, no launches"],["Moon Ward","First 2 returns shield 5% each, -20% damage"],["Blood Price","Heal 1% per hit, 5% per cast max"],["Needlepoint","+10% burst damage per rank"],["Taproot","+36 cm blast radius per rank"],["Water table","-6% mana cost per rank"],["Spring bud","-7% cooldown per rank"],["Seed drill","+1 pod along the line per rank"],["Coppice","+1.2 s on patrol per rank"],["Furrow","Plant forward. +50% echo after 0.42s"],["Barkguard","Wide catch. Intercepts shield 4% each"],["Heartwood","Heal 1% per hit, 5% per cast max"],["Sunspot","+9% beam damage per rank"],["Aperture","+8 cm beam and +32 cm bloom radius"],["Sundial","-6% mana cost per rank"],["Quick silver","-8% cooldown per rank"],["Facet","+1 beam per rank"],["Fast shutter","-12% time to full power per rank"],["Lighthouse","Auto-fire at full charge for 75% damage"],["Starburst","First hit explodes. 60% area damage"],["Bright blood","Heal 1% per hit, 5% per cast max"]],rules=[["Plasma","+40% damage",1.4,0.0,0.0,0.0,0.0],["Conduction","1.2s stun and +4 mana",1.0,1.2,4.0,0.0,0.0],["Stormfang","+20% damage and 3% shield",1.2,0.0,0.0,0.03,0.0],["Steam burst","+25% damage and 1s stun",1.25,1.0,0.0,0.0,0.0],["Cinder hunt","+15% damage and 2% heal",1.15,0.0,0.0,0.0,0.02],["Icefang","+30% damage and 0.8s stun",1.3,0.8,0.0,0.0,0.0],["Riptide","1s stun and +3 mana",1.0,1.0,3.0,0.0,0.0],["Geyser","+30% damage",1.3,0.0,0.0,0.0,0.0],["Frazil","1s stun and 2% shield",1.0,1.0,0.0,0.02,0.0],["Undertow","+20% damage and 2% heal",1.2,0.0,0.0,0.0,0.02],["Corona","+20% damage and +2 mana",1.2,0.0,2.0,0.0,0.0],["Solar flare","+25% damage and 0.6s stun",1.25,0.6,0.0,0.0,0.0],["Moon frost","+15% damage and 3% shield",1.15,0.0,0.0,0.03,0.0],["Night hunt","2% heal and +3 mana",1.0,0.0,3.0,0.0,0.02],["Spring tide","+25% damage and 2% shield",1.25,0.0,0.0,0.02,0.0],["Storm hedge","+28% damage and 0.5s stun",1.28,0.5,0,0,0],["Wildfire","+36% damage",1.36,0,0,0,0],["Permafrost","1.1s stun and 2% shield",1,1.1,0,0.02,0],["Briar den","3% heal and +2 mana",1,0,2,0,0.03],["Monsoon","+18% damage and +4 mana",1.18,0,4,0,0],["Night bloom","+20% damage and 3% shield",1.2,0,0,0.03,0],["Ball lightning","+30% damage and +2 mana",1.3,0,2,0,0],["Flare glass","+32% damage and 0.4s stun",1.32,0.4,0,0,0],["Sundog","+24% damage and 2% shield",1.24,0,0,0.02,0],["Morning hunt","+16% damage and 3% heal",1.16,0,0,0,0.03],["Lightwell","3% shield and +3 mana",1,0,3,0.03,0],["Eclipse","+38% damage",1.38,0,0,0,0],["Photosynthesis","3% heal and +4 mana",1,0,4,0,0.03]];
 const names=['Chain Lightning','Fireball','Ice Storm','Spirit Wolf','Undertide','Moon Gate','Thornwake','Sun Lens'],colors=['#c5acff','#ff9762','#80d7ff','#71edb8','#55f6ee','#bfaaff','#b9fd50','#ffbd62'];
 const patterns=['M24 3 8 22h10L12 37l21-23H22Z','M19 3c2 9-8 11-7 18-2-2-4-4-4-7C-3 35 21 43 31 31c6-7 3-15-2-21 0 6-3 8-3 8S27 8 19 3ZM20 20c-1 6-8 8-3 14m3-14c2 6 8 7 3 14','M20 3v34M5 11l30 18M5 29l30-18M15 6l5 5 5-5M15 34l5-5 5 5M5 17l7-2-2-7m20 24-2-7 7-2M5 23l7 2-2 7M30 8l-2 7 7 2','M4 4l11 8h10L36 4l-2 19-14 14L6 23ZM8 19l8 4M32 19l-8 4M16 29h8l-4 4Z','M3 21Q10 12 20 19T37 15M3 32Q10 23 20 30T37 26M9 11Q16 1 22 10','M25 3A17 17 0 1 0 36 26A15 15 0 0 1 25 3ZM31 7V17M26 12H36','M20 37V16M20 22C8 21 5 13 5 6C16 6 20 12 20 22ZM20 28C30 28 35 21 36 14C27 13 20 18 20 28ZM20 16C16 11 18 6 22 3C25 10 23 13 20 16Z','M20 3V8M37 20H32M20 37V32M3 20H8M8 8L12 12M32 8L28 12M8 32L12 28M32 32L28 28M20 11L29 20L20 29L11 20Z'];
@@ -356,6 +394,7 @@ function render(msg=''){
  $('detail').textContent=detail.join(' ');
  $('slots').innerHTML=slots.map((id,k)=>'<button data-focus="slot'+k+'" data-slot="'+k+'" aria-pressed="'+(id===school)+'"><small>Slot 0'+(k+1)+' · LT + '+(k?'RB':'LB')+'</small><b style="color:'+colors[id]+'">'+(id===3?forms[bond.form]:names[id])+'</b><span>'+(id===school?'Selected school':'Bind '+names[school])+'</span></button>').join('');
  const active=pairId(),rule=rules[active],first=stats(slots[0]),second=stats(slots[1]);
+ drawChain(first.cost+second.cost);
  $('res').innerHTML='<b>'+rule[0]+'</b>　'+rule[1]+'<p>Slot 1 → 2 · '+fmt(first.cost+second.cost)+' mana spent. '+(slots[1]===3?forms[bond.form]:names[slots[1]])+' deals '+fmt(second.damage*rule[2])+(slots[1]===3?' on a triggering normal bite.':' on the triggering hit.')+'</p>';
  $('pairs').innerHTML=pairMap.map(([x,y],i)=>'<button class="pair" data-focus="pair'+i+'" data-pair="'+i+'" aria-pressed="'+(active===i)+'"><div class="pairtop"><span style="color:'+colors[x]+'">'+glyph(x,24)+'</span><span style="color:'+colors[y]+'">'+glyph(y,24)+'</span><small>'+names[x]+' + '+names[y]+'</small></div><h3>'+rules[i][0]+'</h3><span>'+rules[i][1]+'</span></button>').join('');
  if(focus){
@@ -378,7 +417,7 @@ document.addEventListener('click',ev=>{
   else if(step===-1&&b.r[i]){b.r[i]--;restore(b);msg='Refunded '+(free(b)-prev)+' point'+(free(b)-prev===1?'':'s')+'.'}
  }else if(data.slot!==undefined)equip(+data.slot,school);
  else if(data.pair!==undefined){slots=pairMap[+data.pair].slice();school=slots[0];msg='Pair equipped. Swap order to compare the second hit.'}
- else if(btn.id==='swap')slots.reverse();
+ else if(btn.id==='swap'||btn.id==='weave-swap')slots.reverse();
  else if(btn.id==='reset'){b.r.fill(0);msg='Ranks cleared for '+names[school]+'.'}
  render(msg);
 });

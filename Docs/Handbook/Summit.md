@@ -36,4 +36,5 @@ Each district keeps its own meter. At six steps you earn **Polaris** on the sele
 
 Press **X or R** again inside the board to wear or remove the selected crest. Only one fits at a time. The effect can trigger every 12 seconds, every 10 after three wins in that district and every eight after six.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the three fights](../Albums/Summit.md)
+

@@ -1,6 +1,8 @@
 """Check the local player reader with Playwright and an installed browser. Avoid the game and all network content."""
 from pathlib import Path
+from urllib.parse import unquote
 from Editions import OPERATORS, PAGES, VERSION, HIGHLIGHTS
+from StartBook import CONTROLS
 import argparse
 from playwright.sync_api import sync_playwright
 import os,sys
@@ -12,6 +14,12 @@ opt.add_argument('--thorough',action='store_true')
 a=opt.parse_args()
 base=a.file.resolve().parent
 assert a.file.exists()
+bindings=sum(len(rows) for _,rows in CONTROLS)
+assert len(CONTROLS)>=12 and bindings>=98, 'Incomplete 1.2.1 controls catalog'
+assert len({name for name,_ in CONTROLS})==len(CONTROLS), 'Duplicate controls group'
+for name,rows in CONTROLS:
+    assert rows and len({action for action,_,_ in rows})==len(rows),name
+    assert all(part.strip() for row in rows for part in row),name
 if a.screens:a.screens.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as engine:
     browsers=[Path(os.environ.get('PROGRAMFILES',''))/'Google/Chrome/Application/chrome.exe',Path(os.environ.get('ProgramFiles(x86)',''))/'Microsoft/Edge/Application/msedge.exe']
@@ -35,18 +43,42 @@ with sync_playwright() as engine:
         assert not errors,errors
     def title(tag):
         page.locator('[data-view="'+tag+'"]').wait_for(state='visible',timeout=4000)
+    def verify_controls(keyboard):
+        # Compare the rendered text to the release source, independently of
+        # the embedded JSON. Stale pages and missing input rows must fail.
+        layout='keyboard' if keyboard else 'controller'
+        assert page.get_attribute('#kb','aria-pressed')==str(keyboard).lower(),layout
+        assert page.get_attribute('#pad','aria-pressed')==str(not keyboard).lower(),layout
+        assert page.locator('#commands dl').count()==len(CONTROLS),layout
+        groups=page.eval_on_selector_all('#commands > section',"""cards=>cards.map(card=>[
+            card.querySelector(':scope > h3').textContent,
+            Array.from(card.querySelectorAll(':scope > dl > div'), row=>[
+                row.querySelector(':scope > dt').textContent,
+                row.querySelector(':scope > dd > kbd').textContent
+            ])
+        ])""")
+        assert [heading for heading,_ in groups]==[name for name,_ in CONTROLS],layout
+        for (heading,actual),(_,rows) in zip(groups,CONTROLS):
+            expected=[[action,key if keyboard else pad] for action,pad,key in rows]
+            assert actual==expected,(layout,heading,actual,expected)
     def verify_links():
         refs=page.eval_on_selector_all('a[href]','els=>els.map(e=>e.getAttribute("href")).filter(x=>x[0]!=="#"&&!x.startsWith("https://"))')
         for key in refs:
-            target=(base/key).resolve()
+            target=(base/unquote(key.split('#',1)[0])).resolve()
             assert target.is_relative_to(base) and target.is_file(),target
     title('start');bounds('first');screen('intro')
     tip=page.locator('p.tip').inner_text()
     assert 'Back up the entire' in tip and 'SaveGames' in tip
     assert all(name in tip for name in ('Campaign','PvE Expedition','Endless Swarm'))
-    assert page.locator('#commands dl').count()==4
+    verify_controls(False)
+    note=page.locator('.lead a').filter(has_text='What’s new in '+VERSION)
+    assert note.is_visible() and (base/unquote(note.get_attribute('href'))).is_file()
     page.locator('.lead a[href="#expedition"]').click()
     assert page.url.endswith('#expedition')
+    link=page.locator('#expedition a').filter(has_text='Expedition playbook')
+    assert link.is_visible()
+    path=link.get_attribute('href')
+    assert path in ('PvE/Playbook.html','Previews/Expedition.html') and (base/path).is_file(),path
     def trip(sector,level):
         page.fill('#runSector',str(sector))
         page.fill('#runLevel',str(level))
@@ -91,13 +123,98 @@ with sync_playwright() as engine:
     page.locator('.lead a').first.click()
     assert page.url.endswith('#controls')
     page.click('#kb')
+    verify_controls(True)
     assert page.locator('#commands').get_by_text('Right click',exact=True).count()==1
     assert page.locator('#commands').get_by_text('Invert Y',exact=True).count()==1
-    assert page.locator('#commands').get_by_text('Save and exit',exact=True).count()==1
+    assert page.locator('#commands').get_by_text('Save and exit at mode select',exact=True).count()==1
     assert page.get_attribute('#kb','aria-pressed')=='true'
     screen('controls')
     page.click('#pad')
+    verify_controls(False)
     assert page.locator('#commands').get_by_text('LB',exact=True).count()==1
+    # Never poll a real controller during testing. Simulate disconnection,
+    # held inputs, mixed layouts, chords and a new pad using the same index.
+    page.evaluate("""()=>{
+        window.testPads=[];window.testReads=0;
+        Object.defineProperty(navigator,'getGamepads',{configurable:true,value(){testReads++;return testPads}});
+        window.demoPad=(down=[],mapping='standard',index=1)=>({
+            mapping,connected:true,index,
+            buttons:Array.from({length:17},(_,i)=>({pressed:down.includes(i),value:down.includes(i)?1:0}))
+        });
+    }""")
+    lookup=page.locator('#controlQuery')
+    def calls():return set(page.locator('#commands dt:visible').all_text_contents())
+    def pad(js):page.evaluate("testPads="+js)
+    def hint(msg):page.wait_for_function("msg=>document.getElementById('padHint').textContent.includes(msg)",arg=msg)
+    def tap(idx):
+        pad('[demoPad()]')
+        hint('Press one button')
+        pad('[demoPad(['+str(idx)+'])]')
+        page.wait_for_function("()=>document.getElementById('pickButton').getAttribute('aria-pressed')==='false'")
+    for label,action in [('R3','Melee (default)'),('X','Practice Range at mode select'),('D-pad left','Crew'),
+                         ('LT + LB','Spell 1'),('control room','Control Room'),('miniMap','Minimap in Audio & display')]:
+        lookup.fill(label)
+        assert action in calls(),(label,calls())
+    lookup.fill('zz_no_controls')
+    assert not calls() and 'No matches' in page.inner_text('#commandCount')
+    lookup.press('Escape')
+    assert lookup.input_value()=='' and page.locator('#commands dt:visible').count()==bindings
+    assert page.evaluate('testReads')==0
+    page.click('#pickButton')
+    hint('Connect a controller')
+    pad("[demoPad([],'')]")
+    hint("custom layout")
+    pad('[demoPad([1])]')
+    hint('Release all')
+    pad('[demoPad()]')
+    hint('Press one button')
+    pad('[demoPad([1,4])]')
+    hint('Release all')
+    pad('[demoPad([1])]')
+    page.wait_for_timeout(80)
+    assert lookup.input_value()==''
+    pad('[]')
+    hint('Connect a controller')
+    pad('[demoPad([9])]')
+    hint('Release all')
+    tap(2)
+    assert lookup.input_value()=='X' and {'Practice Range at mode select','Review deletion on an occupied slot','Reload','Three class paths'}<=calls()
+    screen('lookup-x')
+    reads=page.evaluate('testReads')
+    page.wait_for_timeout(80)
+    assert reads==page.evaluate('testReads')
+    page.click('#kb')
+    assert calls()=={'Melee (default)'},calls()
+    for i,match in enumerate(('Jump','Evade','Reload','Cycle weapons','Heal','Nova','Aim','Fire',
+                             'Control Room','Armory','Sprint','Melee (default)','Skills','Operator power','Crew','Map')):
+        page.click('#pickButton')
+        tap(i)
+        assert match in calls(),(i,calls())
+    page.click('#pickButton')
+    page.keyboard.press('Escape')
+    assert page.get_attribute('#pickButton','aria-pressed')=='false'
+    page.click('#clearLookup')
+    page.evaluate("Object.defineProperty(navigator,'getGamepads',{configurable:true,value(){throw Error('unavailable')}})")
+    page.click('#pickButton')
+    hint("unavailable")
+    page.evaluate("delete navigator.getGamepads")
+    page.click('#kb')
+    lookup.fill('x')
+    assert calls()=={'Melee (default)'}
+    lookup.fill('enter')
+    assert 'Select mode, then slot' in calls()
+    page.click('#clearLookup')
+    page.click('#pad')
+    verify_controls(False)
+    for w,h in ((1280,720),(390,844),(320,568)):
+        page.set_viewport_size({'width':w,'height':h})
+        page.evaluate("document.getElementById('controls').scrollIntoView()")
+        bounds(('controls',w))
+        assert page.evaluate("()=>[...document.querySelectorAll('.choice button')].every(b=>b.offsetHeight<48 && b.scrollWidth<=b.clientWidth+1)")
+        assert page.evaluate("""()=>[...document.querySelectorAll('#controls dl div,.lookupBar')].every(
+            e=>e.scrollWidth<=e.clientWidth+1)""")
+        screen('lookup-'+str(w))
+    page.set_viewport_size({'width':1440,'height':970})
     page.locator('header .nav a[href="#roster"]').click()
     title('roster')
     assert page.locator('#crew button').count()==OPERATORS
@@ -124,7 +241,14 @@ with sync_playwright() as engine:
     page.locator('header .nav a[href="#tools"]').click()
     title('tools')
     planners=page.eval_on_selector_all('.cards a','links=>links.map(a=>a.getAttribute("href").split("/").pop())')
-    assert planners==['Arsenal.html','Crew.html','Spellbook.html','Atlas.html','Workshop.html','Partners.html']
+    assert planners==['Arsenal.html','Crew.html','Spellbook.html','Atlas.html','Workshop.html','Partners.html','Gunsmith.html','Classes.html','Contacts.html','Armorer.html','EdgeArts.html','Wardens.html']
+    utility=page.eval_on_selector_all('.fieldKit a','items=>items.map(a=>a.getAttribute("href"))')
+    prefix='Handbook/' if path.startswith('PvE/') else 'Previews/'
+    assert utility==[prefix+'FirstSector.html',prefix+'Bearings.html',
+                     prefix+('Highlights/' if prefix=='Handbook/' else '')+'Skystep.html',prefix+'Checkpoint.html']
+    for url in utility:
+        assert page.locator(f'[data-view="start"] a[href="{url}"]').count()==1, url
+        assert (base/url).is_file() and page.locator(f'.fieldKit a[href="{url}"]').is_visible(), url
     screen('planners')
     verify_links()
     page.locator('header .nav a[href="#manual"]').click()
@@ -139,7 +263,7 @@ with sync_playwright() as engine:
     screen('saves')
     if 'Production' in sections:
         go('read/Production')
-        assert page.inner_text('#title')=='First steps in Fluxfall 1.1'
+        assert page.inner_text('#title')=='First steps in Fluxfall 1.2.1'
         assert all(s in page.inner_text('#article') for s in ('PvE Expedition','Endless Swarm','Moss'))
         bounds('first expedition')
         screen('expedition')
@@ -153,11 +277,30 @@ with sync_playwright() as engine:
         screen('transfer')
     page.locator('header .nav a[href="#gallery"]').click()
     title('gallery')
-    assert len(HIGHLIGHTS)==21 and len({row[0] for row in HIGHLIGHTS})==21
-    assert {"ModeGate12","SlotGate12","EraseGate12"} <= {row[0] for row in HIGHLIGHTS}
+    assert len(HIGHLIGHTS)==44 and len({row[0] for row in HIGHLIGHTS})==44
+    assert {'WardensDesk121','GlassHarrier121','StudioMYRA','Corsair121','AzureBaths121','MapNeedleInspect'}<={row[0] for row in HIGHLIGHTS}
+    assert {'ClassAllSkills121','ClassPrecision121','Action_path11121','GuideFreeze121'} <= {row[0] for row in HIGHLIGHTS}
+    assert {"HighwaterTitle121","Slots121","Erase121","ScopeBoldEast121","SkystepMap121","ImpactGuard121"} <= {row[0] for row in HIGHLIGHTS}
     total_photos=len(HIGHLIGHTS)+6
     assert page.locator('#photos button').count()==total_photos
     assert str(total_photos)+' views from Unreal' in page.locator('[data-view="gallery"] .intro').inner_text()
+    page.locator('#photos button').first.click()
+    page.keyboard.press('ArrowLeft')
+    assert page.inner_text('#imagePos')==f'{total_photos} / {total_photos}'
+    assert page.inner_text('#caption')=='Permanent loot'
+    page.click('#nextImage')
+    assert page.inner_text('#imagePos')==f'1 / {total_photos}'
+    page.keyboard.press('ArrowRight')
+    assert page.inner_text('#caption')==HIGHLIGHTS[1][1]
+    assert page.inner_text('#imageHelp')==HIGHLIGHTS[1][2]
+    for w,h in ((1440,970),(320,568),(390,844)):
+        page.set_viewport_size({'width':w,'height':h})
+        assert page.evaluate("()=>document.getElementById('lightbox').scrollWidth<=document.getElementById('lightbox').clientWidth+1")
+        screen('frame-'+str(w))
+    page.click('#backImage')
+    assert page.inner_text('#caption')==HIGHLIGHTS[0][1]
+    page.keyboard.press('Escape')
+    page.set_viewport_size({'width':1440,'height':970})
     for i in range(total_photos):
         page.locator('#photos button').nth(i).click()
         page.wait_for_function('()=>document.querySelector("#lightbox").open && document.querySelector("#frame").naturalWidth>=1280')
@@ -173,5 +316,5 @@ with sync_playwright() as engine:
                 assert page.inner_text('#article').strip(),key
     assert not errors,errors
     b.close()
-    print(f'PASS offline reader with {len(sections)} chapters, {OPERATORS} operator views, both input layouts, search, keyboard navigation, {total_photos} images, local links and 6 viewport sizes.')
+    print(f'PASS offline reader with {len(sections)} chapters, {OPERATORS} operator views, {len(CONTROLS)} groups and {bindings} bindings on both input layouts, 16 simulated buttons, reconnect, search, keyboard navigation, {total_photos} images, local links and 6 viewport sizes.')
 

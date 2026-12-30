@@ -123,7 +123,7 @@ bool FHuntPurseTest::RunTest(const FString&)
   if(!TestTrue(TEXT("1.0 default repair"),P->HuntRanks.Num()==2&&P->HuntFitted.Num()==P->GunCount()&&
     !P->HuntRanks[0]&&!P->HuntRanks[1]&&!P->PursuitWave))return false;
   if(Full){
-   P->Level=999;
+   P->Level=1200; // Hold every level-gated item before testing duplicate compensation.
    for(int I=0;I<P->GunCount();++I)if(P->CanFind(I))P->Owned.AddUnique(I);
   }
   FWin Invalid;
@@ -252,7 +252,9 @@ bool FStormPrizeTest::RunTest(const FString&)
      P->PetXP[0]!=FieldPet::MaxXP||P->PetXP[1]!=FieldPet::Threshold(4))return false;
  }
  UE_LOG(LogTemp,Display,TEXT("Stormfront payouts wins=%d pets=%d eclipse=%d curves=%d"),Wins,GoodPet,Maximum,Drills);
- return Wins==108&&GoodPet==90&&Maximum==36&&Drills==256;
+ constexpr int Modes=3,Choices=FieldPet::Count+1;
+ return TestTrue(TEXT("Stormfront rewards for solo and each partner in all three modes"),
+  Wins==Modes*Choices*6&&GoodPet==Modes*FieldPet::Count*6&&Maximum==Modes*Choices*2&&Drills==256);
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRelayPrizeTest,"Flux.Hunts.ConvergencePayouts",
  EAutomationTestFlags::EditorContext|EAutomationTestFlags::ClientContext|EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter)
@@ -302,7 +304,9 @@ bool FRelayPrizeTest::RunTest(const FString&)
   }
  }
  UE_LOG(LogTemp,Display,TEXT("Convergence pay wins=%d precision=%d zenith=%d pets=%d"),Wins,Precision,Top,Pet);
- return Wins==192&&Precision==144&&Top==24&&Pet==160;
+ constexpr int Choices=FieldPet::Count+1;
+ return TestTrue(TEXT("Four encounter patterns per partner and solo"),
+  Wins==32*Choices&&Precision==24*Choices&&Top==4*Choices&&Pet==32*FieldPet::Count);
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHuntMechanicsTest,"Flux.Hunts.Meters",
  EAutomationTestFlags::EditorContext|EAutomationTestFlags::ClientContext|EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter)

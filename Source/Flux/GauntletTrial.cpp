@@ -148,7 +148,7 @@ void FluxGauntletTrial(AField& F,float Previous)
             if(!Check(F.Technique.Enabled(F),TEXT("technique bound")))return;
             if(InspectLinks)
             {
-                for(int32 M=0;M<57&&!Done;++M)
+                for(int32 M=0;M<Highwater::ModelCount&&!Done;++M)
                 {
                     Choose(M);
                     Rig.DebugPose(F,0,0,.75f);

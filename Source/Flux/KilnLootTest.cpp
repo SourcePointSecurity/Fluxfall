@@ -14,8 +14,8 @@ bool FFluxKilnLootTest::RunTest(const FString& Parameters)
  auto* P=NewObject<UFluxSave>();P->CampaignSeed=757;
  const TCHAR* Assets[]={TEXT("cadence"),TEXT("bellows"),TEXT("cleaver"),TEXT("trident"),TEXT("pitch")};
  const int32 Arts[]={2,0,1,0,1};
- if(!TestTrue(TEXT("Appended permanent catalog"),P->GunCount()==480&&P->Gun(183).Unlock==410&&
-  FString(P->Gun(184).Name)==TEXT("Meter .45")&&P->Gun(223).Unlock==600&&LootGroupCount()==53))return false;
+ if(!TestTrue(TEXT("Appended permanent catalog"),P->GunCount()==1120&&P->Gun(183).Unlock==410&&
+  FString(P->Gun(184).Name)==TEXT("Meter .45")&&P->Gun(223).Unlock==600&&LootGroupCount()==137))return false;
  for(int32 Id=2;Id<P->GunCount();++Id)P->Owned.Add(Id);
  for(int32 Id=184;Id<224;++Id){
   const int32 Family=(Id-184)/8;
@@ -95,7 +95,7 @@ bool FFluxKilnLootTest::RunTest(const FString& Parameters)
  P->GunXP.SetNum(184);P->Rolls.SetNum(184);P->Skins.SetNum(184);P->WeaponRanks.SetNum(184*15);
  P->Normalize();
  TestTrue(TEXT("Expanded save retains every allocated legacy field"),P->Owned.Num()==184&&P->Equipped==183&&
-  P->GunXP.Num()==480&&P->Rolls.Num()==480&&P->Skins.Num()==480&&P->WeaponRanks.Num()==480*15&&
+  P->GunXP.Num()==1120&&P->Rolls.Num()==1120&&P->Skins.Num()==1120&&P->WeaponRanks.Num()==1120*15&&
   P->GunXP[183]==409940&&P->Roll(183).Favorite&&P->Roll(183).TemperHits==0&&P->Roll(183).Quality==5&&
   P->Rank(45)==1&&P->Skins[183]==1&&P->GunXP[223]==0&&!P->Roll(223).Favorite);
  FString Why;
@@ -146,8 +146,8 @@ bool FFluxKilnRequestTest::RunTest(const FString& Parameters)
  const int Requested=P->Requests.Pending;
  TestTrue(TEXT("No additional wait for a chosen weapon"),P->RollLoot(true)==Requested&&P->Requests.Paid==7);
  for(int I=2;I<223;++I)P->Owned.AddUnique(I);
- for(int I=224;I<480;++I)P->Owned.AddUnique(I);
- TestTrue(TEXT("Last missing weapon, endgame rarity floor"),P->RollLoot(true)==223&&P->Rarity(223)>=8&&P->Owned.Num()==480);
+ for(int I=224;I<1120;++I)P->Owned.AddUnique(I);
+ TestTrue(TEXT("Last missing weapon, endgame rarity floor"),P->RollLoot(true)==223&&P->Rarity(223)>=8&&P->Owned.Num()==1120);
  P->Rolls[223].TemperHits=21;P->FocusGun=223;P->FocusProgress=2;
  TestTrue(TEXT("Focused duplicate preserves technique investment"),P->RollLoot(true)==223&&P->Roll(223).TemperHits==21&&P->FocusProgress==0);
  return true;

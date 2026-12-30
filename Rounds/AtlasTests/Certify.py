@@ -60,8 +60,8 @@ def check(work):
         name='night_'+kind+'_range.tri'
         copy(snapshot/'Content/Models'/name,work.parents[2]/'Content/Models'/name)
     py('Art/Atlas/Strata.py')
-    assert digest(author/'T_AtlasStrata.tga')=='517726a26e793dbe5a5814a8c53e86703c18ae18bcd4a785900061a8894e7a39'
-    assert 'ATLAS SURFACE READY taps=2 linear=512' in (author/'Surface.py').read_text('utf8')
+    assert digest(author/'T_AtlasStrata.tga')=='e55d08d39340dd486e15e7724fa4b00c05584f38dc12c5724179b00b98ffba9f'
+    assert 'ATLAS SURFACE READY taps=2 linear=2048' in (author/'Surface.py').read_text('utf8')
     assert 'ATLAS RIDGE READY taps=2' in (author/'Ridge.py').read_text('utf8')
     py('Native.py','--bounds','--views','--surface','--ridge')
     for f in ('Lava','Rivers','Sightlines','Cost'):py('Checks/'+f+'.py')

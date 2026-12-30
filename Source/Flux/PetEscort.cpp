@@ -8,6 +8,7 @@
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "HAL/PlatformTime.h"
+#include "ProceduralMeshComponent.h"
 
 namespace Escort
 {
@@ -15,7 +16,7 @@ namespace
 {
 bool CanShow(const AField& F)
 {
-    return F.Eye&&F.GetController()&&F.Pets.Playing(F)&&!F.Story&&!F.HeroPage&&
+    return F.Eye&&F.GetController()&&F.Pets.Playing(F)&&(!F.Story||F.Proof.PowersActive())&&!F.HeroPage&&
         !F.PetDesk.Active&&!F.Deck.Visible&&!F.Showcase&&!F.AirGate.Open;
 }
 
@@ -24,6 +25,8 @@ int BondOf(const AField& F,int Id)
     return FieldPet::Level(FieldPet::XP(*F.P,Id));
 }
 int TierOf(int Bond){return Bond>=12?2:Bond>=6?1:0;}
+
+#include "BondDisplay.inl"
 
 static void Hide(FEscortRuntime& R,bool Hidden)
 {
@@ -35,6 +38,7 @@ static void Hide(FEscortRuntime& R,bool Hidden)
 
 static void Free(FEscortRuntime& R)
 {
+    if(auto* Sign=R.Emblem.Get())Sign->DestroyComponent();
     if(R.Ground)GroundPet::Release(*R.Ground);
     if(R.Air)SkyPet::Release(*R.Air);
     if(R.Actor.IsValid())R.Actor->Destroy();
@@ -93,6 +97,40 @@ struct FSceneQuery
         Count();
         return !F.GetWorld()->SweepTestByChannel(A,B,FQuat::Identity,ECC_Visibility,
             FCollisionShape::MakeSphere(float(Radius)),Tests);
+    }
+    // The broad sphere is intentionally lifted above a ramp. A second,
+    // lower sweep covers paws and the ends of the tail against low boxes.
+    // Use the highest supported corner to avoid sweeping into the ramp
+    // itself. A flying partner follows its actual spring and bank envelope.
+    bool Hull(FVector A,FVector B,double Heading,double FlyingOffset)
+    {
+        if(!FieldPet::Newcomer(Id))return true;
+        if(Sky(Id))return Clear(A+Lift(FlyingOffset),B+Lift(FlyingOffset+.05),Clearance(Id));
+        const auto Front=Face(Heading);
+        const auto Side=Right(Front);
+        const FVector Size=Id==FieldPet::Rime?FVector(61,33,50):
+            Id==FieldPet::Brim?FVector(62,37,25):FVector(61,33,42);
+        const FVector Center=Front*(Id==FieldPet::Brim?-11.:0.);
+        auto At=[&](FVector Base)
+        {
+            double Rise=0;
+            if(!Nav.Spans.IsEmpty())
+                for(int X:{-1,1})for(int Y:{-1,1})
+                {
+                    const auto Corner=Base+Center+Front*(X*Size.X)+Side*(Y*Size.Y);
+                    Rise=FMath::Max(Rise,Bound(Nav.OnFloor(Corner).Z-Base.Z,0.,26.));
+                }
+            return Base+Center+Lift(Size.Z+3.4+Rise);
+        };
+        const auto Start=At(A);
+        const auto End=FVector::DistSquared(A,B)<.001?Start+Lift(.05):At(B);
+        Count();
+        return !F.GetWorld()->SweepTestByChannel(Start,End,FRotator(0.,Heading,0.).Quaternion(),
+            ECC_Visibility,FCollisionShape::MakeBox(Size),Tests);
+    }
+    bool LowHull(FVector A,FVector B)
+    {
+        return Sky(Id)||!FieldPet::Newcomer(Id)||Hull(A,B,Runtime.Motion.Yaw,0);
     }
     bool FloorHit(FVector P,double& Z)
     {
@@ -190,7 +228,7 @@ void FPetEscort::Reset(AField&)
 void FPetEscort::Tick(AField& F,float Dt)
 {
     using namespace Escort;
-    if(!F.P||!F.Ready||F.Practice||F.Proof.Active||F.Story||F.Dead||F.Clear||F.HP<=0||
+    if(!F.P||!F.Ready||((F.Practice||F.Proof.Active||F.Story)&&!F.Proof.PowersActive())||F.Dead||F.Clear||F.HP<=0||
        !FieldPet::Valid(F.P->PetSlot))
     {
         Reset(F);return;
@@ -200,7 +238,11 @@ void FPetEscort::Tick(AField& F,float Dt)
     if(State&&State->Species!=Id)Reset(F);
     if(!CanShow(F))
     {
-        if(State)Hide(*State,true);
+        if(State)
+        {
+            Hide(*State,true);
+            if(auto* Sign=State->Emblem.Get())Sign->SetVisibility(false);
+        }
         return;
     }
     if(Dt<=0||!F.GetWorld())return;
@@ -245,11 +287,24 @@ void FPetEscort::Tick(AField& F,float Dt)
     X.Reduced=F.Tune[6]<.5f;
     TGround<FSceneQuery> Query(F,R,X);
     auto& M=R.Motion;
-    const bool Draw=M.Tick(Query,X,Id);
+    bool Draw=M.Tick(Query,X,Id);
+    if(Draw&&FieldPet::Newcomer(Id)&&!Query.Hull(M.Feet,M.Feet,M.Yaw,M.Offset))
+    {
+        // Check the end of the turn, including a stationary turn against a
+        // moving shutter. No stale muzzle or heel is emitted while stowed.
+        M.Depart(.12);
+        Draw=false;
+    }
     if(M.Placed)
     {
         auto& P=M.Pose;
         P.Bond=Bond;P.Tier=Tier;
+        P.LinkLeft=Team.AnswerTime>0?Team.ChargeAtHit:Team.Link.Live(Id)?Team.Link.Left:0;
+        P.AnswerLeft=Team.AnswerTime;
+        const auto& Art=Team.Art;
+        P.ArtLoad=Art.Active()?float(Bound(Art.Time/FieldPet::Arts::Wind,0,1)*
+            Bound(1.-(Art.Time-FieldPet::Arts::Wind)/.24,0,1)):0.f;
+        P.ArtPulse=float(Bound(Art.Cue/.32,0,1));
         P.Flash=float(Bound(F.OutputCab.Applied.Flash*.01,0,1));
         R.Actor->SetActorLocationAndRotation(M.Root,FRotator(M.Pitch,M.Yaw,M.Roll));
         if(R.Air)SkyPet::Pose(*R.Air,P);
@@ -257,6 +312,12 @@ void FPetEscort::Tick(AField& F,float Dt)
         if(Draw)R.Mouth=R.Air?SkyPet::Muzzle(*R.Air):GroundPet::Muzzle(*R.Ground);
     }
     Hide(R,!Draw);
+    // The first-sighting cue gets time on screen even after a long sprint,
+    // early ADS or a deployment behind cover. No extra trace is needed.
+    if(Draw&&F.Aim<.1f&&F.Shock<=0&&!Team.Art.Active()&&!Team.Art.Meter.Ready()&&
+        Team.LabelTime<6.5f&&((R.Mouth-X.Eye)|X.Look)>155.)
+        F.Pets.LabelTime+=float(X.Dt);
+    if(!ShowArt(F,R)&&R.Emblem.IsValid())R.Emblem->SetVisibility(false);
 #if !UE_BUILD_SHIPPING
     R.PeakQueries=FMath::Max(R.PeakQueries,R.Queries);
     R.TickUs+=(FPlatformTime::Seconds()-Start)*1.e6;
@@ -278,3 +339,13 @@ FVector FPetEscort::Source(const AField& F)const
     if(F.GetWorld()->LineTraceTestByChannel(Eye,At,ECC_Visibility,Q))return FVector::ZeroVector;
     return At;
 }
+
+#if !UE_BUILD_SHIPPING
+bool FluxPartnerRoom(AField& F,FEscortRuntime& R)
+{
+    Escort::FSense X;
+    Escort::FSceneQuery Query(F,R,X);
+    const auto& M=R.Motion;
+    return Query.Hull(M.Feet,M.Feet,M.Yaw,M.Offset);
+}
+#endif

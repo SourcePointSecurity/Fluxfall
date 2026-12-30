@@ -12,6 +12,8 @@ struct FPadCheck
  SignalPad::FDiscovery Discovery;
  SignalPad::FProtection Protection;
  SignalPad::FTriggerGate Reconnect;
+ // Keep provisional zero-axis packets from arming the replay stick.
+ bool PreviewGuard=false;
  FluxRoute::EState Observed=FluxRoute::EState::Waiting;
  int32 Scans=0,RoutedPads=0,PeakPads=0,ActiveDevice=INDEX_NONE;
  int32 LostDevice=INDEX_NONE;

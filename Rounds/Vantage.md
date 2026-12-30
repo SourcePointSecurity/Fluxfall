@@ -1,6 +1,6 @@
 # Vantage
 
-[Player guide](../Docs/Handbook/Vantage.md) · In-game gallery · [Field research](ExpeditionDesign.md)
+[Player guide](../Vantage.md) · [In-game gallery](../Previews/Vantage.md) · [Field research](ExpeditionDesign.md)
 
 The control trial checks two simultaneous rush candidates, a sidestep, the compact HUD with flash disabled, a controller evade and a camera turn without restarting the attack. It also checks that ordinary frontal warnings retain their original timing.
 

@@ -70,7 +70,7 @@ struct FCircuit
     TWeakObjectPtr<AField> Pawn;
     TWeakObjectPtr<UProceduralMeshComponent> PriorCab;
     EPhase Phase=EPhase::Load;
-    int Id=0,Shots=0,Step=0;
+    int Id=0,Shots=0,Step=0,InitialLevel=1;
     float Since=0,HP=0;
     bool Done=false,Reached=false;
     FVector Room{},Cab{};
@@ -194,8 +194,9 @@ void FluxRelayfallTrial(AField& F,float Previous)
         if(Reason||F.TrialFail)
         {
             F.TrialFail=true;
-            UE_LOG(LogTemp,Error,TEXT("Relayfall complete FAIL line=%d phase=%d step=%d t=%.2f player=%s reason=%s"),
-                R.Id,int(R.Phase),R.Step,F.Clock,*F.GetActorLocation().ToString(),Reason?Reason:TEXT("prior failure"));
+            UE_LOG(LogTemp,Error,TEXT("Relayfall complete FAIL line=%d phase=%d step=%d t=%.2f player=%s reason=%s sector=%d operatorLevel=%d hp=%.3f"),
+                R.Id,int(R.Phase),R.Step,F.Clock,*F.GetActorLocation().ToString(),Reason?Reason:TEXT("prior failure"),
+                F.P?F.P->Wave:0,F.P?F.P->Level:0,F.HP);
         }
         else UE_LOG(LogTemp,Display,TEXT("Relayfall complete PASS views=%d lines=4 bolts=16 bypass=4"),R.Shots);
         FPlatformMisc::RequestExit(false);
@@ -232,7 +233,7 @@ void FluxRelayfallTrial(AField& F,float Previous)
     if(R.Phase==Phase::Finish)
     {
         if(FScreenshotRequest::IsScreenshotRequested())return;
-        F.P->CacheWave=0;F.P->Wave=1;F.Sector();
+        F.P->Level=R.InitialLevel;F.P->CacheWave=0;F.P->Wave=1;F.Sector();
         if(FluxTraffic(W)||(R.PriorCab.IsValid()&&R.PriorCab->IsRegistered())||R.Shots!=20)
         {Stop(TEXT("scene replacement or missing views"));return;}
         Stop(nullptr);return;
@@ -244,6 +245,8 @@ void FluxRelayfallTrial(AField& F,float Previous)
         const int N=Wave[R.Id];
         // Simulate an existing, partly looted Drift sector. All old cache bits
         // and its selector must survive a redeployment before the new roll.
+        if(R.Id==0)R.InitialLevel=F.P->Level;
+        F.P->Level=R.InitialLevel;
         F.P->Wave=F.P->CacheWave=F.P->DistrictWave=F.P->HighlineWave=F.P->DriftWave=N;
         F.P->RelayfallWave=0;F.P->CacheMask=5;
         F.Sector();
@@ -252,6 +255,11 @@ void FluxRelayfallTrial(AField& F,float Previous)
             (R.PriorCab.IsValid()&&R.PriorCab->IsRegistered()))
         {Stop(TEXT("old save selector, cache or stale train"));return;}
         F.P->Wave=PolarGallery::Sector(F.Seed,40+R.Id);
+        if(F.P->Wave<1){Stop(TEXT("transit district missing from deck"));return;}
+        // The expanded deck can place a station hundreds of sectors in.
+        // Scale only this disposable operator. Sector() supplies normal HP,
+        // and every damage probe still uses the actual sector and attack.
+        F.P->Level=FMath::Clamp(F.P->Wave,1,100000000);
         F.P->CacheWave=0;F.Sector();
         const FString District=F.District;
         if(!FluxTraffic(W)||F.P->WhitecapWave!=F.P->Wave||F.P->CacheMask!=0)
@@ -259,6 +267,8 @@ void FluxRelayfallTrial(AField& F,float Previous)
         F.P->CacheMask=5;F.Sector();
         if(District!=F.District||F.P->CacheMask!=5||!RelayQa::Survey(F,R))
         {Stop(TEXT("redeploy, vehicle kit, collision, station or route check"));return;}
+        UE_LOG(LogTemp,Display,TEXT("Relayfall operator district=%d sector=%d operatorLevel=%d hp=%.3f"),
+            40+R.Id,F.P->Wave,F.P->Level,F.HP);
         for(auto& B:F.Bots){StormWarden::Silence(B);if(B.Actor)B.Actor->Destroy();}
         F.Bots.Reset();F.Spawn=999;F.BossPending=false;F.Left=1;F.Anomaly=0;F.ToastTime=0;
         Move->StopMovementImmediately();Move->GravityScale=1;Move->SetMovementMode(MOVE_Falling);
@@ -314,9 +324,7 @@ void FluxRelayfallTrial(AField& F,float Previous)
         {
             if(!T->Open(0)||F.HP>=R.HP||T->Stops[0].Hits!=4)
             {Stop(TEXT("ground strike must bypass shelter"));return;}
-            // Isolate the post-expiry bolt from the previous ground strike.
-            // A later procedural sector can make those two probes lethal
-            // together for this level-one profile. Neither hit is optional.
+            // Measure the post-expiry bolt independently of the ground strike.
             UE_LOG(LogTemp,Display,TEXT("Relayfall ground wave=%d loss=%.3f remaining=%.3f"),F.P->Wave,R.HP-F.HP,F.HP);
             F.HP=F.P->MaxHP();
             ++R.Step;

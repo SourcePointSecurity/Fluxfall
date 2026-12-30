@@ -5,7 +5,9 @@
 #include "ProceduralMeshComponent.h"
 #include "Finish.h"
 #include "Lacquer.h"
+#include "ArsenalMetal.h"
 #include "SilverLayer.h"
+#include "TideplateSurface.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 
@@ -35,7 +37,78 @@ inline constexpr FProfile Families[]={
     // Celadon glass, pressure enamel, hot copper, blued plum, coastal blue and ceramic.
     {1.09f,.39f,35},{.84f,-.28f,32},{.98f,.55f,35},
     {.78f,-.38f,35},{.91f,.29f,35},{1.19f,-.36f,0},
-    {1.07f,.51f,35},{1.17f,-.31f,0},{.76f,.4f,35},{.88f,-.61f,35}
+    {1.07f,.51f,35},{1.17f,-.31f,0},{.76f,.4f,35},{.88f,-.61f,35},
+    {.93f,-.45f,35},{1.21f,.38f,0},{.83f,-.57f,35},{1.12f,.39f,35},
+    // Archipelago. Brushed ocean lacquer, machined brass and ceramic plates.
+    {1.16f,.28f,35},{.82f,-.26f,0},{1.07f,.42f,35},
+    {.98f,-.47f,35},{.79f,.39f,35},{.92f,-.34f,35},
+    {1.063f,0.286f,35}, // 67 Tocsin
+    {1.070f,-0.143f,0}, // 68 Caroler
+    {1.062f,0.221f,35}, // 69 Calliope
+    {0.947f,-0.364f,35}, // 70 Dulcet
+    {1.101f,0.000f,35}, // 71 Campana
+    {1.010f,0.494f,35}, // 72 Rattlepin
+    {1.078f,0.143f,0}, // 73 Timbrel
+    {1.053f,-0.234f,35}, // 74 Octave
+    {1.051f,0.312f,35}, // 75 Chancery
+    {1.130f,-0.429f,35}, // 76 Bellowsong
+    {0.981f,0.533f,0}, // 77 Chorister
+    {1.041f,-0.299f,35}, // 78 Sorrel
+    {1.047f,0.507f,0}, // 79 Nectar
+    {1.127f,0.442f,35}, // 80 Briar
+    {1.081f,-0.325f,35}, // 81 Sundew
+    {1.077f,0.481f,35}, // 82 Morel
+    {1.041f,-0.130f,35}, // 83 Kumquat
+    {0.962f,0.403f,35}, // 84 Hazel
+    {1.150f,0.663f,35}, // 85 Wisteria
+    {1.003f,-0.338f,35}, // 86 Croton
+    {1.046f,0.221f,0}, // 87 Snappea
+    {1.110f,0.364f,35}, // 88 Nightshade
+    {1.051f,0.195f,35}, // 89 Tuyere
+    {1.047f,-0.325f,0}, // 90 Quench
+    {1.135f,0.156f,35}, // 91 Riser
+    {1.027f,0.325f,35}, // 92 Striker
+    {1.142f,0.559f,35}, // 93 Cruet
+    {1.049f,-0.338f,35}, // 94 Kettle
+    {0.985f,-0.169f,35}, // 95 Gritter
+    {1.091f,0.377f,35}, // 96 Bessemer
+    {1.068f,0.208f,35}, // 97 Hardpan
+    {0.982f,0.416f,0}, // 98 Swage
+    {1.106f,-0.247f,35}, // 99 Dross
+    {1.164f,0.546f,35}, // 100 Nautilus
+    {0.975f,-0.169f,35}, // 101 Skate
+    {1.073f,-0.338f,35}, // 102 Barbel
+    {1.069f,0.624f,0}, // 103 Murex
+    {0.941f,-0.299f,35}, // 104 Pipefish
+    {1.121f,0.312f,35}, // 105 Clawfoot
+    {1.042f,0.143f,35}, // 106 Petrel
+    {1.127f,0.208f,35}, // 107 Whalefall
+    {1.015f,-0.598f,35}, // 108 Abyssal
+    {0.971f,0.182f,35}, // 109 Mackerel
+    {1.081f,0.000f,0}, // 110 Corsair
+    {1.040f,-0.377f,0}, // 111 Cowrie
+    {0.995f,0.351f,35}, // 112 Remora
+    {1.079f,-0.195f,35}, // 113 Paddle
+    {1.141f,0.247f,35}, // 114 Trawler
+    {0.952f,0.637f,35}, // 115 Narwhal
+    {1.082f,-0.663f,35}, // 116 Oarfish
+    {1.061f,0.351f,35}, // 117 Orison
+    {1.060f,-0.351f,0}, // 118 Scarab
+    {1.030f,0.364f,35}, // 119 Estrella
+    {1.078f,-0.234f,35}, // 120 Janus
+    {1.047f,0.416f,35}, // 121 Lunette
+    {1.125f,0.000f,35}, // 122 Obelisk
+    {1.124f,-0.611f,35}, // 123 Serpentis
+    {1.046f,0.169f,0}, // 124 Sundial
+    {1.139f,0.468f,35}, // 125 Nebula
+    {0.991f,-0.403f,35}, // 126 Gemina
+    {1.070f,0.611f,35}, // 127 Analemma
+    {1.028f,-0.364f,0}, // 128 Khepri
+    {1.101f,-0.286f,35}, // 129 Equinox
+    {1.054f,0.273f,35}, // 130 Coronet
+    {1.143f,0.208f,35}, // 131 Ananke
+    {1.082f,0.572f,35}, // 132 Meteora
+    {1.139f,-0.442f,35}, // 133 Celestine
 };
 
 struct FSurface
@@ -50,7 +123,8 @@ struct FSurface
         if(Disabled)return;
         FString Prefix,Part;
         if(!Name.Split(TEXT("_"),&Prefix,&Part))return;
-        if(Part==TEXT("machined_jacket"))Part=TEXT("frame");
+        if(Tideplate::Printed(Finish)&&Part.EndsWith(TEXT("_preview")))Part=TEXT("preview");
+  if(Part==TEXT("machined_jacket"))Part=TEXT("frame");
         else if(Part==TEXT("machined_dial"))Part=TEXT("rotor");
         else if(Part==TEXT("machined_preview"))Part=TEXT("preview");
         // Preserve the ceramic finish mask and brushed metal of fitted collector parts.
@@ -75,7 +149,11 @@ struct FSurface
             if(Prefix==Enamel::Model(I)){Id=I;break;}
         }
         if(Id==INDEX_NONE)return;
-        if(Finish>=SkyRuns::Coats&&!FParse::Param(FCommandLine::Get(),TEXT("ClassicPassageMetal"))){
+        if(Tideplate::Printed(Finish)){
+   Parent=Tideplate::Resolve(Finish);
+   if(Parent)return;
+  }
+  if(Finish>=SkyRuns::Coats&&!Tideplate::Printed(Finish)&&!FParse::Param(FCommandLine::Get(),TEXT("ClassicPassageMetal"))){
             static TWeakObjectPtr<UMaterialInterface> Gilt;
             static bool Unavailable=false;
             if(!Gilt.IsValid()&&!Unavailable){
@@ -123,13 +201,18 @@ struct FSurface
         auto* M=UMaterialInstanceDynamic::Create(Parent,Mesh);
         if(!M)return nullptr;
         auto* Map=Cast<UTexture2D>(M->K2_GetTextureParameterValue(TEXT("WorkshopTile")));
+#if WITH_EDITOR
+        if(Map&&Map->IsDefaultTexture())Map->BlockOnAnyAsyncBuild();
+#endif
         if(!Map||Map->GetPathName()!=TEXT("/Game/Finish/T_Workshop.T_Workshop")||
-           Map->SRGB||Map->GetSizeX()!=512||Map->GetSizeY()!=512||
+           Map->SRGB||Map->GetSizeX()!=2048||Map->GetSizeY()!=2048||
            !FMath::IsNearlyEqual(M->K2_GetScalarParameterValue(TEXT("WorkshopDepth")),1.f))return nullptr;
 
-        // Use the packed 4K brush grain on detailed equipment. The base 512 tile
+        // Use the packed 4K brush grain on detailed equipment. The native 2K base tile
         // remains valid for unsupported devices and for inspection comparisons.
-        if(auto* Tile=FluxLacquer::Detail())M->SetTextureParameterValue(TEXT("WorkshopTile"),Tile);
+        if(auto* Die=ArsenalMetal::Family(Id))M->SetTextureParameterValue(TEXT("WorkshopTile"),Die);
+        else if(auto* Tile=FluxLacquer::Detail())M->SetTextureParameterValue(TEXT("WorkshopTile"),Tile);
+        else Map->bForceMiplevelsToBeResident=true;
         const auto& Cut=Families[Id];
         const int32 Sum=C.R+C.G+C.B;
         const bool Neutral=FMath::Max3(C.R,C.G,C.B)-FMath::Min3(C.R,C.G,C.B)<64;
@@ -164,6 +247,7 @@ struct FSurface
         M->SetVectorParameterValue(TEXT("Alloy"),Bronze?FLinearColor(.61f,.324f,.11f):FLinearColor(.375f,.412f,.467f));
         M->SetVectorParameterValue(TEXT("CutProfile"),FLinearColor(Cut.Scale,Cut.Skew,((Id*17)%31)*.135f));
         M->SetScalarParameterValue(TEXT("Finish"),Print?float(Finish):0.f);
+  if(Tideplate::Printed(Finish))Tideplate::Prepare(Mesh,M,Finish);
         return M;
     }
 };

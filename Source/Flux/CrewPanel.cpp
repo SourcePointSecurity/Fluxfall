@@ -1,4 +1,5 @@
 #include "CrewPanel.h"
+#include "OperatorReels.h"
 #include "Field.h"
 #include "Hero.h"
 #include "AudioFX.h"
@@ -84,7 +85,33 @@ namespace Crew
         {{TEXT("Burning glass"),TEXT("All rays deal 20% more damage to one target. No split.")},
          {TEXT("Kaleidoscope"),TEXT("One more target per ray. Each takes 70% damage.")}},
         {{TEXT("Overdrive"),TEXT("35% more damage. Hit 2 foes and lose 3m of range.")},
-         {TEXT("Rescue"),TEXT("70% damage. Gain 3% HP as shield per wave, up to 25%.")}}
+         {TEXT("Rescue"),TEXT("70% damage. Gain 3% HP as shield per wave, up to 25%.")}},
+        {{TEXT("Sun thread"),TEXT("31% more damage. Narrow the effect by 28%.")},{TEXT("Trade wind"),TEXT("37% wider effect. Deal 80% damage.")}},
+        {{TEXT("Slag punch"),TEXT("22% more damage with 17% more time between hits.")},{TEXT("Fast forge"),TEXT("23% faster pulses at 86% damage.")}},
+        {{TEXT("Lagoon"),TEXT("37% wider effect. Deal 80% damage.")},{TEXT("Safe water"),TEXT("Gain 2.5% shield per pulse, up to 35%. Deal 79%.")}},
+        {{TEXT("Worker"),TEXT("23% faster pulses at 86% damage.")},{TEXT("Royal brood"),TEXT("One extra pulse. 8% slower at 89% damage.")}},
+        {{TEXT("Long cast"),TEXT("35% more range with a 12% narrower effect.")},{TEXT("Short rope"),TEXT("26% more damage. Lose 20% of your range.")}},
+        {{TEXT("Soft plume"),TEXT("Restore 1.5% HP per pulse. Deal 81% damage.")},{TEXT("Broad wing"),TEXT("37% wider effect. Deal 80% damage.")}},
+        {{TEXT("Full shadow"),TEXT("37% wider effect. Deal 80% damage.")},{TEXT("Last claw"),TEXT("22% more damage with 17% more time between hits.")}},
+        {{TEXT("Rifle rivet"),TEXT("35% more range with a 12% narrower effect.")},{TEXT("Ratchet"),TEXT("23% faster pulses at 86% damage.")}},
+        {{TEXT("Backwater"),TEXT("37% wider effect. Deal 80% damage.")},{TEXT("Becalmed"),TEXT("One extra pulse. 8% slower at 89% damage.")}},
+        {{TEXT("Full charge"),TEXT("22% more damage with 17% more time between hits.")},{TEXT("High rail"),TEXT("35% more range with a 12% narrower effect.")}},
+        {{TEXT("Live wire"),TEXT("Gain 3 mana per pulse. Deal 83% damage.")},{TEXT("Clear ice"),TEXT("31% more damage. Narrow the effect by 28%.")}},
+        {{TEXT("Full moon"),TEXT("22% more damage with 17% more time between hits.")},{TEXT("Crescent"),TEXT("23% faster pulses at 86% damage.")}},
+        {{TEXT("Rose glass"),TEXT("Gain 2.5% shield per pulse, up to 35%. Deal 79%.")},{TEXT("Glass spear"),TEXT("31% more damage. Narrow the effect by 28%.")}},
+        {{TEXT("Swarm cloud"),TEXT("One extra pulse. 8% slower at 89% damage.")},{TEXT("Close buzz"),TEXT("26% more damage. Lose 20% of your range.")}},
+        {{TEXT("Keyhole"),TEXT("31% more damage. Narrow the effect by 28%.")},{TEXT("Sandbags"),TEXT("Gain 2.5% shield per pulse, up to 35%. Deal 79%.")}},
+        {{TEXT("Flash point"),TEXT("23% faster pulses at 86% damage.")},{TEXT("Fire rain"),TEXT("37% wider effect. Deal 80% damage.")}},
+        {{TEXT("Depth charge"),TEXT("22% more damage with 17% more time between hits.")},{TEXT("Rescue kit"),TEXT("Restore 1.5% HP per pulse. Deal 81% damage.")}},
+        {{TEXT("Long breath"),TEXT("One extra pulse. 8% slower at 89% damage.")},{TEXT("Fang jet"),TEXT("31% more damage. Narrow the effect by 28%.")}},
+        {{TEXT("Open hand"),TEXT("37% wider effect. Deal 80% damage.")},{TEXT("Stored sun"),TEXT("Gain 3 mana per pulse. Deal 83% damage.")}},
+        {{TEXT("Quick wing"),TEXT("23% faster pulses at 86% damage.")},{TEXT("Wide prongs"),TEXT("37% wider effect. Deal 80% damage.")}},
+        {{TEXT("Far edge"),TEXT("35% more range with a 12% narrower effect.")},{TEXT("Ice teeth"),TEXT("22% more damage with 17% more time between hits.")}},
+        {{TEXT("Corkscrew"),TEXT("23% faster pulses at 86% damage.")},{TEXT("Hard rock"),TEXT("22% more damage with 17% more time between hits.")}},
+        {{TEXT("Rip tide"),TEXT("37% wider effect. Deal 80% damage.")},{TEXT("Deep pull"),TEXT("One extra pulse. 8% slower at 89% damage.")}},
+        {{TEXT("Handoff"),TEXT("26% more damage. Lose 20% of your range.")},{TEXT("Mercy run"),TEXT("Restore 1.5% HP per pulse. Deal 81% damage.")}},
+        {{TEXT("Silver ray"),TEXT("35% more range with a 12% narrower effect.")},{TEXT("Needle beam"),TEXT("31% more damage. Narrow the effect by 28%.")}},
+        {{TEXT("Late bloom"),TEXT("One extra pulse. 8% slower at 89% damage.")},{TEXT("Seed bank"),TEXT("Gain 3 mana per pulse. Deal 83% damage.")}}
     };
     static_assert(UE_ARRAY_COUNT(Styles)==Count);
     static const FPairInfo& Detail(int H,int Node)
@@ -93,6 +120,38 @@ namespace Crew
     }
     FString Description(const FCast& S)
     {
+        if(OperatorRules::Valid(S.Hero)){
+            static const TCHAR* const Guide[]={
+            TEXT("Sweep crossing fans. The last cut strikes down the middle."),
+            TEXT("Hammer an aimed site with widening shockwaves."),
+            TEXT("Grow a healing pool. Its pulses hit nearby foes."),
+            TEXT("Jump between nearby targets. A lone foe takes repeat hits."),
+            TEXT("Latch on and drag one ordinary foe toward you."),
+            TEXT("Circle a moving blade around you while you run."),
+            TEXT("Slash ahead and erase incoming bolts around you."),
+            TEXT("Lock a rivet onto the foe nearest your sights."),
+            TEXT("Chill a fixed pool and collapse its center on the last hit."),
+            TEXT("Drive a rolling shock front along a straight lane."),
+            TEXT("Chain a freezing arc from your aim into nearby foes."),
+            TEXT("Cut alternating diagonals through your point of aim."),
+            TEXT("Catch hostile bolts and send glass shards back."),
+            TEXT("Launch a hovering drone to needle exposed enemies."),
+            TEXT("Charge and fire piercing shots down your sights."),
+            TEXT("Call down a volley of burning flares around a site."),
+            TEXT("Drop mines along your trail and blast pursuing enemies."),
+            TEXT("Spray a growing arc of corrosive fire ahead."),
+            TEXT("Capture bolts into a shield and flash nearby foes."),
+            TEXT("Fire a lance to the left, center and right in turn."),
+            TEXT("Roll a freezing wheel out and back to your hand."),
+            TEXT("Burrow forward and burst under the far end of a lane."),
+            TEXT("Draw enemies into a pool, then push them away."),
+            TEXT("Alternate two parallel lanes. Finish across both."),
+            TEXT("Strike a visible foe and bank the ray off its armor."),
+            TEXT("Sweep petals around a site and detonate the center.")
+            };
+            static_assert(UE_ARRAY_COUNT(Guide)==OperatorRules::Total);
+            return Guide[S.Hero-OperatorRules::First];
+        }
         switch(S.Hero)
         {
             case 0:return FString::Printf(TEXT("Fill your magazine. Fire at %.0f%% interval for %.0fs."),S.ShotInterval*100,S.Duration);
@@ -138,7 +197,35 @@ namespace Crew
             default:return {};
         }
     }
-    static FString BaseEffect(const FCast& S,int Node)
+    FCast Preview(const UFluxSave& Save,int H)
+    {
+        if(!Valid(H))return {};
+        int R[Nodes]={},C[Rows]={};
+        for(int J=0;J<Nodes;J++){
+            const int I=H*Nodes+J;
+            if(Save.HeroRanks.IsValidIndex(I))R[J]=Save.HeroRanks[I];
+        }
+        for(int J=0;J<Rows;J++){
+            const int I=H*Rows+J;
+            if(Save.HeroChoices.IsValidIndex(I))C[J]=Save.HeroChoices[I];
+        }
+        return Snapshot(H,R,C,Save.Shards);
+    }
+    UTexture2D* Picture(int H)
+    {
+        if(!Valid(H))return nullptr;
+        static TStrongObjectPtr<UTexture2D> Faces[4];
+        static int Owner[4]={-1,-1,-1,-1};
+        static const TCHAR* Files[]={TEXT("Vega.png"),TEXT("Moss.png"),TEXT("Lux.png"),TEXT("Flint.png"),
+            TEXT("Nyx.png"),TEXT("Sol.png"),TEXT("Rook.png"),TEXT("Iris.png"),TEXT("Tern.png"),TEXT("Briar.png"),TEXT("Lyra.png"),TEXT("Beryl.png"),TEXT("Echo.png"),TEXT("Ferris.png"),TEXT("Kora.png"),TEXT("Vale.png"),TEXT("Juno.png"),TEXT("Cairn.png"),TEXT("Rill.png"),TEXT("Orris.png"),TEXT("Suri.png"),TEXT("Kest.png"),TEXT("Ziva.png"),TEXT("Garr.png"),TEXT("Ione.png"),TEXT("Hexa.png"),TEXT("Omar.png"),TEXT("Seya.png"),TEXT("Nox.png"),TEXT("Tycho.png"),TEXT("Oona.png"),TEXT("Brax.png"),TEXT("Tala.png"),TEXT("Orin.png"),TEXT("Vexa.png"),TEXT("Ulix.png"),TEXT("Zeno.png"),TEXT("Amra.png"),TEXT("Ivo.png"),TEXT("Reko.png"),TEXT("Opia.png"),TEXT("Wren.png"),TEXT("Neve.png"),TEXT("Doro.png"),TEXT("Suko.png"),TEXT("Jada.png"),TEXT("Voss.png"),TEXT("Myra.png")};
+        static_assert(UE_ARRAY_COUNT(Files)==Count);
+        const int Slot=H%4;
+        auto& Pic=Faces[Slot];
+        if(Owner[Slot]!=H){Pic.Reset();Owner[Slot]=H;}
+        if(!Pic.IsValid())Pic.Reset(FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("Portraits")/Files[H]));
+        return Pic.Get();
+    }
+    FString TrainingEffect(const FCast& S,int Node)
     {
         if(S.Hero==Orris && S.Mode==1 && Node==5)return TEXT("+10% base Solo damage");
         if(S.Hero==Cairn && S.Mode==2 && Node==5)return TEXT("+0.15s stun on ordinary enemies");
@@ -164,14 +251,31 @@ namespace Crew
         }
         return Effect(S.Hero,Node);
     }
+    FString Training(const FCast& S,int Focus,bool Advanced)
+    {
+        if(!Valid(S.Hero)||!NodeValid(Focus))return {};
+        if(Advanced){
+            const auto& Info=Detail(S.Hero,Focus);
+            return FString(Info.Name)+TEXT(" (")+Info.Text+TEXT(")");
+        }
+        return FString(Talent(S.Hero,Focus))+TEXT(" (")+TrainingEffect(S,Focus)+TEXT(")");
+    }
 }
 
 void FCrewPanel::Input(AField& F,APlayerController& PC,bool Accept)
 {
     UFluxSave* P=F.P.Get();
     if(!P || !Crew::Valid(P->Hero))return;
+    namespace Card=OperatorCards;
     auto Press=[&](FKey Pad,FKey Key){return PC.WasInputKeyJustPressed(Pad)||PC.WasInputKeyJustPressed(Key);};
-    const int Step=int(Press(EKeys::Gamepad_FaceButton_Top,EKeys::C))-int(Press(EKeys::Gamepad_LeftShoulder,EKeys::V));
+    auto Hit=[&](Card::FZone Z){return F.Pointer.Hit(Z.X,Z.Y,Z.W,Z.H);};
+    if(Card::Watch(F,PC,Screening,P->Hero,false,F.HeroNode,Advanced)){Flick={};Across={};return;}
+    if(Hit(Card::Close)){F.HeroPage=false;F.Quick.Fence(F,PC);return;}
+    if(Hit(Card::Armor)){F.Ward.Open(F);return;}
+    if(Hit(Card::Loadouts)){F.Builds.Open(F);return;}
+    if(Hit(Card::Paths)){F.Paths.Open(F);return;}
+    const int Step=int(Press(EKeys::Gamepad_FaceButton_Top,EKeys::C)||Hit(Card::After))-
+        int(Press(EKeys::Gamepad_LeftShoulder,EKeys::V)||Hit(Card::Before));
     const float Before=Crew::Cooldown(P);
     if(Step)
     {
@@ -187,21 +291,31 @@ void FCrewPanel::Input(AField& F,APlayerController& PC,bool Accept)
         F.PowerTime=F.LastCast=0;
         F.ActiveCrew=Crew::FCast{};
         F.HeroCD=Crew::Retimed(F.HeroCD,Before,Crew::Cooldown(P));
-        F.BadgeSwap();F.Store();
+        F.BadgeSwap();F.Store();FluxSound(F.GetWorld(),FluxAcoustic::Navigation);
         return;
     }
-    if(Press(EKeys::Gamepad_RightShoulder,EKeys::K)){Advanced=!Advanced;return;}
-    const int DX=int(Press(EKeys::Gamepad_DPad_Right,EKeys::Right))-int(Press(EKeys::Gamepad_DPad_Left,EKeys::Left));
-    const int DY=int(Press(EKeys::Gamepad_DPad_Down,EKeys::Down))-int(Press(EKeys::Gamepad_DPad_Up,EKeys::Up));
+    if(Hit(Card::Talents)||Hit(Card::Advanced)){Advanced=Hit(Card::Advanced);return;}
+    if(Press(EKeys::Gamepad_RightShoulder,EKeys::K)||Hit(Card::TurnPage)){Advanced=!Advanced;return;}
+    const auto Move=F.PadFeel.MoveRaw;
+    const bool Block=F.PadFeel.BlockMove||F.Rejoin.BlockPad;
+    const bool Vertical=FMath::Abs(Move.Y)>=FMath::Abs(Move.X);
+    const int X=Across.Move(Vertical?0.f:float(-Move.X),F.Clock,Block);
+    const int Y=Flick.Move(Vertical?float(Move.Y):0.f,F.Clock,Block);
+    const int DX=int(Press(EKeys::Gamepad_DPad_Right,EKeys::Right)||X>0)-int(Press(EKeys::Gamepad_DPad_Left,EKeys::Left)||X<0);
+    const int DY=int(Press(EKeys::Gamepad_DPad_Down,EKeys::Down)||Y>0)-int(Press(EKeys::Gamepad_DPad_Up,EKeys::Up)||Y<0);
     F.HeroNode=((F.HeroNode/2+DY+3)%3)*2+((F.HeroNode+DX+2)%2);
-    if(DX||DY)return;
+    if(DX||DY){FluxSound(F.GetWorld(),FluxAcoustic::Navigation);return;}
+    for(int I=0;I<Crew::Nodes;++I)if(Hit(Card::Node(I))){
+        if(I!=F.HeroNode){F.HeroNode=I;FluxSound(F.GetWorld(),FluxAcoustic::Navigation);return;}
+        Accept=true;break;
+    }
     bool Changed=false;
-    if(Press(EKeys::Gamepad_FaceButton_Left,EKeys::R))
+    if(Press(EKeys::Gamepad_FaceButton_Left,EKeys::R)||Hit(Card::Undo))
     {
         if(Advanced)Changed=Crew::ClearChoice(P,F.HeroNode/2);
         else if(Crew::Points(P)<Crew::Budget(P->Shards)){Crew::Reset(P);Changed=true;}
     }
-    else if(Accept)Changed=Advanced?Crew::Select(P,F.HeroNode):Crew::Learn(P,F.HeroNode);
+    else if(Accept||Hit(Card::Apply))Changed=Advanced?Crew::Select(P,F.HeroNode):Crew::Learn(P,F.HeroNode);
     if(Changed)
     {
         if(Before!=Crew::Cooldown(P))F.HeroCD=Crew::Retimed(F.HeroCD,Before,Crew::Cooldown(P));
@@ -211,6 +325,7 @@ void FCrewPanel::Input(AField& F,APlayerController& PC,bool Accept)
 
 void FCrewPanel::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas) const
 {
+    namespace Card=OperatorCards;
     if(F.Builds.Active){F.Builds.Draw(HUD,F,Canvas);return;}
     if(F.Ward.Active){F.Ward.Draw(HUD,F,Canvas);return;}
     const auto* P=F.P.Get();
@@ -226,45 +341,54 @@ void FCrewPanel::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas) const
     auto Label=[&](const FString& Str,float X,float Y,float Size,FLinearColor C,bool Center=false){
         FluxText(Canvas,Str,X0+X*U,Y0+Y*U,Size*U,C,Center);
     };
+    const auto Hot=[&](Card::FZone Zone){return Zone.Has(F.Pointer.X,F.Pointer.Y);};
+    auto Button=[&](Card::FZone Zone,const FString& Word,FLinearColor Hue,bool Picked=false,float Size=17,bool Enabled=true){
+        const bool Over=Enabled&&Hot(Zone);
+        if(!Enabled)Hue=Grey;
+        Box(Zone.X,Zone.Y,Zone.W,Zone.H,Picked||Over?Hue:Ink);
+        if(!Picked&&!Over)Box(Zone.X,Zone.Y,3,Zone.H,Hue);
+        Label(Word,Zone.Center(),Zone.Middle()-Size*.55f,Size,Picked||Over?Ink:Hue,true);
+    };
     HUD->DrawRect(BG,0,0,float(Canvas->SizeX),float(Canvas->SizeY));
     Box(48,33,1184,197,Panel);
     Box(48,33,1184,4,Accent);
-    static TStrongObjectPtr<UTexture2D> Faces[Crew::Count];
-    static const TCHAR* Files[]={TEXT("Vega.png"),TEXT("Moss.png"),TEXT("Lux.png"),TEXT("Flint.png"),
-        TEXT("Nyx.png"),TEXT("Sol.png"),TEXT("Rook.png"),TEXT("Iris.png"),TEXT("Tern.png"),TEXT("Briar.png"),TEXT("Lyra.png"),TEXT("Beryl.png"),TEXT("Echo.png"),TEXT("Ferris.png"),TEXT("Kora.png"),TEXT("Vale.png"),TEXT("Juno.png"),TEXT("Cairn.png"),TEXT("Rill.png"),TEXT("Orris.png"),TEXT("Suri.png"),TEXT("Kest.png")};
-    static_assert(UE_ARRAY_COUNT(Files)==Crew::Count);
-    auto& Pic=Faces[H];
-    if(!Pic.IsValid())Pic.Reset(FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("Portraits")/Files[H]));
-    if(F.Paths.Active){F.Paths.Draw(HUD,F,Canvas,Pic.Get());return;}
-    if(Pic.IsValid())HUD->DrawTexture(Pic.Get(),X0+48*U,Y0+37*U,168*U,192*U,0,0,1,1);
-    Label(FString::Printf(TEXT("CREW    /    %02d OF %02d"),H+1,Crew::Count),245,49,16,Accent);
-    if(F.Trek.Mode(F))Label(TEXT("L3/O   Armor sets"),410,49,16,Gold);
-    else Label(TEXT("LS / O   Armor"),426,49,17,Gold);
-    if(F.Trek.Mode(F))Label(TEXT("VIEW / BKSP   Loadouts + Spell Loom"),555,49,16,Gold);
-    else Label(TEXT("VIEW / BACKSPACE   Loadouts"),588,49,17,Gold);
-    Label(Crew::Name(H),242,69,47,White);
-    Label(FString(TEXT("DOWN / Z    "))+Crew::Power(H)+FString::Printf(TEXT("    /    %.0fs"),S.Cooldown),245,130,22,Accent);
-    Label(Crew::Description(S),245,167,18,White);
-    Label(S.Mode?FString(TEXT("ACTIVE STYLE    /    "))+Crew::Detail(H,3+S.Mode).Name:
-        FString(TEXT("ACTIVE STYLE    /    STANDARD")),245,197,15,Grey);
-    Box(862,53,1,156,Grid);
-    Label(TEXT("LB / V    Previous      Y / C    Next"),889,55,18,White);
-    Label(FString::Printf(TEXT("%d    talent points available"),Crew::Points(P)),889,100,19,Gold);
-    Label(FString::Printf(TEXT("%d    warden shards"),P->Shards),889,132,19,Accent);
-    Label(FString(TEXT("RT / P    Paths    /    "))+(FOperatorPaths::Read(*P,H)?SlipPaths::Deck[H].Action:P->Level>=2?TEXT("Choose"):TEXT("LV 2")),889,158,16,Gold);
+    auto* Pic=Crew::Picture(H);
+    if(F.Paths.Active){F.Paths.Draw(HUD,F,Canvas,Pic);return;}
+    if(Pic)HUD->DrawTexture(Pic,X0+48*U,Y0+37*U,168*U,192*U,0,0,1,1);
+    Card::Preview(*HUD,*Canvas,F,H,false);
+    Label(FString::Printf(TEXT("CREW    /    %02d OF %02d"),H+1,Crew::Count),237,49,16,Accent);
     Label(F.Practice?TEXT("PRACTICE    /    UNSAVED"):F.HeroCD>0?FString::Printf(TEXT("Ready in %.1fs"),F.HeroCD):
-        FString(TEXT("POWER READY")),889,182,17,Grey);
-    Box(48,248,264,39,Advanced?Panel:Accent);
-    Box(316,248,264,39,Advanced?Accent:Panel);
-    Label(TEXT("TALENTS"),180,257,18,Advanced?Grey:Ink,true);
-    Label(TEXT("ADVANCED"),448,257,18,Advanced?Ink:Grey,true);
-    Label(Advanced?TEXT("Choose one per row. Swap freely before your next cast."):
-        TEXT("Earn a point per warden, up to nine for each hero."),605,258,17,Grey);
+        FString(TEXT("POWER READY")),418,49,16,Grey);
+    Button(Card::Before,TEXT("LB / V   Previous"),White);
+    Button(Card::After,TEXT("Y / C    Next"),White);
+    Label(Crew::Name(H),235,73,41,White);
+    Label(Card::Role(H),420,88,19,Grey);
+    Label(FString::Printf(TEXT("DOWN / Z    %s    /    %.0fs"),Crew::Power(H),S.Cooldown),645,91,20,Accent);
+    Label(Crew::Description(S),237,123,19,White);
+    Label(S.Mode?FString(TEXT("STYLE    /    "))+Crew::Detail(H,3+S.Mode).Name:
+        FString(TEXT("STYLE    /    STANDARD")),237,152,16,Grey);
+    Label(FString::Printf(TEXT("Warden shards    %d"),P->Shards),647,152,16,Gold);
+    Button(Card::Armor,F.Trek.Mode(F)?TEXT("L3 / O   Armor sets"):TEXT("L3 / O    Armor"),Gold,false,16);
+    Button(Card::Loadouts,F.Trek.Mode(F)?TEXT("VIEW / BKSP   Loadouts + Spell Loom"):TEXT("VIEW / BACKSPACE   Loadouts"),Gold,false,16);
+    Button(Card::Paths,FString(TEXT("RT / P   Paths   /   "))+(FOperatorPaths::Read(*P,H)?SlipPaths::ActionName(H,FOperatorPaths::Read(*P,H)):
+        P->Level>=2?TEXT("Choose"):TEXT("LV 2")),Gold,false,16);
+    Button(Card::Talents,TEXT("TALENTS"),Accent,!Advanced,18);
+    Button(Card::Advanced,TEXT("ADVANCED"),Accent,Advanced,18);
+    if(Advanced){
+        int Equipped=0;
+        for(int Row=0;Row<Crew::Rows;++Row)Equipped+=int(Crew::Choice(P,Row)>0);
+        Label(FString::Printf(TEXT("Active choices   %d / %d"),Equipped,Crew::Rows),502,257,18,Gold);
+        Label(TEXT("Pick one per row. Switching costs no talent points."),745,258,17,Grey);
+    }else{
+        Label(FString::Printf(TEXT("Talent points   %d / %d"),Crew::Points(P),Crew::Budget(P->Shards)),502,257,18,Gold);
+        Label(TEXT("Earn a point per new warden, up to nine for each hero."),745,258,17,Grey);
+    }
 
     for(int I=0;I<6;++I)
     {
         const int Row=I/2;
-        const float X=48.f+600.f*(I%2),Y=306.f+87.f*Row;
+        const auto Rect=Card::Node(I);
+        const float X=Rect.X,Y=Rect.Y;
         const bool Focus=Selected==I,Unlocked=Advanced?P->Shards>=Crew::Requires(Row):Crew::Open(P,I);
         const bool Chosen=Advanced && Crew::Choice(P,Row)==I%2+1;
         const auto& Info=Crew::Detail(H,I);
@@ -275,18 +399,18 @@ void FCrewPanel::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas) const
         }
         else State=Unlocked?FString::Printf(TEXT("%d / 2"),Crew::Rank(P,I)):FString(TEXT("LOCKED"));
         if(I>=2 && !Advanced)Box(X+22,Y-10,3,10,Unlocked?Accent:Grid);
-        Box(X,Y,584,77,Focus?Accent:Panel);
+        Box(X,Y,Rect.W,Rect.H,Focus?Accent:Hot(Rect)?Grid:Panel);
         if(Chosen)Box(X,Y,6,77,Gold);
         Label(Advanced?Info.Name:Crew::Talent(H,I),X+19,Y+8,23,Focus?Ink:Unlocked?White:Grey);
         Label(State,X+505,Y+12,15,Focus?Ink:Chosen?Gold:Unlocked?Accent:Grey,true);
-        const FString Effect=Advanced?FString(Info.Text):Crew::BaseEffect(S,I);
+        const FString Effect=Advanced?FString(Info.Text):Crew::TrainingEffect(S,I);
         Label(Effect,X+19,Y+42,17,Focus?Ink:Unlocked?White:Grey);
     }
     FString Hint;
     if(Advanced)
     {
         const int Need=Crew::Requires(Selected/2);
-        if(Need>P->Shards)Hint=FString::Printf(TEXT("Earn %d more warden shard(s) to unlock this pair. Shards are never spent."),Need-P->Shards);
+        if(Need>P->Shards)Hint=FString::Printf(TEXT("Earn %d more warden shard%s to unlock this pair. You keep the shards."),Need-P->Shards,Need-P->Shards==1?TEXT(""):TEXT("s"));
         else if(Selected<2)Hint=TEXT("Triggers once when your hero power starts. Mana can fuel either equipped spell.");
         else if(Selected<4)Hint=TEXT("Your movement at cast decides the effect. Brace never reduces an existing shield.");
         else Hint=TEXT("Choose a different style or clear this row to use the standard power.");
@@ -312,6 +436,10 @@ void FCrewPanel::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas) const
             S.DiscDamage(P->Level),S.Mark*100);
         if(H==Crew::Suri)Hint=FString::Printf(TEXT("%.0f damage every %.2fs within %.0fm. Bright rays hit for %.0f%s"),S.RayDamage(P->Level,false),
           S.Interval,S.Range*.01f,S.RayDamage(P->Level,true),S.Mode==1?TEXT("."):TEXT(" and split to one more foe within 6m."));
+
+        if(OperatorRules::Valid(H))Hint=FString::Printf(
+            TEXT("%d pulses, %.0f base damage each. Up to %d per pulse. %.1f m range, %.2fs apart, %.1fs total."),
+            S.Shots,OperatorRules::Damage(S,P->Level),S.Targets,S.Range*.01f,S.Interval,S.Duration);
         if(H==Crew::Kest)Hint=FString::Printf(TEXT("Start charged. %.0f damage to %d foes within %.1fm. Move %.0fm or cast a spell to recharge. Lasts %.1fs."),
           S.JetDamage(P->Level),S.Targets,S.Range*.01f,S.Dash*.01f,S.Duration);
         if(H==Crew::Rill)Hint=FString::Printf(TEXT("Lure up to %d shots. %.0f base damage. Each distraction adds 8%%. Down / Z recalls after 0.55s."),
@@ -327,13 +455,22 @@ void FCrewPanel::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas) const
           FString::Printf(TEXT("Catch within %.2fm. %.0f damage per bolt. A charged wave stuns for %.1fs."),
             S.Radius*.01f,S.BellDamage(P->Level,1),S.Stun);
     }
+    if(Hot(Card::CrewClip))Hint=Card::Tip(H);
     if(F.Clock<F.Builds.ReceiptUntil)Hint=F.Builds.Receipt;
     if(F.SaveFail)Hint=TEXT("Save failed. Changes are active for this session.");
     Box(48,574,1184,46,Panel);
     Label(Hint,67,585,18,F.SaveFail?Gold:White);
-    Label(TEXT("D-PAD    Select"),49,650,17,Grey);
-    Label(TEXT("RB / K    Page"),285,650,17,Grey);
-    Label(Advanced?TEXT("A / ENTER    Choose"):TEXT("A / ENTER    Learn"),495,650,17,Accent);
-    Label(Advanced?TEXT("X / R    Clear row"):TEXT("X / R    Reset talents"),773,650,17,Gold);
-    Label(TEXT("B / TAB    Armory"),1054,650,17,White);
+    Label(TEXT("LS / D-PAD    Select"),49,650,17,Grey);
+    Button(Card::TurnPage,TEXT("RB / K    Page"),Grey);
+    const int Pick=Crew::Choice(P,Selected/2);
+    const bool Locked=Advanced?P->Shards<Crew::Requires(Selected/2):!Crew::Open(P,Selected);
+    const bool Maxed=Advanced?Pick==1+Selected%2:Crew::Rank(P,Selected)==2;
+    const bool CanLearn=!Locked&&!Maxed&&(Advanced||Crew::Points(P)>0);
+    const bool CanClear=Advanced?Pick!=0:Crew::Points(P)<Crew::Budget(P->Shards);
+    const TCHAR* Apply=Locked?TEXT("Locked"):Maxed?(Advanced?TEXT("Already active"):TEXT("Fully trained")):
+        !CanLearn?TEXT("No points left"):Advanced?TEXT("A / ENTER    Choose"):
+        Crew::Rank(P,Selected)>0?TEXT("A / ENTER    Rank up"):TEXT("A / ENTER    Learn");
+    Button(Card::Apply,Apply,Accent,false,17,CanLearn);
+    Button(Card::Undo,Advanced?TEXT("X / R    Clear row"):TEXT("X / R    Reset talents"),Gold,false,17,CanClear);
+    Button(Card::Close,TEXT("B / TAB    Armory"),White);
 }

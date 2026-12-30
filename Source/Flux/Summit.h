@@ -13,7 +13,7 @@ struct FSummit
 {
  static int32 Zone(const AField& F);
  static int32 Threat(const AField& F);
- static bool Settle(UFluxSave& P,const SummitRules::FOrder& Attempt,int32 Marks,SummitRules::FPrize& Receipt,int32 TeamGold=-1);
+ static bool Settle(UFluxSave& P,const SummitRules::FOrder& Attempt,int32 Marks,SummitRules::FPrize& Receipt,int32 TeamGold=-1,int32 Diadem=-1,bool Medal=false);
  void Bind(AField& F);
  void Start(AField& F);
  void Browse(AField& F,APlayerController& PC,int Site);
@@ -39,6 +39,8 @@ struct FSummit
  FString Outcome()const;
  FString Promise()const;
  bool Open=false,Defeated=false,Paid=false;
+ int HighcourtDefeat=-1;
+ bool HighcourtSkill=false;
  int32 Row=0,Risk=0,Pick=-1;
  SummitRules::FOrder Order;
  SummitRules::FSeals Seals;

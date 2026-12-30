@@ -12,6 +12,18 @@ using M=FBreadcrumbs::EFocus;
 static bool Fork(const AField& F){return F.Courier.Step==FRelayRun::EStep::Fork;}
 static bool Two(const AField& F){return Fork(F)&&F.Courier.Stops.IsValidIndex(F.Courier.Path.Alternate);}
 static bool Case(const AField& F){return !F.Courier.Running()&&F.Cabinet.Stand.IsValid()&&F.Cabinet.Wave==F.P->Wave;}
+// A map pin always ends on open ground, never on top of a blocked tread.
+// Use the same launch point as the flood-fill and capsule probes.
+static const Skystep::FFlight* Flight(const AField& F,int32 I)
+{
+    if(!F.P||F.Courier.Running()||!F.SkySteps.Routes.IsValidIndex(I))return nullptr;
+    const auto& R=F.SkySteps.Routes[I];
+    return R.Owner.IsValid()&&!R.Claimed(*F.P)?&R:nullptr;
+}
+static const TCHAR* Cargo(const Skystep::FFlight* R)
+{
+    return !R?TEXT("JUMP"):R->Prize==0?TEXT("ALLOY"):R->Prize==1?TEXT("GUN"):TEXT("TOME");
+}
 static const TCHAR* Name(G Goal)
 {
     switch(Goal)
@@ -45,6 +57,14 @@ static G Select(AField& F,M Mode,FVector& Place,bool Hidden,G Last)
         Place=Run.Stops[Slot];
         return !Fork(F)?G::Finish:SideB?G::GateB:G::GateA;
     }
+    if(Mode==M::Ascent)
+    {
+        if(const auto* R=Flight(F,F.Guideway.Climb))
+        {
+            Place=R->Launch();
+            return G::Ascent;
+        }
+    }
     if(F.Sluice.Destination(F,Place))return G::Valve;
     if(Mode==M::Strongbox&&Case(F))
     {
@@ -73,15 +93,36 @@ void FBreadcrumbs::Reset()
 {
     const bool Off=Mode==EFocus::Off;
     Classic=FParse::Param(FCommandLine::Get(),TEXT("ClassicGuidance"));
-    Mode=Off?EFocus::Off:EFocus::Auto;Goal=EGoal::None;
+    Mode=Off?EFocus::Off:EFocus::Auto;Goal=EGoal::None;Climb=-1;
     Hidden=Refresh=Steady=0;Obstructed=false;Path.Reset();Other.Reset();
+}
+
+bool FBreadcrumbs::CycleClimb(AField& F)
+{
+    if(Classic||F.Practice||F.Proof.Active||F.Sluice.District>=0||!F.Chart||
+       !F.Menu||F.Dossier.Active||F.TrailHunt.Details||F.Soundings.Panel||F.Foundry.Panel)return false;
+    const int32 First=Mode==EFocus::Ascent?Climb+1:0;
+    for(int32 I=First;I<F.SkySteps.Routes.Num();++I)
+    {
+        if(!HeadingHints::Flight(F,I))continue;
+        Climb=I;
+        F.Soundings.Track=false;
+        Mode=EFocus::Ascent;
+        Tick(F,0,true);
+        return true;
+    }
+    if(Mode!=EFocus::Ascent)return false;
+    Climb=-1;Mode=EFocus::Auto;
+    Tick(F,0,true);
+    return true;
 }
 
 void FBreadcrumbs::Cycle(AField& F)
 {
     if(Classic||F.Proof.Active||F.Practice)return;
     using namespace HeadingHints;
-    if(Mode==EFocus::Off)Mode=EFocus::Auto;
+    Climb=-1;
+    if(Mode==EFocus::Off||Mode==EFocus::Ascent)Mode=EFocus::Auto;
     else if(Mode==EFocus::Auto&&Two(F))Mode=EFocus::First;
     else if(Mode==EFocus::First&&Two(F))Mode=EFocus::Second;
     else if(Mode==EFocus::Auto&&Case(F))Mode=EFocus::Strongbox;
@@ -97,6 +138,11 @@ void FBreadcrumbs::Tick(AField& F,float Dt,bool Force)
         Goal=EGoal::None;Path.Reset();Other.Reset();Hidden=Refresh=Steady=0;Obstructed=false;return;
     }
     if((Mode==EFocus::Strongbox&&!Case(F))||((Mode==EFocus::First||Mode==EFocus::Second)&&!Two(F)))Mode=EFocus::Auto;
+
+    if(Mode==EFocus::Ascent&&!Flight(F,Climb))
+    {
+        Mode=EFocus::Auto;Climb=-1;Force=true;
+    }
 
     // Only reveal an existing radar contact once the fight has stalled.
     // The chart and ring retain the original enemy bearings.
@@ -150,8 +196,10 @@ static bool StageHidden(const AField& F)
 }
 bool FBreadcrumbs::Visible(const AField& F)const
 {
-    const bool Valve=Goal==EGoal::Valve;
-    if((!Valve&&!Obstructed)||Path.Legs.Num()<(Valve?2:3)||StageHidden(F)||F.Sluice.Near>=0)return false;
+    const bool Jump=Goal==EGoal::Ascent;
+    if(Jump&&(F.SkySteps.Active>=0||F.SkySteps.Held>0||!HeadingHints::Flight(F,Climb)))return false;
+    const bool Pinned=Goal==EGoal::Valve||Jump;
+    if((!Pinned&&!Obstructed)||Path.Legs.Num()<(Pinned?2:3)||StageHidden(F)||F.Sluice.Near>=0)return false;
     if(Goal==EGoal::Enemy&&(!F.Bots.Num()||F.Bots.Num()>1||F.Bots[0].Cloaked))return false;
     const auto Here=F.GetActorLocation();
     const auto Ahead=Destination-Here;
@@ -182,22 +230,60 @@ void FBreadcrumbs::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas,bool Chart)const
     {
         FluxText(&Canvas,S,X*U,At*U,Size*U,Color,Centered);
     };
+    const auto* Selected=Goal==EGoal::Ascent?Flight(F,Climb):nullptr;
+    const auto RouteInk=Selected?Skystep::FTrail::Color(Selected->Prize):Glow;
     if(Chart)
     {
         if(F.Foundry.Panel||F.TrailHunt.Details||F.Soundings.Panel||F.Dossier.Active)return;
         const auto Focus=Goal==EGoal::Valve?TEXT("VALVE"):Mode==EFocus::Off?TEXT("OFF"):Mode==EFocus::Auto?TEXT("AUTO"):TEXT("PINNED");
         const auto Next=Mode==EFocus::Off?TEXT("AUTO"):Mode==EFocus::First?TEXT("B"):
             Mode!=EFocus::Auto?TEXT("OFF"):Two(F)?TEXT("A"):Case(F)?TEXT("BOX"):TEXT("OFF");
-        const auto Status=FString::Printf(TEXT("L3 / T    Route    %s   >   %s"),Focus,Next);
-        Label(Status,C-48,Y-301,16,Glow,false);
-        if(Path.Legs.Num()<2||Goal==EGoal::None)return;
-        const auto Info=FString::Printf(TEXT("%s    %dm"),Name(Goal),FMath::CeilToInt32(Path.Length/100.));
-        Label(Info,C+385,Y-301,16,Paper,true);
         auto At=[&](FVector P)
         {
             const float K=548.f/(FluxWorldHalf*2);
             return FVector2D(C+220+P.Y*K,Y-P.X*K);
         };
+        int32 Options=0,Number=0;
+        for(int I=0;I<F.SkySteps.Routes.Num();++I)
+        {
+            const auto* R=Flight(F,I);
+            if(!R)continue;
+            ++Options;
+            if(R==Selected)Number=Options;
+            if(Mode==EFocus::Off)continue;
+            const auto Low=At(R->Launch());
+            const auto High=At(R->At(R->Steps-1));
+            const auto D=(High-Low).GetSafeNormal();
+            const FVector2D Side(-D.Y,D.X);
+            const auto Hue=Skystep::FTrail::Color(R->Prize)*(Selected&&Selected!=R?.42f:1.f);
+            // Pairs of sawteeth read as jumps even in monochrome.
+            for(int Pass=0;Pass<2;++Pass)
+            {
+                const auto Tone=Pass?Hue:Ink;
+                const double W=Pass?2.4:5.5;
+                if(R==Selected)Line(Low,High,Pass?2:4,Pass?Paper:Ink);
+                for(int J=0;J<2;++J)for(int S:{-1,1})
+                {
+                    const auto Peak=High-D*(J*6.);
+                    Line(Peak-D*4.+Side*(5.*S),Peak,W,Tone);
+                }
+                if(R==Selected)Line(Low-Side*6.,Low+Side*6.,W,Tone);
+            }
+        }
+        const auto Status=Selected?FString(TEXT("L3 / T   Clear pin")):
+            Options?FString::Printf(TEXT("L3 / T   %s > %s"),Focus,Next):FString::Printf(TEXT("L3 / T    Route    %s   >   %s"),Focus,Next);
+        Label(Status,C-48,Y-301,Options?15:16,Glow,false);
+        if(Options)
+        {
+            const FString Pin=Selected?FString::Printf(TEXT("R3 / N   %d/%d   %s"),Number,Options,Cargo(Selected)):
+                FString::Printf(TEXT("R3 / N   Jumps   %d"),Options);
+            Label(Pin,C+228,Y-301,15,RouteInk,true);
+        }
+        if(Path.Legs.Num()<2||Goal==EGoal::None)return;
+        const int32 Meters=FMath::CeilToInt32(Path.Length/100.);
+        const FString Info=Selected?FString::Printf(TEXT("%d steps  %s  %dm"),Selected->Steps,Selected->Bridge?TEXT("DECK"):TEXT(""),Meters):
+            FString::Printf(TEXT("%s    %dm"),Name(Goal),Meters);
+        Label(Info,C+(Options?411:385),Y-301,Options?15:16,Paper,true);
         // All pins are painted by the original map after the path.
         if(Two(F))for(int Pass=0;Pass<2;++Pass)
         for(int I=1;I<Other.Legs.Num();++I)
@@ -217,7 +303,7 @@ void FBreadcrumbs::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas,bool Chart)const
             const auto D=B-A;
             const int N=FMath::Clamp(FMath::RoundToInt32(D.Size()/14.),1,48);
             for(int K=0;K<N;++K)
-                Line(A+D*(double(K)/N),A+D*((K+(K+1==N?1.:.76))/N),2.45f,Glow);
+                Line(A+D*(double(K)/N),A+D*((K+(K+1==N?1.:.76))/N),2.45f,RouteInk);
             if(I>1)HUD.DrawRect(Paper,(A.X-2)*U,(A.Y-2)*U,4*U,4*U);
         }
         return;
@@ -229,10 +315,10 @@ void FBreadcrumbs::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas,bool Chart)const
     const FVector2D Hub(C-51,Y+118);
     HUD.DrawRect(Ink,(C-69)*U,(Y+102)*U,138*U,32*U);
     Line(Hub-D*9.,Hub+D*9.,3.3f,Paper);
-    for(int I:{-1,1})Line(Hub+D*9.,Hub+R*(7.*I),3.7f,Glow);
+    for(int I:{-1,1})Line(Hub+D*9.,Hub+R*(7.*I),3.7f,RouteInk);
     const int Metres=FMath::Max(1,FMath::CeilToInt32(Turn.Size2D()*.01));
     const double Rise=Path.Legs[1].Z-(F.GetActorLocation().Z-98.);
     const auto* Verb=F.Sluice.District>=0&&Rise>115.?TEXT("RAMP UP"):F.Sluice.District>=0&&Rise< -115.?TEXT("RAMP DOWN"):Name(Goal);
-    Label(Verb,C+15,Y+102,13,Paper,true);
-    Label(FString::Printf(TEXT("Turn in %dm"),Metres),C+15,Y+117,14,Paper,true);
+    Label(Selected?Cargo(Selected):Verb,C+15,Y+102,13,Selected?RouteInk:Paper,true);
+    Label(FString::Printf(TEXT("%s in %dm"),Selected&&Path.Legs.Num()==2?TEXT("Arrive"):TEXT("Turn"),Metres),C+15,Y+117,14,Paper,true);
 }

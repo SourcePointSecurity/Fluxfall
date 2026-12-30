@@ -32,10 +32,20 @@ namespace FluxTitle
   const bool ForgePage=FBossBrands::CanView(F)&&!F.ArmoryDesk.Active&&!F.Prism.Active&&!F.Workshop.Active&&
    !F.Patterns.Board.Active&&!F.TrainingDesk.Active;
   const bool PlatePage=F.Menu&&F.HeroPage&&F.Ward.Active&&!F.Inlay.Active;
-  const bool SkillPage=PlatePage||FPetDesk::Enabled(F)||F.AirGate.Open||ForgePage||
-   FluxShelf::Active(F)||F.ArmoryDesk.Active;
-  const bool Active=(!F.Ready||F.Settings||SkillPage)&&!F.Proof.Console&&(!F.Deck.Fitting||PlatePage)&&!F.Quick.Active;
-  const bool Modal=SkillPage||F.Lighthouse.Book.Active()||F.Journey.Screen.Open||F.Proof.Picker||F.Proof.TitleLatch||
+  const bool BookPage=F.Ready&&F.Menu&&F.Tree&&F.Node>=60&&!F.Settings&&!F.HeroPage&&!F.Chart&&
+   !F.Technique.Board&&!F.Proof.Console&&!F.PetDesk.Active&&!F.Dead&&!F.Clear;
+  if(!BookPage||F.Bonds.Open||F.Rituals.Open){F.Rituals.Flick={};F.Rituals.Review={};}
+  if(!BookPage)F.Rituals.Lesson={};
+  const bool CrewPage=F.Menu&&F.HeroPage&&!F.Builds.Active&&!F.Ward.Active;
+  const bool IslandPage=F.Trek.Choosing(F)&&(F.IsleRun.Open||F.IsleRun.Offer(F));
+  // The finish studio owns its clicks while the shelf beneath it stays inactive.
+  const bool FinishPage=F.Ready&&F.Menu&&F.StyleView>=0&&F.ForgeRow<0&&!F.Tree&&!F.HeroPage&&!F.Chart&&
+   !F.Dead&&!F.Clear&&!F.Settings&&!F.Proof.Console&&!F.Proof.Leaving&&F.P&&F.P->Owned.IsValidIndex(F.Cursor);
+  const bool SkillPage=FinishPage||F.AfterAction.Visible(F)||IslandPage||CrewPage||F.Reel.Active||F.Classes.Active||BookPage||PlatePage||FPetDesk::Enabled(F)||F.AirGate.Open||ForgePage||
+   FluxShelf::Active(F)||F.ArmoryDesk.Active||F.Blades.Open||F.GearStudio.Active||F.BenchDesk.Active||F.KitBag.Active;
+  const bool RangeDesk=F.Proof.Active&&F.Proof.Console&&!F.Proof.Exercise.Enabled;
+  const bool Active=(!F.Ready||F.Settings||SkillPage||RangeDesk)&&(!F.Deck.Fitting||PlatePage)&&!F.Quick.Active;
+  const bool Modal=RangeDesk||SkillPage||F.Lighthouse.Book.Active()||F.Journey.Screen.Open||F.Proof.Picker||F.Proof.TitleLatch||
    F.OutputCab.Active||F.PadFeel.Page;
   auto Read=[&](float A,float B,int32 WidthPx,int32 HeightPx,bool Press){
    Locate(A,B,WidthPx,HeightPx,Press,F.ConfirmQuit,F.SaveFail,F.Settings);

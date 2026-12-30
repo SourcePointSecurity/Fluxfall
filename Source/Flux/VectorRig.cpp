@@ -91,10 +91,10 @@ void FFluxVectorRig::Preview(AField& F,int32 Id,int32 Finish,int32 Item)
         constexpr float Angle[]={32.f,19.f,23.f,21.f,29.f,20.f};
         BenchTilt=Angle[Id-AuroraBook::Fanlight];
     }
-    if(AfterstormBook::Handles(Id))
+    if(Highwater::SharedRig(Id))
     {
         constexpr float Angle[]={22.f,19.f,28.f,26.f};
-        BenchTilt=Angle[Id-AfterstormBook::Mainspring];
+        BenchTilt=Angle[Highwater::Socket(Id)-AfterstormBook::Mainspring];
     }
     if(Prize)Load(F.DisplayGun.Get(),Prize,Finish);
     const bool Machined=!Prize&&FRivetAction::Machined(Id);

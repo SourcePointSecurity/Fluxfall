@@ -1,5 +1,6 @@
 #include "Field.h"
 #include "Campaign.h"
+#include "HighcourtRules.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
 #include "Engine/World.h"
@@ -71,23 +72,32 @@ void AField::OrreryTest(float Previous)
   Check(!Practice&&!Story&&P->Wave==Probe.Original,TEXT("practice exit restores synthetic campaign"));
  }
  if(Tap(1.72f)){
-  // Pick a deterministic witness for which an incorrect 13-card migration
-  // actually changes the current card, then require the new boss after Advance.
+  // A premature upgrade to any later deck must change the pinned Tempest card.
+  // Draw the base Orrery naturally on the next wave. Highcourt forms have an
+  // additional attack that deliberately defers the native sweep and glint.
   constexpr int32 W=7;
+  static_assert(Highcourt::HostIndex(Dial)>=0,"Orrery must be a registered Highcourt host");
   int32 Witness=0;
   for(int32 Candidate=757;Candidate<5000;++Candidate){
-   if(FluxRun::Encounter(Candidate,W+1)==Dial&&FluxRun::Encounter(Candidate,W)!=FluxRun::TempestEncounter(Candidate,W)){
+   const int32 Pinned=FluxRun::TempestEncounter(Candidate,W);
+   if(FluxRun::Encounter(Candidate,W+1)==Dial&&Highcourt::Identity(Dial,Candidate,W+1)==INDEX_NONE&&
+      FluxRun::Encounter(Candidate,W)!=Pinned&&FluxRun::DriftEncounter(Candidate,W)!=Pinned&&
+      FluxRun::CarillonEncounter(Candidate,W)!=Pinned){
     Witness=Candidate;break;
    }
   }
   Check(Witness!=0,TEXT("migration witness found"));
+  if(!Witness)return;
   Seed=P->CampaignSeed=Witness;P->Wave=P->CacheWave=P->StormRosterWave=W;
   P->DistrictWave=P->HighlineWave=W;P->DriftWave=0;
   Sector();
   Check(BossType==FluxRun::TempestEncounter(Seed,W)&&BossType!=FluxRun::Encounter(Seed,W)&&P->DriftWave!=W,TEXT("in-flight Tempest card survives migration"));
   P->Advance();Ready=true;Sector();
   Check(P->Wave==W+1&&HasBoss&&P->DriftWave==W+1&&BossType==Dial&&Bots.Num()==1&&Bots[0].Type==Dial,TEXT("advance deals new warden and stamps fresh sector"));
-  if(Bots.Num()==1&&Bots[0].Type==Dial){
+  const bool NativeOrrery=Seed==Witness&&P->CampaignSeed==Witness&&P->Wave==W+1&&P->RainfrontWave==W+1&&
+   Highcourt::Identity(Dial,Seed,P->Wave)==INDEX_NONE&&Bots.Num()==1&&Bots[0].Type==Dial&&!Bots[0].Diadem.IsValid();
+  Check(NativeOrrery,TEXT("fresh campaign draws the base Orrery without a Highcourt attack"));
+  if(NativeOrrery){
    Probe.Setup=true;
    Left=0;Spawn=999;BossPending=false;
    for(auto& Drop:Supplies){Drop.Actor->Destroy();}

@@ -38,10 +38,12 @@ static bool MatchRidge(const FHostile& B,FFall& Fall,float West,float East,float
     SightlineMotion::FJoint End[12];
     ImpactMotion::Pose(Fall.Start,1,End);
     ImpactSeam::FFootprint Shape;
-    for(int32 I=0;I<SightlineVisual::Count(Fall.Start.Tier);++I)
+    const int32 Count=SightlineVisual::Count(Fall.Start.Tier);
+    for(int32 I=0;I<Count+int32(Fall.Implement.IsValid());++I)
     {
-        auto* Part=B.Sight.Part[I];
-        const ImpactSeam::FRows Rows(End[I],float(Direction.X),float(Direction.Y));
+        auto* Part=I==Count?Fall.Implement.Get():B.Sight.Part[I];
+        const auto Pose=I==Count?RivetArms::Rest(Fall.Grasp,End[11],1):End[I];
+        const ImpactSeam::FRows Rows(Pose,float(Direction.X),float(Direction.Y));
         for(int32 Index=0;Index<Part->GetNumSections();++Index)
         {
             if(const auto* Section=Part->GetProcMeshSection(Index))
@@ -67,7 +69,7 @@ static void Support(const FFluxNav& Nav,const FHostile& B,FFall& Fall)
     const float Scale=B.Scale;
     Fall.Hip=85*Scale;
     Fall.ActorYaw=B.Actor->GetActorQuat();
-    const FVector Feet=B.Actor->GetActorLocation()-FVector(0,0,Fall.Hip);
+    const FVector Feet=B.Actor->GetActorLocation()-FVector(0,0,Fall.Hip+Fall.Air);
     Fall.FloorPivot=Feet;
     // A rearward fall needs about one metre of floor. Reuse the conservative
     // movement grid to choose the tucked pose beside a wall or a drop.
@@ -104,12 +106,17 @@ static void Support(const FFluxNav& Nav,const FHostile& B,FFall& Fall)
 }
 TSharedPtr<FFall> Capture(const AField& F,const FHostile& B,bool Critical)
 {
-    if(!Walker(B)||!IsValid(B.Actor)||B.Scale<=.01f)return {};
+    const bool Razor=B.Type==4&&B.Sight.Pursuit&&B.Sight.Tier>=0&&!Classic()&&!B.Patrol.Kind;
+    if((!Walker(B)&&!Razor)||!IsValid(B.Actor)||B.Scale<=.01f)return {};
     auto Fall=MakeShared<FFall>();
     auto& Start=Fall->Start;
     Start.Hard=Critical;
-    Start.Type=B.Type;
-    Start.Pursuit=B.Type==0&&B.Sight.Pursuit;
+    Start.Type=Razor?0:B.Type;
+    Start.Razor=Razor;
+    Start.Held=B.Sight.Mount.Armed;
+    Fall->Implement=B.Sight.Implement;
+    Fall->Grasp=B.Sight.Mount.Palm;
+    Start.Pursuit=Start.Type==0&&B.Sight.Pursuit;
     Start.Tier=B.Sight.Tier;
     Start.Calm=F.Tune[6]<=.5f;
     Start.Side=B.Sight.Last[0].Pitch>B.Sight.Last[1].Pitch?1.f:-1.f;
@@ -127,6 +134,13 @@ TSharedPtr<FFall> Capture(const AField& F,const FHostile& B,bool Critical)
         Fall->Initial=Lamp->K2_GetVectorParameterValue(TEXT("Color"));
     }
     Fall->FeetSurface=B.Sight.FeetSurface;
+    // Subtract the actual rendered lift, not the next navigation sample.
+    // This also handles a killing hit between movement and animation.
+    if(B.Sight.Body.Air>0||B.Lift>0)
+    {
+        Fall->Air=FMath::Max(0.f,float(B.Actor->GetActorLocation().Z-B.Pos.Z)-85*B.Scale);
+        Fall->Climb=B.Sight.Body.Climb;
+    }
     Support(F.Nav,B,*Fall);
     return Fall;
 }
@@ -135,7 +149,7 @@ void Step(FWreck& W)
     auto& Fall=*W.Fall;
     if(Fall.Settled)return;
     const float Time=ImpactMotion::Duration(Fall.Start.Type);
-    if(Fall.Tilt)
+    if(Fall.Tilt||Fall.Air>0)
     {
         // Set the boot plane first. Delay any descent over a crest until
         // the legs have opened and the upper chassis can carry the weight.
@@ -149,7 +163,8 @@ void Step(FWreck& W)
             Pivot.Z+=Fall.Shift*(1-(Fall.Shift>0?ImpactMotion::Stage(W.Age/Time,.55f,1.f):Weight));
         }
         const FQuat Tilt=FQuat::Slerp(FQuat::Identity,Plane,A);
-        const FVector At=FMath::Lerp(W.Start-FVector(0,0,Fall.Hip),Pivot,double(A));
+        FVector At=FMath::Lerp(W.Start-FVector(0,0,Fall.Hip+Fall.Air),Pivot,double(A));
+        At.Z+=RivetArms::Descent(Fall.Air,Fall.Climb,W.Age);
         W.Body->SetActorLocationAndRotation(At+Tilt.RotateVector(FVector(0,0,Fall.Hip)),Tilt*Fall.ActorYaw);
     }
     SightlineMotion::FJoint J[12];
@@ -164,6 +179,12 @@ void Step(FWreck& W)
             Part->SetRelativeTransform(FTransform(FRotator(P.Pitch,P.Yaw,P.Roll),
                 FVector(P.X,P.Y,P.Z),FVector(1,1,P.Stretch)));
         }
+    }
+    if(auto* Implement=Fall.Implement.Get())
+    {
+        const auto Grip=RivetArms::Rest(Fall.Grasp,J[11],W.Age/Time);
+        Implement->SetRelativeTransform(FTransform(FRotator(Grip.Pitch,Grip.Yaw,Grip.Roll),
+            FVector(Grip.X,Grip.Y,Grip.Z)));
     }
     const int32 StepLevel=FMath::RoundToInt(8*(1-ImpactMotion::Stage(W.Age,.025f,.34f)));
     if(StepLevel!=Fall.Level)

@@ -1,67 +1,186 @@
-"""Compare the saved Blender scene to game triangles and the encounter pose replay."""
-from pathlib import Path
-import sys,bpy
-from mathutils import Vector
-sys.dont_write_bytecode=True
-sys.path.insert(0,str(Path(__file__).resolve().parent))
-from HighCourtQA import read
-from HighCourtPose import frame,sequence
-from HighCourt import *
-scene=bpy.context.scene
-assert scene.render.fps==30 and scene.frame_end==91
-assert not any(x.library for x in bpy.data.objects)
-build()
-worst=[0.,0.,0.,0.]
-def geometry(i,n,p):
-    name=filename(i,p)
-    raw=bpy.data.objects[name+' master '+str(n)].data
-    assert len(raw.vertices)==sum(len(d[2])for d in models[name])
-    obj=bpy.data.objects[name+' '+str(n)]
-    m=obj.data
-    source=list(read(i,p))
-    assert len(m.polygons)==len(source)
-    assert m.uv_layers['LocalDetail']
-    uv=m.uv_layers['LocalDetail'].data
-    for j,(rgb,a,b,c) in enumerate(source):
-        f=m.polygons[j]
-        slot=m.materials[f.material_index].name.split(' / ')[1]
-        channel=slot.split()[0]
-        assert 'critical' in slot or p!='core' or channel!='dynamic'
-        assert hexof(i,channel)==rgb
-        pitch=25 if channel in ('dye',('gold','steel','gilt')[i])else 61
-        for v,k in zip((a,c,b),f.loop_indices):
-            q=m.vertices[m.loops[k].vertex_index].co
-            worst[0]=max(worst[0],max(abs(q[l]-v[l]) for l in range(3)))
-            k2=f.loop_start+(k-f.loop_start+1)%3
-            q2=m.vertices[m.loops[k2].vertex_index].co
-            worst[1]=max(worst[1],abs((q2-q).length-(uv[k].uv-uv[k2].uv).length*pitch))
-        normal=Vector(unit(cross(sub(c,a),sub(b,a))))
-        assert f.normal.dot(normal)>.999
-    return len(source)
-triangles=0
-for i in range(3):
-    for n,p in enumerate(parts):
-        triangles+=geometry(i,n,p)
-    assert bpy.data.objects[titles[i]+' rig'].animation_data
-for n in range(91):
-    scene.frame_set(n+1)
-    for i in range(3):
-        pose=frame(i,**sequence(n))
-        root=bpy.data.objects[titles[i]+' rig']
-        for k,p in enumerate(parts):
-            o=bpy.data.objects[filename(i,p)+' '+str(k)]
-            assert o.parent==root
-            xyz,(pitch,roll),scale=pose[k+1]
-            worst[2]=max(worst[2],(Vector(xyz)-o.location).length)
-            worst[3]=max(worst[3],abs(o.rotation_euler.x+radians(roll)),abs(o.rotation_euler.y+radians(pitch)))
-            assert abs(o.scale.x-scale)<1.e-5
-            assert abs(root.location.z-pose[0][0][2])<1.e-4
-            assert abs(root.rotation_euler.y+radians(pose[0][1][0]))<1.e-5
-            assert abs(root.scale.x-pose[0][2])<1.e-5
-            if k==5:
-                ctr=root.matrix_world@Vector((30,0,45))
-                assert (o.matrix_world.translation-ctr).length<.001
-print('Maximum position, UV edge length, pose offset in cm and angular error in radians',worst)
-assert all(w<.0002 for w in worst)
-print('PASS',triangles,'assembled triangles, 3 x 91 Blender poses, palette, UV metric and core centers')
+"""Reopen the packed Blender source, check its data or make a new render.
 
+Use --check for the indexed meshes and a cross-section of keys, --full
+for every key. Optional still arguments are ID.frame or ID.frame.lens,
+where lens is portrait, reverse or detail. Add --preview for quick proofs.
+"""
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode=True
+import bpy
+from HighcourtTimeline import *
+from HighcourtPortfolio import album,inspect_png,verify as check_portfolio
+
+args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+all_frames='--full' in args
+scenes={s['Identity']:s for s in bpy.data.scenes if 'Identity' in s}
+overview=next(s for s in bpy.data.scenes if s.get('Authoring')=='Highcourt overview')
+PROOF.mkdir(parents=True,exist_ok=True)
+
+def set_scene(s):
+    if bpy.context.window and bpy.context.window.scene!=s:bpy.context.window.scene=s
+def output(s,name):
+    path=PROOF/(name+'.png')
+    if '--folio' in args and name!='HighcourtCast':
+        path=PROOF/'HighcourtPortraits'/path.name
+        path.parent.mkdir(exist_ok=True)
+        if '--resume' in args and path.is_file() and inspect_png(path):
+            print('Already captured',path.name,flush=True)
+            return
+    s.render.filepath=str(path)
+    bpy.ops.render.render(write_still=True,scene=s.name)
+    assert path.stat().st_size>4096
+    if '--folio' in args and name!='HighcourtCast':assert inspect_png(path),path
+    print('Rendered',path,flush=True)
+def still(i,frame,angle='portrait'):
+    s=scenes[i]
+    assert 1<=frame<=FRAMES and angle in ('portrait','reverse','detail')
+    set_scene(s)
+    s.render.threads_mode='FIXED'
+    s.render.threads=3
+    if '--folio' in args:
+        s.render.resolution_x=s.render.resolution_y=1920
+        s.cycles.samples=10
+        s.cycles.adaptive_threshold=.06
+    elif '--preview' in args:
+        s.render.resolution_x=s.render.resolution_y=720
+        s.cycles.samples=6
+        s.cycles.adaptive_threshold=.08
+    elif '--medium' in args:
+        s.render.resolution_x=s.render.resolution_y=1152
+        s.cycles.samples=15
+    lens={'portrait':'Full action','reverse':'Armor back','detail':'Detail'}[angle]
+    s.camera=next(o for o in s.objects if o.type=='CAMERA' and o.get('Lens')==lens)
+    s.frame_set(frame)
+    output(s,f'Highcourt{i:02d}_{frame:03d}_{angle}')
+def geometry(m,rgb,xyz,check_uv=False):
+    n=len(xyz)
+    assert len(m.polygons)==n and len(m.loops)==3*n and m['Faces']==n,m.name
+    points=np.empty((len(m.vertices),3),'f')
+    indices=np.empty((n,3),'i')
+    inks=np.empty(n,'i')
+    m.vertices.foreach_get('co',points.ravel())
+    m.loops.foreach_get('vertex_index',indices.ravel())
+    m.polygons.foreach_get('material_index',inks)
+    raw=points[indices]
+    assert np.max(np.abs(raw-.01*xyz))<.000002,m.name
+    pin=np.array([list(bytes.fromhex(c['Pigment'])) for c in m.materials],dtype='u1')
+    assert (pin[inks]==rgb).all(),m.name
+    if check_uv:
+        assert len(m.uv_layers)==2
+        i=int(m.name[4:6])
+        pitch=96.*natural_size(KINDS[i])
+        normals=np.abs(np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0]))
+        x,y,z=normals.T
+        xy=z>np.maximum(x,y)
+        yz=(~xy)&(x>y)
+        uc=np.where(yz[:,None],xyz[:,:,1],xyz[:,:,0])/pitch+.5
+        vc=np.where(xy[:,None],xyz[:,:,1],xyz[:,:,2])/pitch+.5
+        uv=np.empty((n,3,2),'f')
+        for label,k in (('Press',1.),('Die',2.25)):
+            m.uv_layers[label].data.foreach_get('uv',uv.ravel())
+            assert np.max(np.abs(uv[:,:,0]-uc*k))<.000002
+            assert np.max(np.abs(uv[:,:,1]-(1-vc*k)))<.000002
+    return points
+def matrix(world,position,basis,size,name):
+    actual=np.array(world)
+    expected=position*size*.01
+    assert np.isfinite(actual).all()
+    e_pos=np.max(np.abs(actual[:3,3]-expected))
+    e_rot=np.max(np.abs(actual[:3,:3]-basis*size))
+    assert e_pos<.00005 and e_rot<.00005,(name,e_pos,e_rot)
+    return float(max(e_pos,e_rot))
+def check():
+    images=[im for im in bpy.data.images if im.name.startswith('T_Highcourt')]
+    preview=len(scenes)!=36
+    assert preview or sorted(scenes)==list(range(36))
+    assert preview or len(images)==7
+    for im in images:
+        dim=4096 if im.name=='T_Highcourt.tga' else 2048
+        assert tuple(im.size)==(dim,dim)
+        assert im.alpha_mode=='CHANNEL_PACKED' and im.colorspace_settings.name=='Non-Color'
+        assert im.packed_file and im.packed_file.size==18+4*dim*dim
+        disk=ART/im.name
+        if disk.is_file():assert im.packed_file.data==disk.read_bytes()
+    checked=0
+    pieces=0
+    viewed=0
+    host_count=0
+    triangles=0
+    largest=0.
+    projected=0.
+    floors=100.
+    sample=range(FRAMES) if all_frames else (0,16,29,40,47,62,75,92,100,123,131,150)
+    for i in sorted(scenes):
+        s=scenes[i]
+        assert s['Chassis']==KINDS[i] and s.frame_start==1 and s.frame_end==FRAMES
+        assert s.render.fps==RATE and s.camera and s.render.engine=='CYCLES'
+        cameras=[o for o in s.objects if o.type=='CAMERA']
+        assert len(cameras)==3
+        set_scene(s)
+        t=KINDS[i]
+        sources=timeline(t)
+        items=look(i)['parts']
+        layers={o['Armor joint']:o for o in s.objects if 'Armor joint' in o}
+        foundation={o['Host joint']:o for o in s.objects if 'Host joint' in o}
+        actor=next(o for o in s.objects if 'Edition' in o)
+        mounts={0:actor}
+        assert len(layers)==len(items) and len(foundation)==len(sources[0].parts)
+        clouds=[]
+        for n,h in enumerate(sources[0].parts):
+            obj=foundation[n]
+            assert obj.parent==actor
+            if h.socket>0:mounts[h.socket]=obj
+            pts=geometry(obj.data,*mesh(h.model))
+            clouds.append((obj,pts,False))
+            host_count+=1
+        for j,p in enumerate(items):
+            obj=layers[j]
+            parent=layers[p['parent']] if p['parent']>=0 else mounts[p['socket']]
+            assert obj.parent==parent and obj['Source TRI']==file(i,j)
+            assert obj['Clearance bits']==p['guard']
+            pts=geometry(obj.data,*raw(i,j),check_uv=True)
+            clouds.append((obj,pts,True))
+            triangles+=len(obj.data.polygons)
+            pieces+=1
+        for n in sample:
+            s.frame_set(n+1)
+            body=sources[n]
+            size=SIZES[t]
+            largest=max(largest,matrix(actor.matrix_world,body.p,body.rot,size,actor.name))
+            for j,h in enumerate(body.parts):
+                world=foundation[j].matrix_world
+                largest=max(largest,matrix(world,body.p+body.rot@h.p,body.rot@h.rot,size,h.model))
+            for j,(p,b) in enumerate(attached(i,n,items)):
+                largest=max(largest,matrix(layers[j].matrix_world,p,b,size,layers[j].name))
+                checked+=1
+            view=np.array(s.camera.matrix_world.inverted())[:3]
+            for obj,points,gear in clouds:
+                trans=np.array(obj.matrix_world)
+                if gear:floors=min(floors,float((points@trans[2,:3]+trans[2,3]).min()))
+                proj=view@trans
+                dst=points@proj[:2,:3].T+proj[:2,3]
+                projected=max(projected,float(np.abs(dst).max()/s.camera.data.ortho_scale))
+            viewed+=1
+        print('Verified',f'{i:02}',NAMES[i],len(items),'joints',len(sample),'frames',flush=True)
+    assert preview or (pieces,triangles)==(743,580360)
+    assert floors>=0 and projected<.498,(floors,projected)
+    print('Highcourt source PASS',len(scenes),'stages',len(images),'packed maps',pieces,
+        'armor links',host_count,'body links',triangles,'armor triangles',viewed,'frames',checked,
+        'world transforms',round(largest,8),'max error',round(floors,5),'lowest m',
+        round(projected,4),'view extent',flush=True)
+if __name__=='__main__':
+    if not args or '--check' in args or all_frames:check()
+    if '--board' in args:
+        set_scene(overview)
+        if '--preview' in args:overview.render.resolution_percentage=49
+        overview.frame_set(30)
+        output(overview,'HighcourtCast')
+    if '--folio' in args and not any(a[0].isdigit() for a in args):
+        for i,frame,path in album():still(i,frame)
+        check_portfolio()
+    for arg in args:
+        if arg.startswith('--'):continue
+        nums=arg.split('.')
+        still(int(nums[0]),int(nums[1]),nums[2] if len(nums)>2 else 'portrait')

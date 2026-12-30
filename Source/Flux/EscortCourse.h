@@ -34,17 +34,19 @@ inline FVector Limit(FVector V,double N)
     const double Size=V.Size2D();
     return Size>N?V*(N/Size):V;
 }
-inline bool Sky(int Id){return Id==3||Id==4;}
-inline double Height(int Id){return Id==4?163.:Id==3?117.:0.;}
-inline double Clearance(int Id){return Id==4?70.:Id==3?53.:Id==1?80.:Id==2?64.:66.;}
-inline double EyeHeight(int Id){return Sky(Id)?Height(Id):Id==2?30.:Id==5?47.:52.;}
+inline bool Sky(int Id){return Id==3||Id==4||Id==8||Id==10;}
+inline double Height(int Id){return Id==8?121.:Id==10?151.:Id==4?163.:Id==3?117.:0.;}
+inline double Clearance(int Id){return Id==6?73.:Id==7?75.:Id==8?69.:Id==9?68.:Id==10?65.:Id==4?70.:Id==3?53.:Id==1?80.:Id==2?64.:66.;}
+inline double EyeHeight(int Id){return Sky(Id)?Height(Id):Id==6?49.:Id==7?21.:Id==9?30.:Id==2?30.:Id==5?47.:52.;}
 inline double Pace(int Id,double Speed){return Bound(Speed/(Sky(Id)?175.:75.),0.,1.);}
-inline double Gait(int Id){return Id==1?63.:Id==2?41.:70.;}
-inline double PivotRadius(int Id){return Id==1?30.:Id==2?36.:24.;}
+inline double Gait(int Id){return Id==6?67.:Id==7?38.:Id==9?46.:Id==1?63.:Id==2?41.:70.;}
+inline double PivotRadius(int Id){return Id==6?22.:Id==7?24.4:Id==9?19.7:Id==1?30.:Id==2?36.:24.;}
 inline int Legs(int Id){return Sky(Id)?0:Id==2?6:4;}
 inline FVector Sole(int Id,int I)
 {
     const int Pair=I/2;
+    if(Id==6||Id==7||Id==9)return {(Pair?-1.:1.)*(Id==6?18.:Id==7?13.6:14.),
+        (I%2?1.:-1.)*(Id==6?12.75:Id==7?20.25:13.8),0};
     const double X=Id==2?24.-24.*Pair:Id==1?(Pair?-24.:24.):Pair?-16.:17.;
     const double Y=(I%2?1.:-1.)*(Id==2?34.:Id==1?14.:11.);
     return {X,Y,0};
@@ -243,7 +245,8 @@ struct FCourse
                 // Nori swims in a shallow S, while Cirrus leans into a
                 // slower outward bank. No drift during windups or indoors.
                 const double Amount=Bound((Walk-120.)/310.,0.,1.);
-                const double Sweep=Id==3?18.*FMath::Sin(Time*3.3):39.*FMath::Sin(Time*1.74);
+                const double Sweep=Id==8?24.*FMath::Sin(Time*2.16):Id==10?28.*FMath::Sin(Time*2.91):
+                    Id==3?18.*FMath::Sin(Time*3.3):39.*FMath::Sin(Time*1.74);
                 Pocket+=Right(Face(X.Yaw))*(Amount*Sweep);
             }
             if(W.Fit(X.Floor,X.Floor+Pocket,Next))Route.Destination=Next;
@@ -352,7 +355,9 @@ struct FCourse
         // Critically damped vertical response, independent of the planar
         // pursuit. Bank from yaw velocity and pitch from true climb rate.
         const double Gain=X.Reduced?.26:1.;
-        const double Sway=Id==3?FMath::Sin(Time*2.5)*5.4+FMath::Sin(Time*3.7)*1.5:
+        const double Sway=Id==8?FMath::Sin(Time*2.16)*6.1+FMath::Sin(Time*4.32)*1.6:
+            Id==10?FMath::Sin(Time*3.25)*4.7+FMath::Sin(Time*6.75)*2.3:
+            Id==3?FMath::Sin(Time*2.5)*5.4+FMath::Sin(Time*3.7)*1.5:
             FMath::Sin(Time*1.74)*3.7+FMath::Sin(Time*5.3)*1.8;
         const double Rest=Id==4?11.:6.;
         const double Wanted=Height(Id)-Settle*Rest+Gain*(Sway+X.Joy*14-X.Wind*7.+X.Strike*9.);
@@ -364,7 +369,7 @@ struct FCourse
         Offset=Bound(Offset,Height(Id)-20.,Height(Id)+17.);
         const double Angle=FMath::RadiansToDegrees(FMath::Atan2(Rate+Vertical,Speed+175.));
         const double Lean=DeltaYaw/X.Dt*.085*Bound(Speed/235.,0.,1.);
-        const double Bank=Id==3?11.:23.;
+        const double Bank=Id==8?16.:Id==10?18.:Id==3?11.:23.;
         Roll=Lerp(Roll,Gain*Bound(Lean,-Bank,Bank),Weight(7.5,X.Dt));
         Pitch=Lerp(Pitch,Gain*Bound(Angle+X.Wind*7.-X.Strike*5.,-20.,20.),Weight(10.,X.Dt));
         Root=Feet+Lift(Offset);

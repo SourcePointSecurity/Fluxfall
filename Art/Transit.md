@@ -2,7 +2,7 @@
 
 The original train has a swept glass cab, wraparound belt, twin cylindrical lamps, raised exchanger deck, side stator vents and low induction shoes. The observation car carries skylights, two banks of passenger windows and paired platform doors. A wing emblem repeats on the kiosk, where a raised fare reader sits below the timetable. The overhead beacon is visible from upper platforms.
 
-Line studies · Approach, dwell and departure · Editable animated scene
+[Line studies](Transit.png) · [Approach, dwell and departure](TransitRoute.png) · [Editable animated scene](Transit.blend)
 
 ## Integration
 

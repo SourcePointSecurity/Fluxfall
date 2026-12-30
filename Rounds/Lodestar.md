@@ -1,6 +1,6 @@
 # Lodestar • rounds 1101–1140
 
-[Field guide](../Docs/Handbook/Lodestar.md) · Gallery · [Blender animation and art](../Art/Lodestar.md)
+[Field guide](../Lodestar.md) · [Gallery](../Previews/Lodestar.md) · [Blender animation and art](../Art/Lodestar.md)
 
 ## What changes in a fight
 

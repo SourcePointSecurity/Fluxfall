@@ -1,6 +1,7 @@
 #pragma once
 #include <cmath>
 #include <cstdint>
+#include "ReceiverMotion.h"
 
 namespace Rivet
 {
@@ -15,7 +16,7 @@ inline constexpr FPort Ports[]={
 #include "RivetPorts.inl"
 };
 inline constexpr int Families=sizeof(Ports)/sizeof(Ports[0]);
-static_assert(Families==57);
+static_assert(Families==134);
 inline constexpr bool Valid(int Id){return Id>=0&&Id<Families;}
 inline constexpr bool Gas(int Id){return Valid(Id)&&Ports[Id].Feed>=EFeed::Steam;}
 inline constexpr int PoolSize=16;
@@ -43,10 +44,18 @@ struct FImpulse
 };
 inline FImpulse Launch(int Model,uint32_t Shot,bool Link)
 {
+    if(!Valid(Model))return {};
     const auto& P=Ports[Model];
-    const float Side=(Link?115.f:155.f)+72*Noise(Shot,1);
-    return {Side,Side*(P.Lift+.18f*Noise(Shot,2))*(Link?.57f:1.f),Side*(P.Rear+.13f*Noise(Shot,3)),
-        480+420*Noise(Shot,4),350+210*Noise(Shot,5),920*(Noise(Shot,6)-.5f)};
+    const float Speed=.01f*ReceiverMotion::Profile(Model).Throw;
+    const float Side=(Link?109.f+36*Noise(Shot,1):155.f+72*Noise(Shot,1))*Speed;
+    const float Up=Side*(P.Lift+.18f*Noise(Shot,2)),Fore=Side*(P.Rear+.13f*Noise(Shot,3));
+    const bool Hull=P.Feed==EFeed::Hull||P.Feed==EFeed::Double;
+    const float Tumble=Link?1.34f:Hull?.71f:P.Feed==EFeed::Heavy?.79f:P.Feed==EFeed::Short?1.15f:1.f;
+    // Belt links tumble away under the arc of the brass. The wide polymer
+    // shells turn end over end while a short case spins about its axis.
+    return {Side,Link?-36.f-.24f*Up:Up,Link?Fore*.42f:Fore,
+        (480+420*Noise(Shot,4))*Tumble,(350+210*Noise(Shot,5))*(Hull?.33f:1.f),
+        (920*(Noise(Shot,6)-.5f)+(P.Feed==EFeed::Short?310.f:0.f))*Tumble};
 }
 struct FBody
 {
@@ -102,7 +111,7 @@ struct FCycle
             Angle+=60.f;
             if(Angle>=360){LastAngle-=360.f;Angle-=360.f;}
         }
-        if(Id==7&&Held<6)++Held;
+        if(Valid(Id)&&Ports[Id].Feed==EFeed::Hold&&Held<6)++Held;
     }
     void Step(float Dt)
     {

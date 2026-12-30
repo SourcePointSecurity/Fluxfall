@@ -1,6 +1,7 @@
 #include "Rootwake.h"
 #include "Field.h"
 #include "Campaign.h"
+#include "HighcourtRules.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
 #include "Engine/World.h"
@@ -10,6 +11,16 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "InputKeyEventArgs.h"
 #include "UnrealClient.h"
+#if !UE_BUILD_SHIPPING
+#include "Railhead.h"
+#include "Rainfront.h"
+#include "Wildcoast.h"
+#include "Causeway.h"
+#include "Longreach.h"
+#include "Whitecap.h"
+#include "Undertow.h"
+#include "Skyvault.h"
+#endif
 
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
@@ -128,42 +139,126 @@ void FluxRootwakeTrial(AField& F,float Previous)
     auto* P=F.P.Get();
     if(T.Step==0)
     {
-        int Witness=0;
-        for(int Seed=757;Seed<5000;++Seed)if(FluxRun::Encounter(Seed,8)==Rootwake::Type){Witness=Seed;break;}
-        Check(Witness>0,TEXT("wave 8 hunt available"));
-        F.Seed=P->CampaignSeed=Witness;
-        P->Wave=8;P->CacheWave=0;F.Ready=true;
-        F.Sector();
-        P->CacheMask=5;F.Sector();
-        Check(F.HasBoss&&F.BossType==Rootwake::Type&&P->CacheMask==5&&F.Bots.Num()==1&&F.Bots[0].Bloom.IsValid(),
-              TEXT("real campaign boss selection, spawn and redeploy"));
+        // Keep both deployments for the original first draw. Rehearse the
+        // timed duel on a natural base-form draw with enough space. Highcourt
+        // layers an independent set of tells and strikes over this moveset.
+        constexpr int Limit=6;
+        TArray<int,TInlineAllocator<Limit>> Seeds;
+        for(int Seed=757;Seed<5000&&Seeds.Num()<Limit;++Seed)
+            if(FluxRun::Encounter(Seed,8)==Rootwake::Type&&
+               (Seeds.IsEmpty()||!Highcourt::Valid(Highcourt::Identity(Rootwake::Type,Seed,8))))
+                Seeds.Add(Seed);
+        Check(!Seeds.IsEmpty(),TEXT("wave 8 hunt available"));
         if(F.TrialFail){Exit();return;}
-        F.Left=1;F.Spawn=999;F.BossPending=false;
-        for(auto& Item:F.Supplies)Item.Actor->Destroy();
-        F.Supplies.Reset();
+        auto* World=F.GetWorld();
+        const FCollisionQueryParams Query(NAME_None,false,&F);
+        const FVector Half(1196,1325,300);
+        const auto Room=FCollisionShape::MakeBox(Half);
+        bool Found=false;
+        for(int Attempt=0;Attempt<Seeds.Num()&&!Found;++Attempt)
+        {
+            const int Witness=Seeds[Attempt];
+            F.Seed=P->CampaignSeed=Witness;
+            P->Wave=8;P->CacheWave=0;P->CacheMask=0;F.Ready=true;
+            auto Live=[&]()
+            {
+                return P->CampaignSeed==Witness&&F.Seed==Witness&&P->Wave==8&&P->CacheWave==8&&
+                    F.LayoutSeed==Witness+8*7919&&F.HasBoss&&F.BossType==Rootwake::Type&&
+                    F.Bots.Num()==1&&F.Bots[0].Bloom.IsValid();
+            };
+            F.Sector();
+            const FString District=F.District;
+            Check(Live()&&!District.IsEmpty(),TEXT("real campaign first deployment"));
+            if(F.TrialFail){Exit();return;}
+            P->CacheMask=5;F.Sector();
+            Check(Live()&&F.District==District&&P->CacheMask==5,TEXT("real campaign boss selection, spawn and redeploy"));
+            Check(F.Anomaly==0&&F.Zones.IsEmpty()&&F.Bolts.IsEmpty(),TEXT("quiet boss start"));
+            if(F.TrialFail){Exit();return;}
+            const bool Variant=Highcourt::Valid(Highcourt::Identity(Rootwake::Type,Witness,8));
+            Check(F.Bots[0].Diadem.IsValid()==Variant,TEXT("campaign boss form survives redeploy"));
+            if(F.TrialFail){Exit();return;}
+            if(Variant)continue;
+            F.Left=1;F.Spawn=999;F.BossPending=false;
+            for(auto& Item:F.Supplies)Item.Actor->Destroy();
+            F.Supplies.Reset();
+
+            // Nonblocking terrain can divert a jump, change strafe speed
+            // or intercept shots. Keep the whole room off its swept area.
+            struct FBand{FVector Center,Reach;};
+            TArray<FBand,TInlineAllocator<32>> Avoid;
+            auto Band=[&](FVector A,FVector B,double Radius)
+            {
+                Avoid.Add(FBand{(A+B)*.5,(A-B).GetAbs()*.5+Half+FVector(Radius+54.)});
+            };
+            if(const auto* Rail=FluxRailhead(World))
+            {
+                const auto& Track=Rail->Plan.Track;
+                Band(Track.At(-Railhead::HalfTrack,0.),Track.At(Railhead::HalfTrack,0.),Railhead::HalfStrip);
+            }
+            if(const auto* Wind=FluxWind(World))for(const auto& Lane:Wind->Plan.Lanes)
+                Band(Lane.At(-Longreach::Width,0.),Lane.At(4100.,0.),245.);
+            if(const auto* Ice=FluxWinter(World))for(const auto& Lane:Ice->Gear.Plan.Lanes)
+                Band(Lane.At(0.,0.),Lane.At(Whitecap::Length,0.),Whitecap::Half);
+            if(const auto* Tide=FluxTides(World))for(const auto& Lane:Tide->Plan.Runs)
+            {
+                const double Span=Lane.Half>=1200.?FMath::Max(2925.,Lane.Half):Lane.Half;
+                Band(Lane.At(-Span,0.),Lane.At(Span,0.),Undertow::Spread);
+            }
+            if(const auto* Sky=FluxSkyvault(World))
+                Band(Sky->Plan.Axis.At(-Sky->Plan.Reach,0.),Sky->Plan.Axis.At(Sky->Plan.Reach,0.),Skyvault::Trigger);
+            if(const auto* Rain=Rainfront::Find(World);Rain&&Rain->Sites.Ready())
+                for(const auto& Lake:Rain->Sites.Lake)Band(Lake,Lake,975.);
+            if(const auto* Coast=Wildcoast::Find(World);Coast&&Coast->SitesPlan.Active())
+                for(const auto& Well:Coast->SitesPlan.Wells)Band(Well,Well,975.);
+            if(const auto* Bells=Causeway::Find(World);Bells&&Bells->Sites.Active())
+                for(const auto& Bell:Bells->Sites.Bells)Band(Bell,Bell,975.);
+            for(int I=0;I<F.Slip.Layout.Count;++I)
+            {
+                const auto& RunUp=F.Slip.Layout.Points[I].RunUp;
+                const FVector At(RunUp.X,RunUp.Y,RunUp.Z);
+                Band(At,At,360.);
+            }
+            int Tried=0,NavBlocked=0,Traffic=0,Physical=0,Spacing=0;
+            auto Runway=[&](FVector Start)
+            {
+                ++Tried;
+                const auto Center=Start+FVector(687,0,308);
+                for(const auto& Stop:Avoid)
+                {
+                    const auto Delta=(Center-Stop.Center).GetAbs();
+                    if(Delta.X<=Stop.Reach.X&&Delta.Y<=Stop.Reach.Y){++Traffic;return false;}
+                }
+                for(int X:{0,600,1200})for(int Y:{-520,0,520})
+                {
+                    const auto At=Start+FVector(X,Y,0);
+                    if(!F.Nav.Walkable(At)||FMath::Abs(F.Nav.OnFloor(At).Z)>1.){++NavBlocked;return false;}
+                }
+                // Both elemental pauses give the boss time to strafe.
+                // Keep the fitted whip radius clear beyond that path.
+                for(const auto Channel:{ECC_Pawn,ECC_Visibility})
+                    if(World->OverlapBlockingTestByChannel(Center,FQuat::Identity,Channel,Room,Query))
+                    {++Physical;return false;}
+                T.Base=Start;return true;
+            };
+            Found=Runway(FVector::ZeroVector);
+            // Preserve the 512 cm scan order, then fill only its gaps.
+            // At most 14,400 starts on the original map and 3,600 per retry.
+            for(int Grid=512;!Found&&Grid>=(Attempt?256:128);Grid/=2)
+            {
+                Spacing=Grid;
+                for(int Y=-7680;!Found&&Y<7680;Y+=Grid)for(int X=-7680;!Found&&X<7680;X+=Grid)
+                {
+                    if((X==0&&Y==0)||(Grid<512&&X%(2*Grid)==0&&Y%(2*Grid)==0))continue;
+                    Found=Runway(FVector(X,Y,0));
+                }
+            }
+            UE_LOG(LogTemp,Display,TEXT("Rootwake runway draw=%d/%d campaign=%d layout=%d district=%s grid=%d tried=%d terrain=%d nav=%d blocked=%d found=%d base=%s"),
+                Attempt+1,Seeds.Num(),Witness,F.LayoutSeed,*District,Spacing,Tried,Traffic,NavBlocked,Physical,int(Found),*T.Base.ToString());
+        }
+        Check(Found&&!F.Bots[0].Diadem,TEXT("physical runway clear"));
+        if(!Found){Exit();return;}
         P->Owned.AddUnique(0);P->GunXP[0]=0;P->Rolls[0]=FFluxRoll{};P->Equip(0);F.Equip();
         F.Swap=F.Kick=0;T.HP=F.HP;T.Ammo=F.Ammo;
-        const FCollisionQueryParams Query(NAME_None,false,&F);
-        auto Runway=[&](FVector Start)
-        {
-            for(int X:{0,600,1200})for(int Y:{-520,0,520})
-            {
-                const auto At=Start+FVector(X,Y,0);
-                if(!F.Nav.Walkable(At)||FMath::Abs(F.Nav.OnFloor(At).Z)>1.)return false;
-            }
-            // The two elemental pauses give the boss more time to strafe.
-            // Leave the entire fitted whip radius clear beyond that path,
-            // so removing the temporary roof really returns to open space.
-            const auto Room=FCollisionShape::MakeBox(FVector(1196,1325,300));
-            for(const auto Channel:{ECC_Pawn,ECC_Visibility})
-                if(F.GetWorld()->OverlapBlockingTestByChannel(Start+FVector(687,0,308),FQuat::Identity,Channel,Room,Query))
-                    return false;
-            T.Base=Start;return true;
-        };
-        bool Found=Runway(FVector::ZeroVector);
-        for(int I=0;!Found&&I<900;++I)Found=Runway(FVector(512*((I%30)-15),512*((I/30)-15),0));
-        Check(Found,TEXT("physical runway clear"));
-        if(!Found){Exit();return;}
         F.GetCharacterMovement()->StopMovementImmediately();
         F.SetActorLocation(T.Base+FVector(0,0,98),false,nullptr,ETeleportType::TeleportPhysics);
         auto& Boss=F.Bots[0];

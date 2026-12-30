@@ -26,15 +26,17 @@ void AField::ExpeditionTest(float Previous){
   static TSet<uint32> Layouts;
   static TSet<FString> Plans;
   static int Rooms=0,Caches=0,Wardens=0,SitesTested=0,LargeRooms=0;
+  static int WithSteps=0,Flights=0,CheckedTreads=0,Links=0;
   if(TrialStep==0){
    Check(TempestRoutes::Eligible({8000.001,-4000.,0.})&&TempestRoutes::Eligible({4000.,-8000.001,0.})&&
      !TempestRoutes::Eligible({8000.1,4000.,0.})&&!TempestRoutes::Eligible({-4000.,-8001.,0.}),
      TEXT("rotated relay edge precision"));
    // Disposable survey profile. Never inherit a current-sector cache mask.
-   P->ZephyrWave=P->CanopyWave=P->CisternWave=P->SkyvaultWave=P->RailheadWave=P->WhitecapWave=P->LongreachWave=P->UndertowWave=P->RelayfallWave=P->DriftWave=P->HighlineWave=P->DistrictWave=P->StormRosterWave=P->CacheWave=P->CacheMask=0;
+   P->RainfrontWave=P->WildcoastWave=P->CausewayWave=P->ZephyrWave=P->CanopyWave=P->CisternWave=P->SkyvaultWave=P->RailheadWave=P->WhitecapWave=P->LongreachWave=P->UndertowWave=P->RelayfallWave=P->DriftWave=P->HighlineWave=P->DistrictWave=P->StormRosterWave=P->CacheWave=P->CacheMask=0;
   }
   if(TrialStep==SurveyCount){
-   const bool Pass=!TrialFail&&Layouts.Num()==SurveyCount&&Plans.Num()==FluxDistrictCount+3&&
+   UE_LOG(LogTemp,Display,TEXT("Skystep survey maps=%d flights=%d pads=%d links=%d"),WithSteps,Flights,CheckedTreads,Links);
+   const bool Pass=!TrialFail&&WithSteps>0&&Flights>=WithSteps&&CheckedTreads>=2*Flights&&Links>0&&Layouts.Num()==SurveyCount&&Plans.Num()==FluxDistrictCount+3&&
     Wardens==SurveyCount/4&&SitesTested==SurveyCount*5&&LargeRooms>=16;
    UE_LOG(LogTemp,Display,TEXT("FluxSurvey %s maps=%d plans=%d rooms=%d caches=%d wardens=%d sites=%d atria=%d"),
     Pass?TEXT("PASS"):TEXT("FAIL"),Layouts.Num(),Plans.Num(),Rooms,Caches,Wardens,SitesTested,LargeRooms);
@@ -47,6 +49,14 @@ void AField::ExpeditionTest(float Previous){
   Wardens+=int(HasBoss);
   Plans.Add(District);
   Nav.Update(FVector::ZeroVector);
+#if !UE_BUILD_SHIPPING
+  if(!Skystep::Inspect(*this)){
+   TrialFail=true;
+   UE_LOG(LogTemp,Error,TEXT("FluxSurvey FAILED platform access or collision in %d"),P->Wave);
+  }
+  WithSteps+=int(!SkySteps.Routes.IsEmpty());
+  for(const auto& R:SkySteps.Routes){++Flights;CheckedTreads+=R.Steps;Links+=R.Bridge;}
+#endif
   auto Route=[&](FVector At){
    if(!Nav.Walkable(At))return false;
    for(int Iteration=0;Iteration<2900&&At.SizeSquared2D()>95.*95.;++Iteration){

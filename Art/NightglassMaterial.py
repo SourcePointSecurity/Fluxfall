@@ -13,7 +13,7 @@ DEST='/Game/Finish'
 TILE='T_Nightglass'
 NAME='M_Nightglass'
 src=HERE/(TILE+'.tga')
-assert src.stat().st_size==4194322,src
+assert src.stat().st_size==18+2048*2048*4,src
 assert not EAL.does_asset_exist(DEST+'/'+NAME),'Refusing to overwrite an existing Nightglass material'
 if EAL.does_asset_exist(DEST+'/'+TILE):
     tex=u.load_asset(DEST+'/'+TILE)
@@ -40,7 +40,7 @@ if hasattr(u, 'AssetCompilingManager'):
     cm=u.AssetCompilingManager
     if hasattr(cm,'get') and hasattr(cm,'finish_all_compilation'): cm.get().finish_all_compilation()
 u.log('FLUX SKY edge %d x %d'%(tex.blueprint_get_size_x(),tex.blueprint_get_size_y()))
-assert tex.blueprint_get_size_x()==tex.blueprint_get_size_y()==1024
+assert tex.blueprint_get_size_x()==tex.blueprint_get_size_y()==2048
 mat=TOOLS.create_asset(NAME,DEST,u.Material,u.MaterialFactoryNew())
 assert mat
 def node(cls,x,y,**attrs):

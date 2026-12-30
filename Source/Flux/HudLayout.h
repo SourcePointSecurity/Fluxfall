@@ -35,6 +35,8 @@ namespace CampaignHud
         int Navigation, HoldTop, TomeTop, AwardTop, Bottom;
         bool Tight;
         int LeftFloor=216;
+        // 158 x 156 at W-188,28. The left 198 pixels hold reminders.
+        bool Scope=false,SideHold=false;
     };
     constexpr FStack Stack(bool Compact, int Hold, bool Tome, bool Award)
     {
@@ -46,6 +48,17 @@ namespace CampaignHud
         return {Height,H,T,T+(Tome?52:0),H+Extra-4,Tight};
     }
 
+    constexpr FStack Scoped(bool Compact,int Hold,bool Tome,bool Award)
+    {
+        const int Cards=52*(int(Tome)+int(Award));
+        // Two receipts can coexist with an active 99 px foundry timer.
+        // Fold that timer under the two-row prompt, beside the map.
+        const bool Side=Hold>0&&184+Hold+4+Cards>294;
+        const int Base=Side?90:188;
+        const int Bottom=Base+Hold;
+        const int T=Hold&&Bottom>184?Bottom+4:188;
+        return {156,Base,T,T+(Tome?52:0),T+Cards-4,Compact||Side,216,true,Side};
+    }
     template<class Field>
     FStack Measure(const Field& F)
     {
@@ -56,6 +69,8 @@ namespace CampaignHud
         const bool Intro=Available&&F.Age<6.5f&&F.P->Wave<=2&&Job.Eligible(F);
         const int Hold=!Available?0:Job.Heat.Busy()?99:(Job.Notice>0||Intro)?51:0;
         const bool Award=F.Rituals.Until>F.Age||(Running&&(F.Bonds.Flash||F.Insignia.Notice));
+        if(Available)
+            return Scoped(F.OutputCab.Applied.Compact!=0,Hold,F.TomeTime>0,Award);
         return Stack(Campaign&&F.OutputCab.Applied.Compact,Hold,F.TomeTime>0,Award);
     }
 }
@@ -73,7 +88,7 @@ namespace CampaignHud
         float Top=4.f;
         if(L<301.f)Top=float(S.LeftFloor);
         if(CenterNotice&&L<W*.5f+249.f&&R>W*.5f-249.f&&Top<194.f)Top=194.f;
-        if(R>W-(S.Tight?396.f:264.f)&&Top<float(32+S.Navigation))Top=float(32+S.Navigation);
+        if(R>W-((S.Scope||S.Tight)?396.f:264.f)&&Top<float(32+S.Navigation))Top=float(32+S.Navigation);
         if(S.Bottom>28+S.Navigation&&R>W-396.f&&Top<float(S.Bottom+4)
             &&(Y+Height>float(S.HoldTop-4)||Top+Height>float(S.HoldTop-4)))Top=float(S.Bottom+4);
         float Fit=Y<Top?Top:Y;
@@ -94,7 +109,7 @@ namespace CampaignHud
         if(Top>=0)return {X,Top};
         // At the edge of the tutorial, keep a close tag beside its owner
         // rather than obscuring the movement or firing instructions.
-        const float Left=W-(S.Tight?434.f:302.f);
+        const float Left=W-((S.Scope||S.Tight)?434.f:302.f);
         if(X>Left&&X-Left<=54.f&&Y<28.f+float(S.Navigation))
             return {Left,Tag(S,W,H,Left,Y,37,16,CenterNotice,SideAlert,0)};
         return {X,-1};

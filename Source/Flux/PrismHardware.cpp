@@ -18,6 +18,8 @@ int32 Resolve(int32 Family)
 {
     if(Family==0||Family==1)return Enamel::HeroReady(Family)?Family:39+Family;
     if(Family>=2&&Family<=4)return Enamel::ServiceReady(Family)?Family:39+Family;
+    // The Highwater parts have the same rail and side flanges as Afterstorm.
+    Family=Highwater::Socket(Family);
     if(Family>=39&&Family<=56)return Family+5;
     return Family>=0&&Family<39?Family:INDEX_NONE;
 }

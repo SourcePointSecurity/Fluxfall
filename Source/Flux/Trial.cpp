@@ -60,6 +60,10 @@ void FluxSurfaceTrial(AField& F,float Previous);
 void AField::Trial(float Previous){
 #if !UE_BUILD_SHIPPING
  FluxRunMetrics::Tick(*this,Previous);
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxCaptains"))){
+  extern void FluxStandardTrial(AField&,float);
+  FluxStandardTrial(*this,Previous);return;
+ }
  const FFluxMotionReview MotionReview{*this};
 #if !UE_BUILD_SHIPPING
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxPrizewind"))){extern void FluxPrizewindTrial(AField&,float);FluxPrizewindTrial(*this,Previous);return;}
@@ -175,6 +179,38 @@ void AField::Trial(float Previous){
   extern void FluxSurgeTrial(AField&,float);
   FluxSurgeTrial(*this,Previous);return;
  }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxArrivals"))){
+  extern void FluxArrivalTrial(AField&,float);
+  FluxArrivalTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxWardens"))){
+  extern void FluxWardenBoard(AField&);
+  FluxWardenBoard(*this);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxPeakFaces"))){
+  extern void FluxPeakFaces(AField&);
+  FluxPeakFaces(*this);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxHighcourt"))){
+  extern void FluxHighcourtTrial(AField&,float);
+  FluxHighcourtTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxRainfront"))){
+  extern void FluxRainfrontTrial(AField&,float);
+  FluxRainfrontTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxMech"))){
+  extern void FluxMechTrial(AField&,float);
+  FluxMechTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxSpecies"))){
+  extern void FluxSpeciesTrial(AField&,float);
+  FluxSpeciesTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxMovement"))){
+  extern void FluxMovementTrial(AField&,float);
+  FluxMovementTrial(*this,Previous);return;
+ }
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxOpening"))){
   extern void FluxOpeningTrial(AField&,float);
   FluxOpeningTrial(*this,Previous);return;
@@ -186,6 +222,90 @@ void AField::Trial(float Previous){
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxRejoin"))){
   extern void FluxRejoinTrial(AField&,float);
   FluxRejoinTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxThreadGate"))){
+  extern void FluxThreadGateTrial(AField&,float);
+  FluxThreadGateTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxSignalWorks"))){
+  extern void FluxSignalWorksTrial(AField&,float);
+  FluxSignalWorksTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxRivetMotion"))){
+  extern void FluxRivetMotionTrial(AField&,float);
+  FluxRivetMotionTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxRivetGuard"))){
+  extern void FluxRivetGuardTrial(AField&,float);
+  FluxRivetGuardTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxWakeEngines"))){
+  extern void FluxWakeEnginesTrial(AField&,float);
+  FluxWakeEnginesTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxGlassMarshal"))){
+  extern void FluxGlassMarshalTrial(AField&,float);
+  FluxGlassMarshalTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxHammerworks"))){
+  extern void FluxHammerworksTrial(AField&,float);
+  FluxHammerworksTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxPressureworks"))){
+  extern void FluxPressureworksTrial(AField&,float);
+  FluxPressureworksTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxConvoyGiants"))){
+  extern void FluxConvoyGiantTrial(AField&,float);
+  FluxConvoyGiantTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxWeaponFinder"))){
+  extern void FluxTargetListTrial(AField&,float);
+  FluxTargetListTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxHearts"))){
+  extern void FluxHeartTrial(AField&,float);
+  FluxHeartTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxIsles"))){
+  extern void FluxIslesTrial(AField&,float);
+  FluxIslesTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxGlasswing"))){
+  extern void FluxGlasswingTrial(AField&,float);
+  FluxGlasswingTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxShellBeasts"))){
+  extern void FluxShellTrial(AField&,float);
+  FluxShellTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxCrossrail"))){
+  extern void FluxCrossrailTrial(AField&,float);
+  FluxCrossrailTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxPetTraining"))){
+  extern void FluxPetTrainingTrial(AField&,float);
+  FluxPetTrainingTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxSpellDesk"))){
+  extern void FluxSpellDeskTrial(AField&,float);
+  FluxSpellDeskTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxGardenTrial"))){
+  extern void FluxSpellGardenTrial(AField&,float);
+  FluxSpellGardenTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxRecasts"))){
+  extern void FluxRecastTrial(AField&,float);
+  FluxRecastTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxBondArts"))){
+  extern void FluxBondTrial(AField&,float);
+  FluxBondTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxGlass"))){
+  extern void FluxGlassTrial(AField&,float);
+  FluxGlassTrial(*this,Previous);return;
  }
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxOptics"))){
   extern void FluxOpticsTrial(AField&,float);
@@ -253,9 +373,28 @@ void AField::Trial(float Previous){
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxTheatreViews"))){FluxTheatreViews(*this,Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxFurnaceback"))){extern void FluxFurnacebackTrial(AField&,float);FluxFurnacebackTrial(*this,Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxRayvolt"))){extern void FluxRayvoltTrial(AField&,float);FluxRayvoltTrial(*this,Previous);return;}
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxArmature"))){
+  extern void FluxArmatureTrial(AField&,float);
+  FluxArmatureTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxAtelier"))){
+  FluxAtelierTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxArchipelago"))){
+  extern void FluxArchipelagoTrial(AField&,float);
+  FluxArchipelagoTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxHighwater"))){
+  extern void FluxHighwaterTrial(AField&,float);
+  FluxHighwaterTrial(*this,Previous);return;
+ }
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxAfterstormGuns"))){
   extern void FluxAfterstormGunsTrial(AField&,float);
   FluxAfterstormGunsTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxArmorShop"))){
+  extern void FluxArmorShopTrial(AField&,float);
+  FluxArmorShopTrial(*this,Previous);return;
  }
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxArmorer"))){
   extern void FluxArmorerTrial(AField&,float);
@@ -275,6 +414,10 @@ void AField::Trial(float Previous){
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxFocusHUD"))){
    extern void FluxSightTrial(AField&,float);
    FluxSightTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxTideplate"))){
+   extern void FluxTideplate(AField&,float);
+   FluxTideplate(*this,Previous);return;
  }
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxPassageMetal"))){
    extern void FluxPassageMetal(AField&,float);
@@ -307,6 +450,10 @@ void AField::Trial(float Previous){
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxSummitWorld"))){
    extern void FluxSummitWorldTrial(AField&,float);
    FluxSummitWorldTrial(*this,Previous);return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxCauseway"))){
+   extern void FluxCausewayTrial(AField&,float);
+   FluxCausewayTrial(*this,Previous);return;
  }
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxZephyrViews"))){
    extern void FluxZephyrTrial(AField&,float);
@@ -474,6 +621,10 @@ void AField::Trial(float Previous){
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxPortraits"))){FluxPortraitTrial(*this,Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxDeck"))){FluxFlightTest(*this,Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxTransit"))){FluxRelayfallTrial(*this,Previous);return;}
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxMantles"))){
+  extern void FluxMantleTrial(AField&,float);
+  FluxMantleTrial(*this,Previous);return;
+ }
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxRegalia"))){FluxRegaliaTrial(*this,Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxHorizon"))){FluxHorizonTrial(*this,Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxFieldKit"))){FluxFieldKitTrial(*this,Previous);return;}
@@ -493,6 +644,8 @@ void AField::Trial(float Previous){
   extern void FluxRehearsalTrial(AField&,float);
   FluxRehearsalTrial(*this,Previous);return;
  }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxKitBag"))){extern void FluxKitBagTrial(AField&,float);FluxKitBagTrial(*this,Previous);return;}
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxRangeHouse"))){extern void FluxRangeHouseTrial(AField&,float);FluxRangeHouseTrial(*this,Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxProofroom"))){ProofroomTest(Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxKiln"))){KilnTest(Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxReceiver"))){FluxReceiverTest(*this,Previous);return;}
@@ -503,8 +656,8 @@ void AField::Trial(float Previous){
   FluxDossierTrial(*this,Previous);return;
  }
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxBond"))){
-  extern void FluxBondTrial(AField&,float);
-  FluxBondTrial(*this,Previous);return;
+  extern void FluxMoonBondTrial(AField&,float);
+  FluxMoonBondTrial(*this,Previous);return;
  }
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxMentor"))){
   extern void FluxMentorTrial(AField&,float);
@@ -582,6 +735,7 @@ void AField::Trial(float Previous){
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxBreadcrumbs"))){FluxBreadcrumbTrial(*this,Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxFlank"))){FluxFlankTrial(*this,Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxBreakaway"))){FluxBreakawayTrial(*this,Previous);return;}
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxImpactCue"))){extern void FluxImpactCueTrial(AField&,float);FluxImpactCueTrial(*this,Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxBlindside"))){extern void FluxBlindsideTrial(AField&,float);FluxBlindsideTrial(*this,Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxVanguard"))){extern void FluxVanguardTrial(AField&,float);FluxVanguardTrial(*this,Previous);return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxAetherGuard"))){extern void FluxAetherGuardTrial(AField&,float);FluxAetherGuardTrial(*this,Previous);return;}
@@ -707,10 +861,16 @@ void AField::Trial(float Previous){
  Button(EKeys::Gamepad_FaceButton_Bottom,.92f);
  if(Tap(1.1f)){Check(Tree&&P->Rank(0)==1&&P->Rank(1)==1,TEXT("controller skill purchases"));Capture(TEXT("Gunner"));}
  Button(EKeys::Gamepad_FaceButton_Left,1.3f);
- Button(EKeys::Gamepad_FaceButton_Top,1.55f);
- if(Tap(1.75f)){Check(P->Spec==1&&P->Rank(0)==0,TEXT("separate loadouts"));Capture(TEXT("Medic"));}
- Button(EKeys::Gamepad_FaceButton_Top,1.95f);
- if(Tap(2.15f)){Check(P->Spec==2,TEXT("arcanist selected"));Capture(TEXT("Arcanist"));}
+ // The class desk replaced the old three-position specialization cycle.
+ // Exercise the actual controller browse and apply flow for both choices.
+ Button(EKeys::Gamepad_FaceButton_Top,1.41f);
+ Button(EKeys::Gamepad_DPad_Right,1.51f);
+ Button(EKeys::Gamepad_Special_Right,1.62f);
+ if(Tap(1.75f)){Check(!Classes.Active&&P->Calling()==FluxClasses::Medic&&P->Spec==1&&P->Rank(0)==0,TEXT("separate loadouts"));Capture(TEXT("Medic"));}
+ Button(EKeys::Gamepad_FaceButton_Top,1.80f);
+ Button(EKeys::Gamepad_DPad_Right,1.91f);
+ Button(EKeys::Gamepad_Special_Right,2.02f);
+ if(Tap(2.15f)){Check(!Classes.Active&&P->Calling()==FluxClasses::Arcanist&&P->Spec==2,TEXT("arcanist selected"));Capture(TEXT("Arcanist"));}
  Button(EKeys::Gamepad_FaceButton_Right,2.35f);
  if(Tap(2.5f)){P->BossKills=6;P->Relic=1;Capture(TEXT("Armory"));}
  Button(EKeys::Gamepad_FaceButton_Left,2.55f);

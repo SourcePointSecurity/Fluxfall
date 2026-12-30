@@ -1,12 +1,12 @@
 # Longreach • work 861–900
 
-Forty-six Unreal views · Interactive field atlas · [Field Orders](../Docs/Handbook/Orders.md) · [Blender studies](../Art/Longreach.md) · [Previous release](Nightglass.md)
+[Forty-six Unreal views](../Previews/Longreach.md) · [Interactive field atlas](../Previews/Atlas.html) · [Field Orders](../Orders.md) · [Blender studies](../Art/Longreach.md) · [Previous release](Nightglass.md)
 
 ## Take the upper route
 
 Read the painted chevrons, step onto a launch pad and face along the lane. Tap A or Space to fly. You can steer about two meters across the lane. Release the button and tap again to brake. For a quicker transfer, aim at the paired Windlass ring during the middle of the flight and tap jump. The transfer can replenish eight mana. You can also use the cross streets on foot.
 
-Watch the officer diamond when a squad forms. A Crossfire creates two angles, a Screen Push protects the leader and a Cover Relay staggers shots. You can stop an order by killing the officer or the rest of that squad. The [field guide](../Docs/Handbook/Orders.md) explains two more ways to respond.
+Watch the officer diamond when a squad forms. A Crossfire creates two angles, a Screen Push protects the leader and a Cover Relay staggers shots. You can stop an order by killing the officer or the rest of that squad. The [field guide](../Orders.md) explains two more ways to respond.
 
 ## Building a district
 

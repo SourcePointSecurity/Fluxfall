@@ -1,6 +1,6 @@
 # Solstice • Kora and Vale
 
-
+![Flight deck and action studies](SolsticeBoard.png)
 
 Kora wears a segmented lacquer shell, ceremonial split horns, braided high knot and flared plates moving with the thigh. Her crescent guard, wrist badge and lamellar lacing share a curved silhouette. The [Met's armor catalogue](https://www.metmuseum.org/art/collection/search/25587) informed choices of contrasting finishes and crest placement. Vale's offset glass eye sits under a graduated surveying arc. His paired stone arches, ventilated shoulders and relief marks continue into his constructor stone. The [Science Museum Group theodolite](https://collection.sciencemuseumgroup.org.uk/objects/co2248/altazimuth-theodolite-1775-1785) informed the two-axis sight. All geometry is original. The shared chassis uses Afterimage's socket, armored torso, boot and menu stand construction conventions.
 

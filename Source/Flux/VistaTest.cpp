@@ -8,6 +8,7 @@
 #include "UnrealClient.h"
 
 #if !UE_BUILD_SHIPPING
+#include "PolarGallery.h"
 namespace FluxVista
 {
 // Fixed selector witnesses. Wave 8 also distinguishes both migration paths.
@@ -18,6 +19,16 @@ constexpr FFixture Tour[]={
     {35,277922,2,TEXT("Saffron Viaduct")},
     {23,182894,3,TEXT("Orchid Reactor")}
 };
+
+// Restore the same active saves that owned these four bridge layouts. A
+// fresh sector now draws from the larger deck even at the same layout seed.
+static void RestoreHighline(UFluxSave& P,int Wave)
+{
+    P.Wave=Wave;
+    PolarGallery::Restore44(P);
+    P.DriftWave=P.RelayfallWave=0;
+    P.StormRosterWave=P.CarillonRosterWave=P.RootwakeRosterWave=P.SummitRosterWave=0;
+}
 
 struct FRun
 {
@@ -144,11 +155,12 @@ void AField::VistaTest(float Previous)
     {
         if(Clock<.12f)return;
         const bool Legacy=Run.Step==-2;
-        P->Wave=P->CacheWave=8;
+        FluxVista::RestoreHighline(*P,8);
         P->CacheMask=1;P->DistrictWave=Legacy?0:8;P->HighlineWave=0;
         Sector();Quiet();
         if(District!=(Legacy?TEXT("Ring Road"):TEXT("Floodgate")) || !Nav.Spans.IsEmpty() ||
-           P->CacheMask!=1 || P->HighlineWave!=0 || P->DistrictWave!=(Legacy?0:8) ||
+           LayoutSeed!=FluxVista::Tour[1].Layout || P->CacheWave!=8 || P->CacheMask!=1 ||
+           P->HighlineWave!=0 || P->DistrictWave!=(Legacy?0:8) || P->DriftWave || P->WildcoastWave ||
            Supplies.ContainsByPredicate([](const FSupply& Item){return Item.Type==4 && Item.CacheBit==1;}))
         {
             Finish(TEXT("pinned old selector or claimed cache changed"));return;
@@ -169,9 +181,10 @@ void AField::VistaTest(float Previous)
     {
         if(View==0)
         {
-            P->Wave=Fixture.Wave;
+            FluxVista::RestoreHighline(*P,Fixture.Wave);
             Sector();Quiet();
             if(District!=Fixture.Name || LayoutSeed!=Fixture.Layout || Nav.Spans.Num()!=Fixture.Crossings ||
+               P->DriftWave || P->RelayfallWave || P->CausewayWave || P->WildcoastWave ||
                P->HighlineWave!=P->Wave || P->DistrictWave!=P->Wave || P->CacheWave!=P->Wave || P->CacheMask!=0)
             {
                 Finish(TEXT("unexpected selector, cache or span count"));return;

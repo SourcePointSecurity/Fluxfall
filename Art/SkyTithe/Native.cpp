@@ -297,10 +297,14 @@ int main(int argc,char**argv)
  const int base=argc>2?atoi(argv[2]):757;
  const bool legacy=false,pinned=false,highline=false,drift=false,relayfall=false,undertow=false,longreach=false;
  const bool prior80=false,prior104=false,prior128=false,prior138=false,focus=false,onlyAir=false;
- const bool prior150=argc>3&&std::string(argv[3])=="furnace";
- const int expected=prior150?Zephyr::First:FluxDistrictCount;
- require(expected==(prior150?150:162));
- int scanned=0;
+ const std::string lineage=argc>3?argv[3]:"current";
+ const bool prior150=lineage=="furnace",prior162=lineage=="pinned162";
+ const bool onlyCoast=false,atlasCoast=lineage=="current";
+ require(prior150||prior162||atlasCoast);
+ static_assert(Glasshouse::Count==150&&Zephyr::Count==162&&Causeway::Count==192&&FluxDistrictCount==Causeway::Count);
+ const int expected=prior150?Glasshouse::Count:prior162?Zephyr::Count:Causeway::Count;
+ int scanned=0,coastal=0;
+ std::set<int> deck;
  int supplied=0,offered=0,supplyCount=0,cacheCount=0;
  std::set<int> scatterLayouts;
  int ok=0,eligible=0,seen=0,openings=0,walks=0;
@@ -312,6 +316,18 @@ int main(int argc,char**argv)
   const int s=j;
   /*Frontiers*/
   require(yard.District>=0&&yard.District<expected);
+  const auto layout=uint32(base)+7919u*uint32(s);
+  const int wanted=prior150?Glasshouse::Card(layout,s):prior162?Zephyr::Card(layout,s):Causeway::Card(layout,s);
+  require(yard.District==wanted);
+  const int coast=atlasCoast?Wildcoast::Plan(wanted):-1;
+  require(yard.Isles.Active()==Wildcoast::Valid(coast));
+  if(yard.Isles.Active()){require(yard.Isles.Id==coast);++coastal;}
+  require(deck.insert(wanted).second);
+  if(s%expected==0){
+   require(int(deck.size())==expected);
+   require(coastal==(atlasCoast?(s/expected)*Wildcoast::Count:0));
+   deck.clear();
+  }
   nav.Update(FVector::ZeroVector);
   FLane route;
   FVector front{580.+double((j*277)%621),148.+double((j*23)%71),1.};
@@ -409,6 +425,7 @@ int main(int argc,char**argv)
    if(j==3&&seeded)std::cout<<"Third sector "<<yard.District<<" A "<<route.A.X<<","<<route.A.Y<<" B "<<route.B.X<<","<<route.B.Y<<" C "<<route.C.X<<","<<route.C.Y<<"\n";
   }
  }
+ std::cout<<"Lineage "<<lineage<<" cards "<<expected<<" full decks "<<runs/expected<<" Wildcoast visits "<<coastal<<"\n";
  std::cout<<"Uncluttered "<<openings<<"/"<<runs<<"; 420cm/s traversals "<<walks<<"\n";
  std::cout<<"Seeded supplies "<<supplied<<"/"<<runs<<" layouts "<<scatterLayouts.size()<<" featured "<<offered<<"/"<<eligible<<"; placed "<<supplyCount<<" supplies, "<<cacheCount<<" caches\n";
  require(walks==supplied+ok&&races==walks*15&&aims==walks*10);

@@ -231,7 +231,9 @@ void Start(AField& F,FHostile& B)
         Echo(F,B,0,.68f);
         return;
     }
-    const int Threat=F.Dungeon.Final()?AuroraRoute::Grade(Zone,F.Dungeon.Visit.Risk!=0):FSummit::Zone(F)>=0?FSummit::Threat(F):(F.P->Wave>=112?2:F.P->Wave>=56?1:0);
+    const bool Loan=F.Practice&&!F.Proof.Active&&F.Story&&F.Story!=F.P&&F.Vault.TrialType==B.Type&&F.Vault.TrialWave==F.P->Wave;
+    const int Threat=Loan?FMath::Clamp(F.Vault.TrialFace,0,2):
+        F.Dungeon.Final()?AuroraRoute::Grade(Zone,F.Dungeon.Visit.Risk!=0):FSummit::Zone(F)>=0?FSummit::Threat(F):(F.P->Wave>=112?2:F.P->Wave>=56?1:0);
     A.Beat.Start(Zone,Threat);
     const int Venue=SummitPlan::Venue(F.GetWorld());
     A.Arena=(SummitPlan::Valid(Venue)&&Venue%3==Zone)||(F.Dungeon.Final()&&F.Dungeon.Visit.Zone==Zone);
@@ -328,7 +330,7 @@ static void Harm(AField& F,FHostile& B,float Power,const FVector& Source,bool To
     // the player. A wall that the player reaches during the windup counts.
     if(!Clear(F,B.At(182),Target)||!Clear(F,Source,Target))return;
     const float Since=F.SinceHit;
-    F.TakeHit(Power*SummitDuel::ThreatScale(A.Beat.Level),true);
+    F.TakeHit(Power*SummitDuel::ThreatScale(A.Beat.Level),true,{ImpactCue::EKind::Pattern,Source-F.GetActorLocation()});
     if(Since>=.26f&&F.SinceHit<=0.f)
     {
         ++A.Contacts;A.Hit=true;

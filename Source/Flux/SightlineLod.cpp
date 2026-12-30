@@ -40,6 +40,8 @@ bool Attach(AField& F,FHostile& B)
   Near+=int(Other.Sight.Tier==0);
   Shown+=int(Other.Sight.Tier==0||Other.Sight.Tier==1);
  }
+ B.Sight.Detail.Gain=FluxOutput::Signal(F.OutputCab.Applied.Flash);
+ B.Sight.Detail.Select(uint32(F.Seed),B.Type,B.Phase,uint32(F.Left));
  const auto D=Score(B,F.GetActorLocation(),F.GetControlRotation().Vector());
  const int Tier=(D<Close&&Near<CloseBudget&&Shown<VisibleBudget)?0:(D<Middle&&Shown<VisibleBudget)?1:2;
  for(int T=Tier;T<=2;T++)if(Bind(B,T))return true;

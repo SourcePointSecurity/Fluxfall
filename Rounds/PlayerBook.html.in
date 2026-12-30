@@ -94,10 +94,31 @@ kbd{display:inline-block;border-radius:4px;border:1px solid #38586e;border-botto
 .flow p,.gray{color:var(--dull)}
 .flow p{font-size:15.5px;margin:12px 0 0}
 .flow .tag{margin-bottom:11px}
-.choice{background:#071522;min-width:214px;border:1px solid var(--border);border-radius:5px;padding:3px}
-.choice button{color:var(--dull);flex:1;letter-spacing:0;border-radius:3px;padding:9px 14px}
+.flow section{display:flex;flex-direction:column}
+.flow section .extra{margin-top:auto;align-self:flex-start;padding:18px 0 3px;color:var(--wave);font-size:16px;font-weight:700}
+.fieldKit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 22px}
+.fieldKit a{display:grid;place-items:center;text-align:center;min-height:48px;background:#123041;border:1px solid #306170;border-radius:5px;text-decoration:none;color:var(--wave);font-size:16px;font-weight:650;padding:10px 8px}
+.fieldKit a:hover,.fieldKit a:focus-visible{color:#061b28;background:var(--wave)}
+@media(max-width:900px){.fieldKit{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.fieldKit{grid-template-columns:1fr}}
+.choice{background:#071522;min-width:240px;border:1px solid var(--border);border-radius:5px;padding:3px}
+.choice button{color:var(--dull);flex:1;white-space:nowrap;letter-spacing:0;border-radius:3px;padding:9px 14px}
 .choice button[aria-pressed=true]{background:#164245;color:#6effee}
 .slots{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.lookupBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lookupBar input,.lookupBar button{background:var(--slab);border:1px solid #37627e;border-radius:5px;padding:9px 14px;min-height:44px}
+.lookupBar input{flex:1 1 245px;min-width:0;max-width:480px}
+.lookupBar input::placeholder{color:var(--dull)}
+.lookupBar button{font-size:14px;font-weight:650;color:var(--wave)}
+.lookupBar button:hover:not(:disabled),.lookupBar button[aria-pressed="true"]{color:var(--shade);background:var(--wave)}
+.lookupBar button:disabled{color:var(--dull);cursor:default}
+#commandCount{font-weight:600;font-size:14px;color:var(--ink);margin-inline-start:auto}
+#padHint{color:var(--dull);font-size:14px;margin:10px 0 24px}
+.slots section{min-width:0}
+.slots dd{max-width:53%}
+.slots kbd{white-space:normal}
+@media(max-width:545px){.lookupBar input{flex-basis:calc(100% - 90px)}#commandCount{margin:0}}
+@media print{.lookupBar,#padHint{display:none}}
 .slots h3{font-size:18px;margin:0 0 9px}
 dl{margin:0}
 dl div{border-bottom:1px solid #1b3446;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:43px;padding:5px 0;font-size:14px}
@@ -173,7 +194,15 @@ dialog::backdrop{background:#03080fdb}
 #results small{display:block;color:#c3d3df;margin-top:5px;font-size:14px}
 mark{background:#abf8e9;color:#002830}
 #lightbox{width:min(1440px,96vw);max-width:none}
-#lightbox img{display:block;max-width:100%;max-height:calc(88vh - 76px);margin:auto}
+#lightbox img{display:block;max-width:100%;max-height:calc(88vh - 168px);margin:auto}
+#lightbox .modalTop{padding:10px 16px;gap:10px;flex-wrap:nowrap}
+#imageNav{display:flex;align-items:center;gap:12px;padding:10px 16px}
+#imageHelp{color:#d4e9f5;flex:1;font-size:15px}
+#imagePos{font:600 14px var(--mono);white-space:nowrap}
+#imageNav button{font-size:18px;border:1px solid #36647f;border-radius:5px;color:var(--wave);width:46px;height:42px;background:#10283a}
+#imageNav button:hover{color:var(--shade);background:var(--wave)}
+@media(max-width:640px){#imageNav{flex-wrap:wrap;justify-content:center}#imageHelp{flex-basis:100%}#lightbox img{max-height:calc(88vh - 260px)}}
+@media(max-height:520px){#lightbox img{max-height:70vh}#imageNav{padding-top:14px}}
 .skip{position:fixed;left:12px;top:-100px;z-index:100;background:var(--wave);color:var(--shade);padding:10px}
 .skip:focus{top:10px}
 footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
@@ -206,7 +235,7 @@ footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
      <div class="kicker">Field guide &nbsp; / &nbsp; 01</div>
      <h1>Your first deployment</h1>
      <p>Take back the city one sector at a time. Pair gunfire with spells and keep every weapon you find, even after a defeat.</p>
-     <div class="btns"><a class="link" href="#controls">See controls</a><a class="link alt" href="#roster">Meet the crew</a><a href="#expedition">Plan a keep</a></div>
+     <div class="btns"><a class="link" href="#controls">See controls</a><a class="link alt" href="#roster">Meet the crew</a><a href="#expedition">Plan a keep</a><a href="%%NOTES%%">What’s new in %%VERSION%%</a></div>
     </div>
    </div>
   </section>
@@ -214,21 +243,30 @@ footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
    <section class="band">
     <div class="spread"><h2>From the title to your first drop</h2><a href="#read/README">Full quick start →</a></div>
     <div class="flow">
-     <section><div class="tag">01 &nbsp; Set up</div><h3>Open Flux.exe</h3><p>Extract the full Windows ZIP to a fresh folder. Keep <strong>Engine</strong> and <strong>Flux</strong> beside the launcher. Use Windows x64 with DirectX 12 and Shader Model 6.</p></section>
-     <section><div class="tag">02 &nbsp; Deploy</div><h3>Choose a journey</h3><p>At the title choose <a href="#read/Outrider">Campaign, PvE Expedition or Swarm</a>. Confirm with <strong data-pad="A" data-key="Enter">A</strong> and pick a slot. Try <a href="#roster/vega">Vega</a> for sustained fire or <a href="#roster/moss">Moss</a> for protection. Press <strong data-pad="A" data-key="Space">A</strong> to deploy. Want to practice first? Press <strong data-pad="X" data-key="T">X</strong> for the Proofroom.</p></section>
-     <section><div class="tag">03 &nbsp; Upgrade</div><h3>Keep your first find</h3><p>Clear the horde and the boss. Loot goes straight to your armory. Open it with <strong data-pad="Menu" data-key="Tab">Menu</strong>. Choose a weapon and press <strong data-pad="A" data-key="Enter">A</strong> to equip it.</p></section>
+     <section><div class="tag">01 &nbsp; Set up</div><h3>Open Flux.exe</h3><p>Extract the full Windows ZIP to a fresh folder. Keep <strong>Engine</strong> and <strong>Flux</strong> beside the launcher. Use Windows x64 with DirectX 12 and Shader Model 6.</p><a class="extra" href="%%TOOLS%%Checkpoint.html">Back up your slots ↗</a></section>
+     <section><div class="tag">02 &nbsp; Deploy</div><h3>Choose a journey</h3><p>At the title choose <a href="#read/Outrider">Campaign, PvE Expedition or Swarm</a>. Confirm with <strong data-pad="A" data-key="Enter">A</strong> and pick a slot. Try <a href="#roster/vega">Vega</a> for sustained fire or <a href="#roster/moss">Moss</a> for protection. Press <strong data-pad="A" data-key="Space">A</strong> to deploy. Want to practice first? Press <strong data-pad="X" data-key="T">X</strong> for the Proofroom.</p><a class="extra" href="%%TOOLS%%FirstSector.html">Compare starting builds ↗</a></section>
+     <section><div class="tag">03 &nbsp; Upgrade</div><h3>Keep your first find</h3><p>Clear the horde and the boss. Loot goes straight to your armory. Open it with <strong data-pad="Menu" data-key="Tab">Menu</strong>. Choose a weapon and press <strong data-pad="A" data-key="Enter">A</strong> to equip it.</p><a class="extra" href="%%JUMPS%%">Watch two jump lessons ↗</a></section>
     </div>
    </section>
    <section id="controls" class="band">
     <div class="spread"><div><div class="kicker">Quick reference</div><h2>Controls</h2></div>
      <div class="choice" role="group" aria-label="Input type"><button type="button" id="pad" aria-pressed="true">Controller</button><button type="button" id="kb" aria-pressed="false">Keyboard</button></div>
     </div>
+    <div class="lookupBar" role="search" aria-label="Find a control">
+     <input id="controlQuery" type="search" maxlength="64" aria-label="Filter controls" aria-controls="commands" placeholder="Find an action or button" autocomplete="off">
+     <button type="button" id="clearLookup" aria-controls="commands">Clear</button>
+     <button type="button" id="pickButton" aria-pressed="false" aria-controls="commands">Identify a button</button>
+     <span id="commandCount" role="status"></span>
+    </div>
+    <p id="padHint" role="status"></p>
     <div class="slots" id="commands"></div>
     <p class="instructions" id="advice"></p>
+    <p class="instructions">Prefer a fixed minimap? Open <strong data-pad="View" data-key="O">View</strong>, then <strong data-pad="X" data-key="R">X</strong> for Audio &amp; display. Press <strong data-pad="R3" data-key="N">R3</strong> for North up or <strong data-pad="L3" data-key="H">L3</strong> for Bold map. Press <strong data-pad="A" data-key="Enter">A</strong> to apply. <a href="%%TOOLS%%Bearings.html">Try both views in 12 minimap drills ↗</a></p>
     <p class="instructions">Try <strong>Chain Lightning</strong> and <strong>Fireball</strong> on one target within three seconds to trigger Plasma. Mana replenishes automatically. <a href="#read/Arcanum">Explore the eight spell schools →</a></p>
    </section>
    <section id="expedition" class="band">
     <div class="spread"><div><div class="kicker">PvE Expedition</div><h2>Plan your next keep</h2></div><a href="#read/TripFinder">Find a saved trip →</a></div>
+    <p>Choosing an operator and class? Open the <a href="%%PLAYBOOK%%">Expedition playbook</a> to compare ten builds, watch 40 actions and plan a first Keep.</p>
     <div class="hunt">
      <form id="routePlan" autocomplete="off">
       <label>Current sector<input id="runSector" type="number" value="1" min="1" max="100000000" step="1" inputmode="numeric" required></label>
@@ -269,17 +307,29 @@ footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
  </div>
  <div class="wrap" data-view="tools" hidden>
   <div class="section"><div class="kicker">Build lab</div><h1>Planning tools</h1><p class="intro">Try combinations offline. These tools leave your campaign untouched. Use your browser’s Back button to return to the manual.</p></div>
+  <nav class="fieldKit" aria-label="Practice and save tools">
+   <a href="%%TOOLS%%FirstSector.html">Starting builds ↗</a>
+   <a href="%%TOOLS%%Bearings.html">Minimap drills ↗</a>
+   <a href="%%JUMPS%%">Jump lessons ↗</a>
+   <a href="%%TOOLS%%Checkpoint.html">Back up saves ↗</a>
+  </nav>
   <div class="cards">
    <a href="%%TOOLS%%Arsenal.html"><span class="tag">01 &nbsp; Weapons</span><strong>Arsenal</strong><span>Compare %%WEAPONS%% weapons. Look up firing patterns, level gates and signature effects.</span></a>
    <a href="%%TOOLS%%Crew.html"><span class="tag">02 &nbsp; Operators</span><strong>Crew</strong><span>Compare all %%OPERATORS%% powers and spend a sample talent budget.</span></a>
    <a href="%%TOOLS%%Spellbook.html"><span class="tag">03 &nbsp; Magic</span><strong>Spellbook</strong><span>Pair two schools, inspect the branches and choose your equipment.</span></a>
-   <a href="%%TOOLS%%Atlas.html"><span class="tag">04 &nbsp; Routes</span><strong>District atlas</strong><span>Explore 162 district plans, spot indoor caches and rehearse crossings.</span></a>
+   <a href="%%TOOLS%%Atlas.html"><span class="tag">04 &nbsp; Routes</span><strong>District atlas</strong><span>Explore 350 district plans, spot indoor caches and rehearse crossings.</span></a>
    <a href="%%TOOLS%%Workshop.html"><span class="tag">05 &nbsp; Craft</span><strong>Workshop</strong><span>Preview traits and rewards before you commit your Alloy and Sparks.</span></a>
-   <a href="%%TOOLS%%Partners.html"><span class="tag">06 &nbsp; Pets</span><strong>Field partners</strong><span>Try all five pets. Plan two finishers and see how medals improve your paired perk.</span></a>
+   <a href="%%TOOLS%%Partners.html"><span class="tag">06 &nbsp; Pets</span><strong>Field partners</strong><span>Try all ten pets. Plan two finishers and see how medals improve your paired perk.</span></a>
+   <a href="%%TOOLS%%Gunsmith.html"><span class="tag">07 &nbsp; Fittings</span><strong>Gunsmith</strong><span>Fit a firearm, rotate it and compare two builds. Bring the design code into your game.</span></a>
+   <a href="%%TOOLS%%Classes.html"><span class="tag">08 &nbsp; Training</span><strong>Class planner</strong><span>Play all three actions, then compare 96 classes, alternate casts and follow-ups.</span></a>
+   <a href="%%TOOLS%%Contacts.html"><span class="tag">09 &nbsp; Enemies</span><strong>Enemy tactics</strong><span>Recognize winged attackers and transforming machines. Pick your moment to interrupt.</span></a>
+   <a href="%%TOOLS%%Armorer.html"><span class="tag">10 &nbsp; Armor</span><strong>Armorer</strong><span>Rotate your operator, try on a full suit and compare protection, spell power and handling.</span></a>
+   <a href="%%TOOLS%%EdgeArts.html"><span class="tag">11 &nbsp; Melee</span><strong>Melee trainer</strong><span>Follow a thrown blade, time a counter and compare 48 techniques across 288 weapons.</span></a>
+   <a href="%%TOOLS%%Wardens.html"><span class="tag">12 &nbsp; Bosses</span><strong>Warden drills</strong><span>Read the windup, trace a safe route and practice all 54 fights offline.</span></a>
   </div>
  </div>
  <div class="wrap" data-view="gallery" hidden>
-  <div class="section"><div class="kicker">In the field</div><h1>Game gallery</h1><p class="intro">%%GALLERY%% views from Unreal. These captures use staged encounters and scripted controls. Choose an image to inspect it.</p></div>
+  <div class="section"><div class="kicker">In the field</div><h1>Game gallery</h1><p class="intro">%%GALLERY%% views from Unreal. These captures use staged encounters and scripted controls. Open an image for a closer look. Use the arrows to browse.</p></div>
   <div class="gallery" id="photos"></div>
  </div>
 </main>
@@ -288,7 +338,9 @@ footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
  <div class="modalTop"><input id="query" type="search" placeholder="Search for a spell, weapon or control" aria-label="Search every guide" autocomplete="off" maxlength="140"><button type="button" class="close">Close</button></div>
  <div id="total" role="status" class="cap"></div><div id="results"></div>
 </dialog>
-<dialog id="lightbox" aria-labelledby="caption"><div class="modalTop spread"><strong id="caption"></strong><button type="button" class="close">Close</button></div><img id="frame" alt=""></dialog>
+<dialog id="lightbox" aria-labelledby="caption"><div class="modalTop spread"><strong id="caption"></strong><button type="button" class="close">Close</button></div><img id="frame" alt="" aria-describedby="imageHelp">
+ <div id="imageNav"><p id="imageHelp"></p><button type="button" id="backImage" aria-label="Previous image">←</button><span id="imagePos" role="status"></span><button type="button" id="nextImage" aria-label="Next image">→</button></div>
+</dialog>
 <script type="application/json" id="data">%%DATA%%</script>
 
 <script>
@@ -300,7 +352,84 @@ const node=(el,text,cl)=>{const item=document.createElement(el);if(text!==undefi
 const two=i=>String(i).padStart(2,'0');
 const link=(to,title,cl)=>{const a=node('a',title,cl);a.href='#'+to;return a};
 const active=(e,yes)=>{if(yes)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current')};
+// The handbook only polls the Gamepad API during an explicit single-button lookup.
+// Keep this list in W3C standard gamepad order. Nonstandard layouts use text search.
+const padLabels=['A','B','X','Y','LB','RB','LT','RT','View','Menu','L3','R3','D-pad up','D-pad down','D-pad left','D-pad right'];
+const controlQuery=$('controlQuery'),pickButton=$('pickButton'),padHint=$('padHint');
+const terms=s=>s.toLowerCase().replace(/[←↑→↓]/g,ch=>' '+['left','up','right','down']['←↑→↓'.indexOf(ch)]+' ')
+ .replace(/d[\s-]?pad/g,'dpad').replace(/\bstart\b/g,'menu').replace(/\bescape\b/g,'esc')
+ .match(/[a-z0-9]+/g)||[];
+function filterControls(){
+ const keys=$('kb').getAttribute('aria-pressed')==='true';
+ const query=terms(controlQuery.value);
+ let hits=0,allRows=0;
+ for(const card of $('commands').children){
+  let matches=0;
+  const heading=terms(card.firstChild.textContent);
+  for(const row of card.lastChild.children){
+   const action=terms(row.firstChild.textContent),key=row.lastChild.textContent,buttons=terms(key);
+   if(!keys&&/[←↑→↓]/.test(key))buttons.push('dpad');
+   if(keys&&buttons.includes('ctrl'))buttons.push('control');
+   if(keys&&buttons.includes('wasd'))buttons.push('w','a','s','d');
+   const words=[...heading,...action,...buttons];
+   if(!keys&&query.length===1&&['menu','view'].includes(query[0])){row.hidden=!buttons.includes(query[0]);}
+   else row.hidden=!query.every(q=>q.length===1||/^[lr][bt3]$/.test(q)?buttons.includes(q):words.some(w=>w.startsWith(q)));
+   matches+=Number(!row.hidden);allRows++;
+  }
+  card.hidden=!matches;hits+=matches;
+ }
+ $('commandCount').textContent=!hits?'No matches. Try another control.':hits===allRows?hits+' controls':hits+' of '+allRows+' controls';
+ $('clearLookup').disabled=!controlQuery.value;
+}
+const lookupPrompt='Search by action or button. Try X, R3 or minimap.';
+let lookupFrame=0;
+function stopLookup(message=lookupPrompt){
+ if(lookupFrame)cancelAnimationFrame(lookupFrame);
+ lookupFrame=0;pickButton.textContent='Identify a button';pickButton.setAttribute('aria-pressed','false');
+ padHint.textContent=message;
+}
+function listenButton(){
+ if(lookupFrame){stopLookup();return}
+ input(false);
+ const deadline=performance.now()+20000,armed=new Set();
+ pickButton.textContent='Cancel lookup';pickButton.setAttribute('aria-pressed','true');
+ let state='';
+ const tell=msg=>{if(msg!==state){state=msg;padHint.textContent=msg}};
+ function scan(){
+  if(performance.now()>=deadline){stopLookup('Lookup ended. Try again or type the button name.');return}
+  let pads;
+  try{pads=Array.from(navigator.getGamepads()).filter(p=>p?.connected)}
+  catch{stopLookup('Controller access is unavailable in this browser. Type a button name instead.');return}
+  const standard=pads.filter(p=>p.mapping==='standard'&&p.buttons.length>=16);
+  for(const id of armed)if(!standard.some(p=>p.index===id))armed.delete(id);
+  if(!standard.length)tell(pads.length?'This controller has a custom layout. Type the button name or connect a standard pad.':'Connect a controller. Tap a button to wake it, then release.');
+  else{
+   let ready=false,down=false;
+   for(const pad of standard){
+    let pressed=[];
+    for(let i=0;i<16;i++)if(pad.buttons[i].pressed||pad.buttons[i].value>.55)pressed.push(i);
+    if(!pressed.length){armed.add(pad.index);ready=true;continue}
+    down=true;
+    if(pressed.length!==1){armed.delete(pad.index);continue}
+    if(!armed.has(pad.index))continue;
+    const label=padLabels[pressed[0]];
+    controlQuery.value=label;filterControls();stopLookup('Showing '+label+' on the default layout, including button combinations.');return;
+   }
+   tell(ready&&!down?'Press one button, trigger or stick click.':'Release all buttons and triggers first.');
+  }
+  lookupFrame=requestAnimationFrame(scan);
+ }
+ lookupFrame=requestAnimationFrame(scan);
+}
+pickButton.onclick=listenButton;
+controlQuery.oninput=()=>{stopLookup();filterControls()};
+$('clearLookup').onclick=()=>{stopLookup();controlQuery.value='';filterControls();controlQuery.focus()};
+controlQuery.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();stopLookup();controlQuery.value='';filterControls()}};
+window.addEventListener('blur',()=>stopLookup());
+window.addEventListener('pagehide',()=>stopLookup());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLookup()});
 function input(keys){
+ stopLookup();
  $('pad').setAttribute('aria-pressed',String(!keys));$('kb').setAttribute('aria-pressed',String(keys));
  all('[data-pad]').forEach(e=>e.textContent=keys?e.dataset.key:e.dataset.pad);
  $('commands').replaceChildren();
@@ -311,6 +440,7 @@ function input(keys){
    row.append(node('dt',action),key);d.append(row);
   }
  }
+ filterControls();
  $('advice').textContent=keys?'The two mouse buttons control aiming and shooting. Keys 1 and 2 cast your equipped spells. Press O for controller, sound and display settings.':'Arrows mean D-pad directions. L3 and R3 mean clicking the left and right sticks. Release LT before using Heal or Nova. Press View for settings and controller calibration.';
 }
 $('pad').onclick=()=>input(false);$('kb').onclick=()=>input(true);input(false);
@@ -410,13 +540,29 @@ function read(name,section){
  $('outline').scrollTop=0;
 }
 $('print').onclick=()=>window.print();
+let showing=0;
+function openImage(i){
+ showing=(i+gallery.length)%gallery.length;
+ const g=gallery[showing],dialog=$('lightbox');
+ $('frame').src=g.frame;$('frame').alt=g.title;
+ $('caption').textContent=g.title;$('imageHelp').textContent=g.sub;
+ $('imagePos').textContent=(showing+1)+' / '+gallery.length;
+ if(!dialog.open)dialog.showModal();
+}
+$('backImage').onclick=()=>openImage(showing-1);
+$('nextImage').onclick=()=>openImage(showing+1);
+$('lightbox').onkeydown=e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ const delta={ArrowLeft:-1,ArrowRight:1}[e.key];
+ if(delta){e.preventDefault();openImage(showing+delta)}
+};
 function showGallery(){
  if($('photos').childElementCount)return;
- for(const g of gallery){
+ for(const [i,g] of gallery.entries()){
   const fig=node('figure'),b=node('button'),image=node('img'),note=node('figcaption');
   b.setAttribute('aria-label','Enlarge '+g.title);
   image.alt=g.title;image.loading='lazy';image.src=g.frame;
-  b.onclick=()=>{$('frame').src=g.frame;$('frame').alt=g.title;$('caption').textContent=g.title;$('lightbox').showModal()};
+  b.onclick=()=>openImage(i);
   b.append(image,node('span','↗','full'));note.append(node('strong',g.title),g.sub);fig.append(b,note);$('photos').append(fig);
  }
 }
@@ -460,16 +606,18 @@ function runSearch(){
  }
  results.scrollTop=0;
 }
-function ask(){search.showModal();runSearch();query.focus();query.select()}
+function ask(){stopLookup();search.showModal();runSearch();query.focus();query.select()}
 $('openSearch').onclick=ask;query.oninput=runSearch;
 query.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();search.close();return}if(e.key==='Enter'){e.preventDefault();results.querySelector('a')?.click()}};
 for(const b of all('dialog .close'))b.onclick=()=>b.closest('dialog').close();
 document.addEventListener('keydown',e=>{
- if(search.open||$('lightbox').open||e.altKey)return;
+ if(search.open||$('lightbox').open||e.altKey||e.target===controlQuery)return;
+ if(lookupFrame&&e.key==='Escape'){stopLookup();return}
  if(e.key==='/'||(e.key.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey))){e.preventDefault();ask()}
 });
 let last='';
 function navigate(){
+ if(lookupFrame)stopLookup();
  let [view,arg,place]=location.hash.slice(1).split('/');
  const controls=view==='controls'||view==='expedition'?view:null;
  if(!all('[data-view]').some(el=>el.dataset.view===view))view='start';

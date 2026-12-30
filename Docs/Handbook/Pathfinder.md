@@ -75,3 +75,7 @@ Each sigil occupies the school's catalyst slot. Compare what you give up before 
 | Zenith | Sidestep or break sight. | Skytrace restores up to six mana and removes up to 1.5 s from evade cooldown on a hit at 16 m or farther, or from a shot launched airborne. |
 
 Try lightning into a close rifle burst with Furnace. For a ranged recovery build, try an ice storm followed by a distant marksman shot with Skytrace. Switching catalysts or changing the spell bindings clears active opportunities. All previously collected catalysts remain available.
+
+## Development
+
+[Unreal captures](../Albums/Pathfinder.md) and [verification notes](../../Rounds/Pathfinder.md)

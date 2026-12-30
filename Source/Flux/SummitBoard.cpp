@@ -1,15 +1,16 @@
 #include "Summit.h"
 #include "Field.h"
+#include "Highcourt.h"
 #include "AudioFX.h"
 #include "GameFramework/PlayerController.h"
 
 void FSummit::List(const UFluxSave& P)
 {
  Offers.Reset();Index=0;Pick=INDEX_NONE;
- bool Found[64]{};
+ bool Found[Arsenal::ModelCount]{};
  for(int Id:P.Owned)if(Id>=0&&Id<P.GunCount()){
   const int Family=P.Gun(Id).Model;
-  if(Family>=0&&Family<64)Found[Family]=true;
+  if(Family>=0&&Family<Arsenal::ModelCount)Found[Family]=true;
  }
  const unsigned Seed=Driftbound::Mix(unsigned(P.CampaignSeed)^unsigned(SummitRules::Wins(P,Row))*0x25c4b763u);
  int Rank=-1;unsigned Tie=0;
@@ -19,7 +20,7 @@ void FSummit::List(const UFluxSave& P)
   if(!SummitRules::Available(P,Row,Id))continue;
   const int Pos=Offers.Add(Id);
   const int Model=P.Gun(Id).Model;
-  const int Value=P.Owned.Contains(Id)?int(P.Roll(Id).Favorite):Found[Model]?2:3;
+  const int Value=P.Owned.Contains(Id)?int(P.Roll(Id).Favorite):Model>=0&&Model<Arsenal::ModelCount&&Found[Model]?2:3;
   const unsigned Key=Driftbound::Mix(Seed^unsigned(Id));
   if(Value>Rank||(Value==Rank&&Key>Tie)){
    Rank=Value;Tie=Key;Pick=Id;Index=Pos;
@@ -93,6 +94,7 @@ bool FSummit::Input(AField& F,APlayerController& PC,float Dt)
  if(Pair.Review){
   if(Tap(EKeys::Gamepad_FaceButton_Bottom,EKeys::SpaceBar)||PC.WasInputKeyJustPressed(EKeys::Enter)){
    if(TandemRun::Book(P,Row,Risk,Pick,true)){
+    P.HighcourtTicket=Highcourt::Summit(Row,Risk)+1;
     F.Store();F.Sector();Fence(F,PC);FluxSound(F.GetWorld(),521);
    }else FluxSound(F.GetWorld(),13);
   }
@@ -149,6 +151,7 @@ bool FSummit::Input(AField& F,APlayerController& PC,float Dt)
    else Tell(TEXT("No eligible target. Return and continue the route."));
    return true;
   }
+  P.HighcourtTicket=Highcourt::Summit(Row,Risk)+1;
   F.Store();F.Sector();Fence(F,PC);
   F.Message(TEXT("Optional seals   /   Stand in each for 0.8s"),450);
  }

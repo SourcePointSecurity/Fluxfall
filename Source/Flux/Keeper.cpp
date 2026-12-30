@@ -81,7 +81,7 @@ static void Impact(AField& F,FHostile& B,double From,double To)
        !Clear(F,B.At(186),F.GetActorLocation()))return;
     A.Hit=true;
     ++A.Contacts;
-    F.TakeHit(Power(C.Stage,C.Level>0),true);
+    F.TakeHit(Power(C.Stage,C.Level>0),true,{ImpactCue::EKind::Pattern,B.Pos-F.GetActorLocation()});
 }
 static void StepPart(AField& F,FHostile& B,float Dt)
 {

@@ -23,3 +23,8 @@ The larger exterior sign and the smaller display inside tell the same story. Loo
 ## Fight around a doorway
 
 An amber rail on a shooter signals an incoming attack. Break sight before it closes to make the attacker spend its recovery. Hitting a gunner can force a short retreat behind the door frame. Move across the opening to avoid getting pinned. Ground enemies can follow around the jamb. A bright marker signals a delayed arrival if an enemy has to enter in plain view.
+
+## Development
+
+[In-game gallery](../Albums/Galleria.md) · [Technical notes](../../Rounds/Galleria.md)
+

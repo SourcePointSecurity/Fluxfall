@@ -11,5 +11,9 @@ namespace EscortMetal
 bool Set(UProceduralMeshComponent& Part,const FString& Name,int32 Tier,UMaterialInstanceDynamic* Lamp=nullptr);
 // Bind both Name and Name_lo. Require matching presence of the moving mark.
 bool Pair(UProceduralMeshComponent& Part,const FString& Name,int32 Tier,UMaterialInstanceDynamic* Lamp=nullptr);
+// Five pigments (#995bc0..#995bc4) replace shell, ridge, shade, vane and rim
+// before local surface wear. Original mesh cache remains palette independent.
+bool TintedPair(UProceduralMeshComponent& Part,const FString& Name,UMaterialInstanceDynamic* Lamp,
+                const FColor (&Pigments)[5]);
 void Detail(UProceduralMeshComponent& Part,bool Low);
 }

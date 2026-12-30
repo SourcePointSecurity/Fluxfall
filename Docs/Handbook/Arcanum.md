@@ -1,6 +1,62 @@
 # Arcanum field guide
 
-**Start with Chain Lightning and Fireball.** Aim at a visible enemy in a crowd and cast Chain Lightning to interrupt attacks. Send a Fireball into the group while the enemies are stunned. Both schools are ready from the start. Ice Storm, Spirit Wolf, Undertide, Moon Gate, Thornwake and Sun Lens can replace either one immediately. [Preview all eight schools](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Spellbook.html).
+**Start with Chain Lightning and Fireball.** Aim at a visible enemy in a crowd and cast Chain Lightning to interrupt attacks. Send a Fireball into the group while the enemies are stunned. Both schools are ready from the start. Ice Storm, Spirit Wolf, Undertide, Moon Gate, Thornwake and Sun Lens can replace either one immediately. [Preview all eight schools](https://sourcepointsecurity.github.io/Fluxfall/guide/#spells).
+
+## Watch a spell before binding it
+
+Open the Spellbook with **LT + D-pad up** or **G**. Select a school and highlight a skill. Flick the **right stick up**, press **J** or click **Watch spell**. The player shows the school in combat, its MK 2 follow-up and a note on your highlighted skill. Try **Moon Gate** to see how a gun hit sends a blade at the target.
+
+The same shortcut works on Legendary Foci, Vanguard Sigils and Moonwell. Those pages show the base spell. Your equipped modifiers can change what happens on the next cast. **A / Space** pauses, **D-pad left or right** steps through the action, **X / R** replays and **B / Esc** returns to the same selection. See the [preview controls](Skills.md#preview-an-operator) for still images and autoplay.
+
+## Practice a combo
+
+From the title screen, press **X / T** for the Practice Range, then **R3 / G** at the loan desk for the [Spell Garden](RangeHouse.md). Pick two spells and a pet. The preview shows the recast for each slot and the Canticle that ends with the right spell. **X** reverses the order. Choose **A / Enter** to start.
+
+Try **1, Z, 2** against the cluster for Iron Comet, then repeat **1** for Live Wire while the recast bar is visible. Watch the counters for casts, recasts, Canticles and pet assists. Use **D-pad right / M** to reopen the Garden desk. Your school and companion builds here last until you leave the Garden.
+
+## Recasts
+
+Cast a school **twice** to reach **MK 2**. On the second cast, watch its slot change to the name of a follow-up. After the short casting animation, **press the same spell again** while the colored bar drains. You have 2.5 seconds to aim and decide. Release the bumper between presses. Keeping LT held is fine. On keyboard, tap **1** or **2** again.
+
+For an early combination, cast Chain Lightning into a crowd, move the reticle along the lane they occupy and tap the same spell for **Live Wire**. The electric lane stays put after you move your aim. Drop a **Cinder Wall** across a doorway to catch enemies as they enter. Each school has its own opportunity, so either one can wait while you cast the other.
+
+| School | MK 2 follow-up | Mana | MK 5 upgrade |
+| --- | --- | ---: | --- |
+| Chain Lightning | **Live Wire** shocks a lane twice. | 8 | A third shock |
+| Fireball | **Cinder Wall** burns a line across the ground four times. | 12 | Six burns |
+| Ice Storm | **Cold Front** sweeps a fan of ice ahead of you, freezing each regular enemy once. | 10 | Wider fan |
+| Spirit Wolf | **Pounce** sends a spirit leaping at a visible enemy up to 26 m away. It also strikes the pack around that enemy. | 12 | A second swipe |
+| Undertide | **Geyser** erupts twice from the ground at your aim point, staggering ordinary foes. | 10 | A third surge |
+| Moon Gate | **Eclipse** follows you for two seconds. Each new enemy hit grants up to 2.5% of maximum health as shield, for up to four enemies. | 8 | Radius grows from 3.95 m to 5.65 m |
+| Thornwake | **Needle Nest** grows a turret that fires three shots at the nearest exposed enemy within 21 m. | 14 | Five shots |
+| Sun Lens | **Sun Mirror** throws a piercing disk that flies back to its starting point. | 12 | The return also deals damage |
+
+The regular cooldown keeps counting down. A successful recast costs the listed mana once. Insufficient mana, a blocked leap or an invalid planting spot leaves the opportunity open for the remaining time. Holding the input never repeats a spell. Menus pause the timer. Rebinding the slot, changing operators and leaving combat cancel the opportunity.
+
+Follow-ups inherit the original cast's damage scaling. They cannot earn a second dose of school XP or trigger new pet links, spell pairs or Canticles. They can still kill enemies and earn ordinary kill rewards. Bosses take reduced follow-up damage and resist the control effects. Both slots can be active during the same Canticle sequence.
+
+## Canticles
+
+For a first try, look for two enemies standing together. Cast **Chain Lightning** with **LT + LB / 1**. Activate your operator power with **D-pad down / Z** within six seconds. Now point at the ground between them and cast **Fireball** with **LT + RB / 2** within the next six seconds. An **Iron Comet** drops on that spot about two-thirds of a second later. Try Fireball first and Chain Lightning last to send an extra volley of lightning through a crowd instead.
+
+The spell that **finishes** the sequence determines the effect from MK 1. At MK 3 the **opening** school contributes another benefit. Reaching MK 6 with the finishing school upgrades its effect. The spellbook shows both roles for your selected school. All eight schools work in either slot, giving 56 possible orders.
+
+| School | MK 1 finish | MK 3 opening bonus | MK 6 finish |
+| --- | --- | --- | --- |
+| Chain Lightning | **Bellstorm** arcs to four different targets | Stagger regular enemies | Up to six targets |
+| Fireball | **Iron Comet** hits after a short delay | 18% more finisher damage | Two more impacts to the sides where space allows |
+| Ice Storm | **Winter Crown** freezes a ring twice | Gain a shield worth 10% of max health | Three pulses |
+| Spirit Wolf | **Starling** summons a hawk for three shots | Heal 6% of max health on the first damaging hit | Five shots |
+| Undertide | **Twin Tide** sweeps in from both sides | Recover 12 mana on the first damaging hit | A final blast at the center |
+| Moon Gate | **Moon Mirror** adds a 12% shield and returns up to three incoming bolts over 3.5 seconds | Shorten power cooldown by two seconds | Return up to five bolts |
+| Thornwake | **Briar Choir** snares regular enemies entering a grove | Stop up to two nearby incoming bolts | A final blast when the trap closes |
+| Sun Lens | **Noon Lance** pierces targets along your aim | Finisher deals 30% more damage against bosses | Two additional rays fan outward |
+
+Both spells still cost mana and use their normal cooldowns. The power must actually activate. Missed inputs, recalls and abilities waiting for a valid target don't start the second timer. The countdown pauses in menus. Changing the pair or operator, returning home, ending the sector or dying clears the sequence. Canticles work in live runs across all three modes and in the unscored Spell Garden. Timed range drills and the Rehearsal keep them disabled.
+
+Watch the little elemental dial near a surviving enemy's shoulder. It drains over **three seconds**. Hit that enemy with a second school before it empties to trigger a reaction. Chain Lightning and Fireball give Plasma, a 40% damage bonus on the reacting hit. The left half of the burst shows the first element and the right half shows the second. You can land the reaction and earn a Canticle in the same attack.
+
+The dials show up on as many as four visible targets at a time. Flash intensity controls their brightness. The extra Canticle hits never trigger another reaction or earn another cast of mastery. Cover and projected shields can stop the extra attacks. Bosses resist the added control effects.
 
 ## Hunt the specialists
 
@@ -31,19 +87,25 @@ Four steps unlock a permanent focus. **A / Enter** equips it and **X / R** clear
 |---|---|---|
 | Cast left spell | Hold LT, tap LB | 1 |
 | Cast right spell | Hold LT, tap RB | 2 |
+| Activate operator power | D-pad down | Z |
 | Open spellbook | Hold LT, tap D-pad up | G |
 | Heal | LB without LT | E |
-| Nova | RB without LT | F |
+| Nova | RB without LT in the default layout | F |
+
+With the [Bumper melee layout](Edges.md), press R3 for Nova. If the Quickdraw wheel is on, hold LT and click R3. The wheel is disabled in the Practice Range. **LT + RB** always casts your right spell.
 
 Your spellbook is also the fifth skills page. Press **L3 / T** to advance through the skills pages. In the spellbook, release the trigger you used to open it before binding a spell.
 
 | In the spellbook | Xbox controller | Keyboard |
 |---|---|---|
-| Change school | Y | C |
+| Next school | Y or flick the left stick right | C |
+| Previous school | Flick the left stick left | Q |
 | Move selection | D-pad | Arrows |
 | Buy a rank | A | Enter |
 | Refund a rank | X | R |
 | Reset this school | LB | Z |
+| Confirm a reset or a refund affecting other skills | A | Enter |
+| Cancel the review | B | Escape |
 | Cycle owned catalysts | RB | V |
 | Bind left spell | LT | U |
 | Bind right spell | RT | P |
@@ -54,6 +116,14 @@ Your spellbook is also the fifth skills page. Press **L3 / T** to advance throug
 | Open Moonwell from spellbook | R3 | N |
 
 Binding a spell already in the other slot swaps the two. Spell cooldowns follow the school. Rebinding cannot refresh a spell. Mana starts at 100 and recharges at 10 per second. Heal, Nova and your hero power keep their own controls.
+
+## Using a mouse
+
+Click a school across the top and select a skill in its tree. Select **Learn** to buy a rank. You can preview any skill without spending a point. Click a slot card below the tree to bind that school, or click the catalyst panel to change its modifier.
+
+Open **Foci + sigils** and pick a focus in the left column. Select **Equip** or **Track** as available. From there, choose **Vanguard sigils**, pick a school icon and a sigil, then select **Equip**. **Moonwell** on the main spellbook opens Spirit Wolf forms and gifts. Each of these menus has a back button at the bottom right.
+
+To review controller inputs during a mission, open Settings with **View / O**, then the field guide with **Y / L**. The **Pets and combos** page covers spell links, Canticles, recasts and Bond Arts.
 
 ## Pick your schools
 
@@ -76,7 +146,7 @@ These starting values assume operator level 1, spell MK 1, no tome, no catalyst 
 
 A successful cast adds 20 XP to its school. Each school starts with one point and earns one per MK through MK 12, for **12 points per school**. Higher MK continues to improve damage. The next rank costs one more cast than your current MK. For instance, MK 2 requires two casts, MK 3 requires three more, and MK 12 requires 77 total.
 
-Each school has three columns. Learn at least one rank in the skill directly above a new skill. The middle row requires three points in the top row. The final row requires seven points across the first two rows. Choose **one capstone** per school, first available at MK 8 after 35 casts. Refunds are free and automatically return dependent ranks when a prerequisite disappears.
+Each school has three columns. Learn at least one rank in the skill directly above a new skill. The middle row requires three points in the top row. The final row requires seven points across the first two rows. Choose **one capstone** per school, first available at MK 8 after 35 casts. Refunds are free. When removing a rank would also remove dependent skills, you can review the total points coming back before you commit. Resetting a school also asks for confirmation. Both actions preserve your MK, tomes and catalysts.
 
 Top skills have three ranks and middle skills have two. Each effect below is per rank.
 
@@ -115,7 +185,7 @@ At two ranks, Split Flame and Wolf Pack each give three attackers or projectiles
 
 ## Collect tomes and catalysts
 
-The first kill or gear cache grants a Rare tome. Ordinary kills then have a 6% chance to drop one, with a guaranteed drop on the twentieth attempt without a tome. Boss kills and gear caches guarantee a tome. Every fourth such elite reward is Legendary. Legendary rewards favor schools still missing their Legendary tome.
+Your first tome is Rare. Ordinary kills then have a 6% chance to drop one, with a guaranteed drop on the twentieth attempt without a tome. The first eligible boss defeat in a sector, gear caches and Skystep climbs marked with a spell tome guarantee a tome. Every fourth of these elite rewards is Legendary. Legendary rewards favor schools still missing their Legendary tome.
 
 The game adds the reward directly to your spellbook. A Rare tome gives one book rank, Epic gives two and Legendary gives four. Your highest grade stays equipped. Subsequent finds keep raising the rank, even if their grade is lower. Both grade and rank improve damage. School XP and book rank are separate.
 

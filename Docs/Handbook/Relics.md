@@ -5,7 +5,7 @@ Open the **Armory** with Menu or Tab, then press **X or R**. Choose a relic with
 - **A / Enter / Space** equips one owned relic. Press again on the equipped relic to remove it. Once you choose a socket manually, later warden wins keep your selection.
 - **Y / C** reserves your next bonus copy. You can target something you have never seen. Change targets without losing progress, or select the target again to return to automatic catch-up.
 - **B / Escape** returns to the Armory. Back also cancels a pending challenge first.
-- **Practice** starts from the title with Y or G. Back out of the opening skills page with B or Escape, then press X or R. Try all fifteen relics at rank 3. Press Y or C on any row, then A or Enter to restart against its boss. Your choice survives a retry. Advancing resumes the normal schedule. Your campaign receives no practice rewards.
+- **Warden Gauntlet** starts from the operator screen with Y or G. Back out of the opening skills page with B or Escape, then press X or R. Try all fifteen relics at rank 3. Press Y or C on any row, then A or Enter to restart against its boss. Your choice survives a retry. Advancing resumes the normal schedule. Your campaign receives no practice rewards.
 - **Proofroom** allows browsing the collection only. Use the Gauntlet to test reactive effects against live enemies.
 
 ## Earning and upgrading

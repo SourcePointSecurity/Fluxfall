@@ -24,6 +24,8 @@ void FluxBrandCharmTrial(AField& F,float Previous)
  if(S.Owner.Get()!=&F||Previous<=0){S={};S.Owner=&F;}
  if(S.Finished)return;
  const float T=F.Clock;
+ constexpr float SwapStart=10.02f;
+ constexpr float Deadline=SwapStart+(Highwater::ModelCount+1)*.05f+1.f;
  auto* PC=Cast<APlayerController>(F.GetController());
  auto& M=F.Brands;
  auto& C=F.Tally;
@@ -36,7 +38,7 @@ void FluxBrandCharmTrial(AField& F,float Previous)
  };
  const auto* Flags=FCommandLine::Get();
  if(!F.Test||!F.TrialMode||F.Automation||F.Practice||F.Proof.Active||F.Story||F.TrialFail||!PC||!F.P||
-    F.Dead||T>19||F.P->GetOuter()!=GetTransientPackage()||F.P->ReadOnly()||F.P->SaveRevision()||F.SaveFail||
+    F.Dead||T>Deadline||F.P->GetOuter()!=GetTransientPackage()||F.P->ReadOnly()||F.P->SaveRevision()||F.SaveFail||
     !FParse::Param(Flags,TEXT("FluxBrandCharm"))||!FParse::Param(Flags,TEXT("NoGamepad"))||
     !FParse::Param(Flags,TEXT("RenderOffscreen"))){End(false);return;}
  auto& P=*F.P;
@@ -151,11 +153,11 @@ void FluxBrandCharmTrial(AField& F,float Previous)
   P.HuntFitted[0]=0;M.Bind(F,false);
  }
  if(At(9.78f))Check(!C.Shown()&&C.Component(0)==S.Holder,TEXT("removal"));
- if(T>=10.02f)
+ if(T>=SwapStart)
  {
   // One new family per frame. Verify the previous normal gameplay tick.
   if(S.Family&&!Check(C.Valid(F)&&C.Component(0)==S.Holder,TEXT("swap and reuse")))return;
-  if(S.Family==57){End(S.Views==6&&!P.SaveRevision());return;}
+  if(S.Family==Highwater::ModelCount){End(S.Views==6&&!P.SaveRevision());return;}
   int32 Id=0;
   while(Id<P.GunCount()&&P.Gun(Id).Model!=S.Family)++Id;
   if(!Check(Id<P.GunCount()&&P.HuntFitted.IsValidIndex(Id),TEXT("family catalogue")))return;

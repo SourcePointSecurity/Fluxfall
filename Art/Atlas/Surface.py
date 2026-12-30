@@ -12,10 +12,10 @@ title='M_AtlasSurface'
 lib=u.MaterialEditingLibrary
 eal=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
-size=512
+size=2048
 source=Path(__file__).resolve().with_name(texture+'.tga')
 assert source.stat().st_size==size*size*4+18
-assert hashlib.sha256(source.read_bytes()).hexdigest()=='517726a26e793dbe5a5814a8c53e86703c18ae18bcd4a785900061a8894e7a39'
+assert hashlib.sha256(source.read_bytes()).hexdigest()=='e55d08d39340dd486e15e7724fa4b00c05584f38dc12c5724179b00b98ffba9f'
 assert not eal.does_asset_exist(root+'/'+title),'Atlas surface already exists'
 u.SystemLibrary.execute_console_command(None,'Editor.AsyncTextureCompilation 0')
 if not eal.does_asset_exist(root+'/'+texture):
@@ -212,4 +212,4 @@ return normalize(float3(-clamp(slope*safe,-.128,.128)*fade,1.));
 put(normal,property_id.MP_NORMAL)
 lib.recompile_material(mat)
 assert eal.save_loaded_asset(mat,False)
-u.log('ATLAS SURFACE READY taps=2 linear=512')
+u.log('ATLAS SURFACE READY taps=2 linear=2048')

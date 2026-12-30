@@ -73,8 +73,12 @@ void FluxGuideTrial(AField& F,float Previous)
  if(At(1.77f)){
   Check(Book.Page==2,TEXT("Keyboard page"));Capture(TEXT("GuideProgress"));
  }
- Key(1.93f,X);
- if(At(2.08f))Check(Book.Muted&&!F.Proof.Picker,TEXT("Mute without opening range"));
+ Key(1.85f,RB);Key(1.93f,X);
+ if(At(2.08f)){
+  Check(Book.Muted&&!F.Proof.Picker,TEXT("Mute without opening range"));
+  Check(Book.Page==3,TEXT("Partner and combo page"));
+  Capture(TEXT("GuidePartners"));
+ }
  Key(2.17f,B);Key(2.17f,A);
  if(At(2.48f))Check(!F.Ready&&!Book.Active()&&!F.Menu&&!F.ConfirmQuit&&F.PadFeel.BlockRight,TEXT("Held triggers cannot deploy after guide"));
  Key(2.80f,EKeys::L);Key(3.01f,EKeys::R);Key(3.22f,EKeys::Escape);
@@ -127,7 +131,7 @@ void FluxGuideTrial(AField& F,float Previous)
  Key(11.49f,EKeys::O);Key(11.70f,Y);Key(11.70f,EKeys::L);
  if(At(11.89f)){
   Check(F.Settings&&F.Proof.Active&&!Book.Active(),TEXT("Proofroom settings untouched"));
-  Finish(!Shots||Views==6);
+  Finish(!Shots||Views==7);
  }
 }
 #endif

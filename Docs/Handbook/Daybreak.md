@@ -28,4 +28,4 @@ Try Tock and the moving fire of [Mainspring](Afterstorm.md). With **Crosswind** 
 
 ## Compare two builds
 
-Use [the crew planner](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Crew.html) to test a cast at different ranks and preview your operator board. Damage previews assume visible targets before enemy defenses. In combat, cover, range, timing and cooldowns all matter. Apply your chosen talents in the [Build room](Builds.md).
+Use [the crew planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#operators) to test a cast at different ranks and preview your operator board. Damage previews assume visible targets before enemy defenses. In combat, cover, range, timing and cooldowns all matter. Apply your chosen talents in the [Build room](Builds.md).

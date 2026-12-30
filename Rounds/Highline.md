@@ -1,6 +1,6 @@
 # Fluxfall | Highline
 
-[Campaign guide](../Docs/Handbook/README.md) · Crew planner · Gallery · [Example builds](../Docs/Handbook/Skills.md)
+[Campaign guide](../README.md) · [Crew planner](../Previews/Crew.html) · [Gallery](../Previews/Highline.md) · [Example builds](../Skills.md)
 
 Take the higher route across a procedural district. Close the gap with Tern or support a fixed objective with Briar. These work numbers group design, implementation and tests that share builds.
 
@@ -13,7 +13,7 @@ Take the higher route across a procedural district. Close the gap with Tern or s
 | 317–320 | Six two-rank talents per operator and three advanced choices per operator. Existing eight operators gain their own power variants. Resets stay local to the selected operator or row. |
 | 321–324 | Two new portraits, ten badge pins and a Field Kite with animated rotors. New audio covers takeoff, landing, deployment and pulses. The HUD shows airtime or the kite link. |
 | 325–328 | Hand poses for 26 weapon rigs, independent trigger movement, left hand transitions for abilities and a support arm that follows the magazine on reload. |
-| 329–332 | Planner for keyboard or touch. Preview the cast, select talents and check the current budget without affecting the game. |
+| 329–332 | [Planner](../Previews/Crew.html) for keyboard or touch. Preview the cast, select talents and check the current budget without affecting the game. |
 | 333–336 | Developer fixtures for old saves, ceilings and flight, blocked and linked drones, terrain following, grip inspection and each raised district. |
 | 337–340 | Capture review moved the magazine toward the center during reload, disabled sight aiming during the reload, thinned the kite beam, removed stale failed-cast hints and corrected the expected legacy district in the inspection trial. |
 
@@ -21,7 +21,7 @@ Take the higher route across a procedural district. Close the gap with Tern or s
 
 Work from a copy of the project. Build FluxEditor for Win64 Development. Run `Verify.ps1` for the full suite or use `-Only AutomationCheck,HighlineCheck,HandCheck,RampCheck` in PowerShell. Use `Capture.ps1 -HighlineOnly` on a DirectX 12 device. The gallery uses in-engine trials with temporary profiles. It does not measure physical controller latency or test a packaged boot.
 
-The four high roads appear in the seed 757 survey at sectors 8, 23, 30 and 35. See the gallery for specific names. Run `python -B Rounds/VerifyFrontiers.py 480 757` for the deterministic layout probe. Compare with the `breakline` and `legacy` options to check earlier plans.
+The four high roads appear in the seed 757 survey at sectors 8, 23, 30 and 35. See the [gallery](../Previews/Highline.md) for specific names. Run `python -B Rounds/VerifyFrontiers.py 480 757` for the deterministic layout probe. Compare with the `breakline` and `legacy` options to check earlier plans.
 
 ## Evidence
 

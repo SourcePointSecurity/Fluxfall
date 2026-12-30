@@ -27,6 +27,7 @@ namespace PetIcons
    case W::Far:return TEXT("Target at least 14 m away");
    case W::Wounded:return TEXT("Target at 40% HP or less");
    case W::Boss:return TEXT("Against a boss");
+   case W::Armor:return TEXT("Against an armored foe");
    default:return TEXT("Every assist");
   }
  }
@@ -49,6 +50,12 @@ namespace PetIcons
    case S::Mana:return FString::Printf(TEXT("Restore +%.0f mana"),V);
    case S::Nova:return FString::Printf(TEXT("Nova recovers %.1fs"),V);
    case S::Duration:return FString::Printf(TEXT("Extend mark by %.1fs"),V);
+   case S::Chill:return FString::Printf(TEXT("Extend chill by %.2fs"),V);
+   case S::Cinders:return FString::Printf(TEXT("+%.0f fire %s"),V,V>1?TEXT("pulses"):TEXT("pulse"));
+   case S::Soak:return FString::Printf(TEXT("Extend soak by %.2fs"),V);
+   case S::Breach:return FString::Printf(TEXT("+%.0f%% mark vs armor"),V);
+   case S::Daze:return FString::Printf(TEXT("+%.2fs blind on regular foes"),V);
+   case S::Drain:return FString::Printf(TEXT("+%.1f%% HP on a landed hit"),V);
    default:return {};
   }
  }
@@ -63,6 +70,12 @@ namespace PetIcons
    case S::Stun:return TEXT("Cannot stop a warden.");
    case S::Power:return TEXT("Scales with weapon DPS.");
    case S::Tempo:return TEXT("Applies after a hit.");
+   case S::Chill:return TEXT("Frozen targets count as chilled.");
+   case S::Cinders:return TEXT("Hits every 0.46s along the trail.");
+   case S::Soak:return TEXT("Wet foes take 20% more arc damage.");
+   case S::Breach:return TEXT("An armored foe wears a deeper mark.");
+   case S::Daze:return TEXT("Breaks aim. Foes can still move.");
+   case S::Drain:return TEXT("Only the first target gives health.");
    default:return TEXT("Applies when the pet strikes.");
   }
  }
@@ -83,7 +96,9 @@ namespace PetIcons
 
 FLinearColor FPetTeam::Ink(int32 Species)
 {
- const FLinearColor Tones[]={{1.f,.65f,.26f},{.60f,.93f,.25f},{1.f,.50f,.69f},{.28f,.86f,1.f},{.72f,.56f,1.f}};
+ static const FLinearColor Tones[]={{1.f,.65f,.26f},{.60f,.93f,.25f},{1.f,.50f,.69f},{.28f,.86f,1.f},{.72f,.56f,1.f},
+  {.165f,.716f,1.f},{1.f,.246f,.076f},{.078f,.799f,.584f},{.807f,.402f,.142f},{.905f,.328f,1.f}};
+ static_assert(UE_ARRAY_COUNT(Tones)==FieldPet::Count);
  return Tones[FieldPet::Valid(Species)?Species-1:0];
 }
 
@@ -108,6 +123,8 @@ void FPetDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
  const auto& PetCard=FieldPet::Card(Pet);
  const int Code=FieldPet::Code(P,Pet),XP=FieldPet::XP(P,Pet),Bond=FieldPet::Level(XP);
  const int Balance=Bond-FieldPet::Spent(Code);
+ const auto& Move=FieldPet::Arts::Card(Pet);
+ const bool Learned=Bond>=FieldPet::Arts::Unlock;
  const auto Signal=FieldPet::Call(Pet);
  const bool Live=Pet==P.PetSlot,Max=Bond==FieldPet::MaxBond;
  const float U=FMath::Min(Canvas.SizeX/1280.f,Canvas.SizeY/720.f);
@@ -122,6 +139,10 @@ void FPetDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
  auto Label=[&](const FString& S,float X,float Y,float Size,FLinearColor Color,bool Center=false){
   FluxText(&Canvas,S,X0+X*U,Y0+Y*U,Size*U,Color,Center);
  };
+ auto Fit=[&](const FString& S,float X,float Y,float W,float Size,FLinearColor Color,bool Center=false){
+  const float Width=FluxTextWidth(S,Size),Height=Width>W?Size*W/Width:Size;
+  Label(S,X,Y+(Size-Height)*.5f,Height,Color,Center);
+ };
  auto Art=[&](int Id,float X,float Y,float Size){
   if(auto* Pic=Picture(Id))HUD.DrawTexture(Pic,X0+X*U,Y0+Y*U,Size*U,Size*U,0,0,1,1);
   else Label(FString(ANSI_TO_TCHAR(FieldPet::Card(Id).Type)),X+Size*.5f,Y+Size*.43f,FMath::Min(Size*.15f,23.f),FPetTeam::Ink(Id),true);
@@ -131,18 +152,20 @@ void FPetDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
  };
  HUD.DrawRect(Ink,0,0,Canvas.SizeX,Canvas.SizeY);
  Box(0,0,1280,720,Base);
- Label(TEXT("SKILLS     /     PETS"),47,18,16,Mint);
- Label(TEXT("Field partners"),45,35,40,White);
- Label(TEXT("LB / RB    or    Q / E    Change pet"),396,39,20,Pale);
+ const auto Context=F.Proof.ClassLabActive()?TEXT("CLASS LAB   /   UNSAVED"):F.Proof.GardenActive()?TEXT("SPELL GARDEN   /   UNSAVED"):TEXT("SKILLS   /   FIELD PARTNERS");
+ Fit(FString::Printf(TEXT("%s    %02d / %02d"),Context,Pet,FieldPet::Count),47,16,313,16,Mint);
+ Fit(FString::Printf(TEXT("%s   /   %s"),ANSI_TO_TCHAR(PetCard.Name),ANSI_TO_TCHAR(PetCard.Type)),45,39,314,30,White);
+ Fit(TEXT("LB / RB   or   Q / E    Browse pets"),383,20,392,20,Pale);
+ Fit(TEXT("R3 / PgDn    Jump five     +    Unspent points"),383,51,392,16,White);
  if(Prompt==EPrompt::None){
   const auto& R=PetPairsUI::Shortcut;
   const bool Hover=R.Over(F.Pointer);
-  const int Marks=PetLaurel::Medals(P,Pet),Fit=PetLaurel::Route(Code);
-  const bool On=Live&&Fit>=0&&Marks>0;
+  const int Marks=PetLaurel::Medals(P,Pet),PairId=PetLaurel::Route(Code);
+  const bool On=Live&&PairId>=0&&Marks>0;
   Box(R.X,R.Y,R.W,R.H,Hover?White:Panel);
   Box(R.X,R.Y,171,R.H,Hover?White:Tone);
   Label(TEXT("L3 / T    Pairs"),R.X+85,R.Y+16,22,Ink,true);
-  Label(Fit>=0?FString(ANSI_TO_TCHAR(PetLaurel::Gift(Pet,Fit).Name)):FString(TEXT("Build a finisher pair")),
+  Label(PairId>=0?FString(ANSI_TO_TCHAR(PetLaurel::Gift(Pet,PairId).Name)):FString(TEXT("Build a finisher pair")),
    R.X+188,R.Y+6,19,Hover?Ink:White);
   Label(FString::Printf(TEXT("%d %s    /    %s"),Marks,Marks==1?TEXT("medal"):TEXT("medals"),On?TEXT("Perk active"):TEXT("Preview perks")),
    R.X+188,R.Y+32,17,Hover?Ink:On?Mint:Pale);
@@ -152,18 +175,21 @@ void FPetDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
  }
 
  for(int Id=1;Id<=FieldPet::Count;Id++){
-  const float X=46+(Id-1)*239;
+  const auto Tab=FieldPet::RosterTab(Id);
+  const float X=Tab.X;
   const bool Chosen=Pet==Id,InPlay=Id==P.PetSlot;
   const auto Key=FPetTeam::Ink(Id);
-  Box(X,88,231,65,Chosen?Key:Over(X,88,231,65)?Line:Panel);
-  Box(X,88,4,65,Key);Box(X+6,91,59,59,Ink);
-  Art(Id,X+6,91,59);
-  Label(ANSI_TO_TCHAR(FieldPet::Card(Id).Name),X+75,97,23,Chosen?Ink:White);
-  Label(ANSI_TO_TCHAR(FieldPet::Card(Id).Type),X+75,127,16,Chosen?Ink:Pale);
+  const int Level=FieldPet::Level(FieldPet::XP(P,Id));
+  const bool Waiting=Level>FieldPet::Spent(FieldPet::Code(P,Id));
+  const bool Hover=Over(Tab.X,Tab.Y,Tab.W,Tab.H);
+  Box(X,Tab.Y,Tab.W,Tab.H,Chosen?Key:Hover?Line:Panel);
+  Box(X,Tab.Y,Tab.W,3,Chosen?White:Key);Box(X+4,96,47,49,Ink);
+  Art(Id,X+4,96,47);
+  Fit(ANSI_TO_TCHAR(FieldPet::Card(Id).Name),X+55,99,Tab.W-59,18,Chosen?Ink:White);
+  Fit(FString::Printf(TEXT("B %d%s"),Level,Waiting?TEXT(" +"):TEXT("")),X+55,125,Tab.W-58,16,Chosen?Ink:Waiting?Gold:Pale);
   if(InPlay){
-   Box(X+159,97,63,23,Ink);Label(TEXT("ACTIVE"),X+190,101,14,Key,true);
+   Box(X+4,132,47,17,Ink);Label(TEXT("LIVE"),X+27,133,13,Mint,true);
   }
-  Label(FString::Printf(TEXT("Lv %d"),FieldPet::Level(FieldPet::XP(P,Id))),X+192,127,15,Chosen?Ink:Key,true);
  }
 
  Box(46,168,292,435,Panel);
@@ -171,18 +197,33 @@ void FPetDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
  // Rings are behind the painted portrait to keep reaction cues readable.
  for(int R=0;R<3;R++)for(int J=0;J<64;J++){
   const float Angle=2*PI*J/64,Next=Angle+2*PI/64;
-  const float Radius=86+R*17;
-  if(R<2||J%4!=0)Rule(192+Radius*FMath::Cos(Angle),301+Radius*FMath::Sin(Angle),
-   192+Radius*FMath::Cos(Next),301+Radius*FMath::Sin(Next),R==1?2.f:1.f,Line);
+  const float Radius=68+R*10;
+  if(R<2||J%4!=0)Rule(192+Radius*FMath::Cos(Angle),267+Radius*FMath::Sin(Angle),
+   192+Radius*FMath::Cos(Next),267+Radius*FMath::Sin(Next),R==1?2.f:1.f,Line);
  }
- Art(Pet,68,177,248);
+ Art(Pet,113,176,158);
+ if(Prompt==EPrompt::None)FluxLesson::Draw(HUD,Canvas,F,FluxLesson::EPage::Pet,Pet,Tone);
+ const int Pips=Live?F.Pets.Art.Meter.Points:0;
+ for(int J=0;J<FieldPet::Arts::Capacity;++J)Box(123+36*J,359,31,4,J<Pips?Tone:Line);
+ const FString Unlock=Learned?FString::Printf(TEXT("Art   /   %s    %.0fs"),ANSI_TO_TCHAR(Move.Name),FieldPet::Arts::Cooldown(Bond)):
+  FString::Printf(TEXT("Bond 2   /   %s"),ANSI_TO_TCHAR(Move.Name));
+ Label(Unlock,192,371,18,Learned?Tone:Gold,true);
+ Fit(ANSI_TO_TCHAR(Move.Guide),192,396,270,16,White,true);
  Box(59,426,266,2,Line);
  Label(FString::Printf(TEXT("BOND   %d / %d"),Bond,FieldPet::MaxBond),64,440,16,Tone);
  Label(Max?FString(TEXT("MAX")):FString::Printf(TEXT("%d XP left"),FieldPet::Threshold(Bond+1)-XP),262,440,16,White,true);
  const float Part=Max?1.f:float(XP-FieldPet::Threshold(Bond))/(FieldPet::Threshold(Bond+1)-FieldPet::Threshold(Bond));
  Box(64,466,254,5,Line);Box(64,466,254*Part,5,Tone);
- Label(Max?TEXT("All 12 points earned."):TEXT("8 XP per kill. 40 per boss."),64,487,18,White);
- Label(TEXT("Resting pets learn to bond 4."),64,513,17,Pale);
+ if(FieldPet::Newcomer(Pet)){
+  Fit(Max?TEXT("Spell bonus   /   Bond complete"):TEXT("Spell bonus   /   8 XP per kill"),64,482,255,18,Tone);
+  // Match the school name to an actual cast, independent of its slot.
+  const auto& Match=FieldPet::Match(Pet);
+  Fit(FString::Printf(TEXT("%s or %s"),P.SpellName(Match.First),P.SpellName(Match.Second)),64,505,255,17,White);
+  Fit(ANSI_TO_TCHAR(Match.Effect),64,526,255,16,Pale);
+ }else{
+  Label(Max?TEXT("All 12 points earned."):TEXT("8 XP per kill. 40 per boss."),64,487,18,White);
+  Label(TEXT("Resting pets learn to bond 4."),64,513,17,Pale);
+ }
  Box(46,552,292,53,Over(46,552,292,53)?White:Tone);
  Label(Live?TEXT("Y / C    Travel solo"):FString::Printf(TEXT("Y / C    Call %s"),ANSI_TO_TCHAR(PetCard.Name)),192,566,21,Ink,true);
 
@@ -204,7 +245,7 @@ void FPetDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
    }
    Box(X,Y,177,56,Selected?Tint:Over(X,Y,177,56)?Line:Panel);
    if(!Selected&&R)Box(X,Y,4,56,Tint);
-   Label(ANSI_TO_TCHAR(FieldPet::Talent(Pet,I).Label),X+88,Y+7,18,Color,true);
+   Fit(ANSI_TO_TCHAR(FieldPet::Talent(Pet,I).Label),X+88,Y+7,164,18,Color,true);
    if(Ready||R){
     for(int J=0;J<Cap;J++){
      const float CX=X+88-(Cap==2?29:14)+J*31;
@@ -213,7 +254,7 @@ void FPetDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
    }else Label(TEXT("LOCKED"),X+88,Y+31,14,Selected?Ink:Gray,true);
   }
   const int Spent=FieldPet::Spent(Code,Col);
-  Label(FString::Printf(TEXT("%d / 6 points"),Spent),X+88,579,16,Spent?Tone:Gray,true);
+  Label(FString::Printf(TEXT("%d / 6   %s"),Spent,Spent==6?TEXT("TECHNIQUE"):Spent>=3?TEXT("ART ON"):TEXT("points")),X+88,579,16,Spent>=3?Mint:Spent?Tone:Gray,true);
  }
 
  const auto& Skill=FieldPet::Talent(Pet,Index);
@@ -222,23 +263,68 @@ void FPetDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
  const bool Closing=Index%5==4;
  Box(913,168,321,437,Panel);Box(913,168,321,3,Closing?Gold:Tone);
  Label(FString::Printf(TEXT("%d   PET %s LEFT"),Balance,Balance==1?TEXT("POINT"):TEXT("POINTS")),932,188,18,Balance?Tone:Pale);
- Label(ANSI_TO_TCHAR(Skill.Label),931,218,27,White);
+ Fit(ANSI_TO_TCHAR(Skill.Label),931,218,286,27,White);
  Label(FString::Printf(TEXT("%s    /    Rank %d of %d"),Closing?TEXT("Finisher"):Index%5==1||Index%5==2?TEXT("Choose one"):TEXT("Talent"),Rank,Cap),932,252,17,Pale);
  Label(PetIcons::Condition(Skill.When),932,292,18,Tone);
- Label(PetIcons::Description(Skill,Rank<Cap?Rank+1:Rank),932,318,19,White);
- Label(Rank>0&&Rank<Cap?FString(TEXT("Now   "))+PetIcons::Description(Skill,Rank):
-  FString(PetIcons::Extra(Skill.Effect)),932,346,16,Pale);
+ Fit(PetIcons::Description(Skill,Rank<Cap?Rank+1:Rank),932,318,286,19,White);
+ Fit(Rank>0&&Rank<Cap?FString(TEXT("Now   "))+PetIcons::Description(Skill,Rank):
+  FString(PetIcons::Extra(Skill.Effect)),932,346,286,16,Pale);
  Label(PetIcons::Rule(Gate),932,387,17,Gate==FieldPet::EGate::Ready?Mint:Gold);
  Box(930,423,286,2,Line);
- Label(ANSI_TO_TCHAR(PetCard.Signature),932,444,23,Tone);
- Label(FString::Printf(TEXT("Base   %.1fs    /    %.0f m"),Signal.Period,Signal.Range),932,479,17,Pale);
- const TCHAR* A[]={TEXT("Interrupts ordinary enemies."),TEXT("Returns 12% of a magazine."),TEXT("Heals 7% HP and adds 11 mana."),TEXT("Marks a target for 3.2s."),TEXT("Shocks up to three enemies.")};
- const TCHAR* B[]={TEXT("Grants at least 7% shield."),TEXT("Spare rounds stay in the gun."),TEXT("No wasted shots through walls."),TEXT("Deal 12% more to the mark."),TEXT("Stuns regular foes briefly.")};
- Label(A[Pet-1],932,515,18,White);Label(B[Pet-1],932,545,18,Pale);
+ if(Closing){
+  const int Branch=FieldPet::Branch(Index);
+  const auto& Tech=PetTraining::Rule(Pet,Branch);
+  const auto& Track=F.Pets.Training.Tracks[Branch];
+  FString Status=Rank?TEXT("LEARNED"):TEXT("PREVIEW");
+  if(Live&&Rank){
+   if(Track.Left>0)Status=FString::Printf(TEXT("%.1fs LEFT"),Track.Left);
+   else if(Track.Loaded)Status=TEXT("LOADED");
+   else if(Track.Rest>0)Status=FString::Printf(TEXT("%.1fs REST"),Track.Rest);
+   else Status=TEXT("READY");
+  }
+  Label(TEXT("TECHNIQUE"),932,436,17,Gold);
+  Label(Status,1149,436,16,Rank?Mint:Pale,true);
+  Label(ANSI_TO_TCHAR(Tech.Pattern),932,462,19,White);
+  Fit(ANSI_TO_TCHAR(Tech.Result),932,489,286,16,Tone);
+  Box(930,521,286,1,Line);
+  Label(TEXT("5s to finish   /   12s to recover"),932,529,17,White);
+  Label(TEXT("Gold bar drains as you act."),932,555,16,Pale);
+  Label(TEXT("Gray refills. Mint means ready."),932,578,16,Pale);
+ }else{
+ Label(ANSI_TO_TCHAR(PetCard.Signature),932,431,22,Tone);
+ Label(FString::Printf(TEXT("Base   %.1fs    /    %.0f m"),Signal.Period,Signal.Range),932,458,16,Pale);
+ const TCHAR* A[]={TEXT("Interrupts ordinary enemies."),TEXT("Returns 12% of a magazine."),TEXT("Heals 7% HP and adds 11 mana."),TEXT("Marks a target for 3.2s."),TEXT("Shocks up to three enemies."),
+  TEXT("Leap and chill a foe for 2.4s."),TEXT("Burn a lane for 3 pulses."),TEXT("Soak and shock up to 3 foes."),TEXT("Roll under a foe and mark it."),TEXT("Drain 5% HP on a landed hit.")};
+ const TCHAR* B[]={TEXT("Grants at least 7% shield."),TEXT("Spare rounds stay in the gun."),TEXT("No wasted shots through walls."),TEXT("Deal 12% more to the mark."),TEXT("Stuns regular foes briefly."),
+  TEXT("Freeze regular foes for 0.65s."),TEXT("Each pulse hits up to 4 foes."),TEXT("Wet foes take +20% from Fin."),TEXT("+8% damage, +20% vs armor."),TEXT("Blind regular foes for 1.05s.")};
+ static_assert(UE_ARRAY_COUNT(A)==FieldPet::Count&&UE_ARRAY_COUNT(B)==FieldPet::Count);
+ Fit(A[Pet-1],932,481,286,17,White);Fit(B[Pet-1],932,504,286,17,Pale);
+ Box(930,531,286,1,Line);
+ Label(FString::Printf(TEXT("Spell link   /   %s"),ANSI_TO_TCHAR(FieldPet::Reply(Pet))),932,536,16,Tone);
+ Fit(ANSI_TO_TCHAR(FieldPet::ReplyHelp(Pet)),932,557,286,17,White);
+ Label(TEXT("Cast to prime for 5s. Recharges in 10s."),932,580,15,Pale);
+ }
  if(Prompt==EPrompt::None){
-  Label(Until>F.Clock?Message:P.ReadOnly()?FString(TEXT("Protected profile. You can browse pets.")):
-    FString(TEXT("Choose one of the middle pair. Refund for free to switch. You can finish two trees or mix all three.")),
-    48,620,17,Until>F.Clock?Gold:Pale);
+  const int Tree=FieldPet::Branch(Index);
+  const FString Bonus=Closing?FString(TEXT("Six points teach one technique. Two can run together at bond 12. No medal required.   /   L3 or T to preview pairs.")):
+   FString::Printf(TEXT("%s    /    3 points in %s     %s    /    4 charges to release. Bond 8 cuts recovery by 2s."),
+   ANSI_TO_TCHAR(Move.Name),ANSI_TO_TCHAR(PetCard.Branch[Tree]),ANSI_TO_TCHAR(Move.Gift[Tree]));
+  // Show the actual pairing before recruiting. Keep the class challenge,
+  // branch route and bond art distinct even when the screen is scaled down.
+  const int Role=P.Calling();
+  const auto Duet=WildDuet::SignaturePlan(Pet,Role);
+  if(Duet.Valid()){
+   Fit(FString::Printf(TEXT("%s   /   %s   %s"),ANSI_TO_TCHAR(FluxClasses::Roster[Role].Name),
+    ANSI_TO_TCHAR(Duet.Accent().Name),ANSI_TO_TCHAR(Duet.Move().Name)),48,607,334,17,Tone);
+   Fit(FString::Printf(TEXT("LT + Y / 3    4s    %s"),ANSI_TO_TCHAR(WildDuet::Style(Role).Challenge)),398,607,491,17,White);
+   const auto Prize=WildDuet::Encore::Share(Role);
+   Fit(Prize.Pay.Value?FString::Printf(TEXT("DUET +20%%    /    %s"),ANSI_TO_TCHAR(Prize.Label)):
+    FString(TEXT("DUET +20% damage on contact")),905,607,329,17,Gold);
+  }
+  Fit(Until>F.Clock?Message:P.ReadOnly()?FString(TEXT("Protected profile. You can browse pets.")):
+    Bonus,48,629,840,16,Until>F.Clock?Gold:FieldPet::Arts::Improved(Code,Tree)?Mint:Pale);
+  Fit(FString::Printf(TEXT("Branch %d   /   3 pet points here for +20%%"),Tree+1),
+   905,629,329,16,FieldPet::Spent(Code,Tree)>=3?Mint:Pale);
  }else{
   Box(46,610,1188,39,Gold);
   const int Back=FieldPet::Spent(Code)-FieldPet::Spent(Preview);

@@ -3,6 +3,8 @@
 #include "EscortRig.h"
 #include "Field.h"
 #include "GroundKinetics.h"
+#include "PetReplyPose.h"
+#include "BondPose.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -11,6 +13,8 @@
 namespace GroundPet
 {
 #include "GroundParts.inl"
+#include "PartnerParts.inl"
+static_assert(GroundKinetics::Rime==FieldPet::Rime&&GroundKinetics::Brim==FieldPet::Brim&&GroundKinetics::Mica==FieldPet::Mica);
 
 struct FRig
 {
@@ -55,7 +59,8 @@ TSharedPtr<FRig> Bind(AField& F,AActor& Owner,int32 Id)
         V=UMaterialInstanceDynamic::Create(Signal,&Owner);
         if(!V.IsValid())return {};
     }
-    const auto* Names=Id==1?FaroParts:Id==2?GasketParts:TockParts;
+    const auto* Names=Id==FieldPet::Rime?RimeParts:Id==FieldPet::Brim?BrimParts:Id==FieldPet::Mica?MicaParts:
+        Id==1?FaroParts:Id==2?GasketParts:TockParts;
     for(int32 J=0;J<GroundKinetics::Count(Id);++J)
     {
         const int32 K=GroundKinetics::Channel(Id,J);
@@ -66,8 +71,10 @@ TSharedPtr<FRig> Bind(AField& F,AActor& Owner,int32 Id)
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Part->SetGenerateOverlapEvents(false);
         Part->SetReceivesDecals(false);
+        if(GroundKinetics::NewRig(Id))Part->SetVisibleInRayTracing(false);
         Part->SetCastShadow(Shadow(J));
-        if(!EscortMetal::Pair(*Part,Names[J],Tier,K<0?nullptr:Rig->Lamp[K].Get()))
+        if(!EscortMetal::Pair(*Part,Names[J],Tier,K<0?nullptr:Rig->Lamp[K].Get())||
+           Part->GetNumSections()!=(K<0?2:4))
         {
             UE_LOG(LogTemp,Warning,TEXT("Escort missing assembly %s"),Names[J]);
             Release(*Rig);
@@ -88,9 +95,13 @@ static void Dye(FRig& R,int32 I,float Amount)
     if(Key==R.Keys[I])return;
     if(auto* MID=R.Lamp[I].Get())
     {
-        const FLinearColor Lens=R.Id==1?FLinearColor(1.f,.55f,.117f):
+        const FLinearColor Lens=R.Id==FieldPet::Rime?FLinearColor(.09f,.86f,1.f):
+            R.Id==FieldPet::Brim?FLinearColor(1.f,.76f,.15f):R.Id==FieldPet::Mica?FLinearColor(.51f,1.f,.54f):
+            R.Id==1?FLinearColor(1.f,.55f,.117f):
             R.Id==2?FLinearColor(.475f,1.f,.092f):FLinearColor(.18f,.89f,1.f);
-        const FLinearColor Drive=R.Id==5?FLinearColor(.55f,.22f,1.f):Lens;
+        const FLinearColor Drive=R.Id==FieldPet::Rime?FLinearColor(.22f,.54f,1.f):
+            R.Id==FieldPet::Brim?FLinearColor(1.f,.142f,.025f):R.Id==FieldPet::Mica?FLinearColor(1.f,.49f,.075f):
+            R.Id==5?FLinearColor(.55f,.22f,1.f):Lens;
         auto Tone=(I==0?Lens:Drive)*(Key/14.f);
         Tone.A=1;
         MID->SetVectorParameterValue(TEXT("Color"),Tone);
@@ -102,6 +113,8 @@ void Pose(FRig& R,const FEscortPose& P,FHeels* Heels)
     if(R.Id<=0||P.Id!=R.Id||!R.Owner.IsValid())return;
     GroundKinetics::Frame Result;
     GroundKinetics::Solve(Result,P);
+    FieldPet::FReplyPose::Sample(P.LinkLeft,P.AnswerLeft,P.Flash,P.Reduced).Ground(R.Id,Result);
+    FieldPet::FBondPose::Sample(P).Ground(R.Id,Result);
     if(Heels&&P.Air<.08f&&!P.Low)
     {
         Heels->Id=R.Id;Heels->Mask=0;
@@ -149,7 +162,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGroundPetKinematics,"Flux.Escort.Ground",
 bool FGroundPetKinematics::RunTest(const FString&)
 {
     using namespace GroundKinetics;
-    for(int32 Id:{1,2,5})for(int32 N=0;N<1024;++N)
+    for(int32 Id:{1,2,5,6,7,9})for(int32 N=0;N<1024;++N)
     {
         FEscortPose P;
         P.Id=Id;P.Time=N*.013f;P.Move=1;P.Stride=(N%64)/64.f;P.Speed=(N%128)*6.f;

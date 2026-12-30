@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
+<title>Warden drills • Fluxfall</title>
+<style>
+:root{--light:#eef6fc;--fog:#a3bacb;--soft:#7794aa;--frost:#6aebd3;--accent:#ffb570;--sky:#101f31;--low:#09131f;--rule:#2a3c4d;--hot:#ffe0a2}
+*{box-sizing:border-box}body{margin:0;background:var(--low);color:var(--light);font:16px/1.48 "Segoe UI",Arial,sans-serif}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:5px;background:none;font-weight:600;min-height:39px;padding:7px 11px}
+button:hover:not(:disabled){background:#263d53;color:#fff}button:disabled{cursor:default;opacity:.44}button:focus-visible,input:focus-visible{outline:3px solid var(--frost);outline-offset:2px}
+button[aria-pressed=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,#0b1724)}[hidden]{display:none!important}svg{display:block}h1,h2,h3,p{margin:0}
+header{max-width:1840px;margin:auto;height:76px;display:flex;align-items:center;gap:23px;padding:0 3%;border-bottom:1px solid var(--rule)}
+.brand{display:flex;gap:10px;align-items:center;font:900 italic 23px/1 Arial,sans-serif;letter-spacing:-1px}
+.tag,header b,.meta,nav button,.mono{font:700 12px/1.4 Consolas,"Courier New",monospace;text-transform:uppercase;letter-spacing:1.45px}
+header b{border-left:1px solid #52697b;padding-left:22px;color:var(--fog)}.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.push{margin-left:auto}
+#status{color:var(--fog);font-size:14px}#controls{font-size:14px;border:1px solid #41586c;padding:7px 16px}
+main{max-width:1840px;margin:auto;display:grid;grid-template-columns:clamp(202px,19vw,304px) minmax(0,1fr);padding:26px 3% 32px;gap:clamp(18px,2.1vw,40px)}
+aside{min-width:0;display:flex;flex-direction:column;max-height:calc(100dvh - 125px);position:sticky;top:20px}
+h2{font-size:23px;letter-spacing:-.6px}aside h2{padding:1px 0 13px}
+#finder{position:relative;margin-bottom:12px}#q{width:100%;background:#0e1b29;border:1px solid #42596c;border-radius:6px;height:42px;padding:0 12px;color:var(--light);font-size:15px}#q::placeholder{color:var(--fog)}
+#groups,#levels{display:flex;gap:4px;align-items:stretch;border-radius:6px;padding:3px;background:#050e18}
+#groups button,#levels button{flex:1;font-size:14px;white-space:nowrap;padding:5px;min-height:33px;color:var(--fog)}
+#groups button[aria-pressed=true],#levels button[aria-pressed=true]{background:var(--sky);color:var(--light)}
+#roster{margin-top:14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#365168 transparent;scrollbar-width:thin;padding-right:7px;padding-left:2px}
+#roster>button{display:flex;padding:8px;gap:12px;width:100%;margin:0 0 6px;text-align:left;align-items:center;border:1px solid transparent;min-height:70px}
+#roster>button[aria-pressed=true]{color:#fff;background:#182a3a;border-color:var(--accent)}
+#roster img{display:block;height:54px;width:61px;object-fit:cover;border-radius:4px;background:var(--rule)}#roster span{display:block}
+#roster strong{display:block;font-weight:620;font-size:16px;line-height:1.24}#roster small{display:block;color:var(--fog);font-weight:400;line-height:1.2;margin-top:5px;font-size:13px}
+#empty{font-size:15px;padding:0 8px;color:var(--fog)}#total{float:right;color:var(--fog);padding-top:10px}
+article{min-width:0}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 17px}
+nav button{display:flex;flex:1;justify-content:space-between;align-items:center;gap:8px;font-family:inherit;font-size:16px;letter-spacing:0;text-transform:none;min-height:50px;border:1px solid #2e4456;color:var(--fog);padding:10px 15px}
+nav button[aria-pressed=true]{border-color:var(--accent);color:var(--light)}
+nav .mono{color:var(--soft);letter-spacing:1px}nav button[aria-pressed=true] .mono{color:var(--accent)}
+.stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(317px,1fr);align-items:start;gap:clamp(15px,1.7vw,32px)}
+section{min-width:0}.frame{background:#050b12;position:relative;border-radius:9px 9px 0 0;aspect-ratio:16/9;overflow:hidden}
+.frame video,.frame img{object-fit:contain;width:100%;height:100%;display:block;position:absolute;inset:0;background:#050b12}
+.frame img{object-fit:cover;object-position:50% 43%}.frame .app{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:transparent!important}
+.flag{position:absolute;left:13px;top:12px;color:white;background:#06111ddd;display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:4px;font-size:11px;pointer-events:none}
+.flag:before{content:'';background:var(--accent);border-radius:6px;width:7px;height:7px}
+#picture{position:absolute;right:10px;top:10px;background:#081421e6;min-height:35px;display:flex;align-items:center;gap:7px;padding:8px 11px;font-size:13px}#picture:hover{background:#203548}
+#missing{position:absolute;inset:40% 5% 0;text-align:center;color:var(--fog)}
+.track{background:#142337;padding:11px 14px 9px;border-radius:0 0 9px 9px}
+#seek{display:block;width:100%;margin:0 0 5px;cursor:pointer;accent-color:var(--accent);height:12px}
+.track .flex{gap:6px}.track button{font-size:14px;min-height:35px;padding:6px 10px}#player{color:var(--accent);min-width:60px}#time{font:14px/1.2 Consolas,monospace;color:var(--fog)}
+#cue{margin-left:auto;border:1px solid #395064}.track .icon{padding:7px 8px}#media:fullscreen{align-content:center;background:#040b13}#media:fullscreen .frame{max-height:calc(100vh - 83px);max-width:100%;height:calc(100vh - 83px);margin:auto}#media:fullscreen .frame img{object-fit:contain}#media:fullscreen .track{max-width:80vw;margin:auto}
+.title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 0 18px}
+.title .tag{color:var(--accent);margin-bottom:5px}.marks{display:flex;gap:5px}
+h1{font-family:"Segoe UI",sans-serif;font-size:clamp(31px,3.1vw,50px);letter-spacing:-1.45px;line-height:1.12}button.arrow{font-size:23px;border:1px solid #3a5367;line-height:1;width:44px;height:44px;padding:0}
+#drill{padding:15px 17px;border-radius:9px;background:#101e2e;border:1px solid #2a3f52;min-height:480px}
+#drill h2{letter-spacing:-.7px}#drill .tag{color:var(--accent)}
+#drill h3{font-size:18px;line-height:1.2}#levels{margin:14px 0 8px}
+#map{display:block;overflow:hidden;width:100%;height:clamp(206px,16.8vw,315px);outline-offset:1px;touch-action:none;cursor:crosshair}
+#call{min-height:39px}#counter{font-size:19px;font-weight:700;letter-spacing:-.4px}
+#left,#countdown{color:var(--accent)}#countdown{margin-left:auto;font:600 18px/1 Consolas,monospace}
+#map line,#map circle{pointer-events:none}#zones{color:var(--accent)}#traveller{fill:#fff;stroke:#0a1c2d;stroke-width:23px}
+#timeline{display:flex;gap:5px;margin:0 0 10px;position:relative}
+#timeline button{flex:1;min-width:0;line-height:1;padding:4px;display:grid;place-items:center;height:46px;background:#081420;border:1px solid #2b4153}
+#timeline svg{width:100%;height:36px;color:var(--fog)}#timeline button[aria-pressed=true]{border-color:var(--accent)}#timeline button[aria-pressed=true] svg{color:var(--accent)}
+.bar{height:4px;background:#26394c;overflow:hidden;margin:12px 0}.bar i{display:block;transform-origin:left;height:100%;background:var(--accent)}
+#drill p{font-size:15px;color:#c6d8e7;line-height:1.44;margin:5px 0 13px}
+#lesson{margin-top:14px;min-height:98px}
+#begin{width:100%;font-weight:720;background:var(--accent);color:#05111a;min-height:44px}#begin:hover{filter:brightness(1.1)}
+#answer{border:1px solid var(--accent);color:var(--accent);width:100%;touch-action:none;user-select:none}
+#verdict{min-height:21px;color:var(--frost);font-size:14px;margin-top:7px}
+#merit{color:var(--fog);font-weight:500;font-size:14px}
+#story{margin:21px 0 6px;max-width:78ch}#story h2{line-height:1.28;font-size:24px}
+#story p{margin-top:7px;color:#cad8e5;font-size:16px;max-width:71ch}
+#ledger{display:flex;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:20px}
+#ledger>div{flex:1;padding:13px 0}#ledger strong{font-size:21px;display:block}
+#ledger small{color:var(--fog);font-size:13px}#fine{font-size:14px!important;color:var(--fog)!important}
+.panel{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:25px 0;border-top:1px solid var(--rule);padding:18px 0 0;font-size:15px;color:var(--fog)}
+.panel strong{color:var(--light)}kbd{font:600 14px/1.25 Consolas,monospace;border:1px solid #42576b;border-radius:4px;color:var(--light);padding:3px 7px}
+dialog{color:var(--light);background:#102033;border:1px solid #506172;border-radius:10px;width:min(540px,94vw);padding:23px}dialog::backdrop{background:#020813cb}
+dialog h2{font-size:26px}dialog p{color:#cad9e9;margin:12px 0}dialog b{color:#fff}
+dialog button{background:#243b4d}#close{margin-left:auto}#art{width:min(90vw,95dvh);padding:8px}#art img{width:100%;max-height:82dvh;object-fit:contain}#imageTitle{padding:8px}
+#art .push{margin-left:auto}
+@media(min-width:1610px){body{font-size:18px}#drill{padding:19px 24px}#story p,#drill p{font-size:17px}#roster>button{min-height:75px}}
+@media(max-width:1120px){main{grid-template-columns:185px minmax(0,1fr);padding-inline:2%;gap:16px}#roster>button{gap:8px;padding:6px}#roster img{width:42px;height:50px}#roster strong{font-size:15px}#roster small{font-size:12px}#drill{padding:14px}#time{display:none}nav button{padding:7px 10px}.stage{grid-template-columns:minmax(0,1fr) 294px}nav .mono{display:none}.track .flex{gap:3px}.track button{font-size:13px;padding-inline:7px}}
+@media(max-width:930px){header{height:65px;gap:12px}.brand{font-size:20px}header b{padding-left:12px}main{display:block;padding-top:15px}aside{position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-bottom:15px}aside h2{display:none}#roster{grid-column:1/-1;display:flex;overflow-x:auto;gap:4px;margin:0;padding:3px}#roster>button{flex:0 0 auto;margin:0;min-height:56px}#roster small{margin-top:1px}#finder{margin:0}.stage{grid-template-columns:minmax(0,1fr) 276px;gap:13px}.title{padding-bottom:13px}#status{display:none}#groups{margin:0}nav{margin-bottom:14px}#empty{grid-column:1/-1}#total{display:none}}
+@media(max-width:725px){header{padding-inline:4%}header b{display:none}.brand{font-size:20px}main{padding:12px 4%}aside{grid-template-columns:1fr}#groups{grid-row:1}#finder{grid-row:2}#roster{grid-row:3}#q{height:38px}#roster img{width:42px;height:41px}#roster>button{min-height:48px}#roster small{display:none}.stage{display:flex;flex-direction:column;gap:18px}.stage section{width:100%}h1{font-size:30px}.marks{gap:6px}button.arrow{height:39px;width:39px}nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}nav button{justify-content:center;line-height:1.26;font-size:14px;text-wrap:balance}#ledger{margin-top:14px;gap:10px}#ledger strong{font-size:19px}#story{margin-top:17px}.track{padding-inline:8px}.track .icon{padding:6px}#map{height:263px}.panel{margin-top:14px}#status{display:none}}
+@media(max-width:390px){#cue{padding-inline:4px}.track .icon{padding:6px 3px}.track button{padding:6px}#picture{font-size:12px}.flag{font-size:10px;left:7px}nav button{font-size:13px;padding:6px}.title .tag{font-size:10px}.marks{display:none}}
+@media(max-width:411px){nav{display:flex;flex-direction:column;align-items:stretch;gap:4px}nav .mono{display:block}nav button{justify-content:space-between;min-height:36px;padding:6px 12px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head>
+<body>
+<header><div class="brand"><svg width="33" height="37" viewBox="0 0 50 56" aria-hidden="true"><path fill="#64efd8" d="M13 5H50L47 15H20L17 23H42L39 33H14L8 51H0Z"/><path fill="#ffbd6b" d="M3 42H26L23 52H0Z"/></svg>FLUXFALL</div><b>Warden drills</b><div class="push" id="status"></div><button id="controls">Controls &amp; tips</button></header>
+<main>
+<aside><h2>Lineup <small class="meta" id="total"></small></h2>
+<div id="finder"><input type="search" id="q" placeholder="Find a boss or element" aria-label="Find a boss, attack or element" autocomplete="off" spellcheck="false"></div>
+<div id="groups" aria-label="Encounter filter"><button>All</button><button>Field</button><button>Summit</button></div>
+<div id="roster" aria-label="Choose a boss family"></div>
+<p id="empty" hidden>No matches. Try a shorter name or select All.</p>
+</aside>
+<article>
+<div class="title"><div><div class="tag" id="category"></div><h1 id="title"></h1></div><div class="marks"><button class="arrow" id="prev" aria-label="Previous fight">‹</button><button class="arrow" id="next" aria-label="Next fight">›</button></div></div>
+<nav id="forms" aria-label="Boss forms"></nav>
+<div class="stage"><section>
+<div id="media">
+<div class="frame">
+<video id="vid" playsinline muted loop preload="auto" aria-label="First-person demonstration"></video>
+<img id="still" hidden alt=""><button class="app" id="surface" aria-label="Toggle playback or enlarge portrait"></button>
+<div class="flag tag" id="caption">Unreal capture</div>
+<button id="picture" hidden>View model</button><div id="missing" hidden>Footage unavailable</div>
+</div>
+<div class="track">
+<input type="range" id="seek" value="0" min="0" max="47" step="1" aria-label="Video frame">
+<div class="flex">
+<button id="player">Play</button>
+<button class="icon" id="back" title="Previous frame" aria-label="Previous frame"><svg viewBox="0 0 22 20" width="19" height="19" fill="currentColor"><path d="M3 3H5V17H3ZM18 3V17L7 10Z"/></svg></button>
+<button class="icon" id="ahead" title="Next frame" aria-label="Next frame"><svg viewBox="0 0 22 20" width="19" height="19" fill="currentColor"><path d="M17 3H19V17H17ZM4 3V17L15 10Z"/></svg></button>
+<span id="time"></span>
+<button id="speed">1×</button><button id="cue">Key frame</button><button class="icon" id="zoom" title="Full screen" aria-label="Full screen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 10V3H10M14 3H21V10M21 14V21H14M10 21H3V14"/></svg></button>
+</div></div></div>
+<div id="story"><h2 id="advice"></h2><p id="why"></p><div id="ledger"></div><p id="fine"></p></div>
+</section>
+<section id="drill" aria-labelledby="drillHeading">
+<div class="flex"><h2 id="drillHeading">Practice</h2><span class="push tag" id="family"></span></div>
+<div id="levels" aria-label="Health phase"><button title="Above 66% health">Opening</button><button title="33–66% health">Middle</button><button title="33% health or less">Final</button></div>
+<div class="flex" id="call"><h3 id="attack"></h3><span id="countdown"></span></div>
+<svg id="map" viewBox="-1220 -1220 2440 2440" role="img" aria-label="Attack diagram. Colored areas deal damage. Start the drill and move the white dot out of danger.">
+<defs><pattern id="grid" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M200 0H0V200" fill="none" stroke="#21374a" stroke-width="9"/></pattern></defs>
+<rect width="2440" height="2440" x="-1220" y="-1220" fill="url(#grid)"/>
+<g fill="none" stroke="#56798a" stroke-width="8" stroke-dasharray="32 29"><circle r="452"/><circle r="900"/></g>
+<g id="zones"></g><g id="trace"></g><circle id="traveller" r="58" cx="0" cy="0"/>
+</svg>
+<div id="timeline" aria-label="Attack sequence"></div>
+<div class="bar"><i id="life"></i></div>
+<div id="lesson"><div id="counter"></div><p id="tip"></p></div>
+<button id="begin">Start drill</button>
+<button id="answer" hidden>Counter</button>
+<div id="verdict" role="status" aria-live="polite"></div>
+</section></div>
+<div class="panel"><strong>In the game</strong><span>Open Warden Gauntlet with <kbd>Y</kbd> or <kbd>G</kbd>.</span><span>From Skills, press <kbd>B</kbd> <kbd>X</kbd> <kbd>Y</kbd> or <kbd>Esc</kbd> <kbd>R</kbd> <kbd>C</kbd>.</span></div>
+</article></main>
+<dialog id="help"><div class="flex"><h2>Controls</h2><button id="close">Close</button></div>
+<p><b>Browse</b> with the D-pad or arrow keys. Move up or down to switch opponents. Left and right change the form. LB and RB or Q and E change health phase. Pick any of the six attack shapes to start there.</p>
+<p><b>Watch</b> with Space or Y. Use the comma and period keys to step one frame. V or R3 jumps to the key frame. Use X on the controller or P for the Blender portrait.</p>
+<p><b>Practice</b> with Enter or A. Move with WASD, the left stick or a finger on the diagram. A colored stroke deals damage. The white dot is your position, and a small ring marks a 4.52 m move. Each new warning locks on to your new position.</p>
+<p><b>Counter</b> with Space or RT. The displayed action stands in for landing shots or making a dodge. Esc or B stops the drill. The diagram uses the game's warning shapes and timing. This drill assumes level ground, no cover and a steady jog.</p>
+<p>Nothing here changes a save. All clips use test encounters. Select a form in the game's Gauntlet to practice with your own build.</p></dialog>
+<dialog id="art"><div class="flex"><strong id="imageTitle"></strong><button class="push" id="shut">Close</button></div><img alt="Full Warden portrait" id="large"></dialog>
+<script type="application/json" id="wardenFilms">%%MEDIA%%</script>
+<script type="application/json" id="atlas">%%DATA%%</script>
+<script type="application/json" id="thumbs">%%STILLS%%</script>
+<script>const base=%%BASE%%;
+%%SCRIPT%%</script></body></html>

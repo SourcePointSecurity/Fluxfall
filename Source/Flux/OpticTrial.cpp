@@ -15,7 +15,7 @@ bool FFluxOpticRulesTest::RunTest(const FString&)
     TestTrue(TEXT("Wheel ready"),CanAdjust(true,.55f,false));
     TestFalse(TEXT("Aim released during zoom"),CanAdjust(false,.99f,true));
     for(int32 Hz:{20,30,45,60,90,120,144,240})
-    for(int32 Family=0;Family<57;++Family)
+    for(int32 Family=0;Family<Highwater::ModelCount;++Family)
     {
         const int32 Group=FOpticMount::Group(Family);
         FPower Switch;
@@ -113,12 +113,21 @@ namespace OpticAudit
         const int32 MaxPanes=Model==35&&Field.GlassView.Paired()?2:1;
         return Matched==1&&Count<=MaxPanes;
     }
-    static bool Record(int32 Model)
+    static constexpr bool Record(int32 Model)
     {
         return Model==0||Model==1||Model==2||Model==5||Model==20||Model==26||
             Model==33||Model==37||Model==43||Model==46;
     }
-    static bool Pull(int32 Model){return Model==0||Model==1||Model==5;}
+    static constexpr bool Pull(int32 Model){return Model==0||Model==1||Model==5;}
+    static constexpr int32 CountCues(bool Shots){
+        int32 N=0;
+        for(int32 I=0;I<Highwater::ModelCount;++I)if(Shots?Pull(I):Record(I))++N;
+        return N;
+    }
+    constexpr int32 Portraits=CountCues(false),Reports=CountCues(true);
+    constexpr int32 PlannedViews=1+2*Portraits+Reports;
+    constexpr float HipReturn=1.90f;
+    static_assert(Portraits==10&&Reports==3&&PlannedViews==24);
 }
 
 void FluxOpticsTrial(AField& F,float Previous)
@@ -127,6 +136,10 @@ void FluxOpticsTrial(AField& F,float Previous)
     static FSeries S;
     if(S.Owner.Get()!=&F){S=FSeries{};S.Owner=&F;}
     const bool Pictures=FParse::Param(FCommandLine::Get(),TEXT("FluxShots"));
+    const int32 Goal=Pictures?Portraits:Highwater::ModelCount;
+    // Each family owns its cue clock. Allow one tick to reach hip return
+    // and one tick to bind the next family at the game's 50 ms tick cap.
+    const float Deadline=1.f+Goal*(HipReturn+2*.05f);
     const bool Old=FOpticMount::Classic();
     const float T=F.Clock,Dt=F.Clock-Previous;
     auto* PC=Cast<APlayerController>(F.GetController());
@@ -140,14 +153,14 @@ void FluxOpticsTrial(AField& F,float Previous)
             Why,M,int32(Old),T,F.Aim,F.Optic.View,S.Worst);
         FPlatformMisc::RequestExit(false);
     };
-    if(!F.Test||!F.TrialMode||F.Practice||!PC||!F.P||!F.Eye||T>115||
+    if(T>Deadline){Fail(TEXT("optic cue timeout"));return;}
+    if(!F.Test||!F.TrialMode||F.Practice||!PC||!F.P||!F.Eye||
        !FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"))||
        !FParse::Param(FCommandLine::Get(),TEXT("NoGamepad")))
     {Fail(TEXT("disposable offscreen run required"));return;}
-    if(M>=57)
+    if(M>=Highwater::ModelCount)
     {
-        const int32 Goal=Pictures?10:57;
-        if(S.Measured!=2*Goal||S.Fired!=3||S.Views!=24){Fail(TEXT("missing powers or shots"));return;}
+        if(S.Measured!=2*Goal||S.Fired!=Reports||S.Views!=PlannedViews){Fail(TEXT("missing powers or shots"));return;}
         UE_LOG(LogTemp,Display,TEXT("Optics complete PASS legacy=%d families=%d powers=%d fired=%d views=%d drift=%.5f radius=%.5f"),
             int32(Old),Goal,S.Measured,S.Fired,S.Views,S.Worst,S.Least);
         FPlatformMisc::RequestExit(false);
@@ -254,10 +267,10 @@ void FluxOpticsTrial(AField& F,float Previous)
         ++S.Fired;S.Shot=true;Snap(TEXT("Fire"));
     }
     ++S.Frames;
-    if(U<1.90f)return;
+    if(U<HipReturn)return;
     if(F.Aim>.02f||F.Reload>0.f||FMath::Abs(F.Eye->FieldOfView-94.f)>.8f||
        (TestShot&&!S.Shot)){Fail(TEXT("return to hip"));return;}
     S.Ready=false;
-    do{++S.Model;}while(Pictures&&S.Model<57&&!Record(S.Model));
+    do{++S.Model;}while(Pictures&&S.Model<Highwater::ModelCount&&!Record(S.Model));
 }
 #endif

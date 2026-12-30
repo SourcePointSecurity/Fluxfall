@@ -32,25 +32,46 @@ namespace FluxArmory
         TEXT("Brassline"),TEXT("Bobbin rifles"),TEXT("Ratchet drums"),TEXT("Accord belts"),TEXT("Shrike pistols"),
         TEXT("Aurora"),TEXT("Fanlight bows"),TEXT("Tapper pumps"),TEXT("Stoker torches"),TEXT("Longspur rifles"),
         TEXT("Cicada belts"),TEXT("Tine pistols"),TEXT("Dungeon arms"),
-        TEXT("Afterstorm"),TEXT("Mainspring SMGs"),TEXT("Turnstile sixes"),TEXT("Crosstie rifles"),TEXT("Palisade bores"),TEXT("Branded")};
+        TEXT("Afterstorm"),TEXT("Mainspring SMGs"),TEXT("Turnstile sixes"),TEXT("Crosstie rifles"),TEXT("Palisade bores"),TEXT("Branded"),
+        TEXT("Highwater"),TEXT("Gannet arcs"),TEXT("Killick pistols"),TEXT("Snowline rails"),TEXT("Thresher drums"),TEXT("Temper training"),
+        TEXT("Fulmar triples"),TEXT("Catspaw pistols"),TEXT("Polestar rails"),TEXT("Cutwater fans"),TEXT("Helmsman LMGs"),TEXT("Shearwater tips"),
+        TEXT("Bellworks"),TEXT("Orchard"),TEXT("Cinder Hall"),TEXT("Undersound"),TEXT("Star Court"),TEXT("Tocsin"),
+        TEXT("Caroler"),TEXT("Calliope"),TEXT("Dulcet"),TEXT("Campana"),TEXT("Rattlepin"),TEXT("Timbrel"),
+        TEXT("Octave"),TEXT("Chancery"),TEXT("Bellowsong"),TEXT("Chorister"),TEXT("Sorrel"),TEXT("Nectar"),
+        TEXT("Briar"),TEXT("Sundew"),TEXT("Morel"),TEXT("Kumquat"),TEXT("Hazel"),TEXT("Wisteria"),
+        TEXT("Croton"),TEXT("Snappea"),TEXT("Nightshade"),TEXT("Tuyere"),TEXT("Quench"),TEXT("Riser"),
+        TEXT("Striker"),TEXT("Cruet"),TEXT("Kettle"),TEXT("Gritter"),TEXT("Bessemer"),TEXT("Hardpan"),
+        TEXT("Swage"),TEXT("Dross"),TEXT("Nautilus"),TEXT("Skate"),TEXT("Barbel"),TEXT("Murex"),
+        TEXT("Pipefish"),TEXT("Clawfoot"),TEXT("Petrel"),TEXT("Whalefall"),TEXT("Abyssal"),TEXT("Mackerel"),
+        TEXT("Corsair"),TEXT("Cowrie"),TEXT("Remora"),TEXT("Paddle"),TEXT("Trawler"),TEXT("Narwhal"),
+        TEXT("Oarfish"),TEXT("Orison"),TEXT("Scarab"),TEXT("Estrella"),TEXT("Janus"),TEXT("Lunette"),
+        TEXT("Obelisk"),TEXT("Serpentis"),TEXT("Sundial"),TEXT("Nebula"),TEXT("Gemina"),TEXT("Analemma"),
+        TEXT("Khepri"),TEXT("Equinox"),TEXT("Coronet"),TEXT("Ananke"),TEXT("Meteora"),TEXT("Celestine")};
     const TCHAR* const Sorts[]={TEXT("Found"),TEXT("Latest"),TEXT("Rarity"),TEXT("DPS"),TEXT("Mastery")};
     static_assert(UE_ARRAY_COUNT(Groups)==VaultTrail::Recent);
     const TCHAR* FilterName(int32 Index){return Groups[Index];}
     int32 Group(int32 Model)
     {
-        constexpr int32 Categories[]={1,2,3,4,5,6,1,2,3,6,4,5,1,6,3,5,4,1,1,3,6,4,7,8,9,10,11,12,13,14,19,20,21,22,23,25,26,27,28,30,31,32,33,35,36,37,38,40,41,42,43,44,45,48,49,50,51};
-        static_assert(UE_ARRAY_COUNT(Categories)==AfterstormBook::Palisade+1);
+        constexpr int32 Categories[]={1,2,3,4,5,6,1,2,3,6,4,5,1,6,3,5,4,1,1,3,6,4,7,8,9,10,11,12,13,14,19,20,21,22,23,25,26,27,28,30,31,32,33,35,36,37,38,40,41,42,43,44,45,48,49,50,51,54,55,56,57,59,60,61,62,63,64,
+            70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,
+            94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,
+            118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136};
+        static_assert(UE_ARRAY_COUNT(Categories)==Highwater::ModelCount);
         return Categories[Model];
     }
 
     bool Matches(const UFluxSave* P,int32 Id,int32 Filter)
     {
         if (!Filter) return true;
+        if (Filter>=Arsenal::HouseFilter&&Filter<Arsenal::Filter)
+            return Arsenal::Gun(Id)&&Arsenal::Rule(Id).House==Filter-Arsenal::HouseFilter;
         if (Filter==18) return UFluxSave::KilnGun(Id);
         if (Filter==29) return StarKit::Gun(Id);
         if (Filter==39) return AuroraBook::Gun(Id);
         if (Filter==46) return AuroraBook::Zone(Id)>=0;
         if (Filter==47) return AfterstormBook::Gun(Id);
+        if (Filter==53) return Highwater::Gun(Id);
+        if (Filter==58) return P->CanTemper(Id)&&P->TemperRank(Id)<KilnGrowth::Ranks;
         if (Filter==52) return FBossBrands::Worn(*P,Id)>0;
         if (Filter==34) return BrassBook::Gun(Id);
         if (Filter==24) return UFluxSave::GlassGun(Id);
@@ -69,7 +90,7 @@ namespace FluxArmory
         if (List.IsEmpty() && Filter) return Indices(P,Sort,0);
         if (Sort)
         {
-            TArray<double,TInlineAllocator<AfterstormBook::End>> Scores;
+            TArray<double,TInlineAllocator<Arsenal::End>> Scores;
             Scores.SetNumZeroed(P->Owned.Num());
             for (int32 I:List)
             {
@@ -102,7 +123,7 @@ namespace FluxArmory
             struct FFace {FCanvasUVTri Triangle; double Depth;};
             TArray<FFace> Faces;
             FBox2D Bounds(ForceInit);
-            const int Zone=Model>=100&&Model<=102?Model-100:-1;
+            const int Zone=Model>=160&&Model<=162?Model-160:-1;
             const int RealModel=Zone>=0?AuroraBook::Fanlight+Zone*2:Model;
             const FString Base=FPaths::ProjectContentDir()/TEXT("Models")/Enamel::Model(RealModel);
             FString Data;
@@ -166,7 +187,7 @@ namespace FluxArmory
 
 bool FluxShelf::Active(const AField& F)
 {
-    return F.Ready&&F.Menu&&F.P&&!F.Settings&&!F.Tree&&!F.Chart&&!F.HeroPage&&F.ForgeRow<0&&F.StyleView<0&&
+    return F.Ready&&F.Menu&&F.P&&!F.GearStudio.Active&&!F.Blades.Open&&!F.BenchDesk.Active&&!F.KitBag.Active&&!F.Settings&&!F.Tree&&!F.Chart&&!F.HeroPage&&F.ForgeRow<0&&F.StyleView<0&&
         !F.Dead&&!F.Clear&&F.Wait<=0&&!F.Proof.Console&&!F.Proof.Leaving&&!F.Quick.Active&&
         !F.PetDesk.Active&&!F.Brands.Active&&!F.Patterns.Board.Active&&!F.ArmoryDesk.Active&&
         !F.Paths.Active&&!F.Vault.Active&&!F.Builds.Active&&!F.Ward.Active&&!F.RequestMenu.Active&&
@@ -196,7 +217,11 @@ int32 MoveLootFilter(int32 Filter,int32 DX)
 {
     // Preserve the existing quick access from All: left opens Favorites,
     // another left opens Vector. Filter IDs are stable across versions.
-    static constexpr int32 Order[]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,48,49,50,51,47,52,40,41,42,43,44,45,46,39,35,36,37,38,34,30,31,32,33,29,25,26,27,28,24,19,20,21,22,23,18,15,16,17};
+    static constexpr int32 Order[]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,59,60,61,62,63,64,
+        65,70,71,72,73,74,75,76,77,78,79,80,66,81,82,83,84,85,86,87,88,89,90,91,
+        67,92,93,94,95,96,97,98,99,100,101,102,68,103,104,105,106,107,108,109,110,111,112,113,
+        114,115,116,117,118,119,69,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,
+        54,55,56,57,53,58,48,49,50,51,47,52,40,41,42,43,44,45,46,39,35,36,37,38,34,30,31,32,33,29,25,26,27,28,24,19,20,21,22,23,18,15,16,17};
     constexpr int32 N=UE_ARRAY_COUNT(Order);
     static_assert(N==UE_ARRAY_COUNT(FluxArmory::Groups));
     for(int32 I=0;I<N;++I)if(Order[I]==Filter)return Order[(I+N+DX%N)%N];
@@ -310,6 +335,12 @@ void DrawArmory(AHUD* HUD,const UFluxSave* P,int32 Cursor,int32 Sort,int32 Filte
                 G.Model==45?FString::Printf(TEXT("Transfer    3 x %.1f   /   stop 1 bolt"),1.18f*Hit):
                 FString::Printf(TEXT("Direct + splash %.1f   /   burst %.1f"),1.2f*Hit,1.25f*Hit);
             Label(Payload,69,507,15,Ice);
+        }else if(Arsenal::Gun(Id)){
+            Label(Arsenal::Effect(Id),69,507,15,Ice);
+        }else if(Archipelago::Gun(Id)){
+            Label(Archipelago::Effect(Id),69,507,15,Ice);
+        }else if(Highwater::Gun(Id)){
+            Label(Highwater::Effect(Id),69,507,15,Ice);
         }else if(AfterstormBook::Gun(Id)){
             Label(AfterstormBook::Effect(Id),69,507,15,Ice);
         }else if(AuroraBook::Gun(Id)){
@@ -408,7 +439,7 @@ void DrawArmory(AHUD* HUD,const UFluxSave* P,int32 Cursor,int32 Sort,int32 Filte
         }else if(StarKit::Gun(Id)){
             Label(Practice||InRange?FString(TEXT("Campaign only    /    Conduit opens at 60 technique hits.")):P->ConduitText(Id),49,620,16,Gold);
         }else
-        if(!Tune&&!Etch&&(P->GlassGun(Id)||AuroraBook::Gun(Id)||AfterstormBook::Gun(Id))){
+        if(!Tune&&!Etch&&(P->GlassGun(Id)||AuroraBook::Gun(Id)||AfterstormBook::Gun(Id)||Highwater::Gun(Id)||Archipelago::Gun(Id)||Arsenal::Gun(Id))){
             Label(Practice?TEXT("Temper advances in campaign only."):
                 !Switchable?TEXT("At 360 technique hits, choose mana or faster spells. Free to switch."):
                 R.Refract?TEXT("On both traits, cut longest spell timer by 0.5s. Switch for +5 mana."):
@@ -442,11 +473,13 @@ void DrawArmory(AHUD* HUD,const UFluxSave* P,int32 Cursor,int32 Sort,int32 Filte
                 ShelfKey::PageBack,ShelfKey::PageNext,ShelfKey::Sort})
         Accent(K);
     if(!Practice&&!InRange){Accent(ShelfKey::Grid);Accent(ShelfKey::Recent);}
+    Accent(ShelfKey::Bench,true);Label(TEXT("L    Gunsmith"),390,50,16,Gold);
+    Accent(ShelfKey::Edges,true);Label(TEXT("B    Melee"),266,50,16,Ice);
     Accent(ShelfKey::Forge,true);Accent(ShelfKey::Equip,true);Accent(ShelfKey::Resume,true);
     Label(TEXT("ARMORY"),49,43,39,White);
     if(!Practice&&!InRange&&P->WornHonor)Heirloom::Badge(*HUD,P->WornHonor,X0+U*231,Y0+U*65,U*16);
-    Label(FString::Printf(TEXT("%02d / %02d   OWNED"),P->Owned.Num(),P->GunCount()),253,59,16,Ice);
-    Label(Practice?TEXT("PRACTICE"):Stampable?TEXT("EXPEDITION"):TEXT("CAMPAIGN"),410,58,15,Practice?Gold:Grey);
+    Label(FString::Printf(TEXT("%02d / %02d   OWNED"),P->Owned.Num(),P->GunCount()),253,22,14,Ice);
+    Label(Practice?TEXT("PRACTICE"):Stampable?TEXT("EXPEDITION"):TEXT("CAMPAIGN"),410,22,14,Practice?Gold:Grey);
     if(Stampable)Label(FString(TEXT("L3 / T   Forge    >    R3 / G   Patterns      /      "))+FWeaponPatterns::Hint(*P,Id),544,80,14,Gold);
     if(!Practice&&!InRange){
         Label(TEXT("HOME   Vault"),252,80,14,Grey);
@@ -523,6 +556,8 @@ void DrawArmory(AHUD* HUD,const UFluxSave* P,int32 Cursor,int32 Sort,int32 Filte
         Rect(442,292,412,29,Edge);
         Label(Behavior,648,296,16,Ice,true);
     }
+    Rect(732,190,120,24,BG);
+    Label(TEXT("Z   /   View 3D"),744,193,14,Ice);
     Label(Equipped==Id?TEXT("EQUIPPED"):FString(TEXT("VS    "))+P->Gun(Equipped).Name,446,337,17,Ice);
     Label(TEXT("STAT"),656,338,15,Grey);
     Label(TEXT("DELTA"),778,338,15,Grey);
@@ -574,10 +609,10 @@ void DrawArmory(AHUD* HUD,const UFluxSave* P,int32 Cursor,int32 Sort,int32 Filte
     Label(TEXT("X / R    BOSS RELICS"),907,486,16,Gold);
     Label(FFluxRelics::Summary(*P),907,515,16,White);
     Label(InRange?FString(TEXT("Preview boss rewards")):Practice?FString(TEXT("Pick a boss or try a relic")):P->TideActive(P->Relic)?(P->Relic==FluxRelic::Echo?FString(TEXT("Riptide   /   Nova then hit")):FString(TEXT("Threefold   /   Cast + 3 hits"))):FFluxRelics::Short(P->Relic),907,538,16,White);
-    Label(FString::Printf(TEXT("Y / C    %s     /     %s"),P->SpecName(),P->SpecBonus()),51,604,17,Gold);
+    Label(FString::Printf(TEXT("Y / C   Classes     /     %s     /     %s core"),*P->CallingName(),P->SpecName()),51,604,17,Gold);
     Label(InRange?FString::Printf(TEXT("L3 / T    Forge     %d Alloy"),P->Alloy):FString::Printf(TEXT("L3/T   Forge + Wheel    %d Alloy"),P->Alloy),447,604,16,Ice);
     Label(FString::Printf(TEXT("A  %s      B  %s"),*SlotA,*SlotB),731,604,15,Grey);
-    Label(TEXT("LT / U / RMB   Skins"),1081,604,16,Ice);
+    Label(TEXT("LT / U   Skins + 3D"),1081,604,16,Ice);
     Rect(48,638,1184,1,Edge);
     Label(TEXT("<   PG UP   /   Previous"),51,655,15,Ice);
     Label(TEXT("PG DN   /   Next   >"),238,655,15,Ice);

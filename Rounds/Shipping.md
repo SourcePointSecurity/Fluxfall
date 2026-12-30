@@ -9,7 +9,7 @@ This cycle covered 40 numbered feature and verification rounds. The teams worked
 | [81 to 90](Mastery.md) | Doctrines, progression, calibration and targeted duplicate drops |
 | 91 to 100 | Materials, first-person animation, controller integration and Windows delivery |
 
-[Previous cycle](FrontierIntegration.md) · Gallery · Test results
+[Previous cycle](FrontierIntegration.md) · [Gallery](../Previews/Gallery.html) · [Test results](../Previews/Playtest.md)
 
 ## 91. Signal lighting
 Replaced a debug material dependency with a project-owned unlit shader for glowing landmarks, effects and machine cores. The authoring script enables instanced meshes. The project explicitly cooks this material, the enamel shader and the new exterior finish.

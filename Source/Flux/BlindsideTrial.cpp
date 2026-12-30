@@ -171,6 +171,18 @@ void FluxBlindsideTrial(AField& F,float Previous)
             TEXT("cancelled turn freed immediately across array reorder"));
         if(T>.97f){
             Check(F.SinceHit<.40f&&F.Bots[0].Pattern==1,TEXT("ignored threat still hits"));
+            Begin(6);Add(1,870,0,20);Add(1,830,76,20);
+            F.Evade=1.25f;
+        }
+    }else if(S.Stage==6){
+        Tap(.05f,EKeys::Gamepad_FaceButton_Right);
+        if(Cross(.18f)){
+            Check(F.DashCD>0&&F.Evade>1.f&&F.Evade<1.14f,TEXT("B preserves remaining Last Stand grace without stacking"));
+            F.SinceHit=4;F.TakeHit(10000,true);
+            Check(!F.Dead&&F.HP==F.P->MaxHP(),TEXT("grace protects the whole dash"));
+        }
+        if(T>1.33f){
+            Check(F.Evade<=0&&F.DashCD>0,TEXT("dash cannot extend Last Stand"));
             Check(!Gallery||S.Views==4,TEXT("four distinct capture requests"));
             End();return;
         }

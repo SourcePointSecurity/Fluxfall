@@ -1,5 +1,6 @@
 #pragma once
-#include "PathRules.h"
+#include "PathActions.h"
+#include "OperatorCardRules.h"
 class AField;
 class AFluxHUD;
 class APlayerController;
@@ -12,10 +13,14 @@ struct FFluxOffense;
 struct FOperatorPaths
 {
  SlipPaths::FWindow Window;
+ FPathAction Action;
+ bool HadShell=false,NetCaught=false;
  FVector Site=FVector::ZeroVector;
  SlipPaths::EGift Due=SlipPaths::EGift::None;
  bool Active=false,Confirm=false;
- int Node=0;
+ int Node=0,Suggestion=INDEX_NONE;
+ OperatorCards::FSelector Across,Flick;
+ float FocusAt=0,ChosenAt=-5;
  FString Notice,Result;
  float ResultUntil=0;
  static int Read(const UFluxSave& P,int H);

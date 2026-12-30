@@ -1,0 +1,668 @@
+{
+ "version": "1.2.1",
+ "editorSha256": "67e121d5fecb8a3515c4392f7935418c29c6650426a4faf531c01f0bf9766d0b",
+ "frames": {
+  "Action_echo045121.png": {
+   "sha256": "7c0a62097c848971a059024eefcfc720b01ad042b3c1d2d0e26a73a1035ada1c",
+   "frame": "Action_echo045.png",
+   "args": "-FluxClassDesk -FluxActionLibrary -FPS=30 -FluxShots"
+  },
+  "Action_form018121.png": {
+   "sha256": "3cf690f7b46c58976615a2e5c6463b0008f22024eae12d752a26b199c3a743a7",
+   "frame": "Action_form018.png",
+   "args": "-FluxClassDesk -FluxActionLibrary -FPS=30 -FluxShots"
+  },
+  "Action_path09121.png": {
+   "sha256": "42053456f26d285462aaf1b7a227f1d6f6235377a0b64283ec5ce8654e4e6308",
+   "frame": "Action_path09.png",
+   "args": "-FluxClassDesk -FluxActionLibrary -FPS=30 -FluxShots"
+  },
+  "Action_path10121.png": {
+   "sha256": "e8e15e7c5af47858e2b666f981aaf0821d8abd2df3b61e3bcfe94bbad2423adc",
+   "frame": "Action_path10.png",
+   "args": "-FluxClassDesk -FluxActionLibrary -FPS=30 -FluxShots"
+  },
+  "Action_path11121.png": {
+   "sha256": "96c006c6b9f82f64f0d50205ff4dbb695d9c5e577ac87d2935513967336e6727",
+   "frame": "Action_path11.png",
+   "args": "-FluxClassDesk -FluxActionLibrary -FPS=30 -FluxShots"
+  },
+  "Action_power03121.png": {
+   "sha256": "408e01ddf067d2466239e2cd4262b5e7a25fe500fb77fcd6bbf2076cd5f14466",
+   "frame": "Action_power03.png",
+   "args": "-FluxClassDesk -FluxActionLibrary -FPS=30 -FluxShots"
+  },
+  "Action_skill054121.png": {
+   "sha256": "2232dccc6e62a245c01bd0f2a0a598e6728acffd2911f75616dc9c6bdbefbcba",
+   "frame": "Action_skill054.png",
+   "args": "-FluxClassDesk -FluxActionLibrary -FPS=30 -FluxShots"
+  },
+  "AzureBaths121.png": {
+   "sha256": "827d0535059074e47809bc95ec5f14a6e175f7d4248a92648bb5661191c9255b",
+   "frame": "Rain00_Channel.png",
+   "args": "-FluxRainfront -FluxShots"
+  },
+  "BenchCoat121.png": {
+   "sha256": "aafa9257d7cdfe95b739a58bd751061eff611fe2e75af99dc484dc7fe057b4a3",
+   "frame": "BenchCoat.png",
+   "args": "-FluxBenchTrial -FluxShots"
+  },
+  "BenchCoatDrag121.png": {
+   "sha256": "2dffe860faa2eb5c6057ec378eaf8cab4649bedb003849fbca81b489367cc80c",
+   "frame": "BenchCoatDrag.png",
+   "args": "-FluxBenchTrial -FluxShots"
+  },
+  "BenchExpandedInspect121.png": {
+   "sha256": "81105368158cc51911281c586474ee7af60e268bab21625c2865b34138b1d1e4",
+   "frame": "BenchExpandedInspect.png",
+   "args": "-FluxBenchTrial -FluxShots"
+  },
+  "BenchHome121.png": {
+   "sha256": "0720280dee20fac1d47291c1c059166027db6e09d05dc71ab33fd4dd10d05efd",
+   "frame": "BenchHome.png",
+   "args": "-FluxBenchTrial -FluxShots"
+  },
+  "BenchSensor121.png": {
+   "sha256": "70507ade9910ce574b3f685d01b18a7b68c96adc456d661ad0b6bb217fa44f35",
+   "frame": "BenchSensor.png",
+   "args": "-FluxBenchTrial -FluxShots"
+  },
+  "CabinetComfort121.png": {
+   "sha256": "d7d931a5cad4e850d3571469d74d99cc999dc3c0c52ddb7de40277eecca8ff65",
+   "frame": "CabinetComfort.png",
+   "args": "-FluxCabinet -FluxShots"
+  },
+  "Captain0Approach121.png": {
+   "sha256": "44757b0cc90349595ee3c4f3c5c2bc78cdcd94e99c27ccbdc678cc42d151d226",
+   "frame": "Captain0Approach.png",
+   "args": "-FluxCaptains -FluxSiege -FluxShots"
+  },
+  "Captain0Jump121.png": {
+   "sha256": "810e99f9078b0517c078e524b5ac5b33a599ea237e9a57b5e82637cd9255a83d",
+   "frame": "Captain0Jump.png",
+   "args": "-FluxCaptains -FluxSiege -FluxShots"
+  },
+  "Captain0Royal121.png": {
+   "sha256": "25cac5d79d80e2fca79de4f4bdffb91ca1089eec7b6d5eee5e6db8770992f3eb",
+   "frame": "Captain0Royal.png",
+   "args": "-FluxCaptains -FluxSiege -FluxShots"
+  },
+  "Captain0Seam121.png": {
+   "sha256": "e0c4c0de4ce4f2f95bf02611b113e78044ab1be49cb8fdf6e317ead0a7d29c90",
+   "frame": "Captain0Seam.png",
+   "args": "-FluxCaptains -FluxSiege -FluxShots"
+  },
+  "Captain1Tell121.png": {
+   "sha256": "fd042bc29a47f0c57d8e745a9835e8e79d761da46620496db8772f7b02a4e169",
+   "frame": "Captain1Tell.png",
+   "args": "-FluxCaptains -FluxSiege -FluxShots"
+  },
+  "Captain2Signal121.png": {
+   "sha256": "efe89a1c0d2cef527c9e645dc2343762661fd27104a9f682bb78e67b13304c47",
+   "frame": "Captain2Signal.png",
+   "args": "-FluxCaptains -FluxSiege -FluxShots"
+  },
+  "Captain2Tell121.png": {
+   "sha256": "959fd521e0457299c341aaecb09d794c12631b62a803c37395e82672e9420ff6",
+   "frame": "Captain2Tell.png",
+   "args": "-FluxCaptains -FluxSiege -FluxShots"
+  },
+  "Captain3Guard121.png": {
+   "sha256": "a23f18ab382a52f30411f6c37600cd83d8afdd59ba34ea3d0d2b90448908cec9",
+   "frame": "Captain3Guard.png",
+   "args": "-FluxCaptains -FluxSiege -FluxShots"
+  },
+  "Captain3Tell121.png": {
+   "sha256": "787ac8ace2c8245b4a0fceed97bf8e0be809f4251e257bd8e99d2ef90b2a9e91",
+   "frame": "Captain3Tell.png",
+   "args": "-FluxCaptains -FluxSiege -FluxShots"
+  },
+  "CastControls121.png": {
+   "sha256": "bf0ebd1247e4fd66dd3080799c62119dd13b0be66e1f3f9fddde5bb4424c658d",
+   "frame": "Hold000.png",
+   "args": "-FluxPathCasts -FluxShots"
+  },
+  "Chainwright_0_Tell121.png": {
+   "sha256": "08f88463820be62c545ee20a41079cfb709f4142308bd6c7556d6ee02bbb4d40",
+   "frame": "Chainwright_0_Tell.png",
+   "args": "-FluxWakeEngines -FluxSiege -FluxShots"
+  },
+  "Chainwright_1_Flight121.png": {
+   "sha256": "4bb89f82f6d808df07ebad39854fe323bbc02a7ae0e1f1013280a57085739db4",
+   "frame": "Chainwright_1_Flight.png",
+   "args": "-FluxWakeEngines -FluxSiege -FluxShots"
+  },
+  "CinderHeron_1_Tell121.png": {
+   "sha256": "179ee5a7ca8fc9a9820ca0bbebf3a66e2f59dffb757fa1face46321aa09028d6",
+   "frame": "CinderHeron_1_Tell.png",
+   "args": "-FluxWakeEngines -FluxSiege -FluxShots"
+  },
+  "CinderHeron_2_Flight121.png": {
+   "sha256": "91ffd18470d202c625c5133b13a89ebb8c8ed2f2df2c6997015b006d6f84496c",
+   "frame": "CinderHeron_2_Flight.png",
+   "args": "-FluxWakeEngines -FluxSiege -FluxShots"
+  },
+  "ClassAllSkills121.png": {
+   "sha256": "03b7e68c1dbaa086eb8b96885fb6deee162338f85a451ea74e0d4c05042715c5",
+   "frame": "ClassAllSkills.png",
+   "args": "-FluxClassDesk -FluxReelTest -FluxVerifySkillMedia -FluxShots"
+  },
+  "ClassChooseForm121.png": {
+   "sha256": "f905c21d2204d0203e5f4a2fd7de756d66dc31d330e1d447f9926381583ce2ad",
+   "frame": "ClassChooseForm.png",
+   "args": "-FluxClassDesk -FluxBranchDesk -FluxVerifyForms -FluxShots"
+  },
+  "ClassEncore121.png": {
+   "sha256": "3a6e029f9daba6332550a5f30a631d5846cef1cf4c8962166fd8dff327394a97",
+   "frame": "ClassEncore.png",
+   "args": "-FluxClassDesk -FluxMasteryDesk -FluxVerifyEchoes -FluxShots"
+  },
+  "ClassEncorePlay121.png": {
+   "sha256": "db52ee9449a7691c37b4e25fff8327fddba6b78b5816d2b982d728ea4435c80c",
+   "frame": "ClassEncorePlay.png",
+   "args": "-FluxClassDesk -FluxMasteryDesk -FluxVerifyEchoes -FluxShots"
+  },
+  "ClassFilmPlayer121.png": {
+   "sha256": "4797a339c58fa2696e0f1169c71db77947f3ed2eaa00540602fdbd010e3bcffc",
+   "frame": "ClassFilmPlayer.png",
+   "args": "-FluxClassDesk -FluxReelTest -FluxVerifySkillMedia -FluxShots"
+  },
+  "ClassFirstSkill121.png": {
+   "sha256": "290c102be12d3a0a175e27d9543cc33bce0a2c143f492248c4e62534a8a64702",
+   "frame": "ClassFirstSkill.png",
+   "args": "-FluxClassDesk -FluxBranchDesk -FluxVerifyForms -FluxShots"
+  },
+  "ClassGallery121.png": {
+   "sha256": "164e1be1e10471c5ec37acc73183224db8c0c1346ce908871c9daacd30acd20e",
+   "frame": "ClassGallery.png",
+   "args": "-FluxClassDesk -FluxBranchDesk -FluxVerifyForms -FluxShots"
+  },
+  "ClassGear121.png": {
+   "sha256": "574af9d752b72642d204c2cd8dd49a8d975bbccbe7c58b20eaf664cedaf8bf5b",
+   "frame": "ClassGear.png",
+   "args": "-FluxClassDesk -FluxBranchDesk -FluxVerifyForms -FluxShots"
+  },
+  "ClassNecromancer121.png": {
+   "sha256": "a65002eeeb73b972e62a63f1f83a4c7680dd5b8b23964813758b05b5b8713ca6",
+   "frame": "ClassNecromancer.png",
+   "args": "-FluxClassDesk -FluxReelTest -FluxVerifySkillMedia -FluxShots"
+  },
+  "ClassPathPlayer121.png": {
+   "sha256": "d02901be755966683ffba5b0e0b9a868084e609ec4b92c2200c6939faae42fe9",
+   "frame": "ClassPathPlayer.png",
+   "args": "-FluxClassDesk -FluxReelTest -FluxVerifySkillMedia -FluxShots"
+  },
+  "ClassPrecision121.png": {
+   "sha256": "3a4774c743e50cfb5083bc88b74356bffbcb1513e54e94bf82dcfa4e24fc5d4c",
+   "frame": "ClassPrecision.png",
+   "args": "-FluxClassDesk -FluxReelTest -FluxVerifySkillMedia -FluxShots"
+  },
+  "ClassReady121.png": {
+   "sha256": "d633bdbd6a7bdf8aec6d18c81762617a537df60cf48428cf6936ecb67d61a664",
+   "frame": "ClassReady.png",
+   "args": "-FluxClassDesk -FluxReelTest -FluxVerifySkillMedia -FluxShots"
+  },
+  "ClassSkillPlayer121.png": {
+   "sha256": "4388b75aee359f3257669e9ebbf6ec5697dc6b3044ade879745e9a620107583f",
+   "frame": "ClassSkillPlayer.png",
+   "args": "-FluxClassDesk -FluxReelTest -FluxVerifySkillMedia -FluxShots"
+  },
+  "CoalFerry_Open121.png": {
+   "sha256": "fd3df73f7e10eba136d2ce05693b937c07ce55c6e1b60bf64e87e70caa144c26",
+   "frame": "CoalFerry_Open.png",
+   "args": "-FluxConvoyGiants -FluxSiege -FluxShots"
+  },
+  "CoalFerry_Wind121.png": {
+   "sha256": "a884219aa137d7c5a6b96f5c2d5779f231fbd895940b484259d2c90ad634089d",
+   "frame": "CoalFerry_Wind.png",
+   "args": "-FluxConvoyGiants -FluxSiege -FluxShots"
+  },
+  "Corsair121.png": {
+   "sha256": "14ce12fe8c92ade05e862adac25a5e10300dcc414d7c2059da84ed2492488d9d",
+   "frame": "Atelier110Hip.png",
+   "args": "-FluxAtelier -AtelierAllViews -FluxShots -AtelierStart=110 -AtelierTake=1"
+  },
+  "EdgeCutlass121.png": {
+   "sha256": "5ae877818d5f9ff292236084f1debcaf0bd8897b16021f53fd5931be8fcfb38f",
+   "frame": "EdgeCutlass.png",
+   "args": "-FluxEdgeTrial -FluxShots"
+  },
+  "EdgeLocker121.png": {
+   "sha256": "44c8913d8312adb9afa405a4e97a12fdb684066e0c5242325a8f0d851748b266",
+   "frame": "EdgeLocker.png",
+   "args": "-FluxEdgeTrial -FluxShots"
+  },
+  "EdgeMaul121.png": {
+   "sha256": "b8d9a49b69218a37ac645027c41299b1e61e63953bf3e2a2a726afc089cf4b4f",
+   "frame": "EdgeMaul.png",
+   "args": "-FluxEdgeTrial -FluxShots"
+  },
+  "EdgeSkills121.png": {
+   "sha256": "83fa59a8e99605c5b974b43b2dc02c1349ec309e46ed4a49111069edd015e97e",
+   "frame": "EdgeSkills.png",
+   "args": "-FluxEdgeTrial -FluxShots"
+  },
+  "Erase121.png": {
+   "sha256": "d7144ed27cc07e5fca3566eb1dba4ce68086d9abd5dcfc630330f94fe62d7a1c",
+   "frame": "ScreenShot00003.png",
+   "args": "-FluxLaunchGate -FluxShots"
+  },
+  "Gate_1_0_Volley121.png": {
+   "sha256": "47ea26e0a66930fe36cecad4894d27ac6ef4425f04794a853f68e17e569a54dd",
+   "frame": "Gate_1_0_Volley.png",
+   "args": "-FluxThreadGate -FluxSiege -FluxShots"
+  },
+  "Gate_1_2_Cross121.png": {
+   "sha256": "d03dd65e0377475ceb6fc382e531c56c540f4a3a75363520ab46c3248db88c1d",
+   "frame": "Gate_1_2_Cross.png",
+   "args": "-FluxThreadGate -FluxSiege -FluxShots"
+  },
+  "Gate_2_2_Cross121.png": {
+   "sha256": "d1bdc4dd4e10df375aa2ed563e450162babac894bc2df4075039c694950d5358",
+   "frame": "Gate_2_2_Cross.png",
+   "args": "-FluxThreadGate -FluxSiege -FluxShots"
+  },
+  "Gear121.png": {
+   "sha256": "b4e5b386f9b0531f6532c3cb3b1c1d90bff479c1733002c47560ad1881d994cc",
+   "frame": "Gear28.png",
+   "args": "-FluxTailor -FluxGearStudio -FluxGearCatalog -FluxShots"
+  },
+  "GlassHarrier121.png": {
+   "sha256": "34311be64ea841edbe2b34bd6bf7c2f3cae91996057c2731a09040888bd92f11",
+   "frame": "Highcourt32_Chassis.png",
+   "args": "-FluxHighcourt -FluxSiege -FluxShots"
+  },
+  "GuideActions121.png": {
+   "sha256": "3362f71c6395ec47f439323a8f91c8251bd0469a9f686f3d997596abe0c53e7e",
+   "frame": "GuideActions.png",
+   "args": "-FluxGuideGallery -FluxShots"
+  },
+  "GuideFreeze121.png": {
+   "sha256": "38389eed71f6c72b149b35f3c19bd4e87108f9d114729c609f7f4c3136d84458",
+   "frame": "GuideFreeze.png",
+   "args": "-FluxGuideGallery -FluxShots"
+  },
+  "Heron121.png": {
+   "sha256": "4e864b6e3f6b85501e37df64f7bfe3ca2e4566c5525c3dbb19ff146c0d19cb08",
+   "frame": "CinderHeron_0_Flight.png",
+   "args": "-FluxWakeEngines -FluxSiege -FluxShots"
+  },
+  "HighwaterTitle121.png": {
+   "sha256": "f1ef2e12cf907d8cfab351eef429d72c43777041228c45b518ff5f0d171e6fa3",
+   "frame": "TrainTitle.png",
+   "args": "-FluxTrainSlot -FluxShots"
+  },
+  "HuntPrismTell121.png": {
+   "sha256": "308b38cd49562c19a1af11431db2df9011322a7c0fe575a2e8ddace910ead006",
+   "frame": "HuntPrismTell.png",
+   "args": "-FluxHunt -FluxShots"
+  },
+  "HuntSentryTell121.png": {
+   "sha256": "6f39a1779e90ae41c77ba5d0e09d6ded60f7c1cc1b7d78d29ad1cfa8d846e8d8",
+   "frame": "HuntSentryTell.png",
+   "args": "-FluxHunt -FluxShots"
+  },
+  "HuntWeevilTell121.png": {
+   "sha256": "d2e424bd323d44c8fe38fda280aa66553159cd198a511b97cd84309bad1bc62f",
+   "frame": "HuntWeevilTell.png",
+   "args": "-FluxHunt -FluxShots"
+  },
+  "ImpactBolt121.png": {
+   "sha256": "4e31a5d792179de3a7c4126326600d5df272f0e42c7c9e0d75c215c53c63bb47",
+   "frame": "ImpactBolt.png",
+   "args": "-FluxImpactCue -FluxSiege -FluxShots"
+  },
+  "ImpactDefeat121.png": {
+   "sha256": "f0371b7bb4bbd37a263bf4c8ebb8edb2f3e32337fdc411fb559f6263cc8af26c",
+   "frame": "ImpactDefeat.png",
+   "args": "-FluxImpactCue -FluxSiege -FluxShots"
+  },
+  "ImpactGuard121.png": {
+   "sha256": "431b58f1c4142143e5b1b7af9f34e7f1d25f2847d85c9bd68d3aa3ca4c3375da",
+   "frame": "ImpactGuard.png",
+   "args": "-FluxImpactCue -FluxSiege -FluxShots"
+  },
+  "ImpactShield121.png": {
+   "sha256": "e877db2afaf8abb1f96875be7a907926e5d1dfb903d946c667728ea5eea1cde5",
+   "frame": "ImpactShield.png",
+   "args": "-FluxImpactCue -FluxSiege -FluxShots"
+  },
+  "KilnCrab_Cracked121.png": {
+   "sha256": "b9fcf02f46af6ebc868e2e3c5cccfb1c8b97fb5d9110bc95714425d2f75949c2",
+   "frame": "KilnCrab_Cracked.png",
+   "args": "-FluxShellBeasts -FluxSiege -FluxShots"
+  },
+  "KilnCrab_Wind121.png": {
+   "sha256": "635267bed8b2d0a0320f97d13a4b1660f4ac859598db62e3ecfc1229d5cc1137",
+   "frame": "KilnCrab_Wind.png",
+   "args": "-FluxShellBeasts -FluxSiege -FluxShots"
+  },
+  "LegacyBeatSight121.png": {
+   "sha256": "9648fd18d2c56a1ce78fc08bafa4fb6e0cbc47c7ead75e0622f68325e015f9d1",
+   "frame": "LegacyBeatSight.png",
+   "args": "-FluxGunLegacy -FluxShots"
+  },
+  "Marshal_1_0_First121.png": {
+   "sha256": "f216c8525baabf0a4fa06b4b86af1899c1b710e42c400b1a726c3dd6a50e11f7",
+   "frame": "Marshal_1_0_First.png",
+   "args": "-FluxGlassMarshal -FluxSiege -FluxShots"
+  },
+  "Marshal_1_1_Lens121.png": {
+   "sha256": "f875288fedfec88e49277ed24f43de3801b6d4a38de616be094580535f7e87fa",
+   "frame": "Marshal_1_1_Lens.png",
+   "args": "-FluxGlassMarshal -FluxSiege -FluxShots"
+  },
+  "Marshal_1_2_Split121.png": {
+   "sha256": "c17cb1dec1528e0590a47309ad2dbbcc1fe36a7a25e02b76439640793486ccee",
+   "frame": "Marshal_1_2_Split.png",
+   "args": "-FluxGlassMarshal -FluxSiege -FluxShots"
+  },
+  "Needletail_Cracked121.png": {
+   "sha256": "29ffbfe4d3e1b922cf340b81524f80fba3055545fbb46622ee9e4927e465b9fc",
+   "frame": "Needletail_Cracked.png",
+   "args": "-FluxShellBeasts -FluxSiege -FluxShots"
+  },
+  "Needletail_Release121.png": {
+   "sha256": "99f5ca86a9a23e4f92056391bc87d2c6f13d7562326115dcfd0d91c3114cd189",
+   "frame": "Needletail_Release.png",
+   "args": "-FluxShellBeasts -FluxSiege -FluxShots"
+  },
+  "Operator121.png": {
+   "sha256": "b404a851e9b6a326301777658ca210531778a58c30daff4e4822352966e6b18b",
+   "frame": "DeckBERYL.png",
+   "args": "-FluxDeck -FluxDeckReview -FluxVerifyCrewMedia -FluxShots"
+  },
+  "Pressure_0_Break121.png": {
+   "sha256": "10459053bcb44a1639f13b565979aa92da2681adfbb72a9a712f888d6c4e8c6d",
+   "frame": "Pressure_0_Break.png",
+   "args": "-FluxPressureworks -FluxSiege -FluxShots"
+  },
+  "Pressure_0_Ready121.png": {
+   "sha256": "ef110d07759d878894e4280099bca4dc7a9f49f5c708c337f933cb32908afd36",
+   "frame": "Pressure_0_Ready.png",
+   "args": "-FluxPressureworks -FluxSiege -FluxShots"
+  },
+  "Pressure_2_Ready121.png": {
+   "sha256": "68ebe23cc81d9d0a686ed3e29b06e49f0bc06b8e9440d970e0c720d156c19b58",
+   "frame": "Pressure_2_Ready.png",
+   "args": "-FluxPressureworks -FluxSiege -FluxShots"
+  },
+  "RangeHouseDesk121.png": {
+   "sha256": "bb1a6d1fbe91b0c01ac5f9754a5faf7960ff36c1f4d99f40accdbbaa31e25827",
+   "frame": "RangeHouseDesk.png",
+   "args": "-FluxRangeHouse -FluxShots"
+  },
+  "RangeHouseResults121.png": {
+   "sha256": "8f8ec7ff1f2d5f25ccc66f525365f7aeb6ce72f6243dad72cf6e2dd2cb96b372",
+   "frame": "RangeHouseResults.png",
+   "args": "-FluxRangeHouse -FluxShots"
+  },
+  "RangeHouseTrack121.png": {
+   "sha256": "8c1f2ff00557345e6c4f3d3e56e1c82e96c8534ab37f9fa3923fc1a990dd0a7b",
+   "frame": "RangeHouseTrack.png",
+   "args": "-FluxRangeHouse -FluxShots"
+  },
+  "Reaper121.png": {
+   "sha256": "254e940b2e26406e931b1d702a4802f57af2419e6f3af7ce01642931f3e108b2",
+   "frame": "RivetGuard_04_Compare.png",
+   "args": "-FluxRivetGuard -FluxShots"
+  },
+  "RehearsalJudgeStep121.png": {
+   "sha256": "2578661fced9c54ea66f31b617bd6f03a92f29215da4151bd7af30dda99f9a74",
+   "frame": "RehearsalJudgeStep.png",
+   "args": "-FluxRehearsal -FluxShots"
+  },
+  "RivetGuard121.png": {
+   "sha256": "8c9964c98539a57ef4ff6fa58a60749fa4f125b8e9896e554820ba92190523fc",
+   "frame": "RivetGuard_01_Parade.png",
+   "args": "-FluxRivetGuard -FluxShots"
+  },
+  "RivetGuard_00_Parade121.png": {
+   "sha256": "f10346f979fb2bd4c411dcec1169f588b0b26726ed7bcbc71682baa201cf9509",
+   "frame": "RivetGuard_00_Parade.png",
+   "args": "-FluxRivetGuard -FluxShots"
+  },
+  "RivetGuard_01_Compare121.png": {
+   "sha256": "32cbcc91ee178c6513c823066668a6e08a7d0f33d95de243702ee1cfdd0418e5",
+   "frame": "RivetGuard_01_Compare.png",
+   "args": "-FluxRivetGuard -FluxShots"
+  },
+  "RivetGuard_10_Parade121.png": {
+   "sha256": "6bb19462c93587e41921632cffaffb029f3e097a8eae2c4f4e73bb2dba8b567f",
+   "frame": "RivetGuard_10_Parade.png",
+   "args": "-FluxRivetGuard -FluxShots"
+  },
+  "SalvageGold121.png": {
+   "sha256": "5179f4912fc14bb0c244c6794861592917b69d7e0d9fe7b7a7180dc9aed8cdcf",
+   "frame": "SalvageGold.png",
+   "args": "-FluxSalvage -FluxShots"
+  },
+  "SalvageTarget121.png": {
+   "sha256": "5d08e580fedeb4ecf3de3b4ba3415f47cca6fbae44d777431d19075fea87a6a2",
+   "frame": "SalvageTarget.png",
+   "args": "-FluxSalvage -FluxShots"
+  },
+  "ScopeBoldEast121.png": {
+   "sha256": "2e988e31d09216eb0e0c956bfc68e9c92117adbff9f89d3598b97e807a532a00",
+   "frame": "ScopeBoldEast.png",
+   "args": "-FluxCombatHUD -FluxScopeMap -FluxScopeBold -FluxShots"
+  },
+  "ScopeEast121.png": {
+   "sha256": "2a8df596b27af23ddeabe6f0b006149ac59290b6de34dbb03d934f194379502a",
+   "frame": "ScopeEast.png",
+   "args": "-FluxCombatHUD -FluxScopeMap -FluxShots"
+  },
+  "ScopeFixedEast121.png": {
+   "sha256": "6e6f84eda0113e10299b0fe52465d99f84f0b2a33fffddac76eafbc53a8b3482",
+   "frame": "ScopeFixedEast.png",
+   "args": "-FluxCombatHUD -FluxScopeMap -FluxScopeFixed -FluxShots"
+  },
+  "ScopeNorth121.png": {
+   "sha256": "fd7de281c42ddd4d7a3d62f632a842c533fe65bd94df8fbb8b9a2666d051ec14",
+   "frame": "ScopeNorth.png",
+   "args": "-FluxCombatHUD -FluxScopeMap -FluxShots"
+  },
+  "ScopeNotices121.png": {
+   "sha256": "924ebbf6047c2607a1f8ac365e06c50f02b6798650729dc1390725d9a2319967",
+   "frame": "ScopeNotices.png",
+   "args": "-FluxCombatHUD -FluxScopeMap -FluxShots"
+  },
+  "ScopePlay121.png": {
+   "sha256": "30bf09409fe3cd333acde442b104dd1c01dee4a7e6e7b045cb5f7da3c99b2710",
+   "frame": "HudFull.png",
+   "args": "-FluxCombatHUD -FluxShots"
+  },
+  "Shoulder58Extract121.png": {
+   "sha256": "6691779ba7e60db14bc38dfb93f7f087ed9c2bfa3f13693b11c44780710349be",
+   "frame": "Shoulder58Extract.png",
+   "args": "-FluxRivetArt -FluxShoulder -FluxShots"
+  },
+  "Shoulder58Kick121.png": {
+   "sha256": "124b34a43df7e6e60a513b9ba77150b92646cac2179ffd6630da22f78c273aa7",
+   "frame": "Shoulder58Kick.png",
+   "args": "-FluxRivetArt -FluxShoulder -FluxShots"
+  },
+  "Shoulder59Hold121.png": {
+   "sha256": "91af6ee9d25a56c82057aa5aaa6a635408716407766b65d3e34e6bc626315509",
+   "frame": "Shoulder59Hold.png",
+   "args": "-FluxRivetArt -FluxShoulder -FluxShots"
+  },
+  "Shoulder60Kick121.png": {
+   "sha256": "88b475bac9ad6d2adfd06852ad210739a96a3e11ccd95041cb0a2c110e0fce34",
+   "frame": "Shoulder60Kick.png",
+   "args": "-FluxRivetArt -FluxShoulder -FluxShots"
+  },
+  "SignalWorks_01_Charge121.png": {
+   "sha256": "cce2af28f355b6d100082fac3f08e05abbc59d5196ddf5c33c0b6d6c39c752c1",
+   "frame": "SignalWorks_01_Charge.png",
+   "args": "-FluxSignalWorks -FluxShots"
+  },
+  "SignalWorks_01_Fire121.png": {
+   "sha256": "b407b8f11b2a916eb22a941ecdd9ed7b625f4f4afa07ff5d8963177dc709e6a4",
+   "frame": "SignalWorks_01_Fire.png",
+   "args": "-FluxSignalWorks -FluxShots"
+  },
+  "SignalWorks_15_Charge121.png": {
+   "sha256": "86cbb4a3a6df8094ece06b885aeb849de08320a717c6bf6552cbfcd3bd11feb1",
+   "frame": "SignalWorks_15_Charge.png",
+   "args": "-FluxSignalWorks -FluxShots"
+  },
+  "SkyRangeClear121.png": {
+   "sha256": "56f4d12564744c4162bb500eb4ddf7df1047c20b78d5e26fb3146f228d66e66b",
+   "frame": "SkyRangeClear.png",
+   "args": "-FluxSkyRange -FluxShots"
+  },
+  "SkyRangeLaunch121.png": {
+   "sha256": "a823ff3e81ac47b6ab4660e878d2a6582ffa0166a55763e3d16118619d3524a8",
+   "frame": "SkyRangeLaunch.png",
+   "args": "-FluxSkyRange -FluxShots"
+  },
+  "SkystepApproach121.png": {
+   "sha256": "d043cd7592ad7dbf48dc212c03e05b916fa30566f5ab3e2f0c1e32fb21c0d4b6",
+   "frame": "Skystep0_Approach.png",
+   "args": "-FluxSkystep -SkyRoute=0 -FluxSkystepView -FluxShots"
+  },
+  "SkystepClimb121.png": {
+   "sha256": "6b56f8b699c8de53d1129fff711066716d600bb1a15facd57a932f89f274ee9a",
+   "frame": "Skystep0_Jump.png",
+   "args": "-FluxSkystep -SkyRoute=0 -FluxSkystepView -FluxShots"
+  },
+  "SkystepMap121.png": {
+   "sha256": "44294bb5be168b846d8dbb29037ec08f9df08e4907eab02ade4b3b27bff97834",
+   "frame": "Skystep0_Pin.png",
+   "args": "-FluxSkystep -SkyRoute=0 -FluxSkystepView -FluxShots"
+  },
+  "Slots121.png": {
+   "sha256": "cd1cd3fa22e017133dc9c34dd620e645c1499aaa98a48597dd4830c0134788f5",
+   "frame": "ScreenShot00001.png",
+   "args": "-FluxLaunchGate -FluxShots"
+  },
+  "Species_01_Tell121.png": {
+   "sha256": "40a12e9be93ef19f641ce2456211e22e9af67473e0b6fc6c8242a626bf2c656f",
+   "frame": "Species_01_Tell.png",
+   "args": "-FluxSpecies -FluxSiege -FluxShots"
+  },
+  "Species_02_Tell121.png": {
+   "sha256": "b3de5caa2cfc57116a0997d4ed5c0e7af6c26b30d92f50d864355d93a6856304",
+   "frame": "Species_02_Tell.png",
+   "args": "-FluxSpecies -FluxSiege -FluxShots"
+  },
+  "Species_03_Fire121.png": {
+   "sha256": "93764a0e382a476d342bb16f1402092fcaa2f643c4e50b5a252f35bb6e2021cb",
+   "frame": "Species_03_Fire.png",
+   "args": "-FluxSpecies -FluxSiege -FluxShots"
+  },
+  "Species_04_Split121.png": {
+   "sha256": "5492a0c26abcec8ad2652e5944c32b4cf59da8ffc41eea4465a8b65a0c12d542",
+   "frame": "Species_04_Split.png",
+   "args": "-FluxSpecies -FluxSiege -FluxShots"
+  },
+  "Species_05_Split121.png": {
+   "sha256": "f25114e3a20162c11e82f72d51e81051755fcde10d631c7aca6eb6fdbae354f5",
+   "frame": "Species_05_Split.png",
+   "args": "-FluxSpecies -FluxSiege -FluxShots"
+  },
+  "StormRay_Open121.png": {
+   "sha256": "c9d5094ecbd90b99de22a76b8a1511b4940a79bf0abd849d3475fbc5628f04b3",
+   "frame": "StormRay_Open.png",
+   "args": "-FluxConvoyGiants -FluxSiege -FluxShots"
+  },
+  "StormRay_Wind121.png": {
+   "sha256": "da4a65bb206b0e8cb98bb9fc8c12e6949e19d7673fe3000a60b0f20fb0cf763f",
+   "frame": "StormRay_Wind.png",
+   "args": "-FluxConvoyGiants -FluxSiege -FluxShots"
+  },
+  "SuitCapeLoupe121.png": {
+   "sha256": "ba59655af1d1a8c0990afc34a650905904e21e8c74217f7df871c968fa81918a",
+   "frame": "SuitCapeLoupe.png",
+   "args": "-FluxArmorShop -FluxShots"
+  },
+  "SuitChest121.png": {
+   "sha256": "fe967037d8dc2b134456d61a11080fdbe4d0baa83d3cdd2f1d3786decf49e206",
+   "frame": "SuitChest.png",
+   "args": "-FluxArmorShop -FluxShots"
+  },
+  "SuitComplete121.png": {
+   "sha256": "c3901ec99e3149486c35a8115487ba29a272f2db464dd7a5ca732a0d1cc6df74",
+   "frame": "SuitComplete.png",
+   "args": "-FluxArmorShop -FluxShots"
+  },
+  "SuitFirst121.png": {
+   "sha256": "b012bbdfc210a85e55cd6d833464a185c5326fcb174ee33b36b33817054a2a98",
+   "frame": "SuitFirst.png",
+   "args": "-FluxArmorShop -FluxShots"
+  },
+  "SuitRear121.png": {
+   "sha256": "0cbf464372387ffadf2f0e7867034d55235d34bb6902dcf18d5928aeb53d2cdf",
+   "frame": "SuitRear.png",
+   "args": "-FluxArmorShop -FluxShots"
+  },
+  "SuitRightBand121.png": {
+   "sha256": "70fb88a5095ab4e507c90848bdbb1f9a69fec18b88a81e71b0d1f11d8a6c490c",
+   "frame": "SuitRightBand.png",
+   "args": "-FluxArmorShop -FluxShots"
+  },
+  "SuitRing121.png": {
+   "sha256": "0a1340b2e66d86a00c888be4571d6e0b10339b29e37e24b01b27dcfe47b4d349",
+   "frame": "SuitRing.png",
+   "args": "-FluxArmorShop -FluxShots"
+  },
+  "SuitTraining121.png": {
+   "sha256": "fe2cd1dc7236e0ae49648e260b4e47fccca096d14c0565fcc23a20ab376e5203",
+   "frame": "SuitTraining.png",
+   "args": "-FluxArmorShop -FluxShots"
+  },
+  "TrainOperator121.png": {
+   "sha256": "3d06bb568f6cd3eac3a28fe8945934d932d3c689844350c67620d45a6eb8e75c",
+   "frame": "TrainPicker.png",
+   "args": "-FluxTrainSlot -FluxShots"
+  },
+  "WardensDesk121.png": {
+   "sha256": "855ec2b7757912429caa625352850b76044c0267772196d025f4ad439d8592af",
+   "frame": "Warden02_Card.png",
+   "args": "-FluxWardens -FluxShots"
+  },
+  "WildDuetCirrus121.png": {
+   "sha256": "1442dfbd70435dc456b858d976a6e1c4b649d2eefb1f40ee5d50f60a42d3c8fe",
+   "frame": "WildDuet_Cirrus.png",
+   "args": "-FluxWildDuets -FluxShots"
+  },
+  "WildDuetGasket121.png": {
+   "sha256": "d4b88f161dac58516a383c274552dc2c1949fc0cac0dc0df11f911a767e95be9",
+   "frame": "WildDuet_Gasket.png",
+   "args": "-FluxWildDuets -FluxShots"
+  },
+  "Wildcoast0Peak121.png": {
+   "sha256": "e2b00ec0cfec1188eaa081133efc0812448199464a45e8de4e0e216ef14c39bb",
+   "frame": "Wildcoast0Peak.png",
+   "args": "-FluxWildcoast -FluxShots"
+  },
+  "Wildcoast1Peak121.png": {
+   "sha256": "050948cb2027124d69f470e99fdb4bba10d12b236985621357d71f634a2fc813",
+   "frame": "Wildcoast1Peak.png",
+   "args": "-FluxWildcoast -FluxShots"
+  },
+  "Wildcoast2Peak121.png": {
+   "sha256": "993300b75525a0991d0cffb21970966032f744f0a77d77f1cb256efb393786dd",
+   "frame": "Wildcoast2Peak.png",
+   "args": "-FluxWildcoast -FluxShots"
+  },
+  "Wildcoast3Peak121.png": {
+   "sha256": "50fdcf39f84bda70c4d91945a422884f7945add6c715c0fb22c5553775bf3a07",
+   "frame": "Wildcoast3Peak.png",
+   "args": "-FluxWildcoast -FluxShots"
+  },
+  "Wildcoast4Peak121.png": {
+   "sha256": "9c48ddc1bf5a9d9566392969e95a3793055f9c5d72065440a3d26c7a038ece10",
+   "frame": "Wildcoast4Peak.png",
+   "args": "-FluxWildcoast -FluxShots"
+  },
+  "Wildcoast5Peak121.png": {
+   "sha256": "87ac06698d3fa156ff713d6e8ad8d6c2b2626194c63418702f5448ef627abb79",
+   "frame": "Wildcoast5Peak.png",
+   "args": "-FluxWildcoast -FluxShots"
+  }
+ },
+ "mapViews": 60,
+ "impactViews": 16
+}

@@ -3,9 +3,42 @@
 #include "Progress.h"
 #include "CrewRules.h"
 namespace Crew {
-inline const TCHAR* Name(int H){static const TCHAR* N[]={TEXT("VEGA"),TEXT("MOSS"),TEXT("LUX"),TEXT("FLINT"),TEXT("NYX"),TEXT("SOL"),TEXT("ROOK"),TEXT("IRIS"),TEXT("TERN"),TEXT("BRIAR"),TEXT("LYRA"),TEXT("BERYL"),TEXT("ECHO"),TEXT("FERRIS"),TEXT("KORA"),TEXT("VALE"),TEXT("JUNO"),TEXT("CAIRN"),TEXT("RILL"),TEXT("ORRIS"),TEXT("SURI"),TEXT("KEST")};static_assert(UE_ARRAY_COUNT(N)==Count);return N[Valid(H)?H:0];}
-inline const TCHAR* Power(int H){static const TCHAR* N[]={TEXT("Quickdraw"),TEXT("Sanctuary"),TEXT("Singularity"),TEXT("Firestorm"),TEXT("Phase step"),TEXT("Sun swarm"),TEXT("Aegis net"),TEXT("Tidal well"),TEXT("Updraft"),TEXT("Field Kite"),TEXT("Star Loom"),TEXT("Ward Bell"),TEXT("Backtrace"),TEXT("Lodestone"),TEXT("Sunsteel"),TEXT("Waystones"),TEXT("Slipcut"),TEXT("Tremor"),TEXT("Foxfire"),TEXT("Peal"),TEXT("Sunprint"),TEXT("Ramjet")};static_assert(UE_ARRAY_COUNT(N)==Count);return N[Valid(H)?H:0];}
-inline FLinearColor Color(int H){if(H==Suri)return {.22f,.91f,.82f};if(H==Kest)return {1.f,.39f,.15f};if(H==Rill)return {1.f,.31f,.21f};if(H==Orris)return {.68f,.54f,1.f};if(H==Juno)return {1.f,.51f,.09f};if(H==Cairn)return {.48f,.95f,.69f};if(H==Kora)return {1.f,.68f,.18f};if(H==Vale)return {.18f,1.f,.76f};if(H==Echo)return {.19f,.95f,.88f};if(H==Ferris)return {.45f,.97f,.78f};if(H==Lyra)return {1.f,.23f,.68f};if(H==Beryl)return {1.f,.61f,.18f};if(H==Tern)return {.18f,.77f,1.f};if(H==Briar)return {.53f,.84f,.43f};if(H==6)return {.1f,1,.8f};if(H==7)return {1,.27f,.78f};if(H==3)return {1,.24f,.08f};if(H==4)return {.25f,.68f,1};if(H==5)return {1,.89f,.32f};return H==0?FLinearColor(1,.52f,.1f):H==1?FLinearColor(.14f,1,.45f):FLinearColor(.67f,.39f,1);}
+inline const TCHAR* Name(int H){static const TCHAR* N[]={TEXT("VEGA"),TEXT("MOSS"),TEXT("LUX"),TEXT("FLINT"),TEXT("NYX"),TEXT("SOL"),TEXT("ROOK"),TEXT("IRIS"),TEXT("TERN"),TEXT("BRIAR"),TEXT("LYRA"),TEXT("BERYL"),TEXT("ECHO"),TEXT("FERRIS"),TEXT("KORA"),TEXT("VALE"),TEXT("JUNO"),TEXT("CAIRN"),TEXT("RILL"),TEXT("ORRIS"),TEXT("SURI"),TEXT("KEST"),TEXT("ZIVA"),TEXT("GARR"),TEXT("IONE"),TEXT("HEXA"),TEXT("OMAR"),TEXT("SEYA"),TEXT("NOX"),TEXT("TYCHO"),TEXT("OONA"),TEXT("BRAX"),TEXT("TALA"),TEXT("ORIN"),TEXT("VEXA"),TEXT("ULIX"),TEXT("ZENO"),TEXT("AMRA"),TEXT("IVO"),TEXT("REKO"),TEXT("OPIA"),TEXT("WREN"),TEXT("NEVE"),TEXT("DORO"),TEXT("SUKO"),TEXT("JADA"),TEXT("VOSS"),TEXT("MYRA")};static_assert(UE_ARRAY_COUNT(N)==Count);return N[Valid(H)?H:0];}
+inline const TCHAR* Power(int H){static const TCHAR* N[]={TEXT("Quickdraw"),TEXT("Sanctuary"),TEXT("Singularity"),TEXT("Firestorm"),TEXT("Phase step"),TEXT("Sun swarm"),TEXT("Aegis net"),TEXT("Tidal well"),TEXT("Updraft"),TEXT("Field Kite"),TEXT("Star Loom"),TEXT("Ward Bell"),TEXT("Backtrace"),TEXT("Lodestone"),TEXT("Sunsteel"),TEXT("Waystones"),TEXT("Slipcut"),TEXT("Tremor"),TEXT("Foxfire"),TEXT("Peal"),TEXT("Sunprint"),TEXT("Ramjet"),TEXT("Crosswind"),TEXT("Pile driver"),TEXT("Blue mercy"),TEXT("Hexcast"),TEXT("Brinehook"),TEXT("Gale crown"),TEXT("Blackout"),TEXT("Rivet gun"),TEXT("Stillwater"),TEXT("Crash rail"),TEXT("Frostwire"),TEXT("Moon twins"),TEXT("Glasshouse"),TEXT("Needler"),TEXT("Dead reckon"),TEXT("Flashfall"),TEXT("Wake mines"),TEXT("Fang mist"),TEXT("Suncatch"),TEXT("Pierce sky"),TEXT("Frost wheel"),TEXT("Bore line"),TEXT("Red tide"),TEXT("Wind relay"),TEXT("Hot mirror"),TEXT("Crownflare")};static_assert(UE_ARRAY_COUNT(N)==Count);return N[Valid(H)?H:0];}
+inline FLinearColor Color(int H){
+ if(OperatorRules::Valid(H)){
+  static const FLinearColor Dye[]={
+  {0.365f,1.000f,0.963f},
+  {1.000f,0.510f,0.238f},
+  {0.514f,1.000f,0.815f},
+  {1.000f,0.881f,0.310f},
+  {0.440f,0.984f,0.830f},
+  {0.989f,0.790f,0.527f},
+  {1.000f,0.235f,0.448f},
+  {1.000f,0.598f,0.189f},
+  {0.756f,0.713f,1.000f},
+  {1.000f,0.400f,0.163f},
+  {0.384f,0.891f,1.000f},
+  {0.404f,0.979f,0.974f},
+  {1.000f,0.584f,0.830f},
+  {0.519f,0.989f,0.424f},
+  {1.000f,0.497f,0.317f},
+  {1.000f,0.776f,0.213f},
+  {0.704f,1.000f,0.350f},
+  {0.527f,1.000f,0.400f},
+  {1.000f,0.891f,0.424f},
+  {0.343f,0.870f,1.000f},
+  {0.602f,0.891f,0.974f},
+  {1.000f,0.881f,0.373f},
+  {1.000f,0.416f,0.506f},
+  {0.384f,1.000f,0.974f},
+  {1.000f,0.358f,0.265f},
+  {0.963f,0.638f,1.000f}
+  };
+  static_assert(UE_ARRAY_COUNT(Dye)==OperatorRules::Total);
+  return Dye[H-OperatorRules::First];
+ }
+ if(H==Suri)return {.22f,.91f,.82f};if(H==Kest)return {1.f,.39f,.15f};if(H==Rill)return {1.f,.31f,.21f};if(H==Orris)return {.68f,.54f,1.f};if(H==Juno)return {1.f,.51f,.09f};if(H==Cairn)return {.48f,.95f,.69f};if(H==Kora)return {1.f,.68f,.18f};if(H==Vale)return {.18f,1.f,.76f};if(H==Echo)return {.19f,.95f,.88f};if(H==Ferris)return {.45f,.97f,.78f};if(H==Lyra)return {1.f,.23f,.68f};if(H==Beryl)return {1.f,.61f,.18f};if(H==Tern)return {.18f,.77f,1.f};if(H==Briar)return {.53f,.84f,.43f};if(H==6)return {.1f,1,.8f};if(H==7)return {1,.27f,.78f};if(H==3)return {1,.24f,.08f};if(H==4)return {.25f,.68f,1};if(H==5)return {1,.89f,.32f};return H==0?FLinearColor(1,.52f,.1f):H==1?FLinearColor(.14f,1,.45f):FLinearColor(.67f,.39f,1);}
 inline int Rank(const UFluxSave* P,int Node){
  if(!P || !Valid(P->Hero) || !NodeValid(Node))return 0;
  const int Id=P->Hero*Nodes+Node;return P->HeroRanks.IsValidIndex(Id)?FMath::Clamp(P->HeroRanks[Id],0,2):0;
@@ -47,7 +80,33 @@ inline const TCHAR* Talent(int H,int I){
  {TEXT("Kindle"),TEXT("Pathfinder"),TEXT("Wildfire"),TEXT("Chorus"),TEXT("Long tail"),TEXT("Cinders")},
  {TEXT("Refrain"),TEXT("Overtones"),TEXT("Brass"),TEXT("Grace"),TEXT("Round"),TEXT("Echo")},
  {TEXT("Quick exposure"),TEXT("Far sight"),TEXT("Concentrator"),TEXT("Shutter"),TEXT("Long day"),TEXT("Solar reserve")},
- {TEXT("Hot start"),TEXT("Long throw"),TEXT("Compressor"),TEXT("Tailwind"),TEXT("Second wind"),TEXT("Wide vanes")}};
+ {TEXT("Hot start"),TEXT("Long throw"),TEXT("Compressor"),TEXT("Tailwind"),TEXT("Second wind"),TEXT("Wide vanes")},
+ {TEXT("Tailwind"),TEXT("Spar tips"),TEXT("Cutting edge"),TEXT("Wing beat"),TEXT("Second gust"),TEXT("Sight line")},
+ {TEXT("Cold start"),TEXT("Broad die"),TEXT("Power stroke"),TEXT("Piston rate"),TEXT("Second anvil"),TEXT("Deep dent")},
+ {TEXT("Clear water"),TEXT("Wide pool"),TEXT("Undercut"),TEXT("Fast current"),TEXT("High tide"),TEXT("Life spring")},
+ {TEXT("Warm cell"),TEXT("Long link"),TEXT("Stinger"),TEXT("Buzz"),TEXT("Sixth cell"),TEXT("Stored charge")},
+ {TEXT("Fast spool"),TEXT("Open barb"),TEXT("Deep barb"),TEXT("Winch"),TEXT("Extra knot"),TEXT("Heavy tackle")},
+ {TEXT("First lift"),TEXT("Wingspan"),TEXT("Quill edge"),TEXT("Wing speed"),TEXT("Thermal"),TEXT("High glide")},
+ {TEXT("Night air"),TEXT("Black arc"),TEXT("Iron fangs"),TEXT("Snap"),TEXT("Long night"),TEXT("Dark cover")},
+ {TEXT("First nail"),TEXT("Wide sight"),TEXT("Steel core"),TEXT("Feed pawl"),TEXT("Spare stud"),TEXT("Loose rounds")},
+ {TEXT("Low tide"),TEXT("Deep pool"),TEXT("Still heart"),TEXT("Clock shell"),TEXT("One more turn"),TEXT("Cold brine")},
+ {TEXT("Kickoff"),TEXT("Wide gauge"),TEXT("Hard horn"),TEXT("Top speed"),TEXT("Rear axle"),TEXT("Overrun")},
+ {TEXT("First spark"),TEXT("Long branch"),TEXT("Ice bite"),TEXT("Arc rate"),TEXT("Overcharge"),TEXT("Permafrost")},
+ {TEXT("Draw speed"),TEXT("Blade arc"),TEXT("Sharp light"),TEXT("Footwork"),TEXT("Side cut"),TEXT("Moonlight")},
+ {TEXT("Anneal"),TEXT("Tall pane"),TEXT("Edge chip"),TEXT("Quick set"),TEXT("Last pane"),TEXT("Silver lining")},
+ {TEXT("Launch rail"),TEXT("Search cone"),TEXT("Long needle"),TEXT("Rotor speed"),TEXT("Aux cell"),TEXT("Reclaim")},
+ {TEXT("Quick check"),TEXT("Line width"),TEXT("Dead center"),TEXT("Cycle bolt"),TEXT("Spare round"),TEXT("Paint target")},
+ {TEXT("Bright start"),TEXT("Flare spread"),TEXT("Hot core"),TEXT("Drop rate"),TEXT("Flare rack"),TEXT("Hot ash")},
+ {TEXT("Prime"),TEXT("Blast ring"),TEXT("Casing"),TEXT("Quick fuse"),TEXT("Spare mine"),TEXT("Stun cap")},
+ {TEXT("First breath"),TEXT("Spray width"),TEXT("Venom sac"),TEXT("Fast spray"),TEXT("Deep lung"),TEXT("Caustic")},
+ {TEXT("Dawn"),TEXT("Wide dome"),TEXT("Sunstroke"),TEXT("Bright beat"),TEXT("Last ray"),TEXT("Gold leaf")},
+ {TEXT("Skyward"),TEXT("Broad point"),TEXT("Steel quill"),TEXT("Thrust rate"),TEXT("Back rank"),TEXT("Heavy point")},
+ {TEXT("Free spin"),TEXT("Blade width"),TEXT("Serration"),TEXT("Bearing"),TEXT("One more cut"),TEXT("Whiteout")},
+ {TEXT("Wind up"),TEXT("Bit size"),TEXT("Carbide"),TEXT("Drive belt"),TEXT("Cutting pass"),TEXT("Bedrock")},
+ {TEXT("First swell"),TEXT("Wide basin"),TEXT("Current"),TEXT("High surf"),TEXT("Undercurrent"),TEXT("Tidal force")},
+ {TEXT("Start line"),TEXT("Two lanes"),TEXT("Relay charge"),TEXT("Splits"),TEXT("Spare leg"),TEXT("Second wind")},
+ {TEXT("Polish"),TEXT("Bounce reach"),TEXT("Mirror heat"),TEXT("Quick flash"),TEXT("Extra glint"),TEXT("Feed tray")},
+ {TEXT("Bud break"),TEXT("Petal width"),TEXT("Bright thorn"),TEXT("Blossom rate"),TEXT("Seventh petal"),TEXT("Sweet sap")}};
  static_assert(UE_ARRAY_COUNT(T)==Count);
  return Valid(H)&&NodeValid(I)?T[H][I]:TEXT("");
 }
@@ -73,7 +132,33 @@ inline const TCHAR* Effect(int H,int I){
  {TEXT("2s faster Foxfire"),TEXT("+3m scout range"),TEXT("+16% base burst damage"),TEXT("Divert 1 extra attack"),TEXT("+0.6s before automatic return"),TEXT("+0.6m burst radius")},
  {TEXT("2s faster Peal"),TEXT("+2m finale range"),TEXT("+15% base chord damage"),TEXT("+45ms either side of a beat"),TEXT("+1 beat before the finale"),TEXT("+1 finale target")},
  {TEXT("2s faster Sunprint"),TEXT("+3m lens range"),TEXT("+14% base ray damage"),TEXT("0.08s faster between rays"),TEXT("+0.8s lens duration"),TEXT("+1 bright ray per spell")},
- {TEXT("2s faster Ramjet"),TEXT("+1.5m wave range"),TEXT("+14% base wave damage"),TEXT("Travel 1m less per wave"),TEXT("+0.9s turbine duration"),TEXT("+4 degrees on each side of the wave")}};
+ {TEXT("2s faster Ramjet"),TEXT("+1.5m wave range"),TEXT("+14% base wave damage"),TEXT("Travel 1m less per wave"),TEXT("+0.9s turbine duration"),TEXT("+4 degrees on each side of the wave")},
+ {TEXT("2s faster Crosswind"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.5s to the mark on each target")},
+ {TEXT("2s faster Pile driver"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.12s stun on ordinary targets")},
+ {TEXT("2s faster Blue mercy"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+1% HP per pulse inside the field")},
+ {TEXT("2s faster Hexcast"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+1 mana per successful pulse")},
+ {TEXT("2s faster Brinehook"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+55cm pull on ordinary targets")},
+ {TEXT("2s faster Gale crown"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.4s sprint on contact")},
+ {TEXT("2s faster Blackout"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+1.5% shield per pulse, up to 35%")},
+ {TEXT("2s faster Rivet gun"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+4% magazine per successful pulse")},
+ {TEXT("2s faster Stillwater"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.35s chill on ordinary targets")},
+ {TEXT("2s faster Crash rail"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+55cm push on ordinary targets")},
+ {TEXT("2s faster Frostwire"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.35s chill on ordinary targets")},
+ {TEXT("2s faster Moon twins"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.5s to the mark on each target")},
+ {TEXT("2s faster Glasshouse"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+2% shield on a catch, up to 35%")},
+ {TEXT("2s faster Needler"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+1 mana per successful pulse")},
+ {TEXT("2s faster Dead reckon"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.5s to the mark on each target")},
+ {TEXT("2s faster Flashfall"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.4s burn on ordinary targets")},
+ {TEXT("2s faster Wake mines"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.12s stun on ordinary targets")},
+ {TEXT("2s faster Fang mist"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.4s burn on ordinary targets")},
+ {TEXT("2s faster Suncatch"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+2% shield on a catch, up to 35%")},
+ {TEXT("2s faster Pierce sky"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.4s to the stun on the final hit")},
+ {TEXT("2s faster Frost wheel"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.35s chill on ordinary targets")},
+ {TEXT("2s faster Bore line"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.4s to the stun on the final hit")},
+ {TEXT("2s faster Red tide"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+55cm pull on ordinary targets")},
+ {TEXT("2s faster Wind relay"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.4s sprint on contact")},
+ {TEXT("2s faster Hot mirror"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+4% magazine per successful pulse")},
+ {TEXT("2s faster Crownflare"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+1% HP on a successful pulse")}};
  static_assert(UE_ARRAY_COUNT(T)==Count);
  return Valid(H)&&NodeValid(I)?T[H][I]:TEXT("");
 }

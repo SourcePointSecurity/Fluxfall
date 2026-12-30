@@ -4,6 +4,7 @@
 #include "BossPactRules.h"
 #include "StormWard.h"
 #include "StormPennants.h"
+#include "Broadside.h"
 
 class AField;
 class AActor;
@@ -19,6 +20,7 @@ struct FBossPact
  Prizewind::FMachine Prize;
  StormWard::FGuard Guard;
  FStormPennants Pennants;
+ FBroadside Flank;
  bool Electric=false,Main=false,Warden=false,Paid=false,Defeated=false;
  float EndTime=0,ReadyAt=0,ShowUntil=0,LastCrit=-1;
  int32 MarkId=0,Grade=0;

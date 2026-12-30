@@ -13,7 +13,7 @@ bool FFluxGlassLootTest::RunTest(const FString& Parameters)
  auto* P=NewObject<UFluxSave>();P->CampaignSeed=757;P->Level=720;P->Wave=351;
  const TCHAR* Names[]={TEXT("duet"),TEXT("hailstone"),TEXT("shiver"),TEXT("diadem")};
  constexpr int32 Gates[]={2,5,8,11},Cycles[]={2,1,3,4},Arts[]={1,2,1,0};
- if(!TestTrue(TEXT("Old tail and new model blocks"),P->GunCount()==480&&LootGroupCount()==53&&
+ if(!TestTrue(TEXT("Old tail and new model blocks"),P->GunCount()==1120&&LootGroupCount()==137&&
     P->Gun(223).Model==34&&P->Gun(223).Unlock==600&&P->Gun(271).Unlock==720))return false;
  for(int32 Id=2;Id<P->GunCount();++Id)P->Owned.Add(Id);
  for(int32 Id=224;Id<Glassworks::End;++Id){
@@ -57,11 +57,11 @@ bool FFluxGlassLootTest::RunTest(const FString& Parameters)
  P->Normalize();
  FString Why;
  if(!TestTrue(TEXT("Normalize a 224-gun profile without grants"),P->Owned.Num()==224&&P->Equipped==223&&
-   P->Roll(223).TemperHits==217&&P->Roll(223).Favorite&&P->GunXP[223]==409940&&P->Rolls.Num()==480&&
+   P->Roll(223).TemperHits==217&&P->Roll(223).Favorite&&P->GunXP[223]==409940&&P->Rolls.Num()==1120&&
    !P->Roll(224).Refract&&P->TemperRank(271)==0&&FLoadoutRules::Preview(*P,P->Presets[2],Why)!=nullptr))return false;
  P->Owned.Add(271);P->Equip(271);P->Rolls[271].TemperHits=359;
  if(!TestTrue(TEXT("Guard early, locked, legacy and invalid IDs"),!P->SwapTemper(271)&&!P->SwapTemper(224)&&
-    !P->SwapTemper(223)&&!P->SwapTemper(480)&&!P->SwapTemper(-1)))return false;
+    !P->SwapTemper(223)&&!P->SwapTemper(1120)&&!P->SwapTemper(-1)))return false;
  P->Rolls[271].TemperHits=360;
  const auto Mana=P->Offense();
  const int32 Alloy=P->Alloy;
@@ -82,7 +82,7 @@ bool FFluxGlassLootTest::RunTest(const FString& Parameters)
  TestTrue(TEXT("Build recall respects current equipment settings"),
    Q->SwapTemper(271)&&FLoadoutRules::Commit(*Q,Q->Presets[2],Why)&&Q->Equipped==223&&
    FLoadoutRules::Commit(*Q,Q->Presets[3],Why)&&Q->Equipped==271&&!Q->Roll(271).Refract&&Q->TemperRank(271)==5);
- for(int32 Id=224;Id<480;++Id)Q->Owned.AddUnique(Id);
+ for(int32 Id=224;Id<1120;++Id)Q->Owned.AddUnique(Id);
  Q->FocusGun=271;Q->FocusProgress=2;Q->SwapTemper(271);
  TestTrue(TEXT("Focused duplicate carries max-rank choice forward"),Q->RollLoot(true)==271&&
    Q->FocusProgress==0&&Q->TemperRank(271)==5&&Q->Roll(271).Refract);

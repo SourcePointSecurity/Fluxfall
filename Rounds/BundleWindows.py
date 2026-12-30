@@ -7,6 +7,7 @@ from StartBook import build, player, INSTRUCTIONS, PLANNERS
 
 ROOT = Path(__file__).resolve().parents[1]
 from Editions import EDITION, VERSION
+from ClassFilms import delivery_files
 NAME = 'Fluxfall-'+VERSION
 SHIP = "Flux/Binaries/Win64/Flux-Win64-Shipping.exe"
 PAK = "Flux/Content/Paks/Flux-Windows.pak"
@@ -15,52 +16,114 @@ BLOCK = 1024 * 1024
 SKIP = {'.log','.sav','.pdb','.dmp','.bak','.pyc','.tmp','.obj','.part'}
 QUICKSTART = rf"""FLUXFALL    /    {VERSION}
 
-1. Extract the complete ZIP to a new folder. Keep Engine and Flux beside Flux.exe.
-2. Open Flux.exe. The title lists all three modes.
-   Select Campaign, PvE Expedition or Endless Swarm with the arrow keys or D-pad.
-   Press A or Enter, then choose a slot. Slot 01 continues your old save.
-   Each mode has ten independent slots. Use B or Esc to go back.
-   X / Delete opens the delete prompt on an occupied slot. A / Enter cancels.
-   Check the slot name before pressing X / Delete again to confirm.
-3. Select an operator with the left stick, LB / RB or left and right.
-4. Press A or Space to start or resume. Press X or T for the practice range.
-   In Expedition, choose a route at the junction and press A or Enter.
+START A GAME
+1. Extract the full ZIP to a new folder. Keep Engine and Flux beside Flux.exe.
+   Open Flux.exe. Choose Campaign, PvE Expedition or Endless Swarm with the
+   D-pad or arrow keys. Press A or Enter.
+2. Choose one of ten slots per mode. Slot 01 continues your original save.
+   Press A or Enter to select. Press B or Esc to go back to mode select.
+   On an occupied slot, X / Delete opens the deletion prompt. A / Enter cancels.
+   Check the slot name before pressing X / Delete again to confirm deletion.
+3. Pick an operator with the left stick, LB / RB or the left and right arrows.
+   Press A or Space to deploy. In Expedition, choose a route at the junction
+   and press A or Enter.
+
+Buttons below list controller / keyboard. L3 and R3 mean click the left or
+right stick. Menu is the Start button.
+
+PRACTICE
+At mode select, X / T opens the Practice Range with a loan kit. To train
+with a copy of a saved build, press Y / R, choose a slot and press A / Enter.
+At the range desk, browse weapons with LB and RB or Q and E. Pick a lane
+with up and down. Use left and right to set distance where available.
+At this desk, Menu / C opens Class Lab. With a loan kit, R3 / G opens
+Spell Garden. Press A / Enter to begin a drill.
+On the range, release LT and press D-pad right / M to reopen the desk.
+At the desk, View / Backspace leaves the range.
+
+For a boss duel, press Y / G at operator selection. From Gauntlet Skills,
+press B, X, then Y on the controller or Esc, R, then C on the keyboard.
+Pick a boss with up / down and a form with left / right. R3 / H plays its film.
+Press A / Enter to fight. The Gauntlet uses a separate loan kit.
 
 CONTROLLER AND EXIT
-Click the right stick (R3) or press I on the title to toggle Invert Y.
-View / O opens settings. Open Controller Lab with RB / E. Press L3 / C to
-measure stick drift. Rest both sticks and confirm with A or Enter to apply.
-If the controller disconnects mid-fight, allow it to reconnect. Release A
-and the triggers, then press A to resume, or press Enter for keyboard play.
-At the title choose Exit Game, then Save & exit. B / Esc opens the same prompt.
+At mode select, R3 / I toggles Invert Y. View / O opens the Control Room.
+Press RB / E for Controller Lab, then L3 / C to measure stick drift.
+Rest both sticks. Press A / Enter to apply the result.
+After a disconnect, let the pad reconnect, release A and both triggers,
+then tap A to resume. Press Enter to continue with the keyboard.
+From the Armory, View / Backspace returns to the title. At mode select,
+press B / Esc to open the exit prompt, then A / Enter for Save & exit.
 
-Open Start Here.html in your browser for controls, operator cards and searchable
-guides. Choose Plan a keep for your next Warden and Prizewind rewards. The six
-offline planners are in Handbook. No web connection is needed.
+MINIMAP AND ROUTES
+The top-right minimap rotates with your aim by default. Open the Control Room
+with View / O, then press X / R for Audio & display.
+  R3 / N switches between rotating and north up.
+  L3 / H toggles Bold map for larger, higher-contrast enemy markers.
+Use either setting or both. Press A / Enter to apply or B / Esc to cancel.
+In combat, release LT and press D-pad right / M for the full map. There,
+R3 / N cycles available climbs. L3 / T clears a climb pin or cycles routes.
+At an unsigned Expedition contract, Menu / M opens the Route Atlas.
+From the Atlas, RT / H opens Trip finder and R3 / T opens Warden crests.
 
 FIRST FIGHT
-Move with the left stick or WASD. Turn with the right stick or the mouse.
+Move with the left stick or WASD. Look with the right stick or mouse.
 Hold LT or right mouse to aim. When steady, use L3, T or the wheel to zoom.
-Fire with RT or left click. Reload with X or R.
-Release LT before using LB for Heal or RB for Nova. Use E / F on the keyboard.
-Hold LT and tap LB or RB to cast spells. Use 1 / 2 on the keyboard.
-Use D-pad down or Z for your operator power. Give it time to recharge.
-Hold LT and tap D-pad up, or press G, to choose your spells.
-Open the map with D-pad right or M. Use Menu or Tab to view your weapons.
-Open Control Room with View or O. Try X or R there for Audio & Display.
+Fire with RT or left click. Reload with X / R. Tap Y / Q to cycle weapons.
+Press R3 / X for melee with the default layout. Use Menu / Tab for the Armory.
+Release LT for Heal (LB / E) or Nova (RB / F). Use D-pad down / Z for your
+operator power. Hold LT and tap LB or RB to cast spells, or press 1 or 2.
+Hold LT and tap D-pad up, or press G, to choose spells.
+Hold LT and tap Y, or press 3, to cast your class signature. To use a trained
+path, release LT and hold Y while tapping LB, X or RB. On the keyboard,
+press 4, 5 or 6.
 
-SKILLS AND REWARDS
-D-pad up / K opens Skills. Use LT / U for the Build room, RT / P for Pets.
-Y / C calls a partner from Pets. L3 / T compares two-branch builds.
-Inspect a training path before committing with RT / P in the Build room.
-At an unsigned Expedition contract, Menu / M opens the Route Atlas.
-From the Atlas use RT / H for Trip finder and R3 / T for Warden crests.
+SKILLS AND GEAR
+Release LT before opening Skills (D-pad up / K) or Crew (D-pad left / H).
+From Skills, use LT / U for the Build room or RT / P for Pets.
+In the Build room, preview a path and press RT / P to apply your changes.
+In Pets, Y / C calls or dismisses the selected pet. L3 / T compares pet builds.
+In Crew, press L3 / O for Armor. On the Armor list,
+R3 / I opens the full-body fitting. RT / G opens the Armor Shop from the list.
+In the shop, rotate with the right stick or drag. R3 / Z toggles a close-up.
+
+CLASS PREVIEWS
+At mode select, press L3 / L for Field Guide and find Class powers. To edit a
+class, press Menu / C at operator selection or Y / C in the Armory or Skills.
+Press A / Enter to open a tree. On a skill, A / Enter adds it to your draft.
+Press Menu / F to apply your changes and equip the class.
+
+In Class powers or a class tree, hold Y and tap LB, X or RB to preview a path.
+On the keyboard, press 4, 5 or 6. In the tree, L3 / J previews the highlighted
+skill. B / Esc closes a preview without spending points.
+  During a path or skill preview, use up and down to compare 11 skills.
+  Switch forms with LT and RT or Q and E. R3 / P returns to the path action.
+  View / 3 shows the signature. Pick a path again to compare skills.
+  RB / V pauses at the recorded effect. Menu / K cycles normal, half and
+  quarter speed. Move the right stick left or right to seek. At quarter speed,
+  D-pad left / right steps one frame.
+
+OFFLINE GUIDES
+Open Start Here.html for controls, operator cards and searchable guides.
+Choose Plan your next keep for Warden and Prizewind rewards. Use the
+Planning tools section to try builds offline. In Handbook/Classes.html,
+press 4, 5 or 6 to watch a class action.
+Release Notes.html shows the new abilities in action. For Expedition builds
+and gear suggestions, open PvE/Playbook.html.
+  Handbook/FirstSector.html compares 288 opening runs across the three modes.
+  Handbook/Bearings.html has 12 minimap drills. In the drills, use D-pad up
+  or N to switch views.
+  Handbook/Highlights/Skystep.html shows two slow-motion jump lessons.
+  Handbook/Wardens.html lets you study a boss and try a drill.
+Keep ClassesMedia, CrewMedia and WardenMedia beside their HTML pages.
 
 YOUR SAVE
-Windows keeps all three sets of checkpoints in %LOCALAPPDATA%\Flux\Saved\SaveGames.
+Find your saves in %LOCALAPPDATA%\Flux\Saved\SaveGames.
 Before upgrading, close the game and back up the entire SaveGames folder.
-Do not mix saves from two campaigns. See the Progress and saves section
-in the field manual for recovery and for campaigns made in Unreal Editor.
+Open Handbook/Checkpoint.html to make and verify a ZIP of selected checkpoints.
+It runs offline and leaves the files you select untouched.
+Do not mix saves from two campaigns. See Progress and saves in the field manual
+for recovery and for campaigns made in Unreal Editor.
 
 WINDOWS
 Requires Windows x64 and a DirectX 12 device with Shader Model 6.
@@ -112,9 +175,54 @@ def guides(root, folder):
         body = re.sub(r'\[[^\]\n]+\]\(Previews/'+re.escape(page)+r'\)',
                       '[Browse the game gallery](Start%20Here.html#gallery)', body)
         body = body.replace('](Start%20Here.html', '](../Start%20Here.html')
+        # Start Here embeds each chapter illustration. The Markdown copy
+        # also needs the matching PNG beside it at its original relative URL.
+        illustration = 'Previews/' + name + '.png'
+        if '](' + illustration + ')' in body:
+            picture = dest / illustration
+            require(picture.resolve().is_relative_to(dest.resolve()), 'Illustration outside handbook')
+            picture.parent.mkdir(exist_ok=True)
+            shutil.copyfile(root / illustration, picture)
         (dest / page).write_text(body, encoding='utf8')
     for name in PLANNERS:
-        shutil.copyfile(root / 'Previews' / (name + '.html'), dest / (name + '.html'))
+        src=root/'Previews'/(name+'.html')
+        target=dest/src.name
+        if name=='Armorer':
+            # The source gallery contains the whole art collection. The
+            # Windows edition has a curated gallery in the start guide.
+            html=src.read_text(encoding='utf-8')
+            require(html.count('href="Gallery.html"')==1,'Unexpected Armorer gallery navigation')
+            target.write_text(html.replace('href="Gallery.html"','href="../Start%20Here.html#gallery"'),encoding='utf-8')
+        else:
+            shutil.copyfile(src,target)
+    # This viewer accompanies the planners and links to the same clips.
+    for page in ('FirstSector.html','Checkpoint.html','Bearings.html'):
+        shutil.copyfile(root/'Previews'/page,dest/page)
+    movie_dest=dest/'ClassesMedia'
+    movie_dest.mkdir(exist_ok=True)
+    for clip in delivery_files(root/'Previews'/'ClassesMedia', root):
+        shutil.copyfile(clip,movie_dest/clip.name)
+    delivery_files(movie_dest, root)
+    from PilotFilms import operator_files
+    crew_dest=dest/'CrewMedia'
+    crew_dest.mkdir(exist_ok=True)
+    for clip in operator_files(root/'Previews'/'CrewMedia',root):
+        shutil.copyfile(clip,crew_dest/clip.name)
+    operator_files(crew_dest,root)
+    from WardenFilms import warden_files
+    warden_dest=dest/'WardenMedia'
+    warden_dest.mkdir(exist_ok=True)
+    for clip in warden_files(root/'Previews'/'WardenMedia',root):
+        shutil.copyfile(clip,warden_dest/clip.name)
+    warden_files(warden_dest,root)
+    from HighwaterNotes import build as make_notes
+    make_notes(root,folder/'Release Notes.html',windows=True)
+    require((folder/'Release Notes.html').is_file(),'Missing release notes')
+    from ExpeditionBook import build as make_playbook
+    playbook=folder/'PvE'/'Playbook.html'
+    playbook.parent.mkdir(exist_ok=True)
+    make_playbook(root,playbook,windows=True)
+    require(playbook.is_file(),'Missing Expedition playbook')
     build(root, folder / 'Start Here.html', True)
     (folder / 'Start Here.txt').write_text(QUICKSTART, encoding='utf8')
     for page in dest.glob('*.md'):
@@ -126,7 +234,8 @@ def guides(root, folder):
     for page in dest.glob('*.html'):
         for target in re.findall(r'href=["\']([^"\']+\.html)(?:#[^"\']*)?["\']', page.read_text(encoding='utf-8-sig')):
             link = (dest / unquote(target)).resolve()
-            require(link.is_relative_to(dest.resolve()) and link.is_file(), f'{page.name} -> {target}')
+            start=link==(folder/'Start Here.html').resolve()
+            require((start or link.is_relative_to(dest.resolve())) and link.is_file(), f'{page.name} -> {target}')
 
 def check_target(folder):
     for name in ['Flux.exe', SHIP, PAK, 'Engine/Extras/Redist/en-us/vc_redist.x64.exe', 'NOTICES.txt']:

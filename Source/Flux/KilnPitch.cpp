@@ -1,5 +1,6 @@
 #include "Kiln.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "AudioFX.h"
 #include "ShotCredit.h"
 #include "Components/StaticMeshComponent.h"
@@ -88,6 +89,11 @@ bool FKiln::Step(AField& F,FCharge& C,float Dt)
         for(int32 I=0;I<F.Bots.Num();++I)
         {
             const auto& B=F.Bots[I];
+            if(B.Maneuver.Custom()){
+                const auto Tap=FluxWeakspot::Trace(F,B,Start,N,Limit,Radius);
+                if(Tap.Slot>=0){Limit=Tap.Travel;Victim=I;C.Crit=Tap.Critical;C.Bone=Tap.Slot;}
+                continue;
+            }
             for(int32 K=Wildhunt::SampleCount(B)-1;K>=0;--K)
             {
                 const auto Hit=Wildhunt::Sample(B,K);
@@ -202,7 +208,7 @@ void FKiln::Explode(AField& F,FCharge& C)
             FFluxShotCredit Credit;Credit.Incoming=C.Heading;Credit.Cracked=bool(B.Chimes)||bool(B.Bloom);
             const float Mult=Credit.Multiplier(F,B,C.Id,C.Crit,C.Aim,C.Range,C.Ammo,C.Shot.S,&C.Shot,true);
             const bool Chain=C.Shot.Chain&&++F.Arc%4==0;
-            const FVector From=B.At(120);
+            const FVector From=FluxWeakspot::Center(B,120);
             if(F.Proof.Active)F.Proof.Current.Contact(C.Crit);
             ++Tricks[4];++Hits[4];Recorded=true;
             if(F.P->Equipped==C.Id)Signal=.25f;

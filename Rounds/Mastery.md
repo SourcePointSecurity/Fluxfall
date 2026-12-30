@@ -1,6 +1,6 @@
 # Mastery rounds 81–90
 
-The design goal is to let players choose when to trade damage for handling, which duplicates to pursue and which weapons to reach quickly. The [operator manual](../Docs/Handbook/Skills.md) lists costs, controls and effects. Existing inventory IDs, skill indices and catalog order are unchanged.
+The design goal is to let players choose when to trade damage for handling, which duplicates to pursue and which weapons to reach quickly. The [operator manual](../Skills.md) lists costs, controls and effects. Existing inventory IDs, skill indices and catalog order are unchanged.
 
 ## 81 — Preserve the campaign
 

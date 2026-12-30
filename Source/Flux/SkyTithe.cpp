@@ -156,7 +156,7 @@ void FSkyTithe::Feedback(AField& F,SkyTithe::EBeat Event)
             // A small optional attack should not scale into a lethal wall
             // at high waves. Preserve armor, evasions and actual hit logic.
             const float Factor=1.032f+.05f*(Room-1)+.078f*FMath::Max(0,Room-15);
-            F.TakeHit(10.f/Factor);
+            F.TakeHit(10.f/Factor,false,{ImpactCue::EKind::Blast,Origin-P});
             if(F.HP+F.Shield<Old)++Hits;
         }
         break;

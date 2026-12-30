@@ -38,7 +38,7 @@ namespace FluxAperture
             Light->SetupAttachment(Key.GetAttachParent());
             Light->SourceType=SLS_SpecifiedCubemap;
             Light->Cubemap=Image;
-            Light->CubemapResolution=128;
+            Light->CubemapResolution=256;
             Light->SourceCubemapAngle=FRotator::ClampAxis(Key.GetRelativeRotation().Yaw+180.);
             Light->bLowerHemisphereIsBlack=false;
             Light->SetRealTimeCaptureEnabled(false);
@@ -143,7 +143,7 @@ namespace FluxAperture
         if(CanLight()){
             auto* Sky=Reflection.Get();
             if(!Sky||!Sky->IsRegistered()||!Sky->Cubemap||Sky->SourceType!=SLS_SpecifiedCubemap||
-               Sky->bRealTimeCapture||Sky->CubemapResolution!=128||Sky->IsVisible()!=(Mode!=Fast))return false;
+               Sky->bRealTimeCapture||Sky->CubemapResolution!=256||Sky->IsVisible()!=(Mode!=Fast))return false;
         }
         return Key->DynamicShadowCascades==Spec.Splits&&Key->DynamicShadowDistanceMovableLight==Spec.Span&&
             FMath::IsNearlyEqual(Key->ContactShadowLength,Spec.Contact)&&

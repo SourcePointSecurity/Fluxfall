@@ -41,7 +41,7 @@ bool FFluxQuickSlots::RunTest(const FString&)
  Q->RepairQuick();
  TestTrue(TEXT("Round trip keeps inventory, XP, pins, operator and six bindings"),Q->QuickEnabled&&Q->QuickSlots==Before&&Q->Owned==P->Owned&&
   Q->GunXP[271]==155&&Q->Roll(271).Favorite&&Q->Shards==9&&Q->Equipped==271);
- Q->QuickSlots={-1,999};Q->RepairQuick();
+ Q->QuickSlots={-1,Q->GunCount()+1};Q->RepairQuick();
  TestTrue(TEXT("Corrupt empty config disarms shortcut"),!Q->QuickEnabled&&Q->QuickId(-1)<0&&Q->QuickId(6)<0);
  return true;
 }

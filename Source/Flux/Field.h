@@ -19,6 +19,8 @@
 #include "Technique.h"
 #include "Quickdraw.h"
 #include "Stronghold.h"
+#include "IsleRun.h"
+#include "SectorReport.h"
 #include "SpellLoom.h"
 #include "WeaponPatterns.h"
 #include "Summit.h"
@@ -40,6 +42,7 @@
 #include "Soundings.h"
 #include "Strongbox.h"
 #include "Heirloom.h"
+#include "Skystep.h"
 #include "Lighthouse.h"
 #include "Dossier.h"
 #include "Circuit.h"
@@ -49,7 +52,11 @@
 #include "Furnace.h"
 #include "Firefly.h"
 #include "Sunprint.h"
+#include "OperatorPowers.h"
 #include "PetTeam.h"
+#include "WildDuets.h"
+#include "GunLegacy.h"
+#include "Fieldcraft.h"
 #include "PetEscort.h"
 #include "Weatherline.h"
 #include "PetDesk.h"
@@ -95,9 +102,21 @@
 #include "Rejoin.h"
 #include "TitleActions.h"
 #include "OpeningRanks.h"
+#include "FieldLife.h"
+#include "Waymarks.h"
+#include "AcousticBank.h"
+#include "BladeView.h"
+#include "WorkshopRig.h"
+#include "BenchDesk.h"
+#include "GearStudio.h"
+#include "EdgeFight.h"
 #include "OutputCabinet.h"
 #include "AetherBursts.h"
 #include "FlightDeck.h"
+#include "VocationDesk.h"
+#include "VocationAction.h"
+#include "DemoReel.h"
+#include "VocationCast.h"
 #include "JourneyHub.h"
 #include "OpticMount.h"
 #include "OpticZoom.h"
@@ -127,10 +146,18 @@
 #include "DistrictWarm.h"
 #include "VaultDesk.h"
 #include "TrainingDesk.h"
+#include "Rainfront.h"
+#include "ImpactCue.h"
 #include "Field.generated.h"
-
 class UProceduralMeshComponent;
+namespace ShellBeasts { struct FRig; }
+namespace Highcourt { struct FFight; }
 struct FHostile {
+ FluxLife::FUnit Maneuver;
+ TSharedPtr<Wildsignal::FRig> Wildlife;
+ TSharedPtr<Ironfold::FRig> Walker;
+ TSharedPtr<ShellBeasts::FRig> Shell;
+ TSharedPtr<ConvoyGiants::FRig> Giant;
  RedoubtWave::FDrive Breach;
  int32 VaultGuard=-1,Captain=-1;
  TSharedPtr<ZenithHarness::FRig> Harness;
@@ -147,6 +174,8 @@ struct FHostile {
  SightlineVisual::FRig Sight;
  DriftOrrery::FRig Orrery;
  TSharedPtr<Carillon::FRig> Chimes;
+ TSharedPtr<BrassIsles::FRig> Island;
+ TWeakObjectPtr<USceneComponent> AstralLens;
  TSharedPtr<Rootwake::FRig> Bloom;
  Maelstrom::FMonster Surge;
  TSharedPtr<TitanBeam::FRig> Beacon;
@@ -160,6 +189,7 @@ struct FHostile {
  TSharedPtr<MaelVisual::FRig> Mael;
  TSharedPtr<SummitVisual::FRig> CrownRig;
  TSharedPtr<SummitCombat::FState> CrownFight;
+ TSharedPtr<Highcourt::FFight> Diadem;
  float CrownOpen=0,CrownTimer=0,CrownTellTime=0;
  int32 CrownPhase=0,CrownTell=0,CrownLit=0,CrownBroken=0;
  FVector Pos;
@@ -169,6 +199,9 @@ struct FHostile {
  FVector Lock=FVector::ZeroVector;
  bool Enraged=false;
  USceneComponent* Core=nullptr;
+ float ChilledUntil=0,ArcUntil=0,FresnelUntil=0,SoakedUntil=0;
+ float WaterLock=0,WellUntil=0;
+ uint8 WaterReply=0;
  float Blocked=0,Burn=0,HeatTick=0,HeatDamage=0,Marked=0,Guard=0,Orbit=0;
  int Variant=0;
  int32 HeatSource=INDEX_NONE;
@@ -186,7 +219,7 @@ struct FHostile {
  bool StitchProtected=false;
  bool Boss() const {return Type==5||Type==6||(Type>=11&&Type<=14)||(Type>=21&&Type<=26)||Type==DriftOrrery::Type||Type==Carillon::Type||Type==32||SummitDuel::Boss(Type);}
  bool Principal() const {return Boss()&&!Pursuit.Kind;}
- bool Flying() const {return Type==3||Type==6||Type==8||Type==14||Type==17||Type==20||Type==23||Type==26;}
+ bool Flying() const {if(Maneuver.Custom())return Maneuver.Kind==FluxLife::EKind::Dart||Maneuver.Kind==FluxLife::EKind::Kite||Maneuver.Kind==FluxLife::EKind::Dreadwing||Maneuver.Kind==FluxLife::EKind::BlindSun;return Type==3||Type==6||Type==8||Type==14||Type==17||Type==20||Type==23||Type==26;}
  FVector At(float Height) const {return Pos+FVector(0,0,Lift+Height*Scale);}
 };
 struct FSupply {
@@ -197,9 +230,9 @@ struct FSupply {
  float Height() const {return Type==3?28:Type==2?80:57;}
 };
 struct FVolley {
- FVector Pos,Velocity;
- UStaticMeshComponent* Orb;
- float Life,Power;
+ FVector Pos=FVector::ZeroVector,Velocity=FVector::ZeroVector;
+ UStaticMeshComponent* Orb=nullptr;
+ float Life=0,Power=0;
  FVector PreviousPawn=FVector::ZeroVector;
  bool StitchProtected=false;
  bool Thunder=false;
@@ -214,7 +247,7 @@ struct FZone {
  Sunforge::EMark Element=Sunforge::EMark::Plain;
  int32 PactId=0;
  bool Thunder=false;
- bool BossStrike=false;
+ bool BossStrike=false,Royal=false,Umbra=false; FVector Seam=FVector::ZeroVector;
 };
 struct FFloatText {
  FVector Pos;
@@ -311,6 +344,16 @@ public:
  void VectorTest(float Previous);
  void InsideTest(float Previous);
  FOpeningRanks Opening;
+ FluxLife::FTraffic EnemyMotion;
+ FFluxWaymarks Waymarks;
+ FFluxEdgeFight Blades;
+ FFluxBladeView BladeView;
+ FWorkshopRig WorkshopRig;
+ FBenchDesk BenchDesk;
+ FGearStudio GearStudio;
+ FKitBagMenu KitBag;
+ FBenchFX BenchFX;
+ FluxAcoustic::FStride Stride;
  Thunder::FRun Pursuers;
  DistrictWarm::FOrder Rehearsal;
  TArray<FHostile> Bots;
@@ -323,6 +366,7 @@ public:
  TArray<FVolley> Bolts;
  TArray<FSupply> Supplies;
  Heirloom::FDisplay Valises;
+ Skystep::FTrail SkySteps;
  void Scatter();
  void Trigger(int32 Index,int32 SourceGun=INDEX_NONE);
  void FillMag();
@@ -338,6 +382,12 @@ public:
  TArray<FFloatText> Numbers;
  TArray<FWreck> Wrecks;
  UPROPERTY() TObjectPtr<class UPointLightComponent> FlashLight;
+ // UE reflection stores a 16-bit field offset. Keep component references
+ // ahead of the large non-reflected activity and simulation records.
+ UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Fittings;
+ UPROPERTY() TObjectPtr<UProceduralMeshComponent> DisplayGun;
+ UPROPERTY() TObjectPtr<UPointLightComponent> Bench;
+ UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> FXPool;
  UPROPERTY() TObjectPtr<UProceduralMeshComponent> ReloadMag;
  UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Paints;
  FFluxNav Nav;
@@ -355,6 +405,10 @@ public:
  UPROPERTY() TObjectPtr<UFluxSave> Story;
  FProofRoom Proof;
  FFlightDeck Deck;
+ FClassDesk Classes;
+ FCallingCombat Calling;
+ FPathCombat Arts;
+ FReel Reel;
  float LodTimer=0;
  FSalvageScreen RequestMenu;
  FLoadoutMenu Builds;
@@ -373,7 +427,8 @@ public:
  void UpdateEnemies(float Dt);
  void Anim(FHostile& B,float Dt,float Speed);
  void EnemyAttack(FHostile& B);
- void TakeHit(float Power,bool BossStrike=false);
+ ImpactCue::FReport LastImpact;
+ void TakeHit(float Power,bool BossStrike=false,ImpactCue::FAttack From={});
  void Nova(FVector Point,float Factor,bool Routed=false);
  void Zone(FVector Point,float Radius,float Power,float Delay);
  void Bolt(FVector Start,FVector AimAt,float Speed,float Power);
@@ -436,12 +491,11 @@ public:
  FLodestarRig LodeView;
  FBrasslineRig BrassView;
  FAuroraRig AuroraView;
- FAfterstormFire Afterstorm;
+ FAfterstormFire Afterstorm; FAtelierTransit Atelier;
  FAfterstormRig AfterstormView;
  FRivetAction RivetFX;
  FPrismForge Prism;
  FThreadField Stitch;
- UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Fittings;
  FPrismHardware Hardware;
  FWorkshop Workshop;
  FTechnique Technique;
@@ -449,6 +503,8 @@ public:
  FAviary Aviary;
  FAirGate AirGate;
  FStronghold Trek;
+ BrassIsles::FRun IsleRun;
+ FSectorReport AfterAction;
  FSpellLoom Loom;
  FWeaponPatterns Patterns;
  FSummit Summit;
@@ -478,7 +534,12 @@ public:
  FFurnacePowers Furnace;
  FFirefly Firefly;
  FPilotRites PilotRites;
+ FOperatorDrive OperatorArt;
  FPetTeam Pets;
+ Rainfront::FLinks WaterLinks;
+ FWildDuets Duets;
+ FGunLegacy GunTrack;
+ FluxFieldcraft::FTraining Craft;
  FPetEscort PetEscort;
  FWeatherline Weatherline;
  FPetDesk PetDesk;
@@ -505,7 +566,7 @@ public:
  void GrantTome(FVector Location,bool Elite);
  void UseSpell(int32 Slot);
  void BookInput(APlayerController* PC,bool Accept,bool Left,bool Right);
- int ForgeRow=-1,StyleView=-1,Contract=0,Counted=0;
+ int ForgeRow=-1,StyleView=-1,Contract=0,Counted=0,LastTideLight=INDEX_NONE;
  float Bank=0, BankSpeed=0, StrafeTilt=0, Carry=0, ConfirmKill=0, ConfirmCrit=0;
  FluxTitle::FPointer Pointer;
  bool ConfirmQuit=false;
@@ -531,9 +592,6 @@ public:
  bool OpenTrigger=false,Frontier=false;
  float InspectYaw=0,OrbitTime=0,Rebound=0,Energy=0,Turbo=0,Bind=0,ContractFlash=0;
  FVector2D Drift=FVector2D::ZeroVector;
- UPROPERTY() TObjectPtr<UProceduralMeshComponent> DisplayGun;
- UPROPERTY() TObjectPtr<UPointLightComponent> Bench;
- UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> FXPool;
  void RefreshSkin();
  void DisplayStyle(int Id);
  void HideStyle();

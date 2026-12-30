@@ -4,8 +4,12 @@
 // Presentation state only. Never stored in the player profile.
 namespace BeaconGuide
 {
- enum class Tip : int {None,Walk,Aim,Find,Magic,Mastery,Skill,Cache};
- constexpr int Pages=3;
+ enum class Tip : int {None,Walk,Aim,Find,Partner,Spell,Magic,Recast,Mastery,Skill,Cache};
+ constexpr int Pages=6,TabWidth=216,TabHeight=38,ArtsPage=4,EnemyPage=5;
+ constexpr int TabX(int I){return 571+222*(I%3);}
+ constexpr int TabY(int I){return 27+43*(I/3);}
+ static_assert(TabY(2)+TabHeight<TabY(3));
+ static_assert(TabX(Pages-1)+TabWidth<=1232);
  constexpr unsigned Bit(Tip T){return 1u<<int(T);}
  struct Context {
   bool Ready=false,Settings=false,Lab=false,Menu=false,Practice=false,Blocked=false;
@@ -16,6 +20,7 @@ namespace BeaconGuide
  struct Frame {
   int Wave=0;
   bool Moving=false,Firing=false,NewGun=false,Cast=false,Mark=false,Point=false,Cache=false,Danger=false;
+  bool Partner=false,CanCast=false,CanRecast=false,Recast=false;
  };
  struct Guide {
   int Page=-1;
@@ -53,7 +58,15 @@ namespace BeaconGuide
    if(F.Moving)Seen|=Bit(Tip::Walk);
    if(F.Firing)Seen|=Bit(Tip::Aim);
    if(F.NewGun)Queue|=Bit(Tip::Find);
-   if(F.Cast)Queue|=Bit(Tip::Magic);
+   // Give the player time to look around. If they already cast a spell
+   // or used a follow-up, suppress that instruction immediately.
+   if(F.Partner&&Age>=2.25f)Queue|=Bit(Tip::Partner);
+   else Queue&=~Bit(Tip::Partner);
+   if(F.Cast){Seen|=Bit(Tip::Spell);Queue|=Bit(Tip::Magic);}
+   else if(F.CanCast&&Age>=4.5f)Queue|=Bit(Tip::Spell);
+   else Queue&=~Bit(Tip::Spell);
+   if(F.Recast)Seen|=Bit(Tip::Recast);
+   else if(F.CanRecast)Queue|=Bit(Tip::Recast);
    if(F.Mark)Queue|=Bit(Tip::Mastery);
    if(!F.Point)Queue&=~Bit(Tip::Skill);
    else if(Age>12||F.Wave>1)Queue|=Bit(Tip::Skill);
@@ -83,21 +96,27 @@ namespace BeaconGuide
   struct Entry {
    bool Started=false,Fresh=false;
    unsigned Seen=0,Queue=0;
-   int Guns=0;
+   int Guns=0,Seed=0;
   };
-  Entry Notes[FluxJourney::Count];
+  static constexpr int Entries=FluxJourney::Count*FluxJourney::ProfilesPerMode;
+  Entry Notes[Entries];
   int Active=-1;
-  bool NewGun(int Guns)const{return FluxJourney::Valid(Active)&&Guns>Notes[Active].Guns;}
-  void Enter(Guide& Book,int Id,bool Playing,int Wave,int Kills,int Level,int Guns){
-   if(!Playing||!FluxJourney::Valid(Id)){
+  bool ValidEntry()const{return Active>=0&&Active<Entries;}
+  bool NewGun(int Guns)const{return ValidEntry()&&Guns>Notes[Active].Guns;}
+  void Enter(Guide& Book,int Id,bool Playing,int Wave,int Kills,int Level,int Guns,int Slot=0,int Seed=0){
+   if(!Playing||!FluxJourney::Valid(Id)||!FluxJourney::ValidProfile(Slot)){
     Book.Sector(false,Wave,Kills,Level);
     return;
    }
-   if(Active!=Id){
-    if(FluxJourney::Valid(Active))
-     Notes[Active]={Book.Started,Book.Fresh,Book.Seen,Book.Queue,Notes[Active].Guns};
-    Active=Id;
-    const auto& Page=Notes[Id];
+   // A returning operator and a fresh character in the same mode have
+   // independent lessons. A new seed replaces a deleted character's notes.
+   const int Key=Slot*FluxJourney::Count+Id;
+   if(Active!=Key||Notes[Key].Seed!=Seed){
+    if(ValidEntry())
+     Notes[Active]={Book.Started,Book.Fresh,Book.Seen,Book.Queue,Notes[Active].Guns,Notes[Active].Seed};
+    Active=Key;
+    if(Notes[Key].Seed!=Seed){Notes[Key]={};Notes[Key].Seed=Seed;}
+    const auto& Page=Notes[Key];
     Book.Started=Page.Started;Book.Fresh=Page.Fresh;
     Book.Seen=Page.Seen;Book.Queue=Page.Queue;
    }

@@ -11,7 +11,7 @@ All 32 new guns enter the permanent collection. Each of the four families has ei
 | 6 | Palisade | Sweep a packed doorway from the hip. Aim to turn a horizontal spread into a vertical column. | Look for a tighter column or a volley you can prime by switching stance. |
 | 8 | Crosstie | Sidestep until three enemies line up, then fire through the group. | Pick the right balance of penetration, cycle time, opening shot and aimed accuracy. |
 
-Browse the [Arsenal](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Arsenal.html) to compare guns. The [Workshop](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Workshop.html) estimates firing cycles and traits. Choose the full catalog at level 974 to include Curtain Call. While aiming in game, **click L3 or press T** to change zoom. The mouse wheel also changes zoom.
+Browse the [Arsenal](https://sourcepointsecurity.github.io/Fluxfall/guide/#weapons) to compare guns. The [Workshop](https://sourcepointsecurity.github.io/Fluxfall/guide/#workshop) estimates firing cycles and traits. Choose level 974 to include Curtain Call. The [Highwater](Highwater.md) collection continues through level 1,200. While aiming in game, **click L3 or press T** to change zoom. The mouse wheel also changes zoom.
 
 ## Add a boss brand
 

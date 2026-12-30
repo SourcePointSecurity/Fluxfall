@@ -15,9 +15,21 @@ Quickdraw is optional, and both old and new profiles start with it off. From the
 | Draw the selected weapon | A | Enter or left click |
 | Recall previous weapon from the wheel | X | R |
 | Back or cancel pending edit | B | Esc or right click |
-| Crew after enabling Quickdraw | D-pad Left or R3 inside Armory | H or J from combat, H in Armory |
+| Crew after enabling Quickdraw | D-pad left or LT + R3, depending on melee layout | H or J in combat, H in Armory |
 
-**Turning this on changes R3 in combat.** R3 still opens Crew from Armory and returns from Crew to Armory. Disabling the wheel restores the original shortcut and keeps assigned slots. Clearing the final slot disables it. Press Y or Q in combat to cycle immediately as before. Pin two or more guns to limit that cycle to favorites. Wheel bindings and pins are independent.
+**With Quickdraw on, R3 opens the wheel in combat.** Hold LT and click R3 for the action that R3 normally performs. In the Armory, R3 opens Crew and a second click returns to the Armory. Disabling Quickdraw restores your usual combat buttons and keeps assigned slots. Clearing the last slot turns the wheel off.
+
+To change your melee layout, open the locker with **LT + D-pad left** or **B on the keyboard**. Click R3 or press L in the locker to cycle layouts.
+
+| Melee layout | Strike | Crew | Nova |
+|---|---|---|---|
+| R3 (default) | R3 | D-pad left | RB |
+| D-pad left | D-pad left | R3 | RB |
+| RB | RB | D-pad left | R3 |
+
+The table shows Quickdraw off. With it on, replace **R3** in the table with **LT + R3**. LT + RB always casts your right spell.
+
+**Tap and release Y** in combat to cycle guns, or press **Q** to switch immediately. Hold Y to choose a class power. LT + Y activates your signature. Pin two or more guns to limit cycling to favorites. Wheel bindings and pins are independent.
 
 When you enable an empty wheel the highlighted gun takes the first slot. Pins come next, then missing tactical roles, then the strongest base cycle DPS within a tie. Fill gaps keeps every assigned gun in place. Assigning the same gun elsewhere moves it, or exchanges it with the displaced weapon when both slots are occupied. Confirm replacement, exchange or removal with a second press. No time limit applies. The physical gun stays in your inventory.
 
@@ -42,3 +54,4 @@ A completed heat creates two physical sockets. Walk off an already occupied sock
 | 3 | 21 s | 2 | 110 | 132 | 510 | Standard gear roll |
 
 The top tier grants a stock non-elite roll with normal ownership, upgrade and duplicate behavior. It cannot spend an elite order. Settlement first consumes the stamp and credits the currently equipped gun, then displays the prize. It requires no living source actor. Simultaneous lethal damage or stale profiles reject the claim.
+

@@ -1,19 +1,68 @@
 # Operator field manual
 
-Choose a hero for an active power, a specialization for passive skills, and a weapon whose signature rewards how you fight. You can mix any hero with any specialization. If you like lining up headshots, start with **Vega and Gunner**. For close-range survival, try **Moss and Medic**. For controlling a crowd with spells, try **Lux and Arcanist**.
+Pair any of **48 operators** with any of **96 classes**. Your operator brings one personal power. Your class adds a signature and up to three branch powers. If you like lining up headshots, start with **Vega and Ranger**. For close-range survival, try **Moss and Medic**. For freezing a crowd in place, try **Lux and Cryomancer**.
+
+## Preview an operator
+
+On the operator selection screen, try **LB / RB**, the left stick, **Left / Right** or the numbered buttons to compare operators before deploying. Rotate and zoom the model with the **right stick**, **A / D** and **W / S**, or drag the model and scroll the wheel. Flick the left stick up or down, use **Q / E**, or click the talent arrows to read the six talents. Open **Classes** with **Start / C**. Press **A / Space** on the operator screen when you are ready to deploy.
+
+Use **LT / J** or click **Watch power** here or in Crew. The clip shows the operator's base power in combat. The text explains how your highlighted talent or Advanced choice changes it. Watching a clip spends no points.
+
+| While watching | Controller | Keyboard or mouse |
+| --- | --- | --- |
+| Play or pause | A | Space, Enter or click the video |
+| Replay from the start | X | R |
+| Pause and step about a quarter second, or one frame at quarter speed | D-pad left or right | Left or Right |
+| Cycle through normal, half and quarter speed | Menu | K |
+| Pause and seek | Right stick | Drag the timeline |
+| Step one recorded frame | At quarter speed, D-pad left or right | Comma or period |
+| Pause at a marked attack or effect | RB | V |
+| Switch between still previews and autoplay | Y | M |
+| Return to the same screen | B | Esc or right-click |
+
+Inside an expanded [class action](Classes.md), **up / down** selects a skill. Use **LT / RT** or **Q / E** to change the action form. **R3 / P** returns to the selected path, **L3 / J** returns to your original skill and **View / 3** shows the class signature. While the film is open, your training and equipment stay unchanged.
+
+With camera shake off or flashes set to 25% or lower, previews start on a still frame. Press **A / Space** to play the open clip.
+
+In the [Spellbook](Arcanum.md#watch-a-spell-before-binding-it) and [Pets](Partners.md) screens, flick the **right stick up**, press **J** or click the video. You can watch a spell and its follow-up or a partner's charged art before changing your loadout. The table above applies to these clips too.
+
+During a run, open **Crew** with **D-pad left**, **H** or **J**. If you assigned D-pad left to melee, use **R3** instead, or **LT + R3** when the quick wheel is enabled. Switching with **LB / V** or **Y / C** equips that operator immediately. Use **RB / K** for Advanced, **RT / P** for Paths, **L3 / O** for Armor and **View / Backspace** for Loadouts. Return to the Armory with **B / Tab**.
+
+## Read the field display
+
+In the first wave, watch the upper right for your controls. The panel shrinks as the fight starts. **Menu / Tab** opens the Armory. A number beside a skill tree or **Book** shows points you can spend. When the last enemy falls and you stop firing, the longer reminders return.
+
+The color of your gun name and the bar under your ammunition show its rarity. Swap guns or reload to check the tier and XP remaining to the next mark. A new attachment or a drill can use the same space. Hold **Y** to review your three [branch powers](Classes.md#cast-a-branch-power) during combat.
+
+## What each operator gets
+
+An operator has six talents with two ranks apiece and three Advanced choices. Open [Paths](Paths.md) with **RT / P** from Crew. At level 2, pick an opening and choose between two follow-ups for **D-pad Down / Z**. Style unlocks at level 8 and Finish at 18. Press **Y / G** to preview a suggested build. Your path and training stay with each operator.
+
+Each [class](Classes.md) has its own XP, 30 ranks and three branches of 11 skills. Learn the first skill of a branch to unlock its cast. The first six skills change the opening cast. The last five give you a second press while it is active. Click any action button in the planner or the tree to watch it. Hold **Y** and tap **LB**, **X** or **RB** or use **4**, **5** or **6** to compare clips. Highlight a learned skill and use **RB / V** to pin it, then apply with **Start / F**. Compare powers and focus effects in the [class planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#skills), then try a full tree in the [Class Lab](RangeHouse.md#class-lab). The [class gear guide](ClassGear.md) explains equipment bonuses.
+
+Each class inherits one of three foundations, **Gunner**, **Medic** or **Arcanist**. The foundation supplies 15 base skills, 15 Ascension skills and five Doctrine rows with three choices apiece. You can also train a 15-node [Build room board](Builds.md) for the operator and another for the foundation. Each board has room for ten skills at full training.
+
+Equip two spells from the eight schools. Heal and Nova stay available alongside your signature power and both spells. Your pet, melee weapon, armor and gun each have their own progression.
 
 ## Specialist builds
+
+- **Kora and Paladin** can face a volley head-on. Use Sunsteel to catch a bolt, then guard with Vow of steel and aim your smite at the largest threat.
+- **Rill and Beastmaster** can draw attackers away from cover. Send out Foxfire, use Pack order, then follow your pet's attack with a burst. Press **D-pad down / Z** again to recall the fox.
+- **Lyra and Gunslinger** reward a wide sweep. Shoot three targets during Star Loom, keep them in sight for the strike, then sweep High noon over the survivors.
+- **Suri and Sorcerer** turn a spell into two follow-ups. Activate Sunprint and Element wheel, cast a spell to charge the lens and change your ammunition, then fire into a group.
 
 - **Lux with Prism Fork** can aim at a shielded foe and reach the projector. Mix in Fireball after the panel drops to trigger Plasma in a crowd.
 - **Tern with Squall** carries Ice Storm into a landing. Start it before jumping and use the storm's short radius to keep nearby enemies in the area.
 - **Briar with Pack Bell** can send the wolf after an enemy preparing a shot while the support drone is active. Keep it close enough to reach the Sentry before the sight locks.
 - **Vega with Ember Snare** can cover a doorway before swapping to an aimed weapon. Take a step back to draw enemies into the trap.
 
-Open the [magic guide](Arcanum.md) for unlocks and tradeoffs.
+Try these combinations in the [Spell Garden](RangeHouse.md#spell-garden). At the title, press **X / T** for the range and **R3 / G** at the loan desk. You get eight MK 12 schools, five full-bond pets and three layouts. Pick **Start fresh** to apply the setup.
+
+Open the [magic guide](Arcanum.md) for unlocks and tradeoffs. In the spellbook, flick the left stick or press **Q / C** to browse schools. You can also click school tabs, skills and binding cards. The game previews how many points a reset or dependent refund will return before you confirm.
 
 ## Highline builds
 
-Open Crew with **D-pad left / H**. Cycle with **LB / V** and **Y / C**. Press **RB / K** for Advanced. At 3, 6 and 9 warden shards you can make three free choices on each operator. Try these nine-point builds in the Gauntlet, or preview them in the [crew planner](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Crew.html).
+Open Crew with **D-pad left / H**. Cycle with **LB / V** and **Y / C**. Press **RB / K** for Advanced. At 3, 6 and 9 warden shards you can make three free choices on each operator. Try these nine-point builds in the Gauntlet, or preview them in the [crew planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#operators).
 
 **Tern with Gunner and Trawl Hook.** Take Turnaround 1, Lift fins 1, Runway 1, Air rudder 2, Landing zone 2 and Aftershock 2. Pick Second pulse, Running start and Thunderhead. Activate Updraft while running toward a group, steer over low cover and aim down at the landing point. Thunderhead shortens forward travel in exchange for a wider stun. Hip-fire the harpoon while the closest enemies are still stunned. On a long reload, try Resupply to trade the stun for a partial refill and mana.
 
@@ -29,7 +78,7 @@ Open Crew with **D-pad left / H**. Cycle with **LB / V** and **Y / C**. Press **
 
 **Hold a corner.** Take Bastion R5 and Short Range bonuses for a straight lane. For a shot around an obstruction, switch to Skipjack and look along a side wall. A bank while firing from the hip can activate both of its signature conditions. Orbit Nine rewards aimed banked headshots.
 
-Elite drops introduce missing Breakline families before missing Vector families. The last four Vector variants first enter the drop pool at levels 320, 345, 375 and 410. [Compare any two weapons](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Arsenal.html) before you spend Alloy.
+Elite drops introduce missing Breakline families before missing Vector families. The last four Vector variants first enter the drop pool at levels 320, 345, 375 and 410. [Compare any two weapons](https://sourcepointsecurity.github.io/Fluxfall/guide/#weapons) before you spend Alloy.
 
 ## Breakline weapons
 
@@ -57,13 +106,15 @@ At level 298, **Black Tide** arrives at Eclipse rarity. Its *Riptide* signature 
 | In combat | Xbox controller | Keyboard |
 |---|---|---|
 | Open the armory | Menu | Tab |
-| Open hero talents | D-pad left or R3 when Quickdraw is off | J or H |
+| Open hero talents | D-pad left by default | H or J |
 | Open specialization skills | D-pad up | K |
 | Use hero power | D-pad down | Z |
+| Use class signature | Hold LT and tap Y | 3 |
+| Cast left, middle or right class branch | Hold Y and tap LB, X or RB | 4, 5 or 6 |
 | Heal / Nova | Release LT, then LB / RB | E / F |
-| Evade | B | Left Ctrl |
+| Evade | B | Ctrl |
 
-In the hero or specialization screen, use **Y / C** to switch, the D-pad or arrow keys to move and **A / Enter** to spend a point. **X / R** resets the selected hero's talents on the hero screen. On the specialization screen it refunds one rank, and **LB / Z** resets that tree. **B / Tab** takes you from Skills to the armory or from Crew back into play.
+In Crew or Skills, use the D-pad or arrow keys to move and **A / Enter** to spend a point. In Crew you can also click a talent to inspect it, then click the highlighted talent again to learn it. **X / R** resets the selected hero's talents or clears the selected Advanced row. In Skills, **X / R** refunds one rank and **LB / Z** resets that tree. Use **Y / C** in Skills or the Armory to open Classes.
 
 Each hero starts with one talent point. Defeating a new campaign warden earns a shard, adding one point to each hero's independent budget, up to nine points per hero. Learn at least one rank in the talent directly above a locked talent to open it. Each talent can reach rank two.
 
@@ -71,11 +122,11 @@ Each specialization earns a separate point per operator level up to 24. Gunner g
 
 ## Choose your loot
 
-**Start your collection.** You begin with the Kestrel AR and P9 Courier. Campaign makes the other 478 guns eligible as you level up. In PvE Expedition, three of the 480 weapons require a [dungeon clear](Aurora.md) for the first copy. Further drops can improve them. You keep your collection and weapon mastery on death.
+**Start your collection.** You begin with the Kestrel AR and P9 Courier. Campaign makes the other 1118 guns eligible as you level up. In PvE Expedition, three of the 1120 weapons require a [dungeon clear](Aurora.md) for the first copy. Further drops can improve them. You keep your collection and weapon mastery on death.
 
 **Find the new families.** Look for Mainspring at operator level 2, Turnstile at 4, Palisade at 6 and Crosstie at 8. These levels open the drop pool. Each new gun can come from a kill, a sector reward, a boss or a gear cache. Walk up to a purple beacon to claim a cache.
 
-**Plan the long chase.** Final Orbit opens at level 120, Terminus at 300 and the last Vector disc, Event Horizon, at 410. The final five Kiln variants enter at 452, 485, 520, 558 and 600. The last Brassline gun opens at 968. Curtain Call enters the pool at operator level 974. Signature tiers 13 through 16 unlock at MK 250, 320, 420 and 540 on every weapon.
+**Plan the long chase.** Final Orbit opens at level 120, Terminus at 300 and the last Vector disc, Event Horizon, at 410. The final five Kiln variants enter at 452, 485, 520, 558 and 600. The last Brassline gun opens at 968. Curtain Call enters the pool at operator level 974. [Highwater](Highwater.md) begins with Gannet at level 1 and ends with Undercurrent at 1,200. Land repeated hits to fork lightning, detonate a marked target, freeze a line of enemies or prime a tight shotgun volley. Signature tiers 13 through 16 unlock at MK 250, 320, 420 and 540 on every weapon.
 
 * **Rarity** rises through Common, Uncommon, Rare, Epic, Legendary, Mythic, Astral, Eclipse, Zenith, Polaris, Aurum and Aurora. Elite rolls can reach Astral from operator level 90, Eclipse at 180, Zenith at 300, Polaris at 500, Aurum at 750 and Aurora at 900. Some activities guarantee a minimum grade. Outside the Expedition dungeon rewards, guns that unlock at levels 200, 280, 420 and 650 or higher start at least at Astral, Eclipse, Zenith and Polaris respectively. New finds have one random trait and gain a second distinct trait at Rare or higher.
 * **Duplicates** upgrade the gun you already own. They increase item level, preserve existing traits and retain their best values. From operator level 10, a duplicate also awards that gun 40 mastery XP, or 80 for an elite find.

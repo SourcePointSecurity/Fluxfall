@@ -45,3 +45,4 @@ Try Ice Storm and Chain Lightning on a crowd with Lockwing. Against a boss, try 
 Look at the little mail scout within 4.45 m for just over half a second. Keep your sights down and stop shooting or reloading while it links. Stay in radio sight within 9.2 m. You can turn and fight on the move.
 
 When the dish rises, you can keep following for **15 alloy and 55 weapon XP**. To go Heroic, release aim, then hold **LT or right mouse** on the dish for 0.8 seconds with at least five enemies remaining. Defeat two nearby regular enemies within 13 seconds and reconnect after the dash for **36 alloy and 125 weapon XP**. Spells count. A warden ends the event. Missing it never blocks the next district.
+

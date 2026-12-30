@@ -1,6 +1,8 @@
 #include "Field.h"
 #include "Hero.h"
 #include "Campaign.h"
+#include "Arena.h"
+#include "Components/StaticMeshComponent.h"
 #include "ProceduralMeshComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -68,7 +70,14 @@ void AField::EclipseTest(float Previous){
   }
   if(Tap(T+.75f)){Shoot();Shot(K?TEXT("Fault"):TEXT("Umbra"));}
   if(Tap(T+.92f)){
-   Damage(0,110000);Check(Bots[0].Enraged&&Zones.Num()>15,TEXT("enraged pattern"));
+   const int Before=Zones.Num();
+   Damage(0,110000);
+   if(!K){
+    Check(Bots[0].Enraged&&Zones.Num()==Before&&Before==7&&Zones.Last().Umbra&&
+          Bots[0].Attack>=.28f&&Bots[0].Pattern%3==0,TEXT("enrage queues a telegraphed volley"));
+    ClearHazards();EnemyAttack(Bots[0]);
+    Check(Zones.Num()==10&&Zones.Last().Umbra&&Bolts.Num()==7,TEXT("enraged fan and complete spiral"));
+   }else Check(Bots[0].Enraged&&Zones.Num()>15,TEXT("enraged fault line"));
    int OldCount=Bolts.Num();EnemyAttack(Bots[0]);Check(K?Bots[0].Dash>0:Bolts.Num()>OldCount,TEXT("alternate attack"));
   }
  }
@@ -87,13 +96,29 @@ void AField::EclipseTest(float Previous){
  for(int J=0;J<4;J++){
   const float T=8.6f+J*.96f;
   if(Tap(T)){
+   // A pool crest can create a valid new flare between the load and the
+   // first gunshot. Prove retirement by component identity on every switch.
+   Flare(GetActorLocation(),FLinearColor::White,12.f,1.f);
+   TArray<TWeakObjectPtr<UStaticMeshComponent>,TInlineAllocator<56>> Old;
+   for(const auto& FX:Flares)Old.Add(FX.Component);
    P->Wave=11+J;P->Skins[80+J]=J+4;Scenario(0,80+J);
+   bool Retired=!Old.IsEmpty();
+   for(const auto& PreviousSurface:Old){
+    if(PreviousSurface.IsValid()&&PreviousSurface->IsRegistered())Retired=false;
+    for(const auto& Active:Flares)if(PreviousSurface==Active.Component)Retired=false;
+   }
+   Check(Retired,TEXT("effect teardown"));
    AddBot(2);Bots[1].Pos=FVector(1120,J==0?160:0,0);Bots[1].Attack=50;Bots[1].HP=Bots[1].Max=200000;
    for(auto& Enemy:Bots)Enemy.Stun=1;
    Check(P->Gun().Model==18+J&&Weapon->GetNumSections()>0&&ReloadMag->GetNumSections()>0,TEXT("weapon parts"));
   }
   if(Tap(T+.43f)){
-   Check(Flares.IsEmpty(),TEXT("effect teardown"));
+   auto LiveSurfaces=[&](){
+    int Count=0;
+    for(const FCorona& FX:Flares)if(FX.Age<FX.Duration&&IsValid(FX.Component)&&FX.Component->IsRegistered())++Count;
+    return Count;
+   };
+   const int BeforeShot=LiveSurfaces();
    const FVector From=Bots[0].At(120);
    if(J==1)Bots[0].Disrupt=.12f;
    if(J<=2)EclipseWeapon(18+J,FVector(0,0,102),FVector::ForwardVector,715,2000,From);
@@ -104,7 +129,7 @@ void AField::EclipseTest(float Previous){
     EclipseWeapon(20,FVector(0,0,102),FVector::ForwardVector,715,850,From);
     Check(Bots[1].HP==OldHP,TEXT("piercing cannot pass wall"));
    }
-   Shoot();Check(!Flares.IsEmpty(),TEXT("energy surface spawned"));
+   Shoot();Check(LiveSurfaces()>BeforeShot,TEXT("energy surface spawned"));
    Shot(FString::Printf(TEXT("Arms%d"),18+J));
   }
   if(J==3&&Clock>=T+.47f&&Clock<T+.81f)Firing=true;
@@ -135,10 +160,12 @@ void AField::EclipseTest(float Previous){
   const float T=13.4f+Index*.89f;
   const TCHAR* Plans[]={TEXT("Aster Yard"),TEXT("Railhead"),TEXT("Aqueduct"),TEXT("Reliquary"),TEXT("Windfarm"),TEXT("Sunken Court"),TEXT("Signal Hill"),TEXT("Halo")};
   if(Tap(T)){
-   for(P->Wave=1;P->Wave<=300;P->Wave++)
+   // A Summit encounter can replace the first appearance of this district.
+   constexpr int Limit=3*FluxDistrictCount;
+   for(P->Wave=1;P->Wave<=Limit;P->Wave++)
     if(FluxRun::SummitSlot(Seed,P->Wave)==INDEX_NONE&&FluxFreshDistrictName(Seed,P->Wave)==Plans[Index])break;
    Sector();Spawn=999;
-   Check(P->Wave<=300&&District==Plans[Index],Plans[Index]);
+   Check(P->Wave<=Limit&&District==Plans[Index],Plans[Index]);
    for(auto& Unit:Bots){Unit.Stun=9;Unit.Attack=99;}
    GetCharacterMovement()->DisableMovement();
    SetActorLocation(FVector(-2450,-1850,1870),false,nullptr,ETeleportType::TeleportPhysics);

@@ -35,12 +35,12 @@ This cycle covers 80 numbered feature and testing rounds. The teams worked in pa
 | 176 | The controller cycles four skill pages and three Forge pages. Changing cooldown bonuses preserves the fraction already recovered. | The test purchases an engraving and a weapon skill with simulated input. |
 | 177 | Marksman, Gold Rush and Deep Freeze offer late-game mastery, Alloy and crowd control opportunities. | Defeat a stunned enemy beside an ordinary unit and check the secondary freeze. |
 | 178 | Each chapter clear adds 90 Alloy, 300 weapon mastery XP and an elite roll. Practice offers all weapons, extra mastery and 4,000 Alloy. | The chapter scenario tests reward timing and sector advancement. |
-| 179 | Added eight aerial district views and fourteen new operator, boss, weapon and UI captures. Expanded the runtime map survey from 120 to 300 sectors. | Offscreen test record and gallery. |
+| 179 | Added eight aerial district views and fourteen new operator, boss, weapon and UI captures. Expanded the runtime map survey from 120 to 300 sectors. | [Offscreen test record](../Previews/Playtest.md) and [gallery](../Previews/Gallery.html). |
 | 180 | Updated Windows packaging and archive checks. | [Build script](../PackageWindows.ps1) and [package verification](../VerifyPackage.ps1). The standalone executable stays closed. |
 
 ## Portable weapon browser
 
-The weapon archive reads no campaign data and uses no network resources. It includes the mesh triangles for all 22 weapon families. Drag to turn each weapon or use the arrow keys with the preview focused. Filter for the 48 new items, compare the base stats and change signature tier to see trigger bonuses. The browser uses standard tuning and does not estimate your equipped build.
+[The weapon archive](../Previews/Arsenal.html) reads no campaign data and uses no network resources. It includes the mesh triangles for all 22 weapon families. Drag to turn each weapon or use the arrow keys with the preview focused. Filter for the 48 new items, compare the base stats and change signature tier to see trigger bonuses. The browser uses standard tuning and does not estimate your equipped build.
 
 Set a level and turn on **Hide locked** to see the eligible pool. Toggle **Elite roll** to see how the odds change for a cache or boss. The chart shows rarity once that particular weapon has been chosen. It excludes any previous quality you already own. The tier control shows total mastery XP and the number of Weapon Arts points at that milestone.
 

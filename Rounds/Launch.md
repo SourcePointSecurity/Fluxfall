@@ -1,6 +1,6 @@
 # Fluxfall 1.0 • Delivery and play checks
 
-[What’s new](../Docs/Handbook/Launch.md) · Release gallery · [Artist index](../Art/ArtistIndex.md)
+[What’s new](../Launch.md) · [Release gallery](../Previews/Launch.md) · [Artist index](../Art/ArtistIndex.md)
 
 ## Menus and combat
 

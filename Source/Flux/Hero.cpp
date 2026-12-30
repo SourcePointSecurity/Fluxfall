@@ -1,5 +1,7 @@
 #include "Hero.h"
+#include "LootLens.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "AudioFX.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -45,14 +47,17 @@ void AField::Options(bool Save){
 }
 void AField::HeroCast(){
  if(!Crew::CanCast(*this)||!Mobility.Prepare(*this)||
-    (P->Hero>=Crew::Suri?PilotRites.Active():P->Hero>=Crew::Rill?!Firefly.CanPlace(*this):P->Hero>=Crew::Juno?!Furnace.CanPlace(*this):P->Hero>=Crew::Kora?!Sol.CanPlace(*this):P->Hero>=Crew::Echo?!After.CanPlace(*this):!Constellation.CanPlace(*this)))return;
+    (OperatorRules::Valid(P->Hero)?!OperatorArt.CanBegin(*this):P->Hero>=Crew::Suri?PilotRites.Active():P->Hero>=Crew::Rill?!Firefly.CanPlace(*this):P->Hero>=Crew::Juno?!Furnace.CanPlace(*this):P->Hero>=Crew::Kora?!Sol.CanPlace(*this):P->Hero>=Crew::Echo?!After.CanPlace(*this):!Constellation.CanPlace(*this)))return;
  AdvanceContract(2);int H=P->Hero;
  HeroCD=Crew::Cooldown(P);Cast=.4f;LastCast=.7f;
+ Calling.Signal(*this,FluxTalents::EWhen::Hero);
  Crew::Start(*this);
+ Magic.Canticle.Power(*this);
  const FVector Origin=GetActorLocation();
  SpellLight->SetLightColor(Crew::Color(H));
  if(H<Crew::Tern)FluxSound(GetWorld(),H==0?15:H==1?10:11);
- if(H>=Crew::Suri)PilotRites.Begin(*this);
+ if(OperatorRules::Valid(H))OperatorArt.Begin(*this);
+ else if(H>=Crew::Suri)PilotRites.Begin(*this);
  else if(H>=Crew::Rill)Firefly.Begin(*this);
  else if(H>=Crew::Juno)Furnace.Begin(*this);
  else if(H>=Crew::Kora)Sol.Begin(*this);
@@ -70,10 +75,10 @@ void AField::HeroCast(){
   FHitResult Wall;
   if(GetWorld()->LineTraceSingleByChannel(Wall,Origin,Focus,ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)))Focus=Wall.Location+Wall.Normal*70;
   for(int I=Bots.Num()-1;I>=0;I--){
-   auto& B=Bots[I];FVector D=Focus-B.At(105);
+   auto& B=Bots[I];FVector D=Focus-FluxWeakspot::Center(B,105);
    if(D.Size()>1240*ActiveCrew.Radius*(1+.12f*ActiveCrew.Rank(1)))continue;
-   if(GetWorld()->LineTraceTestByChannel(Focus,B.At(105),ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)))continue;
-   Particle(B.At(105)+.5*D,D.GetSafeNormal(),FVector(D.Size(),4,4),.3f,true);
+   if(GetWorld()->LineTraceTestByChannel(Focus,FluxWeakspot::Center(B,105),ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)))continue;
+   Particle(FluxWeakspot::Center(B,105)+.5*D,D.GetSafeNormal(),FVector(D.Size(),4,4),.3f,true);
    if(!B.Boss()){
     for(int Step=0;Step<12;Step++){
      FVector Next=B.Pos+D.GetSafeNormal2D()*55;
@@ -97,15 +102,20 @@ void AField::HeroCast(){
 }
 void AField::Prize(int32 Id,FVector At){
  if(!P||Id<0||Id>=P->GunCount()||At.ContainsNaN())return;
- Message(P->LootNotice(Id),P->Rarity(Id)>=10?477:P->Rarity(Id)>=8?(P->Rarity(Id)==9?216:215):17);
- NoticeColor=P->LootColor(Id);
- if(!Practice&&!Proof.Active)Cabinet.DropLine=P->DropDetail(Id);
+ const auto Report=Practice||Proof.Active?FluxLootLens::FToast{}:FluxLootLens::Receipt(*P,Id);
+ const auto RarityTint=P->LootColor(Id);
+ if(!Report.Match.Quieted){
+  Message(Report.Applies?Report.Title:P->LootNotice(Id),P->Rarity(Id)>=10?477:P->Rarity(Id)>=8?(P->Rarity(Id)==9?216:215):17);
+  NoticeColor=Report.Applies?Report.Color:RarityTint;
+  if(!Practice&&!Proof.Active)Cabinet.DropLine=Report.Applies?Report.Line:P->DropDetail(Id);
+  if(Report.Match.Active())ToastTime=3.1f;
+ }
  const bool Casts=FIntaglio::Enabled();
  const float Light=FluxOutput::Lamp(OutputCab.Applied.Flash);
  if(Light>0){
-  Flare(At,NoticeColor*(Light*(Casts?1.55f:2.f)),Casts?64:85,Casts?.36f:.66f,2,Casts?1.44f:2.1f);
+  Flare(At,RarityTint*(Light*(Casts?1.55f:2.f)),Casts?64:85,Casts?.36f:.66f,2,Casts?1.44f:2.1f);
   if(P->Rarity(Id)>=5){
-   Flare(At,NoticeColor*(Light*(Casts?1.14f:2.8f)),Casts?129:207,Casts?.43f:.78f,1,1.62f);
+   Flare(At,RarityTint*(Light*(Casts?1.14f:2.8f)),Casts?129:207,Casts?.43f:.78f,1,1.62f);
    if(Light>=.55f)TraceLight(At,At+FVector(0,0,Casts?195:341),P->Rarity(Id)>=7?3:1,Casts?4:7,Casts?.29f:.42f);
   }
  }
@@ -121,7 +131,7 @@ void AField::Prize(int32 Id,FVector At){
  }
 }
 void AField::SpecialFX(float Dt){
- Powers(Dt);Mobility.Update(*this,Dt);Constellation.Update(*this,Dt);After.Update(*this,Dt);Sol.Update(*this,Dt);Furnace.Update(*this,Dt);Firefly.Update(*this,Dt);PilotRites.Update(*this,Dt);HeroCD-=Dt;LastCast-=Dt;
+ Powers(Dt);Mobility.Update(*this,Dt);Constellation.Update(*this,Dt);After.Update(*this,Dt);Sol.Update(*this,Dt);Furnace.Update(*this,Dt);Firefly.Update(*this,Dt);PilotRites.Update(*this,Dt);OperatorArt.Update(*this,Dt);HeroCD-=Dt;LastCast-=Dt;
  Paths.Step(*this);
  SpellLight->SetIntensity(FMath::Max(0.f,LastCast)*4700*FluxOutput::Lamp(OutputCab.Applied.Flash));
  if(P->Hero==1&&PowerTime>0)HP=FMath::Min(P->MaxHP(),HP+FMath::Min(Dt,PowerTime)*P->MaxHP()*ActiveCrew.Regen);

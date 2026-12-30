@@ -210,6 +210,10 @@ bool FRun::Stop(AField& F,float Dt)
         return true;
     }
     if(!Eligible(F)||Dt<=0||F.Dead||F.Clear||F.HP<=0)return false;
+    // A convoy fight already occupies the main warning lane. Leave the
+    // pursuit ticket untouched and keep ordinary arrivals flowing. We get
+    // another chance before the scheduler advances the surge on a clear.
+    if(F.Opening.Giants.Kind!=ConvoyGiants::EKind::None&&!F.Opening.Giants.Down)return false;
     const auto& P=*F.P;
     const int Base=((P.Wave-1)/8)*8;
     const int First=P.JourneyId==1?4:FluxRun::NextBoss(F.Seed,Base+1)-Base;
@@ -439,7 +443,7 @@ void BurstFront(AField& F,FHostile& B,FRun& R)
        FluxContact::Path(&F,Map.Origin+Up(72),Here)&&
        F.Zones.IsEmpty()&&!F.Squad.Orb.Active()&&F.SinceHit>.42f&&!CrossingFire(F,Here))
     {
-        F.TakeHit(StormPower(R.Wave,F.P->MaxHP()));
+        F.TakeHit(StormPower(R.Wave,F.P->MaxHP()),false,{ImpactCue::EKind::Blast,Map.Origin-Here});
     }
     if(F.OutputCab.Applied.Flash<=25)return;
     const int Limit=F.Tune[6]>.5f?3:1;
@@ -655,7 +659,7 @@ void FRun::Tick(AField& F,FHostile& B,float Dt)
                FluxContact::Path(&F,B.At(88),Here))
             {
                 Cycle.Hit=true;
-                F.TakeHit(Power(Wave,F.P->MaxHP(),Forge?17.f:14.f));
+                F.TakeHit(Power(Wave,F.P->MaxHP(),Forge?17.f:14.f),false,{ImpactCue::EKind::Charge,Start-End});
             }
             if(Pulse<=0)
             {

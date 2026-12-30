@@ -6,7 +6,7 @@
 
 namespace ReserveChecks
 {
- static UFluxSave* Stock(int Level=1000)
+ static UFluxSave* Stock(int Level=1200)
  {
   auto* P=NewObject<UFluxSave>();
   P->CampaignSeed=758;P->JourneyId=1;P->Wave=41;P->TrekPaid=10;P->Level=Level;

@@ -1,5 +1,9 @@
 #include "HandRig.h"
+#include "Wardrobe.h"
 #include "SurfaceFinish.h"
+#include "ReceiverMotion.h"
+#include "Gunplay.h"
+#include "StudioMotion.h"
 #include "Argent.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
@@ -90,8 +94,85 @@ static const FHandAnchor HandAnchors[] = {
  {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 54 Turnstile
  {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 55 Crosstie
  {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 56 Palisade
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 57 Gannet
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 58 Killick
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 59 Snowline
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 60 Thresher
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 61 Fulmar
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 62 Catspaw
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 63 Polestar
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 64 Cutwater
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 65 Helmsman
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 66 Shearwater
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 67 Tocsin
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 68 Caroler
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 69 Calliope
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 70 Dulcet
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 71 Campana
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 72 Rattlepin
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 73 Timbrel
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 74 Octave
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 75 Chancery
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 76 Bellowsong
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 77 Chorister
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 78 Sorrel
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 79 Nectar
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 80 Briar
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 81 Sundew
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 82 Morel
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 83 Kumquat
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 84 Hazel
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 85 Wisteria
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 86 Croton
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 87 Snappea
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 88 Nightshade
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 89 Tuyere
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 90 Quench
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 91 Riser
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 92 Striker
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 93 Cruet
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 94 Kettle
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 95 Gritter
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 96 Bessemer
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 97 Hardpan
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 98 Swage
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 99 Dross
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 100 Nautilus
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 101 Skate
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 102 Barbel
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 103 Murex
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 104 Pipefish
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 105 Clawfoot
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 106 Petrel
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 107 Whalefall
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 108 Abyssal
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 109 Mackerel
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 110 Corsair
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 111 Cowrie
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 112 Remora
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 113 Paddle
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 114 Trawler
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 115 Narwhal
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 116 Oarfish
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 117 Orison
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 118 Scarab
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 119 Estrella
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 120 Janus
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 121 Lunette
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 122 Obelisk
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 123 Serpentis
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 124 Sundial
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 125 Nebula
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 126 Gemina
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 127 Analemma
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 128 Khepri
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 129 Equinox
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 130 Coronet
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 131 Ananke
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 132 Meteora
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 133 Celestine
 };
-static_assert(UE_ARRAY_COUNT(HandAnchors)==57);
+static_assert(UE_ARRAY_COUNT(HandAnchors)==134);
 static_assert(UE_ARRAY_COUNT(HandAnchors)==UE_ARRAY_COUNT(FluxSurfaceFinish::Families),
     "Every first-person weapon needs both hand anchors and a finish profile");
 static FVector FiringWrist(int32 ModelId)
@@ -141,7 +222,7 @@ static const FHandAnchor& Seat(int32 Id,bool UseService,bool Cassette=false)
 // contact endpoints, so the hand never changes shape on a seated magazine.
 static FPose Solve(int32 ModelId, const FTransform& Gun, const FTransform& Magazine,
                    float T, float CastRemaining, Rig::EPart Gesture, float PumpTravel=0.f,
-                   bool UseService=false,const FTransform& Support=FTransform::Identity,bool Cassette=false)
+                   bool UseService=false,const FTransform& Support=FTransform::Identity,bool Cassette=false,bool Motion=true)
 {
     const FHandAnchor& A=Seat(ModelId,UseService,Cassette);
     FPose Result{A.Grip,A.Rest,A.Rotation.Quaternion()};
@@ -181,6 +262,13 @@ static FPose Solve(int32 ModelId, const FTransform& Gun, const FTransform& Magaz
         FRotator Angles=FQuat::Slerp(Result.Rotation,TargetRotation,WristTurn).Rotator();
         Angles.Yaw-=9*ArcBias;
         Angles.Roll-=7*ArcBias;
+        if(Motion&&!Fixed){
+            // Free wrist travel differs on the way out and back. The entire
+            // seated interval is still driven directly by the feed socket.
+            const auto Extra=ReceiverMotion::Reach(ModelId,Grip,T>.50f);
+            Result.Wrist+=FVector(Extra.Forward,Extra.Outside,Extra.Lower);
+            Angles.Yaw+=Extra.Yaw;Angles.Roll+=Extra.Roll;
+        }
         Result.Rotation=Angles.Quaternion();
         if(Grip>=.48f)Result.Slot=A.Load;
     }
@@ -263,7 +351,9 @@ void FFluxHandRig::Dress(AField& Field,bool OnBind)
     const int32 Next=FluxHands::Complete(Requested)?Requested:INDEX_NONE;
     const bool Dual=Field.GlassView.Paired();
     const bool Upgrade=Argent::Complete(Next);
-    const bool Changed=Upgrade!=Premium||Next!=Style||Field.HandParts[Right]->GetNumSections()==0;
+    const int32 NextOutfit=FluxWardrobe::Worn(Field.P.Get());
+    const bool Changed=Upgrade!=Premium||Next!=Style||Outfit!=NextOutfit||Field.HandParts[Right]->GetNumSections()==0;
+    Outfit=NextOutfit;
     auto Put=[&](UProceduralMeshComponent* Part,int32 Slot)
     {
         const FString File=Premium?Argent::File(Style,Asset(Slot)):FluxHands::GloveFile(Style,Slot);
@@ -402,7 +492,7 @@ void FFluxHandRig::Reset(AField& Field)
 void FFluxHandRig::Move(AField& Field, float ReloadFraction, float Dt)
 {
     if(Bound==INDEX_NONE)return;
-    if(Field.P&&Requested!=Field.P->Spec)Dress(Field,false);
+    if(Field.P&&(Requested!=Field.P->Spec||Outfit!=FluxWardrobe::Worn(Field.P.Get())))Dress(Field,false);
     if(Field.Reload>0 || Field.Swap>0 || Field.Cast<=0)
     {
         Gesture=Withdraw;
@@ -410,7 +500,8 @@ void FFluxHandRig::Move(AField& Field, float ReloadFraction, float Dt)
     }
     const bool Ready=Field.Reload<=0 && Field.Swap<=0 && !Field.Dead;
     const float Pressed=Ready && (Field.Firing || (Bound==28 && Field.Vector.Charge>.01f)) ? 1.f : 0.f;
-    const float Target=PairIsRight?(Ready&&Field.Glass.Recoil(0)>.12f?1.f:0.f):Pressed;
+    const float Target=PairIsRight?(Ready&&Field.Glass.Recoil(0)>.12f?1.f:0.f):
+        Pressed*(1.f-Field.RivetFX.Support().Finger);
     Finger=FMath::FInterpTo(Finger,Target,Dt,Target>0?47.f:24.f);
     // One short idle check per full Lens. Leave combat and all input timing
     // independent. Never interrupt casting, aimed fire or the two-pistol grip.
@@ -438,7 +529,7 @@ void FFluxHandRig::Move(AField& Field, float ReloadFraction, float Dt)
 void FFluxHandRig::Apply(AField& Field, float T, float SpellRemaining)
 {
     const FTransform Gun=Field.Weapon->GetRelativeTransform();
-    const bool UseService=FluxHands::ServiceEnabled(Bound)||Lodestar::Handles(Bound)||Brassline::Handles(Bound)||AuroraBook::Handles(Bound)||AfterstormBook::Handles(Bound);
+    const bool UseService=FluxHands::ServiceEnabled(Bound)||Lodestar::Handles(Bound)||Brassline::Handles(Bound)||AuroraBook::Handles(Bound)||Highwater::SharedRig(Bound);
     FTransform Support=FTransform::Identity;
     if(UseService&&Bound==2)Support.SetTranslation(FVector(Field.Service.Pump(),0,0));
     if(UseService&&Bound==4)Support=Field.Service.Fold();
@@ -446,7 +537,8 @@ void FFluxHandRig::Apply(AField& Field, float T, float SpellRemaining)
     if(Bound==AuroraBook::Tapper)Support.SetTranslation({Field.AuroraView.Cradle,0,0});
     if(Bound==Lodestar::Chasm)Support.SetTranslation({Field.LodeView.Cradle,0,0});
     FluxHands::FPose Pose=FluxHands::Solve(Bound,Gun,Field.ReloadMag->GetRelativeTransform(),PairIsRight?0.f:T,SpellRemaining,Gesture,Field.VectorView.PumpTravel(),UseService,Support,
-        Bound==1&&Field.ReloadMag->GetNumSections()>0);
+        Bound==1&&Field.ReloadMag->GetNumSections()>0,
+        Field.Tune[6]>.5f&&!Gunplay::Classic()&&!FRivetAction::Classic()&&!StudioMotion::Legacy());
     // A lowered second pistol leaves the gloved casting hand free. The
     // mirrored palm holds its grip until the stow animation has taken it away.
     if(Style!=INDEX_NONE&&PairIsRight&&SpellRemaining>0.f&&Gesture!=Withdraw)
@@ -506,9 +598,12 @@ void FFluxHandRig::Apply(AField& Field, float T, float SpellRemaining)
     const float Duck=FMath::Clamp(Field.Slide/.35f,0.f,1.f);
     const double Raise=FMath::Sin(PI*Duck)*4.-2.25*Sprint;
     const double Tuck=2.*Sprint+1.5*Field.Aim;
-    const FVector Guide=FMath::Lerp(FVector(6,-25+Tuck,-42+Raise),FVector(32,-33,-13.3),double(Inspect));
+    const auto& Pull=Field.RivetFX.Support();
+    const FVector Guide=FMath::Lerp(FVector(6-Pull.SupportElbow,-25+Tuck-Pull.Settle,
+        -42+Raise+.52*Pull.SupportElbow-Pull.Settle),FVector(32,-33,-13.3),double(Inspect));
     FluxHands::Sleeve(Field.HandParts[LeftSleeve].Get(),Gun,Pose.Wrist,Guide,41.f*Inspect);
-    FluxHands::Sleeve(Field.HandParts[RightSleeve].Get(),Gun,FluxHands::FiringWrist(Bound),FVector(6,28-Tuck,-42+Raise));
+    FluxHands::Sleeve(Field.HandParts[RightSleeve].Get(),Gun,FluxHands::FiringWrist(Bound),
+        FVector(6-Pull.FireElbow,28-Tuck+.42*Pull.FireElbow,-42+Raise+.53*Pull.Settle));
     Trophy.Pose(Field,Bound,Active,T,SpellRemaining,Inspect);
 }
 

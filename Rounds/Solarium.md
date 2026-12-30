@@ -1,6 +1,6 @@
 # Solarium • Runtime and test guide
 
-[Field instructions](../Docs/Handbook/Solarium.md) · Fight gallery
+[Field instructions](../Solarium.md) · [Fight gallery](../Previews/Solarium.md)
 
 Kora and Vale extend the existing operator registry. Their emblem, preview body, first-person equipment, ability and path selections use the same saved operator ID. Kora's guard consumes an incoming hit. Vale's beacon rewards crossing a lane at the right moment. Both use the common damage and recovery paths.
 

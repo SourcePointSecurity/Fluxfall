@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Minimap drills · Fluxfall</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>
+:root{color-scheme:dark;--gold:#ffd17d;--mint:#71f0db;--ink:#f6f9ff;--soft:#aec4d3;--panel:#102130;--border:#294857;--mono:ui-monospace,Consolas,monospace;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#07121c}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 22% -8%,#1542578c,transparent 62%)}
+header,main,footer{margin-inline:auto;width:94%;max-width:1230px}
+header,.brand,.actions,.nav,.control,.line,.next,.set{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.line,.nav,.control,.next{justify-content:space-between}
+header{padding:14px 0;border-bottom:1px solid var(--border)}
+.brand svg{color:var(--gold);width:40px;height:34px}
+.brand strong{font-size:1.15rem;letter-spacing:.1em;font-weight:900}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.03rem;padding-left:15px;margin-left:5px;border-left:1px solid #476170}
+h2{font-size:clamp(1.8rem,3.1vw,2.65rem);line-height:1.1;letter-spacing:-.035em;font-weight:680;margin:10px 0}
+h3{font-size:1.04rem}
+p,footer,.soft{color:var(--soft)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:650 .91rem/1.2 "Segoe UI",system-ui,sans-serif;color:#edfbff;background:#183044;padding:10px 14px;border:1px solid #385666;border-radius:7px;min-height:43px;cursor:pointer}
+button:hover{background:#1e4554;border-color:var(--mint);color:#fff}
+button:focus-visible,input:focus-visible,summary:focus-visible,#map:focus-visible{outline:3px solid white;outline-offset:4px}
+button:disabled{cursor:default;color:#9bb2bf;background:#12232e;border-color:#213946}
+button[aria-pressed=true]{background:#173e40;border-color:var(--mint);color:var(--mint)}
+button.solid{background:var(--mint);border-color:var(--mint);color:#04141c}
+button.solid:hover{background:#b8fff2;border-color:#b8fff2}
+button.solid:focus-visible{outline-color:var(--gold)}
+kbd{font:600 .8rem/1.3 var(--mono);padding:1px 5px;border-radius:4px;border:1px solid #65808c;background:#1a2b39;color:#edf7ff}
+.solid kbd{color:#092229;background:#8afae7;border-color:#35988d}
+.eyebrow,.count{font:700 .76rem/1.4 var(--mono);text-transform:uppercase;letter-spacing:.095em}
+.eyebrow{color:var(--gold)}
+#padStatus{max-width:290px;font-size:.83rem;color:var(--mint)}
+#padStatus[data-state=off]{display:none}
+#padStatus[data-state=blocked]{color:var(--gold)}
+.layout{display:grid;grid-template-columns:minmax(360px,.96fr) minmax(480px,1.14fr);grid-template-areas:"screen brief" "screen actions" "screen course";gap:14px 20px;align-items:stretch;margin-top:20px}
+.layout>*{min-width:0}
+.screen,.brief,.respond,.course,details{background:var(--panel);border:1px solid var(--border);border-radius:14px}
+.screen{grid-area:screen;padding:15px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse at center,#134655,#0a1c2a 80%);overflow:hidden}
+.screen .line{width:100%;max-width:520px;padding:0 0 10px;gap:6px}
+#northUp{min-height:40px;padding:7px 10px;gap:7px}
+#northUp svg{width:17px;height:17px}
+#viewMode{color:var(--soft);font-size:.89rem}
+#viewKey{white-space:nowrap}
+#map{display:block;touch-action:none;cursor:grab;width:min(100%,clamp(370px,48vh,545px));background:#071724;border-radius:7px;box-shadow:0 8px 18px #0002;aspect-ratio:158/156}
+#map:active{cursor:grabbing}
+#degrees{font:700 .92rem/1.5 var(--mono);color:var(--mint)}
+.control{margin-top:15px;gap:9px;width:100%;max-width:520px}
+.control button{user-select:none;touch-action:none;padding:10px;font-size:1.35rem;min-width:48px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--mint);cursor:pointer;min-height:39px;margin:0}
+#zoom{min-width:68px;font-size:.91rem}
+.brief,.respond,.course{padding:clamp(16px,2vw,24px)}
+.brief{grid-area:brief;background:linear-gradient(120deg,#142c3c 40%,#172739);border-top:3px solid var(--gold)}
+.respond{grid-area:actions;display:flex;flex-direction:column;justify-content:space-between;gap:13px}
+.course{grid-area:course}
+#step{color:var(--gold)}
+#task{font-size:1.09rem;color:#f3f6fc;max-width:57ch}
+#status{font-size:1.02rem;min-height:3.1em;line-height:1.46;color:#e7f3fa}
+#status[data-state=success],#status[data-state=done]{color:var(--mint)}
+#status[data-state=hint],#status[data-state=miss]{color:var(--gold)}
+#confirm{flex:1;min-height:48px;font-size:1rem}
+#hint,#reset{min-height:48px}
+#score{color:var(--mint);font:700 1rem/1.2 var(--mono)}
+#hazard{margin-left:auto;min-height:40px;padding:8px 12px;color:var(--gold)}
+#hazard svg{width:28px;height:22px}
+#hazard[aria-pressed=true]{color:var(--mint)}
+#warningKey{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;margin-top:16px;font-size:.94rem}
+#warningKey svg{width:36px;height:36px}
+#warningKey strong{color:var(--ink)}
+#clock{color:var(--mint)}
+#clock[data-cue=jump]{color:var(--gold)}
+#clock[data-cue=late]{color:#ff9a85}
+#clock .line{font:700 1rem/1.24 var(--mono)}
+#clock .track{height:7px;margin:9px 0 3px;background:#365365;position:relative}
+#clock .track:after{content:'';position:absolute;left:54%;top:-3px;height:13px;width:2px;background:white}
+#clockFill{height:100%;background:currentColor}
+#lessons{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin:16px 0}
+[data-lesson].stop{padding:6px 0;min-height:40px;font:700 .85rem/1.2 var(--mono);min-width:0;position:relative}
+.stop[data-passed=true]{background:#123d40;border-color:#35776f;color:var(--mint)}
+.stop[aria-current=step]{background:#373528;border-color:var(--gold);color:var(--gold);box-shadow:inset 0 -3px var(--gold)}
+#prev,#next{min-width:45px;font-size:1.1rem}
+#mix{color:var(--mint)}
+#original{font-size:.87rem}
+#courseType{font-size:.84rem;color:var(--soft)}
+details{margin:16px 0;padding:13px 18px}
+summary{cursor:pointer;color:#d9e6ef;font-weight:620}
+.chart{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:14px 0}
+.chart p{margin-top:6px}
+footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:7px 0 23px;font-size:.86rem}
+dialog{width:min(1160px,96%);padding:16px;background:#0c1c28;color:inherit;border:1px solid #466178;border-radius:12px}
+dialog::backdrop{background:#030b11e0}
+.dialogtip{margin-top:12px}
+#shot{width:100%;display:block;margin-top:14px;border-radius:4px}
+.photos{margin-top:12px;display:flex;gap:7px;flex-wrap:wrap}
+@media(min-width:1030px) and (max-height:790px){.screen{padding:12px}.brief,.respond,.course{padding:15px 20px}.layout{margin-top:12px;gap:10px 18px}header{padding:9px 0}#map{width: min(100%,55vh)}#lessons{margin:12px 0}.control{margin-top:8px}h2{font-size:2.05rem}details{margin:11px 0}}
+@media(max-width:1080px){#lessons{grid-template-columns:repeat(6,1fr)}.brief,.respond,.course{padding:15px}.actions kbd{display:none}}
+@media(max-width:940px){.layout{grid-template-columns:1fr 1fr;grid-template-areas:"screen brief" "screen actions" "course course";gap:12px}.nav{gap:6px}.brand{gap:7px}.brand svg{width:34px}.brand strong{font-size:1rem}h1{font-size:1rem}#lessons{grid-template-columns:repeat(12,minmax(0,1fr))}.screen{padding:13px}.chart{grid-template-columns:1fr}.respond .actions button{padding:9px 10px}#padStatus{max-width:145px}}
+@media(max-width:760px){header{padding:11px 0;gap:10px}.layout{grid-template-columns:1fr;grid-template-areas:"brief" "screen" "actions" "course";margin-top:10px}.screen,.brief,.respond,.course{padding:13px}.screen{padding:9px 12px}.screen .line{padding:2px 0 6px}.control{margin-top:7px}.brief h2{font-size:1.6rem;margin:4px 0 6px}#task,#status{font-size:.96rem}#map{width:min(100%,40vh);min-width:min(100%,260px)}#status{min-height:0}.control button{min-height:42px;padding:8px}header button{min-height:39px}#lessons{grid-template-columns:repeat(6,minmax(0,1fr))}.brand{gap:8px}header .actions{gap:7px}#padStatus{order:3;max-width:100%;flex:1 1 100%}.next{gap:7px}#courseType{font-size:.75rem}.nav .set{gap:6px}}
+@media(max-width:480px){#hazard{width:100%}#score{margin-left:auto}#warningKey{font-size:.87rem}
+ .layout[data-hazard=true] .respond{gap:8px}.layout[data-hazard=true] #status{font-size:.9rem}}
+@media(max-width:410px){.brand svg{width:28px;height:26px}.brand strong{font-size:.94rem}.brand h1{font-size:.92rem;padding-left:9px}.next button,.nav button{font-size:.84rem;padding:8px}.respond .actions{gap:6px}.respond .actions button{padding:8px;font-size:.9rem}.control{gap:6px}#prev,#next{min-width:41px}#status{font-size:.9rem}#viewMode{font-size:.78rem}#northUp{padding:7px;gap:5px;font-size:.86rem}#northUp svg{display:none}#northUp kbd{font-size:.73rem;padding:1px 3px}#original{font-size:.8rem}}
+</style></head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 49 40" aria-hidden="true"><path d="M1 5H48L42 12H13L22 22L17 28Z M22 16H39L33 23H29L21 36L19 31L25 21Z" fill="currentColor"/></svg><strong>FLUXFALL</strong><h1>Minimap drills</h1></div>
+<div class="actions"><span role="status" id="padStatus" data-state="off"></span><button id="pad" aria-pressed="false">Use controller</button><button id="compare">See in game ↗</button></div>
+</header>
+<main>
+<div class="layout">
+<section class="brief" aria-labelledby="topic">
+  <div class="line"><span class="eyebrow" id="step"></span><span id="courseType">Guided course</span></div>
+  <h2 id="topic"></h2>
+  <p id="task"></p>
+</section>
+<section class="screen" aria-label="Minimap practice">
+  <div class="line">
+    <button id="northUp" aria-pressed="false" aria-keyshortcuts="N" aria-controls="map" aria-describedby="viewMode" title="Switch between a rotating map and north up">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" stroke="currentColor" fill="none" stroke-width="1.3"/><path d="M10 3 15 15 10 12 5 15Z" fill="currentColor"/></svg>
+      North up <kbd id="viewKey" aria-hidden="true">N</kbd>
+    </button>
+    <span id="viewMode" role="status">Map turns</span><span id="degrees"></span>
+  </div>
+  <svg id="map" viewBox="-79 -89 158 156" role="img" aria-label="Practice map" tabindex="0" aria-describedby="task">
+    <defs>
+      <clipPath id="box"><rect x="-77" y="-65" width="154" height="130"/></clipPath>
+      <linearGradient id="cone" x2="0%" y2="100%"><stop stop-color="#56ddea" stop-opacity=".055"/><stop offset="100%" stop-color="#56ddea" stop-opacity=".23"/></linearGradient>
+      <radialGradient id="longCone" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop stop-color="#56ddea" stop-opacity=".23"/><stop offset="100%" stop-color="#56ddea" stop-opacity=".04"/></radialGradient>
+      <pattern id="squares" patternUnits="userSpaceOnUse" width="25" height="25"><path d="M0 25V0H25" fill="none" stroke="#365365" stroke-width="1.2"/></pattern>
+    </defs>
+    <rect x="-79" y="-89" width="158" height="156" fill="#0b1924"/>
+    <rect x="-79" y="-89" width="158" height="22" fill="#051220"/>
+    <path d="M-77.5-89v22" stroke="#74f9e4" stroke-width="3"/>
+    <g id="display"></g>
+  </svg>
+  <div class="control">
+    <button id="left" aria-label="Turn left">↶</button>
+    <input type="range" aria-label="Turn to a heading" id="heading" min="0" max="359" step="1" value="0">
+    <button id="right" aria-label="Turn right">↷</button>
+    <button id="zoom" aria-pressed="false" title="Aim to narrow the view cone">Aim</button>
+  </div>
+</section>
+<section class="respond" aria-label="Feedback">
+  <div id="clock" hidden>
+    <div class="line"><strong id="call" role="status"></strong><span id="time"></span></div>
+    <div class="track" aria-hidden="true"><div id="clockFill"></div></div>
+  </div>
+  <p id="status" data-state="ready" role="status"></p>
+  <div class="actions">
+    <button id="confirm" class="solid"><span id="confirmText">Check turn</span><kbd id="confirmKey">Space</kbd></button>
+    <button id="hint"><span id="hintText">Hint</span> <kbd id="hintKey">H</kbd></button>
+    <button id="reset">Retry <kbd id="retryKey">R</kbd></button>
+  </div>
+</section>
+<section class="course" aria-labelledby="course">
+  <div class="line">
+    <h3 id="course">Practice route</h3><span id="score" aria-live="polite">0 / 12</span>
+    <button id="hazard" aria-keyshortcuts="Q" aria-controls="map clock" aria-pressed="false">
+      <svg viewBox="0 0 36 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="25" cy="12" r="8" stroke-dasharray="4.2 4.2"/></svg>
+      <span id="hazardText">Hazard drill</span><kbd id="hazardKey" aria-hidden="true">Q</kbd>
+    </button>
+  </div>
+  <div id="routeControls">
+  <nav id="lessons" aria-label="Choose a drill"></nav>
+  <div class="nav">
+    <div class="set"><button id="prev" aria-label="Previous drill">←</button><button id="next" aria-label="Next drill">→</button></div>
+    <div class="set"><button id="original" disabled>Original</button><button id="mix">Mix it up</button></div>
+  </div>
+  </div>
+  <div id="warningKey" hidden>
+    <svg viewBox="-17 -17 34 34" aria-hidden="true" fill="none" stroke="#ff632c" stroke-width="2"><circle r="13"/><path d="M-4-4L4 4M-4 4L4-4"/></svg>
+    <p><strong>Solid circle</strong> · Leave the blast area. It turns red in the last 0.34 s. Larger blasts also show a cross.</p>
+    <svg viewBox="-17 -17 34 34" aria-hidden="true" fill="none" stroke="#ffad57" stroke-width="2"><circle r="13" stroke-dasharray="4.08 4.08"/></svg>
+    <p><strong>Broken circle</strong> · Jump the advancing edge. The wave hits along its edge, leaving the centre clear.</p>
+  </div>
+</section>
+</div>
+<details>
+<summary>Controls and map symbols</summary>
+<div class="chart">
+<div><h3>Turn in place</h3><p>Drag the map, move the slider, use the arrow keys or press A and D. On a controller, turn with the right stick or D-pad left and right. LT or Z narrows the cone for fine turns.</p></div>
+<div><h3>Compare the views</h3><p>Turn east, then press N or D-pad up. With north up, the mint notch stays at the top and your arrow points right. Switch back and the arrow points up while north moves to the left.</p></div>
+<div><h3>Take your time</h3><p>Use A or Space to check and advance, X or H for a hint and Y or R to retry. LB and RB switch drills. B disconnects this page from the controller. Your progress lasts until you close or reload this page.</p></div>
+</div>
+<p><strong>Hazard drill</strong> · Q or D-pad down opens and closes the drill. Press Space or A to start, then again when you see Jump. H or X steps through the warning at your own pace. The drill checks your timing. In combat, height and cover also matter.</p>
+<p>Red dots mark enemies. A white centre signals a marked target or an attack. The angle above or below a dot indicates height. The large diamond marks your destination. A shield means defend, a doorway marks an exit and a cross identifies supplies.</p>
+</details>
+</main>
+<footer><span>Practice only · No save changes</span><span>Fluxfall 1.2.1 &nbsp; / &nbsp; Each grid square is 10 metres</span></footer>
+<dialog id="photos" aria-labelledby="photoTitle">
+ <div class="line"><h3 id="photoTitle">The rotating minimap in play</h3><button id="photoClose">Close</button></div>
+ <p class="dialogtip" id="caption"></p>
+ <img id="shot" alt="">
+ <div class="photos"><button data-view="0">Live combat</button><button data-view="1">Facing north</button><button data-view="2">Facing east</button></div>
+</dialog>
+<script>
+'use strict';
+/*__MODEL__*/
+/*__PAD__*/
+
+(function(){
+const M=BearingsModel;
+const by=id=>document.getElementById(id);
+const map=by('map'),dialog=by('photos'),total=M.lessons.length;
+const views=/*__PHOTOS__*/;
+const captions=[
+ ['Live play. The header counts eight contacts and tracks an objective 21 metres away. The top-left count includes enemies yet to arrive.','A live fight in Solar Cloisters with the minimap at the upper right.'],
+ ['The final drill uses this test formation. The small ring with a white diamond marks the boss. The low gold diamond points to the climb behind you.','A staged north-facing fight with a high contact, boss and pinned climb.'],
+ ['The same contacts after a quarter turn to the right. The boss now sits low on the left. The north notch has moved to the left edge.','The same minimap facing east, with north on the left.']
+];
+const P={ink:'#061424',paper:'#f3ffff',mint:'#73f4dd',red:'#ff5450',gold:'#ffd075',gear:'#d9b8ff',defend:'#6ec3eb'};
+let scene, yaw=0, northUp=false, zoom=false, trigger=false, seed=0,index=0,checked=false, hint=false, dragging=null;
+const practiceScene=M.make(11);
+let practice=null;
+let pending=0,last=0,held=0,heldAt=0,keyHeld='', keyboardAt=0;
+const wrap=n=>((n%360)+360)%360, passed=new Set();
+const f=x=>String(Math.round(x*1000)/1000);
+const poly=(list,col)=>'<polygon points="'+list.map(p=>f(p.x)+','+f(p.y)).join(' ')+'" fill="'+col+'"/>';
+const shape=(d,fill,stroke='none',width=0)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>';
+const disc=(r,col)=>'<circle r="'+r+'" fill="'+col+'"/>';
+const diamond=(r,col)=>shape('M0 -'+r+'L'+r+' 0L0 '+r+'L-'+r+' 0Z',col);
+const at=(p,body,id=p.id)=>'<g data-marker="'+id+'" data-x="'+f(p.x)+'" data-y="'+f(p.y)+'" transform="translate('+f(p.x)+' '+f(p.y)+')">'+body+'</g>';
+const rotate=(a,body)=>'<g transform="rotate('+f(a)+')">'+body+'</g>';
+function arrow(at,size,color,travel=0){
+  const a=Math.atan2(at.dy,at.dx)*180/Math.PI+90;
+  return rotate(a,'<g transform="translate(0 '+(-travel)+') scale('+size+')">'+shape('M0 -1L-.9 .486L.9 .486Z',color)+'</g>');
+}
+function contact(b){
+  if(b.off)return at(b,arrow(b,b.major?8:5.5,P.ink)+arrow(b,b.major?6:4,P.red)+(b.major?arrow(b,2.9,P.paper):''));
+  const body=b.major?disc(8,P.ink)+disc(6.6,P.red)+disc(4.7,P.ink)+diamond(3.7,P.paper):
+    disc(4.85,P.ink)+disc(3.56,P.red)+(b.alert?diamond(1.85,P.paper):'');
+  const lift=b.rise?shape('M-3 '+(-5*b.rise)+'L0 '+(-8*b.rise)+'L3 '+(-5*b.rise),'none',P.paper,1.6):'';
+  return at(b,body+lift);
+}
+const goalColor=g=>g.role==='defend'?P.defend:g.role==='exit'?P.gear:g.role==='supply'?P.mint:P.gold;
+function goal(g){
+  const r=g.priority?(['supply','defend','exit'].includes(g.role)?8.5:7):5,c=goalColor(g);
+  if(g.role==='gear')return at(g,shape('M-4.1 -3.2H4.1V3.2H-4.1Z',P.gear,P.ink,1.3)+shape('M-3 -.65H3','none',P.ink,1.5)+shape('M0 -1.2V1.3','none',P.paper,1.7));
+  if(g.role==='supply'&&!g.priority)return at(g,disc(5,P.ink)+shape('M-3.4 0H3.4M0 -3.4V3.4','none',P.mint,2.1));
+  let s=diamond(r+1.8,P.ink)+diamond(r,c);
+  if(g.priority){
+    const icon = g.role==='jump'?shape('M-2 1L0 -1.5L2 1','none',P.paper,1.6):
+      g.role==='supply'?shape('M-3.5 0H3.5M0 -3.5V3.5','none',P.paper,2.1):
+      g.role==='defend'?shape('M-2.8 -2.7H2.8V.5L0 3.65L-2.8 .5Z',P.paper):
+      g.role==='exit'?shape('M-2.4 2.7V-2.25H2.4V2.7','none',P.paper,1.7):diamond(2,P.paper);
+    s+=diamond(r-2.2,P.ink)+icon+(g.off?arrow(g,3.1,c,9):'');
+  }
+  return at(g,s);
+}
+function contour(z){
+  const wave=z.id==='quake', count=wave?40:28;
+  const color=z.closing?'#ff632c':'#ffad57';
+  const pt=i=>{
+    const angle=2*Math.PI*i/count;
+    return f(Math.cos(angle)*z.radius)+' '+f(Math.sin(angle)*z.radius);
+  };
+  let path='';
+  for(let i=0;i<count;i+=wave?2:1)path+='M'+pt(i)+'L'+pt(i+1);
+  let body=shape(path,'none',color,1.65);
+  if(z.closing&&z.radius>=4){
+    const arm=f(Math.min(2.5,z.radius*.39));
+    body+=shape('M-'+arm+' -'+arm+'L'+arm+' '+arm+'M-'+arm+' '+arm+'L'+arm+' -'+arm,'none',color,1.45);
+  }
+  return '<g data-zone="'+z.id+'" transform="translate('+f(z.x)+' '+f(z.y)+')">'+body+'</g>';
+}
+function paint(){
+  const active=practice?practiceScene:scene;
+  const b=M.project(active,yaw,northUp,practice?.ms);
+  // Match ScopeMap.FCompass. Draw twice as far in the fixed view and clip
+  // against the panel, so diagonal and side-facing beams reach every corner.
+  const h=northUp?130:65, a=(zoom||trigger?25:57)*(northUp?2:1);
+  const shades=['#4a6977','#63868f','#215b5f','#3c4a56'];
+  let s='<g id="terrain" clip-path="url(#box)">'+rotate(-b.mapYaw,'<rect x="-110" y="-110" width="220" height="220" fill="url(#squares)"/>');
+  for(const wall of b.blocks)s+=poly(wall.points,shades[wall.kind]||shades[0]);
+  if(b.route.length>1)s+='<polyline points="'+b.route.map(p=>f(p.x)+','+f(p.y)).join(' ')+'" stroke="'+P.gold+'" stroke-width="1.9" fill="none"/>';
+  s+='</g><g clip-path="url(#box)"><g id="beam" transform="rotate('+f(b.playerYaw)+')">';
+  s+='<path id="aimCone" d="M0 0L-'+a+' -'+h+'L'+a+' -'+h+'Z" fill="'+(northUp?'url(#longCone)':'url(#cone)')+'"/>';
+  s+=shape('M-'+a+' -'+h+'L-4 -6M4 -6L'+a+' -'+h,'none','#5d9fae',.95)+'</g></g>';
+  if(b.zones.length)s+='<g id="zones" clip-path="url(#box)">'+b.zones.map(contour).join('')+'</g>';
+  s+=shape('M-67 -65H-77V-55M67 -65H77V-55M67 65H77V55M-67 65H-77V55M-77 0H-73M73 0H77M0 -65V-61M0 61V65','none','#9cbeca',1.35);
+  s+=at(b.north,rotate(-b.mapYaw,shape('M-4 0H4','none',P.mint,2.1)),'north');
+  for(const g of b.goals)if(!g.priority)s+=goal(g);
+  for(const c of b.contacts)s+=contact(c);
+  if(b.primary)s+=goal(b.primary);
+  if(hint&&!practice){
+    const t=b.target;
+    s+='<circle id="focusRing" clip-path="url(#box)" cx="'+f(t.x)+'" cy="'+f(t.y)+'" r="9.3" stroke="#fff" stroke-width="1" stroke-dasharray="1.5 1.8" fill="none"/>';
+  }
+  s+='<g id="player" transform="rotate('+f(b.playerYaw)+')">'+shape('M0 -10L-8 8H8Z',P.ink)
+    +shape('M0 -7.6L-5.9 6L0 3.6Z',P.mint)+shape('M0 -7.6L5.9 6L0 3.6Z',P.paper)+'</g>';
+  const text=(x,str,col=P.paper)=>'<text x="'+x+'" y="-74.3" fill="'+col+'" font-size="9.5" font-weight="700" font-family="Consolas,monospace">'+str+'</text>';
+  s+=text(-71,b.bearing,P.mint)+'<circle cx="-13" cy="-78" r="3.7" fill="'+P.red+'"/>'+text(-5,b.count);
+  if(b.primary)s+='<g transform="translate(31 -78)">'+diamond(4.8,goalColor(b.primary))+'</g>'+text(40,b.distance+'m');
+  by('display').innerHTML=s;
+  map.dataset.yaw=String(yaw);map.dataset.seed=String(active.seed);map.dataset.lesson=String(active.index);
+  map.dataset.zoom=String(zoom||trigger);map.dataset.complete=String(!practice&&checked);
+  map.dataset.practice=practice?.phase||'';
+  map.dataset.elapsed=practice?String(practice.ms):'';
+  map.dataset.northUp=String(northUp);
+  map.setAttribute('aria-label',(northUp?'North up. ':'Rotating map. ')+b.bearing+', '+b.count+' contacts. Objective '+b.distance+' metres. '+(zoom||trigger?'Aiming. ':'')+
+    (practice?'Hazard drill. Follow the jump cue.':(b.zones.length?'Frozen blast and quake shown. ':'')+'Use Hint for a direction.'));
+  by('degrees').textContent=b.bearing+'°';
+  by('heading').value=String(Math.round(yaw)%360);
+  by('heading').setAttribute('aria-valuetext',b.bearing+'°');
+  by('zoom').setAttribute('aria-pressed',String(zoom||trigger));
+  by('zoom').textContent=(zoom||trigger)?'Hip':'Aim';
+}
+function status(state,message){
+  const el=by('status');
+  if(el.dataset.state!==state||el.textContent!==message){el.dataset.state=state;el.textContent=message}
+}
+function onCourse(){
+  const result=M.judge(scene,yaw);
+  return result.ok?'In position. Check your turn.':'Turn '+(result.delta>0?'right':'left')+' about '+Math.max(1,Math.round(Math.abs(result.delta)))+'°.';
+}
+const ready=()=>status('ready',northUp
+  ? 'North stays at the top. Drag the map or use the controls to point your arrow at the symbol.'
+  : 'Drag the map or use the controls to bring the symbol directly above your arrow.');
+const showHint=()=>status('hint',(northUp?scene.fixedHint:scene.hint)+' '+onCourse());
+const missed=()=>status('miss',onCourse()+(northUp
+  ? ' Try again when the arrow points at the symbol.' : ' Try again when the symbol is above the arrow.'));
+function task(){
+  by('task').textContent=northUp?scene.fixedTask:scene.task;
+}
+function changeView(){
+  northUp=!northUp;
+  by('northUp').setAttribute('aria-pressed',String(northUp));
+  by('viewMode').textContent=northUp?'Arrow turns':'Map turns';
+  if(practice){paint();return}
+  refreshTask();
+  paint();
+}
+function refreshTask(){
+  task();
+  switch(by('status').dataset.state){
+    case 'ready':ready();break;
+    case 'hint':showHint();break;
+    case 'miss':missed();break;
+  }
+}
+function score(){
+  by('score').textContent=passed.size+' / '+total;
+  by('confirmText').textContent=checked?(passed.size===total?'Mix it up':'Next drill'):'Check turn';
+  for(const btn of by('lessons').children){
+    const i=Number(btn.dataset.lesson);
+    if(i===index)btn.setAttribute('aria-current','step');else btn.removeAttribute('aria-current');
+    btn.dataset.passed=String(passed.has(i));
+    btn.textContent=(passed.has(i)?'✓':String(i+1).padStart(2,'0'));
+    btn.setAttribute('aria-label','Drill '+(i+1)+'. '+M.lessons[i].title+(passed.has(i)?'. Complete':''));
+  }
+}
+function load(i){
+  cancelTurn();
+  index=(i+total)%total;scene=M.make(index,seed);yaw=wrap(scene.yaw);zoom=false;hint=false;checked=false;
+  describe();
+  by('original').disabled=!seed;
+  ready();score();paint();
+}
+function describe(){
+  by('step').textContent='Drill '+String(index+1).padStart(2,'0')+'  /  '+total;
+  by('topic').textContent=scene.title;task();
+  by('courseType').textContent=seed?'Mixed course':'Guided course';
+}
+function turnTo(a){
+  if(!Number.isFinite(a))return;
+  yaw=wrap(a);
+  if(practice){paint();return}
+  if(checked){checked=false;score();ready()}
+  if(hint)showHint();
+  else if(by('status').dataset.state==='miss')ready();
+  paint();
+}
+function mix(again){
+  const old=seed;
+  seed=again?1+Math.floor(Math.random()*2147483600):0;
+  if(again&&seed===old)seed++;
+  passed.clear();load(0);
+}
+function check(){
+  if(checked){
+    if(passed.size===total)return mix(true);
+    for(let j=1;j<=total;j++){
+      const i=(index+j)%total;
+      if(!passed.has(i)){load(i);return}
+    }
+  }
+  const result=M.judge(scene,yaw);
+  if(result.ok){
+    checked=true;hint=false;passed.add(index);
+    status(passed.size===total?'done':'success',scene.success+(passed.size===total?' All '+total+' clear. Try a mixed course.':''));
+    score();paint();
+  }else missed();
+}
+// A separate practice run borrows the last scene, never a course answer.
+// A real-time attempt only starts on an explicit press. Step mode is untimed.
+const text=(id,value)=>{const e=by(id);if(e.textContent!==value)e.textContent=value};
+function showWarning(){
+  const {phase,ms}=practice;
+  const {cue,lead}=M.warning(ms);
+  const preview=phase==='preview', live=phase==='playing', stepping=phase==='step';
+  const outcome=phase==='hit'||phase==='early'||phase==='late';
+  const count=(Math.ceil(Math.max(0,lead)*10)/10).toFixed(1)+' s';
+  const call=preview?'Example':phase==='hit'?'On cue':phase==='early'?'Too early':
+    cue==='late'?'Wave passed':cue==='jump'?'Jump now':cue==='ready'?'Get ready':'Watch the wave';
+  text('call',call);
+  text('time',lead<=1&&lead>=0?count+' to edge':'');
+  by('clock').dataset.cue=cue;
+  by('clockFill').style.width=100*Math.max(0,Math.min(1,1-lead))+'%';
+  text('confirmText',preview?'Start':outcome?'Again':'Jump');
+  text('hintText',live?'Pause':'Step');
+  by('hint').disabled=outcome;
+  if(preview)status('ready','Start, then jump on cue. Choose Step to practise without a timer.');
+  else if(phase==='hit')status('success','On cue, '+lead.toFixed(2)+' s before contact. In combat, clear the wave.');
+  else if(phase==='early')status('miss','Jumped '+lead.toFixed(2)+' s before contact. Wait for the white mark.');
+  else if(phase==='late')status('miss','The edge reached you. Jump as the bar crosses the white mark.');
+  else if(stepping)status('hint','Paused. Step forward 0.1 s or jump on the cue.');
+  else status('ready','Watch the bar. Jump when it reaches the white mark.');
+  paint();
+}
+function toggleDrill(){
+  cancelTurn();
+  const active=!practice;
+  document.querySelector('.layout').dataset.hazard=String(active);
+  by('clock').hidden=by('warningKey').hidden=!active;
+  by('routeControls').hidden=by('score').hidden=active;
+  if(by('padStatus').dataset.state==='ready')text('padStatus',active?drillKeys:padState.ready);
+  by('hazard').setAttribute('aria-pressed',String(active));
+  text('hazardText',active?'Back to drills':'Hazard drill');
+  text('course',active?'Read the rings':'Practice route');
+  if(active){
+    practice={savedYaw:yaw,savedZoom:zoom,state:by('status').dataset.state,copy:by('status').textContent,
+              phase:'preview',ms:M.snapshot,start:0};
+    yaw=0;zoom=false;
+    text('step','Hazard drill');
+    text('courseType','Unscored');
+    text('topic','Jump the wave');
+    text('task','You’re outside the solid blast circle. Jump as the broken amber ring approaches your arrow.');
+    showWarning();
+  }else{
+    yaw=practice.savedYaw;zoom=practice.savedZoom;
+    status(practice.state,practice.copy);practice=null;
+    text('hintText','Hint');by('hint').disabled=false;
+    describe();refreshTask();score();paint();
+  }
+  map.focus({preventScroll:true});
+  if(matchMedia('(max-width:760px)').matches)map.closest('.screen').scrollIntoView({block:'start'});
+}
+function advanceClock(now){
+  practice.ms=Math.max(practice.ms,now-practice.start);
+  if(M.warning(practice.ms).cue==='late')practice.phase='late';
+}
+function pauseDrill(){
+  if(practice?.phase==='playing'){
+    advanceClock(performance.now());
+    if(practice.phase==='playing')practice.phase='step';
+    showWarning();
+  }
+}
+function drillAction(id){
+  if(id==='reset'){
+    practice.phase='preview';practice.ms=M.snapshot;
+  }else if(id==='confirm'){
+    if(practice.phase==='step'||practice.phase==='playing'){
+      if(practice.phase==='playing')advanceClock(performance.now());
+      const cue=M.warning(practice.ms).cue;
+      practice.phase=cue==='late'?'late':cue==='jump'?'hit':'early';
+    }else{
+      practice.ms=0;practice.phase='playing';practice.start=performance.now();schedule();
+    }
+  }else if(id==='hint'){
+    if(practice.phase==='playing')return pauseDrill();
+    if(practice.phase==='preview'){practice.phase='step';practice.ms=0}
+    else if(practice.phase==='step'){
+      practice.ms+=100;
+      if(M.warning(practice.ms).cue==='late')practice.phase='late';
+    }
+  }
+  showWarning();
+}
+const actions={
+ hazard:toggleDrill,confirm:check,hint:()=>{hint=true;showHint();paint()},northUp:changeView,
+ reset:()=>load(index),prev:()=>load(index-1),next:()=>load(index+1),
+ zoom:()=>{zoom=!zoom;paint()},mix:()=>mix(true),original:()=>mix(false)
+};
+function act(id){
+  if(dialog.open||!Object.hasOwn(actions,id))return;
+  if(practice&&!['northUp','zoom','hazard'].includes(id))drillAction(id);
+  else actions[id]();
+}
+for(const id of Object.keys(actions))by(id).addEventListener('click',()=>act(id));
+// Preserve Space for the next check after a click or tap. Keyboard users
+// can keep focus on the toggle and use its native Space / Enter actions.
+by('northUp').addEventListener('click',e=>{if(e.detail)map.focus({preventScroll:true})});
+M.lessons.forEach((entry,i)=>{
+ const el=document.createElement('button');
+ el.className='stop';el.dataset.lesson=String(i);el.title=entry.title;
+ el.addEventListener('click',()=>{if(!practice)load(i)});by('lessons').append(el);
+});
+by('heading').addEventListener('input',e=>turnTo(Number(e.target.value)));
+
+function cancelTurn(){
+  dragging=null;held=0;keyHeld='';heldAt=0;keyboardAt=0;last=0;
+}
+const drillKeys='A starts or jumps · X pauses or steps';
+const padState={
+ off:'',waiting:'Press a button on a standard controller.',
+ neutral:'Release the controls to begin.',ready:'Right stick turns · A checks',
+ paused:'Return to this tab to resume.',blocked:'Controller access unavailable. Use the arrow keys.'
+};
+const pad=BearingsPad.create({
+ status:name=>{
+   const el=by('padStatus');el.dataset.state=name;el.textContent=name==='ready'&&practice?drillKeys:padState[name];
+   const on=name!=='off';
+   by('pad').textContent=on?'Stop controller':'Use controller';
+   by('pad').setAttribute('aria-pressed',String(on));
+   const ready=name==='ready';
+   by('confirmKey').textContent=ready?'A':'Space';
+   by('hintKey').textContent=ready?'X':'H';
+   by('retryKey').textContent=ready?'Y':'R';
+   by('viewKey').textContent=ready?'D-pad ↑':'N';
+   by('hazardKey').textContent=ready?'D-pad ↓':'Q';
+   if(!ready)pauseDrill();
+ },
+ actions:act
+});
+function schedule(){
+ if(!pending)pending=requestAnimationFrame(frame);
+}
+function frame(now){
+ pending=0;
+ const dt=last?Math.max(0,Math.min(40,now-last))*.001:0;last=now;
+ const input=pad.enabled()?pad.poll():{turn:0,aim:false};
+ if(dialog.open)return;
+ const changed=input.aim!==trigger;
+ trigger=input.aim;
+ const keyboard=(keyHeld==='ArrowRight'||keyHeld==='d')?1:-1;
+ const rate=held?(now-heldAt>210?held:0):keyHeld?(now-keyboardAt>210?keyboard:0):input.turn;
+ if(practice?.phase==='playing'){
+   advanceClock(now);
+   if(rate&&dt&&!dragging)yaw=wrap(yaw+dt*(trigger||zoom?55:108)*rate);
+   showWarning();
+ }else if(rate&&dt&&!dragging)turnTo(yaw+dt*(trigger||zoom?55:108)*rate);
+ else if(changed)paint();
+ if(held||keyHeld||pad.enabled()||practice?.phase==='playing')schedule();
+ else last=0;
+}
+by('pad').addEventListener('click',()=>{pad.toggle();schedule()});
+window.addEventListener('blur',()=>{cancelTurn();pauseDrill()});
+window.addEventListener('pagehide',()=>{cancelTurn();pauseDrill();pad.disable()});
+document.addEventListener('visibilitychange',()=>{cancelTurn();if(document.hidden)pauseDrill();else schedule()});
+for(const [id,amount] of [['left',-1],['right',1]]){
+  const el=by(id);
+  el.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    el.setPointerCapture(e.pointerId);
+    held=amount;heldAt=performance.now();turnTo(yaw+3*held);schedule();
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(name,()=>{held=0});
+  el.addEventListener('click',e=>{if(!e.detail)turnTo(yaw+3*amount)});
+}
+map.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  dragging={id:e.pointerId,x:e.clientX,yaw};map.setPointerCapture(e.pointerId);
+});
+map.addEventListener('pointermove',e=>{
+  if(dragging&&dragging.id===e.pointerId)turnTo(dragging.yaw+180*(e.clientX-dragging.x)/map.getBoundingClientRect().width);
+});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])map.addEventListener(name,e=>{if(dragging&&e.pointerId===dragging.id)dragging=null});
+const keyOf=e=>e.key.length===1?e.key.toLowerCase():e.key;
+const hotkeys={' ':'confirm',h:'hint',r:'reset',z:'zoom',n:'northUp',q:'hazard','[':'prev',']':'next'};
+document.addEventListener('keydown',e=>{
+ if(dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+ const k=keyOf(e);
+ if(k==='Escape'&&practice){e.preventDefault();act('hazard');return}
+ if(e.repeat&&k==='Enter'&&e.target.tagName==='BUTTON'){e.preventDefault();return}
+ if(e.target===by('heading')&&k.startsWith('Arrow'))return;
+ if(k===' '&&(e.target.tagName==='SUMMARY'||e.target===by('northUp')||e.target===by('hazard')))return;
+ if(['a','d','ArrowLeft','ArrowRight'].includes(k)){
+   e.preventDefault();
+   if(e.repeat)return;
+   keyHeld=k;keyboardAt=performance.now();
+   turnTo(yaw+(k==='a'||k==='ArrowLeft'?-3:3));schedule();
+ }else if(Object.hasOwn(hotkeys,k)){
+   e.preventDefault();if(!e.repeat)act(hotkeys[k]);
+ }
+});
+document.addEventListener('keyup',e=>{if(keyOf(e)===keyHeld)keyHeld=''});
+function photo(i){
+ by('shot').src=views[i];by('shot').alt=captions[i][1];
+ by('caption').textContent=captions[i][0];
+ for(const btn of document.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.view)===i));
+}
+for(const btn of document.querySelectorAll('[data-view]'))btn.addEventListener('click',()=>photo(Number(btn.dataset.view)));
+by('compare').addEventListener('click',()=>{
+  cancelTurn();pauseDrill();pad.disable();trigger=false;paint();photo(0);dialog.showModal();
+});
+by('photoClose').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('close',()=>{by('shot').removeAttribute('src');by('compare').focus()});
+load(0);
+})();
+</script></body></html>

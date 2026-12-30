@@ -62,6 +62,7 @@ struct FReticle
 {
     double Alpha=0,Radius=0;
     bool Inside=false;
+    bool HideReadout=false;
 };
 inline FReticle Read(double Aim,double OffX,double OffY,double ProjectedRadius,double PixelUnit)
 {

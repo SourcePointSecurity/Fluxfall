@@ -1,5 +1,6 @@
 #include "Summit.h"
 #include "Field.h"
+#include "Highcourt.h"
 #include "Type.h"
 #include "SummitPlan.h"
 #include "Engine/Canvas.h"
@@ -161,7 +162,8 @@ void FSummit::Draw(AFluxHUD& Hud,const AField& F,UCanvas& Canvas)const
  }
 
  Box(62,234,484,264,Base);Box(558,234,659,264,Base);
- Label(SummitDesk::Foes[Row],82,246,26,Pale);
+ const int Foe=Highcourt::Summit(Row,Risk);
+ Label(Foe>=0?Highcourt::Title(Foe):FString(SummitDesk::Foes[Row]),82,246,Foe>=0?24:26,Pale);
  Label(FString::Printf(TEXT("THREAT   %d / 3"),Risk+1),448,254,16,Color,true);
  for(int I=0;I<3;++I){
   const bool Selected=I==Risk;
@@ -174,7 +176,7 @@ void FSummit::Draw(AFluxHUD& Hud,const AField& F,UCanvas& Canvas)const
  else if(Risk>SummitRules::Rank(Wins))
   Label(FString::Printf(TEXT("Need %d %s here   /   %d earned"),SummitRules::Need(Risk),Risk==1?TEXT("win"):TEXT("wins"),Wins),82,369,19,Gold);
  else if(!Ready)Label(TEXT("No eligible reward yet"),82,369,19,Gold);
- else Label(Risk==0?TEXT("Ready   /   Standard attack patterns"):TEXT("Ready   /   Escalating boss patterns"),82,369,18,Lime);
+ else Label(Foe>=0?FString(TEXT("Counter   /   "))+Highcourt::Counter(Foe):FString(TEXT("Ready   /   Standard attack patterns")),82,369,18,Lime);
  Box(82,405,442,2,Edge);
  Label(TEXT("Optional    /    Stand on each seal for 0.8s"),82,417,17,Pale);
  Label(TEXT("Each adds 15 XP and 15 Alloy on victory."),82,443,17,Grey);

@@ -17,9 +17,22 @@ constexpr float Health(float Base,bool Boss){return Base*(Boss?10.f:1.25f);}
 constexpr bool Due(bool Pending,int Left,int Alive){return Pending&&Left<=0&&Alive<=2;}
 constexpr bool Clearable(bool Pending,int Left,int Alive,bool Courier){return !Pending&&Left==0&&Alive==0&&!Courier;}
 constexpr int Arrival(bool Warden,int Sector){return Warden?6+(Sector>10?10:Sector):1;}
+constexpr bool BraceReady(float Before,float Max)
+{
+ return Max>0&&5.f*Before>=4.f*Max;
+}
 constexpr bool Brace(float Before,float Max,float After)
 {
- return Max>0&&5.f*Before>=4.f*Max&&After<=0;
+ return BraceReady(Before,Max)&&After<=0;
+}
+struct FHitRecovery { float HP,Grace; };
+// A little extra armor should not cost the escape window when a fatal
+// boss hit becomes a close call. Only a lethal hit changes remaining HP.
+constexpr FHitRecovery BossRecovery(bool SiegeHit,float Before,float Max,float After)
+{
+ if(SiegeHit&&BraceReady(Before,Max)&&10.f*After<=Max)
+  return {Brace(Before,Max,After)?1.f:After,1.25f};
+ return {After,0.f};
 }
 struct FSchedule
 {
@@ -36,4 +49,6 @@ struct FSchedule
 };
 static_assert(Waves(1)==9&&Waves(26)==11&&Strike(1)==10&&Strike(26)==15);
 static_assert(Brace(80,100,-500)&&!Brace(79,100,-500)&&!Brace(80,100,1));
+static_assert(BossRecovery(true,80,100,10).Grace==1.25f&&BossRecovery(true,80,100,.5f).HP==.5f);
+static_assert(BossRecovery(false,100,100,-5).HP==-5&&BossRecovery(true,79,100,1).Grace==0);
 }

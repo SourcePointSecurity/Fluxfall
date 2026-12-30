@@ -1,6 +1,8 @@
 #include "Field.h"
 #include "PolarGallery.h"
 #include "Wildhunt.h"
+#include "WildhuntVisual.h"
+#include "SilverLayer.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
@@ -16,11 +18,12 @@ struct FRun
 {
     TWeakObjectPtr<AField> Owner;
     ECase Case=ECase::Panel;
-    bool Placed=false, Ended=false, Tell=false, Release=false, Landed=false;
+    bool Placed=false, Ended=false, Tell=false, Release=false, Landed=false, Stowed=false;
     float Started=0, ReleasedAt=0, Intervened=-1, InitialHP=0, LastHP=0;
     int Hits=0, Pulses=0, Bullets=0, First=-1;
     FVector Frozen{}, InitialPos{};
     int Shots=0;
+    WildhuntVisual::FInspection Rest,Braked;
 };
 }
 #endif
@@ -56,6 +59,7 @@ void AField::HuntTest(float Previous)
     }
     if(Clock<.14f)return;
     const bool Frames=FParse::Param(FCommandLine::Get(),TEXT("FluxShots"));
+    const bool Render=FluxSilver::Enabled();
     if(Frames && !FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen")))
     {
         Stop(TEXT("gallery requires offscreen rendering"));return;
@@ -100,6 +104,10 @@ void AField::HuntTest(float Previous)
     if(!Run.Placed)
     {
         if(Frames && FScreenshotRequest::IsScreenshotRequested())return;
+        if(Run.Case==ECase::Panel&&!WildhuntVisual::Study())
+        {
+            Stop(TEXT("invalid Wildhunt casting, shutter or projector clearance"));return;
+        }
         if(Run.Case==ECase::Panel || Run.Case==ECase::Blind)
         {
             P->Wave=Run.Case==ECase::Blind?38:1;
@@ -179,6 +187,10 @@ void AField::HuntTest(float Previous)
         {
             Stop(TEXT("previous attack leaked into next encounter"));return;
         }
+        if(!WildhuntVisual::Inspect(Bots[0],Run.Rest)||Run.Rest.Scars||Run.Rest.Draw>.01f)
+        {
+            Stop(TEXT("fresh Wildhunt armor must be stowed and unscarred"));return;
+        }
         Run.InitialPos=Start;
         Run.InitialHP=Run.LastHP=HP;
         Run.Placed=true;Run.Started=Clock;
@@ -190,6 +202,20 @@ void AField::HuntTest(float Previous)
         Stop(TEXT("combatants or trial sector unexpectedly removed"));return;
     }
     auto& Enemy=Bots[0];
+    WildhuntVisual::FInspection Live;
+    if(Render&&!WildhuntVisual::Inspect(Enemy,Live))
+    {
+        Stop(TEXT("missing active armor, plate finish, attachment or linked warning light"));return;
+    }
+    auto Deployed=[&]()
+    {
+        if(!Render)return true;
+        const bool Shutter=Enemy.Type==Wildhunt::Sentry;
+        if(Live.Draw<.48f||Live.Main.Equals(Run.Rest.Main,.001)||
+           Live.Accessory.Equals(Run.Rest.Accessory,.001)||Live.Amber!=Shutter)return false;
+        UE_LOG(LogTemp,Display,TEXT("Wildhunt mechanism type=%d triangles=%d draw=%.2f amber=%d"),Enemy.Type,Live.Triangles,Live.Draw,int(Live.Amber));
+        return true;
+    };
     if(HP<Run.LastHP-.1f)++Run.Hits;
     Run.LastHP=HP;
     if(Enemy.Wind>0 && !FMath::IsNearlyEqual(Enemy.WindMax,Wildhunt::Tell(Enemy.Type),.001f))
@@ -206,6 +232,7 @@ void AField::HuntTest(float Previous)
         if(Enemy.Wind>0 && Enemy.Wind<.27f && !Run.Tell)
         {
             if(!Enemy.Hunt.Linked || Enemy.Hunt.Ally.Get()!=Guarded.Actor){Stop(TEXT("invalid support link"));return;}
+            if(!Deployed()){Stop(TEXT("shield did not open with support link"));return;}
             Run.Tell=Shot(TEXT("HuntPrismTell"));
         }
         if(Enemy.Pattern==0)return;
@@ -250,7 +277,11 @@ void AField::HuntTest(float Previous)
     }
     case ECase::Orb:
     {
-        if(Enemy.Wind>0 && Enemy.Wind<.24f && !Run.Tell)Run.Tell=Shot(TEXT("HuntWeevilTell"));
+        if(Enemy.Wind>0 && Enemy.Wind<.24f && !Run.Tell)
+        {
+            if(!Deployed()){Stop(TEXT("mortar guards and jaws did not unfold"));return;}
+            Run.Tell=Shot(TEXT("HuntWeevilTell"));
+        }
         if(Enemy.Pattern==0)return;
         const auto& Ball=Squad.Orb;
         if(!Run.Release)
@@ -297,6 +328,7 @@ void AField::HuntTest(float Previous)
             {
                 Stop(TEXT("wrong Sentry freeze time"));return;
             }
+            if(!Deployed()){Stop(TEXT("wing brakes, iris or lock color failed"));return;}
             Run.Tell=Shot(TEXT("HuntSentryTell"));
         }
         if(!Enemy.Pattern)return;
@@ -310,7 +342,12 @@ void AField::HuntTest(float Previous)
     case ECase::Strafe:
         if(Enemy.Wind>0 && Enemy.Hunt.Locked)
         {
-            if(!Run.Tell){Run.Frozen=Enemy.Hunt.LineEnd;Run.Tell=true;}
+            if(!Run.Tell){Run.Frozen=Enemy.Hunt.LineEnd;Run.Tell=true;Run.Braked=Live;}
+            if(Render&&(!Live.Amber||!Live.Main.Equals(Run.Braked.Main,.001)||
+               !Live.Accessory.Equals(Run.Braked.Accessory,.001)))
+            {
+                Stop(TEXT("locked optical brake continued animating"));return;
+            }
             if(FVector::Dist(Enemy.Hunt.LineEnd,Run.Frozen)>1.)
             {
                 Stop(TEXT("Sentry homed after locking"));return;
@@ -341,8 +378,24 @@ void AField::HuntTest(float Previous)
             Run.Intervened=Clock;
         }
         if(Run.Hits || Enemy.Pattern){Stop(TEXT("staggered Sentry discharged"));return;}
+        // Inspect the first actual recovery, before the next tracking
+        // wind. A Sentry can already be drawing again at the damage check.
+        if(Render&&Run.Intervened>=0&&Clock>Run.Intervened&&Enemy.Wind<=0&&
+           Live.Scars>=2&&!Live.Amber&&Live.Draw<.1f&&
+           Live.Accessory.GetRotation().Equals(Run.Rest.Accessory.GetRotation(),.02)&&
+           Live.Accessory.GetTranslation().Equals(Run.Rest.Accessory.GetTranslation(),.75))
+            Run.Stowed=true;
         if(Run.Intervened>=0 && Clock-Run.Intervened>.46f)
+        {
+            if(Render&&(!Run.Stowed||Live.Scars<2||Live.Amber))
+            {
+                UE_LOG(LogTemp,Error,TEXT("Wildhunt stagger stowed=%d scars=%d draw=%.3f amber=%d health=%.1f/%.1f"),
+                       int(Run.Stowed),Live.Scars,Live.Draw,int(Live.Amber),Enemy.HP,Enemy.Max);
+                Stop(TEXT("stagger must reopen iris and retain exposed steel"));return;
+            }
+            if(Render)UE_LOG(LogTemp,Display,TEXT("Wildhunt armor PASS contacts=0 scarred=%d stowed=1"),Live.Scars);
             Next(TEXT("Breaker pellets and stagger canceled charged Sentry"));
+        }
         return;
     case ECase::Turns:
     {

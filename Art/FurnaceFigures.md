@@ -1,6 +1,6 @@
 # Furnace • Juno and Cairn
 
-
+![Flight deck and action portraits](FurnaceBoard.png)
 
 Juno salvages machinery on magnetic skates. An amber wraparound visor, exposed return-line reels, staggered race numbers and four illuminated wheel bearings repeat the five-bladed cutter's radial silhouette. Cairn carries a mobile siege battery. A stepped celadon shell, three-bar filter mask, raised periscope and shock-isolated range eye repeat the boxy field carriage. Both sets were modeled from original scripted solids. Their new silhouettes, pins and gear use the same local joint naming and socket convention as Afterimage and Solstice.
 
@@ -22,7 +22,7 @@ The menu reuses twelve rigid pieces per character, including a fixed plinth. A f
 |furnace_turret.tri|Cart + (0,0,52)|Yaw around the vertical axis. The rotating bearing intersects its fixed hub by design.|
 |furnace_barrel.tri|Turret + (2,0,26)|Elevate 0–68 degrees, retract 0–8 cm along the firing axis. The muzzle is at (71,0,0) in tube space.|
 
-
+![Mechanical assembly](FurnaceBattery.png)
 
 ## Motion
 

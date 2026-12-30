@@ -1,5 +1,6 @@
 #include "VectorFire.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "AudioFX.h"
 #include "ShotCredit.h"
 #include "Camera/CameraComponent.h"
@@ -206,6 +207,11 @@ bool FFluxVectorFire::Advance(AField& F,FRound& R,float Dt){
    auto& Bot=F.Bots[K];
    if(R.Past[0].Get()==Bot.Actor||R.Past[1].Get()==Bot.Actor)continue;
    if(FVector::DistSquared(Bot.At(100),R.At)>FMath::Square(Length+(Bot.Bloom?625.:Bot.Chimes?540.:310.)*Bot.Scale))continue;
+   if(Bot.Maneuver.Custom()){
+    const auto Tap=FluxWeakspot::Trace(F,Bot,R.At,N,Nearest,Radius);
+    if(Tap.Slot>=0){Nearest=Tap.Travel;Victim=K;Critical=Tap.Critical;BodySlot=Tap.Slot;}
+    continue;
+   }
    for(int L=Wildhunt::SampleCount(Bot)-1;L>=0;--L){
     const auto Sample=Wildhunt::Sample(Bot,L);
     const FVector Center=Sample.Center;
@@ -241,7 +247,7 @@ bool FFluxVectorFire::Advance(AField& F,FRound& R,float Dt){
   }
   if(Victim>=0){
    auto& Bot=F.Bots[Victim];
-   if(Bot.Core&&Bot.Sight.Tier==INDEX_NONE){
+   if(!Bot.Maneuver.Custom()&&Bot.Core&&Bot.Sight.Tier==INDEX_NONE){
     const FVector Rel=Bot.Core->GetComponentLocation()-Start;
     if((Rel-N*(Rel|N)).Size()<(Bot.Boss()?18:12)*Bot.Scale)Critical=true;
    }
@@ -255,7 +261,7 @@ bool FFluxVectorFire::Advance(AField& F,FRound& R,float Dt){
    if(F.Proof.Active&&!R.Hits)F.Proof.Current.Contact(Critical);
    ++Hits[Type-26];R.Past[R.Hits++]=Bot.Actor;
    if(Special)Success(Type);
-   const FVector Center=Bot.At(120);
+   const FVector Center=FluxWeakspot::Center(Bot,120);
    const bool Chain=R.Shot.Chain&&++F.Arc%4==0;
    F.TraceLight(R.At-N*24,R.At+N*12,R.Disc?3:4,4,.092f);
    F.Burst(R.At,R.Disc?11:6,true);

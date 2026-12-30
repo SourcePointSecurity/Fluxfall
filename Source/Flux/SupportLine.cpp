@@ -95,7 +95,7 @@ void FSupportLine::Tick(AField& F,float Dt)
     for(auto& B:F.Bots)
     {
         if(B.Boss())Working=false;
-        if((Wildhunt::New(B.Type)&&B.Wind>0)||B.Patrol.Telling||B.Patrol.Life>0||((B.Caravan.Kind||B.Court.Kind)&&B.Wind>0))Threat=true;
+        if((B.Maneuver.Custom()&&(B.Wind>0||B.Maneuver.Busy()))||(Wildhunt::New(B.Type)&&B.Wind>0)||B.Patrol.Telling||B.Patrol.Life>0||((B.Giant||B.Shell||B.Caravan.Kind||B.Court.Kind)&&B.Wind>0))Threat=true;
         if(B.Dash>0||(B.Wind>0&&(FlankRules::Heavy(B.Type)||B.Type==4||B.Type==2||B.Type==8)))HeavyBusy=true;
         if(B.Signals.Forecast&&(B.Wind<=0||B.Stun>0||B.Disrupt>0))
         {
@@ -128,6 +128,7 @@ void FSupportLine::Tick(AField& F,float Dt)
 }
 bool FSupportLine::Allow(AField& F,const FHostile& B)const
 {
+    if(B.Maneuver.Custom()||B.Giant||B.Shell)return B.Disrupt<=0;
     if(!Working||!FlankRules::Family(B.Type))return true;
     if(B.Disrupt>0)return false;
     if(Pending&&Yield.Get()==B.Actor)return false;
@@ -147,7 +148,7 @@ void FSupportLine::Pair(AField& F,FHostile& A)
     double Best=1.e8;
     for(const auto& B:F.Bots)
     {
-        if(&B==&A||B.Patrol.Kind||(B.Caravan.Kind||B.Court.Kind)||!FlankRules::Partner(B.Type)||B.Dash>0||B.Wind>0||B.Strike>.12f||B.Guard>0||
+        if(&B==&A||B.Maneuver.Custom()||B.Patrol.Kind||(B.Giant||B.Shell||B.Caravan.Kind||B.Court.Kind)||!FlankRules::Partner(B.Type)||B.Dash>0||B.Wind>0||B.Strike>.12f||B.Guard>0||
            B.Attack>1.05f||B.EvadeTime>0||Silenced(B)||Passage(B)||F.Orders.Slot(B)>=0)continue;
         const FVector D=B.Pos-Here;
         const double Side=FMath::Abs(D|Right);
@@ -184,7 +185,7 @@ void FSupportLine::Begin(AField& F,FHostile& B)
 {
     auto& S=B.Signals;
     S=FFlankAction{};
-    if(!Working||!FlankRules::Family(B.Type)||B.OrderWind||(B.Caravan.Kind||B.Court.Kind))return;
+    if(!Working||!FlankRules::Family(B.Type)||B.OrderWind||B.Maneuver.Custom()||(B.Giant||B.Shell||B.Caravan.Kind||B.Court.Kind))return;
     S.Forecast=true;
     B.Wind=B.WindMax=FMath::Max(B.WindMax,FlankRules::Warning(B.Type));
     // An off-axis threat needs time for a deliberate pad turn. The active
@@ -255,7 +256,7 @@ bool FSupportLine::Release(AField& F,FHostile& B)
             if((!S.Seen&&!Visible(F,B))||F.Evade>0||F.Bind>0||FVector::DistSquared2D(B.Lock,Here)>=190.*190.||
                !F.Zones.IsEmpty()||F.SinceHit<.33f)return Fail();
             F.TraceLight(At,Here,3,4,.18f);
-            F.Bind=1.7f;F.TakeHit(7);FluxSound(F.GetWorld(),11);
+            F.Bind=1.7f;F.TakeHit(7,false,{ImpactCue::EKind::Beam,At-Here});FluxSound(F.GetWorld(),11);
         }
         else if(B.Type==18)
         {

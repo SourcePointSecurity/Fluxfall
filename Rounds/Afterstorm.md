@@ -1,6 +1,6 @@
 # Afterstorm guns and armor
 
-[Player guide](../Docs/Handbook/Afterstorm.md) · Rendered examples
+[Player guide](../Afterstorm.md) · [Rendered examples](../Previews/Afterstorm.md)
 
 After compiling FluxEditor, run `python -B Rounds/VerifyTogether.py --workers 1 --only AfterstormGunsCheck ArmorerCheck BrandsCheck BrandCharmCheck` from the project root. The editor fixtures use disposable profiles. Read the fresh per-case logs in `Saved/Verification` for failures.
 

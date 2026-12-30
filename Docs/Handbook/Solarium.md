@@ -1,6 +1,6 @@
 # Solarium | A sword, a beacon and two spell trees
 
-[Compare operators](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Crew.html) · [Plan a spell pair](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Spellbook.html)
+[Compare operators](https://sourcepointsecurity.github.io/Fluxfall/guide/#operators) · [Plan a spell pair](https://sourcepointsecurity.github.io/Fluxfall/guide/#spells)
 
 Pick Kora or Vale on the flight deck, or press D-pad left or J to open Crew in combat. Use Y / C to go forward and LB / V to go back. Each operator has a separate budget. One point is available at the start and warden shards raise it to nine. Buy the talent above a locked one first. Train twice to max a talent. Use RB / K for advanced choices at 3, 6 and 9 shards. Switching operators ends the current power and carries over the remaining cooldown fraction.
 
@@ -37,3 +37,7 @@ Open G or hold LT and tap D-pad up. Cycle Y or C, bind LT or U and RT or P. Cast
 * Open View or Backspace to track one focus. The first natural kill of a matching species each sector grants one step. Once per sector the tracked target or a qualifying first boss reward adds one bonus. A retry cannot repeat either. Four steps unlock a focus. Pack Bell still requires just Prism Fork, Ember Snare and Squall. Tracking and equipping are separate actions.
 
 Each school earns its own points. Spend seven ranks including the prerequisite before choosing an active form. Twelve points let you reach one capstone. Try both casting orders. Hitting the same enemy with two different schools can create a reaction, and the second hit determines its damage. Each of the six schools has an independent cooldown. Swapping a slot will not reset a timer.
+
+## Development
+
+[Unreal captures](../Albums/Solarium.md) and [verification](../../Rounds/Solarium.md)

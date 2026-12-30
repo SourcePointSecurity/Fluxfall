@@ -9,10 +9,10 @@ namespace Heirloom
  FRecord Inspect(const UFluxSave& P)
  {
   FRecord R;
-  bool Seen[AfterstormBook::End]{},Family[Models]{};
+  bool Seen[Arsenal::End]{},Family[Models]{};
   int Guns=0,Variants=0,Best=0,Books=0,Seals=0;
   for(const int I:P.Owned){
-   if(I<0||I>=P.GunCount()||I>=AfterstormBook::End||Seen[I])continue;
+   if(I<0||I>=P.GunCount()||I>=Arsenal::End||Seen[I])continue;
    Seen[I]=true;++Guns;
    const int M=P.Gun(I).Model;
    if(M>=0&&M<Models&&!Family[M]){Family[M]=true;++Variants;}
@@ -24,10 +24,10 @@ namespace Heirloom
   // Original catalog goals remain stable as later collections grow.
   R.Add(0,Guns,3); R.Add(1,P.HonorClaims&1,1); R.Add(2,(P.HonorClaims>>1)&1,1); R.Add(3,Best,12);
   R.Add(4,Guns,40); R.Add(5,P.BossKills,6); R.Add(6,Books,6); R.Add(7,Seals,4);
-  const int VeteranModels=P.OriginalAwards&1?47:P.OriginalAwards&4?53:Models;
-  const int VeteranGuns=P.OriginalAwards&2?400:P.OriginalAwards&8?448:AfterstormBook::End;
+  const int VeteranModels=P.OriginalAwards&1?47:P.OriginalAwards&4?53:P.OriginalAwards&16?57:P.OriginalAwards&64?61:P.OriginalAwards&256?Arsenal::FirstModel:Models;
+  const int VeteranGuns=P.OriginalAwards&2?400:P.OriginalAwards&8?448:P.OriginalAwards&32?480:P.OriginalAwards&128?512:P.OriginalAwards&512?Arsenal::First:Arsenal::End;
   R.Add(8,Variants,Variants<Models?VeteranModels:Models);R.Add(9,Guns,200);R.Add(10,Best,100);
-  R.Add(11,Guns,Guns<AfterstormBook::End?VeteranGuns:AfterstormBook::End);
+  R.Add(11,Guns,Guns<Arsenal::End?VeteranGuns:Arsenal::End);
   return R;
  }
  struct FBadge
@@ -47,10 +47,10 @@ namespace Heirloom
   {TEXT("Breaker"),TEXT("Defeat 6 campaign wardens."),TEXT("Gauntlet duels are practice."),"401204264866846240 134373 254565 4043"},
   {TEXT("Sixth sense"),TEXT("Reach MK 5 in 6 schools."),TEXT("Each cast earns school XP."),"4048 1276 1672 42232546656342"},
   {TEXT("Night watch"),TEXT("Find all 4 elite sigils."),TEXT("Hunt Vanguard elites from sector 6."),"042241628466482604 2442644624 4042 4648"},
-  {TEXT("Polyphony"),TEXT("Own all 57 weapon models."),TEXT("Variants count once per family."),"0440844804 2325 4246 6365"},
+  {TEXT("Polyphony"),TEXT("Own all 134 weapon models."),TEXT("Variants count once per family."),"0440844804 2325 4246 6365"},
   {TEXT("Meridian"),TEXT("Collect 200 weapons."),TEXT("Keep one of every new find."),"0440844804 4048 0484 22426266462622"},
   {TEXT("Sun lance"),TEXT("Reach MK 100 on one weapon."),TEXT("Masterclass opens at MK 12."),"40246440 4448 15365575 0223 8263"},
-  {TEXT("Crown jewel"),TEXT("Collect 480 weapons   /   100%."),TEXT("Last weapon enters drops at LV 974."),"0233405382662602 3442544634 274867"}
+  {TEXT("Crown jewel"),TEXT("Collect 1,120 weapons   /   100%."),TEXT("Last weapon enters drops at LV 1200."),"0233405382662602 3442544634 274867"}
  };
  static FLinearColor Metal(int Id)
  {

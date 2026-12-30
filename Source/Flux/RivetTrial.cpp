@@ -9,6 +9,10 @@
 
 void FluxRivetArtTrial(AField& F,float Previous)
 {
+    if(FParse::Param(FCommandLine::Get(),TEXT("FluxShoulder"))){
+        extern void FluxShoulderTrial(AField&,float);
+        FluxShoulderTrial(F,Previous);return;
+    }
     struct FGallery
     {
         TWeakObjectPtr<AField> Owner;
@@ -146,6 +150,11 @@ bool FRivetMotionCheck::RunTest(const FString&)
         const auto Seat=Rivet::Ports[I];
         TestTrue(TEXT("outside receiver"),Seat.Y>0&&Seat.Y<14&&Seat.Z<9);
         Rivet::FCycle Cycle;Cycle.Press(I,.3f);
+        TestEqual(TEXT("Each wheel feed retains fired brass"),Cycle.Held,Seat.Feed==Rivet::EFeed::Hold?1:0);
+        if(Seat.Feed==Rivet::EFeed::Belt){
+            const auto Case=Rivet::Launch(I,41,false),Link=Rivet::Launch(I,42,true);
+            TestTrue(TEXT("Link tumbles underneath its case"),Case.Up>0&&Link.Up<0&&Case.Side>Link.Side);
+        }
         for(int J=0;J<144;++J)
         {
             Cycle.Step(.01f);

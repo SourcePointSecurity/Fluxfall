@@ -66,7 +66,9 @@ FString FCompanionMenu::Lock(const UFluxSave& P,int Form,int Gift)
 bool FCompanionMenu::Input(AField& F,APlayerController& PC,bool Accept)
 {
  auto Press=[&](FKey Pad,FKey Key){return PC.WasInputKeyJustPressed(Pad)||PC.WasInputKeyJustPressed(Key);};
- const bool Toggle=Press(EKeys::Gamepad_RightThumbstick,EKeys::N);
+ if(F.Rituals.Review.Active())return false;
+ const bool Toggle=Press(EKeys::Gamepad_RightThumbstick,EKeys::N)||
+  (Open?SpellDesk::Back.Hit(F.Pointer):SpellDesk::Forms.Hit(F.Pointer));
  const bool Back=Press(EKeys::Gamepad_FaceButton_Right,EKeys::Escape)||Press(EKeys::Gamepad_Special_Right,EKeys::Tab)||
    PC.WasInputKeyJustPressed(EKeys::G)||PC.WasInputKeyJustPressed(EKeys::I);
  auto& P=*F.P;
@@ -76,10 +78,20 @@ bool FCompanionMenu::Input(AField& F,APlayerController& PC,bool Accept)
   Row=P.WolfForm();Gift=P.WolfGift();
   Notice.Reset();Open=true;FluxSound(F.GetWorld(),284);return true;
  }
+ for(int I=0;I<3&&!Back&&!Toggle;++I){
+  if(SpellDesk::Form(I).Hit(F.Pointer)){
+   Row=I;Gift=P.WolfForm()==Row?P.WolfGift():0;
+   Notice.Reset();FluxSound(F.GetWorld(),284);return true;
+  }
+  if(SpellDesk::Gift(I).Hit(F.Pointer)){
+   Gift=I;Notice.Reset();FluxSound(F.GetWorld(),284);return true;
+  }
+ }
+ Accept|=SpellDesk::Select.Hit(F.Pointer);
  MoonBond::Input Keys{Back||Toggle,
   Press(EKeys::Gamepad_DPad_Up,EKeys::Up),Press(EKeys::Gamepad_DPad_Down,EKeys::Down),
   Press(EKeys::Gamepad_DPad_Left,EKeys::Left),Press(EKeys::Gamepad_DPad_Right,EKeys::Right),
-  Accept,Press(EKeys::Gamepad_FaceButton_Left,EKeys::R)};
+  Accept,Press(EKeys::Gamepad_FaceButton_Left,EKeys::R)||SpellDesk::Remove.Hit(F.Pointer)};
  const auto Cmd=Keys.Resolve(Row,Gift);
  using Act=MoonBond::Action;
  if(Cmd==Act::Close){Open=false;return true;}
@@ -90,6 +102,7 @@ bool FCompanionMenu::Input(AField& F,APlayerController& PC,bool Accept)
   FluxSound(F.GetWorld(),284);return true;
  }
  const auto R=P.Bond();
+ if(P.ReadOnly()){Notice=TEXT("Protected profile. You can browse forms.");return true;}
  if((F.Practice&&!F.Proof.Active)||F.Proof.Leaving){Notice=TEXT("Return to the campaign to change your companion.");return true;}
  if(Cmd==Act::Track||(Cmd==Act::Pick&&!R.Own(Row))){
   if(F.Proof.Active){Notice=TEXT("Return to the campaign to track finds.");return true;}

@@ -180,6 +180,7 @@ void FFireRejoin::Read(AField& F,APlayerController& PC)
 
 void FFireRejoin::CancelActions(AField& F)
 {
+ F.Arts.Grip.Cancel();
  // Cancel a pending release before any weapon sees the synthetic zero.
  // Cancel retains already launched projectiles. A clean neutral sample
  // re-arms a simultaneous fresh mouse press, including belt and fan actions.

@@ -1,5 +1,6 @@
 #include "JourneyHub.h"
 #include "Continuity.h"
+#include "PetBond.h"
 #include "Field.h"
 #include "Hero.h"
 #include "AudioFX.h"
@@ -116,7 +117,7 @@ void FJourneyHub::Begin(AField& F)
     for(int32 Id=0;Id<FluxJourney::Count;++Id)
         if(Id==F.P->JourneyId||!F.JourneyFiles[Id])
             F.JourneyFiles[Id]=Preview(F,Id);
-    FluxSound(F.GetWorld(),13);
+    FluxSound(F.GetWorld(),FluxAcoustic::Navigation);
 }
 bool FJourneyHub::Choose(AField& F)
 {
@@ -140,7 +141,19 @@ bool FJourneyHub::Choose(AField& F)
     F.SaveFail=Next->ReadOnly();
     if(!Next->CampaignSeed)
     {
+        // Empty previews stay empty until explicitly selected. Once a seed or
+        // checkpoint exists, both equipped partners and solo play are honored.
+        FieldPet::Enroll(*Next);
         Next->CampaignSeed=F.Test||F.Automation?757+Next->JourneyId:FMath::RandRange(1,MAX_int32-1);
+#if !UE_BUILD_SHIPPING
+        // Optional opening-roster sweep. Only the random seed changes. Each
+        // case must still enter an empty slot, choose its crew and deploy.
+        if(F.Test&&F.TrialMode&&!F.Automation&&FParse::Param(FCommandLine::Get(),TEXT("FluxHarborRun"))){
+            int32 Sample=0;
+            if(FParse::Value(FCommandLine::Get(),TEXT("FluxHarborWorld="),Sample)&&Sample>0&&Sample<MAX_int32)
+                Next->CampaignSeed=Sample;
+        }
+#endif
         if(!F.Test&&!F.Automation)F.Store();
     }
     F.Seed=Next->CampaignSeed;
@@ -187,14 +200,14 @@ bool FJourneyHub::Input(AField& F,APlayerController& PC,bool Confirm,float Dt)
     for(int32 Id=0;Id<FluxJourney::Count;++Id){
         if(!F.Pointer.Hit(52+398*Id,153,380,426))continue;
         if(Id==Screen.Selected)Confirm=true;
-        else{Screen.Selected=Id;Screen.Notice=0;FluxSound(F.GetWorld(),13);return true;}
+        else{Screen.Selected=Id;Screen.Notice=0;FluxSound(F.GetWorld(),FluxAcoustic::Navigation);return true;}
     }
     Confirm|=F.Pointer.Hit(483,657,315,60);
     const bool Earlier=Key(EKeys::Gamepad_DPad_Left)||Key(EKeys::Gamepad_LeftShoulder)||
         Key(EKeys::Left)||Key(EKeys::Gamepad_DPad_Up)||Key(EKeys::Up);
     const bool Later=Key(EKeys::Gamepad_DPad_Right)||Key(EKeys::Gamepad_RightShoulder)||
         Key(EKeys::Right)||Key(EKeys::Gamepad_DPad_Down)||Key(EKeys::Down);
-    if(Screen.Shift(Earlier,Later))FluxSound(F.GetWorld(),13);
+    if(Screen.Shift(Earlier,Later))FluxSound(F.GetWorld(),FluxAcoustic::Navigation);
     else if(Confirm&&Choose(F))Close(F,PC);
     return true;
 }
@@ -313,6 +326,8 @@ void FJourneyHub::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
 
 namespace LaunchGate
 {
+    constexpr FluxTitle::FRect Range{839,587,389,49};
+    constexpr FluxTitle::FRect TryBuild{442,587,385,49};
     static FluxTitle::FRect Card(int32 Page,int32 Id)
     {
         if(Page)return {52.f+598*(Id%2),158.f+87*(Id/2),578,76};
@@ -323,7 +338,7 @@ void AField::GateInput(APlayerController& PC)
 {
     using Action=FluxTitle::EAction;
     auto Press=[&](FKey Key){return PC.WasInputKeyJustPressed(Key);};
-    auto TickSound=[&](){FluxSound(GetWorld(),13);};
+    auto TickSound=[&](){FluxSound(GetWorld(),FluxAcoustic::Navigation);};
     const bool RemoveKey=Press(EKeys::Gamepad_FaceButton_Left)||Press(EKeys::Delete);
     if(Journey.DeletePrompt){
         const bool CancelDelete=Press(EKeys::Escape)||Press(EKeys::Gamepad_FaceButton_Right)||
@@ -356,9 +371,47 @@ void AField::GateInput(APlayerController& PC)
     if(Press(EKeys::Gamepad_RightThumbstick)||Press(EKeys::I)||Pointer.Click(Action::Invert)){
         Tune[4]=Tune[4]<0.f?1.f:-1.f;Options(true);TickSound();return;
     }
+    if(!GatePage&&(Press(EKeys::Gamepad_LeftThumbstick)||Press(EKeys::L)||Pointer.Hit(52,587,382,49))){
+        Lighthouse.Start(*this,PC);TickSound();return;
+    }
+    const auto Rng=LaunchGate::Range;
+    const auto Mine=LaunchGate::TryBuild;
+    const bool CopyKey=Press(EKeys::Gamepad_FaceButton_Top)||Press(EKeys::R)||
+        (!GatePage&&Pointer.Hit(Mine.X,Mine.Y,Mine.W,Mine.H))||
+        (GatePage==1&&Pointer.Hit(Rng.X,Rng.Y,Rng.W,Rng.H));
+    auto FindOperator=[&](){
+        int32 Preferred=P->JourneyId==GateMode?FMath::Max(0,P->ProfileSlot):0;
+        GateSlot=Preferred;
+        for(int J=0;J<FluxJourney::ProfilesPerMode;++J){
+            int32 Candidate=(Preferred+J)%FluxJourney::ProfilesPerMode;
+            auto* File=PreviewSlot(GateMode,Candidate);
+            if(File&&File->CampaignSeed&&!File->ReadOnly()){GateSlot=Candidate;break;}
+        }
+        Journey.Notice.Reset();Journey.StickReady=false;Journey.GateDirection=0;
+        Quick.Fence(*this,PC);TickSound();
+    };
+    if(!GatePage&&CopyKey){
+        GatePage=2;FindOperator();return;
+    }
+    if(GatePage==2){
+        const int32 StepMode=int32(Press(EKeys::Gamepad_RightShoulder)||Press(EKeys::E)||Pointer.Hit(1001,587,227,49))-
+            int32(Press(EKeys::Gamepad_LeftShoulder)||Press(EKeys::Q)||Pointer.Hit(52,587,227,49));
+        if(StepMode){
+            GateMode=(GateMode+StepMode+FluxJourney::Count)%FluxJourney::Count;
+            FindOperator();return;
+        }
+    }
+    if(!GatePage&&(Press(EKeys::Gamepad_FaceButton_Left)||Press(EKeys::T)||Pointer.Hit(Rng.X,Rng.Y,Rng.W,Rng.H))){
+        Journey.StickReady=false;
+        Journey.Notice.Reset();
+        Deck.Hide(*this,true);
+        Quick.Fence(*this,PC);
+        Proof.Enter(*this,true);
+        TickSound();return;
+    }
     const int32 Count=GatePage?FluxJourney::ProfilesPerMode:FluxJourney::Count;
     int32& Pick=GatePage?GateSlot:GateMode;
-    const int32 Stride=GatePage?2:1;
+    const int32 RowStride=GatePage?2:1;
     const float X=float(PadFeel.MoveRaw.X),Y=float(PadFeel.MoveRaw.Y);
     const float Strength=FMath::Max(FMath::Abs(X),FMath::Abs(Y));
     int32 Step=0;
@@ -366,7 +419,7 @@ void AField::GateInput(APlayerController& PC)
         Journey.StickReady=true;
         Journey.GateDirection=0;
     }else if(Journey.StickReady&&Strength>.64f){
-        const int32 Direction=FMath::Abs(X)>FMath::Abs(Y)?(X<0?-1:1):(Y>0?-Stride:Stride);
+        const int32 Direction=FMath::Abs(X)>FMath::Abs(Y)?(X<0?-1:1):(Y>0?-RowStride:RowStride);
         const bool Repeat=Direction==Journey.GateDirection;
         if(!Repeat||GateClock>=Journey.GateRepeat){
             Step=Direction;
@@ -376,17 +429,17 @@ void AField::GateInput(APlayerController& PC)
     }
     if(Press(EKeys::Left)||Press(EKeys::Gamepad_DPad_Left))Step=-1;
     if(Press(EKeys::Right)||Press(EKeys::Gamepad_DPad_Right))Step=1;
-    if(Press(EKeys::Up)||Press(EKeys::Gamepad_DPad_Up))Step=-Stride;
-    if(Press(EKeys::Down)||Press(EKeys::Gamepad_DPad_Down))Step=Stride;
+    if(Press(EKeys::Up)||Press(EKeys::Gamepad_DPad_Up))Step=-RowStride;
+    if(Press(EKeys::Down)||Press(EKeys::Gamepad_DPad_Down))Step=RowStride;
     if(Step){
         Pick=(Pick+Count+Step)%Count;
         Journey.Notice.Reset();TickSound();
     }
     bool Chosen=Press(EKeys::Gamepad_FaceButton_Bottom)||Press(EKeys::Enter)||Press(EKeys::SpaceBar)||Pointer.Hit(548,659,490,48);
-    bool RequestDelete=GatePage&&RemoveKey;
+    bool RequestDelete=GatePage==1&&RemoveKey&&!CopyKey;
     for(int32 Id=0;Id<Count;++Id){
         const auto R=LaunchGate::Card(GatePage,Id);
-        if(GatePage&&Pointer.Hit(R.X+467,R.Y+15,98,46)){
+        if(GatePage==1&&!CopyKey&&Pointer.Hit(R.X+467,R.Y+15,98,46)){
             const auto* Target=PreviewSlot(GateMode,Id);
             if(Target&&Target->CampaignSeed&&!Target->ReadOnly()){
                 Pick=Id;RequestDelete=true;break;
@@ -403,6 +456,17 @@ void AField::GateInput(APlayerController& PC)
             Journey.DeletePrompt=true;
             Journey.DeleteReady=GateClock+.36f;
             Quick.Fence(*this,PC);
+        }
+        TickSound();return;
+    }
+    if(GatePage&&((GatePage==2&&Chosen)||CopyKey)){
+        auto* Slot=PreviewSlot(GateMode,GateSlot);
+        if(!Slot||Slot->ReadOnly())Journey.Notice=TEXT("This checkpoint is protected.");
+        else if(!Slot->CampaignSeed)Journey.Notice=TEXT("Empty slot. Choose an operator or use X on the title for loan gear.");
+        else{
+            Journey.Notice.Reset();Journey.StickReady=false;Deck.Hide(*this,true);
+            Quick.Fence(*this,PC);
+            Proof.Enter(*this,false,false,Slot);
         }
         TickSound();return;
     }
@@ -437,7 +501,7 @@ void FJourneyHub::DrawGate(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
         White(.95f,.98f,1.f),Soft(.48f,.64f,.79f),Grid(.068f,.122f,.175f),Danger(1.f,.34f,.16f);
     const FLinearColor Tints[]={FLinearColor(.19f,.96f,.80f),FLinearColor(.64f,.49f,1.f),FLinearColor(1.f,.45f,.13f)};
     const FLinearColor Active=Tints[F.GateMode];
-    const bool Slots=F.GatePage!=0;
+    const bool Slots=F.GatePage!=0,MyRange=F.GatePage==2;
     const float Intro=F.Tune[6]>.5f?FMath::Clamp(F.GateClock/.62f,0.f,1.f):1.f;
     HUD.DrawRect(Ink,0,0,Canvas.SizeX,Canvas.SizeY);
     Box(0,0,1280*Intro,5,Active);
@@ -448,13 +512,13 @@ void FJourneyHub::DrawGate(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
         Stroke(59-6*J,Y-3,54-6*J,Y+13,Tint,11);
     }
     Label(TEXT("FLUXFALL"),145,27,81,White);
-    Label(TEXT("1.2"),496,68,16,Soft,true);
+    Label(TEXT("1.2.1"),504,68,16,Soft,true);
     Label(TEXT("01    MODE"),705,48,17,Slots?Soft:Active);
     Label(TEXT("02    SAVE SLOT"),855,48,17,Slots?Active:Soft);
-    Label(TEXT("03    OPERATOR"),1060,48,17,Soft);
+    Label(MyRange?TEXT("03    RANGE"):TEXT("03    OPERATOR"),1060,48,17,Soft);
     Box(705,78,513,2,Grid);
     Box(Slots?855:705,78,Slots?145:100,3,Active);
-    Label(Slots?FString(Title(F.GateMode)).ToUpper()+TEXT("    /    CHOOSE A SLOT"):FString(TEXT("CHOOSE A MODE")),705,94,23,White);
+    Label(Slots?FString(Title(F.GateMode)).ToUpper()+(MyRange?TEXT("    /    PRACTICE"):TEXT("    /    CHOOSE A SLOT")):FString(TEXT("CHOOSE A MODE")),705,94,23,White);
     const TCHAR* Tags[]={TEXT("STORY"),TEXT("TARGET LOOT"),TEXT("ENDURANCE")};
     const TCHAR* First[]={TEXT("Follow the signal through the city."),TEXT("Hunt a weapon. Raid a dungeon."),TEXT("Hold your ground against the tide.")};
     const TCHAR* Second[]={TEXT("Defeat each sector's boss."),TEXT("Bring down the strongholds."),TEXT("Resupply between assaults.")};
@@ -473,9 +537,11 @@ void FJourneyHub::DrawGate(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
             const bool Used=Save&&Save->CampaignSeed;
             Box(X,Y,65,H,Picked?Hue:Grid);
             Label(FString::Printf(TEXT("%02d"),Id+1),X+32,Y+20,27,Picked?Ink:White,true);
-            Label(Used?Crew::Name(Save->Hero):Protected?TEXT("Unavailable"):TEXT("New operator"),X+86,Y+9,23,White);
-            Label(Protected?TEXT("Protected checkpoint"):Used?FString::Printf(TEXT("Level %d    /    Sector %d    /    %d weapons"),Save->Level,Save->Wave,Save->Owned.Num()):FString(TEXT("Start a new build")),X+86,Y+42,17,Protected?Danger:Soft);
-            if(Used&&!Protected){
+            Label(Used?FString::Printf(TEXT("%s    /    %s"),Crew::Name(Save->Hero),*Save->CallingName()):FString(Protected?TEXT("Unavailable"):MyRange?TEXT("Empty slot"):TEXT("New operator")),X+86,Y+9,22,White);
+            Label(Protected?TEXT("Protected checkpoint"):Used?FString::Printf(TEXT("Level %d    /    Sector %d    /    %d weapons"),Save->Level,Save->Wave,Save->Owned.Num()):FString(MyRange?TEXT("Deploy an operator here first"):TEXT("Start a new build")),X+86,Y+42,17,Protected?Danger:Soft);
+            if(MyRange){
+                Label(Protected?TEXT("LOCKED"):Used?TEXT("TRY  >"):TEXT("--"),X+516,Y+26,17,Protected?Danger:Used?Hue:Soft,true);
+            }else if(Used&&!Protected){
                 const bool OverDelete=F.Pointer.Over(X+467,Y+15,98,46);
                 Box(X+467,Y+15,98,46,OverDelete?Danger:Ink);
                 Label(TEXT("X  Delete"),X+516,Y+27,16,OverDelete?Ink:Danger,true);
@@ -494,7 +560,39 @@ void FJourneyHub::DrawGate(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
             Label(Picked?TEXT("SELECTED"):TEXT(">"),X+306,Y+384,16,Picked?White:Soft,true);
         }
     }
-    Label(Notice.IsEmpty()?FString(Slots?TEXT("Each slot keeps its own operator, gear and progress."):TEXT("Use the left stick, D-pad or arrow keys to move. Click a card to select it.")):Notice,640,602,20,Notice.IsEmpty()?Soft:Danger,true);
+    if(MyRange){
+        for(int I=0;I<2;++I){
+            const float X=I?1001.f:52.f;
+            Box(X,587,227,49,F.Pointer.Over(X,587,227,49)?Grid:Raised);
+            Label(I?TEXT("RB / E    Next mode"):TEXT("LB / Q    Prior mode"),X+113,600,17,White,true);
+        }
+        Label(Notice.IsEmpty()?FString(TEXT("Practice with a copy. Your operator and gear stay saved.")):Notice,640,603,17,Soft,true);
+    }else if(Slots){
+        Label(Notice.IsEmpty()?FString(TEXT("Each slot has its own operator, gear and progress.")):Notice,52,602,18,Notice.IsEmpty()?Soft:White);
+        const auto Rng=LaunchGate::Range;
+        const bool Over=F.Pointer.Over(Rng.X,Rng.Y,Rng.W,Rng.H);
+        Box(Rng.X,Rng.Y,Rng.W,Rng.H,Over?Tints[0]:Raised);
+        Label(TEXT("Y / R   Try this slot at the range"),Rng.Center(),600,18,Over?Ink:White,true);
+    }else{
+        Label(TEXT("Stick, D-pad or arrows to move"),965,99,16,Soft);
+        const bool Read=F.Pointer.Over(52,587,382,49);
+        Box(52,587,382,49,Read?Tints[0]:Raised);
+        Box(52,587,4,49,Tints[0]);
+        Label(TEXT("L3 / L    Field Guide"),243,589,19,Read?Ink:White,true);
+        Label(TEXT("Controls    /    Class powers    /    Enemies"),243,612,15,Read?Ink:Tints[0],true);
+        const auto Mine=LaunchGate::TryBuild;
+        const bool Over=F.Pointer.Over(Mine.X,Mine.Y,Mine.W,Mine.H);
+        Box(Mine.X,Mine.Y,Mine.W,Mine.H,Over?Tints[1]:Raised);
+        Box(Mine.X,Mine.Y,4,Mine.H,Tints[1]);
+        Label(TEXT("Y / R    Train my operator"),Mine.Center(),589,19,Over?Ink:White,true);
+        Label(TEXT("Practice with a saved build"),Mine.Center(),614,14,Over?Ink:Tints[1],true);
+        const auto Rng=LaunchGate::Range;
+        const bool Hover=F.Pointer.Over(Rng.X,Rng.Y,Rng.W,Rng.H);
+        Box(Rng.X,Rng.Y,Rng.W,Rng.H,Hover?Tints[0]:Raised);
+        Box(Rng.X,Rng.Y,4,Rng.H,Tints[0]);
+        Label(TEXT("X / T    Practice Range"),Rng.Center(),589,19,Hover?Ink:White,true);
+        Label(TEXT("All weapons    /    No save slot needed"),Rng.Center(),614,14,Hover?Ink:Tints[0],true);
+    }
     Box(0,646,1280,1,Grid);
     auto Button=[&](float X,float W,const FString& Caption,FLinearColor Color,bool Primary=false){
         const bool Bright=Primary||F.Pointer.Over(X,659,W,48);
@@ -504,7 +602,7 @@ void FJourneyHub::DrawGate(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
     };
     Button(52,208,TEXT("VIEW / O    Settings"),Active);
     Button(272,264,F.Tune[4]<0?TEXT("R3 / I    Invert Y    ON"):TEXT("R3 / I    Invert Y    OFF"),Active);
-    Button(548,490,Slots?TEXT("A / ENTER    Choose operator"):TEXT("A / ENTER    Choose save slot"),Active,true);
+    Button(548,490,MyRange?TEXT("A / ENTER    Practice with copy"):Slots?TEXT("A / ENTER    Choose operator"):TEXT("A / ENTER    Choose save slot"),Active,true);
     Button(1050,196,Slots?TEXT("B / ESC    Back"):TEXT("B / ESC    Exit"),Slots?Active:Danger);
     if(DeletePrompt){
         HUD.DrawRect(FLinearColor(0,0,0,.8f),0,0,Canvas.SizeX,Canvas.SizeY);

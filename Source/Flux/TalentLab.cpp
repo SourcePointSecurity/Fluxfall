@@ -1,3 +1,4 @@
+#include "ArsenalBook.h"
 #include "TalentDeck.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Progress.h"
@@ -21,10 +22,10 @@ bool FFluxBoardProfile::RunTest(const FString&)
   return Copy;
  };
  auto* P=NewObject<UFluxSave>();
- const int OldCount=AfterstormBook::First,Total=AfterstormBook::End;
- if(!TestTrue(TEXT("training dimensions and first points"),OldCount==448&&Total==480&&P->WeaponTraining.Num()==Total&&
+ const int OldCount=AfterstormBook::First,Total=Arsenal::End;
+ if(!TestTrue(TEXT("training dimensions and first points"),OldCount==448&&Total==1120&&P->WeaponTraining.Num()==Total&&
   P->PlateRank(0)==1&&Points(*P,Plate,0)==2&&Free(*P,Specialization,0)==0&&Free(*P,Weapon,0)==1&&
-  Free(*P,Operator,0)==1&&Free(*P,Spell,0)==1&&Points(*P,Weapon,479)==0))return false;
+  Free(*P,Operator,0)==1&&Free(*P,Spell,0)==1&&Points(*P,Weapon,559)==0&&Points(*P,Weapon,1119)==0))return false;
  // Simulate the 1.0 save shape including a malformed tail and repeated IDs.
  for(int Mode=0;Mode<3;++Mode){
   P=NewObject<UFluxSave>();P->JourneyId=Mode;P->Level=650;P->Shards=20;P->Wave=309;
@@ -161,6 +162,7 @@ bool FFluxBoardProfile::RunTest(const FString&)
   P->WeaponTraining[1]==0&&!P->OperatorTraining[0]&&Spent(P->OperatorTraining[1])<=Limit&&P->ArmorTraining.Num()==10&&
   P->SpellTraining.Num()==8&&P->SpellTraining[1]==1&&P->SpellTraining[0]==0&&P->SpellTraining[7]==0))return false;
  UE_LOG(LogTemp,Display,TEXT("Training profile PASS owners=%d commits=%d linked=%d families=%d legacy=6 modes=3 awakenings=8"),Count,Commits,LinkedCount,FamilyHits);
- return Count==523&&Commits==1569&&LinkedCount==Total&&FamilyHits==Total;
+ const int Expected=3+Crew::Count+Total+UFluxSave::SchoolCount+UndertowPlate::Count;
+ return TestTrue(TEXT("Every owner, route, linked pair and weapon family"),Count==Expected&&Commits==3*Expected&&LinkedCount==Total&&FamilyHits==Total);
 }
 #endif

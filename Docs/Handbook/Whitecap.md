@@ -1,6 +1,6 @@
 # Whitecap • ice lanes and surveys
 
-New campaigns draw from 138 district plans. Sixteen of them have ice lanes and heaters. Each deck has every plan once. Your current sector keeps its old layout until you move on. The [atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Atlas.html) lets you compare two sample routes.
+New campaigns draw from 350 district plans. Sixteen of them have ice lanes and heaters. Each deck has every plan once. Your current sector keeps its old layout until you move on. The [atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas) lets you compare two sample routes.
 
 ## Moving on ice
 
@@ -30,3 +30,7 @@ After scanning at least once, open the map and use LB or Q to preview your rewar
 | Alloy from sector 10 | 16 | 32 | 54 |
 
 Calibration increases an existing roll. Its ceiling is 5 + twice the quality index + one per 15 levels up to three. At quality index 4 and level 100, 15 capacity points become 16 (+25.5% to +27.2%). Three scans in this example buy only one point. The receipt shows the actual change, flags overflow and disables unavailable options. Researching another alternate still uses the same secondary magnitude.
+
+## Development
+
+[See the in-engine gallery](../Albums/Whitecap.md) · [Read the verification notes](../../Rounds/Whitecap.md)

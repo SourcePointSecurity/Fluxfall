@@ -34,3 +34,8 @@ When a Medic perk already resets evade on Heal, Quickstep banks the two-second t
 ## Reading your charge
 
 Once a sequence is full and your ability is ready, your character briefly raises the wrist dial when standing still with no nearby enemies. A trigger pull returns your hand to the gun and fires. Aiming, moving, taking damage, casting, reloading or using paired pistols takes priority. The hint beside XP stays available throughout combat. No extra button is needed.
+
+## Development
+
+[See the release effects, specialist gloves and sight pictures](../Albums/Lens.md)
+

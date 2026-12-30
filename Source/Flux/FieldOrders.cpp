@@ -91,7 +91,7 @@ void FFieldOrders::Scout(AField& F)
         const auto& B=F.Bots[I];
         auto& C=Pool[I];
         C.Type=B.Type;
-        if(!IsValid(B.Actor)||B.HP<=0||B.Max<=0||B.Boss()||B.Flying()||B.Patrol.Kind||(B.Caravan.Kind||B.Court.Kind)||B.Cloaked||
+        if(!IsValid(B.Actor)||B.HP<=0||B.Max<=0||B.Boss()||B.Flying()||B.Maneuver.Custom()||B.Patrol.Kind||(B.Giant||B.Shell||B.Caravan.Kind||B.Court.Kind)||B.Cloaked||
             B.Guard>0||B.Disrupt>0||B.Stun>0||B.Wind>0||B.Dash>0||B.Strike>.1f||B.EvadeTime>0)continue;
         C.Idle=true;C.Hull=B.HP/B.Max;
         C.Distance=float(FVector::Dist2D(B.Pos,Player));

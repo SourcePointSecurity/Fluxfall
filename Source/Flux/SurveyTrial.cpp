@@ -1,4 +1,5 @@
 #include "ZephyrCards.h"
+#include "CausewayRules.h"
 #include "CisternCards.h"
 #include "Field.h"
 #include "Campaign.h"
@@ -67,7 +68,7 @@ void FluxSurveyTrial(AField& F,float Previous)
  if(At(.14f)){
   P.CampaignSeed=F.Seed=757;P.Level=100;P.Equip(0);P.CacheWave=0;
   for(Sector=11;Sector<=80;Sector++)
-   if(const int Card=Zephyr::Card(uint32(F.Seed)+7919u*uint32(Sector),Sector);Card>=Whitecap::First&&Card<Railhead::First&&
+   if(const int Card=Rainfront::Card(uint32(F.Seed)+7919u*uint32(Sector),Sector);Card>=Whitecap::First&&Card<Railhead::First&&
       FluxRun::SummitSlot(F.Seed,Sector)==INDEX_NONE&&FluxRun::SummitSlot(F.Seed,Sector+1)==INDEX_NONE)break;
   if(Sector>80){Stop(false);return;}
   P.Wave=Sector;auto& R=P.Rolls[0];R.Quality=4;R.Primary=1;R.Secondary=3;R.FirstValue=15;R.SecondValue=8;

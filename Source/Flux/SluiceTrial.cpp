@@ -79,7 +79,9 @@ void FluxSluiceTrial(AField& F,float Previous)
  Axis(EKeys::Gamepad_LeftTriggerAxis,LT);
  Axis(EKeys::Gamepad_RightTriggerAxis,T>7.25f&&T<7.39f);
  if(At(.14f)){
-  F.Ready=true;P.CampaignSeed=F.Seed=757;P.Level=110;P.Equip(0);P.EquipSpell(0,5);
+  // On the 350-card deck these are ordinary visits in order (114, 231, 311).
+  // A Summit now occupies seed 757's first inlet, so the next turn would rewind.
+  F.Ready=true;P.CampaignSeed=F.Seed=758;P.Level=110;P.Equip(0);P.EquipSpell(0,5);
   P.GunXP[0]=0;P.Alloy=0;
   Launch(128);Earlier=Q.Rig[0];
  }

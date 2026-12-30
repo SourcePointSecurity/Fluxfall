@@ -60,9 +60,9 @@ void FluxPetMenuTrial(AField& F,float Previous)
  auto Spent=[&](int Id){return FieldPet::Spent(FieldPet::Code(P,Id));};
  if(At(.19f)){
   Check(!F.Ready&&P.PetSlot==0,TEXT("untouched starter"));
-  for(int Id=1;Id<=5;++Id)Check(FPetDesk::Picture(Id)!=nullptr,TEXT("companion portrait"));
+  for(int Id=1;Id<=FieldPet::Count;++Id)Check(FPetDesk::Picture(Id)!=nullptr,TEXT("companion portrait"));
   F.Ready=true;P.CampaignSeed=F.Seed=757;P.Level=7;
-  FieldPet::Repair(P);P.PetXP.Init(FieldPet::MaxXP,5);
+  FieldPet::Repair(P);P.PetXP.Init(FieldPet::MaxXP,FieldPet::Count);
   F.Sector();F.Spawn=999;F.Anomaly=0;
   for(auto& V:F.Bots)V.Stun=55;
   S.Before=P.Points(0);
@@ -93,7 +93,7 @@ void FluxPetMenuTrial(AField& F,float Previous)
  Key(7.27f,Next);Key(7.51f,Y);
  if(At(7.77f)){Check(M.Pet==2&&P.PetSlot==2,TEXT("called Gasket"));Snap(TEXT("Gasket"));}
  Key(8.01f,EKeys::Gamepad_DPad_Right);Key(8.25f,A);
- Click(8.48f,589,134);Click(8.80f,177,579);
+ Click(8.48f,FieldPet::RosterTab(FieldPet::Nori).X+55,134);Click(8.80f,177,579);
  if(At(9.03f)){
   Check(M.Pet==3&&P.PetSlot==3&&Spent(2)==1&&!Spent(3),TEXT("mouse switches partner"));
   Snap(TEXT("Nori"));

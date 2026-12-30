@@ -1,5 +1,6 @@
 #include "Lodestar.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "ShotCredit.h"
 #include "AudioFX.h"
 #include "Type.h"
@@ -215,10 +216,11 @@ void FLodestar::Strike(AField& F,FLodestarLedger& File,const Nightglass::Project
     if(File.Perfect&&Stasis(Bot.Boss(),F.Proof.Active,Bot.Stun<=0)&&Mult>0)
         Bot.Stun=.64f;
     const float Scale=File.Factor*(Sequence&&M==Krait?1.20f:1.f);
+    const FVector ChainFrom=Storm?FluxWeakspot::ChainOrigin(Bot,From):From;
     F.Damage(C.Index,File.Power*Scale*Mult,C.Critical,File.Id);
     // The primary may have died or split. Do not read Bot again.
     if(First&&Mult>0&&((M==Sundog&&Sequence)||File.Arc||File.Perfect))Arc(F,File,From,Victim);
-    if(Storm)FFluxShotCredit::Chain(F,From,File.Id,File.Power,O.RelicGrade);
+    if(Storm)FFluxShotCredit::Chain(F,ChainFrom,File.Id,File.Power,O.RelicGrade);
 }
 void FLodestar::Shoot(AField& F)
 {
@@ -248,7 +250,7 @@ void FLodestar::Shoot(AField& F)
     F.Kick=FMath::Min(1.f,Force);
     F.Rebound=Force;F.BankSpeed+=Force*(Side<0?-19.f:19.f);
     F.LineOps.Feedback(F,Force*.61f,Count==2?.117f:.053f,Count==2);
-    FluxSound(F.GetWorld(),M==Chasm?203:M==Bellvine?206:M==Krait?209:199);
+    F.BenchFX.Report(F,M==Chasm?203:M==Bellvine?206:M==Krait?209:199);
     if(File->Arc)FluxSound(F.GetWorld(),212);
     Flash(F,Side);
     const FVector Eye=F.Eye->GetComponentLocation(),Start=Source(F,Side);

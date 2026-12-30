@@ -92,8 +92,8 @@ bool FDisplay::Prepare(AField& F,int32 Style)
 void FDisplay::Pose(AField& F,int32 Shape,int32 Style,bool Paired,float Remaining,
                     FVector& Wrist,FQuat& Rotation,UProceduralMeshComponent* Digit)
 {
-    if(!Digit||!Valid(Style,Channel,Shape)||Classic()||!F.P||F.P->JourneyId!=1||
-       !F.Ready||F.Menu||F.Wait>0||F.Dead||F.Clear||F.Practice||F.Proof.Active||
+    if(!Digit||!Valid(Style,Channel,Shape)||Classic()||!F.P||(F.P->JourneyId!=1&&!F.Proof.PowersActive())||
+       !F.Ready||F.Menu||F.Wait>0||F.Dead||F.Clear||((F.Practice||F.Proof.Active)&&!F.Proof.PowersActive())||
        F.StyleView>=0||F.Reload>0||F.Swap>0||!F.Weapon||!F.Eye||!F.Weapon->IsVisible()||
        !Digit->IsVisible()||F.Cast<=0.f)
     {Hide();return;}

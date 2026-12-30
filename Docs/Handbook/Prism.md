@@ -21,4 +21,4 @@ Use your favorite weapon in PvE Expedition. Check the weapon’s Precision meter
 
 A line starts a **nine-second recovery** when it forms. For reliable results, find two targets on opposite sides of a doorway and step back from it. The bonus to damage beyond 16 m still applies.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Prism.md)

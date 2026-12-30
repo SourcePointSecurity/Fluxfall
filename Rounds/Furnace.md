@@ -1,6 +1,6 @@
 # Furnace
 
-[Player guide](../Docs/Handbook/Furnace.md) · Editor gallery · [Model construction](../Art/FurnaceFigures.md)
+[Player guide](../Furnace.md) · [Editor gallery](../Previews/Furnace.md) · [Model construction](../Art/FurnaceFigures.md)
 
 Juno and Cairn append two pilots to the existing roster. Spell indices 6 and 7 extend the prior six schools. Slots and previous crew indices remain stable. The additional layouts preserve the prior 138-plan sequence for an existing cache until that cache is cleared.
 

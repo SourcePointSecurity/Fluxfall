@@ -1,6 +1,6 @@
 # Ironwork • rounds 981–1020
 
-[Control guide](../Docs/Handbook/Ironwork.md) · Matched Unreal captures · [Rebuilt service weapons](../Art/Ironwork.md) · Press model
+[Control guide](../Ironwork.md) · [Matched Unreal captures](../Previews/Ironwork.md) · [Rebuilt service weapons](../Art/Ironwork.md) · [Press model](../Art/Crucible.png)
 
 ## Work in this release
 

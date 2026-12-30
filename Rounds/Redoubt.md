@@ -1,6 +1,6 @@
 # Redoubt
 
-[Player guide](../Docs/Handbook/Redoubt.md) · In-game gallery · [Field research](ExpeditionDesign.md)
+[Player guide](../Redoubt.md) · [In-game gallery](../Previews/Redoubt.md) · [Field research](ExpeditionDesign.md)
 
 Three isolated trials cover early defense, a lost wave, a direct hit on a live generator, buying a repair, fighting a commander and rejecting a second claim. The tests use simulated controls, placed targets and accelerated damage. The six- and twelve-wave cases advance the ledger to their selected commanders. At Brass Citadel the tester starts all 18 waves at the shop and waits for the scheduled spawns, verifies each checkpoint, rejects repeat payments and returns to the junction after the third commander. Each trial verifies the defense counter first. For the generator damage check after a retry, it holds the defense on cooldown for four seconds so a real projectile can reach the generator. The twelve-wave case checks that a player can cancel a proposed early finish before confirming one.
 

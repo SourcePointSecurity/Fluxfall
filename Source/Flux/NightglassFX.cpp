@@ -139,7 +139,7 @@ void FNightglass::MuzzleFX(AField& F,int M,FVector Tip,int Hand,int Count,bool C
     F.Kick=FMath::Min(1.f,Force);
     F.Rebound=Force;F.BankSpeed+=Side*(M==Duet?16.f:Force*21.f);
     F.LineOps.Feedback(F,Force*.61f,M==Hailstone?.135f:Charged?.094f:.055f,M==Hailstone);
-    FluxSound(F.GetWorld(),M==Duet?118+Hand:M==Hailstone?121:M==Shiver?125:Charged?128:127);
+    F.BenchFX.Report(F,M==Duet?118+Hand:M==Hailstone?121:M==Shiver?125:Charged?128:127);
     // A fully retracted muzzle can sit inside the camera at a tight corner.
     if(FVector::DistSquared(F.Eye->GetComponentLocation(),Tip)<16.*16.)return;
     F.FlashLight->SetWorldLocation(Tip);F.FlashLight->SetLightColor(Color);

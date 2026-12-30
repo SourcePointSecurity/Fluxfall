@@ -42,6 +42,22 @@ bool FFluxVaultDrops::RunTest(const FString&)
  TestTrue(TEXT("Transient history, permanent collection"),Loaded&&Loaded->Findings.Count==0&&Loaded->Owned==P->Owned&&
   Loaded->GunXP==P->GunXP&&Loaded->LootSerial==P->LootSerial&&Loaded->Equipped==P->Equipped);
  TestTrue(TEXT("Legacy shortcuts"),MoveLootFilter(0,-1)==17&&MoveLootFilter(17,-1)==16&&MoveLootFilter(0,1)==1);
+ TSet<int> Visited;
+ int Focus=0;
+ for(int Page=0;Page<VaultTrail::Pages;++Page){
+  for(int Row=0;Row<VaultTrail::Rows(Page);++Row){
+   for(int Col=0;Col<6;++Col){
+    const int Key=VaultTrail::Move(Focus,Col,Row);
+    if(!TestTrue(TEXT("Every page can be traversed in both directions"),
+       VaultTrail::Page(Key)==Page&&VaultTrail::Local(Key)==Row*6+Col&&
+       VaultTrail::Move(Key,-Col,-Row)==Focus))return false;
+    Visited.Add(Key);
+   }
+  }
+  Focus=VaultTrail::Turn(Focus,1);
+ }
+ TestTrue(TEXT("All filters and Recent reachable"),Focus==0&&Visited.Num()==VaultTrail::Cells&&LootGroupCount()==Arsenal::Groups);
+ for(int I=0;I<LootGroupCount();++I)if(MoveLootFilter(MoveLootFilter(I,-1),1)!=I)return false;
  return true;
 }
 #endif

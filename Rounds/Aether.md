@@ -1,6 +1,6 @@
 # Aether
 
-[Player guide](../Docs/Handbook/Aether.md) · Screenshots · [Enemy rigs](../Art/GiltCourt.md)
+[Player guide](../Aether.md) · [Screenshots](../Previews/Aether.md) · [Enemy rigs](../Art/GiltCourt.md)
 
 The six Wakecraft choices fit the existing four presets. A missing wake field preserves the current choice on an older preset. Sky Tithe uses one optional patrol job per eligible keep, a clear lane and an independent reward receipt. Three late Expedition lieutenants retain their existing guild and critical zones.
 

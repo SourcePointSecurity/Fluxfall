@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Fluxfall · Class planner</title>
+<style>%%CSS%%</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="symbols"><defs>%%MARKS%%</defs></svg>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 49 40" width="41" height="36" aria-hidden="true"><path d="M1 5H48L42 12H13L22 22L17 28Z M22 16H39L33 23H29L21 36L19 31L25 21Z" fill="currentColor"/></svg>
+  <span>FLUXFALL</span><i></i><strong>Class planner</strong>
+ </div>
+ <nav aria-label="Other guides">
+  <a href="Crew.html">Operators</a><a href="Partners.html">Pets</a><a href="Spellbook.html">Spells</a><a href="Gunsmith.html">Gunsmith</a><a href="Contacts.html" target="_blank" rel="noopener">Enemies</a>
+  <button type="button" id="help">How to play</button>
+ </nav>
+</header>
+<main>
+ <div id="hero" class="hero">
+  <div id="crest" aria-hidden="true"></div>
+  <div class="identity">
+   <span class="eyebrow" id="base"></span>
+   <h1 id="title"></h1>
+   <span id="style"></span>
+  </div>
+  <div class="ability">
+   <small class="eyebrow">CLASS POWER <kbd>LT + Y</kbd><span>or</span><kbd>3</kbd></small>
+   <h2 id="power"></h2>
+   <p id="summary"></p>
+   <div id="sequence" hidden><b id="chainOrder"></b><span id="chainGift"></span></div>
+   <button id="seeClass" class="seeAction" type="button" aria-haspopup="dialog" title="Watch the class signature with LT + Y or 3">▶ Watch signature <kbd>3</kbd></button>
+   <button id="matchGear" class="seeAction" type="button" aria-haspopup="dialog" aria-keyshortcuts="G" title="Preview matching gear with G or View + X">Gear matches <kbd>G</kbd></button>
+  </div>
+  <div class="cycle">
+   <div><span class="eyebrow">ACTIVE</span><strong id="active"></strong></div>
+   <div><span class="eyebrow">COOLDOWN</span><strong id="cooldown"></strong></div>
+   <div id="strength"></div>
+  </div>
+ </div>
+ <section class="bench">
+  <aside id="roster">
+   <div class="row rosterNav">
+    <h2>Classes</h2>
+    <button id="prevRole" type="button" aria-label="Previous matching class">←</button>
+    <span id="count" class="eyebrow" aria-live="polite"></span>
+    <button id="nextRole" type="button" aria-label="Next matching class">→</button>
+   </div>
+   <label class="sr-only" for="filter">Search roles, skills, effects or matching gear</label>
+   <input type="search" id="filter" autocomplete="off" maxlength="54" placeholder="Class, skill or gear" aria-keyshortcuts="/">
+   <select id="family" aria-label="Foundation"><option value="-1">All foundations</option></select>
+   <div id="classSheets" role="group" aria-label="Jump to a class sheet. Page Up or Page Down keeps the selected position."></div>
+   <div class="roles" id="roles" role="group" aria-label="Choose a class. Use the arrows to cycle through matches."></div>
+   <button id="showAll" hidden>Show all classes</button>
+  </aside>
+  <section id="planner" aria-label="Skill tree">
+   <div class="budget">
+    <div class="bar">
+     <label class="eyebrow" for="level">OPERATOR LEVEL</label>
+     <select id="level"></select>
+    </div>
+    <div class="bar">
+     <label class="eyebrow" for="mastery">CLASS RANK</label>
+     <select id="mastery"></select>
+    </div>
+    <div class="points"><div id="free"></div><div id="meter" aria-hidden="true"></div></div>
+   </div>
+   <p id="xp"></p>
+   <div class="trackbar">
+    <div class="switches" role="group" aria-label="Training rows">
+     <button id="baseTab" aria-pressed="true">1–6 · Skills</button>
+     <button id="extraTab" aria-pressed="false">7–11 · Second casts</button>
+    </div>
+    <span id="masteryFree"></span>
+   </div>
+   <div id="branchTitles" class="three" role="group" aria-label="Inspect a branch power"></div>
+   <div class="three" id="tree" role="group" aria-label="Choose a skill. Use arrows to move, Enter to train, R to refund and V to pin."></div>
+   <div class="row actions">
+    <button type="button" id="suggest">Suggest path <kbd>T</kbd></button>
+    <button type="button" id="clear">Clear</button>
+    <button type="button" id="undo">Undo</button>
+    <button type="button" id="share">Share or load</button>
+   </div>
+  </section>
+  <aside id="details">
+   <section aria-label="Selected skill">
+    <div class="row"><span class="eyebrow" id="tier"></span><strong id="rank"></strong></div>
+    <button id="traceButton" type="button" aria-label="Replay this cast’s stroke pattern at quarter speed" hidden>
+     <svg viewBox="-1610 -1600 3220 3200" aria-hidden="true"><g id="trace" transform="scale(1 -1)"></g></svg>
+     <span>Stroke <kbd>K</kbd></span>
+    </button>
+    <h2 id="skill"></h2>
+    <div class="seePair">
+     <button type="button" id="seeSkill" class="seeAction" aria-haspopup="dialog" title="Watch the highlighted skill with L3 or J">▶ Skill <kbd>J</kbd></button>
+     <button type="button" id="seePath" class="seeAction" aria-haspopup="dialog" title="Watch the selected form with R3 or P">▶ Path <kbd>P</kbd></button>
+    </div>
+    <div id="effects"></div>
+    <p id="condition"></p>
+    <div class="row train"><button class="primary" id="learn">Train +1</button><button id="refund">Refund <kbd>R</kbd></button></div>
+   </section>
+   <section class="branch">
+    <div class="row">
+     <span class="eyebrow" id="branch"></span>
+     <small id="castControl"></small>
+    </div>
+    <h3 id="focusTitle"></h3>
+    <p id="imbue"></p>
+    <p id="linked"></p>
+    <div class="row train"><button id="pin" aria-pressed="false"></button><button id="inspect">Forms <kbd>C</kbd></button></div>
+   </section>
+   <section>
+    <div class="row"><h3>Stat changes</h3><label class="toggle"><input type="checkbox" id="live" checked> Power active</label></div>
+    <div id="stats"></div>
+   </section>
+  </aside>
+ </section>
+  <p id="padKeys" hidden>D-pad · Navigate &nbsp; A · Learn &nbsp; X · Refund &nbsp; Y · Suggest &nbsp; B · Undo &nbsp; RB · Pin &nbsp; LT · Budget &nbsp; RT · Forms &nbsp; View · Rows &nbsp; View + ← / → · Class &nbsp; View + ↑ / ↓ · Sheet &nbsp; View + X · Gear &nbsp; L3 · Skill &nbsp; R3 · Path &nbsp; Start · Help</p>
+  <div id="status" role="status"></div>
+  <button type="button" id="jump" aria-controls="tree details"><span id="quickName"></span><span id="jumpLabel">Inspect ↓</span></button>
+ <footer>
+  <p>Plan any class on any operator. Recreate the ranks in the game under <b>Classes</b>.</p>
+  <p>Drafts stay in this page until you close or refresh it.</p>
+ </footer>
+</main>
+<dialog id="gearDesk" aria-labelledby="gearTitle">
+ <div class="gearHeading">
+  <div id="gearMark" aria-hidden="true"></div>
+  <div><span class="eyebrow" id="gearRank"></span><h2 id="gearTitle"></h2></div>
+  <button id="closeGear" autofocus type="button">Close</button>
+ </div>
+ <p>Choose the categories that match your equipment. Each one counts once, even if both spells match.</p>
+ <div id="kitChoices" role="group" aria-label="Matching equipment"></div>
+ <div id="gearEffect" aria-live="polite" aria-atomic="true">
+  <div class="gearMatch"><b id="crestName"></b><span id="worn"></span></div>
+  <p id="gearWait"></p>
+  <p id="gearBuff"></p>
+ </div>
+ <div class="row">
+  <button id="kitAll" type="button">Match all</button>
+  <span>↑ ↓ Move · A Toggle · Y All · LB / RB Scroll · B Close</span>
+ </div>
+ <small>Equipment previews stay separate from your training code and game save.</small>
+</dialog>
+<dialog id="powerSheet" aria-labelledby="artTitle">
+ <div class="row sheetNav">
+  <div class="sheetHeading" aria-live="polite" aria-atomic="true">
+   <span id="artLane" class="eyebrow"></span>
+   <h2 id="artTitle" tabindex="-1"></h2><span id="filmState"></span>
+  </div>
+  <div id="filmBranches" role="group" aria-label="Preview a path action"></div>
+  <button id="closePower" autofocus>Close</button>
+ </div>
+ <div class="screenGrid">
+  <section id="watchPane" class="watchPane" aria-labelledby="artTitle">
+   <div class="watchTabs" role="group" aria-label="Choose a replay">
+    <button id="watchPath" aria-pressed="true">Path <kbd>P</kbd></button>
+    <button id="watchSkill" aria-pressed="false">Tree skill <kbd>J</kbd></button>
+    <button id="watchHero" aria-pressed="false">Signature <kbd>3</kbd></button>
+   </div>
+   <div id="screen">
+    <canvas id="rehearsal" role="img" aria-label="Class rehearsal" width="640" height="360" hidden></canvas>
+    <video id="film" hidden muted loop playsinline preload="metadata" aria-label="Gameplay replay"></video>
+    <span id="filmKind"></span>
+    <div id="artFallback" hidden><div id="filmSign" aria-hidden="true"></div><span id="filmMessage"></span></div>
+    <button id="playOverlay" aria-label="Play action" hidden>▶</button>
+   </div>
+   <div class="seekRow">
+    <span id="filmTime">0.00 s</span>
+    <div class="seekTrack">
+     <input id="filmSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="Replay position" aria-keyshortcuts=", ." aria-describedby="seekHint" title="Click the gold line to pause at the effect. Drag to seek or use the right stick.">
+     <i id="cueMark" hidden></i>
+     <span id="seekPreview" aria-hidden="true" hidden></span>
+    </div>
+    <span id="filmEnd">—</span>
+    <span id="seekHint">Right stick ↔ Seek · <kbd>,</kbd> <kbd>.</kbd> Frame</span>
+   </div>
+   <div class="playerButtons">
+    <button id="playClip" title="Play or pause with X">Play</button>
+    <button id="restartClip" title="Press LB to replay from the start">Replay</button>
+    <button id="cueClip" disabled><span id="cueName">Impact</span> <kbd>V</kbd></button>
+    <button id="clipSpeed" aria-label="Playback speed 1×. Change with Menu or K." aria-keyshortcuts="K" title="Cycle playback speed with Menu or K"><span id="speedLabel">1×</span> <kbd>K</kbd></button>
+    <button id="wideClip" aria-label="Enlarge replay" aria-pressed="false">Expand</button>
+   </div>
+   <section id="skillStrip" aria-label="Preview any skill, including locked skills">
+    <div class="clipBank">
+     <h3 id="castStripTitle">Focus</h3>
+     <div id="castStrip" role="group" aria-labelledby="castStripTitle"></div>
+    </div>
+    <div class="clipBank">
+     <h3 id="repeatStripTitle">Second press</h3>
+     <div id="repeatStrip" role="group" aria-labelledby="repeatStripTitle"></div>
+    </div>
+   </section>
+   <p id="watchInstructions"></p>
+  </section>
+  <div id="tunePane">
+   <div class="clipCard">
+    <div id="filmBadge"></div>
+    <div><span class="eyebrow" id="filmCommand"></span><h3 id="filmHeading"></h3><p id="filmTip"></p></div>
+   </div>
+   <div id="clipDetail" hidden></div>
+   <div id="pathDetail">
+ <div id="forms" class="three" role="group" aria-label="Compare cast forms"></div>
+ <div class="row formAction">
+  <span id="formAdvice"></span>
+  <button id="equip" class="primary">Use this form</button>
+ </div>
+ <div class="summary">
+  <div id="glyph" aria-hidden="true"></div>
+  <div>
+   <strong id="artControl"></strong><span id="artLock"></span>
+   <p id="artGuide"></p>
+   <p id="artAfter"></p>
+  </div>
+ </div>
+ <div id="baseNumbers"></div>
+ <div class="row secondLine">
+  <div><h3 id="artEncore"></h3><p id="artEncoreTip"></p></div>
+  <button id="goEncore">Second casts</button>
+ </div>
+ <div class="row focusLine"><h3>Cast focus</h3><span id="artFocus"></span></div>
+ <p id="artTip">Select a trained skill to pin its effect. Select it again to follow your deepest trained skill.</p>
+ <div id="choices"></div>
+ <div class="approach">
+  <span class="eyebrow">Branch strategy</span>
+  <p id="strategy"></p>
+  <div id="combo"></div>
+ </div>
+   </div>
+  </div>
+ </div>
+ <div class="row clipNav">
+  <button id="prevPower">← Previous branch</button>
+  <span class="clipKeys">L3 / J · Tree skill　 R3 / P · Path　 X · Play / pause　 LB · Replay　 RB / V · <span id="cueKey">Impact</span>　 Menu / K · Speed　 B / Esc · Close</span>
+  <button id="nextPower">Next branch →</button>
+ </div>
+</dialog>
+<dialog id="schedule" aria-labelledby="scheduleTitle">
+ <h2 id="scheduleTitle">Progression</h2>
+ <p>Choose an operator level and a class rank. Review any losses before applying a lower budget.</p>
+ <label for="budgetOp">Left / right · Operator level</label>
+ <select id="budgetOp"></select>
+ <label for="budgetRank">Up / down · Class rank</label>
+ <select id="budgetRank"></select>
+ <p id="previewBudget"></p>
+ <div class="row"><button id="closeBudget" autofocus>Cancel</button><button class="primary" id="takeBudget">Review · A</button></div>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle">
+ <h2 id="confirmTitle"></h2><p id="confirmText"></p><ul id="loss"></ul>
+ <div class="row"><button id="cancel" autofocus>Cancel</button><button class="primary" id="proceed">Confirm</button></div>
+</dialog>
+<dialog id="how" aria-labelledby="howTitle">
+ <div class="row sheetNav">
+  <h2 id="howTitle">Train a class</h2>
+  <button id="closeHow" autofocus>Close</button>
+ </div>
+ <h3>In the game</h3>
+ <p>At mode selection, press <kbd>L3</kbd> or <kbd>L</kbd> to open the Field Guide. Use left and right to reach <b>Class powers</b>. Switch classes with the triggers or <kbd>Q</kbd> and <kbd>E</kbd>. Pick a power with up or down, then press <kbd>A</kbd> or <kbd>Enter</kbd>. You can also press <kbd>3</kbd> for the signature or <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd> for a branch.</p>
+ <p>In a full replay, <kbd>View</kbd> or <kbd>3</kbd> returns to the class signature. <kbd>RB</kbd> or <kbd>V</kbd> pauses at the signature highlight or skill effect. Use left and right to step through the footage. Press <kbd>Menu</kbd> or <kbd>K</kbd> to change speed. Tilt the right stick left or right to seek. Press <kbd>X</kbd> or <kbd>R</kbd> to replay and <kbd>B</kbd> or <kbd>Esc</kbd> to return. When the 11 skill icons appear, up and down change the skill and the triggers or <kbd>Q</kbd> and <kbd>E</kbd> show alternate forms.</p>
+ <p>On the next page, <b>Enemy tactics</b>, open a clip and press <kbd>RB</kbd> or <kbd>V</kbd> to pause on the attack. You can also open the <a href="Contacts.html" target="_blank" rel="noopener">offline enemy guide</a> in another tab.</p>
+ <p>At operator selection, choose <b>Classes</b> with <kbd>Start</kbd> or <kbd>C</kbd>. In Skills or the Armory, use <kbd>Y</kbd> or <kbd>C</kbd>. Select any of the 96 classes with <kbd>A</kbd> or <kbd>Enter</kbd>. Each keeps a separate training plan in that save slot.</p>
+ <p>Watch a class signature from the roster or a skill from the tree with <kbd>L3</kbd> or <kbd>J</kbd>. In the tree, <kbd>R3</kbd> or <kbd>P</kbd> shows the selected form of the branch. Its sample focus uses row 1 for the base form, row 3 for the first alternate and row 5 for the second.</p>
+  <h3>In this offline planner</h3>
+  <p>Select a level milestone to see its point budget. A fresh class opens with a sample route. Press <kbd>/</kbd> to search by class, skill, effect or equipment. Type <b>form Zero hour</b> to open an alternate form directly. Jump to a sheet by name or use <kbd>Page Up</kbd> and <kbd>Page Down</kbd> to keep the same position. Press <kbd>G</kbd> to test gear matches and see the crest bonus. Use <b>Clear</b> to start from scratch. The first 23 classes use range recordings. From Corsair onward, the player renders each 3D rehearsal locally. Both show a sample rank. With reduced motion, playback starts paused. Your draft can use a different rank, focus or form.</p>
+  <p>Select a skill and use the arrows or D-pad to move. <kbd>H</kbd> or <kbd>View</kbd> switches between skills and second casts. Try <kbd>K</kbd> to replay a second cast’s stroke pattern at quarter speed.</p>
+  <p>Press <kbd>L3</kbd> or <kbd>J</kbd> to watch the highlighted tree skill. <kbd>R3</kbd> or <kbd>P</kbd> shows the current path action. For a particular branch, press <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd>, or hold <kbd>Y</kbd> with <kbd>LB</kbd>, <kbd>X</kbd> or <kbd>RB</kbd>. Use <kbd>3</kbd> or <kbd>LT + Y</kbd> for your class signature.</p>
+  <p>While watching, move up or down through all 11 effects, including locked ones. Left and right change branches. The numbered buttons jump to a specific effect. Watching keeps your tree selection and training intact. Press <kbd>X</kbd> to play or pause, <kbd>RB</kbd> or <kbd>V</kbd> to freeze the signature highlight or skill effect, and <kbd>LB</kbd> to replay. Press <kbd>B</kbd> or <kbd>Esc</kbd> to close.</p>
+  <p>Hover over the timeline to read the frame number. Click the gold line to see the exact action frame. In the player, <kbd>Menu</kbd> or <kbd>K</kbd> cycles between 1×, 0.5× and 0.25×. Center the right stick, then tilt left or right to pause and seek. A small tilt gives finer control. Up and down scroll the details. Tap <kbd>,</kbd> for the previous frame or <kbd>.</kbd> for the next.</p>
+  <p>To compare forms, press <kbd>RT</kbd> or <kbd>C</kbd>. Move up or down to preview each form and press <kbd>A</kbd> or <kbd>C</kbd> to equip it. From forms, <kbd>Y</kbd> goes to second casts. <kbd>P</kbd> or <kbd>R3</kbd> returns to the equipped path.</p>
+  <p>Tap a button and release to connect a standard gamepad. Hold <kbd>View</kbd> and press left or right to change class. Use up or down with <kbd>View</kbd> to turn a roster sheet. Press <kbd>View + X</kbd> to test equipment matches. In the tree, <kbd>A</kbd> learns, <kbd>B</kbd> undoes, <kbd>X</kbd> refunds and <kbd>Y</kbd> suggests a build. <kbd>LB</kbd> clears after confirmation. <kbd>RB</kbd> pins an effect. Use <kbd>LT</kbd> to adjust your budget and <kbd>Start</kbd> for this guide.</p>
+  <dl>
+  <dt>Roots</dt><dd>Spend one point per rank. Follow the skill immediately above each new one. Earlier rows unlock the next tier.</dd>
+  <dt>Branches</dt><dd>Each first-row skill unlocks a cast. Open a branch above the tree to inspect its power and all six focus effects.</dd>
+  <dt>Forms</dt><dd>Learn row 3 and row 5 to unlock the two alternate forms in that branch. Try different elements, ranges and timings. Your first-cast focus and second cast carry over.</dd>
+  <dt>Focus</dt><dd>Your deepest skill in rows 1–6 supplies a timed effect. Pin an earlier skill with <kbd>V</kbd>. Press again to follow the deepest one.</dd>
+  <dt>Combos</dt><dd>Complete both actions in order within five seconds. Repeating the first step refreshes the window.</dd>
+  <dt>Signatures</dt><dd>Corsair and all later classes have two actions to perform in order while the signature is active. A gun crit also counts as a gun hit. When a pet assist is required, equip a companion. The second action activates the extra attack and bonus once per cast.</dd>
+  <dt>Bridges</dt><dd>Train a second-row skill in another branch. The bridge grants an effect at the start or end of a class power and a stat boost during it.</dd>
+  <dt>Apex</dt><dd>Choose one final skill at a time after spending 11 points in earlier rows. It works only during the class power.</dd>
+  <dt>Class rank</dt><dd>Each class earns XP independently. Ranks 3, 6, 10, 15 and 21 each add a point. Training tops out at 20 points. Class rank tops out at 30.</dd>
+  <dt>Mastery</dt><dd>Every three class ranks add one mastery point, up to ten. Train the bridge in this branch and an apex in any branch. Spend mastery on rows 7–11 in order. Choosing a deeper skill offers to learn the missing steps.</dd>
+  <dt>Second cast</dt><dd>Press your branch command again while the first cast is active. This adds two effects once, without a new cooldown. Recall triggers them after a successful return. Pin a second cast independently or use the deepest one learned.</dd>
+ </dl>
+ <h3>In the game</h3>
+ <p><kbd>A</kbd> / <kbd>Enter</kbd> learn · <kbd>X</kbd> / <kbd>R</kbd> refund · <kbd>Y</kbd> / <kbd>T</kbd> suggest path · <kbd>LB</kbd> / <kbd>Z</kbd> clear · <kbd>Start</kbd> / <kbd>F</kbd> equip and apply.</p>
+ <p>In the tree, press <kbd>RT</kbd> or <kbd>C</kbd> to select a cast form. Press <kbd>View</kbd> or <kbd>H</kbd> to reach second casts.</p>
+ <p>Cast the class power with <kbd>LT + Y</kbd> or <kbd>3</kbd>. Hold <kbd>Y</kbd> and tap <kbd>LB</kbd>, <kbd>X</kbd> or <kbd>RB</kbd> for the three branches, or press <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd>. Use <kbd>RB</kbd> or <kbd>V</kbd> to pin a skill in the tree.</p>
+ <p>Your operator power remains on <kbd>D-pad down</kbd> or <kbd>Z</kbd>. Press <kbd>Start</kbd> or <kbd>C</kbd> at the Practice Range desk to try a 20-point loan in the Class Lab.</p>
+ <div class="row"><button id="hideHelp" class="primary">Got it</button></div>
+</dialog>
+<dialog id="exchange" aria-labelledby="exchangeTitle">
+ <h2 id="exchangeTitle">Share a training plan</h2>
+ <p>Use this code in another copy of the planner. Your game save stays untouched.</p>
+ <label for="card" class="eyebrow">CURRENT PLAN</label>
+ <textarea rows="2" id="card" readonly></textarea>
+ <div class="row"><button id="copy">Copy code</button><span id="copyStatus" role="status"></span></div>
+ <label for="paste" class="eyebrow">LOAD A PLAN</label>
+ <input id="paste" maxlength="78" autocomplete="off" spellcheck="false" placeholder="Paste a class code">
+ <p id="check" role="status"></p>
+ <div class="row"><button id="closeShare">Close</button><button class="primary" id="load" disabled>Load plan</button></div>
+</dialog>
+<script src="ClassesMedia/cues.js" defer></script>
+<script>const data=%%DATA%%;</script>
+<script>%%JS%%</script>
+</body>
+</html>

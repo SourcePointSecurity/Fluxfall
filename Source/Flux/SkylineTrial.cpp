@@ -29,6 +29,7 @@ struct FCamera
     bool Still=false;
 };
 // Negative plan goes through the current fresh draw, with no clamped roster.
+// Climate records the campaign roll. Noon Chapel uses its own Foundry sky.
 // Others are the pinned Nightglass historical comparison poses.
 static constexpr FCamera Frame[]={
     {TEXT("Expedition"),1,2,-1,166,0,0,0,.5},
@@ -53,8 +54,22 @@ struct FTour
 };
 static bool Stage(AField& F,const FCamera& V,int32 Index)
 {
+    const bool Fresh=V.Plan<0;
+    const int32 Seed=757+7919*V.Wave;
+    const int32 Plan=Fresh?Causeway::Card(uint32(Seed),V.Wave):V.Plan;
+    const int32 Sky=Fresh?1:V.Climate;
+    auto Problem=[&](const TCHAR* Reason)
+    {
+        const auto* Actual=Nightglass::Probe(F.GetWorld());
+        UE_LOG(LogTemp,Error,TEXT("Skyline %s setup failed %s wave=%d layout=%d biome=%d plan=%d/%d climate=%d/%d causeway=%d wildcoast=%d"),
+            V.Title,Reason,V.Wave,F.LayoutSeed,F.Biome,Actual?Actual->District:-1,Plan,
+            Actual?Actual->Climate:-1,Sky,F.P->CausewayWave,F.P->WildcoastWave);
+        return false;
+    };
+    // Require the exact opening card as well as the live deck's result.
+    if(Fresh&&Plan!=Causeway::First+3)return Problem(TEXT("Noon Chapel opening card"));
     auto* PC=Cast<APlayerController>(F.GetController());
-    if(!PC)return false;
+    if(!PC)return Problem(TEXT("controller"));
     F.P->JourneyId=Index==0?1:0;
     F.P->Wave=V.Wave;
     if(V.Plan<0)F.P->CacheWave=0;
@@ -62,9 +77,12 @@ static bool Stage(AField& F,const FCamera& V,int32 Index)
     F.P->BeaconWave=0;
     F.P->Equip(0);
     // An unsigned Expedition pauses the world at the contract board.
-    if(Index==0&&!Driftbound::Book(*F.P,Driftbound::Temper,F.P->Equipped))return false;
+    if(Index==0&&!Driftbound::Book(*F.P,Driftbound::Temper,F.P->Equipped))return Problem(TEXT("contract booking"));
     F.Sector();
-    if(Index==0&&(!Driftbound::Signed(*F.P)||F.Trek.Pending))return false;
+    if(Index==0&&(!Driftbound::Signed(*F.P)||F.Trek.Pending))return Problem(TEXT("contract activation"));
+    if(F.LayoutSeed!=Seed||F.Biome!=1+V.Climate)return Problem(TEXT("fixed layout seed or campaign biome"));
+    if(F.P->CausewayWave!=(Fresh?V.Wave:0)||F.P->WildcoastWave!=(Fresh?V.Wave:0))
+        return Problem(TEXT("district version stamps"));
     F.Tune[6]=V.Still?0.f:1.f;
     F.Spawn=999;F.Left=26;F.Anomaly=0;F.ToastTime=0;
     F.Menu=F.Chart=F.HasBoss=F.BossPending=F.LineOps.Present=false;
@@ -82,16 +100,17 @@ static bool Stage(AField& F,const FCamera& V,int32 Index)
     if(V.Plan<0)
     {
         F.AddBot(0);
-        if(F.Bots.Num()!=1||!IsValid(F.Bots[0].Actor))return false;
+        if(F.Bots.Num()!=1||!IsValid(F.Bots[0].Actor))return Problem(TEXT("comparison opponent"));
         auto& B=F.Bots[0];
         B.Pos=B.Prev=FVector(1830,0,0);B.Phase=.82f;B.Turn=180;
         B.Attack=999;B.Strike=B.Stun=B.Flash=B.Wind=0;
         F.Anim(B,0,0);
     }
     auto* View=const_cast<Nightglass::FPanorama*>(Nightglass::Probe(F.GetWorld()));
-    if(!View||View->Climate!=V.Climate||View->District!=(V.Plan<0?16:V.Plan))return false;
+    if(!View||View->Climate!=Sky||View->District!=Plan)return Problem(TEXT("panorama card or sky"));
+    if(!F.Nav.Walkable(F.GetActorLocation()))return Problem(TEXT("camera walkability"));
     View->ReviewAt=V.Seconds;
-    return F.Nav.Walkable(F.GetActorLocation())&&F.LayoutSeed==757+7919*V.Wave&&F.Biome==1+V.Climate;
+    return true;
 }
 static bool Inspect(AField& F,const FCamera& V,FTour& Tour)
 {

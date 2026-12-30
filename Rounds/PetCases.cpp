@@ -65,11 +65,11 @@ int main(){
    // A single skill delta with valid ancestors, no dependents mixed in.
    const int Higher=Upgrade(Lesser,6,I);
    CHECK(Spent(Higher)==Spent(Lesser)+1);
-   for(int Bits=0;Bits<256;Bits++){
+   for(int Bits=0;Bits<512;Bits++){
     for(int K=0;K<3;K++){
      const FSignal S{bool(Bits&1),bool(Bits&2),bool(Bits&4),bool(Bits&8),bool(Bits&16),
       bool(Bits&32),bool(Bits&64),bool(Bits&128),K==0?.1f:K==1?.7f:1.f,K==0?.3f:.7f,
-      K==0?.1f:.7f,K==0?.1f:.8f,K==0?3.f:K==1?10.f:17.f};
+      K==0?.1f:.7f,K==0?.1f:.8f,K==0?3.f:K==1?10.f:17.f,bool(Bits&256)};
      const auto A=Prepare(Id,Higher,S),B=Prepare(Id,Lesser,S);
      const bool On=S.Check(Skill.When);
      CHECK(bool(A.Enabled&(1<<I))==On);
@@ -117,7 +117,7 @@ int main(){
  CHECK(!Credit(P,false).Gain&&P.PetXP.empty());
  P.PetSlot=-9;P.PetXP.assign({INT_MIN,INT_MAX,192,-1,0,51,70});P.PetTrees.assign({INT_MAX,6,-7,3});
  Repair(P);
- CHECK(!P.PetSlot&&P.PetTrees.Num()==5&&P.PetXP.Num()==5&&P.PetXP[0]==0&&P.PetXP[1]==MaxXP);
+ CHECK(!P.PetSlot&&P.PetTrees.Num()==Count&&P.PetXP.Num()==Count&&P.PetXP[0]==0&&P.PetXP[1]==MaxXP);
  CHECK(!P.PetTrees[2]&&P.PetTrees[3]==1);
  for(int Id=1;Id<=Count;Id++){
   P={};P.PetSlot=Id;

@@ -1,5 +1,6 @@
 #include "Breakline.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "ShotCredit.h"
 #include "AudioFX.h"
 #include "Camera/CameraComponent.h"
@@ -101,7 +102,7 @@ void FBreakline::Cable(AField& F,FHostile& Enemy,FVector Muzzle){
  }
  if(Cables.Num()>=6)return;
  auto* CableMesh=F.Sprite(Light?4:5,Muzzle,FVector(2));
- FluxLine::CablePose(CableMesh,Muzzle,Enemy.At(110),2.45f);
+ FluxLine::CablePose(CableMesh,Muzzle,FluxWeakspot::Center(Enemy,110),2.45f);
  Cables.Add({Enemy.Actor,CableMesh,Light?FluxLine::Tether:.11f,Light?FluxLine::MaxPull:0.f});
  if(Light)++Pulls;
 }
@@ -111,7 +112,7 @@ void FBreakline::AdvanceCables(AField& F,float Dt){
   L.Life-=Dt;
   auto* B=F.Bots.FindByPredicate([&](const FHostile& E){return E.Actor==L.Target.Get();});
   const FVector Muzzle=F.Weapon->GetComponentTransform().TransformPosition(FVector(88,0,2.5));
-  if(L.Life<=0||!B||F.P->Gun().Model!=25||!FluxLine::Visible(F,F.Eye->GetComponentLocation(),B->At(110))){
+  if(L.Life<=0||!B||F.P->Gun().Model!=25||!FluxLine::Visible(F,F.Eye->GetComponentLocation(),FluxWeakspot::Center(*B,110))){
    if(L.Line.IsValid())F.Recycle(L.Line.Get());
    Cables.RemoveAtSwap(N);continue;
   }
@@ -126,7 +127,7 @@ void FBreakline::AdvanceCables(AField& F,float Dt){
     B->Pos+=Move;B->Prev=B->Pos;B->Blocked=0;L.Remaining-=float(Step);
    }else L.Remaining=0;
   }
-  FluxLine::CablePose(L.Line.Get(),Muzzle,B->At(110),1.45f+L.Life*3);
+  FluxLine::CablePose(L.Line.Get(),Muzzle,FluxWeakspot::Center(*B,110),1.45f+L.Life*3);
  }
 }
 void FBreakline::Launch(AField& F,FVector Origin,FVector Dir,FVector Muzzle){
@@ -156,6 +157,11 @@ void FBreakline::AdvanceGrenades(AField& F,float Dt){
    bool Critical=false;int BodySlot=-1;
    for(int I=0;I<F.Bots.Num();I++){
     const auto& B=F.Bots[I];
+    if(B.Maneuver.Custom()){
+     const auto Tap=FluxWeakspot::Trace(F,B,From,Dir,Limit,GrenadeRadius);
+     if(Tap.Slot>=0){Limit=Tap.Travel;Victim=I;Critical=Tap.Critical;BodySlot=Tap.Slot;}
+     continue;
+    }
     for(int H=0;H<Wildhunt::SampleCount(B);H++){
      const auto Sample=Wildhunt::Sample(B,H);
      const double At=Contact(Sample.Center-From,Dir,GrenadeRadius+Sample.Radius);
@@ -208,15 +214,15 @@ void FBreakline::Resolve(AField& F,const FRound& R,FVector Where,int32 Victim,in
   FFluxShotCredit Credit;Credit.BodySlot=BodySlot;Credit.Incoming=R.Velocity;
   const float Mult=Credit.Multiplier(F,B,R.Id,Critical,R.Aim,R.Range,R.Ammo,R.Shot.S,&R.Shot);
   const bool Chain=R.Shot.Chain && ++F.Arc%4==0;
-  const FVector From=B.At(120);
+  const FVector From=FluxWeakspot::Center(B,120);
   if(F.Proof.Active)F.Proof.Current.Contact(Critical);
   ++Hits[1];F.Damage(Victim,R.Power*Mult,Critical,R.Id);
   if(Chain)FFluxShotCredit::Chain(F,From,R.Id,R.Power,R.Shot.RelicGrade);
  }
  for(int I=F.Bots.Num()-1;I>=0;I--){
   const auto& B=F.Bots[I];
-  if(B.Actor==Direct.Get()||FVector::DistSquared(B.At(103),Where)>FluxLine::Blast*FluxLine::Blast)continue;
-  if(!FluxLine::Visible(F,Where,B.At(103)))continue;
+  if(B.Actor==Direct.Get()||FVector::DistSquared(FluxWeakspot::Center(B,103),Where)>FluxLine::Blast*FluxLine::Blast)continue;
+  if(!FluxLine::Visible(F,Where,FluxWeakspot::Center(B,103)))continue;
   ++Splash;F.Damage(I,R.Power*.45f,false,R.Id);
  }
 }

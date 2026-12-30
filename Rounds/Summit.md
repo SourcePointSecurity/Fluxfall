@@ -1,6 +1,6 @@
 # Summit
 
-[Player guide](../Docs/Handbook/Summit.md) · Unreal views · [Blender wardens](../Art/SummitWardens.md)
+[Player guide](../Summit.md) · [Unreal views](../Previews/Summit.md) · [Blender wardens](../Art/SummitWardens.md)
 
 Three wardens have a small set of deliberate attack states. Their moving hit spheres and ports use the same pose as the rendered mesh. A break must precede the strike and a phase boundary caps burst damage. The site selects one of six courts independently of the district deck. An existing cache checkpoint preserves the previous encounter selection.
 

@@ -11,14 +11,25 @@ inline constexpr FCard Cards[]={
  {"Gasket","Beetle","Field service","Strikes a target and feeds your magazine.",{"Loader","Blasting","Armorer"}},
  {"Nori","Axolotl","Mending wave","Attacks, heals you and restores mana.",{"Regrowth","River song","Bubble veil"}},
  {"Cirrus","Hawk","Target paint","Tags a foe for increased follow-up damage.",{"Farsight","Talon","Slipstream"}},
- {"Tock","Storm hare","Chain spark","Jolts up to three targets with an electric arc.",{"Lightning","Static","Momentum"}}
+ {"Tock","Storm hare","Chain spark","Jolts up to three targets with an electric arc.",{"Lightning","Static","Momentum"}},
+ {"Rime","Snow lynx","Frost pounce","Leaps onto a foe, freezes it and leaves it chilled.",{"Pounce","Glacier","Snow veil"}},
+ {"Brim","Salamander","Cinder wake","Scorches a lane. Enemies crossing it take repeated fire damage.",{"Fire trail","Kiln","Stoke"}},
+ {"Fin","Stingray","Surf arc","Soaks nearby foes and shocks them. Wet targets conduct more damage.",{"Wake","Conduct","Tide pool"}},
+ {"Mica","Pangolin","Shale roll","Burrows under a foe and cracks its guard. Armored targets take a deeper mark.",{"Fault","Roll","Bastion"}},
+ {"Lux","Moth","Lamp sip","Blinds attackers and draws health from a confirmed hit.",{"Siphon","Dazzle","Moon dust"}}
 };
 constexpr const FCard& Card(int Id){return Cards[Valid(Id)?Id-1:0];}
+// Short, plain-language roles for the deployment portrait and first sighting.
+inline constexpr const char* Roles[]={"Shields you","Feeds ammo","Heals you","Marks foes","Chains shocks",
+ "Freezes prey","Lays fire","Soaks and arcs","Cracks armor","Drains foes"};
+static_assert(sizeof(Roles)/sizeof(*Roles)==Count);
+constexpr const char* Role(int Id){return Valid(Id)?Roles[Id-1]:"Solo";}
 enum class EWhen : uint8_t{
- Always,Warning,Dodge,Low,Hurt,Pack,Close,Dry,Aim,Reload,Cast,Healthy,Spent,Far,Wounded,Boss,Total
+ Always,Warning,Dodge,Low,Hurt,Pack,Close,Dry,Aim,Reload,Cast,Healthy,Spent,Far,Wounded,Boss,Armor,Total
 };
 enum class EStat : uint8_t{
- Power,Stun,Echo,Guard,Screen,Mend,Chain,Evade,Mark,Rounds,Tempo,Cure,Mana,Nova,Duration,Total
+ Power,Stun,Echo,Guard,Screen,Mend,Chain,Evade,Mark,Rounds,Tempo,Cure,Mana,Nova,Duration,
+ Chill,Cinders,Soak,Breach,Daze,Drain,Total
 };
 struct FTalent{
  const char* Label;
@@ -116,7 +127,102 @@ inline constexpr FTalent Talents[]={
  {"Live wire",EWhen::Dodge,EStat::Power,0.32f},
  {"Grounded",EWhen::Hurt,EStat::Guard,7.00f},
  {"Backbeat",EWhen::Always,EStat::Nova,1.60f},
- {"Overdrive",EWhen::Always,EStat::Tempo,1.55f}
+ {"Overdrive",EWhen::Always,EStat::Tempo,1.55f},
+
+ // Rime / Pounce
+ {"Ice claws",EWhen::Always,EStat::Power,.16f},
+ {"Ambush",EWhen::Far,EStat::Power,.36f},
+ {"Spring step",EWhen::Dodge,EStat::Power,.34f},
+ {"Soft landing",EWhen::Always,EStat::Evade,.90f},
+ {"Second leap",EWhen::Always,EStat::Echo,.68f},
+ // Rime / Glacier
+ {"Hoarfrost",EWhen::Always,EStat::Chill,.65f},
+ {"Cold snap",EWhen::Warning,EStat::Stun,.34f},
+ {"Snow pack",EWhen::Pack,EStat::Chain,1.f},
+ {"Rime fang",EWhen::Always,EStat::Stun,.41f},
+ {"Whiteout",EWhen::Always,EStat::Chain,1.f},
+ // Rime / Snow veil
+ {"Fur lining",EWhen::Always,EStat::Guard,3.f},
+ {"Drift",EWhen::Hurt,EStat::Screen,1.f},
+ {"Still hunt",EWhen::Aim,EStat::Mark,5.f},
+ {"Mist paws",EWhen::Always,EStat::Tempo,.48f},
+ {"Ice shelter",EWhen::Always,EStat::Guard,11.f},
+
+ // Brim / Fire trail
+ {"Long fuse",EWhen::Always,EStat::Cinders,1.f},
+ {"Firebreak",EWhen::Close,EStat::Screen,1.f},
+ {"Kindling",EWhen::Pack,EStat::Power,.23f},
+ {"Sear",EWhen::Always,EStat::Mark,7.f},
+ {"Rekindle",EWhen::Always,EStat::Cinders,2.f},
+ // Brim / Kiln
+ {"Hot scales",EWhen::Always,EStat::Guard,4.f},
+ {"Smelt",EWhen::Reload,EStat::Rounds,10.f},
+ {"Anneal",EWhen::Low,EStat::Cure,3.f},
+ {"Forge bell",EWhen::Always,EStat::Stun,.44f},
+ {"Fire shell",EWhen::Always,EStat::Screen,5.f},
+ // Brim / Stoke
+ {"Flare",EWhen::Always,EStat::Power,.17f},
+ {"Singe",EWhen::Wounded,EStat::Power,.36f},
+ {"Fire eater",EWhen::Cast,EStat::Mana,8.f},
+ {"Hot breath",EWhen::Always,EStat::Chain,1.f},
+ {"Backdraft",EWhen::Always,EStat::Tempo,1.52f},
+
+ // Fin / Wake
+ {"Deep water",EWhen::Always,EStat::Soak,.70f},
+ {"Break surf",EWhen::Dodge,EStat::Tempo,.55f},
+ {"Salt spray",EWhen::Hurt,EStat::Guard,6.f},
+ {"High water",EWhen::Always,EStat::Mark,8.f},
+ {"Riptide",EWhen::Always,EStat::Chain,1.f},
+ // Fin / Conduct
+ {"Arc fin",EWhen::Always,EStat::Power,.15f},
+ {"Rip current",EWhen::Cast,EStat::Power,.31f},
+ {"Sea storm",EWhen::Pack,EStat::Power,.21f},
+ {"Tingle",EWhen::Always,EStat::Stun,.33f},
+ {"Double wave",EWhen::Always,EStat::Echo,.61f},
+ // Fin / Tide pool
+ {"Gills",EWhen::Always,EStat::Mana,5.f},
+ {"Upwelling",EWhen::Spent,EStat::Mana,7.f},
+ {"Beachhead",EWhen::Healthy,EStat::Rounds,7.f},
+ {"Sea glass",EWhen::Always,EStat::Screen,2.f},
+ {"Blue hour",EWhen::Always,EStat::Nova,2.2f},
+
+ // Mica / Fault
+ {"Split seam",EWhen::Always,EStat::Breach,4.f},
+ {"Core drill",EWhen::Armor,EStat::Power,.36f},
+ {"Bore sight",EWhen::Aim,EStat::Mark,4.f},
+ {"Outcrop",EWhen::Always,EStat::Duration,1.3f},
+ {"Rift",EWhen::Always,EStat::Mark,10.f},
+ // Mica / Roll
+ {"Ballast",EWhen::Always,EStat::Power,.17f},
+ {"Ricochet",EWhen::Pack,EStat::Chain,1.f},
+ {"Head start",EWhen::Reload,EStat::Tempo,.55f},
+ {"Stone skip",EWhen::Always,EStat::Stun,.39f},
+ {"Return roll",EWhen::Always,EStat::Echo,.69f},
+ // Mica / Bastion
+ {"Laminate",EWhen::Always,EStat::Guard,4.f},
+ {"Cairn",EWhen::Low,EStat::Guard,5.f},
+ {"Scree",EWhen::Warning,EStat::Screen,1.f},
+ {"Brace",EWhen::Always,EStat::Mend,1.5f},
+ {"Avalanche",EWhen::Always,EStat::Screen,4.f},
+
+ // Lux / Siphon
+ {"Long straw",EWhen::Always,EStat::Drain,1.5f},
+ {"Hungry",EWhen::Low,EStat::Drain,2.f},
+ {"Nectar",EWhen::Healthy,EStat::Mana,7.f},
+ {"Dew drop",EWhen::Always,EStat::Mend,1.4f},
+ {"Life lamp",EWhen::Always,EStat::Guard,13.f},
+ // Lux / Dazzle
+ {"Eye spots",EWhen::Always,EStat::Daze,.24f},
+ {"Daybreak",EWhen::Warning,EStat::Daze,.30f},
+ {"Halo",EWhen::Pack,EStat::Chain,1.f},
+ {"Sun fleck",EWhen::Always,EStat::Power,.23f},
+ {"Afterimage",EWhen::Always,EStat::Echo,.64f},
+ // Lux / Moon dust
+ {"Silk",EWhen::Always,EStat::Screen,1.f},
+ {"Pollen",EWhen::Cast,EStat::Mark,6.f},
+ {"Night flight",EWhen::Dodge,EStat::Evade,.75f},
+ {"Glimmer",EWhen::Always,EStat::Mana,8.f},
+ {"Full moon",EWhen::Always,EStat::Tempo,1.67f}
 };
 static_assert(sizeof(Cards)/sizeof(Cards[0])==Count);
 static_assert(sizeof(Talents)/sizeof(Talents[0])==Count*Nodes);
@@ -127,6 +233,7 @@ constexpr const FTalent& Talent(int Id,int Index)
 struct FSignal{
  bool Winding=false,Dodged=false,Hurt=false,Crowd=false,Aimed=false,Loaded=false,Spell=false,Warden=false;
  float HP=1,Enemy=1,Magazine=1,Mana=1,Distance=0;
+ bool Plated=false;
  constexpr bool Check(EWhen W)const{
   switch(W){
    case EWhen::Always:return true;
@@ -145,6 +252,7 @@ struct FSignal{
    case EWhen::Far:return Distance>=14;
    case EWhen::Wounded:return Enemy<=.4f;
    case EWhen::Boss:return Warden;
+   case EWhen::Armor:return Plated;
    default:return false;
   }
  }
@@ -154,7 +262,9 @@ struct FSignal{
 struct FAbility{
  float Range,Period,Strike;
 };
-inline constexpr FAbility Calls[]={{18,6.5f,.32f},{23,6.f,.275f},{20,7.5f,.17f},{34,5.5f,.30f},{22,6.5f,.265f}};
+inline constexpr FAbility Calls[]={{18,6.5f,.32f},{23,6.f,.275f},{20,7.5f,.17f},{34,5.5f,.30f},{22,6.5f,.265f},
+ {24,6.f,.285f},{19,6.5f,.205f},{25,6.5f,.215f},{21,6.f,.285f},{22,7.f,.215f}};
+static_assert(sizeof(Calls)/sizeof(*Calls)==Count);
 constexpr FAbility Call(int Id){return Valid(Id)?Calls[Id-1]:FAbility{0,0,0};}
 constexpr float Initial(int Id){return Valid(Id)?2.3f:0;}
 struct FAction{
@@ -179,6 +289,11 @@ constexpr FAction Prepare(int Id,int CleanCode,const FSignal& Signal)
   case Nori:A.Add(EStat::Cure,7);A.Add(EStat::Mana,11);break;
   case Cirrus:A.Add(EStat::Mark,12);break;
   case Tock:A.Add(EStat::Chain,2);A.Add(EStat::Stun,.31f);break;
+  case Rime:A.Add(EStat::Chill,2.4f);A.Add(EStat::Stun,.65f);break;
+  case Brim:A.Add(EStat::Cinders,3);break;
+  case Fin:A.Add(EStat::Soak,3);A.Add(EStat::Chain,2);break;
+  case Mica:A.Add(EStat::Breach,12);A.Add(EStat::Mark,8);break;
+  case Lux:A.Add(EStat::Daze,1.05f);A.Add(EStat::Drain,5);break;
   default:break;
  }
  for(int I=0;I<Nodes;I++){

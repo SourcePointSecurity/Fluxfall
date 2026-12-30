@@ -48,6 +48,7 @@ void FSummit::Abandon(AField& F)
  if(!Active()||!F.Trek.Mode(F)||!Order.Match(*F.P))return;
  TandemRun::Close(*F.P);
  SummitRules::Close(*F.P);
+ F.P->HighcourtTicket=0;
  F.Store();
 }
 
@@ -64,7 +65,8 @@ void FSummit::Finish(AField& F)
  if(F.Bots.Num()||F.Left||F.BossPending)return;
  // Inconsistent encounter state returns to a clean gate with no fake win.
  const auto TraceSlip=Confluence::Observe(*F.P,Confluence::Peak);
- if(!Defeated||(Pair.Active()&&!Pair.Run.Won())||!Settle(*F.P,Order,Seals.Count(),Loot,Pair.Active()?Pair.Run.Gold:-1)){
+ if(!Defeated||(Pair.Active()&&!Pair.Run.Won())||!Settle(*F.P,Order,Seals.Count(),Loot,Pair.Active()?Pair.Run.Gold:-1,
+     F.Practice||F.Proof.Active?INDEX_NONE:HighcourtDefeat,HighcourtSkill)){
   Abandon(F);
   return;
  }

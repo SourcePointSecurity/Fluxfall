@@ -20,11 +20,12 @@ PROFILES=(
 def ease(a,b,x):
     t=((x-a)/(b-a)).clip(0,1)
     return t*t*(3-2*t)
-def field(index,w=512):
+WIDTH=4096
+def field(index,w=WIDTH,first=0,last=None):
     name,latitude,*inks=PROFILES[index]
     zenith,horizon,floor,key,signal,steel=map(np.array,inks)
     az=(np.arange(w)[None,:]+.5)*math.tau/w-math.pi
-    alt=math.pi*(.5-(np.arange(w//2)[:,None]+.5)/(w//2))
+    alt=math.pi*(.5-(np.arange(first,w//2 if last is None else last)[:,None]+.5)/(w//2))
     z=np.sin(alt)
     x,y=np.cos(alt)*np.cos(az),np.cos(alt)*np.sin(az)
     def c(s): return s[:,:,None]
@@ -35,7 +36,7 @@ def field(index,w=512):
     bands=np.zeros_like(x)
     # Continuous spherical cloud noise. Neither seam nor poles require padding.
     rng=np.random.default_rng(index+159)
-    for scale,amount in ((6,.58),(13,.32),(24,.17),(50,.093),(87,.037)):
+    for scale,amount in ((6,.58),(13,.32),(24,.17),(50,.093),(87,.037),(163,.021),(373,.013),(691,.005)):
         direction=rng.normal(size=(3,3))*np.array([1,1,2])
         bands+=np.sin(view@(direction.T*scale)).sum(-1)*amount
     veil=ease(-.4,1.73,bands)*ease(.05,.37,z)
@@ -58,6 +59,12 @@ def field(index,w=512):
     line=(1.-ease(.002,.021,np.abs(z-high+.035)))*ease(.11,.23,deck)
     column=(1.-ease(.009,.045,abs(g-.24)))*ease(-.042,.014,z)
     trim=ease(.32,.55,deck)*.27*column+.76*line
+    # Fine pilasters and sparse illuminated slit windows on each building.
+    # Work in angular coordinates so every bay closes at the panorama seam.
+    panes=1.-ease(.078,.137,abs((u*5.)%1.-.5))
+    floors=1.-ease(.071,.13,abs(((high-z)*24.)%1.-.5))
+    lit=ease(-.09,.05,z)*ease(.05,.46,np.sin(np.floor(u*5.)*5.7+np.floor((high-z)*24.)*3.7))
+    trim+=.31*panes*floors*lit
     plane=(.57+.74*deck+.32*ease(-.23,.32,z))
     env=blend(env,c(plane)*steel+c(trim)*signal,edge)
     # Long reflectors along the work floors, with wide gaps at the corners.
@@ -84,9 +91,14 @@ def bake(write):
     digests=set()
     if write:HOME.mkdir(parents=True,exist_ok=True)
     for n,(name,*_) in enumerate(PROFILES):
-        field0=field(n)
+        # Evaluate in strips so staging four full HDR panoramas does not
+        # require a second full sphere worth of temporary FP64 arrays.
+        w=WIDTH
+        field0=np.empty((w//2,w,3),dtype=np.float32)
+        for y in range(0,w//2,64):
+            field0[y:y+64]=field(n,w,y,y+64)
         assert np.isfinite(field0).all() and .007<field0.min()<.1
-        assert 6<field0.max()<32 and field0.shape==(256,512,3)
+        assert 6<field0.max()<32 and field0.shape==(WIDTH//2,WIDTH,3)
         rgb=rgbe(field0)
         assert (rgb[:,:,3]>0).all()
         recover=rgb[:,:,:3]*np.exp2(rgb[:,:,3:].astype(float)-136.)
@@ -100,7 +112,7 @@ def bake(write):
         digests.add(digest)
         print(name,'peak %.3f energy %.4f RGBE err %.5f'%(field0.max(),field0.mean(),err.max()),digest[:18])
     assert len(digests)==4
-    print('PASS 4 calibrated radiance cubes, 524288 sky and horizon samples')
+    print('PASS 4 calibrated radiance cubes,',2*WIDTH*WIDTH,'sky and horizon samples')
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--write',action='store_true')

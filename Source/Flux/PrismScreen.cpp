@@ -205,7 +205,7 @@ void FPrismForge::Draw(AFluxHUD* HUD,const AField& F,UCanvas* Canvas)const
  if(Known&&P.PrismMastery.IsValidIndex(Id-1)&&!Trial){
   const auto& M=P.PrismMastery[Id-1];
   const int N=M.Sector==P.Wave?M.Earned:0;
-  Text(P.PrismGold(Id)?TEXT("Gold trim earned"):FString::Printf(TEXT("Gold   %d/24   •   %s   %d/3 this sector"),M.Total,Id<=4?TEXT("Active hits"):TEXT("Pulses"),N),696,542,18,Gold);
+  Text(P.PrismGold(Id)?TEXT("Gold trim earned"):FString::Printf(TEXT("Gold   %d/24   /   %s   %d/3 this sector"),M.Total,Id<=4?TEXT("Active hits"):TEXT("Pulses"),N),696,542,18,Gold);
  }else Text(Trial?TEXT("Trial kit only. No discoveries or trim progress."):TEXT("One new part per sector boss from sector 8."),696,540,18,Gold);
  const FString Help=Trial?TEXT("Try both sockets here. Your campaign setup stays untouched."):
    P.PrismTarget?FString::Printf(TEXT("Next eligible sector boss    /    %s guaranteed. Y on it clears the order."),Prism::Name(P.PrismTarget)):

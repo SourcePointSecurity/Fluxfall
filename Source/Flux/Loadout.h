@@ -21,6 +21,11 @@ struct FFluxPreset
  UPROPERTY(SaveGame) int32 Label=0;
  UPROPERTY(SaveGame) int32 Hero=0;
  UPROPERTY(SaveGame) int32 Spec=0;
+ // A pre-1.2.1 preset selects the original foundation with its current training.
+ UPROPERTY(SaveGame) int32 CallingId=INDEX_NONE;
+ UPROPERTY(SaveGame) int64 CallingCode=INDEX_NONE;
+ UPROPERTY(SaveGame) int32 CallingFocus=INDEX_NONE;
+ UPROPERTY(SaveGame) TArray<int32> Outfit;
  UPROPERTY(SaveGame) int32 Gun=0;
  UPROPERTY(SaveGame) int32 Relic=0;
  UPROPERTY(SaveGame) int32 Scion=INDEX_NONE;
@@ -30,6 +35,11 @@ struct FFluxPreset
  UPROPERTY(SaveGame) int32 Second=1;
  UPROPERTY(SaveGame) int32 CoreA=0;
  UPROPERTY(SaveGame) int32 CoreB=0;
+ // Pre-evolution presets keep the wearer's current school choices.
+ UPROPERTY(SaveGame) int32 EvolveA=INDEX_NONE;
+ UPROPERTY(SaveGame) int32 EvolveB=INDEX_NONE;
+ UPROPERTY(SaveGame) int32 VerseA=INDEX_NONE;
+ UPROPERTY(SaveGame) int32 VerseB=INDEX_NONE;
  // Absent fields in earlier v1 builds mean "retain the currently worn armor".
  // INDEX_NONE explicitly captures a new unarmored build.
  UPROPERTY(SaveGame) int32 PlateId=-2;
@@ -40,6 +50,12 @@ struct FFluxPreset
  UPROPERTY(SaveGame) int32 PrismCode=INDEX_NONE;
  // -1 leaves the target specialization unchanged on a legacy recall.
  UPROPERTY(SaveGame) int32 LensCode=INDEX_NONE;
+ UPROPERTY(SaveGame) int64 BenchCode=INDEX_NONE;
+ UPROPERTY(SaveGame) int32 LegacyWord=INDEX_NONE;
+ UPROPERTY(SaveGame) int32 CraftWord=INDEX_NONE;
+ UPROPERTY(SaveGame) int32 EdgeId=INDEX_NONE;
+ UPROPERTY(SaveGame) int32 EdgeCode=INDEX_NONE;
+ UPROPERTY(SaveGame) int32 EdgeRoute=INDEX_NONE;
  // A legacy preset keeps the current companion. No discovery counters are captured.
  UPROPERTY(SaveGame) int32 MoonCode=INDEX_NONE;
  // Legacy slots retain the wearer's choice. Never capture research or cooldown.

@@ -201,7 +201,13 @@ void FluxWatchViews(AField& F,float Previous)
         F.Supplies.Reset();
         M->DisableMovement();F.Weapon->SetHiddenInGame(true,true);
         if(PC->GetHUD())PC->GetHUD()->bShowHUD=false;
+        TArray<TWeakObjectPtr<AActor>> Platforms;
+        for(const auto& Route:F.SkySteps.Routes)Platforms.Add(Route.Owner);
         Assemble(R.Variant);
+        if(!F.SkySteps.Routes.IsEmpty()||F.SkySteps.Next!=0||F.SkySteps.Active>=0||
+           F.SkySteps.Lesson||Platforms.ContainsByPredicate([](const auto& Old){return Old.IsValid();}))
+        {Fail(TEXT("previous course still active"));return;}
+        UE_LOG(LogTemp,Display,TEXT("WatchViews course cleanup=%d"),Platforms.Num());
         if(!Physical(F,R)){Fail(TEXT("assembly or geometry"));return;}
         WatchPlan::Set(World,5,1,true,false);Go(1);return;
     }

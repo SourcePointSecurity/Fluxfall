@@ -6,7 +6,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('PetLaw.h', 'PetTraits.h', 'PetLaurel.h', 'PetTeam.cpp', 'PetDeskView.cpp')
+SOURCES = ('PetLaw.h', 'PetTraits.h', 'PetLaurel.h', 'PetTeam.cpp', 'PetDeskView.cpp',
+           'PetBond.h', 'BondArts.h', 'PetArts.inl', 'PetTraining.h', 'PetTraining.inl', 'PartnerRules.h')
 DEST = ROOT / 'Previews' / 'Partners.html'
 
 
@@ -31,7 +32,10 @@ def rows(text):
 
 
 def parse():
-    law, traits, laurel, team, view = map(read, SOURCES)
+    law, traits, laurel, team, view, bond, arts, action, training, combat, mechanics = map(read, SOURCES)
+    assert 'Window=5.f,Recovery=12.f' in training and 'Training.Take(I)' in combat
+    techniques = [quoted(line) for line in block(training, 'FRule List[]={').splitlines() if 'FGain{}' in line]
+    assert len(techniques) == 30 and all(len(item) == 3 for item in techniques)
     assert 'MaxBond=12' in law and '8*N*(N+5)' in law
     assert 'Rows=5' in law and 'Trees=3' in law
     goals = list(map(int, values(block(laurel, 'int Goals[5]={'))))
@@ -47,11 +51,22 @@ def parse():
     conditions = dict(re.findall(r'case W::(\w+):return TEXT\("([^"]+)"\)', view))
     conditions['Always'] = 'Every assist'
     tests = dict(re.findall(r'case EWhen::(\w+):return ([^;]+);', traits))
-    assert len(cards) == len(ids) == len(calls) == len(bases) == len(sides) == 5
-    assert len(skills) == 75 and len(gifts) == 15 and conditions.keys() == tests.keys()
+    assert len(cards) == len(ids) == len(calls) == len(bases) == len(sides) == 10
+    assert len(skills) == 150 and len(gifts) == 30 and conditions.keys() == tests.keys()
     assert all(re.fullmatch(r'[A-Za-z0-9.<> =]+', expr) for expr in tests.values())
     assert 'Secondary?.65f:1.f' in team and 'Boss?.019f:.55f' in team
     assert '3.2f+Trigger.Read(S::Duration)' in team and 'Echo)>0?.62f' in team
+    assert 'Window=5.f,Recovery=10.f' in bond
+    assert 'Unlock=2,Quick=8,Capacity=4' in arts and 'Bond>=Quick?15.:17.' in arts
+    assert 'Gift(1)?.1125f:.09f' in arts and 'Gift(1)?.45f:.36f' in arts and 'case Tock:return .19f' in arts and 'case Fin:return .155f' in arts and 'Target.Wet?1.2f' in mechanics
+    assert 'Gift(0)?3.5f:2.5f' in action and 'Gift(0)?.18f:.12f' in action
+    moves = [quoted(line) for line in block(arts, 'FCard Catalog[]={').splitlines() if '"' in line]
+    assert len(moves) == 10 and all(len(move) == 5 for move in moves)
+    responses = dict(re.findall(r'case (\w+):(.+?)break;', block(bond, 'switch(Id){', 'default:')))
+    def labels(signature):
+        return dict(re.findall(r'case (\w+): return "([^"]+)";', block(bond, signature, 'default:')))
+    links = labels('Reply(int Id)')
+    hints = labels('ReplyHelp(int Id)')
     pets, portraits = [], []
     for i, card in enumerate(cards):
         name, kind, move, about, *trees = card
@@ -60,7 +75,11 @@ def parse():
         assert len(base) == bases[name].count('A.Add')
         pet_skills = [[label, when, effect, float(value)] for label, when, effect, value in skills[i*15:i*15+15]]
         perks = [[label, effect, float(step)] for label, effect, step in gifts[i*3:i*3+3]]
+        effects = {k: float(v) for k, v in re.findall(r'A.Add\(EStat::(\w+),([\d.]+)f?\)', responses[name])}
+        assert len(effects) == responses[name].count('A.Add') == 2
         pets.append(dict(name=name, kind=kind, move=move, about=about, trees=trees, call=calls[i],
+                         art=moves[i], link=links[name], hint=hints[name], effects=effects,
+                         techniques=techniques[i*3:i*3+3],
                          base=base, skills=pet_skills, perks=perks, side=sides[i]))
         raw = (ROOT / 'Content/Portraits' / f'Pet{i+1}.png').read_bytes()
         assert raw.startswith(b'\x89PNG\r\n\x1a\n')
@@ -95,7 +114,7 @@ PAGE = r'''<!doctype html>
 <style>
 :root{color-scheme:dark;--accent:#ffd388;--mint:#83efda;--muted:#b1c5d6;--dim:#8da8bc;--ink:#081018;--line:#2c4052;--panel:#101d29;--pad:clamp(12px,1.18vw,20px);--tint:color-mix(in srgb,var(--accent) 10%,#0b1922)}
 *{box-sizing:border-box}
-body{margin:auto;padding:16px 1.7vw;max-width:1660px;font:clamp(14px,1vw,17px)/1.35 "Segoe UI",Arial,sans-serif;color:#f1f7fc;background:radial-gradient(ellipse at 25% 15%,#102b38,transparent 60%),#060d14}
+body{margin:auto;padding:16px 1.7vw;max-width:1660px;min-height:100vh;font:clamp(14px,1vw,17px)/1.35 "Segoe UI",Arial,sans-serif;color:#f1f7fc;background:radial-gradient(ellipse at 25% 15%,#102b38,transparent 60%) no-repeat,#060d14}
 h1,h2,h3,p,dl,dd{margin:0}
 h1,h2,h3,.name{font-family:"Arial Narrow","Segoe UI",sans-serif;letter-spacing:-.025em;line-height:1.12}
 h1{font-size:1.65em}h2{font-size:1.33em}h3{font-size:1.05em}
@@ -140,7 +159,7 @@ main{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,2.05fr) minmax(
 .hero{position:relative;isolation:isolate;background:radial-gradient(ellipse at 70% 40%,var(--tint),transparent 65%),linear-gradient(120deg,#061420,#102a37);border-radius:9px 9px 0 0;margin:calc(-1 * var(--pad));margin-bottom:var(--pad);height:clamp(142px,13.5vw,230px);overflow:hidden}
 .hero:before,.hero:after{content:"";position:absolute;right:4%;width:65%;top:49%;aspect-ratio:1;border:1px solid var(--accent);opacity:.29;border-radius:50%;transform:translateY(-50%);z-index:-1}
 .hero:after{width:52%;right:10.5%;border-width:4px;opacity:.1}
-#portrait{position:absolute;right:-2%;width:78%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 13px #0008);z-index:-1}
+#portrait{position:absolute;right:0;width:74%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 13px #0008);z-index:-1}
 .hero>div{position:absolute;bottom:0;width:100%;padding:var(--pad);background:linear-gradient(0deg,#06121ef0,transparent);text-shadow:0 2px 6px #041424}
 .name{display:block;font-size:clamp(29px,2.7vw,45px);font-weight:900;text-transform:uppercase}
 #about{margin:.4em 0 .75em}
@@ -150,6 +169,22 @@ main{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,2.05fr) minmax(
 #stats dd{font-size:1.25em;font-weight:700}
 #benefit{color:var(--mint);font-weight:600;margin-bottom:.6em}
 #conditions{margin-top:auto;width:100%;color:var(--accent)}
+#linkToggle{display:flex;align-items:center;gap:.6em;padding:.47em .65em;background:var(--tint);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+#linkToggle input{flex:none;margin:0;width:18px;height:18px}
+#linkToggle b{color:var(--accent);display:block}
+#linkHint{display:block;font-size:.9em;color:var(--muted)}
+#bondArts{margin-top:12px}
+#artBody{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2.05fr) minmax(0,1fr);gap:12px;align-items:start}
+#artBody h2{color:var(--accent);margin:.25em 0}
+#artBody p+p{margin-top:.55em}
+#artResult{color:var(--mint);font-weight:600}
+#artBranches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#artBranches>div{background:#091420;border-top:3px solid var(--line);padding:.76em .72em;min-height:7.8em}
+#artBranches>.active{background:var(--tint);border-color:var(--accent)}
+#artBranches span{color:var(--muted);display:block;margin:.24em 0 .6em;font-size:.88em}
+#artBranches .active span{color:var(--accent)}
+@media(max-width:1000px){#artBody{grid-template-columns:1fr}#artBranches>div{min-height:0}}
+@media(max-width:640px){#artBranches{grid-template-columns:1fr}}
 #trees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .intro{font-size:.91em;color:var(--muted);margin:.43em 0 .85em}
 .branch{display:grid;grid-template-rows:auto repeat(5,1fr);gap:8px;min-width:0}
@@ -278,6 +313,7 @@ details p{margin-top:.7em}
    <h2 id="move" tabindex="-1"></h2><p class="muted" id="about"></p>
    <label for="scenario" class="eyebrow" id="scenarioTitle">Try an assist</label>
    <select id="scenario"><option value="lane">Open lane</option><option value="pack">Close pack</option><option value="boss">Boss fight</option><option value="rescue">Low health</option><option value="custom">Custom conditions</option></select>
+   <label id="linkToggle"><input id="link" type="checkbox"><span><b id="linkName"></b><span id="linkHint"></span></span></label>
    <dl id="stats"></dl>
    <p id="benefit" class="small"></p>
    <button id="conditions">Adjust conditions</button>
@@ -306,6 +342,14 @@ details p{margin-top:.7em}
  <div class="bar"><p id="notice" role="status"></p><button id="tips">Game controls</button></div>
  <textarea id="guide" hidden readonly aria-label="Select and copy your build"></textarea>
 </div>
+<section class="panel" id="bondArts" aria-labelledby="artName">
+ <div id="artBody">
+  <div><span id="artStatus" class="eyebrow"></span><h2 id="artName"></h2><p id="artGuide"></p></div>
+  <div id="artBranches"></div>
+  <div><p id="artResult" aria-live="polite"></p><p id="artLimits" class="small muted"></p></div>
+ </div>
+ <p class="intro">Fill four marks to release automatically near a visible target. A landed pet assist, a melee hit or a critical shot earns one. Ember, Ion, Frostglass and Relay fittings also let ordinary hits charge a mark. Gun and melee hits share a 1.5 second delay. Three points in a branch activate its upgrade.</p>
+</section>
 <details id="lab">
  <summary id="labTitle">Assist conditions and calculations</summary>
  <p>Try different moments in a fight. The partner needs a visible target in range. For a group, include the main foe and any others within 6 m of it.</p>
@@ -326,6 +370,9 @@ details p{margin-top:.7em}
  <div id="checks">
   <label><input type="checkbox" id="wind">Foe winding up</label>
   <label><input type="checkbox" id="boss">Boss target</label>
+  <label><input type="checkbox" id="armor">Armor intact</label>
+  <label><input type="checkbox" id="wet">Target soaked</label>
+  <label><input type="checkbox" id="laneHold">Stays in fire</label>
   <label><input type="checkbox" id="aim">Aiming</label>
   <label><input type="checkbox" id="hurt">Hit in last 3s</label>
   <label><input type="checkbox" id="dodge">Evaded in last 4s</label>
@@ -340,10 +387,15 @@ details p{margin-top:.7em}
 </details>
 <details id="rules">
  <summary id="ruleTitle">Game controls and planner shortcuts</summary>
+ <p><b>Deploy a partner.</b> After choosing a save slot, press L3 / P on the operator screen or use the pet portrait. Deploy confirms the choice. New Campaign slots start with Nori, Expedition with Cirrus and Endless Swarm with Tock. Returning slots keep their partner or Solo.</p>
+ <p><b>Practice with all ten.</b> Choose Practice Range with X / T at the title. Press R3 / G for Spell Garden, choose a partner and start with A / Enter. Cast a spell to see the partner answer. To test a class and pet together, try the rank 30 loan in Class Lab with Start / C at the range desk.</p>
+ <p><b>Link a spell.</b> Cast with LT + LB / 1 or LT + RB / 2. Your partner can answer with an enhanced assist for five seconds. The gold line fills in ten seconds. Enable the link switch to preview a successful answer. “Cast in last 4s” controls recent-cast talents independently.</p>
+ <p><b>Release a Bond Art.</b> After six ordinary kills with your pet, watch its four marks. The emblem appears at full charge. The pet keeps its charge if a wall interrupts the windup. Recovery starts on release and falls from 17 to 15 seconds at bond 8. Changing pets clears marks and preserves recovery. The estimate below your trees is for a single charged move, separate from the regular assist.</p>
  <p><b>Call a partner.</b> Open Skills with D-pad up / K, then Pets with RT / P. Pick a pet with LB / RB or Q / E. Use Y / C to call it or travel solo. Partners assist automatically in combat.</p>
+ <p><b>Watch a partner.</b> In Pets, flick the right stick up or press J to preview an assist and charged move. Pause with A / Space. Step with left or right. Press B / Esc to return to the same skill.</p>
  <p><b>Train a skill.</b> Move with the D-pad or arrows. A / Enter learns a rank. X / R refunds one. View / Backspace resets a branch. Confirm a refund if other ranks depend on it. B / Esc returns to Skills. Menu / Tab resumes play.</p>
  <p><b>Grow your bond.</b> Each pet starts with one point. Earn one more per bond level, up to twelve. A typical kill gives 8 XP and a regular boss gives 40. Resting partners can gain XP up to bond 4 while a pet travels with you.</p>
- <p><b>Build a branch.</b> Buy the first skill to unlock a choice between the next two. Spend three points across the first skill and that choice to unlock the fourth. Max both, then learn the fourth to open the finisher. Six points complete one branch.</p>
+ <p><b>Build a branch.</b> Buy the first skill to unlock a choice between the next two. Spend three points across the first skill and that choice to unlock the fourth. Max both, then learn the fourth to open the finisher. Six points complete one branch and teach its technique. Follow the two steps within five seconds. Each technique takes 12 seconds to recover. You can train two at bond 12. The assist forecast excludes these situational rewards.</p>
  <p><b>Earn medals.</b> Your active pet earns a medal when it hits an enemy in a district where the boss pays out for the first time. Bank medals at any bond. At bond 12, learn two finishers in any order and earn at least one medal to activate their perk. The perk improves at 1, 8, 20, 48 and 100 medals.</p>
  <p><b>Try a pair in game.</b> Use L3 / T on the pet page, move left or right to preview, then A / Enter to apply or B / Esc to cancel. A suggested build replaces that pet’s ranks and uses only available points. Apply it again after your bond rises. No currency is required.</p>
  <p><b>In this planner.</b> Use Q / E to change pets. Tab to controls, then use arrows on the roster, skills or pairs. Enter or Space selects. R refunds the focused skill. Esc closes a pair preview. Ctrl + Z undoes the last edit for this pet. Copy plan creates a checklist you can bring into the game.</p>
@@ -425,7 +477,7 @@ __TESTS__
   default:return false;
  }
 }
-function prepare(id,code,awards,s){
+function prepare(id,code,awards,s,linked=false){
  const pet=pets[id-1],values={...pet.base},pair=route(code),grade=tier(awards);
  const add=(k,x)=>{values[k]=(values[k]||0)+x};
  let enabled=0;
@@ -434,6 +486,7 @@ function prepare(id,code,awards,s){
    add(effect,v*rank(code,i));enabled|=1<<i;
   }
  });
+ if(linked)for(const [key,value] of Object.entries(pet.effects))add(key,value);
  if(pair>=0&&grade){
   const [,effect,step]=pet.perks[pair];add(effect,step*grade);
  }
@@ -445,7 +498,7 @@ function signal(q){
   Warden:q.boss,HP:q.hp/100,Enemy:q.enemy/100,Magazine:q.mag/100,Mana:q.mana/100,Distance:q.distance};
 }
 function simulate(id,code,awards,q){
- const a=prepare(id,code,awards,signal(q)),v=a.values;
+ const a=prepare(id,code,awards,signal(q),q.link),v=a.values;
  const range=pets[id-1].call[0],visible=q.distance<=range,targets=visible?Math.min(q.foes,a.hits):0;
  const base=Math.max(q.dps,1)*a.strength;
  function damage(scale){
@@ -453,22 +506,57 @@ function simulate(id,code,awards,q){
   const secondary=Math.min(base*scale*.65,q.full*.55);
   return targets?primary+(targets-1)*secondary:0;
  }
- return {...a,range,visible,targets,first:damage(1),echo:damage(v.Echo||0),
-  heal:visible?q.life*Math.min(v.Cure||0,100-q.hp)/100:0,
+ const pulses=visible?Math.min(9,v.Cinders||0):0;
+ const heat=pulses&&q.laneHold?pulses*Math.min(.032*q.dps,q.full*(q.boss?.00063:.026)):0;
+ const markPower=(v.Mark||0)+(q.armor?v.Breach||0:0);
+ return {...a,range,visible,targets,pulses,heat,markPower,first:damage(1)+heat,echo:damage(v.Echo||0),
+  heal:visible?q.life*Math.min((v.Cure||0)+(v.Drain||0),100-q.hp)/100:0,
   guard:visible?q.life*Math.max(0,(v.Guard||0)-q.shield)/100:0,
   mana:visible?Math.min(v.Mana||0,q.pool*(100-q.mana)/100):0,
   mag:visible?Math.min(v.Rounds||0,100-q.mag):0,
   screen:visible?Math.min(v.Screen||0,q.bolts):0,mark:visible&&v.Mark?3.2+(v.Duration||0):0};
+}
+function charged(id,code,bond,q){
+ const perks=[0,1,2].map(i=>spent(code,i)>=3&&bond>=2),[a,b,c]=perks;
+ const ready=bond>=2,inRange=q.distance<=pets[id-1].call[0],out={perks,ready,inRange,recovery:bond>=8?15:17};
+ if(!ready||!inRange)return out;
+ const power=(factor,cap)=>Math.min(Math.max(q.dps,1)*factor,q.full*cap);
+ if(id===1)return {...out,guard:q.life*Math.max(0,(b?14:9)-q.shield)/100,screen:Math.min(q.bolts,c?9:6)};
+ if(id===2)return {...out,damage:3*power(b?.1125:.09,q.boss?.0025:.085),mag:Math.min(100-q.mag,a?18:12),mana:c?Math.min(9,q.pool*(1-q.mana/100)):0};
+ if(id===3)return {...out,heal:q.life*Math.min(a?10.5:7.5,100-q.hp)/100,mana:Math.min(b?21:12,q.pool*(1-q.mana/100)),screen:c?Math.min(q.bolts,3):0};
+ if(id===4)return {...out,damage:power(b?.45:.36,q.boss?.009:.32),window:a?4:3,evade:c?1.5:0};
+ if(id===6){
+  const count=Math.min(q.foes,b?3:2),hit=a?.20:.16;
+  return {...out,count,damage:power(hit,q.boss?.005:.23)+(count-1)*power(hit,.23),evade:c?.7*count:0};
+ }
+ if(id===7){
+  const pulses=a?5:3;
+  const heat=q.laneHold?pulses*power(.032,q.boss?.00063:.026):0;
+  return {...out,pulses,heat,damage:3*power(c?.10:.08,q.boss?.0025:.085)+heat,guard:b?q.life*Math.max(0,10-q.shield)/100:0};
+ }
+ if(id===8){
+  const count=Math.min(q.foes,a?4:3),hit=.155*(q.wet?1.2:1);
+  return {...out,count,damage:power(hit,q.boss?.005:.23)+(count-1)*power(hit,.23),
+    mana:c?Math.min(4*count,q.pool*(1-q.mana/100)):0,lock:b?.4:0};
+ }
+ if(id===9)return {...out,damage:2*power((b?.175:.14)*(q.armor?1.18:1),q.boss?.0038:.125),
+   mark:(q.armor?22:12)+(a?8:0),guard:c?q.life*Math.max(0,12-q.shield)/100:0};
+ if(id===10)return {...out,damage:3*power(.075,q.boss?.0025:.085),heal:q.life*Math.min((a?3:2)*3,100-q.hp)/100,
+   screen:c?Math.min(q.bolts,3):0,blind:b?1.7:1.2};
+ const count=Math.min(q.foes,a?4:3);
+ return {...out,count,damage:power(.19,q.boss?.005:.23)+(count-1)*power(.19,.23),nova:c?.6*count:0};
 }
 </script>
 <script type="application/json" id="portraits">__IMAGES__</script>
 <script id="app">
 'use strict';
 const $=id=>document.getElementById(id),portraits=JSON.parse($('portraits').textContent);
-const colors=['#ffc876','#ffa576','#ff9cba','#75deff','#cfadff'];
+const colors=['#ffc876','#ffa576','#ff9cba','#75deff','#cfadff','#8febff','#f49351','#84f8df','#c9e98b','#ffb4ed'];
 const fmt=x=>String(Math.round(x*100)/100),sec=x=>fmt(x)+'s',pct=x=>fmt(x)+'%';
 const qty=(v,noun)=>fmt(v)+' '+noun+(v===1?'':'s');
 const labels={
+ Chill:v=>'Chill '+sec(v)+' longer',Cinders:v=>'+'+qty(v,'fire pulse'),Soak:v=>'Soak '+sec(v)+' longer',
+ Breach:v=>'+'+pct(v)+' mark on armor',Daze:v=>'Blind '+sec(v)+' longer',Drain:v=>'Drain '+pct(v)+' HP',
  Power:v=>'+'+pct(100*v)+' damage',Stun:v=>'+'+sec(v)+' stun',Echo:v=>'Echo at '+pct(100*v)+' damage',
  Guard:v=>'+'+pct(v)+' HP to shield floor',Screen:v=>'Clear '+qty(v,'bolt'),Mend:v=>'Heal '+sec(v)+' sooner',
  Chain:v=>'+'+qty(v,'nearby target'),Evade:v=>'Evade '+sec(v)+' sooner',Mark:v=>'Mark for +'+pct(v)+' damage',
@@ -498,7 +586,7 @@ function save(next,msg){
 }
 function edit(code,msg){save({...current(),code,preset:-1},msg)}
 function selectPet(index){
- finishDrag();preview=-1;id=(index+4)%5+1;draw();
+ finishDrag();preview=-1;id=(index+pets.length-1)%pets.length+1;draw();
  tell('Planning for '+pet().name+'. Each partner keeps its own build.');
 }
 function pickPair(i){
@@ -555,9 +643,9 @@ function adjust(key,val,done=false){
 }
 const scene={
  lane:{dps:500,full:1200,enemy:100,distance:12,foes:1,hp:85,shield:0,mana:70,mag:60,bolts:4,life:200,pool:100,
-  wind:true,boss:false,aim:true,hurt:false,dodge:false,reload:false,spell:false},
- pack:{distance:5,foes:4,hp:65,shield:5,mag:22,wind:false,aim:false,hurt:true,dodge:true,spell:true},
- boss:{full:9000,distance:16,foes:1,enemy:35,hp:72,shield:12,mana:40,mag:90,boss:true,aim:true,reload:true},
+  wind:true,boss:false,armor:false,wet:false,laneHold:false,aim:true,hurt:false,dodge:false,reload:false,spell:false,link:false},
+ pack:{distance:5,wet:true,laneHold:true,foes:4,hp:65,shield:5,mag:22,wind:false,aim:false,hurt:true,dodge:true,spell:true},
+ boss:{full:9000,distance:16,foes:1,enemy:35,hp:72,shield:12,mana:40,mag:90,boss:true,armor:true,aim:true,reload:true},
  rescue:{distance:6,foes:3,hp:24,shield:0,mana:20,mag:15,hurt:true,aim:false,dodge:true}
 };
 const controls=Object.keys(scene.lane);
@@ -588,7 +676,9 @@ function compare(a,prior,q){
  for(const [key,after,before] of [
   ['damage',a.first+a.echo,prior.first+prior.echo],['s cooldown',a.period,prior.period],
   ['HP',a.heal,prior.heal],['shield',a.guard,prior.guard],['mana',a.mana,prior.mana],
-  ['% magazine',a.mag,prior.mag],['bolts',a.screen,prior.screen],['% mark',a.values.Mark||0,prior.values.Mark||0],
+  ['% magazine',a.mag,prior.mag],['bolts',a.screen,prior.screen],['% mark',a.markPower,prior.markPower],
+  ['s chill',a.values.Chill||0,prior.values.Chill||0],['s soak',a.values.Soak||0,prior.values.Soak||0],
+  ['fire pulses',a.pulses,prior.pulses],['s blind',a.values.Daze||0,prior.values.Daze||0],
   ['s mark time',a.mark,prior.mark],['s stun',a.values.Stun||0,prior.values.Stun||0],
   ['s Heal wait',prior.values.Mend||0,a.values.Mend||0],
   ['s Nova wait',prior.values.Nova||0,a.values.Nova||0],
@@ -609,7 +699,12 @@ function forecast(a,q){
  if(v.Mana)effects.push('+'+fmt(a.mana)+' mana');
  if(v.Rounds)effects.push('+'+pct(a.mag)+' magazine');
  if(v.Screen)effects.push('Clear '+qty(a.screen,'bolt'));
- if(a.mark)effects.push('Mark +'+pct(v.Mark)+' for '+sec(a.mark));
+ if(v.Drain)effects.push('+'+fmt(a.heal)+' HP drained');
+ if(v.Daze)effects.push(q.boss?'Boss resists blind':sec(v.Daze)+' blind');
+ if(v.Chill)effects.push(sec(v.Chill)+' chill');
+ if(v.Soak)effects.push(sec(v.Soak)+' soak · 1.9s arc');
+ if(a.pulses)effects.push(qty(a.pulses,'fire pulse')+' every 0.46s'+(q.laneHold?' · '+fmt(a.heat)+' damage included on the primary target':' · turn on Stays in fire to include damage'));
+ if(a.mark)effects.push('Mark +'+pct(a.markPower)+' for '+sec(a.mark));
  if(v.Stun)effects.push(q.boss&&a.targets===1?'Boss resists stun':sec(v.Stun)+' stun on regular foes');
  for(const k of ['Mend','Nova','Evade'])if(v[k])effects.push(labels[k](v[k]));
  const main=a.visible?effects.join(' · ')||'Direct damage only.':'Out of range. Move within '+a.range+' m to trigger the assist.';
@@ -672,6 +767,44 @@ function drawPairs(x,code){
  $('fitInfo').textContent=staged?'Replaces current ranks with '+qty(spent(code),'point')+'. '+
   (x.bond<12?'Reapply in game as bond rises.':now?'Perk included.':'First medal required for the perk.'):'A partial build works at any bond. Previewing spends nothing.';
 }
+function drawArt(x,code,q){
+ const p=pet(),a=charged(id,code,x.bond,q);
+ $('linkName').textContent='Link · '+p.link;
+ $('linkHint').textContent=p.hint;
+ $('artStatus').textContent=a.ready?'Bond Art · '+sec(a.recovery)+' recovery':'Bond Art · Unlocks at bond 2';
+ $('artName').textContent=p.art[0];
+ $('artGuide').textContent=p.art[1];
+ $('artBranches').innerHTML=p.trees.map((tree,i)=>{
+  const points=spent(code,i),on=a.perks[i];
+  const [pattern,reward]=p.techniques[i],ready=rank(code,i*5+4)>0;
+  const panel='<span><b>'+(ready?'Technique ready':qty(6-points,'more point')+' to train')+'</b></span>'+
+   '<b>'+pattern+'</b><br>'+reward;
+  return '<div class="'+(on?'active':'')+'"><b>'+tree+'</b><span>'+(on?'Active · '+qty(points,'point'):qty(3-points,'more point')+' needed')+'</span>'+p.art[i+2]+panel+'</div>';
+ }).join('');
+ const gains=[];
+ if(a.damage)gains.push(fmt(a.damage)+' damage');
+ if(a.heal)gains.push('+'+fmt(a.heal)+' HP');
+ if(a.guard)gains.push('+'+fmt(a.guard)+' shield');
+ if(a.screen)gains.push('Block '+qty(a.screen,'bolt'));
+ if(a.mana)gains.push('+'+fmt(a.mana)+' mana');
+ if(a.mag)gains.push('+'+pct(a.mag)+' magazine');
+ if(a.nova)gains.push(sec(a.nova)+' off Nova');
+ if(a.evade)gains.push(sec(a.evade)+' off Evade');
+ $('artResult').textContent=!a.ready?'48 bond XP to unlock.':!a.inRange?'Move within '+p.call[0]+' m.':
+  gains.join(' · ')||'No extra recovery needed now.';
+ $('artLimits').textContent=a.ready&&a.inRange?[
+  'Three sweeps. Counts approaching, unprotected bolts.',
+  'Assumes three hits and the same gun. Magazine value precedes rounding.',
+  'Totals assume you receive three pulses without spending resources.',
+  'Shoot the marked target within '+a.window+'s. The estimate excludes the triggering shot.',
+  'Up to '+qty(a.count,'foe')+' in this group. Each target can be struck once.',
+  qty(a.count,'leap')+' · Chill for 3.5s. Ordinary foes freeze for 0.9s.',
+  'Three strikes and '+qty(a.pulses,'fire pulse')+'. '+(q.laneHold?fmt(a.heat)+' fire damage included.':'Enable Stays in fire for direct lane damage.'),
+  qty(a.count,'arc hit')+' · Soak for 3.5s. Soaked foes take 20% extra before caps.'+(a.lock?' Regular foes stunned for 0.4s.':''),
+  'Two strikes · +'+pct(a.mark)+' mark for 4.2s. Armor increases initial damage by 18% before caps.',
+  'Three siphons. '+(q.boss?'Boss resists blind.':'Blind for '+sec(a.blind)+'.')
+ ][id-1]:'Change the bond or encounter to inspect your charged move.';
+}
 function draw(){
  const x=current(),code=shown(),p=pet(),q=situation(),a=simulate(id,code,x.awards,q);
  const focus=document.activeElement?.dataset?.key;
@@ -687,7 +820,7 @@ function draw(){
  $('reset').disabled=!learned()||preview>=0;
  $('scenarioTitle').textContent=preview>=0?'Preview assist':'Try an assist';
  $('copy').textContent=preview>=0?'Copy preview':'Copy plan';
- drawTrees(x,code,a);drawPairs(x,code);forecast(a,q);
+ drawTrees(x,code,a);drawPairs(x,code);forecast(a,q);drawArt(x,code,q);
  if(focus){
   const next=document.querySelector('[data-key="'+focus+'"]');
   if(next&&!next.disabled)next.focus({preventScroll:true});
@@ -701,9 +834,16 @@ function checklist(){
  for(let t=0;t<3;t++){
   const line=[];
   for(let i=t*5;i<t*5+5;i++)if(rank(code,i))line.push(p.skills[i][0]+' '+rank(code,i)+'/'+cap(i));
+  if(rank(code,t*5+4))line.push('Technique / '+p.techniques[t][0]+' / '+p.techniques[t][1]);
   if(line.length)list.push(p.trees[t]+' · '+line.join(' → '));
  }
  if(which!==-1)list.push(pairName(which)+' · '+(grade?pairText(which,grade):'Needs the first medal'));
+ list.push('Spell link · '+p.link+' · '+p.hint);
+ if(x.bond>=2){
+  const move=charged(id,code,x.bond,situation());
+  list.push(p.art[0]+' · '+sec(move.recovery)+' recovery · '+p.art[1]);
+  move.perks.forEach((on,i)=>{if(on)list.push(p.trees[i]+' · '+p.art[i+2])});
+ }
  return list.join('\n');
 }
 function openPanel(key,summary){
@@ -765,6 +905,7 @@ $('copy').onclick=async()=>{
 $('scenario').onchange=e=>useSituation(e.target.value);
 for(const key of controls){
  const el=$(key);
+ if(key==='link'){el.onchange=draw;continue}
  el.oninput=()=>{$('scenario').value='custom';draw()};
  el.onchange=()=>{if(el.type!=='checkbox')el.value=situation()[key];$('scenario').value='custom';draw()};
 }

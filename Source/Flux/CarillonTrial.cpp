@@ -1,6 +1,7 @@
 #include "Carillon.h"
 #include "Field.h"
 #include "Campaign.h"
+#include "HighcourtRules.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
 #include "Engine/World.h"
@@ -150,7 +151,10 @@ void FluxCarillonTrial(AField& F,float Previous)
         int Witness=0;
         for(int Seed=757;Seed<5000;++Seed)
         {
-            if(FluxRun::Encounter(Seed,8)==Carillon::Type&&FluxRun::Encounter(Seed,W)!=FluxRun::DriftEncounter(Seed,W))
+            // This trial measures the bell rhythm in isolation. The Highcourt
+            // duels have their own forecasts, break windows and damage probes.
+            if(FluxRun::Encounter(Seed,8)==Carillon::Type&&FluxRun::Encounter(Seed,W)!=FluxRun::DriftEncounter(Seed,W)&&
+               !Highcourt::Valid(Highcourt::Identity(Carillon::Type,Seed,8)))
             {Witness=Seed;break;}
         }
         Check(Witness!=0,TEXT("distinct migration witness"));
@@ -164,13 +168,14 @@ void FluxCarillonTrial(AField& F,float Previous)
         Check(P->Wave==8&&F.HasBoss&&P->CarillonRosterWave==8&&F.BossType==Carillon::Type,TEXT("new deck dealt on advancement"));
         P->CacheMask=5;
         F.Sector();
-        Check(F.BossType==Carillon::Type&&P->CacheMask==5&&F.Bots.Num()==1&&F.Bots[0].Chimes.IsValid(),TEXT("replay keeps clock and cache"));
+        Check(F.BossType==Carillon::Type&&P->CacheMask==5&&F.Bots.Num()==1&&F.Bots[0].Chimes.IsValid()&&!F.Bots[0].Diadem,TEXT("replay keeps clock and cache"));
         if(F.TrialFail){Exit();return;}
         F.Left=1;F.Spawn=999;F.BossPending=false;
         for(auto& Item:F.Supplies)Item.Actor->Destroy();
         F.Supplies.Reset();
         P->Owned.AddUnique(0);P->GunXP[0]=0;P->Rolls[0]=FFluxRoll{};P->Equip(0);F.Equip();
         T.HP=F.HP;T.Ammo=F.Ammo;
+        UE_LOG(LogTemp,Display,TEXT("Carillon test district=%s seed=%d"),*F.District,F.LayoutSeed);
         F.Swap=F.Kick=0;
         // Reserve an empty, flat runway in the generated map. No transform
         // overrides after staging. All three evasion probes use the pawn.
@@ -184,6 +189,7 @@ void FluxCarillonTrial(AField& F,float Previous)
             }
             if(F.GetWorld()->OverlapBlockingTestByChannel(Start+FVector(640,0,269),FQuat::Identity,ECC_Pawn,
                 FCollisionShape::MakeBox(FVector(983,708,261)),Query))return false;
+            UE_LOG(LogTemp,Display,TEXT("Carillon runway at %s"),*Start.ToString());
             T.Base=Start;return true;
         };
         bool Found=Runway(FVector::ZeroVector);

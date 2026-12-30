@@ -18,7 +18,7 @@ NAME='M_Draft'
 assert not EAL.does_asset_exist(DEST+'/'+NAME),'Existing material'
 def bring(TILE):
     src=HERE/(TILE+'.tga')
-    assert src.stat().st_size==1048594,src
+    assert src.stat().st_size==18+2048*2048*4,src
     if EAL.does_asset_exist(DEST+'/'+TILE):
         tex=u.load_asset(DEST+'/'+TILE)
     else:
@@ -44,7 +44,7 @@ def bring(TILE):
         cm=u.AssetCompilingManager
         if hasattr(cm,'get') and hasattr(cm,'finish_all_compilation'): cm.get().finish_all_compilation()
     u.log('DRAFT FLOW edge %d x %d'%(tex.blueprint_get_size_x(),tex.blueprint_get_size_y()))
-    assert tex.blueprint_get_size_x()==tex.blueprint_get_size_y()==512
+    assert tex.blueprint_get_size_x()==tex.blueprint_get_size_y()==2048
     
     return tex
 

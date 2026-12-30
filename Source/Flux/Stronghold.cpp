@@ -31,10 +31,13 @@ int32 FStronghold::Objective(const UFluxSave& P)const
 
 void FStronghold::Bind(AField& F)
 {
+ Arch.Reset();
+ Crown.Reset();
  *this=FStronghold{};
  if(!Mode(F))return;
  auto& P=*F.P;
  Driftbound::Repair(P);ReserveStudy::Repair(P);
+ Crownfall::Repair(P);
  Confluence::Repair(P);
  Wakecraft::Repair(P);Wake.Bind(P);
  Room=P.Wave;
@@ -100,6 +103,15 @@ bool FStronghold::Input(AField& F,APlayerController& PC,float Dt)
   Leave(F,PC);
   return true;
  }
+ if(F.IsleRun.Board(F,PC))return true;
+ const bool MouseDesk=F.IsleRun.Offer(F);
+ if(MouseDesk&&(F.Pointer.Hit(65,162,562,337)||F.Pointer.Hit(653,162,562,337))){
+  Lane=F.Pointer.X<640?Driftbound::Collection:Driftbound::Temper;
+  FluxSoundAtGain(F.GetWorld(),13,.48f);return true;
+ }
+ if(MouseDesk&&F.Pointer.Hit(920,652,306,46)){
+  F.ReturnHome();Leave(F,PC);return true;
+ }
  if(Hunts.FromBoard(F,PC))return true;
  if(Wake.Input(F,PC,Dt)){Repeat=0;RepeatTime=0;return true;}
  const float Move=PC.GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
@@ -158,7 +170,7 @@ bool FStronghold::Input(AField& F,APlayerController& PC,float Dt)
   else RepeatTime=.085f;
   return true;
  }
- if(!HeldStep&&(Tap(EKeys::Gamepad_FaceButton_Bottom,EKeys::SpaceBar)||PC.WasInputKeyJustPressed(EKeys::Enter))){
+ if(!HeldStep&&(Tap(EKeys::Gamepad_FaceButton_Bottom,EKeys::SpaceBar)||PC.WasInputKeyJustPressed(EKeys::Enter)||(MouseDesk&&F.Pointer.Hit(60,652,422,46)))){
   if(Reserve.Open){
    if(!ReserveStudy::Sign(P,Reserve.Pick())){
     Find=Driftbound::Scout(P);Reserve.Deal(P,Find);Neutral=false;return true;
@@ -169,6 +181,8 @@ bool FStronghold::Input(AField& F,APlayerController& PC,float Dt)
   Pending=false;
   F.BossType=FluxRun::BossOrder[Plan.Foe(Lane)];
   const bool Scored=F.Vigil.Sign(F);
+  F.IsleRun.Sign(F,Scored);
+  Crownfall::Sign(P,Scored);
   Leave(F,PC);F.Store();
   if(Scored){F.Sector();F.Trek.Leave(F,PC);}
   F.Message(Aim(F),17);
@@ -213,11 +227,13 @@ void FStronghold::Mark(AField& F)
 void FStronghold::Contact(AField& F,const FHostile& Enemy,float& Amount,bool Crit)
 {
  if(!Live(F)||Amount<=0||Enemy.HP<=0||(F.HasBoss&&!Enemy.Boss()))return;
+ if(Arch.Visible)Arch.Hit(F,Enemy,Amount);
  const int Goal=Objective(*F.P);
  const float Range=Goal==Driftbound::Close||Goal==Driftbound::Distance?
   float(FVector::Dist(F.GetActorLocation(),Enemy.Pos)):0.f;
  if(Driftbound::Match(Goal,Range,Crit,false))Mark(F);
  if(F.HasBoss)Amount*=Progress.Scale(F.Age);
+ if(Crown.Awake)Amount*=Crown.Scale(F,Enemy,Crit);
  if(Encore.Loaded&&Enemy.Type==F.BossType&&!Enemy.CrownFight&&RegularWarden(F)){
   // Mirror the half-health gate. AField::Damage still applies the final clamp.
   const float Floor=!Enemy.Enraged&&Room>=24&&Enemy.HP>Enemy.Max*.5f?Enemy.Max*.5f:0.f;
@@ -233,6 +249,7 @@ void FStronghold::Spell(AField& F)
  F.Summit.Spell(F);
  if(F.Vigil.Active)F.Vigil.Spell(F);
  if(!Live(F))return;
+ if(Crown.Awake)Crown.Cast(F);
  if(Objective(*F.P)!=Driftbound::Arcana){
   PrimeEncore(F,WardenEncore::EAction::Spell,false);
   return;
@@ -250,6 +267,7 @@ void FStronghold::Finish(AField& F)
  if(!Driftbound::Signed(P))return;
  const int Trainee=ReserveStudy::Read(P);
  if(!F.HasBoss){
+  Arch.Finish(F);
   if(Driftbound::Record(P,Progress.Score>=Driftbound::Need(Objective(P))))
    Receipt=FString::Printf(TEXT("Seal earned   /   %d of 3   /   Warden opening now %ds"),Driftbound::Count(P.TrekSeals),Driftbound::Seconds(Driftbound::Count(P.TrekSeals)));
   else Receipt=FString::Printf(TEXT("%s next   /   %d seals banked"),Plan.Room==2?FluxRun::Name(Boss(P.TrekLane)):TEXT("New district"),Driftbound::Count(P.TrekSeals));
@@ -267,6 +285,7 @@ void FStronghold::Finish(AField& F)
  const bool Eligible=RegularWarden(F)&&F.BossPact.Defeated&&F.BossPact.Warden;
  const int Id=P.TrekPay(Gain,Metal,Fresh);
  if(Id<0)return;
+ if(Eligible&&Crown.Active())Crown.Finish(F);
  Wake.Reward(F,Weave);
  F.Vigil.Finish(F,Id);
  Receipt=FString::Printf(TEXT("%s  /  %s %s  /  +%d XP   +%d Alloy"),

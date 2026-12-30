@@ -1,5 +1,6 @@
 #include "Brassline.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "ShotCredit.h"
 #include "AudioFX.h"
 #include "Type.h"
@@ -166,8 +167,9 @@ bool FBrassline::Hit(AField& F,FBrassLedger& L,const Nightglass::Projectile::FCo
         }
     }
     const bool Chain=First&&O.Chain&&++F.Arc%4==0;
+    const FVector ChainFrom=Chain?FluxWeakspot::ChainOrigin(B,At):At;
     F.Damage(C.Index,L.Power*Scale*Mult,Critical,L.Id);
-    if(Chain)FFluxShotCredit::Chain(F,At,L.Id,L.Power,O.RelicGrade);
+    if(Chain)FFluxShotCredit::Chain(F,ChainFrom,L.Id,L.Power,O.RelicGrade);
     return true;
 }
 void FBrassline::Shoot(AField& F)
@@ -198,7 +200,7 @@ void FBrassline::Shoot(AField& F)
     F.Kick=Force;F.Rebound=Force;F.BankSpeed+=Force*((Fired[Model-Bobbin]&1)?-16.f:16.f);
     F.LineOps.Feedback(F,Force*.65f,Model==Ratchet?.092f:.048f,Solid);
     static constexpr int Report[]={318,319,321,322,324,327};
-    FluxSound(F.GetWorld(),Report[Mode]);
+    F.BenchFX.Report(F,Report[Mode]);
     Flash(F,Mode);
     const auto Eye=F.Eye->GetComponentLocation();
     Shot(F,Ledger,Eye,SafeTip(F,Eye),Mode);

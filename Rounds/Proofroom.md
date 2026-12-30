@@ -1,6 +1,6 @@
 # Fluxfall | Proofroom
 
-Range and graphics gallery · [Player guide](../Docs/Handbook/README.md) · [Previous release](Drift.md)
+[Range and graphics gallery](../Previews/Proofroom.md) · [Player guide](../README.md) · [Previous release](Drift.md)
 
 **Can a pistol beat a rifle if both have to reload?** On the same center target the rifle led our opening second by 160 damage. The Courier pulled ahead by 14 DPS over ten seconds. Both builds hit every direct shot and landed the same lightning cast. Different rolls and aim can reverse that result. Try **X / T** at the title to run your own comparison.
 
@@ -8,7 +8,7 @@ The numbered entries group implementation and test work that shares builds.
 
 | Work | Result |
 | --- | --- |
-| 461–464 | A turbine hall with moving water wheels, illuminated skids, calibration gauges and steel lanes. Blender study |
+| 461–464 | A turbine hall with moving water wheels, illuminated skids, calibration gauges and steel lanes. [Blender study](../Art/Proofroom.png) |
 | 465–468 | Aim at a single bullseye, track a strafing dummy, chain through a cluster or line up a piercing shot. The articulated head and body give separate hit feedback. |
 | 469–472 | Loan equipment and a disposable copy of the current campaign. Both isolate the player profile, menu changes, progression and scores. |
 | 473–476 | Free movement and casting. A clock that waits for your first shot or successful ability, deterministic spread after reset and held-trigger protection. |

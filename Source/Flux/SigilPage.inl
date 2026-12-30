@@ -42,6 +42,7 @@ static void DrawSigils(AFluxHUD* HUD,AField* F,UCanvas* Canvas)
  D.Box(52,33,5,65,Accent);
  D.Text(TEXT("SPELLBOOK    /    ELITE DROPS"),73,31,16,Accent);
  D.Text(TEXT("Vanguard sigils"),71,52,34,White);
+ FluxLesson::Draw(*HUD,*Canvas,*F,FluxLesson::EPage::Sigils,K,Accent);
  D.Text(TEXT("CATALYST SLOT    /    LEFT OR RIGHT TO CHANGE SCHOOL"),505,38,16,Soft);
  D.Text(P.SpellName(K),505,66,23,Tint[K]);
  const TCHAR* Side=P.SpellSlot(0)==K?TEXT("LEFT SLOT"):P.SpellSlot(1)==K?TEXT("RIGHT SLOT"):TEXT("UNBOUND");
@@ -106,4 +107,7 @@ static void DrawSigils(AFluxHUD* HUD,AField* F,UCanvas* Canvas)
  D.Text(Wearing?TEXT("EQUIPPED"):TEXT("A / ENTER    Equip"),513,659,16,!Disabled&&Own&&!Wearing?Accent:Grey);
  D.Text(TEXT("X / R    Remove sigil"),743,659,16,!Disabled&&Equipped>=5?White:Grey);
  D.Text(TEXT("B / TAB    Foci"),1042,659,16,White);
+ for(int J=0;J<UFluxSave::SchoolCount;++J)D.Highlight(F->Pointer,SpellDesk::Rune(J));
+ for(int J=0;J<4;++J)D.Highlight(F->Pointer,SpellDesk::Sigil(J));
+ for(auto Area:{SpellDesk::Select,SpellDesk::Remove,SpellDesk::Back})D.Highlight(F->Pointer,Area);
 }

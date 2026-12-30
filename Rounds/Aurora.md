@@ -1,6 +1,6 @@
 # Aurora
 
-[Player guide](../Docs/Handbook/Aurora.md) · Unreal views · [Design research](ExpeditionDesign.md) · [Blender studies](../Art/Aurora.md)
+[Player guide](../Aurora.md) · [Unreal views](../Previews/Aurora.md) · [Design research](ExpeditionDesign.md) · [Blender studies](../Art/Aurora.md)
 
 The Expedition branch uses three signed dungeon records per profile. Each successful crossing requires valid station and guardian progress for that chamber. A clear checks the profile, destination and expected win number before it can grant the next receipt. The warden room makes its stations optional. Completing a rotation does not advance the regular keep.
 

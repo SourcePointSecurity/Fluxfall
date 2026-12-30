@@ -1,4 +1,4 @@
-"""Isolated offline Chromium regression for all 162 district plans.
+"""Isolated offline Chromium regression for all 350 district plans.
 python -B Rounds/AtlasTest.py [optional-screenshots-directory] [directory-of-raw-native-plans]
 Needs Playwright + Chrome, Edge, Playwright Chromium or BROWSER_BIN.
 """
@@ -11,15 +11,41 @@ out=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else None
 native=Path(sys.argv[2]) if len(sys.argv)>2 else None
 if out:out.mkdir(exist_ok=True,parents=True)
 def validate(plans):
-    assert len(plans)==len({p['name'] for p in plans})==162
-    assert sorted(p['sector'] for p in plans)==list(range(1,163))
-    assert len({p['zone'] for p in plans})==33
+    assert len(plans)==len({p['name'] for p in plans})==350
+    assert sorted(p['sector'] for p in plans)==list(range(1,351))
+    assert len({p['zone'] for p in plans})==54
     for i,p in enumerate(plans):
         assert i==p['id']
         g=p['g']
         assert len(g['C'])==8 and len(g['S'])==5 and len(g['Q'])==3
         assert all(math.hypot(*q)>900 for q in g['Q'])
-        if i>=128:
+        if i<24:
+            assert p['route']=='WELLS' and len(g['e'])==3 and len(g['y'])>=2 and len(g['p'])>=2
+            region=g['t'][0][0]
+            assert p['zone']==['Lava Fields','Floodwater','Palm Island','Ochre Desert','Halo Stadium','Cloud Hills'][region]
+            assert all(math.hypot(x,y)>=1900 for x,y in g['e'])
+            assert all(abs(math.hypot(x-a,y-b)-3520)<.01 and size==1040 for x,y,a,b,size in g['y'])
+            assert bool(g.get('w'))==(region<=2)
+        if i>=192:
+            assert p['route']=='FLOW'
+            assert len(g['h'])==len(g['m'])==4 and len(g['l'])==2
+            assert g['u']==[[[0,1,0,1,2,3,3,2,0,3][(i-192)%10]]]
+            assert all(math.hypot(x-u,y-v)>1024 for x,y in g['h'] for u,v in g['h'] if x!=u or y!=v)
+        if 180<=i<192:
+            assert p['route']=='PADS' and len(g['r'])==2
+            assert p['zone']==['Switchback Depot','Glassfen','Signal Cliffs'][(i-180)//4]
+            assert g['f']==[[-1010,-992],[3090,992]]
+            assert sorted(g['r'])==[[1970,-707],[1970,707]]
+            one,two=g['r']
+            for k,a,b in [('a',[0,0],one),('b',one,[5000,0]),('c',[0,0],two),('d',two,[5000,0])]:
+                assert g[k][0]==a and g[k][-1]==b and len(g[k])>=2
+        if 162<=i<180:
+            assert p['route']=='BELLS' and len(g['j'])==3
+            assert p['zone']==['Solar Cloisters','Tidal Machines','Night Orchard'][(i-162)//6]
+            one,two,three=g['j']
+            for k,a,b in [('a',[0,0],one),('b',one,two),('c',one,three),('d',two,three)]:
+                assert g[k][0]==a and g[k][-1]==b and len(g[k])>=2
+        if 128<=i<162:
             assert p['route']==('WIND' if i>=150 else 'U' if i<138 else 'E') and len(g['U'])>=2 and len(g['X'])>=8
             assert len(g['Z'])==3 and [point[2] for point in g['Z']]==([512]*3 if i>=150 else [0,0,512])
             for x,y,z,yaw in g['Z'][1:]:
@@ -53,7 +79,7 @@ def validate(plans):
                 k,*coords=line.split()
                 expected.setdefault(k,[]).append([round(float(v),2) for v in coords])
             assert g==expected,i
-    print('162 plans, 33 regions, 1,296 cache points, 486 possible surveys, 36 gyres, 36 seed beds, 30 water controls, 32 ice lanes, 48 rail pads, 96 sky pads.',flush=True)
+    print('350 plans, 54 regions, 632 pools, 632 towers, 316 new walks, 72 wells, 2,800 cache points, 1,050 possible surveys, 24 tactic pads, 54 bells, 36 gyres, 36 seed beds, 30 water controls, 32 ice lanes, 48 rail pads, 96 sky pads.',flush=True)
     if native:print('Every coordinate matched the native verifier dump.',flush=True)
 
 # Deliberately reconstruct SVG coordinates independently from runtime x-forward/y-right data.
@@ -75,7 +101,7 @@ verify=r"""()=>{
       rects++;
    })
   }
-  for(const k of 'GCSQDOHPMFBTJK'){
+  for(const k of 'GCSQDOHPMFBTJKjrephm'){
    const nodes=chart.querySelectorAll('[data-k="'+k+'"]');
    const expected=k==='Q'&&p.sector<3?[]:(g[k]||[]);
    assert(nodes.length===expected.length,k+' count');
@@ -86,7 +112,7 @@ verify=r"""()=>{
      icons++;
    });
   }
-  for(const k of 'ULWIA'){
+  for(const k of 'ULWIAl'){
     const nodes=chart.querySelectorAll('[data-k="'+k+'"]');
     const expected=g[k]||[];assert(nodes.length===expected.length,k+' lane count');
     nodes.forEach((node,i)=>{
@@ -157,9 +183,88 @@ with tempfile.TemporaryDirectory(prefix='atlas-qa-',dir=out or root/'Rounds') as
         def tick(t):ev("t=>tick(document.querySelector('.clock'),t)",t)
         plans=json.loads(L('#native').text_content())
         validate(plans)
-        assert L('.entry').count()==162
-        assert ev('focus===128') and L('.chart [data-k=U]').count()>=2
+        assert L('.entry').count()==350
+        assert ev('focus>=162&&data[focus].sector===1') and L('.chart [data-k=j]').count()==3
         fit();shot('Atlas1280')
+        assert ev('data.find(v=>v.sector===2).route==="PADS"&&data.find(v=>v.sector===3).id>=192')
+        for i in range(24):
+            ev('i=>{focus=i;render()}',i)
+            assert L('.chart [data-k=e]').count()==3
+            for ts in (0,1.2,2.73,6.4,8.1,9.99,10,12.3,12.4,13.93):
+                tick(ts)
+                marks=ev("Array.from(document.querySelectorAll('[data-k=e] text'),v=>v.textContent)")
+                stages=[(ts+14*j/3)%14 for j in range(3)]
+                assert marks==['×' if v>=12.4-1e-7 else '!' if v>=10-1e-7 else str(j+1) for j,v in enumerate(stages)],(i,ts,marks)
+            fit()
+            if i in (0,2,5,7,10,22):
+                shot('AtlasWildcoast'+str(i))
+                p.set_viewport_size({'width':375,'height':830});fit()
+                if i==0:shot('AtlasWildcoastMobile')
+                p.set_viewport_size({'width':1280,'height':720})
+        L('#q').fill('Wildcoast');assert L('.entry').count()==24
+        L('#clear').click()
+        L('#q').fill('Rainfront');assert L('.entry').count()==158
+        L('#clear').click()
+        for i in range(192,350):
+            ev('i=>{focus=i;render()}',i)
+            if i<202:fit()
+            if i==192 or i==199:shot('AtlasPool'+str(i))
+            assert ev("""i=>{
+                const c=document.querySelector('.clock');
+                for(const t of [0,1.4,1.8,4.4,7.25,8.2,10,12,28,41.6,44.9]){
+                  tick(c,t);
+                  if(document.querySelectorAll('[data-k="h"]').length!==4)return false;
+                  for(const [j,node] of Array.from(document.querySelectorAll('[data-k="h"]')).entries()){
+                    const period=850+50*((i-192+j)%4);
+                    const at=(Math.round(t*100)+185*j+29*((i-192)%7))%period;
+                    if(node.dataset.open!==String(+(at<180)))return false;
+                  }
+                }
+                return true;
+            }""",i),i
+        print('PASS 6,952 independent pool timing probes across all 158 Rainfront districts',flush=True)
+        for i in range(180,192):
+            ev("i=>{focus=i;render()}",i)
+            g=plans[i]['g']
+            for reverse in [False,True]:
+                tick(3.8)
+                assert ('Screen' if reverse else 'Slow') in L('.phase').inner_text()
+                legs=[g['c'],g['d']] if reverse else [g['a'],g['b']]
+                trail=ev("[...document.querySelectorAll('.moving polyline')].map(line=>Array.from(line.points,p=>[-p.y,p.x]))")
+                assert len(trail)==2
+                for actual,expected in zip(trail,legs):
+                    assert len(actual)==len(expected) and all(math.dist(a,b)<.01 for a,b in zip(actual,expected))
+                assert ev("['x','y','width','height'].map(k=>+document.querySelector('[data-foyer]').getAttribute(k))")==[-992,-3090,1984,4100]
+                k('v')
+            if i in (180,184,188):
+                fit();shot('AtlasFoyer'+str(i))
+                p.set_viewport_size({'width':375,'height':830});fit()
+                p.set_viewport_size({'width':1280,'height':720})
+        L('#q').fill('foyer')
+        assert L('.entry').count()==12
+        L('#clear').click()
+        for i in range(162,180):
+            ev("i=>{focus=i;render()}",i)
+            g=plans[i]['g']
+            for reverse in [False,True]:
+                legs=[g['a'],g['c'] if reverse else g['b'],g['d'][::-1] if reverse else g['d']]
+                phrases=['Mana','Shield','Heal'] if reverse else ['Mana','Heal','Shield']
+                for j,phrase in enumerate(phrases):
+                    tick(j*3+2.7)
+                    assert phrase in L('.phase').inner_text()
+                    trail=ev("[...document.querySelectorAll('.moving polyline')].map(line=>Array.from(line.points,p=>[-p.y,p.x]))")
+                    assert len(trail)==3
+                    for actual,expected in zip(trail,legs):
+                        assert len(actual)==len(expected) and all(math.dist(a,b)<.01 for a,b in zip(actual,expected))
+                L('.reverse').click()
+            if i in (162,168,174):
+                tick(4.5);fit();shot('AtlasBells'+str(i))
+                p.set_viewport_size({'width':375,'height':830})
+                fit()
+                p.set_viewport_size({'width':1280,'height':720})
+        L('#q').fill('waybells')
+        assert L('.entry').count()==18
+        L('#clear').click()
         for i in range(128,162):
             ev("i=>{focus=i;render()}",i)
             assert L('[data-k=Z]:visible').count()==(0 if i>=150 else 2)
@@ -207,7 +312,7 @@ with tempfile.TemporaryDirectory(prefix='atlas-qa-',dir=out or root/'Rounds') as
         L('#q').fill('railhead')
         assert L('.entry').count()==25 # 24 new districts + the original Foundation district named Railhead.
         L('#clear').click()
-        for route,n in [('U',10),('J',24),('A',24),('I',16),('V',4),('W',12),('L',8),('D',4),('N',36)]:
+        for route,n in [('FLOW',158),('U',10),('BELLS',18),('J',24),('A',24),('I',16),('V',4),('W',12),('L',8),('D',4),('N',12),('WELLS',24)]:
             L('#route').select_option(route)
             assert L('.entry').count()==n
         L('#route').select_option('G')
@@ -286,7 +391,9 @@ with tempfile.TemporaryDirectory(prefix='atlas-qa-',dir=out or root/'Rounds') as
         ev("controller.buttons[0].pressed=false");wait("!(0 in repeat)")
         assert ev("pin===null&&mag===1")
         button(0);assert ev("pin===80&&focus!==pin")
-        button(1);button(13);assert L('.entry').count()==10 and ev('focus>=128')
+        button(1);button(13);assert L('.entry').count()==158 and ev("focus>=192&&items.every(v=>v.route==='FLOW')")
+        current_time=ev("clocks[focus]");button(5);assert ev('clocks[focus]')!=current_time
+        button(13);assert L('.entry').count()==10 and ev('128<=focus&&focus<138')
         button(10);assert ev('decks.has(focus)')
         button(10);assert not ev('decks.has(focus)')
         button(13);assert L('.entry').count()==12 and ev("focus>=138&&items.every(v=>v.route==='E')")
@@ -295,6 +402,12 @@ with tempfile.TemporaryDirectory(prefix='atlas-qa-',dir=out or root/'Rounds') as
         button(13);assert L('.entry').count()==12 and ev("focus>=150&&items.every(v=>v.route==='WIND')")
         button(10);assert L('[data-k=Z]:visible').count()==3
         button(10);assert not ev('decks.has(focus)')
+        button(13);assert L('.entry').count()==18 and ev("items.every(v=>v.route==='BELLS')")
+        button(10);assert ev("reversed[focus]")
+        button(10);assert not ev("reversed[focus]")
+        button(13);assert L('.entry').count()==12 and ev("items.every(v=>v.route==='PADS')")
+        button(10);assert ev("reversed[focus]") and 'Screen' in L('.phase').inner_text()
+        button(10);assert not ev("reversed[focus]") and 'Slow' in L('.phase').inner_text()
         button(13);assert L('.entry').count()==24 and ev('104<=focus&&focus<128')
         old=ev('focus');button(15);assert ev('focus')!=old
         button(14);assert ev('focus')==old
@@ -306,7 +419,7 @@ with tempfile.TemporaryDirectory(prefix='atlas-qa-',dir=out or root/'Rounds') as
         button(2);assert ev("off.size>0")
         t=ev("clocks[focus]");button(5);assert ev("clocks[focus]")!=t
         button(9);assert ev('guide.open')
-        button(1);button(3);assert ev("!guide.open&&items.length===162")
+        button(1);button(3);assert ev("!guide.open&&items.length===350")
         fit()
         print('PASS offline, navigation, filtering, 10 viewport pairs, timelines, keyboard, drag, wheel and simulated standard gamepad')
         instance.close()

@@ -1,17 +1,17 @@
 """Read-only Fluxfall source and Windows staging manifest audit. Python 3.10+."""
 from pathlib import Path
 from collections import Counter
-from zipfile import ZipFile
-import argparse,sys,struct,math,re
+from zipfile import BadZipFile,ZipFile
+import argparse,ast,sys,struct,math,re,zlib
 from contextlib import ExitStack
 from itertools import chain
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('source',type=Path,help='Source tree or source zip')
 parser.add_argument('--package',type=Path,help='Windows package folder, zip, or UFS manifest')
-parser.add_argument('--launch',action='store_true',help='Require 1.0 art and surface anchors')
-parser.add_argument('--full',action='store_true',help='Scan every model row and check source ZIP CRCs')
-args=parser.parse_args()
+parser.add_argument('--launch',action='store_true',help='Require the complete set of launch and update art anchors')
+parser.add_argument('--full',action='store_true',help='Scan every model row, reel frame, PCM stream, PNG chunk and source ZIP CRC')
+args=parser.parse_args() if __name__=='__main__' else None
 problems=[]
 def problem(s):
     problems.append(s)
@@ -22,6 +22,9 @@ def files(p,stack):
         # Deliberately avoid Saved, logs, intermediate targets and DDC.
         if (p/'Content').is_dir() and (p/'Art').is_dir():
             seq=chain((p/'Content').rglob('*'),(p/'Art').rglob('*'))
+            if args.launch and p==args.source:
+                seq=chain(seq,(p/key for key in METADATA if not key.startswith('Source/')),
+                          (f for f in (p/'Source/Flux').rglob('*') if f.suffix in NATIVE))
         else:seq=p.rglob('*')
         for f in seq:
             if f.is_file():yield f.relative_to(p).as_posix(),f.stat().st_size,lambda f=f:f.open('rb')
@@ -36,15 +39,28 @@ def files(p,stack):
         yield p.name,p.stat().st_size,lambda:p.open('rb')
     else:raise FileNotFoundError(p)
 
-exts={'Models':'.tri','Audio':'.pcm','Portraits':'.png','Finish':'.uasset'}
+exts={'Models':'.tri','Audio':'.pcm','Portraits':'.png','Finish':'.uasset','Reels':'.ffr'}
+PACKED='Content/Models/CombatParts.ffg'
+SPLASH='Content/Splash/Splash.png'
+STAGER='Rounds/StageReels.py'
+NATIVE=('.cpp','.inl','.h')
+ATLASES=('CallingMarks','CallingGlyphs','CastActions')
+METADATA=('Config/DefaultGame.ini',STAGER)+tuple('Source/Flux/'+n for n in (
+    'AcousticBank.h','AudioFX.cpp','ArmatureAssets.inl','ArmatureLayouts.inl',
+    'ArsenalRegister.inl','ArsenalCatalog.inl','OperatorModels.inl','OperatorData.inl',
+    'HighcourtArt.inl','SignatureMoments.h','VocationRules.h','AetherBursts.cpp',
+    'ArsenalMetal.h','HighcourtArt.cpp','OperatorModels.cpp','Wardrobe.cpp'))
 def clean(s):
     # A loose source file can already start at the project root and contain
     # a second Art directory, e.g. Art/Breakwater/Art/Breakwater.blend.
     path=s.replace('\\','/')
-    root=re.search(r'(?:^|/)(?:Content|Art)/',path)
-    return path[root.start():].lstrip('/') if root else path
+    root=re.search(r'(?:^|/)(?:Content|Art|Source/Flux)/',path)
+    if root:return path[root.start():].lstrip('/')
+    for key in METADATA:
+        if ('/'+path).endswith('/'+key):return key
+    return path
 def shipping(s):
-    return any(s.startswith('Content/'+k+'/') and s.lower().endswith(e) for k,e in exts.items())
+    return s==PACKED or any(s.startswith('Content/'+k+'/') and s.lower().endswith(e) for k,e in exts.items())
 def triangle(line):
     t=line.split()
     if len(t)!=12:return False
@@ -53,7 +69,116 @@ def triangle(line):
         return all(math.isfinite(float(x)) for x in t[3:])
     except ValueError:return False
 
-def inspect(path,size,op):
+
+def texture_size(name):
+    if name in ('T_Coinsmith','T_Highcourt','T_Lacquer','T_MechPlate','T_OpWeave','T_Whitewater'):return 4096
+    return 2048
+
+
+def portrait_spec(name):
+    # The game samples fixed atlas cells. A correctly named file of the
+    # wrong size or colour mode would crop or obscure icons.
+    if name in NEW_OPERATORS:return 1120,1280,6
+    if name in 'Vega Moss Lux Flint Nyx Sol Rook Iris'.split():return 672,768,6
+    if name in 'Beryl Briar Cairn Echo Ferris Juno Kest Kora Lyra Orris Rill Suri Tern Vale'.split():return 1008,1152,6
+    if name.startswith('Battalion'):return 576,576,6
+    if name.startswith('Beacon'):return 640,400,6
+    if name.startswith('Caravan') or name in ('Moonsail','Plate7','Plate8','Plate9','Plate10'):return 640,640,6
+    if name.startswith('Tackle'):return 720,360,6
+    if name.startswith('Inlay'):return 740,740,6
+    if name.startswith('HuntCore'):return 768,576,6
+    if name.startswith('Pet') or name in ('Focus7','Focus8','Furnaceback','Rayvolt'):return 768,768,6
+    if name.startswith('GuardianHeart'):return 896,896,2
+    if name in ('Departure2','Journeys','Vaults'):return 1024,1536,2
+    if name=='Departure6':return 1470,600,6
+    if name=='Departure5' or name.startswith('Estuary'):return 972,384,6
+    if name.startswith('Departure'):return 960,384,2
+    if name.startswith('BrassIsles'):return 1024,896,2
+    if name.startswith('Passage'):return 1280,720,2
+    if re.fullmatch(r'Watch\d+',name):return 1280,800,6
+    if name.startswith('Loom'):return (2022 if name=='Loom2' else 2021),778,2
+    if name.startswith('Tandem'):return 1200,768,6
+    return dict(Festival=(1024,1024,6),EdgeArts=(1024,3072,6),CastActions=(1152,960,6),
+                CallingMarks=(2304,1536,6),Trinkets=(2400,160,6),BenchExpansion=(2400,800,6),
+                Fittings=(2400,960,6),CallingGlyphs=(2880,2560,6),Splash=(1200,400,2)).get(name,(512,512,6))
+
+
+def png_file(path,size,op):
+    with op() as f:
+        header=f.read(33)
+        if len(header)!=33 or not header.startswith(b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR'):
+            problem('Invalid PNG '+path);return
+        w,h,depth,mode=struct.unpack('>IIBB',header[16:26])
+        if (not w or not h or (args.launch and
+                (depth!=8 or (w,h,mode)!=portrait_spec(Path(path).stem)))):
+            problem(f'Unexpected PNG atlas size or format {w}x{h}, {depth}-bit mode {mode} '+path)
+        if zlib.crc32(header[12:29])!=int.from_bytes(header[29:],'big'):
+            problem('PNG header CRC mismatch '+path);return
+        if not args.full:return
+        has_image=False
+        while f.tell()<size:
+            pos=f.tell()
+            chunk=f.read(8)
+            count=int.from_bytes(chunk[:4],'big')
+            if len(chunk)!=8 or count>size-pos-12 or count>64<<20:break
+            kind=chunk[4:]
+            crc=zlib.crc32(f.read(count),zlib.crc32(kind))
+            if crc!=int.from_bytes(f.read(4),'big'):
+                problem(f'Bad PNG chunk CRC at {pos} '+path);return
+            if kind==b'IDAT' and count:has_image=True
+            if kind==b'IEND':
+                if has_image and count==0 and f.tell()==size:return
+                break
+        problem('Missing image data or bad PNG length '+path)
+
+
+def unreal_file(path,size,op,dependencies):
+    name=Path(path).stem
+    with op() as f:
+        header=f.read(65536)
+        if size<8:problem('Truncated UE asset '+path);return
+        f.seek(-4,2)
+        if header[:4]!=b'\xc1\x83\x2a\x9e' or f.read(4)!=header[:4]:
+            problem('Invalid UE package header or tail '+path);return
+    if not args.launch:return
+    kind=dict(T=b'Texture2D',TC=b'TextureCube',M=b'Material',NS=b'NiagaraSystem').get(name.partition('_')[0])
+    if not kind or kind not in header or ('/Game/Finish/'+name).encode() not in header[:8192]:
+        problem('UE package name or asset class mismatch '+path)
+    if kind in (b'Texture2D',b'TextureCube'):
+        side=texture_size(name)
+        dims='4096x2048' if kind==b'TextureCube' else f'{side}x{side}'
+        if b'\0'+dims.encode()+b'\0' not in header:problem('Expected texture '+dims+' in '+path)
+    if dependencies is not None:
+        dependencies[name]={key.decode() for key in re.findall(rb'/Game/Finish/([A-Za-z0-9_]+)',header)}-{name}
+
+
+def reel_file(path,size,op):
+    with op() as f:
+        header=f.read(20)
+        if len(header)!=20:problem('Invalid reel '+path);return
+        tag,w,h,hz,n=struct.unpack('<5I',header)
+        if (tag not in (0x314c5246,0x324c5246) or not 2<=n<=140 or not 6<=hz<=30
+                or w*9!=h*16 or not 256<=w<=1280 or not 144<size<24<<20):
+            problem('Invalid reel header '+path);return
+        if Path(path).name.startswith('warden') and (tag!=0x324c5246 or (n,hz)!=(48,16)):
+            problem('Expected marked 48-frame Warden take at 16 Hz '+path);return
+        lengths=f.read(4*n)
+        if len(lengths)!=4*n:problem('Truncated reel '+path);return
+        frames=struct.unpack('<%dI'%n,lengths)
+        if min(frames)<=128 or max(frames)>524288 or 20+4*n+sum(frames)+4*(tag==0x324c5246)!=size:
+            problem('Invalid reel lengths '+path);return
+        if args.full:
+            for i,length in enumerate(frames):
+                frame=f.read(length)
+                if not frame.startswith(b'\xff\xd8') or not frame.endswith(b'\xff\xd9'):
+                    problem(f'Bad JPEG frame {i} '+path);return
+        if tag==0x324c5246:
+            if not args.full:f.seek(size-4)
+            if struct.unpack('<I',f.read(4))[0]>=n:problem('Bad reel cue '+path)
+        elif Path(path).name.startswith(('path','skill','foe','form','echo','power')):problem('Missing effect cue '+path)
+
+
+def inspect(path,size,op,dependencies=None):
     if size<=0:problem('Empty '+path);return
     if path.endswith('.tri'):
         found=False
@@ -64,12 +189,351 @@ def inspect(path,size,op):
                 if not triangle(row):problem(f'{path} invalid triangle row {k}');break
                 if not args.full:break
         if not found:problem('No triangles '+path)
-    elif path.endswith('.png'):
-        with op() as f:q=f.read(26)
-        if len(q)!=26 or not q.startswith(b'\x89PNG\r\n\x1a\n') or min(struct.unpack('>II',q[16:24]))<1:problem('Invalid PNG '+path)
-    elif path.endswith('.pcm') and size%2:problem('Odd 16-bit audio length '+path)
+    elif path.endswith('.png'):png_file(path,size,op)
+    elif path.endswith('.pcm'):
+        if size%2:problem('Odd 16-bit audio length '+path)
+        with op() as f:
+            first=f.read(4)
+            if first==b'RIFF':problem('WAV header in raw PCM '+path)
+            if args.full:
+                active=any(first)
+                for chunk in iter(lambda:f.read(65536),b''):
+                    active=active or any(chunk)
+                if not active:problem('Silent PCM '+path)
+    elif path.endswith('.ffr'):reel_file(path,size,op)
+    elif path.endswith('.uasset'):unreal_file(path,size,op,dependencies)
+    elif path.endswith('.blend'):
+        with op() as f:header=f.read(8)
+        if size<128 or not header.startswith((b'\x28\xb5\x2f\xfd',b'BLENDER')):
+            problem('Invalid Blender scene '+path)
+    elif path.endswith('.tga'):
+        with op() as f:header=f.read(18)
+        side=texture_size(Path(path).stem)
+        if (len(header)!=18 or header[:3]!=b'\0\0\2' or struct.unpack('<HHB',header[12:17])!=(side,side,32)
+                or size-4*side*side not in (18,44)):
+            problem(f'Expected {side}x{side} 32-bit source texture '+path)
 
-def required():
+# Deliberately independent of a source directory listing. The same catalog
+# checks loose trees, arbitrary source ZIPs and unpacked Windows manifests.
+NEW_OPERATORS = (
+    'Ziva Garr Ione Hexa Omar Seya Nox Tycho Oona Brax Tala Orin Vexa Ulix Zeno '
+    'Amra Ivo Reko Opia Wren Neve Doro Suko Jada Voss Myra'
+).split()
+RECEIVERS = (
+    'abyssal analemma ananke barbel bellowsong bessemer briar calliope campana caroler '
+    'celestine chancery chorister clawfoot coronet corsair cowrie croton cruet dross dulcet '
+    'equinox estrella gemina gritter hardpan hazel janus kettle khepri kumquat lunette '
+    'mackerel meteora morel murex narwhal nautilus nebula nectar nightshade oarfish '
+    'obelisk octave orison paddle petrel pipefish quench rattlepin remora riser scarab '
+    'serpentis skate snappea sorrel striker sundew sundial swage timbrel tocsin trawler '
+    'tuyere whalefall wisteria'
+).split()
+MOUNT_PARTS='action cam frame iron mag pawl_l pawl_r preview rotor trigger'.split()
+# One count per blueprint, matching the authored link table in ArmatureLayouts.inl.
+ARMATURE_LINKS = tuple(map(int,
+    '579595797957' '222222222222' '333333333333' '567556755675'
+    '333333333333' '222222222222' '444444444444' '666666666666'
+    '444444444444' '333333333333' '333333333333' '444444444444'))
+HIGHCOURT_LINKS = (
+    23,26,18,18,23,19,23,17,19,22,12,16,25,18,25,19,17,13,
+    16,15,21,24,25,20,14,14,14,29,20,37,21,26,27,20,19,28)
+CUE_TOTAL = 2567
+SILENT_IDS = frozenset((204,435,518))  # Explicitly skipped by AudioFX.cpp.
+REELS = dict(power=23,pilot=48,gun=134,edge=24,pet=10,spell=8,path=69,foe=5,warden=54,
+             skill=414,form=138,echo=345)
+COUNTS = dict(Models=8747, Audio=CUE_TOTAL-len(SILENT_IDS), Portraits=507, Finish=126, Blender=201, Packed=1)
+
+def read_layout(text):
+    # Read the literal from a source ZIP without executing code from that ZIP.
+    tables=[n.value for n in ast.parse(text).body if isinstance(n,ast.Assign)
+            and any(isinstance(t,ast.Name) and t.id=='LAYOUT' for t in n.targets)]
+    if len(tables)!=1:raise ValueError('Expected one LAYOUT in '+STAGER)
+    layout=ast.literal_eval(tables[0])
+    if (not isinstance(layout,dict) or any(layout.get(k)!=v for k,v in REELS.items())
+            or any(not isinstance(k,str) or not re.fullmatch('[a-z]+',k)
+                   or type(v)!=int or not 1<=v<=9999 for k,v in layout.items())):
+        raise ValueError('Unexpected release film layout in '+STAGER)
+    return layout
+
+def current_layout():
+    return read_layout((Path(__file__).resolve().parents[1]/STAGER).read_text(encoding='utf-8-sig'))
+
+def court_counts(text):
+    """Read the engine's expected per-joint triangle counts and each chassis total."""
+    groups=re.findall(r'inline constexpr FLink Joint(\d+)\[\]=\{(.*?)\n\};',text,re.S)
+    cards=re.findall(r'^\s*\{(\d+),\d+,(\d+),(\d+),.*?,Joint(\d+)\},',text,re.M)
+    if len(groups)!=len(HIGHCOURT_LINKS) or len(cards)!=len(groups):
+        raise ValueError('Expected 36 complete Highcourt chassis')
+    counts={}
+    for i,((key,body),(boss,links,total,card),expected) in enumerate(zip(groups,cards,HIGHCOURT_LINKS)):
+        values=list(map(int,re.findall(r'^\s*\{-?\d+,\d+,\d+,(\d+),',body,re.M)))
+        if key!=f'{i:02d}' or card!=key or len(values)!=expected or int(links)!=expected or sum(values)!=int(total):
+            raise ValueError('Wrong Highcourt links or triangle counts for Joint'+key)
+        for j,count in enumerate(values):counts[f'hca_{key}_{j:02d}']=count
+    if sum(counts.values())!=580360:raise ValueError('Highcourt triangle budget differs from exported rigs')
+    return counts
+SHADES = ('Arcadia','Cerulean','Ember','Gilt','Kintsugi','Mangrove')
+ATELIER = ('Astral','Bell','Coal','Flint','Ivy','Knot','Nacre','Wing')
+COURT_TINTS = ('Cinder','Arc','Brine','Sun','Void','Rime')
+BATTALION = (0,1,2,3,4,7,8,9,10,15,16,17,18,19,20,27,28,29)
+LEGACY_SCENES = (
+    'ArcReview Arcanum ArmatureWorks Arsenal ArsenalWorks Battalion Beacon Bestiary Blackout '
+    'Breadcrumb Breakline BreaklineReview Carillon Citadel Crucible Drift Eclipse EclipseReview '
+    'Fathom FieldKite FlightDeck Focus ForgeReview Foundry Galleria Gear Glassworks Helix HighCourt '
+    'HighcourtArt Highline HighlinePilots Hydra Ironclad Ironwork Kerbworks Kiln Lodestar Longreach Nightglass '
+    'Operators Operators48 Orrery Outriders Pathfinders PrismMount Prismforge Proofroom Props '
+    'Railhead Raincatcher Rainfront Receiver Regalia Regent RelicGallery Rootwake Siege Sightline '
+    'Signal SignalWorks Slipstream Sounder Sovereigns Starfall StormGuard Tailor Tempest Transit '
+    'Undertow UndertowStories Vector VectorInteriors Vigil WardBell Whitecap Wildhunt Windlass'
+).split()
+
+
+def new_models():
+    for name in NEW_OPERATORS:
+        stem=name.lower()
+        yield stem
+        yield 'deck_'+stem
+        for part in ('device','head','stand','waist'):
+            yield stem+'_'+part
+        for part in ('boot','hand','lower','panel','shin','thigh','upper'):
+            for side in ('l','r'):
+                yield f'{stem}_{part}_{side}'
+    for name in RECEIVERS:
+        for part in MOUNT_PARTS:
+            yield name+'_'+part
+    for i,links in enumerate(ARMATURE_LINKS,144):
+        yield f'armature{i}'
+        yield f'armbody{i}'
+        for j in range(links):yield f'armjoint{i}_{j}'
+    for i in range(10):
+        for part in ('collar','turn','pan','needle'):yield f'rain_{i:02d}_{part}'
+    for i,links in enumerate(HIGHCOURT_LINKS):
+        for j in range(links):yield f'hca_{i:02d}_{j:02d}'
+
+
+def additional_sources():
+    yield 'Art/Skystep.py'
+    yield PACKED
+    yield SPLASH
+    yield from METADATA
+    for name in ATLASES:yield f'Art/{name}.svg'
+    for name in LEGACY_SCENES:
+        yield f'Art/{name}.blend'
+    for name in ('AuditAssets validate WorkshopInputs CombatParts '
+                 'ArmatureDesign ArmatureSpec ArmatureForge ArmatureStudio ArmatureVoices '
+                 'ArsenalBake ArsenalDesign ArsenalForge ArsenalMetal ArsenalStudio ArsenalVoices '
+                 'CallingActors CallingAtelier CallingMarks CallingGlyphs CastActions CallingSounds '
+                 'ClassesCinema ClassesCinemaTest OperatorModels OperatorProfiles OperatorRoster '
+                 'OperatorWeave OperatorBake OperatorSounds OperatorPortrait Operators48Foundry '
+                 'Rainfront RainfrontSound PartnerForge PartnerMaterial PartnerStudio PartnerVoices '
+                 'MantleForge MantleSound MechFoundry MechPlate MechBake MechSounds '
+                 'Runearms RunearmsJoints RuneSounds GunLegacySound FieldcraftSound SpellVerseSound '
+                 'SpellEvolutionSound HighcourtArtCheck HighcourtIndex HighcourtFinish HighcourtBake '
+                 'HighcourtSound HighcourtFoundry HighcourtRoster').split():
+        yield f'Art/{name}.py'
+    for file in ('HighcourtCatalog.z','HighcourtArt.tsv','ClassesCinema.z','ClassesCinema.cpp',
+                 'ClassesRehearsal.js','ClassesRoster.js'):
+        yield 'Art/'+file
+    for name in ('Cladding','Corona','Enamel','Fathom','Highcourt','Nightglass','ProofSurface',
+                 'RainGlass','StarGlass','Whitewater'):
+        yield f'Content/Finish/M_{name}.uasset'
+    for name in ('Galleria','Nightglass','Whitewater','Workshop'):
+        yield f'Content/Finish/T_{name}.uasset'
+    for name in ('Argent','Assay','Cistern','Galleria','Lacquer','Millwork','Nightglass','Whitewater',
+                 'Workshop','Str_Celeste','Str_Ember','Str_Lichen','Str_Rime'):
+        yield f'Art/T_{name}.tga'
+    for shade in SHADES:
+        yield f'Art/T_Outfit{shade}.tga'
+    for mark in ATELIER:
+        yield f'Art/T_Atelier_{mark}.tga'
+        yield f'Content/Finish/T_Atelier_{mark}.uasset'
+    # Operator and Highcourt source images are reproducible by their
+    # authored generators. Shipping uses the imported Unreal textures.
+    for mark in (*SHADES,'Weave'):
+        yield f'Content/Finish/T_Op{mark}.uasset'
+    yield 'Content/Finish/T_Highcourt.uasset'
+    for tint in COURT_TINTS:yield f'Content/Finish/T_Highcourt_{tint}.uasset'
+    for name in ('Vega Moss Lux Flint Nyx Sol Rook Iris Tern Briar Lyra Beryl BenchExpansion'.split()
+                 + NEW_OPERATORS):
+        yield f'Content/Portraits/{name}.png'
+    for name,ids in (('Battalion',BATTALION),('Focus',range(1,5)),('Moonwell',range(3)),
+                     ('Plate',range(1,7)),('Prism',range(1,9)),('Relic',range(1,16)),
+                     ('Skyvault',range(4)),('Vanguard',range(1,5))):
+        for i in ids:yield f'Content/Portraits/{name}{i}.png'
+    for cue in range(396):
+        if cue not in SILENT_IDS:yield f'Content/Audio/{cue:02d}.pcm'
+
+
+def highwater(layout=None):
+    yield 'Art/Skystep.blend'
+    yield 'Art/WildhuntForge.blend'
+    yield 'Art/WildhuntForge.py'
+    yield 'Art/WildhuntForgeStudio.py'
+    for key in ('hull','tread','alloy','weapon','tome'):
+        yield f'Content/Models/skystep_{key}.tri'
+    # All runtime mounts, live hand and inspection fits, campaign sites
+    # and full source scenes are required together for a complete release.
+    import WorkshopInputs
+    for p in WorkshopInputs.inputs():
+        if p.startswith('Content/') or p.endswith('.blend'):yield p
+    yield 'Content/Finish/M_Counterpoint.uasset'
+    for key in ('CallingMarks','CallingGlyphs','CastActions'):
+        yield f'Content/Portraits/{key}.png'
+    # Only the first 23 classes use disk films. The other 3,139 actions
+    # are generated by VocationCinema.cpp in Unreal and the browser.
+    for kind,count in (current_layout() if layout is None else layout).items():
+        digits=3 if kind in ('skill','form','echo') else 2
+        for i in range(count):yield f'Content/Reels/{kind}{i:0{digits}d}.ffr'
+    for stem in new_models():yield f'Content/Models/{stem}.tri'
+    yield 'Art/Standards.blend'
+    for shape in range(3):
+        for wing in ("port","starboard"):yield f'Content/Models/standard_{shape}_{wing}.tri'
+    for key in ('Filament','Coinsmith','MechPlate','Partner'):
+        yield f'Content/Finish/M_{key}.uasset'
+        for suffix in (('Rime','Brim','Fin','Mica','Lux') if key=='Partner' else ('',)):
+            tex=key+('_'+suffix if suffix else '')
+            yield f'Content/Finish/T_{tex}.uasset'
+            yield f'Art/T_{tex}.tga'
+    for model in ('MechFoundry','PartnerWorks'):
+        yield f'Art/{model}.blend'
+    yield 'Art/PartnerPoses.z'
+    for family,count in enumerate((18,22,16,18,22),1):
+        for index in range(count):
+            for suffix in ('','_lo'):
+                yield f'Content/Models/mech_{family}_{index:02d}{suffix}.tri'
+    companion={
+        'brim':'arm calf ember eye frill_l frill_r gill_l gill_r head heel hull jaw keel neck palm rudder thigh vane wrist',
+        'fin':'barb disc elbow_l elbow_r eye_l eye_r head horn_l horn_r jaw keel link reed shoulder_l shoulder_r tip_l tip_r',
+        'lux':'abdomen eye_l eye_r fan_l fan_r fore_l fore_r hand_l hand_r head hind_l hind_r leg_l leg_r silk_l silk_r siphon thorax',
+        'mica':'arm calf crown eye head heel hip_l hip_r hull link mantle_l mantle_r neck palm scute spade spur thigh wrist',
+        'rime':'arm bob calf ear_l ear_r eye head heel hull jaw neck palm plume ruff_l ruff_r thigh wrist',
+    }
+    for a,parts in companion.items():
+        yield f'Content/Models/bond_{a}.tri'
+        for p in parts.split():
+            for suffix in ('','_lo'):yield f'Content/Models/partner_{a}_{p}{suffix}.tri'
+    for i in range(6,11):yield f'Content/Portraits/Pet{i}.png'
+    yield 'Art/FieldSuit.blend'
+    yield 'Art/FieldSuitCycle.z'
+    for part in 'hips spine chest neck upper fore palm thigh calf foot digit tip stage'.split():yield f'Content/Models/suit_{part}.tri'
+    for i in range(48):yield f'Content/Models/suit_pilot_{i:02d}.tri'
+    for i in range(256):yield f'Content/Models/suit_gear_{i:03d}.tri'
+    for part in 'catch foot fork head'.split():yield f'Content/Models/springworks_jack_{part}.tri'
+    for part in 'bell foot tongue yoke'.split():yield f'Content/Models/springworks_bell_{part}.tri'
+    for part in 'bow cap flywheel foot'.split():yield f'Content/Models/springworks_reel_{part}.tri'
+    for part in 'caliper crown dial lantern lens nave pendulum piston port portpin seal shank shoe starboard starpin stay thigh visor'.split():yield f'Content/Models/marshal_{part}.tri'
+    for part in 'anchor bead bill buckle cab caudal chain comb crop derrick drum face flight fly foot guard hock jaw keel plume pulley ring rod roller rope rudder sail seed shuttle spine torch trace track upper vent'.split():yield f'Content/Models/lastwatch_{part}.tri'
+
+    for i in range(96):yield f'Content/Models/calling{i:02d}.tri'
+    for i in range(1,4):yield f'Content/Models/calling_crest{i}.tri'
+    for i in range(288):yield f'Content/Models/glyph_{i:02d}.tri'
+    for i in range(18):yield f'Content/Models/glyph_r{i:02d}.tri'
+    for role,links in enumerate((7,7,7,5,17,8,9,9)):
+        for index in range(links):
+            for suffix in ('','_lo'):yield f'Content/Models/calling_actor_{role}_{index:02d}{suffix}.tri'
+    for species,links in enumerate((11,14,13),1):
+        for index in range(links):
+            for suffix in ('','_lo'):yield f'Content/Models/wildsignal_{species}_{index:02d}{suffix}.tri'
+    # Check every animated mount and both levels of detail for the
+    # transforming enemies, including the small moving pieces.
+    for stem in ('Ironfold', 'RivetArms', 'RivetGuard'):
+        yield f'Art/{stem}.blend'
+    for model, parts in (
+        ('crawler', 'bore driver flue hull0 hull1 hull2 hull3 keel link pod0 pod1 pod2 pod3 shank shutter sight tail track yoke'),
+        ('roller', 'clutch cradle elbow fan haunch hook iris nave0 nave1 nave2 nave3 ram rim0 rim1 rim2 rim3 sickle stilt talon')):
+        for part in parts.split():
+            for lod in ('', '_lo'):
+                yield f'Content/Models/ironfold_{model}_{part}{lod}.tri'
+    for archetype in 'bastion bulwark harvester lancer mender monk reaper sapper scorpion sentinel vanguard'.split():
+        for lod in ('', '_mid', '_far'):
+            yield f'Content/Models/rivearm_{archetype}{lod}.tri'
+        for section in ('head', 'torso', 'upper'):
+            yield f'Content/Models/rivetguard_{archetype}_{section}.tri'
+    for weight in ('slim', 'standard', 'heavy'):
+        yield f'Content/Models/rivearm_{weight}.tri'
+    yield 'Art/Wildsignal.blend'
+    yield 'Art/Wildcoast.blend'
+    yield 'Art/Crownfall.blend'
+    yield 'Art/CrownfallCycle.z'
+    for form in ('regent','furnace','toll'):
+        for part in ('hull heart diadem ring tail aft rivet sail shoulder_l shoulder_r wrist_l wrist_r '
+                     'wing_l wing_r spar_l spar_r horn_l horn_r sash_l sash_r').split():
+            yield f'Content/Models/cfall_{form}_{part}.tri'
+    for court in 'prism shoal coal ember garden lantern'.split():
+        for piece in ('gate','sky'):
+            yield f'Content/Models/cfall_{court}_{piece}.tri'
+    for key in ('salvo','arc','lance'):
+        yield f'Content/Models/cfall_key_{key}.tri'
+    yield 'Art/SaltVow.blend'
+    yield 'Art/SaltVowCycle.z'
+    for form in ('lance','vane','halo','mason'):
+        for part in 'oyster mask belt shell port starboard fin sash thigh shin boot upper vambrace fist'.split():
+            yield f'Content/Models/saltvow_{form}_{part}.tri'
+    yield 'Art/Glasswing.blend'
+    for form in ('glasswing','bellwing'):
+        for part in 'hull iris blade lace horn tail keel femur tibia'.split():
+            yield f'Content/Models/{form}_{part}.tri'
+    yield 'Art/VictoryMantles.blend'
+    yield 'Art/Tideplates.blend'
+    yield 'Content/Finish/M_Tideplate.uasset'
+    for mark in ('Hart','Crab','Drake','Chart'):
+        yield 'Content/Models/tideplate_'+mark.lower()+'.tri'
+        yield f'Art/T_Tide_{mark}.tga'
+        yield f'Content/Finish/T_Tide_{mark}.uasset'
+    for suit in range(1,6):
+        for part in [f'{i:02}' for i in range(14)]+['crown','fin','dial']:
+            yield f'Content/Models/victor_{suit:02}_{part}.tri'
+    yield 'Art/GuardianHearts.blend'
+    for i in range(3):yield f'Content/Portraits/GuardianHeart{i}.png'
+    for form in ('hart','crab','drake'):
+        for part in ('face','halo','rim'):yield f'Content/Models/heart_{form}_{part}.tri'
+    yield 'Art/BrassIsles.blend' 
+    for i in range(3):yield f'Content/Portraits/BrassIsles{i}.png'
+    for form,parts in {'hart':'body collar head antler haunch shin crown',
+        'crab':'body furnace mask arm claw thumb thigh hook',
+        'dragon':'body neck head jaw plume fin spar wing talon'}.items():
+        for part in parts.split():yield f'Content/Models/brassisl_{form}_{part}.tri'
+    yield 'Art/CoastRun.blend'
+    yield 'Content/Portraits/EdgeArts.png'
+    for figure in ('stripe', 'geyser', 'paddle', 'ray', 'port', 'starboard', 'kite', 'standard', 'terrace', 'seed'):
+        yield f'Content/Models/coastrun_{figure}.tri'
+    for family in ('lava','tide','island','dune','team','hill'):
+        for part in ('landmark','grove','coast'):
+            if family!='team' or part!='coast':
+                yield f'Content/Models/wildcoast_{family}_{part}.tri'
+    yield 'Content/Finish/M_Wardrobe.uasset'
+    for shade in ('Arcadia','Cerulean','Ember','Gilt','Kintsugi','Mangrove'):
+        yield f'Content/Finish/T_Outfit{shade}.uasset'
+    for stem in ('BondArts Broadside CallingActors CallingGlyphs CallingPins Canticles Causeway ConvoyGiants Crossrail GlassMarshal Highwater Archipelago Pressureworks Recasts WakeEngines '
+                 'ShellBeasts Tackle ThreadGate').split():
+        yield f'Art/{stem}.blend'
+    for name in 'gannet killick snowline thresher fulmar catspaw polestar cutwater helmsman shearwater'.split():
+        for part in 'action cam frame iron mag pawl_l pawl_r preview rotor trigger'.split():
+            yield f'Content/Models/{name}_{part}.tri'
+    for i in range(288):yield f'Content/Portraits/Tackle{i:02d}.png'
+    for i in range(36):yield f'Content/Models/tackle{i:02d}.tri'
+    for name in ('fist','cuff'):
+        for variant in ('','_1','_2','_3'):yield f'Content/Models/tackle_{name}{variant}.tri'
+    for stem,parts in (
+        ('bond','cirrus faro gasket nori tock'),
+        ('broadside','vane'),
+        ('canticle','briar frost mirror relay skyfall starling sun surge wing_l wing_r'),
+        ('convoy_ferry','anchor bridge drive gap hammer hull mark rod stack vent visor wheel'),
+        ('convoy_ray','core fin fork halo hull line mark port relay rotor starboard tail'),
+        ('crossrail','cliff_gate cliff_motion fen_gate fen_motion pad tram_gate tram_motion'),
+        ('recast','eclipse ember fang fount frost mirror nest wire'),
+        ('shell_kilncrab','arm claw heart hull jaw shin stack thigh'),
+        ('shell_needletail','gun heart hull shin spine thigh tine wing'),
+        ('threadgate','jamb sill wheel wing')):
+        for part in parts.split():yield f'Content/Models/{stem}_{part}.tri'
+    for theme in ('brine','fig','sun'):
+        for part in ('frame','rose','wheel'):yield f'Content/Models/causeway_{theme}_{part}.tri'
+
+def required(layout=None):
+    from validate import legacy_model_names
+    for stem in legacy_model_names():yield f'Content/Models/{stem}.tri'
+    yield from additional_sources()
+    yield from highwater(layout)
     # PennantsA
     yield 'Art/StormPennants.blend'
     for stem in """
@@ -348,7 +812,7 @@ def required():
     yield 'Art/Firefly.blend'
     yield 'Art/Charms/Firefly.blend'
     for n in ('Rill','Orris'):yield f'Content/Portraits/{n}.png'
-    for cue in range(748,928):yield f'Content/Audio/{cue}.pcm'
+    for cue in range(748,CUE_TOTAL):yield f'Content/Audio/{cue}.pcm'
     for stem in """
         beacon_foxfire_brush1 beacon_foxfire_brush2 beacon_foxfire_brush3 beacon_foxfire_earl
         beacon_foxfire_earr beacon_foxfire_forel beacon_foxfire_forel_paw beacon_foxfire_forel_shin
@@ -812,41 +1276,211 @@ def required():
         parts+=['hand_'+k for k in 'right trigger vertical cradle pair box load cast cup point ready cast_index cup_index point_index'.split()]
         for k in parts:yield f'Content/Models/argent_{t}_{k}.tri'
 
+
+def verify_combat(source):
+    if PACKED not in source:return
+    with source[PACKED]() as f:data=f.read((12<<20)+1)
+    first=16+312*(48+8)
+    if not first<len(data)<=12<<20:
+        problem('Wrong CombatParts.ffg payload length');return
+    tag,count,crc=struct.unpack_from('<8sII',data)
+    prefixes=('fold_', 'guild_', 'mael_', 'witness_', 'aegisguard_')
+    paths=sorted((name for name in source if name.startswith('Content/Models/') and name.endswith('.tri')
+                  and Path(name).stem.startswith(prefixes)),key=lambda name:Path(name).stem)
+    names=b''.join(Path(name).stem.encode('utf-8').ljust(48,b'\0') for name in paths)
+    if (tag!=b'FFGCOM01' or count!=312 or count!=len(paths) or zlib.crc32(names)!=0x5741AB45
+            or data[16:16+len(names)]!=names or zlib.crc32(memoryview(data)[16:])!=crc):
+        problem('Invalid CombatParts.ffg key table or checksum');return
+    pos=first
+    for i,name in enumerate(paths):
+        start,size=struct.unpack_from('<II',data,16+len(names)+8*i)
+        if start!=pos or not 0<size<=1<<20 or start+size>len(data):
+            problem('Invalid CombatParts.ffg span '+name);return
+        with source[name]() as f:
+            if data[start:start+size]!=f.read(size+1):problem('Stale CombatParts.ffg mesh '+name)
+        pos+=size
+    if pos!=len(data):problem('Trailing CombatParts.ffg bytes')
+
+
+def verify_catalogs(source,layout):
+    # These are the shipping runtime tables. Compare them with the independent
+    # launch inventory instead of accepting two directories that are both stale.
+    paths=(*METADATA,'Art/HighcourtArt.tsv',*(f'Art/{name}.svg' for name in ATLASES))
+    if any(path not in source for path in paths):return  # Missing paths already reported.
+    tables={}
+    for path in paths:
+        with source[path]() as f:tables[Path(path).name]=f.read().decode('utf-8-sig')
+    def require(condition,reason):
+        if not condition:problem(reason)
+    require(read_layout(tables['StageReels.py'])==layout,'Source and audit reel layouts differ')
+    settings=set(tables['DefaultGame.ini'].splitlines())
+    for group in ('Models','Audio','Portraits','Reels'):
+        require(f'+DirectoriesToAlwaysStageAsUFS=(Path="{group}")' in settings,'Unstaged game directory '+group)
+    require('+DirectoriesToAlwaysStageAsNonUFS=(Path="Splash")' in settings,'Splash is absent from Windows staging')
+    require('+DirectoriesToAlwaysCook=(Path="/Game/Finish")' in settings,'Finish is absent from cooking')
+
+    audio=re.sub(r'\s+','',tables['AudioFX.cpp'])
+    bank=re.sub(r'\s+','',tables['AcousticBank.h'])
+    require('HighcourtFirst=2423;' in bank and 'Total=HighcourtFirst+36*4;' in bank
+            and 2423+36*4==CUE_TOTAL and 'SoundCount=FluxAcoustic::Total,Rate=48000;' in audio
+            and 'TEXT("%02d.pcm")' in audio,'Audio bank, sample rate or path differs from PCM inventory')
+    require('if(Id<0||Id>=SoundCount'+''.join(f'||Id=={i}' for i in sorted(SILENT_IDS))+')returnnullptr;' in audio,
+            'Reserved sound IDs differ from the audio loader')
+    indexed=lambda name:[(int(i),key) for i,key in re.findall(r'// (\d+) (\w+)',tables[name])]
+    require(indexed('OperatorData.inl')==list(enumerate(NEW_OPERATORS,22)),'Operator ID or model order mismatch')
+    keys=re.findall(r'TEXT\("([^"]+)"\)',tables['OperatorModels.inl'])
+    require(len(keys)==len(NEW_OPERATORS)*21==len(set(keys)),'Operator model count mismatch')
+    for i,name in enumerate(NEW_OPERATORS):
+        stem=name.lower()
+        row=keys[21*i:21*(i+1)]
+        require(row[:1]==['deck_'+stem] and row[-2:]==[stem,f'suit_pilot_{22+i}']
+                and all(key.startswith(stem+'_') for key in row[1:-2]),'Wrong operator rig '+name)
+    for key in keys:
+        require(f'Content/Models/{key}.tri' in source,'Missing operator model '+key)
+
+    assets=re.findall(r'TEXT\("([^"]+)"\)',tables['ArmatureAssets.inl'])
+    require(assets==[f'armature{i}' for i in range(144,288)],'Melee display index mismatch')
+    links=[(int(i),int(body.split(',')[-2])) for body,i in
+           re.findall(r'\{([^{}]+)\}, // (\d+) ',tables['ArmatureLayouts.inl'])]
+    require(links==list(enumerate(ARMATURE_LINKS,144)),'Melee articulation index mismatch')
+    mounts=indexed('ArsenalRegister.inl')
+    require([i for i,_ in mounts]==list(range(67,134)) and {k.lower() for _,k in mounts}==set(RECEIVERS),
+            'Receiver register differs from the 67 new rigs')
+    weapons=re.findall(r'^\{TEXT\("([^"]+)"\), (\d+),',tables['ArsenalCatalog.inl'],re.M)
+    uses=Counter(int(i) for _,i in weapons)
+    require(len(weapons)==560 and set(uses)==set(range(67,134)) and set(uses.values())=={8,9},
+            'New gun blueprints do not cover the 67 receiver rigs')
+    require(all((name,str(i)) in weapons for i,name in mounts),'Receiver and its base blueprint disagree')
+
+    court=tables['HighcourtArt.inl']
+    for key in court_counts(court):
+        require('Content/Models/'+key+'.tri' in source,'Missing Highcourt model '+key)
+    names=re.findall(r'^// \d+ (.+)$',court,re.M)
+    ids=re.findall(r'^\s*\{(\d+),\d+,\d+,\d+,.*?,Joint\d+\},',court,re.M)
+    rows=[line.split('\t')[:2] for line in tables['HighcourtArt.tsv'].splitlines() if line.strip()]
+    require(len(rows)==36 and rows==[[i,key] for i,key in zip(ids,names)],'Highcourt boss/rig order mismatch')
+    classes=re.search(r'enum EKind:int\s*\{(.*?),Count\s*\}',tables['VocationRules.h'],re.S)
+    roles=[s.strip() for s in classes[1].split(',')] if classes else []
+    cues=re.findall(r'\{FluxClasses::(\w+),(\d+),"',tables['SignatureMoments.h'])
+    require(len(roles)==96 and [k for k,_ in cues]==roles and all(f=='45' for _,f in cues[23:]),
+            'Live and recorded signature previews differ from the 96 class IDs')
+    for name,ids in zip(ATLASES,(roles,[f'power-{i:02d}' for i in range(288)],[f'action-{i:02d}' for i in range(1,25)])):
+        svg=tables[name+'.svg']
+        w,h,_=portrait_spec(name)
+        require(f'width="{w}" height="{h}"' in svg[:256] and
+                re.findall(r'<g [^>]*\bid="([^"]+)"',svg)==ids,'Source atlas order or size mismatch '+name)
+
+
+def verify_finishes(source,dependencies):
+    # Follow literal LoadObject paths, the five suffix tables used in formatted
+    # paths, and references in Unreal package headers. This catches a missing
+    # material even when another .uasset took its place in the file count.
+    suffixes={'NS_Aether%s':'Tags','T_Op%s':'Tiles','T_Outfit%s':'Tiles',
+              'T_Highcourt_%s':'Dies','T_Atelier_%s':'Keys'}
+    referenced=set()
+    for path,op in source.items():
+        if not path.startswith('Source/Flux/') or not path.endswith(NATIVE):continue
+        with op() as f:data=f.read()
+        if b'/Game/Finish/' not in data:continue
+        text=data.decode('utf-8-sig')
+        for name,obj in re.findall(r'"/Game/Finish/([\w%]+)\.([\w%]+)"',text):
+            if obj!=name:problem('Package and object names differ in '+path)
+            if '%' not in name:
+                referenced.add(name)
+                continue
+            key=suffixes.get(name)
+            table=key and re.search(r'\b'+key+r'\[\d*\]\s*=\s*\{([^}]*)\}',text)
+            if not table:problem('Unknown texture or effect suffix table in '+path);continue
+            keys=re.findall(r'TEXT\("(\w+)"\)',table[1])
+            if name=='T_Highcourt_%s' and tuple(keys)!=COURT_TINTS:
+                problem('Highcourt elements and material keys disagree')
+            referenced.update(name%value for value in keys)
+    pending=list(referenced)
+    while pending:
+        key=pending.pop()
+        for dependency in dependencies.get(key,()):
+            if dependency not in referenced:
+                referenced.add(dependency)
+                pending.append(dependency)
+    for key in sorted(referenced-dependencies.keys()):problem('Unresolved UE dependency /Game/Finish/'+key)
+    for key in sorted(dependencies.keys()-referenced):problem('Unused UE package /Game/Finish/'+key)
+
+
+
+def check_manifest(text,expected,launch):
+    package=set()
+    for line in text.splitlines():
+        path=line.split('\t')[0].replace('\\','/')
+        if '/Flux/Content/' not in '/'+path:continue
+        name=clean(path)
+        if launch and name.startswith('Content/Finish/') and name.endswith('.ubulk'):
+            if name[:-6]+'.uasset' not in expected:problem('Stale texture payload '+name)
+        if not shipping(name) and not (launch and name.startswith('Content/Finish/') and name.endswith('.uexp')):continue
+        if name in package:problem('Duplicate staged asset '+name)
+        package.add(name)
+    game_files=len(expected)
+    if launch:
+        expected=expected|{n[:-7]+'.uexp' for n in expected if n.endswith('.uasset')}
+    for name in sorted(expected-package):problem('Unstaged '+name)
+    for name in sorted(package-expected):problem('Stale '+name)
+    print('Manifest',len(package),'entries compared to',game_files,'source game files and',
+          len(expected)-game_files,'cooked UE exports')
+
+
 def audit(stack):
-    source={};counts=Counter()
+    source={};paths=set();counts=Counter();dependencies={}
     for path,size,op in files(args.source,stack):
         n=clean(path)
-        if not shipping(n) and not n.startswith('Art/'):continue
-        if n.casefold() in source:problem('Duplicate path '+n)
-        source[n.casefold()]=n
-        if shipping(n):
-            counts[n.split('/')[1]]+=1
-            inspect(n,size,op)
+        staged=shipping(n)
+        native=args.launch and n.startswith('Source/Flux/') and n.endswith(NATIVE)
+        if not staged and not native and not n.startswith('Art/') and n not in METADATA and n!=SPLASH:continue
+        if n.casefold() in paths:problem('Duplicate path '+n)
+        paths.add(n.casefold())
+        source[n]=op
+        if staged:
+            counts['Packed' if n==PACKED else n.split('/')[1]]+=1
         if n.endswith('.blend'):counts['Blender']+=1
+        if staged or n==SPLASH or n.endswith('.blend') or (args.launch and n.endswith('.tga') and Path(n).name.startswith('T_')):
+            inspect(n,size,op,dependencies)
+    print('Source',dict(counts))
     for k in (*exts,'Blender'):
         if not counts[k]:problem('Missing asset class '+k)
-    print('Source',dict(counts))
+    verify_combat(source)
+    expected={n for n in source if shipping(n)}
     if args.launch:
-        for n in required():
-            if source.get(n.casefold())!=n:problem('Missing or mis-cased '+n)
+        layout=current_layout()
+        catalog=set(required(layout))
+        totals=dict(COUNTS,Reels=sum(layout.values()))
+        for kind,total in totals.items():
+            if counts[kind]!=total:problem(f'{kind} expected {total}, found {counts[kind]}')
+        for n in sorted(catalog-source.keys()):problem('Missing or mis-cased '+n)
+        for n in sorted(expected-catalog):problem('Unexpected shipping asset '+n)
+        verify_catalogs(source,layout)
+        verify_finishes(source,dependencies)
     if not args.package:return
-    package=None;pak=False;expected=set(n for n in source.values() if shipping(n))
+    manifest=None;pak=False;splash=False
     for path,size,op in files(args.package,stack):
         if path.endswith('.pak') and size>0:pak=True
+        if ('/'+path).endswith('/Flux/'+SPLASH):
+            if splash:problem('Multiple packaged splash images')
+            splash=True
+            inspect(SPLASH,size,op)
+            if SPLASH in source:
+                with source[SPLASH]() as original,op() as staged:
+                    if original.read()!=staged.read():problem('Packaged splash differs from source')
         if path.split('/')[-1]=='Manifest_UFSFiles_Win64.txt':
-            if package is not None:problem('Multiple Windows UFS manifests')
-            with op() as f:
-                package=set()
-                for line in f.read().decode('utf-8-sig').splitlines():
-                    path=line.split('\t')[0].replace('\\','/')
-                    if '/Flux/Content/' in '/'+path and shipping(clean(path)):package.add(clean(path))
-    if package is None:problem('No Windows UFS manifest');return
-    if args.package.suffix.lower()!='.txt' and not pak:problem('No nonempty .pak in package')
-    for n in sorted(expected-package):problem('Unstaged '+n)
-    for n in sorted(package-expected):problem('Stale '+n)
-    print('Manifest',len(package),'entries compared to',len(expected),'source game files')
+            if manifest is not None:problem('Multiple Windows UFS manifests')
+            with op() as f:manifest=f.read().decode('utf-8-sig')
+    if manifest is None:problem('No Windows UFS manifest');return
+    if args.package.suffix.lower()!='.txt':
+        if not pak:problem('No nonempty .pak in package')
+        if args.launch and not splash:problem('No loose Windows splash image')
+    check_manifest(manifest,expected,args.launch)
 
 if __name__=='__main__':
-    with ExitStack() as stack:audit(stack)
+    try:
+        with ExitStack() as stack:audit(stack)
+    except (OSError,BadZipFile,ValueError,SyntaxError,IndexError,struct.error) as exc:
+        problem(str(exc))
     print(f'FAIL ({len(problems)})' if problems else 'PASS inventory and selected format checks')
     sys.exit(bool(problems))

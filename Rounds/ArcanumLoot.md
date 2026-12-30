@@ -1,6 +1,6 @@
 # Arcanum progression and equipment
 
-The [field guide](../Docs/Handbook/Arcanum.md) covers player controls, costs, spell trees and builds. `SpellProgress.cpp` owns the school rules. `SpellProgressTest.cpp` adds the Unreal automation suite `Flux.Arcanum`. All test profiles use memory only. Actual Unreal execution belongs to the integration run.
+The [field guide](../Arcanum.md) covers player controls, costs, spell trees and builds. `SpellProgress.cpp` owns the school rules. `SpellProgressTest.cpp` adds the Unreal automation suite `Flux.Arcanum`. All test profiles use memory only. Actual Unreal execution belongs to the integration run.
 
 ## 187 — Migrate campaigns
 

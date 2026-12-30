@@ -1,6 +1,7 @@
 #include "Sightline.h"
 #include "FocusRules.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -199,7 +200,13 @@ void FSightline::Assist(AField& F,FRotator& Rotation,float Dt,bool Held,FVector2
    if(Config.Focus)Track=B.Actor;
   };
   // Respect the player's chosen endpoint. No second cone or extra gain.
-  if(B.Patrol.Kind&&B.Patrol.Telling&&B.Wind>0){
+  if(B.Maneuver.Custom()){
+   // Reject distant angles before touching articulated sockets and cover.
+   const auto Forward=Rotation.Vector();
+   if(((Wildhunt::Aim(B)-Origin).GetSafeNormal()|Forward)>.995||
+      ((Wildhunt::Body(B)-Origin).GetSafeNormal()|Forward)>.995)
+    Consider(FluxWeakspot::Guide(F,B,Origin));
+  }else if(B.Patrol.Kind&&B.Patrol.Telling&&B.Wind>0){
    const FVector Lens=Wildhunt::Sample(B,3).Center;
    if(FVector::DistSquared(Origin,Lens)<2100.*2100.)Consider(Lens);
    Consider(Wildhunt::Aim(B));

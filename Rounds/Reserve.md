@@ -1,6 +1,6 @@
 # Reserve training
 
-[Player guide](../Docs/Handbook/Reserve.md) · Rendered examples
+[Player guide](../Reserve.md) · [Rendered examples](../Previews/Reserve.md)
 
 After compiling FluxEditor, run `python -B Rounds/VerifyTogether.py --workers 1 --only ReserveCheck` from the project root. The editor fixtures use disposable profiles. Read the fresh per-case logs in `Saved/Verification` for failures.
 

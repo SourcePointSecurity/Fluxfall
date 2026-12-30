@@ -1,5 +1,6 @@
 #include "Swarm.h"
 #include "Field.h"
+#include "Highcourt.h"
 #include "Campaign.h"
 #include "AudioFX.h"
 #include "Components/StaticMeshComponent.h"
@@ -413,7 +414,7 @@ bool FSwarmRun::Step(AField& F,float Dt)
         // exposure. Do not burst-deploy delayed arrivals into a single tick.
         Signal=Warning;Pulse=0;
         ++Arrivals;
-        if(Chief)F.Message(FString(TEXT("INBOUND   /   "))+FluxRun::Name(F.BossType),16);
+        if(Chief)F.Message(FString(TEXT("INBOUND   /   "))+Highcourt::Name(F),16);
     }
     else Signal-=Dt;
     if(Pulse<=0)

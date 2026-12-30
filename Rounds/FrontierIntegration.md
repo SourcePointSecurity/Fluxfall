@@ -9,7 +9,7 @@ This update covers 40 feature and testing rounds. The teams developed the featur
 | [41–50](Ascension.md) | Crafting, signatures, advanced progression, menus and save compatibility |
 | 51–60 | Combat, material rendering, controls, integration and final testing |
 
-[Previous development cycle](Integration.md) · [Field guide](../Docs/Handbook/README.md) · Playtest record
+[Previous development cycle](Integration.md) · [Field guide](../README.md) · [Playtest record](../Previews/Playtest.md)
 
 ## 51 · Make room for the new crew
 
@@ -67,5 +67,5 @@ Build review found naming collisions with Unreal class members, a component poin
 
 The release contains the development project, Unreal source, material, Blender scenes, model exports, validation scripts, preview frames and manuals. The game is deliberately left closed. Only automated, isolated test sessions run during verification. The source archive excludes saves, temporary logs, editor caches and binaries.
 
-See the test record for verified coverage and remaining limitations. The optional Unity geometry reader was retested separately. Gameplay remains in Unreal.
+See [the test record](../Previews/Playtest.md) for verified coverage and remaining limitations. The optional Unity geometry reader was retested separately. Gameplay remains in Unreal.
 

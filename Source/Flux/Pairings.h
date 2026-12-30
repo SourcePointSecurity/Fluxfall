@@ -1,4 +1,5 @@
 #pragma once
+#include "ArsenalBook.h"
 #include "InlayRules.h"
 #include "PatternLaw.h"
 #include "AuroraBook.h"
@@ -36,7 +37,33 @@ namespace CrewPairings
   {{Gale,Quay,Scatter},  {Choir,Gale,Sidearm}},  // Rill when present
   {{Choir,Loom,Volley},  {Loom,Reef,Precision}}, // Orris when present
   {{Quay,Loom,Volley},   {Loom,Choir,Precision}},   // Suri
-  {{Gale,Kiln,Scatter},  {Reef,Gale,Sidearm}}    // Kest
+  {{Gale,Kiln,Scatter},  {Reef,Gale,Sidearm}},   // Kest
+  {{Gale,Quay,Precision},{Choir,Gale,Volley}},
+  {{Kiln,Reef,Scatter},{Choir,Kiln,Siege}},
+  {{Reef,Reef,Channel},{Loom,Reef,Sidearm}},
+  {{Loom,Quay,Sidearm},{Gale,Loom,Volley}},
+  {{Reef,Kiln,Scatter},{Quay,Gale,Siege}},
+  {{Gale,Gale,Sidearm},{Quay,Choir,Precision}},
+  {{Gale,Kiln,Scatter},{Reef,Choir,Volley}},
+  {{Choir,Quay,Precision},{Kiln,Choir,Volley}},
+  {{Loom,Reef,Channel},{Reef,Kiln,Siege}},
+  {{Kiln,Kiln,Siege},{Gale,Reef,Scatter}},
+  {{Loom,Loom,Channel},{Choir,Loom,Precision}},
+  {{Gale,Choir,Precision},{Quay,Kiln,Sidearm}},
+  {{Reef,Quay,Volley},{Loom,Reef,Channel}},
+  {{Quay,Choir,Volley},{Gale,Quay,Sidearm}},
+  {{Choir,Choir,Precision},{Quay,Gale,Volley}},
+  {{Kiln,Loom,Siege},{Gale,Kiln,Channel}},
+  {{Reef,Gale,Scatter},{Kiln,Choir,Siege}},
+  {{Loom,Kiln,Channel},{Gale,Kiln,Scatter}},
+  {{Reef,Reef,Sidearm},{Quay,Reef,Volley}},
+  {{Choir,Gale,Precision},{Quay,Loom,Channel}},
+  {{Gale,Loom,Sidearm},{Choir,Quay,Precision}},
+  {{Kiln,Quay,Siege},{Reef,Kiln,Scatter}},
+  {{Loom,Gale,Channel},{Reef,Quay,Scatter}},
+  {{Gale,Quay,Volley},{Loom,Choir,Sidearm}},
+  {{Choir,Kiln,Precision},{Loom,Quay,Volley}},
+  {{Loom,Choir,Channel},{Reef,Gale,Sidearm}}
  };
  constexpr int Pilots=Crew::Count;
  static_assert(Pilots<=int(sizeof(Deck)/sizeof(Deck[0])));
@@ -114,10 +141,10 @@ namespace CrewPairings
  template<class S> FCollection Browse(const S& P,int Grip,int Current){
   FCollection Out;
   if(P.JourneyId!=1||Grip<Volley||Grip>Channel)return Out;
-  bool Models[64]={};
+  bool Models[Arsenal::ModelCount]={};
   for(int Id:P.Owned)if(Id>=0&&Id<P.GunCount()){
    const int M=P.Gun(Id).Model;
-   if(M>=0&&M<64)Models[M]=true;
+   if(M>=0&&M<Arsenal::ModelCount)Models[M]=true;
   }
   int Best=-1,Level=-1;
   for(int I=0;I<P.GunCount();++I){
@@ -132,7 +159,7 @@ namespace CrewPairings
    ++Out.Eligible;
    // Keep an already matching card. Prefer an unseen firing style, then
    // the most recent unlock. Catalog order breaks ties deterministically.
-   const int Rank=I==Current?2:int(Gun.Model>=0&&Gun.Model<64&&!Models[Gun.Model]);
+   const int Rank=I==Current?2:int(Gun.Model>=0&&Gun.Model<Arsenal::ModelCount&&!Models[Gun.Model]);
    if(Rank>Best||(Rank==Best&&Gun.Unlock>Level)){Best=Rank;Level=Gun.Unlock;Out.Target=I;}
   }
   return Out;

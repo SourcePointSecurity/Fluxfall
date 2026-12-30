@@ -10,4 +10,4 @@ In **PvE Expedition**, jump from the ground with **A or Space**, release it, the
 
 You can fire during the jump. It costs no mana. A new takeoff from the ground restores the move. Holding the button, walking off a ledge or pressing jump during an evade will not trigger it. A low ceiling can block the lift and still use the second tap. Opening a menu ends the attempt.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Windstep.md)

@@ -187,7 +187,15 @@ void FTraceCanvas::Audio(AField& F,const FMark& S)
     else if(Now-LastStep>=.177&&Now-LastSlide>.35)
     {
         LastStep=Now;
-        if(ToneId>=0){Right=!Right;Cue=856+ToneId*2+int(Right);Gain=.165f;}
+        Right=!Right;
+        // A single voice per actual heel contact. The new takes alternate with
+        // the existing wet, frost and kiln cues and cover dry ground too.
+        if(ToneId>=0&&Right){Cue=856+ToneId*2+int(S.Side>0);Gain=.165f;}
+        else{
+            Cue=S.Bed==EBed::Snow?FluxAcoustic::Snow:S.Bed==EBed::Wet?FluxAcoustic::Water:
+                S.Metal||S.Base.Z>25?FluxAcoustic::Deck:FluxAcoustic::Hard;
+            Gain=F.Aim>.5f?.115f:S.Force>.75?.235f:.17f;
+        }
     }
     if(Cue<0)return;
     FluxWorldSound(F.GetWorld(),Cue,At,Gain*float(.7+.3*S.Force),1150);

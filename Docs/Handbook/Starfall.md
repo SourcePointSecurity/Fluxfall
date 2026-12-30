@@ -46,4 +46,4 @@ Damage per captured bolt begins at 36 plus 1.75 times character level. Amplifier
 
 The first collision along the path wins. A bolt intercepted by an Undertow current before the bell does not charge the bell. A bolt reaching a visible ward first does.
 
-[View the operator guide](README.md) · [Plan a build](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Crew.html)
+[View the operator guide](README.md) · [Plan a build](https://sourcepointsecurity.github.io/Fluxfall/guide/#operators)

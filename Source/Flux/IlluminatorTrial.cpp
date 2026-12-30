@@ -80,7 +80,7 @@ void FluxIlluminatorTrial(AField& F,float Previous)
 {
     using namespace IlluminatorStudy;
     using Rig=Illuminator::FSignal;
-    static FReel R;
+    static IlluminatorStudy::FReel R;
     if(Previous<=0||R.Owner.Get()!=&F){R={};R.Owner=&F;}
     if(R.Done)return;
     const TCHAR* Cmd=FCommandLine::Get();

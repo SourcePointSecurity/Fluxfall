@@ -34,7 +34,7 @@ Look for green switch rings as the lights along the crossing turn on. Sprint acr
 
 If the bar turns amber, jump or dodge across it. Contact slows your movement for 0.65 seconds. The next train arrives from the opposite direction. The line on the map follows the track.
 
-The 24 rail districts belong to four groups. Use the [district atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Atlas.html) to compare approaches.
+The 24 rail districts belong to four groups. Use the [district atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas) to compare approaches.
 
 | Region | Where to fight |
 |---|---|
@@ -89,3 +89,6 @@ Open **Menu / Tab → X / R** for Boss Relics. Select **Echo chamber** or **Bloo
 A pellet spread counts as one shot. Projectiles fired before the action do not count. Refitting clears the open window and unspent reload cut. Direct hits work on regular foes and other bosses. Riptide checks visibility from impact before applying damage. Threefold needs a successful spellbook cast. Recasting does not extend an open window.
 
 Ordinary boss copies and every fourth targeted bonus work as before. A max-rank source can still earn marks. Redirected copies and practice victories do not advance mastery. Replaying a claimed sector cannot award a second set. Original core modes are the default on existing characters.
+## Development
+
+[Unreal field captures](../Albums/Breakwater.md) and [test results](../../Rounds/Breakwater.md)

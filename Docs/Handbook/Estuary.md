@@ -23,4 +23,4 @@ Walk up to the chest after the fight. The named gun is yours. A duplicate trains
 - Aim for three Heroic wins in one circuit. The last chest can reach the highest quality at level 500 with a finished survey. Earlier operators have their own quality limits.
 - Claim all three, then press **Y or F** at the ward board to post fresh rewards. You keep your win record and survey.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Estuary.md)

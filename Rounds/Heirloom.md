@@ -1,6 +1,6 @@
 # Heirloom • Continuity and equipment checks
 
-[Player guide](../Docs/Handbook/Heirloom.md) · Equipment and settings
+[Player guide](../Heirloom.md) · [Equipment and settings](../Previews/Heirloom.md)
 
 ## First campaign
 
@@ -23,6 +23,6 @@ Run `Capture.ps1 -HeirloomOnly` for the complete set of 25 stills. `Rounds/Recor
 
 All 135 entries in the editor checklist passed. The automation entry included 135 cases. The first run exposed a name conflict in test discovery and a walkthrough that counted district bosses as wardens. The new walkthrough now verifies each closing boss, each elite reward, and the separate warden counter. The three-process recovery test restored the same district, gun and rarity from a damaged pair of disposable checkpoints.
 
-The equipment gallery contains 25 verified 1280 × 720 frames. The 1080p chest animation check decoded all 145 frames with no holds. Geometry checks covered 1,435 meshes and 3,268,877 triangles. A separate 1080p campaign pass ended in sector five after 47 kills, 151 shots, 19 spells and one retry. These timings come from an offscreen editor on a fixed simulation clock.
+The [equipment gallery](../Previews/Heirloom.md) contains 25 verified 1280 × 720 frames. The 1080p chest animation check decoded all 145 frames with no holds. Geometry checks covered 1,435 meshes and 3,268,877 triangles. A separate 1080p campaign pass ended in sector five after 47 kills, 151 shots, 19 spells and one retry. These timings come from an offscreen editor on a fixed simulation clock.
 
 The Windows Shipping target compiled. File checks cover the launcher, target architecture, cooked content, archive integrity and asset hashes. The standalone stayed closed and both campaign checkpoints matched their original hashes.

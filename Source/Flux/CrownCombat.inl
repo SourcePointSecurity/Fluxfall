@@ -144,7 +144,7 @@ void FArcCombat::Current(AField& F,FFront& W,bool Burst)
             if(D.Size2D()>S.Radius||FMath::Abs(Height)>TideRules::Depth)continue;
         }
         else if(!TideRules::Contact(D|W.Direction,D|Side,Height,S.Radius))continue;
-        const FVector Point=B.At(60);
+        const FVector Point=FluxWeakspot::Center(B,60);
         if(!CrownFlow::Reach(F,Source,Point))continue;
         if(!Burst)
         {
@@ -158,10 +158,10 @@ void FArcCombat::Current(AField& F,FFront& W,bool Burst)
         const int I=ArcFlight::Find(F,Key);
         if(I<0)continue;
         const auto& Bot=F.Bots[I];
-        const FVector Point=Bot.At(78);
+        const FVector Point=FluxWeakspot::Center(Bot,78);
         const double Offset=(W.Ground-Bot.Pos)|Side;
         const bool Drag=!Burst&&!F.Proof.Active&&!Bot.Boss()&&FMath::Abs(Bot.Lift)<25&&
-            Bot.Type!=3&&Bot.Type!=8&&Bot.Type!=20&&Bot.Type!=Wildhunt::Sentry&&
+            (Bot.Maneuver.Custom()?!Bot.Flying():(Bot.Type!=3&&Bot.Type!=8&&Bot.Type!=20&&Bot.Type!=Wildhunt::Sentry))&&
             FMath::Abs(Offset)>28.&&!Drifts.ContainsByPredicate([Key](const FDrift& D){return D.Key==Key;});
         Seen.Add(Key);
         const float Amount=S.Damage*TideRules::Weight(Burst,W.Back);

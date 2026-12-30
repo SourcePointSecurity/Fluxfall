@@ -33,8 +33,8 @@ namespace OpeningFormation
         !Grid.Walkable(Point+FVector(0,62,0))||!Grid.Walkable(Point-FVector(0,62,0)))continue;
      const bool Crowded=F.Bots.ContainsByPredicate([&](const FHostile& B){
       const auto Delta=B.Pos-Here;
-      return FVector::DistSquared2D(Point,B.Pos)<FMath::Square(295.)||
-       FVector::DotProduct(Delta.GetSafeNormal2D(),Ray)>.9945;
+      return FVector::DistSquared2D(Point,B.Pos)<FMath::Square(F.EnemyMotion.Active?370.:295.)||
+       FVector::DotProduct(Delta.GetSafeNormal2D(),Ray)>(F.EnemyMotion.Active?.992:.9945);
      });
      if(Crowded||!CanSee(Point))continue;
      Out=Point;return true;
@@ -47,7 +47,9 @@ namespace OpeningFormation
 
 void FOpeningRanks::Begin(AField& F)
 {
- Active=!F.HasBoss&&!F.Practice&&F.P->Wave>=1&&F.P->Wave<=12;
+ // A scheduled Warden follows all reinforcement waves. The first
+ // reinforcement wave still needs its opening contact formation.
+ Active=(!F.HasBoss||(Siege.Total>0&&F.BossPending))&&!F.Practice&&F.P->Wave>=1&&F.P->Wave<=12;
  if(!Active)return;
  F.Left=Regulars(F.P->Wave)-1; // lead contact has already entered
  F.Spawn=.10f;

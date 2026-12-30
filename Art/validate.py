@@ -16,6 +16,9 @@ expected.update(w + '_preview' for w in weapons)
 expected.update(w + '_action' for w in weapons[13:])
 expected.update(w + '_mag' for w in weapons if w not in ('pistol', 'shotgun'))
 expected.update(f'{b}_{part}' for b in bots for part in ('body', 'arm', 'leg'))
+expected.update(f'suit_{part}' for part in 'hips spine chest neck upper fore palm thigh calf foot digit tip stage'.split())
+expected.update(f'suit_pilot_{i:02d}' for i in range(22))
+expected.update(f'suit_gear_{i:03d}' for i in range(256))
 
 arc_budget = {
     'wolf_body':1250,'wolf_head':820,'wolf_fore':410,'wolf_hind':430,'wolf_tail':330,
@@ -220,6 +223,7 @@ def verify_arc(path,count):
         assert all(b*b+c*c<.04 for a,b,c in pts if a==28),name
 
 def verify(path):
+    stem = path.stem
     volume = 0.
     lowest = float('inf')
     highest = -float('inf')
@@ -232,8 +236,8 @@ def verify(path):
             pos = list(map(float, values[3:]))
             assert all(isfinite(v) for v in pos), (path, i)
             x,y,z,bx,by,bz,cx,cy,cz = pos
-            if path.stem in props:
-                radius,_ = props[path.stem]
+            if stem in props:
+                radius,_ = props[stem]
                 for px,py in ((x,y),(bx,by),(cx,cy)):
                     if radius is None:
                         assert abs(px)<=40 and abs(py)<=30, (path,px,py)
@@ -246,80 +250,83 @@ def verify(path):
             p,q,r = bx-x, by-y, bz-z
             nx,ny,nz = v*r-w*q, w*p-u*r, u*q-v*p
             assert nx*nx+ny*ny+nz*nz > 1.e-12, (path, i)
-            if path.stem == 'crumb_race':
+            if stem == 'crumb_race':
                 # This is a decal. Its upward-facing sheets sit on both sides
                 # of the relay origin, so tetrahedral volume has no meaning.
                 assert nz > 0 and nx*nx+ny*ny < nz*nz*.0001, (path, i)
                 for px,py in ((x,y),(bx,by),(cx,cy)):
                     assert 37.99**2 < px*px+py*py < 284.01**2, (path, i)
-            if path.stem == 'crumb_sill':
+            if stem == 'crumb_sill':
                 assert (nz>0 and nx==ny==0) or (nx<0 and ny==nz==0), (path, i)
             volume += nx*x+ny*y+nz*z
             count += 1
-    if path.stem == 'crumb_race':
+    if stem == 'crumb_race':
         assert count==280 and -.31<=lowest<0 and 0<highest<.01, path
-    elif path.stem == 'crumb_sill':
+    elif stem == 'crumb_sill':
         assert count==72 and 3.64<lowest<3.66 and highest==131., path
     else:
         assert count and volume > 0, path
-    if path.stem in ('brazier','dish'):
+    if stem in ('brazier','dish'):
         assert count <= 1200 and lowest==0, (path,count,lowest)
-        assert 135<=highest<=141.1 if path.stem=='brazier' else 192<=highest<=210
-    if path.stem=='eclipse_arm':
+        assert 135<=highest<=141.1 if stem=='brazier' else 192<=highest<=210
+    if stem=='eclipse_arm':
         assert highest>=72 and lowest<=-76
-    if path.stem=='cyclone_action':
+    if stem=='cyclone_action':
         # Rotation around the bore axis must remain below the reticle for every angle.
         for line in path.read_text().splitlines():
             v=list(map(float,line.split()[3:]))
             assert max(y*y+z*z for y,z in zip(v[1::3],v[2::3]))<9**2
 
     # The wheel uses its axle as a pivot. The flying vane never touches the ground.
-    if path.stem=='carapace_leg':
+    if stem=='carapace_leg':
         assert abs(lowest+54)<.4 and abs(highest-54)<.4,(path,lowest,highest)
-    elif path.stem=='rootwake_leg':
+    elif stem=='rootwake_leg':
         # Articulated gripper below the hip. The separate foot reaches pavement.
         assert count==442 and abs(lowest+56)<.01 and abs(highest-33.7432)<.01,(path,count,lowest,highest)
-    elif path.stem=='rootwake_foot':
+    elif stem=='rootwake_foot':
         assert count==432 and abs(lowest+85)<.01 and abs(highest-18.7113)<.01,(path,count,lowest,highest)
-    elif path.stem=='rootwake_font':
+    elif stem=='rootwake_font':
         assert count==1200 and lowest==0 and highest==43,(path,count,lowest,highest)
-    elif path.stem=='caravan_ram_leg':
+    elif stem=='caravan_ram_leg':
         # Tollhorn leg segments rotate around a local hinge. The separate foot
         # carries ground contact. The Blender pose sweep checks assembled motion.
         assert count == 532 and abs(lowest+14.266)<.001 and abs(highest-14.467)<.001,(path,count,lowest,highest)
-    elif path.stem=='carillon_leg':
+    elif stem=='carillon_leg':
         # The crown's legs rotate at Z=170. Only the separate feet contact the ground.
         assert count==672 and abs(lowest+79.8743)<.01 and abs(highest-41.5998)<.01, (path,lowest,highest)
-    elif path.stem=='carillon_foot':
+    elif stem=='carillon_foot':
         assert count==568 and abs((170-58)+lowest)<.01 and abs(highest-4)<.01,(path,lowest,highest)
-    elif path.stem=='reg_seer_leg':
+    elif stem=='reg_seer_leg':
         # The airborne Oracle has two vent pods at the hip sockets.
         assert count==364 and abs(lowest+61.09)<.01 and abs(highest-5)<.01,(path,count,lowest,highest)
-    elif path.stem in ('prism_leg','weevil_leg'):
+    elif stem in ('prism_leg','weevil_leg'):
         # Articulated rigs use different hip heights. WildhuntQA checks the pose sweep.
-        assert abs(lowest+{'prism_leg':79,'weevil_leg':42}[path.stem])<.01,(path,lowest)
-    elif path.stem in ('mael_k_leg','mael_h_leg'):
+        assert abs(lowest+{'prism_leg':79,'weevil_leg':42}[stem])<.01,(path,lowest)
+    elif stem in ('mael_k_leg','mael_h_leg'):
         # These segments run along local X to the knee. Check the section
         # perpendicular to that shaft. Separate feet sit 11 cm above the sole.
         assert count==332 and abs(lowest+11)<.01 and abs(highest-10.747)<.01,(path,count,lowest,highest)
-    elif path.stem in ('mael_k_foot','mael_h_foot'):
-        assert count=={'mael_k_foot':404,'mael_h_foot':380}[path.stem]
+    elif stem in ('mael_k_foot','mael_h_foot'):
+        assert count=={'mael_k_foot':404,'mael_h_foot':380}[stem]
         assert abs(lowest+11)<.01 and abs(highest-7.608)<.01,(path,lowest,highest)
-    elif path.stem.endswith('_leg') and path.stem not in ('drone_leg','hornet_leg','oracle_leg','specter_leg','wasp_leg','eclipse_leg','nimbus_leg'):
+    elif stem.endswith('_leg') and stem not in ('drone_leg','hornet_leg','oracle_leg','specter_leg','wasp_leg','eclipse_leg','nimbus_leg'):
         assert abs(lowest+85) < .1, (path, lowest)
-    if path.stem=='revolver_mag':
+    if stem in ('revolver_mag','chased_revolver_mag'):
+        # Both variants have a cylinder that rotates around the bore.
         assert lowest<0 and highest>5
-    elif path.stem in ('reed_mag','chasm_mag'):
+        if stem=='chased_revolver_mag':
+            assert abs(lowest+1.403)<.01 and abs(highest-6.323)<.01,(path,lowest,highest)
+    elif stem in ('reed_mag','chasm_mag'):
         # Both horizontal feed cartridges sit at the raised reload socket.
-        if path.stem=='chasm_mag':assert count==692,(path,count)
+        if stem=='chasm_mag':assert count==692,(path,count)
         assert abs(lowest+8.64)<.01 and abs(highest+.565)<.01,(path,lowest,highest)
-    elif path.stem.endswith('_mag'):
+    elif stem.endswith('_mag'):
         assert lowest < -10 and highest < 4, (path, lowest, highest)
-    if path.stem in ('flint','nyx','sol','rook','iris'):
+    if stem in ('flint','nyx','sol','rook','iris'):
         assert -8 < lowest < -5 and 5 < highest < 6, (path,lowest,highest)
-    if path.stem in props:
-        assert lowest==0 and highest==props[path.stem][1], (path,lowest,highest)
-    if path.stem in arc_budget:verify_arc(path,count)
+    if stem in props:
+        assert lowest==0 and highest==props[stem][1], (path,lowest,highest)
+    if stem in arc_budget:verify_arc(path,count)
     return count
 
 def verify_foe(name):
@@ -371,27 +378,13 @@ def verify_gun(name,length):
             assert max(v[2::3])<(18 if name in ('coil','lance','needle') else 11),name
     assert abs(far-length)<.2, (name,far,length)
 
-if __name__ == '__main__': 
-    from struct import unpack
-    for name in ['Vega','Moss','Lux','Flint','Nyx','Sol','Rook','Iris']:
-        image=(root.parent/'Portraits'/(name+'.png')).read_bytes()
-        assert image.startswith(b'\x89PNG') and unpack('>II',image[16:24])==(672,768),name
-    for name in ('Tern','Briar','Lyra','Beryl','Echo','Ferris'):
-        image=(root.parent/'Portraits'/(name+'.png')).read_bytes()
-        assert image.startswith(b'\x89PNG') and unpack('>II',image[16:24])==(1008,1152),name
-    for num in (0,1,2,3,4,7,8,9,10,15,16,17,18,19,20,27,28,29):
-        image=(root.parent/'Portraits'/f'Battalion{num}.png').read_bytes()
-        assert image.startswith(b'\x89PNG') and unpack('>II',image[16:24])==(576,576),num
-    for num in range(1,5):
-        image=(root.parent/'Portraits'/f'Focus{num}.png').read_bytes()
-        assert image.startswith(b'\x89PNG') and unpack('>II',image[16:24])==(512,512)
-        assert image[25]==6,'Focus icons need RGBA'
-    assert len(weapons)==len(lengths)==22
-    for w,l in zip(weapons,lengths): verify_gun(w,l)
-    for w,l in breakline.items():verify_gun(w,l)
+_legacy_prefix = frozenset(expected)
+
+def legacy_model_names():
+    """The original meshes, independent of either Content or the ZIP being checked."""
+    expected = set(_legacy_prefix)
     for b in extra:
         expected.update(f'{b}_{part}' for part in ('body','arm','leg','core'))
-        verify_foe(b)
     expected.update((
         'mael_h_arm',
         'mael_h_foot',
@@ -1244,9 +1237,57 @@ if __name__ == '__main__':
     expected.update("""
         cis_stormseal_bolt_console cis_stormseal_buckler cis_stormseal_flame_console
     """.split())
+    return expected
+
+
+if __name__ == '__main__': 
+    from struct import unpack
+    for name in ['Vega','Moss','Lux','Flint','Nyx','Sol','Rook','Iris']:
+        image=(root.parent/'Portraits'/(name+'.png')).read_bytes()
+        assert image.startswith(b'\x89PNG') and unpack('>II',image[16:24])==(672,768),name
+    for name in ('Tern','Briar','Lyra','Beryl','Echo','Ferris'):
+        image=(root.parent/'Portraits'/(name+'.png')).read_bytes()
+        assert image.startswith(b'\x89PNG') and unpack('>II',image[16:24])==(1008,1152),name
+    for num in (0,1,2,3,4,7,8,9,10,15,16,17,18,19,20,27,28,29):
+        image=(root.parent/'Portraits'/f'Battalion{num}.png').read_bytes()
+        assert image.startswith(b'\x89PNG') and unpack('>II',image[16:24])==(576,576),num
+    for num in range(1,5):
+        image=(root.parent/'Portraits'/f'Focus{num}.png').read_bytes()
+        assert image.startswith(b'\x89PNG') and unpack('>II',image[16:24])==(512,512)
+        assert image[25]==6,'Focus icons need RGBA'
+    assert len(weapons)==len(lengths)==22
+    for w,l in zip(weapons,lengths): verify_gun(w,l)
+    for w,l in breakline.items():verify_gun(w,l)
+    for b in extra:
+        verify_foe(b)
+    expected = legacy_model_names()
+    # Share the authored component list with the release and ZIP audits.
+    # It is intentionally independent of the files on disk.
+    from AuditAssets import ARMATURE_LINKS, RECEIVERS, court_counts, highwater
+    highwater_names = [Path(asset).stem for asset in highwater({}) if asset.endswith('.tri')]
+    assert len(highwater_names) == len(set(highwater_names)) == 5077
+    expected.update(highwater_names)
+    assert len(expected) == 8747, len(expected)
     disk = {f.stem for f in root.glob('*.tri')}
     assert expected == disk, (sorted(expected-disk),sorted(disk-expected))
     counts = {name: verify(root / (name+'.tri')) for name in sorted(expected)}
+    # Every new receiver's rest pose is the exact ordered concatenation of
+    # all nine parts. Catch stale previews even when triangle counts match.
+    for gun in RECEIVERS:
+        assert 12000<counts[gun+'_preview']<30000,gun
+        with (root/(gun+'_preview.tri')).open('rb') as preview:
+            for part in 'frame mag action rotor pawl_l pawl_r trigger cam iron'.split():
+                data=(root/f'{gun}_{part}.tri').read_bytes()
+                assert preview.read(len(data))==data,(gun,part,'rest pose differs')
+            assert not preview.read(1),(gun,'trailing preview data')
+    # Articulated melee components use local coordinates. Assembly changes
+    # their positions, but always preserves the number of faces.
+    for i,links in enumerate(ARMATURE_LINKS,144):
+        parts=counts[f'armbody{i}']+sum(counts[f'armjoint{i}_{j}'] for j in range(links))
+        assert parts==counts[f'armature{i}'],(i,'incomplete melee preview')
+    court=(root.parents[1]/'Source/Flux/HighcourtArt.inl').read_text(encoding='utf-8-sig')
+    for part,n in court_counts(court).items():
+        assert counts[part]==n,(part,counts[part],n)
     for gun,accessories in service_rigs.items():
         keys=[gun+'_'+part for part in ['frame','action','mag']+accessories]
         assert sum(counts[k] for k in keys)==counts[gun+'_preview'],gun

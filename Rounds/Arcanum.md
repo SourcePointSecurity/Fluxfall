@@ -1,6 +1,6 @@
 # Fluxfall Arcanum · rounds 181–220
 
-The two 90-second films show **Eclipse** before this expansion. The four new schools and six reactions are in **Arcanum**. See the [player guide](../Docs/Handbook/Arcanum.md), offline build planner and in-engine review.
+The two 90-second films show **Eclipse** before this expansion. The four new schools and six reactions are in **Arcanum**. See the [player guide](../Arcanum.md), [offline build planner](../Previews/Spellbook.html) and [in-engine review](../Previews/Arcanum.md).
 
 This log counts 40 development steps. The teams worked in parallel and shared integration builds. Engine testing uses disposable profiles and synthetic input.
 
@@ -38,5 +38,5 @@ This log counts 40 development steps. The teams worked in parallel and shared in
 
 ## Reproducing the checks
 
-Build the editor target, run `Verify.ps1`, then `Capture.ps1 -ArcOnly`. `PackageWindows.ps1` builds the Windows target, cooks and verifies it without launching the executable. Use a fresh output folder. `Rounds/BundleWindows.py` adds the manuals and both offline planners to the Windows archive. The in-engine review records the results and remaining limitations.
+Build the editor target, run `Verify.ps1`, then `Capture.ps1 -ArcOnly`. `PackageWindows.ps1` builds the Windows target, cooks and verifies it without launching the executable. Use a fresh output folder. `Rounds/BundleWindows.py` adds the manuals and both offline planners to the Windows archive. The [in-engine review](../Previews/Arcanum.md) records the results and remaining limitations.
 

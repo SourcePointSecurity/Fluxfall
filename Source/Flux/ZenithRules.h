@@ -1,4 +1,5 @@
 #pragma once
+#include "ArsenalBook.h"
 #include "StrongholdRules.h"
 #include "AuroraBook.h"
 #include "VaultRules.h"
@@ -89,17 +90,17 @@ namespace Rankbook
      FZenithWallet::Balance(P)<0||FZenithWallet::Balance(P)>Tempest::SparkLimit)return A;
   // Skip signatures even after a clear. Their traits always come from their
   // dungeons. Target an unknown fighting style, then the highest open tier.
-  unsigned long long Families=0;
+  bool Families[Arsenal::ModelCount]{};
   for(int I:P.Owned)if(I>=0&&I<P.GunCount()){
    const int Model=P.Gun(I).Model;
-   if(Model>=0&&Model<64)Families|=1ull<<Model;
+   if(Model>=0&&Model<Arsenal::ModelCount)Families[Model]=true;
   }
   int Best=-1;
   unsigned Priority=0;
   for(int I=0;I<P.GunCount();++I){
    if(AuroraBook::Zone(I)>=0||P.Gun(I).Unlock>P.Level||!P.CanFind(I)||P.Owned.Contains(I))continue;
    const int Model=P.Gun(I).Model;
-   const bool New=Model>=0&&Model<64&&!(Families&(1ull<<Model));
+   const bool New=Model>=0&&Model<Arsenal::ModelCount&&!Families[Model];
    const int Key=P.Gun(I).Unlock;
    const unsigned Tie=Driftbound::Mix(unsigned(P.CampaignSeed)^unsigned(N)*0xba6c73c5u^unsigned(I));
    if(A.Id<0||(New&&!A.NewFamily)||(New==A.NewFamily&&(Key>Best||(Key==Best&&Tie>Priority)))){

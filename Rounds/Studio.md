@@ -1,6 +1,6 @@
 # Studio • Character motion and materials
 
-[Operator controls](../Docs/Handbook/Studio.md) · Motion and finish gallery
+[Operator controls](../Studio.md) · [Motion and finish gallery](../Previews/Studio.md)
 
 ## Compare the same view
 

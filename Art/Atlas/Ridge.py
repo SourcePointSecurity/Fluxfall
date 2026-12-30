@@ -12,13 +12,13 @@ title='M_AtlasRidge'
 lib=u.MaterialEditingLibrary
 eal=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
-size=512
+size=2048
 assert not eal.does_asset_exist(root+'/'+title),'Atlas ridge already exists'
 u.SystemLibrary.execute_console_command(None,'Editor.AsyncTextureCompilation 0')
 if not eal.does_asset_exist(root+'/'+texture):
     source=Path(__file__).resolve().with_name(texture+'.tga')
     assert source.stat().st_size==size*size*4+18
-    assert hashlib.sha256(source.read_bytes()).hexdigest()=='517726a26e793dbe5a5814a8c53e86703c18ae18bcd4a785900061a8894e7a39'
+    assert hashlib.sha256(source.read_bytes()).hexdigest()=='e55d08d39340dd486e15e7724fa4b00c05584f38dc12c5724179b00b98ffba9f'
     task=u.AssetImportTask()
     fields={'filename':str(source),'destination_path':root,'automated':True,
             'replace_existing':False,'save':False}

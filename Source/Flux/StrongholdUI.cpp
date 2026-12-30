@@ -33,6 +33,7 @@ namespace DriftboundDesk
 
 FString FStronghold::Title(const AField& F)const
 {
+ if(F.IsleRun.Active())return TEXT("BRASS ISLES");
  if(F.Redoubt.Active())return F.Redoubt.Title();
  if(F.Passage.Active())return F.Passage.Name(F.Passage.Area);
  if(F.Opera.Active())return TEXT("Flooded Theatre");
@@ -46,6 +47,7 @@ FString FStronghold::Title(const AField& F)const
 
 FString FStronghold::Aim(const AField& F)const
 {
+ if(F.IsleRun.Active())return F.IsleRun.Aim(F);
  if(F.Redoubt.Active())return F.Redoubt.Direction(F);
  if(F.Passage.Active())return F.Passage.Direction(F);
  if(F.Opera.Active())return F.Opera.Direction(F);
@@ -83,6 +85,9 @@ FString FStronghold::Brief(const AField& F)const
  if(F.Lantern.Active())return F.Lantern.Task();
  if(F.Dungeon.Active())return F.Dungeon.Brief(F);
  if(F.Summit.Active())return F.Summit.Brief(F);
+ if(!F.Chart&&(F.Clear||F.OutputCab.Applied.Compact)){
+  if(const auto Signal=Arch.Hint(F);!Signal.IsEmpty())return Signal;
+ }
  if(F.Clear)return F.HasBoss?TEXT("Keep secured"):TEXT("District clear");
  if(F.Dead)return TEXT("Retry this sector");
  const int Task=Objective(*F.P);
@@ -91,7 +96,10 @@ FString FStronghold::Brief(const AField& F)const
   if(F.Age<Progress.OpenUntil)return FString::Printf(TEXT("Open  +10%%   %.1fs"),Progress.OpenUntil-F.Age);
   return FString(TEXT("Break   /   "))+DriftboundDesk::Trigger(Task);
  }
- if(Progress.Score>=Driftbound::Need(Task))return TEXT("Clear to bank seal");
+ if(Progress.Score>=Driftbound::Need(Task)){
+  if(F.Chart&&Arch.Run.Count()>0)return FString::Printf(TEXT("Seal + %d springs on clear"),Arch.Run.Bank());
+  return TEXT("Clear to bank seal");
+ }
  return FString::Printf(TEXT("%s  %d/%d"),DriftboundDesk::Trigger(Task),Progress.Score,Driftbound::Need(Task));
 }
 
@@ -118,6 +126,7 @@ FString FStronghold::EncorePrompt(const AField& F)const
 
 FString FStronghold::Hint(const AField& F)const
 {
+ if(F.IsleRun.Active()&&F.Chart)return FString::Printf(TEXT("Island %d/2    /    %s"),Plan.Room,*F.IsleRun.Boss());
  if(F.Redoubt.Active())return F.Redoubt.Brief(F);
  if(F.Passage.Active())return F.Passage.Brief(F);
  if(F.Opera.Active())return FString::Printf(TEXT("%d points   /   %d finds"),Playbill::Points(F.Opera.Pass.Stage,F.Opera.Pass.Hard,F.P->OperaFound,F.P->OperaFast),Playbill::Number(F.P->OperaFound));
@@ -126,6 +135,10 @@ FString FStronghold::Hint(const AField& F)const
  if(F.Dungeon.Active())return F.Dungeon.Hint(F);
  if(F.Summit.Active()||F.Summit.Feedback(F))return F.Summit.Hint(F);
  if(const FString Prompt=EncorePrompt(F);!Prompt.IsEmpty())return Prompt;
+ if(Crown.Active()){const auto Call=Crown.Hint(F);if(!Call.IsEmpty())return Call;}
+ if(!F.Clear&&!F.Chart&&!F.OutputCab.Applied.Compact){
+  if(const auto Signal=Arch.Hint(F);!Signal.IsEmpty())return Signal;
+ }
  const int Marks=Driftbound::Count(F.P->TrekSeals);
  if(F.HasBoss)return FString::Printf(TEXT("Guard -15%%   /   Open %ds"),Driftbound::Seconds(Marks));
  if(F.Chart){
@@ -149,6 +162,7 @@ void FStronghold::Draw(AFluxHUD& Hud,const AField& F,UCanvas& C)const
  Hud.DrawRect(FLinearColor(.002f,.005f,.012f,.94f),0,0,float(C.SizeX),float(C.SizeY));
  Label(TEXT("PVE EXPEDITION     /     DRIFTBOUND"),66,17,16,Mint);
  Label(TEXT("Choose your contract"),64,41,39,Pale);
+ F.IsleRun.DrawOffer(Hud,F,C);
  const int Extra=Driftbound::Extra(Driftbound::End(Room));
  if(Room>=Driftbound::ForecastStart&&!Plan.Room&&!F.Vigil.SelectedTier()&&F.Anomaly&&
     Driftbound::FreshAssignments(P)){
@@ -211,6 +225,10 @@ void FStronghold::Draw(AFluxHUD& Hud,const AField& F,UCanvas& C)const
    Label(FString::Printf(TEXT("Open its guard    /    Crest %d of 6"),WardenCrest::Count(Carved)),X+25,270,17,Grey);
   else Label(TEXT("Open its guard"),X+25,270,17,Grey);
   Label(DriftboundDesk::Trigger(Plan.Rule(Side)),X+24,294,23,Color);
+  if(!F.Vigil.SelectedTier()&&!Plan.Room&&Room>=Driftbound::ForecastStart){
+   const FString Court=Crownfall::Preview(P,Side);
+   if(!Court.IsEmpty())Label(Court,X+25,322,14.f,Lilac);
+  }
   if(auto* Icon=CarillonRack::Image(Core))
    Hud.DrawTexture(Icon,X0+(X+390)*U,Y0+210*U,132*U,132*U,0,0,1,1);
   Box(X+25,345,512,2,Line);
@@ -262,5 +280,12 @@ void FStronghold::Draw(AFluxHUD& Hud,const AField& F,UCanvas& C)const
   return;
  }
  Label(TEXT("Left / Right    Choose        LB / RB  or  Q / E    Owned gun        Up / Down    Skip 10        Y / F    Next pin"),640,632,18,Grey,true);
- Label(TEXT("A / Enter    Commit to route              RT / H    Caravan hunts              B / Esc    Back to title"),640,664,21,Accent,true);
+ if(F.IsleRun.Offer(F)){
+  const bool Sign=F.Pointer.Over(60,652,422,46),Back=F.Pointer.Over(920,652,306,46);
+  Box(60,652,422,46,Sign?Accent:Selected);
+  Label(F.IsleRun.Selected?TEXT("A / Enter    Sign with Brass Isles"):TEXT("A / Enter    Commit to route"),271,664,19,Sign?Ink:Accent,true);
+  Label(TEXT("RT / H    Caravan hunts"),700,664,19,Grey,true);
+  Box(920,652,306,46,Back?Pale:Base);
+  Label(TEXT("B / Esc    Back to title"),1073,664,19,Back?Ink:Pale,true);
+ }else Label(TEXT("A / Enter    Commit to route              RT / H    Caravan hunts              B / Esc    Back to title"),640,664,21,Accent,true);
 }

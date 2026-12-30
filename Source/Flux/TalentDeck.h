@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "TalentRules.h"
+#include "GunLegacyDesk.h"
 
 class AField;
 class AFluxHUD;
@@ -8,6 +9,7 @@ class UCanvas;
 class APlayerController;
 class UFluxSave;
 struct FFluxSkills;
+struct FTrainingMap;
 struct FFluxSpellStats;
 namespace UndertowPlate {struct FStats;}
 
@@ -41,6 +43,10 @@ struct FFluxTalentDesk
  FString Notice;
  FluxTalent::FPlan Plan;
  FluxTalent::FRoute Route;
+ friend struct FTrainingMap;
+ TSharedPtr<FTrainingMap> Training;
+ GunLegacy::FStick MapStick;
+ bool MapPad=false;
  static bool Available(const AField& F);
  void Enter(AField& F,APlayerController& PC);
  void Input(AField& F,APlayerController& PC,bool Accept,bool Finish,float Dt);

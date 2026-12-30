@@ -1,6 +1,6 @@
 # Pathfinder • Routes, companions and patrols
 
-[Player guide](../Docs/Handbook/Pathfinder.md) · Views and comparisons · [Crosswind release checks](Crosswind.md)
+[Player guide](../Pathfinder.md) · [Views and comparisons](../Previews/Pathfinder.md) · [Crosswind release checks](Crosswind.md)
 
 ## 1381–1420 • Breadcrumbs
 
@@ -33,5 +33,5 @@ python -B Rounds/TestRibbons.py
 .\Verify.ps1
 ~~~
 
-The gallery contains 91 frames from nine offscreen sessions. The full test set includes two more comparison scenarios without screenshots. Pathfinder and Crosswind share a Windows package so the campaign, guidance and loot checks see the same 128 district plans.
+The [gallery](../Previews/Pathfinder.md) contains 91 frames from nine offscreen sessions. The full test set includes two more comparison scenarios without screenshots. Pathfinder and Crosswind share a Windows package so the campaign, guidance and loot checks see the same 128 district plans.
 

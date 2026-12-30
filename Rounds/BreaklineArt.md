@@ -1,6 +1,6 @@
 # Breakline weapon art
 
-Editable rigs • Side profiles • Reimport scene • Sights • Hip view
+[Editable rigs](../Art/Breakline.blend) • [Side profiles](../Art/Breakline.png) • [Reimport scene](../Art/BreaklineReview.blend) • [Sights](../Art/Breakline-aim-comparison.png) • [Hip view](../Art/Breakline-view-comparison.png)
 
 The comparison sheets pair Vortex, Breaker, Needle and Cyclone on the left with the new models in ID order on the right. Blender Workbench shows the exported colors and geometry in close-up. The cameras frame the weapon for inspection. Unreal materials, recoil, full gameplay field of view and live effects require an engine review. Gauges, labels and digits are static geometry.
 

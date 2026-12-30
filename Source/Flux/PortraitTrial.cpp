@@ -106,7 +106,9 @@ void FluxPortraitTrial(AField& F,float Previous)
     if(!Material)return false;
     auto* Tile=Cast<UTexture2D>(Material->K2_GetTextureParameterValue(TEXT("LacquerTile")));
     if(!Tile){++Accent;continue;}
-    if(Plain||Tile->GetPathName()!=TEXT("/Game/Finish/T_Lacquer.T_Lacquer")||Tile->SRGB||
+    const auto* Expected=FParse::Param(FCommandLine::Get(),TEXT("ClassicThread"))?
+      TEXT("/Game/Finish/T_Lacquer.T_Lacquer"):TEXT("/Game/Finish/T_OpWeave.T_OpWeave");
+    if(Plain||Tile->GetPathName()!=Expected||Tile->SRGB||
        Tile->GetSizeX()!=4096||Tile->GetSizeY()!=4096||Tile->VirtualTextureStreaming)return false;
     if(SurfaceCount==0&&!FluxTextureCheck::Record(Tile,TEXT("Portrait"),I,4096))return false;
     const auto Surface=Material->K2_GetVectorParameterValue(TEXT("Surface"));
@@ -125,7 +127,7 @@ void FluxPortraitTrial(AField& F,float Previous)
   }
   if(Afterimage::Available(I)){
    if(!Check(Inspect(Deck.Drive.Get()),TEXT("successor head material")))return;
-   for(int J=Afterimage::Head+1;J<=Afterimage::Waist;J++){
+   for(int J=Afterimage::Head+1;J<=(Deck.CastRig.Whole?Afterimage::JointCount:Afterimage::Waist);J++){
     if(!Check(Inspect(Deck.CastRig.Part[J].Get()),TEXT("successor suit material")))return;
    }
   }

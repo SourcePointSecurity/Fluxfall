@@ -40,7 +40,7 @@ An independent enumeration found 55,793 legal allocations per advanced page incl
 
 ## Round 49 — Explain choices in the game
 
-Display page navigation, level gates, prerequisites and capstone effects. L3 or T switches pages in Skills. The navigation model checked all 120 directional moves on both pages. [Skills.md](../Docs/Handbook/Skills.md) covers the six operators, skill combinations, signatures and Forge.
+Display page navigation, level gates, prerequisites and capstone effects. L3 or T switches pages in Skills. The navigation model checked all 120 directional moves on both pages. [Skills.md](../Skills.md) covers the six operators, skill combinations, signatures and Forge.
 
 ## Round 50 — Exercise the expansion
 

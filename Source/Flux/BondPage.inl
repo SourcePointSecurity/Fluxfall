@@ -45,8 +45,9 @@ static void DrawBonds(AFluxHUD* HUD,AField* F,UCanvas* Canvas)
  D.Text(FString::Printf(TEXT("SPIRIT WOLF     MK %02d"),MK),402,44,19,White);
  D.Text(P.SpellSlot(0)==3?TEXT("Left     LT + LB  /  1"):P.SpellSlot(1)==3?
   TEXT("Right     LT + RB  /  2"):TEXT("Bind Spirit Wolf in Spellbook"),402,73,16,Muted);
- D.Text(TEXT("NEXT CAST"),758,42,15,Muted);
- D.Text(FString::Printf(TEXT("%s    /    %s"),Menu.FormName(S.Form),Menu.GiftName(S.Form,S.Gift)),758,67,20,BondColor[S.Form]);
+ D.Text(TEXT("NEXT CAST"),688,42,15,Muted);
+ D.Text(FString::Printf(TEXT("%s    /    %s"),Menu.FormName(S.Form),Menu.GiftName(S.Form,S.Gift)),688,67,19,BondColor[S.Form]);
+ FluxLesson::Draw(*HUD,*Canvas,*F,FluxLesson::EPage::Moonwell,3,Accent);
  D.Text(TEXT("01    FORM"),53,126,17,Muted);
  D.Text(TEXT("02    BITE PREVIEW"),401,126,17,Muted);
  D.Text(TEXT("03    GIFT    /    CHOOSE ONE"),758,126,17,Muted);
@@ -104,4 +105,9 @@ static void DrawBonds(AFluxHUD* HUD,AField* F,UCanvas* Canvas)
  D.Text(R.Own(K)?TEXT("A / ENTER    Select"):TEXT("A / ENTER    Track"),489,655,16,!Practice&&(R.Own(K)?Why.IsEmpty():!Range)?Accent:Grey);
  D.Text(R.Track==K&&K?TEXT("X / R    Untrack"):TEXT("X / R    Track"),736,655,16,Pin&&!Practice&&!Range?White:Grey);
  D.Text(TEXT("B / TAB    Spellbook"),1014,655,16,White);
+ for(int I=0;I<3;++I){
+  D.Highlight(F->Pointer,SpellDesk::Form(I));
+  D.Highlight(F->Pointer,SpellDesk::Gift(I));
+ }
+ for(auto Area:{SpellDesk::Select,SpellDesk::Remove,SpellDesk::Back})D.Highlight(F->Pointer,Area);
 }

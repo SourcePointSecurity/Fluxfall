@@ -14,4 +14,4 @@ Your second win grants **up to 400 weapon XP** to the original gun. For a weapon
 
 Return to the Atlas to review the reward and see the next three activities. Progress is saved between trips. A long Redoubt watch can contribute only one activity toward a pair.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Confluence.md)

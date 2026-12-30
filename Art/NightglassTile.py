@@ -5,7 +5,7 @@ import numpy as np
 from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 here=Path(__file__).resolve().parent
-N=1024
+N=2048
 # Normalize via the tails so a handful of high peaks do not flatten the cloud profile.
 def norm(q,tail=.015):
     a,b=np.quantile(q,[tail,1.-tail])
@@ -27,9 +27,9 @@ def work():
     octaves=[field(4*2**k,u,v) for k in range(7)]
     density=norm(sum(a*.59**k for k,a in enumerate(octaves)),.002)
     ridge=norm(cells(12)*.48+cells(29)*.27+cells(67)*.16+cells(131)*.09,.001)
-    cloud=norm(.78*density+.22*ridge,.004)
-    feather=norm(sum(field(11*2**i,u,v,3)*.65**i for i in range(5)),.001)
-    filament=norm(sum(field(9*2**i,u,v,1)*.72**i for i in range(6)),.002)
+    cloud=norm(.78*density+.22*ridge+.014*field(425,u,v)+.008*field(777,u,v),.004)
+    feather=norm(sum(field(11*2**i,u,v,3)*.65**i for i in range(6)),.001)
+    filament=norm(sum(field(9*2**i,u,v,1)*.72**i for i in range(7)),.002)
     # R broad billow, G erosion pockets, B wind streaks, A a second independent stratum.
     a=np.around(np.stack((cloud,ridge,feather,filament),axis=-1)*255.).astype('uint8')
     for k in range(4):

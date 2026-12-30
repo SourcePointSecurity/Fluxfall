@@ -1,6 +1,6 @@
 # Sightline • work 541–580
 
-Unreal gallery · [Character rig study](../Art/Sightline.md) · [Previous release](Relayfall.md)
+[Unreal gallery](../Previews/Sightline.md) · [Character rig study](../Art/Sightline.md) · [Previous release](Relayfall.md)
 
 The first choice in Fluxfall used to be a line of text. Now you can look around an operator, read the power you will take into the next fight and make the choice on the flight deck. Open the range for a low-risk place to try the controls before deploying.
 

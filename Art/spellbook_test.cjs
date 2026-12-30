@@ -25,11 +25,33 @@ function element(id){
 const form=[0,1,2].map(element),gift=[0,1,2].map(element)
 const document={documentElement:element('root'),getElementById(k){return fields[k]??=element(k)},
  addEventListener(k,f){listeners[k]=f},querySelectorAll(s){return s==='[data-form]'?form:gift}}
-const m=Function('document',js+';return {nodes,rules,setArtifact,bond,books,forms,gifts,stats,render,preset,gear,free,slots:()=>slots,pairId,restore,configure(i,l,a){school=i;level=l;arc=a}}')(document)
+const m=Function('document',js+';return {canticles,recasts,planChain,nodes,rules,setArtifact,bond,books,forms,gifts,stats,render,preset,gear,free,slots:()=>slots,pairId,restore,configure(i,l,a){school=i;level=l;arc=a}}')(document)
 const click=(dataset,id='')=>listeners.click({target:{...element(id),dataset}})
 const {books,bond,stats}=m
 assert.equal(fields.moon.hidden,true)
 assert.deepEqual(m.slots(),[6,7])
+const cards=name=>Array.from(source(name).matchAll(/\{"([^"]+)","([^"]+)","([^"]+)","([^"]+)",([.\d]+),?/g),v=>v.slice(1))
+const verses=Array.from(source('CanticleRules.h').matchAll(/\{"([^"]+)","([^"]+)","([^"]+)","([^"]+)",/g),v=>v.slice(1))
+assert.equal(verses.length,8)
+assert.deepEqual(m.canticles,verses)
+assert.deepEqual(m.recasts,cards('RecastRules.h').map(row=>[...row.slice(0,3),Number(row[4])]))
+const amounts=[8,12,10,12,10,8,14,12]
+let plans=0
+for(let a=0;a<8;a++)for(let b=0;b<8;b++)if(a!==b)for(const lead of [1,2,3,4,5,6])for(const end of [1,2,3,4,5,6]){
+ const plan=m.planChain(a,b,lead,end)
+ assert.equal(plan.lead,verses[a][2]);assert.equal(plan.finish,verses[b][0])
+ assert.equal(plan.bonus,lead>=3);assert.equal(plan.master,end>=6)
+ assert.deepEqual(plan.improved,[lead>=5,end>=5])
+ assert.equal(plan.extra,(lead>=2?amounts[a]:0)+(end>=2?amounts[b]:0))
+ plans++
+}
+assert.equal(plans,2016)
+assert.match(fields['weave-cards'].innerHTML,/Noon Lance/)
+click({},'weave-swap')
+assert.deepEqual(m.slots(),[7,6])
+assert.match(fields['weave-cards'].innerHTML,/Briar Choir/)
+click({},'weave-swap')
+console.log('PASS • 8 Recasts, 56 Canticle orders, '+plans+' rank combinations')
 assert.equal(m.nodes.length,72)
 assert.equal(m.rules.length,28)
 assert.deepEqual(m.nodes,Array.from(source('SpellProgress.cpp').matchAll(/\{TEXT\("([^"]+)"\),TEXT\("([^"]+)"\)\}/g),v=>v.slice(1)).slice(0,72))

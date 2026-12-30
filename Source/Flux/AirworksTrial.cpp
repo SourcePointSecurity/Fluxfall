@@ -1,4 +1,5 @@
 #include "Airworks.h"
+#include "CausewayRules.h"
 #if !UE_BUILD_SHIPPING
 #include "Field.h"
 #include "Galleria.h"
@@ -79,7 +80,7 @@ static bool Load(AField& F,FRun& S,const FShot& V)
     F.Bots.Reset();
     if(V.Card==29)return F.District==TEXT("Furnace Mile");
     if(V.Card==30)return F.District==TEXT("Sky Garden");
-    return Zephyr::Card(uint32(F.LayoutSeed),F.P->Wave)==V.Card;
+    return Rainfront::Card(uint32(F.LayoutSeed),F.P->Wave)==V.Card;
 }
 static bool Set(AField& F,FRun& S,const FShot& V)
 {
@@ -317,11 +318,11 @@ bool FAirworksCoverageTest::RunTest(const FString&)
     using namespace Airworks;
     TSet<int32> Visited;
     int32 Inside=0,Outside=0,Banks=0,Active=0,Peak=0;
-    for(int32 Wave=1;Wave<=Zephyr::Count;++Wave)
+    for(int32 Wave=1;Wave<=Rainfront::Count;++Wave)
     {
         FSchedule Plan{};
         int32 District=INDEX_NONE;
-        if(!Witness(Wave,District,Plan)||Visited.Contains(District)||District<0||District>=Zephyr::Count||
+        if(!Witness(Wave,District,Plan)||Visited.Contains(District)||District<0||District>=Rainfront::Count||
             Plan.Count<0||Plan.Count>Limit||Plan.Triangles>FaceBudget)return TestTrue(TEXT("Layout, RNG or budget"),false);
         Visited.Add(District);
         if(Plan.Count)++Active;
@@ -340,6 +341,6 @@ bool FAirworksCoverageTest::RunTest(const FString&)
     }
     AddInfo(FString::Printf(TEXT("Airworks %d/%d districts, %d interior, %d exterior, peak %d"),Active,Visited.Num(),Inside,Outside,Peak));
     return TestTrue(TEXT("All families represented, in and out of shelter"),
-        Active>=Zephyr::Count*3/4&&Banks==7&&Inside>=Active&&Outside>=Active/2);
+        Active>=Rainfront::Count*3/4&&Banks==7&&Inside>=Active&&Outside>=Active/2);
 }
 #endif

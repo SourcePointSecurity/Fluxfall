@@ -6,9 +6,11 @@ Look for a violet case with a gold compass. Come close and the clasp springs ope
 
 Every unique gun is yours for good. A duplicate can improve a gun's level, quality or traits and also gives 3 Alloy for a regular roll or 8 for an elite one. From operator level 10 it grants 40 or 80 weapon XP. You can select a favorite as Focus in the Forge. Every third duplicate then goes toward that gun.
 
+In **Recent weapons**, press **X / R** to switch to **Browse collection**. Use **LT / RT** or **Page Up / Page Down** to turn the page. Page two starts with five gold groups, from Bellworks to Star Court. Choose a group to browse all its guns or select one of the 67 individual families on that page. **LB / L** opens Loot priorities.
+
 ## Train your favorite
 
-Your first weapon reaches MK 2 with four ordinary defeats and MK 3 with nine, before any bonus mastery. Open Weapon Arts to spend the new points. Training packs let you accelerate a new favorite with Alloy you earned on another gun.
+Your first weapon reaches MK 2 with four ordinary defeats and MK 3 with nine, before any bonus mastery. Open Skills with **D-pad up / K**, then press **L3 / T** three times from the first page to reach Weapon Arts. At MK 8, flick the right stick down or press **L** there to choose a [Gun Legacy](GunLegacy.md) path. Training packs let you accelerate a new favorite with Alloy you earned on another gun.
 
 In the campaign armory, press **L3 / T** to open the Forge. Use **LB / V** to reach Calibration or Engraving. Highlight **Training** or **Masterclass**. A normal **A / Enter** press still buys one pack. **X / F** opens a separate quote.
 
@@ -35,14 +37,14 @@ The grid shows earned, worn and locked progress. Select a card to see its exact 
 | Wayfinder | Open a gear cache |
 | Gilt key | Claim either offer at an indoor strongbox |
 | Edgecraft | Reach MK 12 with one gun |
-| Quartermaster | Own 40 weapons, 10% of this catalog |
+| Quartermaster | Own 40 different guns |
 | Breaker | Defeat six campaign wardens |
 | Sixth sense | Reach MK 5 in any six of the eight spell schools |
 | Night watch | Collect the four Vanguard sigils |
-| Polyphony | Own a weapon from each of the 57 families |
+| Polyphony | Own a gun from each of the 134 firearm families. Two variants of one family count once |
 | Meridian | Own 200 weapons |
 | Sun lance | Reach MK 100 with one gun |
-| Crown jewel | Own all 480 weapons. The last level requirement is 974. An Expedition collection also needs the three dungeon weapons |
+| Crown jewel | Own all 1,120 guns. The last level requirement is 1,200. An Expedition collection also needs the three dungeon weapons |
 
 Older characters keep their collection and ranks. Polyphony and Crown jewel stay earned if you completed those collections before the catalog grew. If your profile has no record of a cache or strongbox, open one on the next run to earn the matching badge. Wearing an insignia changes only its appearance.
 
@@ -55,14 +57,20 @@ At the title or during play, press **View / O** for Control Room, then **X / R**
 | Select a row | D-pad up / down | Up / down |
 | Adjust | D-pad left / right | Left / right |
 | Test sound at preview volume | X | R |
-| Preview defaults for these six settings | Y | D |
+| Switch between Full and Compact HUD | LB | Q |
+| Toggle shortcut fading while aiming | RB | E |
+| Preview defaults for the whole panel | Y | D |
 | Apply and return to Control Room | A | Enter or Space |
 | Discard and return | B | Esc |
 
-Hold left or right to make larger volume changes. Gold strips identify changed values. The comparison shows your active and proposed choices. A preview does not change live output. Applying in the Proofroom affects that session and leaving restores your previous mix and display. The separate camera shake switch stays on the Control Room page. **Minimal** reduces bright effects and keeps combat warnings visible. Bright or flashing visuals can still occur.
+Hold left or right to make larger volume changes. Gold strips identify changed values. Compare the active and proposed choices before applying. Changes in the Practice Range last until you leave. The separate camera shake switch stays on the Control Room page. **Minimal** reduces bright effects and keeps combat warnings visible. Bright or flashing visuals can still occur.
 
-A lower frame limit can reduce GPU load. Vertical sync may reduce tearing or add input delay. A lower 3D scale softens the rendered world while menus keep their resolution. Default follows the game's settings. Display drivers, command-line overrides and the monitor can limit the result. No controls switch the display mode or monitor resolution.
+For smoother play, try **Fast** lighting and a lower frame limit first. Under Anti-aliasing, **FXAA** costs less, **TAA** smooths motion and **TSR** can restore detail at lower render scales. Vertical sync may reduce tearing or add input delay. A lower 3D scale softens the rendered world while menus keep their resolution. Default follows the game's settings. Display drivers, command-line overrides and the monitor can limit the result.
 
 ## More help
 
 [Vault and recent finds](Headwater.md) · [Four new weapon families](Crosswind.md) · [Companions and sigils](Pathfinder.md)
+
+## Development
+
+[Character and loot captures](../Albums/Heirloom.md) · [Save and economy checks](../../Rounds/Heirloom.md)

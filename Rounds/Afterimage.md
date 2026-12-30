@@ -1,6 +1,6 @@
 # Afterimage • rounds 1181–1220
 
-[Operator guide](../Docs/Handbook/Afterimage.md) · Unreal gallery · [Blender sources and rig notes](../Art/Afterimage.md)
+[Operator guide](../Afterimage.md) · [Unreal gallery](../Previews/Afterimage.md) · [Blender sources and rig notes](../Art/Afterimage.md)
 
 ## 1181–1190 • character art and motion
 

@@ -1,4 +1,5 @@
 #include "TalentDeck.h"
+#include "TrainingMap.h"
 #include "Field.h"
 #include "AudioFX.h"
 #include "GameFramework/PlayerController.h"
@@ -127,6 +128,7 @@ void FFluxTalentDesk::Input(AField& F,APlayerController& PC,bool Accept,bool Fin
 {
  using namespace FluxTalent;
  if(!Available(F)||Index<0||Index>=18||(Editing&&Index>=6)){*this={};return;}
+ if(FTrainingMap::Handle(*this,F,PC,Accept,Finish,Dt))return;
  auto Held=[&](FKey Key){return PC.IsInputKeyDown(Key);};
  auto Tap=[&](FKey Key){return PC.WasInputKeyJustPressed(Key);};
  auto Pad=[&](FKey Key){return !F.Rejoin.BlockPad&&Tap(Key);};

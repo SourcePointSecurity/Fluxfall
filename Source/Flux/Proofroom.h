@@ -1,7 +1,10 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Rehearsal.h"
+#include "RangeHouseRules.h"
 #include "SightlineRules.h"
+#include "SpellGarden.h"
+#include "ClassLabRules.h"
 class AField;
 class APlayerController;
 class UCanvas;
@@ -45,24 +48,49 @@ struct FProofScore
 
 struct FProofSetup
 {
- int32 Lane=0,Distance=1;
- int32 Meters()const{return Distance==0?6:Distance==1?14:28;}
+ int32 Lane=0,Distance=1,Wing=0;
+ int32 Meters()const{return Lane==RangeHouse::Close?2:Distance==0?6:Distance==1?14:28;}
  const TCHAR* Name()const;
+ const TCHAR* Tip()const;
  FVector Location(int32 I,double Time)const;
- int32 Count()const{return Lane<2?1:3;}
- bool Same(const FProofSetup& Other)const{return Lane==Other.Lane&&Distance==Other.Distance;}
+ int32 Count()const{return RangeHouse::Count(Lane);}
+ bool Drill()const{return RangeHouse::Drill(Lane);}
+ bool Same(const FProofSetup& Other)const{return Wing==Other.Wing&&Lane==Other.Lane&&Meters()==Other.Meters();}
 };
 struct FProofResult
 {
  FProofSetup Setup;
  FProofScore Score;
+ RangeHouse::FTrack Marks;
  int32 Gun=INDEX_NONE,Hero=0;
  FString Book;
+};
+struct FClassLabSample
+{
+ FProofScore Score;
+ FluxClassLab::FFeedback Feedback;
+ FluxClasses::Code Tree=0;
+ int32 Focus=0;
+ int32 Role=0,Hero=0,Pattern=0,Grade=1,Points=0,Branch=0;
+ bool Loan=false;
+};
+struct FClassLabSession
+{
+ bool Active=false,Editing=false;
+ FluxClassLab::FDesk Desk;
+ FluxClassLab::FCard Running;
+ FluxClassLab::FRun Round;
+ FClassLabSample Results[2];
 };
 struct FProofRoom
 {
  bool Picker=false,Loan=true,Active=false,Leaving=false,Console=false,Built=false,Pending=false;
- bool MouseLatch=false,SpellContact=false,TitleLatch=false;
+ bool MouseLatch=false,SpellContact=false,TitleLatch=false,FromHome=false,StickArmed=false,WingHeld=true;
+ float WingSince=-1.f;
+ bool HomePending=false;
+ int32 HomePage=0;
+ TWeakObjectPtr<UFluxSave> Visitor;
+ UFluxSave* SavedBuild(const AField& F)const;
  float Tune[8]={};
  FluxPad::FConfig SavedPad;
  int32 Slot=0,Preview=0;
@@ -71,10 +99,33 @@ struct FProofRoom
  FRehearsal Exercise;
  FProofScore Current;
  FProofSetup Setup,Next;
+ SpellGarden::FStand Garden;
+ FClassLabSession Lab;
+ FProofSetup Parked;
  FProofResult Runs[2];
+ RangeHouse::FTrack Marks;
+ BrassSign::FSign Signs[RangeHouse::MaxBots];
+ int32 LastTarget=-1,Shown[RangeHouse::MaxBots]={};
+ double MarkTime=-1,CueTime=0;
+ bool Warned=false;
+ FString Note;
  FRandomStream Spread;
- void Enter(AField& F,bool UseLoan,bool Drills=false);
+ static UFluxSave* MakeLoan();
+ void Enter(AField& F,bool UseLoan,bool Drills=false,UFluxSave* CopySlot=nullptr);
  void Leave(AField& F);
+ bool GardenActive()const{return Active&&Loan&&Garden.Active&&!Leaving&&!Exercise.Enabled;}
+ bool ClassLabActive()const{return Active&&Lab.Active&&!Leaving&&!Exercise.Enabled&&!Garden.Active;}
+ bool PowersActive()const{return GardenActive()||ClassLabActive();}
+ void ToggleClassLab(AField& F);
+ void ClassLoad(AField& F,bool Desk);
+ void ClassReadback(AField& F);
+ void ClassLabView(AFluxHUD* HUD,AField& F,UCanvas* Canvas,bool Desk)const;
+ void Plate(AField& F,int32 Target,float Amount,bool Crit);
+ void Talent(unsigned Mask);
+ void ClassFinish(AField& F);
+ void ToggleGarden(AField& F);
+ void PlantGarden(AField& F);
+ void GardenView(AFluxHUD* HUD,AField& F,UCanvas* Canvas,bool Desk)const;
  void Build(AField& F);
  void Restart(AField& F);
  void Arm(AField& F);
@@ -83,7 +134,10 @@ struct FProofRoom
  void Complete(AField& F);
  void Tick(AField& F,float Dt);
  void Position(AField& F,float Dt);
- bool Input(AField& F,APlayerController& PC,bool Accept);
+ void PracticeTargets(AField& F,float Dt);
+ void Mark(AField& F,int32 Index,bool Critical);
+ void BrowseWeapon(const UFluxSave& P,int32 Models,int32 Variants);
+ bool Input(AField& F,APlayerController& PC,bool Accept,bool SpellChord);
  void Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const;
  void DrawScore(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const;
 };

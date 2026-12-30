@@ -80,7 +80,9 @@ void FDriftHunt::Finish(AField& F,int32 Tags,int32 SourceGun,FVector Point)
   switch(Run.Tier())
   {
    case 1:Notice=FString::Printf(TEXT("BRONZE   /   +%d ALLOY"),Amount);break;
-   case 2:Notice=FString::Printf(TEXT("+%d XP   /   %s"),Amount,F.P->Gun(Id).Name);break;
+   case 2:Notice=F.P->Requests.OpenFor(*F.P)?
+     FString::Printf(TEXT("SILVER   +%d XP   /   Find a gun"),Amount):
+     FString::Printf(TEXT("+%d XP   /   %s"),Amount,F.P->Gun(Id).Name);break;
    case 3:
     Notice=Amount?TEXT("GOLD    /    +1 SPARK"):TEXT("GOLD    /    SPARKS FULL");
     if(Id>=0){F.Flare(Point,F.P->LootColor(Id),87,.58f,2,2.f);Notice+=FString(TEXT("   /   "))+F.P->Gun(Id).Name;}
@@ -166,8 +168,13 @@ void FDriftHunt::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas) const
    Text(Paid>I?TEXT("CLAIMED"):Rewards[I],L+267,V+7,14,Paid>I?Mint:White);
   }
   Text(TEXT("XP goes to the firing gun, otherwise your held gun."),L,Y+408,15,Muted);
-  Text(TEXT("Tier rewards are automatic, once per sector."),L,Y+433,16,White);
-  Text(TEXT("Retries reset the trail. Claimed rewards stay yours."),L,Y+458,15,Muted);
+  if(F.P->Requests.OpenFor(*F.P)){
+   Text(TEXT("Silver opens a choice before the Gold elite roll."),L,Y+433,16,Paid>=2?Mint:White);
+   Text(TEXT("Armory   /   Elite Request   /   Y or F   Find a gun"),L,Y+458,15,Muted);
+  }else{
+   Text(TEXT("Tier rewards are automatic, once per sector."),L,Y+433,16,White);
+   Text(TEXT("Retries reset the trail. Claimed rewards stay yours."),L,Y+458,15,Muted);
+  }
   Text(Quiet?TEXT("A / ENTER    Show hunt on HUD"):TEXT("A / ENTER    Hide hunt on HUD"),L,Y+506,17,Violet);
   Text(TEXT("B / ESC    Back to map"),L,Y+538,17,White);
   return;

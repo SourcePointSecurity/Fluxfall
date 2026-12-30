@@ -38,7 +38,7 @@ void DrawSkillTree(AHUD* HUD, const UFluxSave* P, int32 Node, float Width, float
     Box(32,28,1216,664,FLinearColor(.004f,.009f,.020f,.96f));
     Box(32,28,1216,3,Edge);
     Box(32,28,198,3,Bright);
-    Label(Arts?TEXT("04    /    WEAPON ARTS"):Doctrine?TEXT("03    /    DOCTRINES"):Offset?TEXT("02    /    ASCENSION"):TEXT("01    /    SPECIALIZATION"),58,48,17,Bright);
+    Label(Arts?TEXT("04    /    WEAPON ARTS"):Doctrine?TEXT("03    /    DOCTRINES"):Offset?TEXT("02    /    ASCENSION"):TEXT("01    /    FOUNDATION"),58,48,17,Bright);
     Label(Arts?FString(TEXT("L3 / T     Spellbook")):Doctrine?
         FString::Printf(TEXT("L3 / T     Weapon Arts    +%d"),P->Points(45)):Offset?
         FString::Printf(TEXT("L3 / T     Doctrines    +%d"),P->Points(30)):
@@ -198,22 +198,26 @@ void DrawSkillTree(AHUD* HUD, const UFluxSave* P, int32 Node, float Width, float
         Label(FString::Printf(TEXT("%.2fs off both timers per kill"),P->Skills().Recovery),809,534,18,Soft);
     }
     const auto NextStep=Teach?FluxMentor::Route(*P,Offset/15):FluxMentor::Step{};
-    if(NextStep.Presses>0)
+    if(Arts&&NextStep.Presses>0)
+        Label(FString::Printf(TEXT("L3 or T  x%d    Next points"),NextStep.Presses),56,593,17,Gold);
+    else if(NextStep.Presses>0)
     {
         const TCHAR* Names[]={TEXT("Core"),TEXT("Ascension"),TEXT("Doctrines"),TEXT("Weapon Arts"),TEXT("Spellbook")};
-        const TCHAR* Detail=NextStep.Board==3?P->Gun(P->Equipped).Name:
-            NextStep.Board==4?P->SpellName(P->SpellSlot(0)):P->SpecName();
-        Label(FString::Printf(TEXT("%s    +%d    /    %s     /     Press L3 or T  %d %s"),
-            Names[NextStep.Board],NextStep.Balance,Detail,NextStep.Presses,NextStep.Presses==1?TEXT("time"):TEXT("times")),56,593,17,Gold);
+        Label(FString::Printf(TEXT("%s   +%d    /    L3 or T  x%d"),
+            Names[NextStep.Board],NextStep.Balance,NextStep.Presses),56,593,17,Gold);
     }
-    else Label(Arts?TEXT("Earn points at MK 2 to 13, then 20, 30 and 40. Weapon builds survive specialization changes."):Doctrine?TEXT("Choose one per row in each specialization. X / R clears the selected doctrine."):Offset?TEXT("Earn 1 point every two levels from 25 to 59. Refunding a link refunds its capstone."):
-        TEXT("Each spec gets 1 point per level to 24. Ascension starts at 25 with separate points."),56,593,17,Soft);
+    else {
+        Label(Arts?TEXT("Weapon Arts points at MK 2 to 13,"):Doctrine?TEXT("One choice per row in each spec."):Offset?
+            TEXT("1 point every 2 levels from 25 to 59."):TEXT("1 point per spec per level to 24."),56,582,16,Soft);
+        Label(Arts?TEXT("then at MK 20, 30 and 40."):Doctrine?TEXT("X / R clears a doctrine."):Offset?
+            TEXT("Refunds include linked capstones."):TEXT("Ascension starts at level 25."),56,601,16,Soft);
+    }
     Label(P->Level>=8?TEXT("VIEW / BKSP   Lens techniques"):TEXT("VIEW / BKSP   Lens at LV 8"),945,593,17,Gold);
     Box(56,629,1166,1,Edge);
     Label(TEXT("D-PAD / ARROWS   Move"),56,650,17,Text);
     Label(Doctrine?TEXT("A / ENTER   Select"):TEXT("A / ENTER   Learn"),282,650,17,Bright);
     Label(TEXT("X / R   Refund"),459,650,17,Text);
     Label(TEXT("LB / Z   Reset page"),618,650,17,Text);
-    Label(TEXT("Y / C   Switch spec"),807,650,17,Gold);
+    Label(TEXT("Y / C   Classes"),807,650,17,Gold);
     Label(TEXT("B / TAB   Armory"),1030,650,17,Text);
 }

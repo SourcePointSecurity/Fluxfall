@@ -1,13 +1,39 @@
 # Start your first Expedition
 
-**Fluxfall 1.2.0** is the Windows release. If you are coming from a development build, back up the entire SaveGames folder with the game closed and extract the Windows ZIP to a fresh folder. Open Flux.exe with the Engine and Flux folders beside it.
+**Fluxfall 1.2.1** adds class actions, a larger Gunsmith and full-body armor fitting to the three journeys. If you are coming from a development build, back up the entire SaveGames folder with the game closed and extract the Windows ZIP to a fresh folder. Open Flux.exe with the Engine and Flux folders beside it.
+
+To check your saves, open the [checkpoint backup tool](https://sourcepointsecurity.github.io/Fluxfall/guide/#manual) while the game is closed. Pick the files, export a ZIP and select it again to verify its contents. The tool runs offline and leaves the originals in place.
+
+## New in 1.2.1
+
+Open **Field Guide** on the title screen with **L3 / L**. Go to **Class powers**, use **LT / RT** or **Q / E** to find Paladin and try **4**, **5** and **6**. Watch the shield counter an incoming shot, the lanterns pulse around your companion and the hammer set a target alight. No save slot is required. Press **3** to see the class signature. In the player, press **RB / V** to pause at a marked effect, then use left or right to step through the action.
+
+| Change | Where to try it |
+| --- | --- |
+| Combat minimap | Watch the top right for enemy dots, distant threats, cover and the active objective. Open the map with **D-pad right / M**. For north up, open **View / O → X / R**, press **R3 / N** and apply with **A / Enter**. [Read the symbols](Districts.md) |
+| Jump routes | On an ordinary district map press **R3 / N** to pin a Skystep reward. Leap from arrow to arrow with **A / Space**. On the last platform, look for a shortcut across the railing. |
+| Practice shooting from height | Choose **Single** in the [range](RangeHouse.md). Turn around and climb the steps behind the firing line. Land a direct hit from each step in order. |
+| 96 classes and 48 operators | Open [Classes](Classes.md). Each path now has six opening skills and five follow-ups. A second press can trigger a new effect during the cast. |
+| 4,128 class previews | Use the [class planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#skills) or the in-game viewer. Up and down cycle through 11 skills. **RB / V** pauses at the effect. |
+| A complete armor fitting | Visit the [Armorer](Armorer.md) to try 256 designs, train an item and inspect the outfit from head to toe. Ten finger slots take individual rings. |
+| 15 weapon sockets | Turn the gun in [Gunsmith](Gunsmith.md) and try a new trigger, sling, buffer spring, sensor or throw lever. Compare a skin before applying it. |
+| 1,120 firearms and 288 melee weapons | Bring a loan kit into the [Practice Range](RangeHouse.md). Try Gannet, Killick, Snowline and Thresher, then switch to a blade. |
+| Three battlefield captains | Break the [captain’s signal](Captains.md) with a critical hit or the right element. Defeat the captain for a gear roll and a weapon part roll. |
+| 48 melee techniques | Learn the [Drive meter](EdgeArts.md) and its counter window on a loan weapon. |
+| Ten pets | Use [Wild Duets](WildDuets.md) to call a partner strike within four seconds of a class power. |
+| 54 Warden fights | Open the [Gauntlet](Wardens.md) on the operator screen to rehearse field or Summit encounters. |
+| 350 districts | Time a pool crossing in [Rainfront](Districts.md#rainfront) to restore mana, Evade or a shield. |
+| Flying and transforming opponents | Watch [Enemy tactics](Contacts.md) for the tell before a leap, lightning pass or rocket attack. |
+| Six regions in 24 districts | On the [Wildcoast](Wildcoast.md), reach blue wells for mana and use the amber warning to move out before the surge. |
 
 ## Set up your controller
+
+- **Look up a button.** Open **Start Here → Controls**. Type a button or action, or choose **Identify a button** and tap it on your controller. The list shows where that button works and which combinations use it. Switch to Keyboard to see the default keys.
 
 - **Invert vertical aim.** On the operator screen, click the right stick or press I. Invert Y lights up when pushing the right stick forward makes you look down. The mouse and left stick stay the same. To switch during a fight, open View or O and select Invert Y.
 - **Calibrate.** Open View or O, then RB or E. Press L3 or C, release both sticks and let the test finish. The Controller Lab measures drift and proposes a dead zone for each stick. A or Enter applies the proposal in Radial mode. B or Esc cancels. Close the lab to save.
 - **Recover a controller.** A brief interruption during controller play clears automatically. A longer interruption pauses the fight. When the game sees your controller again, release A and the triggers, then press A. Enter lets you switch to keyboard even while the controller is unavailable. If a second controller is connected, press A on it to take over. The game also holds the retry timer during a disconnect.
-- **Exit.** Use Exit Game at the bottom right of the operator screen, then Save & exit. From combat, open the main armory with Menu or Tab and press View or Backspace to reach the operator screen.
+- **Exit.** From combat, open the main armory with Menu or Tab and press View or Backspace to return to the title. Choose Exit Game, then Save & exit.
 
 ## Choose how to play
 
@@ -25,20 +51,20 @@ For the controls below, the controller button is first and the keyboard key foll
 
 ## First contact
 
-Early Campaign and Expedition districts open with a group of five. Watch for the flying shooter above one flank. Step sideways for a clear shot and use the first cover before reinforcements close in. The first district has 18 regular enemies and a boss. Warden arenas still give you time to read the boss before its escorts arrive.
+Early Campaign and Expedition districts open with a group of five. Watch for the flying shooter above one flank. Step sideways for a clear shot and use the first cover before reinforcements close in. That first wave has 18 regular enemies. In a standard opening sector, eight more waves bring another 192 enemies before you finish the boss fight. Warden arenas still give you time to read the boss before its escorts arrive.
 
 ## From the first drop to your first keep
 
 1. **Pick your operator.** Choose PvE Expedition with **A or Space**. Try Vega for gunplay or Moss for protection. Browse with the left stick, **LB and RB or the arrow keys**, then deploy with **A or Space**.
 2. **Sign a contract.** At the junction, start with Discovery to grow your collection. Use LB and RB or Q and E to browse your weapons. Choose Mastery to develop a favorite. Read the reward, then use A or Enter to sign.
 3. **Try Plasma.** Hit one enemy with Chain Lightning and Fireball within three seconds. Hold **LT and tap LB or RB**, or use **1 and 2**. Release LT before using **LB or E** to heal. Mana regenerates between casts.
-4. **Compare a pickup.** Open the armory with **Menu or Tab**. Move to the new gun, compare it against your equipped one and use **A or Enter** to swap. Keep every gun you earn. Click **L3 or press T** to open the Forge.
+4. **Compare a pickup.** Open the armory with **Menu or Tab**. Highlight the new gun to compare it with your equipped one. Click **L3 or press T** to open the Forge for the highlighted gun. In the Armory, **A or Enter** equips the gun and closes the menu. Every gun you earn stays in your collection.
 5. **Spend a point.** Use **D-pad up or K** for skills in the field. Open the spellbook with **LT and D-pad up or G** to choose schools and upgrade spells. A point in a spell changes that school. Your operator, specialization and weapon each have their own upgrades.
 6. **Finish the keep.** Survive three districts, then defeat the warden. After a death, you restart the sector with your permanent progress intact. Use **Menu or M** at the next junction for a route suggestion.
 
 ## Make the next run your own
 
-[Plan your next keep](https://sourcepointsecurity.github.io/Fluxfall/guide/#expedition) in the offline handbook. Enter your sector and operator level to see the next Warden, which fights can stamp loot and what one or two stamps would guarantee at that level. The planner uses the values you enter and leaves your save alone.
+[Plan your next keep](https://sourcepointsecurity.github.io/Fluxfall/guide/#manual) in the offline handbook. Enter your sector and operator level to see the next Warden, which fights can stamp loot and what one or two stamps would guarantee at that level. The planner uses the values you enter and leaves your save alone.
 
 - **Choose a [field partner](Partners.md).** Open Skills, then RT or P. Try Nori for healing and mana, or Tock if you like chain lightning. Press Y or C to call your choice.
 - **Train a [build](Builds.md).** In Skills, press LT or U. Try a path with Y or C, then RT or P to apply it. Your guns, two spells and partner can all train separately.
@@ -83,13 +109,15 @@ Early Campaign and Expedition districts open with a group of five. Watch for the
 
 In the main armory, press **View or Backspace** to return to the title. Use **B or Esc**, then **A or Enter** to save and leave. A save warning means you should keep playing until you can retry.
 
-For controller calibration and backup instructions, see the [field manual](Fieldbook.md). See Skills.md for operator builds.
+For controller calibration and backup instructions, see the [field manual](Fieldbook.md). [Open the offline gallery](../Albums/Production.md)
 
 
 ## Longer battles in 1.2
 
 Standard Campaign and Expedition sectors now run for nine waves, rising to ten at sector 11 and eleven at sector 21. Reinforcements arrive in groups. Reload between groups and use the 15% health refill between waves to prepare for the next push. Allow roughly 5 to 15 minutes for a standard sector. Special missions use their own objectives and timing.
 
-Regular enemies have 25% more health. Bosses have ten times the previous health and hit for ten times the previous damage in sector 1. That damage rises by 0.2 times the original per sector up to 15 times at sector 26. Keep health at or above 80% to survive a lethal boss hit and get a brief chance to evade. Heal immediately.
+The base increase gives regular enemies 25% more health. In sector 1 the boss starts with ten times its former health and hits for ten times its former damage. Reinforcement and encounter modifiers can raise those values further. That damage rises by 0.2 times the original per sector up to 15 times at sector 26. A white tick at 80% health means Last Stand is ready. While ready, it grants 1.25 seconds of protection if a boss hit drops you to 10% health or less. A lethal hit leaves you at 1 HP. Dash to safety and heal to at least 80% to rearm it. The dash preserves any remaining protection.
 
-Each ordinary kill has a 22% base weapon roll with a guaranteed roll by the sixth kill. When an ordinary kill takes your lifetime total to a multiple of 18 you also earn armor. Missing pieces come first. Full collections earn eight alloy instead.
+The countdown beside your crosshair tracks the first blast that can reach you. Follow the **Gap** prompt through the Regent’s first rank or out of Eclipse’s spiral. When a quake is close, the second timer shows when to jump. See [Read a fight](Launch.md#read-a-fight) for the controls.
+
+Each ordinary kill has a 22% base weapon roll with a guaranteed roll by the sixth kill. An ordinary kill at a multiple of 18 lifetime kills gives one suit part for the armor rack. Missing suits come first. Once all ten suits have 40 parts, you receive eight Alloy instead. Wearable pieces for the Armor Shop roll separately at takedowns 3 and 8, every 19th takedown, on captains and on the first eligible boss of a sector.

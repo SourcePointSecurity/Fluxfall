@@ -1,6 +1,6 @@
 # Arcanum artwork · rounds 181–186
 
-Arcanum.blend is the editable Blender 5.3 source. Play its two-second loop at 24 fps to inspect the wolf gait, turning spell seal, fireball mantle and spinning ice shard. ArcReview.blend reconstructs a stride pose directly from the runtime files. The review render uses Workbench colors. In-game emission and additional particles come from the Unreal renderer.
+[Arcanum.blend](../Art/Arcanum.blend) is the editable Blender 5.3 source. Play its two-second loop at 24 fps to inspect the wolf gait, turning spell seal, fireball mantle and spinning ice shard. [ArcReview.blend](../Art/ArcReview.blend) reconstructs a stride pose directly from the runtime files. The [review render](../Art/ArcReview.png) uses Workbench colors. In-game emission and additional particles come from the Unreal renderer.
 
 | Round | Goal | Work and verification |
 | --- | --- | --- |

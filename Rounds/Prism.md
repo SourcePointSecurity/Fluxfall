@@ -1,6 +1,6 @@
 # Prism
 
-[Player guide](../Docs/Handbook/Prism.md) · In-game gallery · [Field research](ExpeditionDesign.md)
+[Player guide](../Prism.md) · [In-game gallery](../Previews/Prism.md) · [Field research](ExpeditionDesign.md)
 
 A single multi-pellet discharge keeps the highest individual Precision value. A second contact may improve the payout. The hit cannot combine the distance of a body shot with a separate close critical hit. The regression test also checks the 5,000-mark cap.
 

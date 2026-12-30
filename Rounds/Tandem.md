@@ -1,6 +1,6 @@
 # Tandem
 
-[Player guide](../Docs/Handbook/Tandem.md) · Unreal scenes · [Gauntlet marks](../Art/Triptych.md)
+[Player guide](../Tandem.md) · [Unreal scenes](../Previews/Tandem.md) · [Gauntlet marks](../Art/Triptych.md)
 
 A standard Summit win in one venue opens that venue for a team attempt. One operator has two local partners. Each phase assigns three distinct stations. Completion, timing and the reward are checked against the same signed contract. Missing the gold time leaves the current objective active. A defeat rebinds the team on retry. Each venue retains its record.
 

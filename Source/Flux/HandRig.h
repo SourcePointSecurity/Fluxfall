@@ -48,6 +48,7 @@ struct FFluxHandRig
 #endif
 private:
     int32 Bound=INDEX_NONE, Active=INDEX_NONE, Hero=INDEX_NONE;
+    int32 Outfit=0;
     float Finger=0;
     float Glance=0,Quiet=0;
     bool Premium=false;

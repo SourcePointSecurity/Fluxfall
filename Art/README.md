@@ -6,9 +6,9 @@ Open `Vanguard.blend` and `Sovereigns.blend` for the eight additional animated e
 
 The [Forge expansion](../Rounds/Forge.md) adds three portraits in `Outriders.blend`, eight enemies in `Ironclad`, `Blackout`, `Vigil`, `Hydra` and `Regent`, and five weapon families in `Siege` and `Tempest`. The generated `ForgeReview.blend` reconstructs the new models from the shipped triangles.
 
-[Eclipse art](../Rounds/EclipseArt.md) adds the flying Eclipse and armored Citadel bosses, the Rook and Iris portraits in `Pathfinders.blend`, four animated weapons in `Helix.blend`, and a brazier and dish in `Signal.blend`. EclipseReview.png shows a reconstruction from exported triangles.
+[Eclipse art](../Rounds/EclipseArt.md) adds the flying Eclipse and armored Citadel bosses, the Rook and Iris portraits in `Pathfinders.blend`, four animated weapons in `Helix.blend`, and a brazier and dish in `Signal.blend`. [EclipseReview.png](EclipseReview.png) shows a reconstruction from exported triangles.
 
-[Arcanum artwork](../Rounds/ArcanumArt.md) adds a seven-part spectral wolf, an open spell tome with a floating seal, a rotating fireball mantle and a faceted ice shard. Play `Arcanum.blend` for the source animation. ArcReview.png displays the reconstructed triangle assets at frame 7.
+[Arcanum artwork](../Rounds/ArcanumArt.md) adds a seven-part spectral wolf, an open spell tome with a floating seal, a rotating fireball mantle and a faceted ice shard. Play `Arcanum.blend` for the source animation. [ArcReview.png](ArcReview.png) displays the reconstructed triangle assets at frame 7.
 
 ## Rebuilding
 
@@ -97,10 +97,10 @@ The last nine families add a separate moving carriage. Attach `_action` to the w
 
 ## Wildhunt
 
-Wildhunt.blend pairs with Wildhunt.py, WildhuntQA.py and WildhuntSceneQA.py. Inspect the three silhouettes, then compare them to the encounter captures. Focus.blend, Focus.py and FocusIcons.py author the four focus emblems. FocusQA.py checks wrist presentation.
+[Wildhunt.blend](Wildhunt.blend) pairs with Wildhunt.py, WildhuntQA.py and WildhuntSceneQA.py. Inspect [the three silhouettes](Wildhunt.png), then compare them to the [encounter captures](../Previews/Wildhunt.md). Focus.blend, Focus.py and FocusIcons.py author the four [focus emblems](FocusStudy.png). FocusQA.py checks wrist presentation.
 
 WorkshopTile.py generates T_Workshop.tga. WorkshopMaterial.py builds the linear texture and material in a clean Unreal project. It protects existing assets. WorkshopQA.py --full verifies the source tile, projection and tangent construction. Keep authored material assets under Content/Finish for the Windows cook.
 
 ## Drift
 
-Drift.blend holds the station assets. Orrery.blend holds the boss. DriftQA.py and OrreryQA.py inspect the Blender exports and the targeting paths. See the four landmarks, celestial mechanism and game captures.
+[Drift.blend](Drift.blend) holds the station assets. [Orrery.blend](Orrery.blend) holds the boss. DriftQA.py and OrreryQA.py inspect the Blender exports and the targeting paths. See the [four landmarks](Drift.png), [celestial mechanism](Orrery.png) and [game captures](../Previews/Drift.md).

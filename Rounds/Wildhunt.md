@@ -1,6 +1,6 @@
 # Fluxfall | Wildhunt
 
-Thirty Unreal frames · [Unlock a focus](../Docs/Handbook/Arcanum.md) · [Operator builds](../Docs/Handbook/Skills.md) · [Player guide](../Docs/Handbook/README.md)
+[Thirty Unreal frames](../Previews/Wildhunt.md) · [Unlock a focus](../Arcanum.md) · [Operator builds](../Skills.md) · [Player guide](../README.md)
 
 Three enemies can change which shot you want to take. Pick one to track, use its behavior against it and earn a permanent way to change a spell. Try Pack Bell when a Sentry lines up a shot. The wolf moves past a nearer, idle enemy to break the attack.
 
@@ -8,12 +8,12 @@ These work numbers track implementation and verification tasks that share builds
 
 | Work | Result |
 | --- | --- |
-| 381–384 | Three silhouettes, articulated Blender rigs, animated projectors and optics, independent attack cues. Study |
+| 381–384 | Three silhouettes, articulated Blender rigs, animated projectors and optics, independent attack cues. [Study](../Art/Wildhunt.png) |
 | 385–388 | Reserve heavy attacks across the squad, leave recovery time after a hit and avoid a precision lock on a bound player. |
 | 389–392 | Projector and ally link, angled panel collision, shield capacity and break feedback, flanking and direct counterplay. |
 | 393–396 | Weevil changes position and fires a swept arc. Its three landing pulses continue even if the launcher falls. The Sentry freezes its aim before firing. Cover and sideways motion can defeat it. |
 | 397–400 | Per-family progress, one shared bonus step per sector, a boss fallback, saved claims and permanent focus ownership. Existing tomes and catalysts keep their own progression. |
-| 401–404 | A controller-accessible focus page, progress meters, unlock notices, four equipment emblems and wearable Blender meshes. Study |
+| 401–404 | A controller-accessible focus page, progress meters, unlock notices, four equipment emblems and wearable Blender meshes. [Study](../Art/FocusStudy.png) |
 | 405–408 | Projector-seeking branching lightning, a contact mine, a moving storm and interrupt-seeking wolves. Active casts retain their settings. |
 | 409–412 | Per-family material control, machined highlights, grip masks and paint wear with a shared 512-pixel linear tile. |
 | 413–416 | Consistent tangent frames across the arsenal. Paired offscreen comparison of 30 rigs with and without the workshop material. Six pairs are in the gallery. |

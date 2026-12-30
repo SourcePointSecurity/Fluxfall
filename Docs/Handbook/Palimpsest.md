@@ -32,4 +32,4 @@ Check the selected gun’s preview for a second way to earn charge. A rifle rewa
 
 Try **Catch** on a long-range weapon against ranged patrols. With **Passage**, spend your dash and cast a spell before filling the meter. Move out of the ring to shorten your next dash and recover mana.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Palimpsest.md)

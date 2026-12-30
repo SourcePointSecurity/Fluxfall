@@ -1,0 +1,289 @@
+index	class	path	name	form	tone	motif
+0	Gunner	Belt drive	Thunder spool	Volley	Steel	three belted tracer rounds
+1	Gunner	Heat sink	Furnace mortar	Bombard	Fire	vented muzzle with fire plume
+2	Gunner	Breach team	Bulwark charge	Evade	Steel	a ram cap splitting steel
+3	Medic	Field surgeon	Surgical light	Tether	Light	cross and paired sutures
+4	Medic	Redoubt	Sterile capsule	Ward	Frost	hospital shield under ice
+5	Medic	First responder	Rescue flight	Summon	Light	winged drone and beacon
+6	Arcanist	Counterspell	Margin notes	Ricochet	Shadow	flying ink quill and ink droplets
+7	Arcanist	Nova choir	Choral vortex	Spiral	Light	ring of resonance lines
+8	Arcanist	Wellspring	Well of stars	Field	Gravity	fountain of star fragments
+9	Paladin	Oathkeeper	Citadel reply	Retaliate	Light	castle wall reflecting a bolt
+10	Paladin	Beacon guard	Lantern march	Orbit	Light	orbiting procession lamps
+11	Paladin	Sun hammer	Hammer of noon	Blade	Light	hammer head with sun rays
+12	Sorcerer	Ember spoke	Ember pinwheel	Spiral	Fire	three spiraling hot embers
+13	Sorcerer	Rime spoke	Rime aperture	Gate	Frost	ice portal with open shutter
+14	Sorcerer	Spark spoke	Spark cascade	Ricochet	Volt	jumping lightning arcs
+15	Fighter	Shield breaker	Splinter rush	Blade	Steel	sword splitting a buckler
+16	Fighter	Double drill	Cadence drill	Turret	Steel	twin-bore drill gun
+17	Fighter	Stone stance	Granite answer	Retaliate	Steel	spiked metal counterguard
+18	Rogue	Night sight	Eclipse shot	Volley	Shadow	black moon and a piercing tracer
+19	Rogue	Escape artist	Decoy curtain	Recall	Shadow	fading cloak and return arrow
+20	Rogue	Veil knife	Velvet stiletto	Blade	Shadow	leaf blade in a dark veil
+21	Berserker	Red harvest	Crimson reaper	Blade	Fire	heated sickle cutting a crescent
+22	Berserker	Powder keg	Cinder charge	Mines	Fire	burning powder barrel
+23	Berserker	Pursuit	Hound pursuit	Evade	Fire	three heat claws in motion
+24	Warlock	Blood pact	Sanguine pact	Tether	Shadow	two drops bound by a thread
+25	Warlock	Marionette	Puppet theatre	Summon	Shadow	hanging puppet crossbar
+26	Warlock	Blight	Fever orchard	Trap	Growth	toxic flowering pods
+27	Necromancer	Honor guard	Spectral watch	Turret	Shadow	rifle gripped by spectral hands
+28	Necromancer	Ossuary	Bone sanctuary	Ward	Shadow	skeletal dome
+29	Necromancer	Grave robbing	Grave spiral	Spiral	Shadow	spiraling spirit skulls
+30	Ranger	Glass ridge	Horizon needle	Volley	Frost	scope eye and ice needle
+31	Ranger	Tracker	Kestrel chase	Summon	Growth	diving hawk
+32	Ranger	Tripwire	Snare lattice	Trap	Steel	wire trip grid
+33	Engineer	Fire control	Salvo cradle	Turret	Volt	twin electric sentry
+34	Engineer	Fortification	Rampart screen	Ward	Steel	reinforced steel baffle
+35	Engineer	Capacitor	Copper portal	Gate	Volt	linked contacts and magnetism
+36	Gunslinger	Crossfire	Scatter salute	Ricochet	Steel	two mirrored ricochets
+37	Gunslinger	Showdown	Silver sunrise	Volley	Light	revolver cylinder halo
+38	Gunslinger	Dust devil	Sirocco step	Evade	Gravity	spinning dust and spur
+39	Druid	Orchard	Harvest circle	Field	Growth	fruit tree growing in a circle
+40	Druid	Thorn wall	Briar rebuke	Retaliate	Growth	barbed thorn wreath
+41	Druid	Wild garden	Seedling swarm	Mines	Growth	seeds shedding twin leaves
+42	Monk	Mountain path	Summit return	Recall	Light	looping trail over two peaks
+43	Monk	Iron palm	Lotus breaker	Shatter	Gravity	impact palm and broken stone
+44	Monk	River steps	River crossing	Evade	Frost	ice stepping stones
+45	Bard	Marching band	Parade volley	Volley	Volt	electric drums firing
+46	Bard	Aria	Crystal octave	Shatter	Light	breaking musical glass
+47	Bard	Duet	Harmony links	Tether	Growth	two interlocking flowers
+48	Chronomancer	Hourglass	Sundial shards	Shatter	Shadow	hourglass breaking at noon
+49	Chronomancer	Clockwork	Escapement gate	Gate	Gravity	gears over a clock portal
+50	Chronomancer	Second chance	Yesterday's echo	Recall	Gravity	counterclockwise dial
+51	Beastmaster	Hunt whistle	Copperhead call	Summon	Steel	metal animal and whistle
+52	Beastmaster	Claws	Twin fang rush	Blade	Growth	paired fangs
+53	Beastmaster	Familiar	Glimmer pack	Summon	Volt	sparking animal spirits
+54	Duelist	Riposte	Mirror reprisal	Retaliate	Frost	mirror disc reflecting a sword
+55	Duelist	Sidestep	Second pistol	Evade	Light	sidestep and luminous pistol
+56	Duelist	Honor code	Judgment ring	Field	Steel	crossed swords in a dueling ring
+57	Stormcaller	Lightning rod	Conductor link	Tether	Volt	two forked lightning conductors
+58	Stormcaller	Cloud runner	Tempest orbit	Orbit	Volt	lightning orbiting a cloud
+59	Stormcaller	Relay tower	Antenna storm	Spiral	Volt	electric tower summoning a storm
+60	Pyromancer	Fire lane	Flash furnace	Gate	Fire	flaming furnace doorway
+61	Pyromancer	Salamander	Salamander skin	Retaliate	Fire	fiery lizard scales
+62	Pyromancer	Wildfire	Kindling wind	Field	Fire	wind sweeping a flame
+63	Cryomancer	Frost sight	Quartz prism	Ricochet	Frost	ice prism splitting a ray
+64	Cryomancer	Ice breaker	Glacier hammer	Shatter	Frost	cracked ice slab
+65	Cryomancer	Glacier	Winter bastion	Trap	Frost	snow fort erupting into ice
+66	Demolitionist	Mine layer	Tripwire charge	Mines	Steel	trip mines in a triangle
+67	Demolitionist	Artillery	Howitzer rain	Bombard	Steel	falling mortar shells
+68	Demolitionist	Sapper	Breach implosion	Bombard	Gravity	demolition charge crushing metal
+69	Corsair	Wake pistols	Brine broadside	Ricochet	Water	brine ricochet with a water inlay
+70	Corsair	Deck raid	Grapnel charge	Evade	Steel	grapnel evade with a steel inlay
+71	Corsair	Black powder	Barrel bonfire	Mines	Fire	barrel mines with a fire inlay
+72	Hydromancer	High tide	Breaker surge	Field	Water	breaker field with a water inlay
+73	Hydromancer	Clear pool	Azure fountain	Ward	Light	azure ward with a light inlay
+74	Hydromancer	Whirlpool	Spindrift cage	Spiral	Water	spindrift spiral with a water inlay
+75	Volcanist	Ash fall	Pumice shower	Bombard	Fire	pumice bombard with a fire inlay
+76	Volcanist	Lava vein	Basalt cleaver	Blade	Fire	basalt blade with a fire inlay
+77	Volcanist	Fume hood	Scoria mantle	Ward	Shadow	scoria ward with a shadow inlay
+78	Galvanist	Open circuit	Relay lattice	Tether	Volt	relay tether with a volt inlay
+79	Galvanist	Overload	Inductor storm	Turret	Volt	inductor turret with a volt inlay
+80	Galvanist	Safety switch	Insulator dome	Ward	Steel	insulator ward with a steel inlay
+81	Saltwright	Tide shield	Coral shelter	Retaliate	Water	coral retaliate with a water inlay
+82	Saltwright	Rock salt	Halite rupture	Shatter	Steel	halite shatter with a steel inlay
+83	Saltwright	Sea glass	Seaglass beacon	Gate	Water	seaglass gate with a water inlay
+84	Firebrand	Charred edge	Torch scimitar	Blade	Fire	torch blade with a fire inlay
+85	Firebrand	Flashover	Firedancer leap	Evade	Fire	firedancer evade with a fire inlay
+86	Firebrand	Heat haze	Smoke curtain	Recall	Shadow	smoke recall with a shadow inlay
+87	Thunderer	Static fist	Knuckle storm	Blade	Volt	knuckle blade with a volt inlay
+88	Thunderer	Thunderhead	Cloudsplitter	Bombard	Volt	cloudsplitter bombard with a volt inlay
+89	Thunderer	Spring heel	Striker vault	Evade	Steel	striker evade with a steel inlay
+90	Rainsinger	Morning dew	Drizzle chorus	Ward	Water	drizzle ward with a water inlay
+91	Rainsinger	Rain dance	Monsoon waltz	Orbit	Water	monsoon orbit with a water inlay
+92	Rainsinger	Glass bells	Carillon gate	Gate	Light	carillon gate with a light inlay
+93	Furnacer	Blast tube	Smelter burst	Volley	Fire	smelter volley with a fire inlay
+94	Furnacer	Bellows	Piston cannon	Turret	Steel	piston turret with a steel inlay
+95	Furnacer	Air intake	Draft cyclone	Spiral	Fire	draft spiral with a fire inlay
+96	Arclighter	Fault current	Dynamos awake	Mines	Volt	dynamos mines with a volt inlay
+97	Arclighter	Magnet boots	Lodestone run	Evade	Gravity	lodestone evade with a gravity inlay
+98	Arclighter	Arc fence	Voltage gate	Gate	Volt	voltage gate with a volt inlay
+99	Harpooner	Spear line	Marlin tether	Tether	Water	marlin tether with a water inlay
+100	Harpooner	Dockside	Dockside snare	Trap	Water	dockside trap with a water inlay
+101	Harpooner	Gaff hook	Winch recall	Recall	Steel	winch recall with a steel inlay
+102	Kilnkeeper	Cookfire	Hearth refuge	Ward	Fire	hearth ward with a fire inlay
+103	Kilnkeeper	Copper pot	Kettle eruption	Field	Fire	kettle field with a fire inlay
+104	Kilnkeeper	Coal bed	Coalbed mines	Mines	Steel	coalbed mines with a steel inlay
+105	Skybreaker	Sky charge	Stormbird dive	Summon	Volt	stormbird summon with a volt inlay
+106	Skybreaker	High wire	Catenary burst	Spiral	Volt	catenary spiral with a volt inlay
+107	Skybreaker	Dust cloud	Windborne leap	Evade	Gravity	windborne evade with a gravity inlay
+108	Mistwalker	Sea mist	Breakwater step	Recall	Water	breakwater recall with a water inlay
+109	Mistwalker	Drowned steps	Undertow strike	Evade	Water	undertow evade with a water inlay
+110	Mistwalker	Hidden reef	Reef ambusher	Trap	Shadow	reef trap with a shadow inlay
+111	Glassblower	Glass skin	Vitreous armor	Retaliate	Frost	vitreous retaliate with a frost inlay
+112	Glassblower	Blowpipe	Crucible helix	Spiral	Fire	crucible spiral with a fire inlay
+113	Glassblower	Fine shards	Silica shiver	Shatter	Frost	silica shatter with a frost inlay
+114	Aurorist	North lights	Boreal cascade	Volley	Volt	boreal volley with a volt inlay
+115	Aurorist	Solar wind	Geomagnetic arc	Orbit	Volt	geomagnetic orbit with a volt inlay
+116	Aurorist	Ice stars	Starlit beacon	Gate	Frost	starlit gate with a frost inlay
+117	Undertaker	Lost divers	Diver squadron	Summon	Water	diver summon with a water inlay
+118	Undertaker	Wreckage	Shipwreck reef	Trap	Steel	shipwreck trap with a steel inlay
+119	Undertaker	Sunken bell	Abyssal toll	Field	Water	abyssal field with a water inlay
+120	Coalrunner	Hot pursuit	Flare pursuit	Evade	Fire	flare evade with a fire inlay
+121	Coalrunner	Rail spur	Boiler barrage	Volley	Steel	boiler volley with a steel inlay
+122	Coalrunner	Burning tracks	Firebreak wave	Gate	Fire	firebreak gate with a fire inlay
+123	Conduit	Bridge wire	Conductive web	Tether	Volt	conductive tether with a volt inlay
+124	Conduit	Twin terminals	Cable carbine	Ricochet	Volt	cable ricochet with a volt inlay
+125	Conduit	Ground fault	Earthing crack	Shatter	Steel	earthing shatter with a steel inlay
+126	Tidekeeper	Low water	Lunar shallows	Field	Water	lunar field with a water inlay
+127	Tidekeeper	Turning tide	Rotation gate	Recall	Gravity	rotation recall with a gravity inlay
+128	Tidekeeper	Spring tide	Swelling wall	Gate	Water	swelling gate with a water inlay
+129	Ashspeaker	Pyre choir	Embersong host	Summon	Fire	embersong summon with a fire inlay
+130	Ashspeaker	Last flame	Dirge eruption	Bombard	Fire	dirge bombard with a fire inlay
+131	Ashspeaker	Smoke rings	Ghostly orbit	Orbit	Shadow	ghostly orbit with a shadow inlay
+132	Railweaver	Line voltage	Pulse repeater	Volley	Volt	pulse volley with a volt inlay
+133	Railweaver	Railgun	Magnetic lance	Gate	Volt	magnetic gate with a volt inlay
+134	Railweaver	Jump shot	Skipping slug	Ricochet	Steel	skipping ricochet with a steel inlay
+135	Rimeguard	Glacial plate	Permafrost wall	Ward	Frost	permafrost ward with a frost inlay
+136	Rimeguard	Snowdrift	Blizzard trap	Trap	Frost	blizzard trap with a frost inlay
+137	Rimeguard	Ice lance	Serac fracture	Shatter	Frost	serac shatter with a frost inlay
+138	Greensinger	Canopy	Sapling shelter	Ward	Growth	sapling ward with a growth inlay
+139	Greensinger	Ivy maze	Tendril maze	Tether	Growth	tendril tether with a growth inlay
+140	Greensinger	Seed keeper	Acorn battery	Mines	Steel	acorn mines with a steel inlay
+141	Astronomer	Dark matter	Singularity rim	Orbit	Gravity	singularity orbit with a gravity inlay
+142	Astronomer	Aphelion	Comet passage	Recall	Gravity	comet recall with a gravity inlay
+143	Astronomer	Starfall	Meteor crater	Bombard	Fire	meteor bombard with a fire inlay
+144	Sharpshooter	Long barrel	Rifled repeater	Volley	Steel	rifled volley with a steel inlay
+145	Sharpshooter	Range card	Parallax split	Ricochet	Light	parallax ricochet with a light inlay
+146	Sharpshooter	Eagle eye	Spotter drone	Summon	Steel	spotter summon with a steel inlay
+147	Gunsmith	Proof house	Anvil repeater	Turret	Steel	anvil turret with a steel inlay
+148	Gunsmith	Spare parts	Rivet launcher	Volley	Fire	rivet volley with a fire inlay
+149	Gunsmith	Gun oil	Greased slide	Evade	Steel	greased evade with a steel inlay
+150	Musketeer	Volley drill	Platoon volley	Volley	Fire	platoon volley with a fire inlay
+151	Musketeer	Bayonet	Socket thrust	Blade	Steel	socket blade with a steel inlay
+152	Musketeer	Drum beat	Drummer escort	Summon	Light	drummer summon with a light inlay
+153	Outrider	Quick draw	Revolver wheel	Orbit	Steel	revolver orbit with a steel inlay
+154	Outrider	Dust trail	Outlaw retreat	Recall	Shadow	outlaw recall with a shadow inlay
+155	Outrider	Hot brass	Cartridge hop	Ricochet	Fire	cartridge ricochet with a fire inlay
+156	Bombardier	Shelling	Siege barrage	Bombard	Fire	siege bombard with a fire inlay
+157	Bombardier	Airburst	Flak umbrella	Turret	Steel	flak turret with a steel inlay
+158	Bombardier	Shaped charge	Shrapnel field	Mines	Fire	shrapnel mines with a fire inlay
+159	Scattergunner	Snake eyes	Buckshot spray	Volley	Steel	buckshot volley with a steel inlay
+160	Scattergunner	Blunderbuss	Scattershot hop	Ricochet	Fire	scattershot ricochet with a fire inlay
+161	Scattergunner	Brush guard	Stock reversal	Retaliate	Steel	stock retaliate with a steel inlay
+162	Railgunner	Cap bank	Cathode beam	Gate	Volt	cathode gate with a volt inlay
+163	Railgunner	Arc chamber	Polarity sling	Shatter	Volt	polarity shatter with a volt inlay
+164	Railgunner	Iron dust	Ferrite cloud	Field	Steel	ferrite field with a steel inlay
+165	Bowyer	War bow	Yewwood volley	Volley	Growth	yewwood volley with a growth inlay
+166	Bowyer	Bowstring	Braided snare	Tether	Growth	braided tether with a growth inlay
+167	Bowyer	Flight fletch	Falcon escort	Summon	Steel	falcon summon with a steel inlay
+168	Saboteur	Quiet steps	Footfall mines	Mines	Shadow	footfall mines with a shadow inlay
+169	Saboteur	Sabotage	Detonator wake	Trap	Fire	detonator trap with a fire inlay
+170	Saboteur	Egress	Escape hatch	Recall	Shadow	escape recall with a shadow inlay
+171	Dragoon	Wing spear	Lancer flight	Evade	Light	lancer evade with a light inlay
+172	Dragoon	Pike line	Pikeman guard	Blade	Steel	pikeman blade with a steel inlay
+173	Dragoon	Cloud step	Sunward leap	Recall	Light	sunward recall with a light inlay
+174	Swordmaster	First cut	Scabbard flash	Blade	Steel	scabbard blade with a steel inlay
+175	Swordmaster	True parry	Rapier counter	Retaliate	Light	rapier retaliate with a light inlay
+176	Swordmaster	Sword storm	Claymore sweep	Orbit	Steel	claymore orbit with a steel inlay
+177	Reaver	War axe	Execution arc	Blade	Shadow	execution blade with a shadow inlay
+178	Reaver	Plunder	Boarding sweep	Evade	Water	boarding evade with a water inlay
+179	Reaver	Severance	Keel fracture	Shatter	Shadow	keel shatter with a shadow inlay
+180	Shieldbearer	Tower shield	Pavise stand	Ward	Steel	pavise ward with a steel inlay
+181	Shieldbearer	Ram plate	Battering dash	Evade	Steel	battering evade with a steel inlay
+182	Shieldbearer	Vow steel	Oath reversal	Retaliate	Light	oath retaliate with a light inlay
+183	Pitfighter	Uppercut	Prizefighter jab	Blade	Fire	prizefighter blade with a fire inlay
+184	Pitfighter	Footwork	Boxer shuffle	Evade	Shadow	boxer evade with a shadow inlay
+185	Pitfighter	Rope line	Ringside wall	Gate	Steel	ringside gate with a steel inlay
+186	Executioner	Great blade	Headsman blade	Blade	Gravity	headsman blade with a gravity inlay
+187	Executioner	Gallows	Gallows tether	Tether	Shadow	gallows tether with a shadow inlay
+188	Executioner	Sentence	Verdict hammer	Bombard	Steel	verdict bombard with a steel inlay
+189	Whipmaster	Crack whip	Rawhide strike	Blade	Volt	rawhide blade with a volt inlay
+190	Whipmaster	Long lash	Lariat tangle	Tether	Gravity	lariat tether with a gravity inlay
+191	Whipmaster	Return knot	Slipknot pull	Recall	Gravity	slipknot recall with a gravity inlay
+192	Pikewarden	Pike wall	Bramble palisade	Gate	Growth	bramble gate with a growth inlay
+193	Pikewarden	Braced haft	Halberd counter	Retaliate	Steel	halberd retaliate with a steel inlay
+194	Pikewarden	Field stakes	Stake garden	Trap	Growth	stake trap with a growth inlay
+195	Hammerhand	Hammerhead	Maul downpour	Bombard	Water	maul bombard with a water inlay
+196	Hammerhand	Shaking ground	Tremor splitter	Shatter	Water	tremor shatter with a water inlay
+197	Hammerhand	Block and turn	Mallet return	Retaliate	Water	mallet retaliate with a water inlay
+198	Bladesinger	Harmonic edge	Tuning blades	Orbit	Light	tuning orbit with a light inlay
+199	Bladesinger	Two step	Ballroom lunge	Blade	Light	ballroom blade with a light inlay
+200	Bladesinger	Fanfare	Crescendo blast	Spiral	Light	crescendo spiral with a light inlay
+201	Nightblade	Shade knife	Phantom knives	Volley	Shadow	phantom volley with a shadow inlay
+202	Nightblade	Silencer	Muffled ambush	Trap	Shadow	muffled trap with a shadow inlay
+203	Nightblade	Night wings	Raven pursuit	Summon	Shadow	raven summon with a shadow inlay
+204	Tactician	Cross lanes	Flanking fire	Turret	Steel	flanking turret with a steel inlay
+205	Tactician	Sandbags	Defender screen	Ward	Steel	defender ward with a steel inlay
+206	Tactician	Signal flag	Standard volley	Gate	Light	standard gate with a light inlay
+207	Valkyrie	Flight line	Wingtip volley	Volley	Volt	wingtip volley with a volt inlay
+208	Valkyrie	Bright shield	Aegis mantle	Ward	Light	aegis ward with a light inlay
+209	Valkyrie	Lightning dive	Skyrider leap	Evade	Volt	skyrider evade with a volt inlay
+210	Harrier	Rapid advance	Runner barrage	Volley	Growth	runner volley with a growth inlay
+211	Harrier	Cover hop	Vaulting step	Evade	Growth	vaulting evade with a growth inlay
+212	Harrier	Hook shot	Barbed tether	Tether	Steel	barbed tether with a steel inlay
+213	Warden	Gate watch	Sentinel post	Turret	Light	sentinel turret with a light inlay
+214	Warden	Shield drill	Watchtower ward	Ward	Light	watchtower ward with a light inlay
+215	Warden	Response	Deflection ring	Retaliate	Light	deflection retaliate with a light inlay
+216	Falconer	High flight	Peregrine rush	Summon	Steel	peregrine summon with a steel inlay
+217	Falconer	Hood and jess	Jess restraint	Tether	Light	jess tether with a light inlay
+218	Falconer	Aerial turn	Pinion recall	Recall	Steel	pinion recall with a steel inlay
+219	Kennelmaster	First scent	Tracker hounds	Summon	Growth	tracker summon with a growth inlay
+220	Kennelmaster	Bite and hold	Canine clutch	Trap	Growth	canine trap with a growth inlay
+221	Kennelmaster	Running pack	Kennel charge	Evade	Growth	kennel evade with a growth inlay
+222	Reefcaller	Foam trail	Dolphin escort	Summon	Water	dolphin summon with a water inlay
+223	Reefcaller	Surf song	Seashell duet	Field	Water	seashell field with a water inlay
+224	Reefcaller	Bubble guard	Pearl shelter	Ward	Water	pearl ward with a water inlay
+225	Nestwarden	Brood guard	Hatchling host	Summon	Light	hatchling summon with a light inlay
+226	Nestwarden	Soft bedding	Downy shelter	Ward	Growth	downy ward with a growth inlay
+227	Nestwarden	Nest alarm	Heron lookout	Turret	Light	heron turret with a light inlay
+228	Swarmwright	Apiary	Honeycomb hive	Turret	Volt	honeycomb turret with a volt inlay
+229	Swarmwright	Swarm mind	Worker escort	Summon	Volt	worker summon with a volt inlay
+230	Swarmwright	Hornet sting	Wasp cyclone	Spiral	Volt	wasp spiral with a volt inlay
+231	Beastbinder	Leashcraft	Moonlit chains	Tether	Shadow	moonlit tether with a shadow inlay
+232	Beastbinder	Spirit bond	Guardian shade	Summon	Shadow	guardian summon with a shadow inlay
+233	Beastbinder	Shared shadow	Familiar mirror	Recall	Shadow	familiar recall with a shadow inlay
+234	Sailmaker	Spinnaker	Spinnaker gust	Evade	Water	spinnaker evade with a water inlay
+235	Sailmaker	Rigging	Rigging lattice	Tether	Water	rigging tether with a water inlay
+236	Sailmaker	Fair winds	Aftwind pulse	Spiral	Water	aftwind spiral with a water inlay
+237	Stormwing	Silver lining	Cloudbank ring	Orbit	Volt	cloudbank orbit with a volt inlay
+238	Stormwing	Live hem	Stitched wire	Gate	Volt	stitched gate with a volt inlay
+239	Stormwing	Thunder cape	Wingsail return	Recall	Volt	wingsail recall with a volt inlay
+240	Firetail	Sun train	Firetail swoop	Summon	Fire	firetail summon with a fire inlay
+241	Firetail	Heat screen	Veiled furnace	Ward	Fire	veiled ward with a fire inlay
+242	Firetail	Flame runner	Phoenix stride	Recall	Fire	phoenix recall with a fire inlay
+243	Veilkeeper	Cloak fold	Velour passage	Recall	Shadow	velour recall with a shadow inlay
+244	Veilkeeper	Inner veil	Satin eclipse	Orbit	Shadow	satin orbit with a shadow inlay
+245	Veilkeeper	Blind side	Masking mist	Field	Shadow	masking field with a shadow inlay
+246	Sunweaver	Gilded trim	Golden refuge	Ward	Light	golden ward with a light inlay
+247	Sunweaver	Sun stitch	Solar lattice	Gate	Light	solar gate with a light inlay
+248	Sunweaver	Sunburst	Radiant spindle	Spiral	Light	radiant spiral with a light inlay
+249	Tailwind	Wind rider	Gliding charge	Evade	Gravity	gliding evade with a gravity inlay
+250	Tailwind	Slipstream	Slipstream coil	Orbit	Gravity	slipstream orbit with a gravity inlay
+251	Tailwind	Air pocket	Updraft snare	Trap	Gravity	updraft trap with a gravity inlay
+252	Apothecary	Tincture	Herbal shower	Field	Growth	herbal field with a growth inlay
+253	Apothecary	Salve	Salve mantle	Ward	Growth	salve ward with a growth inlay
+254	Apothecary	Thorn tonic	Thorn capsule	Mines	Growth	thorn mines with a growth inlay
+255	Chaplain	First rite	Chapel refuge	Ward	Light	chapel ward with a light inlay
+256	Chaplain	Radiance	Hallowed beam	Gate	Light	hallowed gate with a light inlay
+257	Chaplain	Oath song	Blessing field	Field	Light	blessing field with a light inlay
+258	Alchemist	Volatile brew	Reagent cloud	Field	Fire	reagent field with a fire inlay
+259	Alchemist	Catalysis	Solvent splash	Ricochet	Water	solvent ricochet with a water inlay
+260	Alchemist	Flask trap	Retort cluster	Mines	Fire	retort mines with a fire inlay
+261	Oracle	Forecast	Foretold lance	Gate	Light	foretold gate with a light inlay
+262	Oracle	Hour hand	Prophet rewind	Recall	Gravity	prophet recall with a gravity inlay
+263	Oracle	Star chart	Constellation	Bombard	Light	constellation bombard with a light inlay
+264	Runesmith	Steel rune	Etched cutters	Blade	Frost	etched blade with a frost inlay
+265	Runesmith	Ice tablet	Tablet shatter	Shatter	Frost	tablet shatter with a frost inlay
+266	Runesmith	Deep seal	Sigil barrier	Ward	Frost	sigil ward with a frost inlay
+267	Dreamcaller	Night bloom	Dreaming pool	Field	Shadow	dreaming field with a shadow inlay
+268	Dreamcaller	Sleep dust	Slumber spiral	Spiral	Shadow	slumber spiral with a shadow inlay
+269	Dreamcaller	Night terror	Nightmare trap	Trap	Shadow	nightmare trap with a shadow inlay
+270	Cartographer	Star compass	Compass rewind	Recall	Gravity	compass recall with a gravity inlay
+271	Cartographer	Meridian	Meridian gate	Gate	Gravity	meridian gate with a gravity inlay
+272	Cartographer	Survey line	Survey tether	Tether	Gravity	survey tether with a gravity inlay
+273	Machinist	Assembly line	Lathe cannon	Turret	Steel	lathe turret with a steel inlay
+274	Machinist	Auto loader	Loader escort	Summon	Steel	loader summon with a steel inlay
+275	Machinist	Bearing race	Bearing storm	Spiral	Steel	bearing spiral with a steel inlay
+276	Bombsmith	Spark bombs	Cluster mines	Mines	Volt	cluster mines with a volt inlay
+277	Bombsmith	Blast shield	Blast reversal	Retaliate	Volt	blast retaliate with a volt inlay
+278	Bombsmith	Shaped arc	Fusebox burst	Shatter	Volt	fusebox shatter with a volt inlay
+279	Automaton	Dual relay	Switchboard arc	Turret	Volt	switchboard turret with a volt inlay
+280	Automaton	Drive core	Flywheel spin	Orbit	Volt	flywheel orbit with a volt inlay
+281	Automaton	Arc knuckle	Solenoid punch	Blade	Volt	solenoid blade with a volt inlay
+282	Clockmaker	Counterweight	Pendulum recoil	Recall	Frost	pendulum recall with a frost inlay
+283	Clockmaker	Pocket watch	Watchmaker gear	Orbit	Frost	watchmaker orbit with a frost inlay
+284	Clockmaker	Alarm spring	Chiming snare	Trap	Frost	chiming trap with a frost inlay
+285	Shipwright	Shipyard	Shipyard turret	Turret	Water	shipyard turret with a water inlay
+286	Shipwright	Pilot cutter	Cutter escort	Summon	Water	cutter summon with a water inlay
+287	Shipwright	Anchor watch	Anchor rupture	Shatter	Water	anchor shatter with a water inlay

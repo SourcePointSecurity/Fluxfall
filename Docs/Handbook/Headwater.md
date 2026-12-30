@@ -1,6 +1,6 @@
 # Headwater | Reservoirs, armor and the armory
 
-The [district atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Atlas.html) covers 138 layouts. Ten new waterworks have two playable elevations. Look for a broad ramp and follow its markings toward the upper deck. Leaving an inlet alone never blocks the next sector.
+The [district atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas) covers 350 layouts. Ten new waterworks have two playable elevations. Look for a broad ramp and follow its markings toward the upper deck. Leaving an inlet alone never blocks the next sector.
 
 ## Twin valves
 
@@ -51,3 +51,7 @@ Try aiming at a small distant target in the Proofroom. With a 42-degree scope, F
 ## Read your gloves
 
 Your specialization changes the sleeve and hand rig. Look at the wrist to check your technique, or use the meter during a reload. The glove, knuckle plates and moving fingers change posture with single and paired weapons, a spell cast and an inspection.
+
+## Development
+
+[Unreal captures](../Albums/Headwater.md) and [verification](../../Rounds/Headwater.md)

@@ -1,6 +1,6 @@
 # Zenith
 
-[Player guide](../Docs/Handbook/Zenith.md) · Unreal views · [Expedition research](ExpeditionDesign.md)
+[Player guide](../Zenith.md) · [Unreal views](../Previews/Zenith.md) · [Expedition research](ExpeditionDesign.md)
 
 Rank and score claims use the existing Expedition profile. Recovery actions have a shared timer. Only a signed room clear banks a score. A defeated player can abandon scoring while keeping their checkpoint and regular weapon. Rank claims preview missing families, preserve the equipped index and support catch-up across operators.
 

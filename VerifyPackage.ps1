@@ -1,4 +1,4 @@
-param([string]$Folder="$PSScriptRoot\Releases\Production12\Windows")
+param([string]$Folder="$PSScriptRoot\Releases\Production121\Windows")
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $Folder=(Resolve-Path -LiteralPath $Folder).Path
@@ -33,7 +33,7 @@ foreach($file in Get-ChildItem -LiteralPath "Content/Finish" -Filter '*.uasset' 
     $item = "Flux/Content/Finish/" + $file.Name
     if ($required -notcontains $item) { $required += $item }
 }
-foreach($dir in 'Models','Audio','Portraits'){
+foreach($dir in 'Models','Audio','Portraits','Reels'){
     foreach($file in Get-ChildItem "Content/$dir" -File){
         $required+="Flux/Content/$dir/"+$file.Name
     }
@@ -44,6 +44,15 @@ foreach ($row in [regex]::Matches($listing, '(?im)Display:\s+"([^"\r\n]+)"\s+off
     if (!$inside.Add($path)) {throw "Duplicate pak resource $path"}
 }
 $missing=@($required | Where-Object {!$inside.Contains($_)})
+$expectedRaw=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+foreach($entry in $required){
+    if($entry -match '^Flux/Content/(Models|Audio|Portraits|Reels)/'){[void]$expectedRaw.Add($entry)}
+}
+foreach($entry in $inside){
+    if($entry -match '^Flux/Content/(Models|Audio|Portraits|Reels)/' -and !$expectedRaw.Contains($entry)){
+        throw "Unexpected raw asset in the Windows package $entry"
+    }
+}
 if($missing.Count){throw ("Missing packaged resources "+($missing -join ', '))}
 if($listing -match '\.sav"|/SaveGames/' -or (Get-ChildItem -LiteralPath $Folder -Recurse -File -Include *.sav,*.pdb | Where-Object Extension -in '.sav','.pdb')) {throw 'Private saves or debug symbols found'}
 if(!(Test-Path "$Folder\Engine\Extras\Redist\en-us\vc_redist.x64.exe")){throw 'Missing prerequisites installer'}
@@ -61,10 +70,19 @@ if($LASTEXITCODE){throw "Pak extraction failed"}
 foreach($entry in $required){
     $file=Join-Path $dest $entry
     if(!(Test-Path -LiteralPath $file -PathType Leaf)){throw "Extraction missing $entry"}
-    if($entry -match '\.(tri|pcm|png|ffg)$'){
+    if($entry -match '\.(tri|pcm|png|ffg|ffr)$'){
         if((Get-FileHash $file).Hash -ne (Get-FileHash ($entry.Substring(5))).Hash){throw "Staged asset mismatch $entry"}
     }
 }
+# Do not print configuration values to the build transcript.
+foreach($config in Get-ChildItem -LiteralPath "$dest\Flux\Config" -File -Filter '*.ini' -Recurse){
+    if(Select-String -LiteralPath $config.FullName -Pattern '^\s*SecurityToken\s*=' -Quiet){
+        throw "Local editor token in staged configuration $($config.Name)"
+    }
+}
+# Inspect timestamps and image boundaries inside the actual extracted game.
+python -B Rounds/StageReels.py --folder "$dest\Flux\Content\Reels" --thorough
+if ($LASTEXITCODE) {throw 'Extracted preview catalog validation failed'}
 $sourceVersion = @(Get-Content -LiteralPath 'Config/DefaultGame.ini' | Where-Object {$_ -match '^ProjectVersion='})
 $cookedVersion = @(Get-Content -LiteralPath "$dest\Flux\Config\DefaultGame.ini" | Where-Object {$_ -match '^ProjectVersion='})
 if ($sourceVersion.Count -ne 1 -or $cookedVersion.Count -ne 1 -or $sourceVersion[0] -cne $cookedVersion[0]) {

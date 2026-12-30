@@ -1,4 +1,4 @@
-"""Bake one standalone Atlas.html using the installed 162-district verifier.
+"""Bake one standalone Atlas.html using the installed 350-district verifier.
 python -B Rounds/Atlas.py [optional-directory-for-native-coordinate-dump]
 Uses MSVC or c++20. No engine, game profile or network required.
 """
@@ -25,6 +25,46 @@ hook=r"""
     for(auto& p:yard.Sites)dot('S',p);
     for(auto& p:placed)dot('C',p);
     for(auto& p:detours)dot('Q',p);
+    if(yard.Weatherworks.Active()){
+      const auto& plan=yard.Weatherworks;
+      for(auto p:plan.Lake)dot('h',p);
+      for(auto p:plan.Plinth)dot('m',p);
+      for(auto& slope:yard.Spans)lane('l',slope.At(-1760.,0.,0.),slope.At(1760.,0.,0.),1040.);
+      out<<"u "<<int(plan.Flow())<<"\n";
+    }
+    if(yard.Isles.Active()){
+      out<<"t "<<yard.Isles.Kind()<<"\n";
+      for(auto& p:yard.Isles.Wells)dot('e',p);
+      for(auto& obj:yard.Isles.Peaks)dot('p',obj.At);
+      for(auto& ford:yard.Isles.Streams){
+        const auto edge=FRotator(0,ford.Facing,0).Vector()*999.5;
+        lane('w',ford.At-edge,ford.At+edge,914.);
+      }
+      for(auto& slope:yard.Spans)lane('y',slope.At(-1760.,0.,0.),slope.At(1760.,0.,0.),1040.);
+    }
+    if(yard.Belfries.Active()||yard.Junction.Active()){
+      const auto& bell=yard.Belfries.Bells;
+      if(yard.Belfries.Active())for(auto p:bell)dot('j',p);
+      auto trace=[&](char kind,FVector a,FVector b){
+        nav.Update(a);
+        FBreadcrumbPath trail;
+        check(trail.Build(nav,a,b,false),"bell route");
+        for(int i=0;i<trail.Legs.Num();++i){
+          auto point=trail.Legs[i];
+          if(i)check(FBreadcrumbPath::Straight(nav,trail.Legs[i-1],point),"blocked bell leg");
+          dot(kind,point);
+        }
+      };
+      if(yard.Junction.Active()){
+        const auto& pads=yard.Junction.Pads;
+        for(const auto& pad:pads)dot('r',pad);
+        dot('f',{Crossrail::West,-Crossrail::Side,0});dot('f',{Crossrail::East,Crossrail::Side,0});
+        trace('a',{},pads[0]);trace('b',pads[0],{5000,0,0});
+        trace('c',{},pads[1]);trace('d',pads[1],{5000,0,0});
+      }else{
+        trace('a',{},bell[0]);trace('b',bell[0],bell[1]);trace('c',bell[0],bell[2]);trace('d',bell[1],bell[2]);
+      }
+    }
     if(!yard.Cistern.Present())for(auto& slope:yard.Spans)dot('D',slope.At(0,0,Highline::Rise));
     if(yard.Service.Present()){
       auto& service=yard.Service;
@@ -85,11 +125,13 @@ def survey():
     saved=sys.argv
     ctx={'__file__':str(verifier),'__name__':'__main__','hook':hook}
     try:
-        sys.argv=[str(verifier),'1296','757','current']
+        sys.argv=[str(verifier),'1296','757','wildatlas']
         exec(compile(code,str(verifier),'exec'),ctx)
     finally:
         sys.argv=saved
     return ctx['names'],ctx['files']
+
+COAST=('Lava Fields','Floodwater','Palm Island','Ochre Desert','Halo Stadium','Cloud Hills')
 
 def zone(n):
     if n<44:
@@ -97,6 +139,9 @@ def zone(n):
     if n<52:return ['Abyssal Reach','Salt Expanse','Bloom Caverns','Caldera Rim'][(n-44)//2]
     if n<64:return ['Canopy Aqueduct','Mountain Driver','Summit Monastery'][(n-52)//4]
     if n<80:return ['Floe Harbor','Aurora Array','Thermal Rift','Kite Stations'][(n-64)//4]
+    if n>=192:return ['Azure Baths','Rift Kilns','Monsoon Steps','Sunveil Dunes','Blueglass Dam','Skyhook League','Helios Abbey','Midnight Shoal','Rain Bazaar','Lodestone Range'][(n-192)%10]
+    if n>=180:return ['Switchback Depot','Glassfen','Signal Cliffs'][(n-180)//4]
+    if n>=162:return ['Solar Cloisters','Tidal Machines','Night Orchard'][(n-162)//6]
     if n>=150:return ['Mother-of-Pearl Gardens','Red Kite Reach','Verdigris Works'][(n-150)//4]
     if n>=138:return ['Glass Palms','Copper Bloom','Ceramic Kilns','Citrus Gantries'][(n-138)//3]
     if n>=128:return ['Tidal Reservoir','Water Clock'][(n-128)//5]
@@ -113,10 +158,18 @@ def convert(i,name,raw):
         vals=list(map(float,s))
         assert all(map(isfinite,vals))
         groups[k].append([int(x) if x.is_integer() else round(x,2) for x in vals])
-    for k,size in [('C',8),('Z',3*int(i>=128)),('Y',int(i>=128)),('S',5),('Q',3),('A',int(80<=i<104)),('F',2*int(80<=i<104)),('J',2*int(104<=i<128)),('K',2*int(104<=i<128)),
+    for k,size in [('C',8),('e',3*int(i<24)),('t',int(i<24)),('Z',3*int(128<=i<162)),('Y',int(128<=i<162)),('j',3*int(162<=i<180)),('r',2*int(180<=i<192)),('f',2*int(180<=i<192)),('h',4*int(i>=192)),('m',4*int(i>=192)),('u',int(i>=192)),('l',2*int(i>=192)),('S',5),('Q',3),('A',int(80<=i<104)),('F',2*int(80<=i<104)),('J',2*int(104<=i<128)),('K',2*int(104<=i<128)),
                    ('B',2*int(64<=i<80)),('I',2*int(64<=i<80)),('V',180*int(40<=i<44))]:
         assert len(groups.get(k,[]))==size,(i,k,len(groups[k]))
-    if i>=128:
+    if 180<=i<192:
+        one,two=groups['r']
+        for key,start,finish in [('a',[0,0],one),('b',one,[5000,0]),('c',[0,0],two),('d',two,[5000,0])]:
+            assert groups[key][0]==start and groups[key][-1]==finish
+    if 162<=i<180:
+        one,two,three=groups['j']
+        for key,start,finish in [('a',[0,0],one),('b',one,two),('c',one,three),('d',two,three)]:
+            assert groups[key][0]==start and groups[key][-1]==finish
+    if 128<=i<162:
         assert len(groups['U'])>=2 and len(groups['X'])>=2
         assert [s[2] for s in groups['Z']]==([512]*3 if i>=150 else [0,0,512])
         assert all(hypot(x-u,y-v)==2048 and width==896 for x,y,u,v,width in groups['U'])
@@ -126,8 +179,11 @@ def convert(i,name,raw):
             x,y,u,v,gap=groups['N'][0]
             assert gap==576 and hypot(x-u,y-v)==976
     assert all(r[0] in range(4) for r in groups['R'])
-    route='WIND' if i>=150 else 'E' if i>=138 else next((k for k in 'UJAIVWLD' if groups.get(k)),'N')
-    return dict(id=i,name=name,sector=wave,zone=zone(i),route=route,g=groups)
+    if i<24:
+        assert len(groups['p'])>=2 and len(groups['y'])>=2
+        assert 0<=groups['t'][0][0]<6
+    route='WELLS' if i<24 else 'FLOW' if i>=192 else 'PADS' if i>=180 else 'BELLS' if i>=162 else 'WIND' if i>=150 else 'E' if i>=138 else next((k for k in 'UJAIVWLD' if groups.get(k)),'N')
+    return dict(id=i,name=name,sector=wave,zone=COAST[groups['t'][0][0]] if i<24 else zone(i),route=route,g=groups)
 
 def data():
     names,files=survey()
@@ -135,7 +191,7 @@ def data():
         dump.mkdir(exist_ok=True,parents=True)
         for n,f in enumerate(files):(dump/f'plan{n}.txt').write_bytes(f.encode())
     plans=[convert(i,label,raw) for i,(label,raw) in enumerate(zip(names,files))]
-    assert len(plans)==162 and sorted(p['sector'] for p in plans)==list(range(1,163))
+    assert len(plans)==350 and sorted(p['sector'] for p in plans)==list(range(1,351))
     print('Route groups:',Counter(p['route'] for p in plans))
     print('Grove trunks:',sum(len(p['g'].get('G',[])) for p in plans))
     return json.dumps(plans,separators=(',',':')).replace('<','\\u003c')
@@ -166,13 +222,13 @@ footer{padding-top:10px;border-top:1px solid var(--line);gap:16px;font-size:13px
 [data-k=U]{stroke:#ffbc46;opacity:.82}[data-k=U]+path{stroke:#503715;stroke-width:69}[data-k=U]+path+path{fill:#2a1705;stroke:#ffe188;stroke-width:32}
 button.decks[aria-pressed]{background:#0c1c28;color:#dfeaf2;border-color:#448d8a;font-weight:500}button.decks[aria-pressed]:hover{border-color:#66fbee}
 </style></head>
-<body><header><div class="row"><svg class="mark" viewBox="0 0 32 34" aria-hidden="true"><path fill="currentColor" d="M16 0 31 32 16 23 1 32Z"/><path fill="#102534" d="M16 9 21 23 16 20 11 23Z"/></svg><div><span class="eyebrow">Fluxfall &nbsp;/&nbsp; Zephyr</span><h1>District Atlas</h1></div><div class="tag"><small>Field survey &nbsp; 757</small><div class="note">162 districts · Offline</div></div></div>
+<body><header><div class="row"><svg class="mark" viewBox="0 0 32 34" aria-hidden="true"><path fill="currentColor" d="M16 0 31 32 16 23 1 32Z"/><path fill="#102534" d="M16 9 21 23 16 20 11 23Z"/></svg><div><span class="eyebrow">Fluxfall &nbsp;/&nbsp; Highwater</span><h1>District Atlas</h1></div><div class="tag"><small>Field survey &nbsp; 757</small><div class="note">350 districts · Offline</div></div></div>
 <div class="actions"><button id="help">Controls</button><button class="prime" id="pin">Compare +</button></div></header>
 <main><aside aria-label="District index"><div class="filters"><input id="q" type="search" placeholder="District or sector" aria-label="Search district, region or sector"><select id="zone" aria-label="Region"><option value="">All regions</option></select><select id="route" aria-label="Feature"><option value="">All routes</option></select><select id="order" aria-label="Sort"><option value="wave">Sector no.</option><option value="key">A to Z</option><option value="near">Cache dist.</option><option value="scan">Scan dist.</option></select></div>
 <div class="sub"><span id="results" aria-live="polite"></span><button id="clear">Clear filters</button></div><nav id="index" aria-label="Choose district"></nav></aside>
 <section id="work" aria-label="Survey desk"><div class="tools" id="toolbar"><div class="row"><button id="prev" aria-label="Previous district">←</button><button id="next" aria-label="Next district">→</button><span class="note" id="hint">Browse</span></div>
 <div class="row"><button id="less" aria-label="Zoom out">−</button><button id="zoom" title="Reset zoom and center">1×</button><button id="more" aria-label="Zoom in">+</button><button id="home">Reset view</button></div></div>
-<div id="empty" class="empty card" hidden><div><h2>No matching district</h2><p>Try a shorter name or clear the route and region filters.</p><button id="restart">Show all 162</button></div></div>
+<div id="empty" class="empty card" hidden><div><h2>No matching district</h2><p>Try a shorter name or clear the route and region filters.</p><button id="restart">Show all 350</button></div></div>
 <div id="cards"></div>
 <div class="legend" id="layers" aria-label="Map layers"></div>
 <div id="announce" role="status" class="sr"></div></section></main>
@@ -181,6 +237,10 @@ button.decks[aria-pressed]{background:#0c1c28;color:#dfeaf2;border-color:#448d8a
 <h3>Find a district</h3><p>Search by district, region or sector number. <kbd>/</kbd> focuses search. Arrow keys browse. <kbd>C</kbd> pins the current plan beside another, even across filters. Select the pinned row to swap sides. Press C again to close comparison. Both maps share a scale and center.</p>
 <h3>Explore</h3><p>Drag or use <kbd>W A S D</kbd> to pan after zooming. Use the wheel or <kbd>+ −</kbd> to zoom, <kbd>0</kbd> to center, <kbd>1–6</kbd> for layers. Scrub a time slider or use <kbd>[ ]</kbd> on the active map. <kbd>Esc</kbd> backs out.</p>
 <h3>Standard gamepad</h3><p>Press a button to connect. Use the right stick to scroll this guide. D-pad left/right browses, up/down changes route filter. A compares, B backs out. Triggers zoom, right stick pans, R3 centers. X cycles layer presets, Y resets filters, bumpers step the active timeline. L3 previews a reversed rail sweep. Menu opens this guide. Browser gamepad support varies.</p>
+<h3>Wildcoast wells</h3><p>In the field, press right on the D-pad or M to locate three wells marked W. Numbered squares are survey sites. In this preview the wells have numbers so you can follow each pulse. Enter each blue ring in any order. A narrowing amber ring gives 2.4 seconds of warning. Dodge the red pulse or stay outside it. Each well has its own 14-second cycle. Scrub the preview to see all three together. The timer pauses while your in-game map is open.</p>
+<h3>Rainfront currents</h3><p>Four pools pulse at different speeds. Follow the small rings or scrub the first 45 seconds to plan your opening. Step inside a bright ring while your feet are on the ground. You can claim one bonus per pool per pulse. The twin raised walks still provide cover between bursts.</p>
+<h3>Foyer tactics</h3><p>Crossrail starts with two pads. Pick one per wave by stepping inside its ring. Use V or L3 to preview the other choice. The colored box marks where the effect works. The route continues into the four-door hall where the field ends.</p>
+<h3>Waybell routes</h3><p>In the three Causeway regions, the numbered rings restore combat resources. Use the preview to follow a walkable path. The distance includes turns. Playback is accelerated. Swap order with V or L3 to reach the shield before the heal.</p>
 <h3>Reading the survey</h3><p>White arrow marks the start, facing up (+X). Grid spacing is 20 m, with 5 m subdivisions above 2× zoom. Pale walls, slate cover and shaded interiors come from the tactical map. Icons are enlarged for clarity. Doors and trees show selected landmarks only. Distances ignore walls. Scan stops appear from campaign sector 3 until claimed. Stand near one for 0.65 s, then use Map → LB or Q to claim.</p>
 <h3>Gyres</h3><p>In Expedition, climb to the gallery and jump through the three rings. The dashed gold gap is an optional sprint jump. Follow the rim to walk around it.</p><h3>Seed beds</h3><p>Aim and jump on an S to fire. Move out of the amber ring before it vents.</p><h3>Twin valves</h3><p>Press <kbd>N</kbd> or L3 here to change floors. Dashes outline the gallery overhead. Gold arrows point uphill. Caches and scan sites are downstairs. In combat open the map with D-pad right or M. R3 or N cycles floors. D-pad up or U pins the next valve. Approach its front, release aim and hold LT or right mouse while still. Both rewards share one choice each sector. Capped gains can convert to alloy or Sparks.</p>
 <h3>Sky Circuit</h3><p>Squares mark ground launchers. Stars mark decks 3.6 m above ground. Power-land on each deck once in a sector, in either order. Walk the ramps whenever you like. Only powered landings earn credit. Check progress on the map. Find unlocked finishes in Armory → Skins.</p>
@@ -193,16 +253,26 @@ button.decks[aria-pressed]{background:#0c1c28;color:#dfeaf2;border-color:#448d8a
 
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const data=JSON.parse($('#native').textContent), fmt=n=>String(n).padStart(2,'0');
-const routes={U:'Twin valves',E:'Seed beds',WIND:'Gyres',J:'Sky Circuit',A:'Rail sweep',I:'Ice lanes',V:'Shield transit',W:'Wind streets',L:'Pressure lanes',D:'Overlooks',N:'Street level'};
+const routes={FLOW:'Pulsing pools',U:'Twin valves',E:'Seed beds',WIND:'Gyres',BELLS:'Waybells',PADS:'Foyer tactics',J:'Sky Circuit',A:'Rail sweep',I:'Ice lanes',V:'Shield transit',W:'Wind streets',L:'Pressure lanes',D:'Overlooks',N:'Street level',WELLS:'Wildcoast wells'};
 const trophies=[['Festival Kite','1.2 s off evade'],['Pearl Tide','6% shield up to 15%'],['Sun Pear','10 mana'],['Orbits in Ink','1.5 s off your longest spell timer']];
 const prize=p=>trophies[Math.floor((p.id-104)/6)];
-const family=i=>i>=150?'Zephyr':i>=138?'Furnace':i>=128?'Cistern':i>=104?'Skyvault':i>=80?'Railhead':i>=64?'Whitecap':i>=52?'Longreach':i>=44?'Undertow':'';
+const flows=[
+ ['Water','#55e9ef','Recover 18 mana. Lightning jumps from wet targets, frost can freeze them and fire releases steam.'],
+ ['Ember','#ff9662','Take 1.55 seconds off your signature cooldown and draw lighter enemies into the flames.'],
+ ['Frost','#99c4ff','Raise your shield to at least 15.5% of maximum health and chill enemies.'],
+ ['Gale','#b6f889','Refresh dodge immediately. The pulse staggers lighter enemies, so dash out and counter.']
+];
+const family=i=>i<24?'Wildcoast':i>=192?'Rainfront':i>=180?'Crossrail':i>=162?'Causeway':i>=150?'Zephyr':i>=138?'Furnace':i>=128?'Cistern':i>=104?'Skyvault':i>=80?'Railhead':i>=64?'Whitecap':i>=52?'Longreach':i>=44?'Undertow':'';
 const nearest=points=>Math.min(...points.map(([x,y])=>Math.hypot(x,y)/100));
 for(const p of data){
  p.near=nearest(p.g.C);p.scan=p.sector<3?Infinity:nearest(p.g.Q);
- p.words=[p.name,p.zone,family(p.id),routes[p.route],...(prize(p)||[]),p.id>=150?'aerial gyres wind seals rings upper lower gallery ramp sprint jump flight':p.id>=138?'seed bed pellets harvest pressure upper lower canopy furnace glasshouse aim jump shield mana':p.g.U?'inlet gilded pearl tome spell starshard alloy gun weapon upper lower ramp sluice':''].join(' ').toLowerCase();
+ p.words=[p.name,p.zone,family(p.id),routes[p.route],...(prize(p)||[]),p.id<24?'mana shield pulse hazard bridges ramps '+['lava volcanic','water flood','island palms','desert dunes','stadium arena','hills pine'][p.g.t[0][0]]:p.id>=192?'pools flow towers channels overpass '+flows[p.g.u[0][0]].join(' '):p.id>=180?'crossrail switchback pads slow screen shield bolt foyer suppress gate':p.id>=162?'causeway bells waybells mana dodge shield health recharge':p.id>=150?'aerial gyres wind seals rings upper lower gallery ramp sprint jump flight':p.id>=138?'seed bed pellets harvest pressure upper lower canopy furnace glasshouse aim jump shield mana':p.g.U?'inlet gilded pearl tome spell starshard alloy gun weapon upper lower ramp sluice':''].join(' ').toLowerCase();
 }
 const key={
+ h:['1234','Pools','#80f5dd'],m:['◆','Towers','#ffa858'],l:['━','Walks','#d3bc68'],
+ e:['123','Wells','#8de4ff'],p:['◆','Landmarks','#92c5c7'],w:['≈','Shallows','#58d9eb'],y:['━','Ridges','#d6ba83'],
+ r:['12','Tactic pads','#ffcf88'],
+ j:['123','Waybells','#ffd37d'],
  U:['↗','Up ramp','#ffc46a'],X:['▱','Gallery','#60f4dc'],Y:['◇','Landmark','#a9c3d6'],
  J:['★','Upper pad','#ffcf78'],K:['□','Launch pad','#63f7ec'],
  C:['●','Caches','#d79fff'],S:['◇','Objectives','#ffb653'],Q:['✚','Scans','#60f4dc'],
@@ -213,7 +283,7 @@ const key={
 };
 const sets=['C','S','Q','D','G','R'];
 const glyph=k=>'<i aria-hidden="true" style="color:'+key[k][2]+'">'+key[k][0]+'</i>'+key[k][1];
-let focus=128,pin=null,items=[],mag=1,cx=0,cy=0,preset=0;
+let focus=data.find(p=>p.sector===1).id,pin=null,items=[],mag=1,cx=0,cy=0,preset=0;
 let off=new Set(),clocks={},held=null,reversed={};
 const stage=$('#cards'),guide=$('#guide');
 const attr=(n,key,val)=>n.setAttribute(key,String(val));
@@ -229,7 +299,7 @@ function filter(reset=true){
  items=data.filter(p=>(!q||(sector?+sector[1]===p.sector:p.words.includes(q)))&&(!z||z===p.zone)&&(!k||(k==='G'?p.g.G:p.route===k)));
  items.sort((a,b)=>(order==='key'?a.name.localeCompare(b.name):order==='wave'?0:a[order]-b[order])||a.sector-b.sector);
  if(!items.some(p=>p.id===focus)||reset||(focus===pin&&items.length>1))focus=(items.find(p=>p.id!==pin)||items[0])?.id??null;
- text('#results',items.length+' / 162');
+ text('#results',items.length+' / 350');
  $('#index').innerHTML=items.map(p=>'<button class="entry" data-id="'+p.id+'"><span class="num">'+fmt(p.sector)+'</span><span><b>'+p.name+'</b><small>'+p.zone+'</small></span></button>').join('');
  render();
 }
@@ -312,6 +382,7 @@ function valves(p){
 }
 const point=([a,b])=>b+','+(-a);
 const sym={
+ p:'<path d="M0-209 181-104 181 104 0 209 -181 104 -181-104Z" fill="#17313b"/><path d="M-78 0H78"/>',
  Y:'<path d="M0-254 254 0 0 254 -254 0Z" fill="#122b35"/>',
  J:'<path d="M0-300 81-96 301-96 126 50 185 270 0 142 -185 270 -126 50 -301-96 -81-96Z" stroke="#201614" stroke-width="44" fill="currentColor"/>',
  K:'<rect x="-151" y="-151" width="302" height="302" fill="#06262c"/>',
@@ -345,6 +416,17 @@ function chart(p){
    if(k==='A'||k==='I')out+='<g transform="translate('+point([x,y])+') rotate('+deg+')" stroke="'+ink+'" stroke-width="35"><path d="M0 '+width/2+'h'+Math.hypot(x-a,y-b)+'M0 '+(-width/2)+'h'+Math.hypot(x-a,y-b)+'"/></g>';
    else out+='<path transform="translate('+point([a,b])+') rotate('+deg+')" d="M0 0 -380 -178V178Z" fill="'+ink+'"/>';
  }
+ if(g.e){
+   for(const [x,y,a,b,width] of g.w||[]){
+     const ink=g.t[0][0]===0?'#f6814c':'#42d0e6';
+     out+='<path data-k="w" d="M'+point([x,y])+'L'+point([a,b])+'" stroke="'+ink+'" stroke-width="'+width+'" opacity=".47"/>';
+   }
+   for(const [x,y,a,b,width] of g.y){
+     const d='M'+point([x,y])+'L'+point([a,b]);
+     out+='<path data-k="y" d="'+d+'" stroke="#ddbd80" stroke-width="'+width+'" opacity=".23"/><path d="'+d+'" stroke="#e3c785" stroke-dasharray="48 125" stroke-width="558"/>';
+   }
+   for(const xy of g.p)out+=marker('p',xy);
+ }
  if(g.V)out+='<polygon data-k="V" points="'+g.V.map(point).join(' ')+'" fill="none" stroke="#80deff" stroke-width="70" stroke-dasharray="205 155"/>';
  if(g.J)out+='<path d="M'+point(g.J[0])+'L'+point(g.J[1])+'" stroke="#ffcf78" stroke-dasharray="115 95" stroke-width="50"/>';
  for(const k of 'MOPHTBFKJY')for(const xy of g[k]||[])out+=marker(k,xy);
@@ -355,13 +437,54 @@ function chart(p){
    out+='<g data-group="'+k+'">'+g[k].map(xy=>marker(k,xy)).join('')+'</g>'
  }
  if(g.Z)out+=valves(p);
+ if(g.h){
+   out+='<g data-group="R">';
+   const hue=flows[g.u[0][0]][1];
+   for(const [x,y,u,v,w] of g.l)out+='<path data-k="l" stroke="#d3bc68" stroke-opacity=".24" stroke-width="'+w+'" d="M'+point([x,y])+'L'+point([u,v])+'"/>';
+   g.m.forEach((xy,i)=>{
+     out+='<g data-k="m" transform="translate('+point(xy)+')"><title>Cover tower '+(i+1)+'</title><path d="M0 -249L249 0L0 249L-249 0Z" stroke="#ffd28a" stroke-width="41" fill="#443b32"/></g>';
+   });
+   g.h.forEach((xy,i)=>{
+     out+='<g data-k="h" transform="translate('+point(xy)+')"><title>'+flows[g.u[0][0]][0]+' pool '+(i+1)+'</title><circle r="512" stroke="'+hue+'" stroke-width="40" fill="#10222f"/><g style="transform:scale(var(--scale))"><text text-anchor="middle" y="159" font-weight="800" style="font-size:450px" fill="#ffffff">'+(i+1)+'</text></g></g>';
+   });
+   out+='</g>';
+ }
+ if(g.r){
+   out+='<g data-group="R">';
+   g.r.forEach((xy,i)=>{
+     const hue=i?'#64dcff':'#ffc570',what=i?'2   Screen':'1   Slow';
+     out+='<g data-k="r" transform="translate('+point(xy)+')"><title>'+what+'</title><g style="transform:scale(var(--scale))"><circle r="314" fill="#101d29" stroke="'+hue+'" stroke-width="61"/><text text-anchor="middle" y="163" font-weight="800" style="font-size:460px" fill="'+hue+'">'+(i+1)+'</text></g></g>';
+   });
+   out+='</g>'
+ }
+ if(g.e){
+   out+='<g data-group="R">';
+   g.e.forEach((xy,i)=>{
+     out+='<g data-k="e" transform="translate('+point(xy)+')"><title>Well '+(i+1)+'</title><g style="transform:scale(var(--scale))"><circle r="311" fill="#0b2330" stroke="#94ecff" stroke-width="56"/><text text-anchor="middle" y="165" font-weight="800" style="font-size:464px" fill="#c5f9ff">'+(i+1)+'</text></g></g>';
+   });
+   out+='</g>';
+ }
+ if(g.j){
+   out+='<g data-group="R">';
+   g.j.forEach((xy,i)=>{
+     const hue=['#64dcff','#68ffa2','#ffd37a'][i],what=['Mana and dodge','Heal','Shield and power'][i];
+     out+='<g data-k="j" transform="translate('+point(xy)+')"><title>'+what+'</title><g style="transform:scale(var(--scale))"><circle r="323" fill="#101d29" stroke="'+hue+'" stroke-width="62"/><text text-anchor="middle" y="163" font-weight="800" style="font-size:460px" fill="'+hue+'">'+(i+1)+'</text></g></g>';
+   });
+   out+='</g>'
+ }
  return out+'<path class="start" d="M0 -342L274 230 0 142 -274 230Z" stroke="#071521" stroke-width="68" fill="white" stroke-linejoin="round" style="transform:scale(var(--scale))"/></svg>'
+}
+function wells(p){
+ const gifts=['4 s off Nova','4 s off Heal','9% health','a ready dodge','5 s off your hero timer','5 s off your pet timer'];
+ return '<b>Bank three blue wells</b><p>Enter any blue ring for 22 mana and '+gifts[p.g.t[0][0]]+'. Visit all three for a shield. They recharge after 25 kills.</p><p>Leave on amber. Dodge the red pulse to save 12 mana.</p>';
 }
 function reward(p){
  const [skin,effect]=prize(p);
  return '<b>'+skin+'</b><p>Face a star from a square and press A or Space. Launch again to cross. Each deck gives 30 weapon XP and '+effect+' once per sector. Finish two different '+p.zone+' routes for this skin.</p>'
 }
 const tips={
+ PADS:['Choose a foyer defense','Cross 1 to slow regular enemies. Cross 2 to stop eight ordinary bolts aimed at you. Stay in the box to use your screen. Each effect lasts up to 24 seconds. Select a new pad next wave. V or L3 changes your preview.'],
+ BELLS:['Ring all three waybells','Cross 1 for 30 mana and a ready dodge. Take 2 for 25% health or 3 for a shield and 6 s off power recovery. Finish both for full mana. The bells reset after 30 more kills. Preview either route with V or L3.'],
  WIND:['Find three gyres','In Expedition, take the ramps and jump through each marked ring. Sprint and jump across the gold dashes, or follow the longer gallery. All three are reachable on foot.'],
  E:['Release a seed volley','Find an S on either level. Stand on it and aim as you jump to send five seeds toward enemies. Clear the amber ring within 2.56 seconds or lose up to 18 shield, then mana if needed. Each bed recharges in 15 seconds.'],
  A:['Turn the sweep','Sprint through either green ring on warning to stun exposed ground troops. Jump the sweep to avoid a 0.65 s slowdown. First warning starts early.'],
@@ -372,6 +495,10 @@ const tips={
  D:['Check the high line','Look for the yellow triangles. Use the stairs to gain a longer sightline and identify a second way down.'],
  N:['Route the block','Look for breaks between pale walls. Plan a route past a cache, using shaded buildings to separate sightlines.']
 };
+function flowTip(p){
+ const [type,tone,detail]=flows[p.g.u[0][0]];
+ return '<b style="color:'+tone+'">'+type+' · 1.8 s pulse</b><p>'+detail+'</p><p>Cross a lit pool on foot. One charge per pulse.</p>';
+}
 function selector(p){
  if(!p.g.U)return '';
  return '<button class="decks" title="Switch floor · N or L3" aria-label="View upper floor of '+p.name+'" aria-pressed="'+decks.has(p.id)+'"><span>Lower</span><span>Upper +5.12 m</span><small>N / L3</small></button>';
@@ -380,16 +507,16 @@ function sluice(){
  return '<b>Two valves, one reward</b><p>Start at <em>I · Inlet</em> downstairs. To turn a wheel, stand still and hold aim for 1.1 s.</p><p><strong>G · Lower</strong> gives your gun 180–450 XP and 12 alloy.</p><p><strong>P · Upper</strong> grants a legendary tome, +4 rank and 80–200 XP for your left spell.</p>';
 }
 function card(p,fixed){
- const g=p.g,k=p.route,period=k==='J'?4.8:k==='A'?32:k==='I'?22:k==='V'?g.E[0][0]:0;
+ const g=p.g,k=p.route,period=k==='FLOW'?45:k==='WELLS'?14:k==='PADS'?6:k==='BELLS'?9:k==='J'?4.8:k==='A'?32:k==='I'?22:k==='V'?g.E[0][0]:0;
  const head=(fixed?'PINNED':'SECTOR')+' '+fmt(p.sector)+' &nbsp;/&nbsp; '+routes[k];
  const familyName=family(p.id),sub=(familyName?familyName+' · ':'')+p.zone;
- const legend=[...'UXYJKAIVLWFPTBHOM'].filter(t=>g[t]).map(t=>'<span class="item">'+glyph(t)+'</span>').join('');
+ const legend=[...'hmlepwyrjUXYJKAIVLWFPTBHOM'].filter(t=>g[t]).map(t=>'<span class="item">'+(t==='w'&&g.t[0][0]===0?'<i aria-hidden="true" style="color:#f6814c">≈</i>Lava grates':glyph(t))+'</span>').join('');
  let clock='';
  if(period){
-  if(clocks[p.id]===undefined)clocks[p.id]=k==='J'?0.1:k==='A'?6:k==='I'?13:5;
-  clock='<div class="clock"><span class="phase"></span><output></output><input type="range" min="0" max="'+(period-.1).toFixed(1)+'" step=".1" value="'+clocks[p.id]+'" aria-label="'+p.name+' cycle in seconds"><button class="play">Play</button>'+(k==='A'||k==='J'?'<button class="reverse" aria-pressed="'+!!reversed[p.id]+'" title="Switch direction">'+(k==='J'?'Other side':'Reversed')+'</button>':'<span class="note">Loop '+period+' s</span>')+'</div>'
+  if(clocks[p.id]===undefined)clocks[p.id]=k==='FLOW'||k==='WELLS'||k==='BELLS'||k==='PADS'?0:k==='J'?0.1:k==='A'?6:k==='I'?13:5;
+  clock='<div class="clock"><span class="phase"></span><output></output><input type="range" min="0" max="'+(period-.1).toFixed(1)+'" step=".1" value="'+clocks[p.id]+'" aria-label="'+p.name+' cycle in seconds"><button class="play">Play</button>'+(k==='A'||k==='J'||k==='BELLS'||k==='PADS'?'<button class="reverse" aria-pressed="'+!!reversed[p.id]+'" title="Switch direction">'+(k==='PADS'?'Other pad':k==='BELLS'?'Swap order':k==='J'?'Other side':'Reversed')+'</button>':'<span class="note">Loop '+period+' s</span>')+'</div>'
  }
- return '<article class="card" data-top="'+decks.has(p.id)+'" data-plan="'+p.id+'"><div class="plot">'+chart(p)+'<span class="heading"></span></div><div class="detail"><div><span class="eyebrow">'+head+'</span><h2>'+p.name+'</h2><p class="region">'+sub+'</p>'+selector(p)+'</div><div class="metrics"><span><b>'+p.near.toFixed(1)+' m</b><small>Nearest cache</small></span><span><b>'+(isFinite(p.scan)?p.scan.toFixed(1)+' m':'From S3')+'</b><small>Nearest scan</small></span></div><div class="tip">'+(k==='U'?sluice():k==='J'?reward(p):'<b>'+tips[k][0]+'</b><p>'+tips[k][1]+'</p>')+'</div>'+clock+'<div class="key">'+legend+'</div><div class="note">▲ Start faces up &nbsp; · &nbsp; 20 m main grid<br>Pale walls &nbsp; · &nbsp; Shaded rooms</div></div></article>'
+ return '<article class="card" data-top="'+decks.has(p.id)+'" data-plan="'+p.id+'"><div class="plot">'+chart(p)+'<span class="heading"></span></div><div class="detail"><div><span class="eyebrow">'+head+'</span><h2>'+p.name+'</h2><p class="region">'+sub+'</p>'+selector(p)+'</div><div class="metrics"><span><b>'+p.near.toFixed(1)+' m</b><small>Nearest cache</small></span><span><b>'+(isFinite(p.scan)?p.scan.toFixed(1)+' m':'From S3')+'</b><small>Nearest scan</small></span></div><div class="tip">'+(k==='FLOW'?flowTip(p):k==='U'?sluice():k==='WELLS'?wells(p):k==='J'?reward(p):'<b>'+tips[k][0]+'</b><p>'+tips[k][1]+'</p>')+'</div>'+clock+'<div class="key">'+legend+'</div><div class="note">▲ Start faces up &nbsp; · &nbsp; 20 m main grid<br>Pale walls &nbsp; · &nbsp; Shaded rooms</div></div></article>'
 }
 function render(){
  const none=focus===null,dual=pin!==null&&pin!==focus&&!none;
@@ -431,7 +558,7 @@ function flip(c){
  const id=c.closest('article').dataset.plan;
  reversed[id]=!reversed[id];attr(c.querySelector('.reverse'),'aria-pressed',reversed[id]);
  const time=clocks[id];
- if(data[id].route==='J'){tick(c,time);return}
+ if(['J','BELLS','PADS','FLOW'].includes(data[id].route)){tick(c,time);return}
  tick(c,time%16>=8&&time%16<11?time:time>=16?25.5:9.5)
 }
 function tick(c,s){
@@ -441,7 +568,61 @@ function tick(c,s){
  c.querySelector('output').textContent=t.toFixed(1)+' s';
  const ring=(xy,r,color)=>'<circle cx="'+xy[1]+'" cy="'+(-xy[0])+'" r="'+r+'" fill="'+color+'" fill-opacity=".24" stroke="'+color+'" stroke-width="54"/>';
  let status='',svg='';
- if(k==='J'){
+ if(k==='FLOW'){
+   const wave=p.id-192,live=[],color=flows[g.u[0][0]][1];
+   let soon=20,lead=0;
+   g.h.forEach((xy,i)=>{
+     const duration=8.5+.5*((wave+i)%4);
+     const tau=Math.round(((t+1.85*i+.29*(wave%7))%duration)*1e6)/1e6%duration;
+     const entry=a.querySelectorAll('[data-k="h"]')[i];
+     const open=tau<1.8;
+     entry.dataset.open=open?'1':'0';
+     entry.querySelector('circle').setAttribute('fill',open?color:'#142b36');
+     entry.querySelector('text').setAttribute('fill',open?'#06141f':color);
+     if(open){svg+=ring(xy,560+123*tau,color);live.push(i+1)}
+     else if(tau>duration-1.55)svg+=ring(xy,625+180*(duration-tau),'#ffdb72');
+     if(duration-tau<soon){soon=duration-tau;lead=i+1}
+   });
+   status=live.length?'Open · '+live.join(' + '):'Pool '+lead+' in '+soon.toFixed(1)+' s';
+ }else if(k==='WELLS'){
+   const cues=[];
+   g.e.forEach((xy,i)=>{
+     const tau=(t+period*i/3)%period,alert=tau>=10-1e-7,red=tau>=12.4-1e-7;
+     const tone=red?'#ff6241':alert?'#ffd06a':'#81eaff';
+     const node=a.querySelectorAll('[data-k=e]')[i];
+     node.querySelector('circle').setAttribute('stroke',tone);
+     const marker=node.querySelector('text');marker.setAttribute('fill',tone);
+     marker.textContent=red?'×':alert?'!':String(i+1);
+     const warning=Math.min(1,Math.max(0,(tau-10)/2.4));
+     svg+=ring(xy,red?610:alert?760-warning*289:422,tone);
+     if(alert)cues.push((i+1)+(red?' · Dodge':' · Exit in '+Math.max(0,12.4-tau).toFixed(1)+' s'));
+   });
+   status=cues[0]||'All wells blue';
+ }else if(k==='BELLS'||k==='PADS'){
+   const pads=k==='PADS',rev=!!reversed[p.id];
+   const legs=pads?(rev?[g.c,g.d]:[g.a,g.b]):[g.a,rev?g.c:g.b,rev?[...g.d].reverse():g.d];
+   const distance=(u,v)=>Math.hypot(v[0]-u[0],v[1]-u[1]);
+   const length=list=>list.slice(1).reduce((v,to,i)=>v+distance(list[i],to),0);
+   const index=Math.floor(t/3),line=legs[index];
+   let offset=length(line)*Math.min(1,(t%3)/2.45),travel=offset;
+   status=['1   Mana',rev?'3   Shield':'2   Heal',rev?'2   Heal':'3   Shield'][index];
+   if(pads){
+     status=rev?'2   Screen':'1   Slow';
+     const [[west,left],[east,right]]=g.f,hue=rev?'#64dcff':'#ffc570';
+     svg+='<rect data-foyer="true" x="'+left+'" y="'+(-east)+'" width="'+(right-left)+'" height="'+(east-west)+'" stroke="'+hue+'" fill="'+hue+'" fill-opacity="'+(t>2.45?'.21':'.06')+'" stroke-width="68" stroke-dasharray="104 57"/>';
+   }
+   for(let i=0;i<legs.length;i++){
+     const active=i===index,ink=active?'#ffdf94':i<index?'#77ffc3':'#a0bfd4';
+     if(i<index)travel+=length(legs[i]);
+     svg+='<polyline fill="none" stroke-width="'+(active?101:57)+'" stroke="'+ink+'" stroke-dasharray="'+(active?'none':'134 94')+'" points="'+legs[i].map(point).join(' ')+'"/>';
+   }
+   for(let i=1;i<line.length;i++){
+     const a=line[i-1],b=line[i],d=distance(a,b);
+     if(offset>d&&i<line.length-1){offset-=d;continue}
+     svg+=ring(a.map((v,j)=>v+(b[j]-v)*Math.min(1,offset/Math.max(d,.001))),195,'#ffffff');break
+   }
+   c.querySelector('output').textContent=(travel/100).toFixed(0)+' m';
+ }else if(k==='J'){
    const from=reversed[p.id]?1:0,leg=t>=2.4,phase=t%2.4,span=Math.sqrt(8*388/980);
    const start=leg?g.J[from]:g.K[from],finish=g.J[leg?1-from:from],pos=Math.min(1,phase/span);
    status=phase<.51?(leg?'Launch across':'Launch to deck'):pos<1?(leg?'Crossing':'Ascending'):leg?'Route complete':'Turn to cross';
@@ -568,4 +749,4 @@ filter(false);requestAnimationFrame(frame);
 '''
     output.parent.mkdir(exist_ok=True,parents=True)
     output.write_bytes(template.replace('@@DATA@@',data()).encode())
-    print('Atlas 162 · wrote',output)
+    print('Atlas 350 · wrote',output)

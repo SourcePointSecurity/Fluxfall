@@ -1,6 +1,8 @@
 #include "OutputCabinet.h"
 #include "Field.h"
 #include "HudLayout.h"
+#include "ScopeMap.h"
+#include "ScopeGoals.h"
 #include "GameFramework/PlayerController.h"
 #include "InputKeyEventArgs.h"
 #include "UnrealClient.h"
@@ -12,6 +14,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxCampaignHudTest,"Flux.Launch.CombatHUD",
     EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter)
 bool FFluxCampaignHudTest::RunTest(const FString&)
 {
+    TestEqual(TEXT("Scope geometry, headings and stacked alerts"),ScopeMap::Check(),0);
+    TestEqual(TEXT("Live mission and route priority"),ScopeGoals::Check(),0);
     using namespace OutputDesk;
     FBoard Board;
     Board.Applied.Compact=-1;
@@ -44,6 +48,7 @@ void FluxCombatHudTrial(AField& F,float Previous)
 {
 #if !UE_BUILD_SHIPPING
     if(!F.Test||!F.TrialMode)return;
+    if(FParse::Param(FCommandLine::Get(),TEXT("FluxScopeMap"))){ScopeMap::Trial(F,Previous);return;}
     auto& Panel=F.OutputCab;
     auto* PC=CastChecked<APlayerController>(F.GetController());
     const auto Device=FInputDeviceId::CreateFromInternalId(0);

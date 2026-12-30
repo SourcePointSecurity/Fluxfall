@@ -76,11 +76,12 @@ namespace QuickControl
   if(K==EKeys::S)return 16;
   if(K==EKeys::D)return 32;
   if(K==EKeys::LeftShift)return 64;
+  if(K==EKeys::RightShift)return 128;
   return 0;
  }
  static int HeldKeys(APlayerController& PC){
   int Mask=0;
-  for(const auto& Key:{EKeys::LeftMouseButton,EKeys::RightMouseButton,EKeys::W,EKeys::A,EKeys::S,EKeys::D,EKeys::LeftShift})
+  for(const auto& Key:{EKeys::LeftMouseButton,EKeys::RightMouseButton,EKeys::W,EKeys::A,EKeys::S,EKeys::D,EKeys::LeftShift,EKeys::RightShift})
    if(PC.IsInputKeyDown(Key))Mask|=Bit(Key);
   return Mask;
  }
@@ -191,11 +192,13 @@ void FQuickdraw::Edit(AField& F,APlayerController& PC,bool Accept)
  const bool Fill=Tap(PC,EKeys::Gamepad_LeftShoulder,EKeys::V);
  if(int(Clear)+int(Enable)+int(Fill)+int(Accept)!=1)return;
  const int Old=P.QuickId(At);
+ const TCHAR* R3Action=P.Edges.Layout==1?TEXT("opens Crew"):P.Edges.Layout==2?TEXT("casts Nova"):TEXT("strikes");
  if(Enable){
   Confirm=0;
   if(!P.QuickEnabled&&!P.QuickSlots.ContainsByPredicate([](int V){return V>=0;}))P.QuickFill(Candidate);
   P.QuickEnabled=!P.QuickEnabled;
-  Notice=P.QuickEnabled?TEXT("Enabled. R3 opens Quickdraw. Use D-pad Left or H for Crew."):TEXT("Disabled. R3 opens Crew again. Slots retained.");
+  Notice=P.QuickEnabled?FString::Printf(TEXT("R3 opens Quickdraw. LT + R3 %s. H opens Crew."),R3Action):
+   FString::Printf(TEXT("Quickdraw off. Slots retained. R3 %s."),R3Action);
  }else if(Fill){
   Confirm=0;
   const int N=P.QuickFill(Candidate);
@@ -213,7 +216,9 @@ void FQuickdraw::Edit(AField& F,APlayerController& PC,bool Accept)
   }
   Confirm=0;
   if(!P.QuickAssign(At,Clear?INDEX_NONE:Candidate))return;
-  Notice=Clear?(P.QuickEnabled?TEXT("Slot cleared. Gun retained."):TEXT("Slot cleared. Quickdraw off. R3 opens Crew.")):TEXT("Assigned. Pins and Y / Q cycling are unchanged.");
+  if(!Clear)Notice=TEXT("Assigned. Tap Y or press Q to cycle guns. Pins stay unchanged.");
+  else if(P.QuickEnabled)Notice=TEXT("Slot cleared. Gun retained.");
+  else Notice=FString::Printf(TEXT("Slot cleared. Gun retained. Quickdraw off. R3 %s."),R3Action);
  }
  if(!F.Practice){F.Store();if(F.SaveFail)Notice=TEXT("Save failed. Retry before leaving this session.");}
  Cue(F,170,.5f);

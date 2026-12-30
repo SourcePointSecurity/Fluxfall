@@ -66,7 +66,13 @@ void FluxReserveTrial(AField& F,float Previous)
   if(!Check(!F.Ready&&!F.Journey.Screen.Open&&F.Trek.Mode(F)&&P.Wave==1&&P.CampaignSeed==758&&
      P.Owned.Num()==2&&!P.Kills&&P.SaveRevision()==0,TEXT("Blank transient Expedition"))){End(false);return;}
   V.Journey=F.P.Get();
-  P.Level=1000;P.Wave=321;P.TrekPaid=80;P.TrekHall=P.TrekLane=P.TrekReserve=0;P.TrekGun=-1;
+  // Discovery must offer the very last weapon at its unlock threshold.
+  // Check the boundary on both sides before dealing a Reserve hand.
+  P.Level=P.Gun(Drop).Unlock-1;
+  if(!Check(!P.CanFind(Drop),TEXT("Final firearm stays locked before its threshold"))){End(false);return;}
+  ++P.Level;
+  if(!Check(P.CanFind(Drop),TEXT("Final firearm is eligible at its threshold"))){End(false);return;}
+  P.Wave=321;P.TrekPaid=80;P.TrekHall=P.TrekLane=P.TrekReserve=0;P.TrekGun=-1;
   P.Equipped=0;P.Owned.Reset();P.BossKills=80;P.Shards=20;
   for(int I=0;I<Drop;++I)if(P.CanFind(I))P.Owned.Add(I);
   P.Rolls[1].Favorite=P.Rolls[Pin].Favorite=true;

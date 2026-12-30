@@ -1,7 +1,9 @@
 #include "OperatorPaths.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "Hero.h"
 #include "AudioFX.h"
+#include "AcousticBank.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
@@ -21,7 +23,7 @@ const TCHAR* FOperatorPaths::Label(int H,int N)
 {
  if(!SlipPaths::ValidHero(H)||!SlipPaths::ValidNode(N))return TEXT("None");
  const auto& D=SlipPaths::Deck[H];
- return N<2?D.Gates[N].Name:N<4?D.Styles[N-2].Name:D.Finals[N-4].Name;
+ return N<2?D.Gates[N].Name:N<4?D.Styles[N-2].Name:N<6?D.Finals[N-4].Name:N==6?D.Action:SlipPaths::Second[H].Name;
 }
 const TCHAR* FOperatorPaths::Choice(int H,int Code,int Row)
 {
@@ -98,9 +100,9 @@ namespace PathCombat
    case EGift::Flash:case EGift::Scorch:{
     const FVector Here=F.GetActorLocation();
     for(auto& B:F.Bots){
-     if(B.HP<=0||B.Boss()||FVector::Dist(Here,B.At(102))>(Gift==EGift::Flash?500:600)||!Sight(F,Here,B.At(102)))continue;
+     if(B.HP<=0||B.Boss()||FVector::Dist(Here,FluxWeakspot::Center(B,102))>(Gift==EGift::Flash?500:600)||!Sight(F,Here,FluxWeakspot::Center(B,102)))continue;
      if(Gift==EGift::Flash)Interrupt(B,.85f);else Ignite(F,B);
-     F.TraceLight(Here,B.At(102),Gift==EGift::Flash?1:0,1.4f,.13f);
+     F.TraceLight(Here,FluxWeakspot::Center(B,102),Gift==EGift::Flash?1:0,1.4f,.13f);
     }
     break;
    }
@@ -125,6 +127,7 @@ namespace PathCombat
   }
   bool Plan(AField& F,int Hero,FVector Site){
    H=Hero;Here=Center=F.GetActorLocation();
+   if(H<0||H>=OperatorRules::First)return false;
    const FVector Aim=F.GetControlRotation().Vector();
    const bool Remote=H==Crew::Rill||H==7||H==9||H==11||H==Crew::Echo||H==Crew::Vale;
    if(Remote){
@@ -135,7 +138,7 @@ namespace PathCombat
    if(H==2){
     float Best=.84f;bool Found=false;
     for(const auto& B:F.Bots){
-     const FVector At=B.At(108),D=At-Here;
+     const FVector At=FluxWeakspot::Center(B,108),D=At-Here;
      const float Facing=float(Aim|D.GetSafeNormal());
      if(!B.Actor||B.HP<=0||Facing<Best||D.Size()>2400||!Sight(F,Here,At))continue;
      Best=Facing;Center=At;Found=true;
@@ -144,10 +147,10 @@ namespace PathCombat
    }
    static constexpr int Counts[]={3,6,5,6,0,2,0,5,5,6,1,5,4,2,1,4,0,0,4,3,2,4};
    static constexpr int Distances[]={2600,500,500,900,0,1800,0,700,900,700,3000,600,700,800,1600,600,0,0,3600,1800,2500,700};
-   static_assert(UE_ARRAY_COUNT(Counts)==SlipPaths::Heroes&&UE_ARRAY_COUNT(Distances)==SlipPaths::Heroes);
+   static_assert(UE_ARRAY_COUNT(Counts)==OperatorRules::First&&UE_ARRAY_COUNT(Distances)==OperatorRules::First);
    Limit=Counts[H];Required=H!=1&&H!=9&&H!=Crew::Ferris&&H!=Crew::Vale;
    for(const auto& B:F.Bots){
-    const FVector At=B.At(108),D=At-Center;
+    const FVector At=FluxWeakspot::Center(B,108),D=At-Center;
     if(!B.Actor||B.HP<=0||D.Size()>Distances[H]||!Sight(F,Here,At))continue;
     if((H==2||Remote)&&!Sight(F,Center,At))continue;
     if(H==Crew::Rill&&FMath::PointDistToSegment(At,Here,Center)>305.)continue;
@@ -186,7 +189,7 @@ namespace PathCombat
     if(!Keys[I].IsValid())continue;
     const int K=F.Bots.IndexOfByPredicate([&](const FHostile& B){return Keys[I].Get()==B.Actor&&B.HP>0;});
     if(K==INDEX_NONE)continue;
-    const FVector At=F.Bots[K].At(108);
+    const FVector At=FluxWeakspot::Center(F.Bots[K],108);
     if(FVector::Dist(Center,At)>1)F.TraceLight(Center,At,Hue,3,.15f);
     F.Burst(At,6,Hue==1||Hue==4);
     if(H==Crew::Suri)F.Magic.Mana=FMath::Min(F.Magic.MaxMana,F.Magic.Mana+6.f);
@@ -215,7 +218,9 @@ namespace PathCombat
 void FOperatorPaths::Cancel()
 {
  Window.Clear();Site=FVector::ZeroVector;Due=SlipPaths::EGift::None;
+ Action=FPathAction{};HadShell=NetCaught=false;
  Result.Reset();ResultUntil=0;Active=Confirm=false;Notice.Reset();Node=0;
+ Suggestion=INDEX_NONE;Across=Flick={};FocusAt=0;ChosenAt=-5;
 }
 
 void FOperatorPaths::Begin(AField& F)
@@ -234,9 +239,11 @@ void FOperatorPaths::Begin(AField& F)
 void FOperatorPaths::Signal(AField& F,SlipPaths::EGoal Goal)
 {
  if(!PathCombat::Live(F)||!Window.Alive(F.P->Hero,F.Age))return;
+ if(Window.Hero==6&&Goal==SlipPaths::EGoal::Net)NetCaught=true;
  const auto Event=Window.Signal(F.P->Hero,F.Age,Goal,Window.Serial);
  if(Event==SlipPaths::ESignal::Ready){
-  FluxWorldSound(F.GetWorld(),116,F.GetActorLocation(),.30f,1500.f);
+  if(SlipPaths::Other(Window.Code))FluxSoundAtGain(F.GetWorld(),FluxAcoustic::PathReady,.53f);
+  else FluxWorldSound(F.GetWorld(),116,F.GetActorLocation(),.30f,1500.f);
  }else if(Event==SlipPaths::ESignal::Reward){
   // Run the finisher after the shot guard restores the real held gun.
   Due=SlipPaths::Deck[Window.Hero].Finals[SlipPaths::Pick(Window.Code,2)-1].Gift;
@@ -288,12 +295,31 @@ void FOperatorPaths::OnSpell(AField& F)
 bool FOperatorPaths::Release(AField& F)
 {
  if(!PathCombat::Live(F)||!Window.Alive(F.P->Hero,F.Age)||Window.Phase!=SlipPaths::EPhase::Armed)return false;
+ if(SlipPaths::Other(Window.Code)||OperatorRules::Valid(Window.Hero)){
+  FPathAction Candidate;
+  Candidate.OperatorAlternate=SlipPaths::Other(Window.Code);
+  FString Why;
+  if(!Candidate.Build(F,Window.Hero,Site,HadShell,NetCaught,Why)){
+   Result=Why.IsEmpty()?TEXT("Try a different angle"):Why;ResultUntil=F.Age+.7f;
+   FluxSoundAtGain(F.GetWorld(),FluxAcoustic::PathBlocked,.36f);
+   return true;
+  }
+  if(!Window.Spend(F.P->Hero,F.Age))return true;
+  const int H=Window.Hero,Style=SlipPaths::Pick(Window.Code,1);
+  Result=SlipPaths::ActionName(H,Window.Code);ResultUntil=F.Age+.88f;
+  Action=MoveTemp(Candidate);
+  Action.Start(F);
+  if(Style)PathCombat::Grant(F,SlipPaths::Deck[H].Styles[Style-1].Gift);
+  FluxSoundAtGain(F.GetWorld(),FluxAcoustic::PathCast,.54f);
+  return true;
+ }
  PathCombat::FVolleyPlan Plan;
  const bool NewPilot=Window.Hero==Crew::Juno||Window.Hero==Crew::Cairn;
  if(Window.Hero==Crew::Rill)Site=F.Firefly.Fox+FVector(0,0,86);
  if(NewPilot?!F.Furnace.CanFollow(F,Window.Hero):!Plan.Plan(F,Window.Hero,Site)){
   Result=Window.Hero==Crew::Kest?TEXT("Get within 7 m"):Window.Hero==Crew::Rill?TEXT("Line up a foe with the fox's last position"):Window.Hero==7||Window.Hero==9||Window.Hero==11||Window.Hero==Crew::Echo||Window.Hero==Crew::Vale?TEXT("Get a clear view of the site"):TEXT("Aim at a visible foe");
   ResultUntil=F.Age+.7f;
+  FluxSoundAtGain(F.GetWorld(),FluxAcoustic::PathBlocked,.36f);
   return true;
  }
  if(!Window.Spend(F.P->Hero,F.Age))return true;
@@ -307,13 +333,16 @@ bool FOperatorPaths::Release(AField& F)
 }
 void FOperatorPaths::Step(AField& F)
 {
- if(!PathCombat::Live(F)||F.P->Hero!=Window.Hero)return;
+ if(!PathCombat::Live(F))return;
+ Action.Step(F);
+ if(F.P->Hero!=Window.Hero)return;
  // Rill uses the same command to recall first. Give a full follow-up
  // window after the fox returns, including a max-duration auto-return.
  if(Window.Hero==Crew::Rill&&Window.Phase==SlipPaths::EPhase::Armed&&F.Firefly.Active())Window.Until=F.Age+4.f;
  if(Due!=SlipPaths::EGift::None){
   const auto Award=Due;Due=SlipPaths::EGift::None;
   PathCombat::Grant(F,Award);
+  FluxSoundAtGain(F.GetWorld(),FluxAcoustic::PathFinish,.47f);
   Result=SlipPaths::Gift(Award);ResultUntil=F.Age+1.4f;
  }
  if(Window.Phase!=SlipPaths::EPhase::Off&&!Window.Alive(F.P->Hero,F.Age)){

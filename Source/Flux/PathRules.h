@@ -1,20 +1,30 @@
 #pragma once
 #include "CoreMinimal.h"
 
-// Codes are three base-3 digits (none / left / right), low digit first.
-// The first row powers the other two. Style and finish can be mixed freely.
+// Preserve each existing path code and its three choice digits. Only the
+// checked Alternate tag above the legacy range can select another action.
+// Opening, style and finish keep their original row numbers in saves.
 namespace SlipPaths
 {
- constexpr int Heroes=22,Rows=3,Nodes=6;
- constexpr int Need[Rows]={2,8,18};
- constexpr int Weight[Rows]={1,3,9};
+ constexpr int Heroes=48,Rows=4,Nodes=8,ActionRow=3,Alternate=0x2D00;
+ constexpr int Need[Rows]={2,8,18,2};
+ constexpr int Weight[3]={1,3,9};
  constexpr int Retain=-1;
  constexpr bool ValidHero(int H){return H>=0&&H<Heroes;}
  constexpr bool ValidNode(int N){return N>=0&&N<Nodes;}
- constexpr int Pick(int Code,int Row){return Row>=0&&Row<Rows&&Code>=0&&Code<27?(Code/Weight[Row])%3:0;}
+ constexpr int Visual(int Row){return Row==ActionRow?1:Row==1?2:Row==2?3:0;}
+ constexpr int StageRow(int At){return At==1?ActionRow:At==2?1:At==3?2:0;}
+ constexpr bool Shape(int Code){return (Code>=0&&Code<27)||(Code>=Alternate&&Code<Alternate+27);}
+ constexpr bool Other(int Code){return Shape(Code)&&(Code&Alternate)!=0&&((Code&~Alternate)%3)!=0;}
+ constexpr int Pick(int Code,int Row){
+  if(!Shape(Code)||Row<0||Row>=Rows)return 0;
+  const int Base=Code&~Alternate;
+  return Row==ActionRow?(Base%3?1+int(Other(Code)):0):(Base/Weight[Row])%3;
+ }
  constexpr int Clean(int Code,int Level){
   if(Level<Need[0]||!Pick(Code,0))return 0;
-  return Level>=Need[2]?Code:Level>=Need[1]?Code%9:Code%3;
+  const int Base=Code&~Alternate;
+  return (Level>=Need[2]?Base:Level>=Need[1]?Base%9:Base%3)|(Code&Alternate);
  }
  constexpr bool Legal(int Code){return Code>=0&&Clean(Code,Need[2])==Code;}
  constexpr bool Open(int Code,int Node,int Level){
@@ -24,15 +34,20 @@ namespace SlipPaths
   Code=Clean(Code,Level);
   if(!Open(Code,Node,Level))return Code;
   const int Row=Node/2;
+  if(Row==ActionRow)return Clear||!(Node%2)?Code&~Alternate:Code|Alternate;
   return Clean(Code+(int(Clear?0:1+Node%2)-Pick(Code,Row))*Weight[Row],Level);
  }
  constexpr int Move(int Node,int DX,int DY){
   const int N=ValidNode(Node)?Node:0;
-  return ((N/2+(DY>0?1:DY<0?2:0))%Rows)*2+((N+(DX!=0))%2);
+  return StageRow((Visual(N/2)+(DY>0?1:DY<0?Rows-1:0))%Rows)*2+((N+(DX!=0))%2);
  }
+ static_assert(Clean(26,18)==26&&Clean(26,8)==8&&Clean(26,2)==2&&Clean(26,1)==0);
+ static_assert(Write(26,7,18)==Alternate+26&&Write(Alternate+26,6,18)==26&&Write(Alternate+26,0,18,true)==0);
+ static_assert(!Legal(27)&&!Legal(Alternate)&&!Legal(Alternate+27)&&!Legal(0x101)&&!Legal(0x201)&&!Legal(-1));
+
  enum class EGoal:int {
   None,Hit,Swap,Guarded,Spell,Stunned,Crit,Burn,Reload,Marked,Dash,Close,Far,
-  Net,Aimed,Well,MovingCast,AirHit,AirCast,Kite,Linked,Loom,Bell,Steady,Burst,Heal,Parry,Crossing,Spin,Shell,Lure,Note,Ray,Jet
+  Net,Aimed,Well,MovingCast,AirHit,AirCast,Kite,Linked,Loom,Bell,Steady,Burst,Heal,Parry,Crossing,Spin,Shell,Lure,Note,Ray,Jet,Pulse
  };
  enum class EGift:int {
   None,Rack,Mana,Guard,Evade,Sprint,Purge,Mend,Dash,Spell,Heal,Nova,Flash,Erase,Scorch
@@ -136,7 +151,111 @@ namespace SlipPaths
   {TEXT("Breakout"),TEXT("Blast nearby foes. Sprint for 2.5s."),TEXT("Hit up to 4 foes all around you within 7 m."),
    {{TEXT("Full power"),EGoal::Jet,2},{TEXT("Takeoff"),EGoal::Dash,1}},
    {{TEXT("Fresh air"),EGift::Mana},{TEXT("Flyby"),EGift::Dash}},
-   {{TEXT("Evacuation"),EGoal::Close,EGift::Mend},{TEXT("Afterburner"),EGoal::Dash,EGift::Guard}}}
+   {{TEXT("Evacuation"),EGoal::Close,EGift::Mend},{TEXT("Afterburner"),EGoal::Dash,EGift::Guard}}},
+  {TEXT("Crosscut"),TEXT("Cross two rays through 5 foes."),TEXT("Aim within 24 m. Mark for 3s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Clean hit"),EGoal::Crit,1}},
+   {{TEXT("Guard plate"),EGift::Guard},{TEXT("Light step"),EGift::Dash}},
+   {{TEXT("Fresh mag"),EGoal::Reload,EGift::Dash},{TEXT("Quick step"),EGoal::Dash,EGift::Guard}}},
+  {TEXT("Anvil fall"),TEXT("Blast 5 foes within 5 m of impact."),TEXT("Aim within 24 m. Stun for 0.8s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Fresh mag"),EGoal::Reload,1}},
+   {{TEXT("Wound care"),EGift::Mend},{TEXT("Quick nova"),EGift::Nova}},
+   {{TEXT("Clean hit"),EGoal::Crit,EGift::Nova},{TEXT("Spell spark"),EGoal::Spell,EGift::Mend}}},
+  {TEXT("Rain song"),TEXT("Blast 5 foes within 5 m of impact."),TEXT("Aim within 24 m. Heal 5% HP."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("Spell spark"),EGoal::Spell,1}},
+   {{TEXT("Reservoir"),EGift::Mana},{TEXT("Clear mind"),EGift::Purge}},
+   {{TEXT("Quick step"),EGoal::Dash,EGift::Purge},{TEXT("New grip"),EGoal::Swap,EGift::Mana}}},
+  {TEXT("Wax seal"),TEXT("Chain a hit across 3 foes."),TEXT("Aim within 24 m. Mark for 3s."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("Steady sights"),EGoal::Aimed,2}},
+   {{TEXT("Fresh clip"),EGift::Rack},{TEXT("Quick weave"),EGift::Spell}},
+   {{TEXT("First burst"),EGoal::Hit,EGift::Spell},{TEXT("Steady sights"),EGoal::Aimed,EGift::Rack}}},
+  {TEXT("Dry dock"),TEXT("Pull 4 foes toward impact."),TEXT("Aim within 24 m. Stun for 0.8s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Close ranks"),EGoal::Close,2}},
+   {{TEXT("Stun wave"),EGift::Flash},{TEXT("Fresh clip"),EGift::Rack}},
+   {{TEXT("Spell spark"),EGoal::Spell,EGift::Rack},{TEXT("Close ranks"),EGoal::Close,EGift::Flash}}},
+  {TEXT("Snap turn"),TEXT("Push 4 foes away from impact."),TEXT("Aim within 24 m. Sprint for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Quick step"),EGoal::Dash,1}},
+   {{TEXT("Light step"),EGift::Dash},{TEXT("First aid"),EGift::Heal}},
+   {{TEXT("Fresh mag"),EGoal::Reload,EGift::Heal},{TEXT("Quick step"),EGoal::Dash,EGift::Dash}}},
+  {TEXT("Night teeth"),TEXT("Fan three lines through 5 foes."),TEXT("Aim within 24 m. Burn for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("First burst"),EGoal::Hit,2}},
+   {{TEXT("Safe circle"),EGift::Erase},{TEXT("Quick dodge"),EGift::Evade}},
+   {{TEXT("Clean hit"),EGoal::Crit,EGift::Evade},{TEXT("Spell spark"),EGoal::Spell,EGift::Erase}}},
+  {TEXT("Hot rivet"),TEXT("Focus a heavy shot on one foe."),TEXT("Aim within 24 m. Mark for 3s."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("Fresh mag"),EGoal::Reload,1}},
+   {{TEXT("Hot spark"),EGift::Scorch},{TEXT("Reservoir"),EGift::Mana}},
+   {{TEXT("Quick step"),EGoal::Dash,EGift::Mana},{TEXT("New grip"),EGoal::Swap,EGift::Scorch}}},
+  {TEXT("Ice shelf"),TEXT("Strike 6 foes in a 7 m circle."),TEXT("Aim within 24 m. Chill for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("Running cast"),EGoal::MovingCast,1}},
+   {{TEXT("Quick weave"),EGift::Spell},{TEXT("Guard plate"),EGift::Guard}},
+   {{TEXT("First burst"),EGoal::Hit,EGift::Guard},{TEXT("Steady sights"),EGoal::Aimed,EGift::Spell}}},
+  {TEXT("Cattle gate"),TEXT("Push 4 foes away from impact."),TEXT("Aim within 24 m. Stun for 0.8s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Close ranks"),EGoal::Close,2}},
+   {{TEXT("Fresh clip"),EGift::Rack},{TEXT("Break away"),EGift::Sprint}},
+   {{TEXT("Spell spark"),EGoal::Spell,EGift::Sprint},{TEXT("Close ranks"),EGoal::Close,EGift::Rack}}},
+  {TEXT("Forked wire"),TEXT("Chain a hit across 3 foes."),TEXT("Aim within 24 m. Chill for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Spell spark"),EGoal::Spell,1}},
+   {{TEXT("Guard plate"),EGift::Guard},{TEXT("Light step"),EGift::Dash}},
+   {{TEXT("Fresh mag"),EGoal::Reload,EGift::Dash},{TEXT("Quick step"),EGoal::Dash,EGift::Guard}}},
+  {TEXT("Paired cut"),TEXT("Cross two rays through 5 foes."),TEXT("Aim within 24 m. Stun for 0.8s."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("Clean hit"),EGoal::Crit,1}},
+   {{TEXT("Clear mind"),EGift::Purge},{TEXT("First aid"),EGift::Heal}},
+   {{TEXT("Clean hit"),EGoal::Crit,EGift::Heal},{TEXT("Spell spark"),EGoal::Spell,EGift::Purge}}},
+  {TEXT("Glass rain"),TEXT("Fan three lines through 5 foes."),TEXT("Aim within 24 m. Stun for 0.8s."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("Brace shot"),EGoal::Guarded,1}},
+   {{TEXT("Guard plate"),EGift::Guard},{TEXT("Stun wave"),EGift::Flash}},
+   {{TEXT("Quick step"),EGoal::Dash,EGift::Flash},{TEXT("New grip"),EGoal::Swap,EGift::Guard}}},
+  {TEXT("Pinwheel"),TEXT("Chain a hit across 3 foes."),TEXT("Aim within 24 m. Sprint for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("New grip"),EGoal::Swap,1}},
+   {{TEXT("Light step"),EGift::Dash},{TEXT("Reservoir"),EGift::Mana}},
+   {{TEXT("First burst"),EGoal::Hit,EGift::Mana},{TEXT("Steady sights"),EGoal::Aimed,EGift::Dash}}},
+  {TEXT("Bore sight"),TEXT("Focus a heavy shot on one foe."),TEXT("Aim within 24 m. Stun for 0.8s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Far shot"),EGoal::Far,1}},
+   {{TEXT("Fresh clip"),EGift::Rack},{TEXT("Guard plate"),EGift::Guard}},
+   {{TEXT("Spell spark"),EGoal::Spell,EGift::Guard},{TEXT("Close ranks"),EGoal::Close,EGift::Rack}}},
+  {TEXT("Red sky"),TEXT("Blast 5 foes within 5 m of impact."),TEXT("Aim within 24 m. Burn for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("Running cast"),EGoal::MovingCast,1}},
+   {{TEXT("Hot spark"),EGift::Scorch},{TEXT("Break away"),EGift::Sprint}},
+   {{TEXT("Fresh mag"),EGoal::Reload,EGift::Sprint},{TEXT("Quick step"),EGoal::Dash,EGift::Scorch}}},
+  {TEXT("Countermine"),TEXT("Push 4 foes away from impact."),TEXT("Aim within 24 m. Burn for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Quick step"),EGoal::Dash,1}},
+   {{TEXT("Wound care"),EGift::Mend},{TEXT("Quick weave"),EGift::Spell}},
+   {{TEXT("Clean hit"),EGoal::Crit,EGift::Spell},{TEXT("Spell spark"),EGoal::Spell,EGift::Mend}}},
+  {TEXT("Bitter bite"),TEXT("Fan three lines through 5 foes."),TEXT("Aim within 24 m. Mark for 3s."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("First burst"),EGoal::Hit,2}},
+   {{TEXT("Quick nova"),EGift::Nova},{TEXT("First aid"),EGift::Heal}},
+   {{TEXT("Quick step"),EGoal::Dash,EGift::Heal},{TEXT("New grip"),EGoal::Swap,EGift::Nova}}},
+  {TEXT("Sun dome"),TEXT("Strike 6 foes in a 7 m circle."),TEXT("Aim within 24 m. Heal 5% HP."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("Brace shot"),EGoal::Guarded,1}},
+   {{TEXT("Reservoir"),EGift::Mana},{TEXT("Fresh clip"),EGift::Rack}},
+   {{TEXT("First burst"),EGoal::Hit,EGift::Rack},{TEXT("Steady sights"),EGoal::Aimed,EGift::Mana}}},
+  {TEXT("Far wing"),TEXT("Pierce up to 4 foes in one line."),TEXT("Aim within 24 m. Mark for 3s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Steady sights"),EGoal::Aimed,2}},
+   {{TEXT("Quick weave"),EGift::Spell},{TEXT("Break away"),EGift::Sprint}},
+   {{TEXT("Spell spark"),EGoal::Spell,EGift::Sprint},{TEXT("Close ranks"),EGoal::Close,EGift::Spell}}},
+  {TEXT("Cold return"),TEXT("Cross two rays through 5 foes."),TEXT("Aim within 24 m. Chill for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("Quick step"),EGoal::Dash,1}},
+   {{TEXT("Quick dodge"),EGift::Evade},{TEXT("Guard plate"),EGift::Guard}},
+   {{TEXT("Fresh mag"),EGoal::Reload,EGift::Guard},{TEXT("Quick step"),EGoal::Dash,EGift::Evade}}},
+  {TEXT("Slag vent"),TEXT("Pierce up to 4 foes in one line."),TEXT("Aim within 24 m. Stun for 0.8s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Fresh mag"),EGoal::Reload,1}},
+   {{TEXT("Hot spark"),EGift::Scorch},{TEXT("Wound care"),EGift::Mend}},
+   {{TEXT("Clean hit"),EGoal::Crit,EGift::Mend},{TEXT("Spell spark"),EGoal::Spell,EGift::Scorch}}},
+  {TEXT("Spring tides"),TEXT("Pull 4 foes toward impact."),TEXT("Aim within 24 m. Gain 14 mana."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("Spell spark"),EGoal::Spell,1}},
+   {{TEXT("Stun wave"),EGift::Flash},{TEXT("Quick nova"),EGift::Nova}},
+   {{TEXT("Quick step"),EGoal::Dash,EGift::Nova},{TEXT("New grip"),EGoal::Swap,EGift::Flash}}},
+  {TEXT("Race flags"),TEXT("Fan three lines through 5 foes."),TEXT("Aim within 24 m. Refill 20% of a mag."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("New grip"),EGoal::Swap,1}},
+   {{TEXT("Break away"),EGift::Sprint},{TEXT("Quick weave"),EGift::Spell}},
+   {{TEXT("First burst"),EGoal::Hit,EGift::Spell},{TEXT("Steady sights"),EGoal::Aimed,EGift::Sprint}}},
+  {TEXT("Hot spot"),TEXT("Focus a heavy shot on one foe."),TEXT("Aim within 24 m. Sprint for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Steady sights"),EGoal::Aimed,2}},
+   {{TEXT("Fresh clip"),EGift::Rack},{TEXT("Wound care"),EGift::Mend}},
+   {{TEXT("Spell spark"),EGoal::Spell,EGift::Mend},{TEXT("Close ranks"),EGoal::Close,EGift::Rack}}},
+  {TEXT("Thorn veil"),TEXT("Strike 6 foes in a 7 m circle."),TEXT("Aim within 24 m. Burn for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("Clean hit"),EGoal::Crit,1}},
+   {{TEXT("Reservoir"),EGift::Mana},{TEXT("Light step"),EGift::Dash}},
+   {{TEXT("Fresh mag"),EGoal::Reload,EGift::Dash},{TEXT("Quick step"),EGoal::Dash,EGift::Mana}}}
  };
  static_assert(sizeof(Deck)/sizeof(Deck[0])==Heroes);
  inline constexpr const TCHAR* Goal(EGoal Kind){
@@ -173,6 +292,7 @@ namespace SlipPaths
    case EGoal::Note:return TEXT("Score a Peal note");
    case EGoal::Ray:return TEXT("Fire Sunprint rays");
    case EGoal::Jet:return TEXT("Hit with Ramjet waves");
+   case EGoal::Pulse:return TEXT("Land power pulses");
    case EGoal::Crossing:return TEXT("Cross the lane");
    default:return TEXT("Pick an opening");
   }

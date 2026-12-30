@@ -3,6 +3,52 @@ namespace Mills
 {
 static bool Supported(const FString& Name,bool Merge)
 {
+    if(Merge&&Name.StartsWith(TEXT("rain_"),ESearchCase::CaseSensitive)){
+        static const TCHAR* const PoolParts[]={
+            TEXT("rain_00_collar"),TEXT("rain_00_pan"),
+            TEXT("rain_01_collar"),TEXT("rain_01_pan"),
+            TEXT("rain_02_collar"),TEXT("rain_02_pan"),
+            TEXT("rain_03_collar"),TEXT("rain_03_pan"),
+            TEXT("rain_04_collar"),TEXT("rain_04_pan"),
+            TEXT("rain_05_collar"),TEXT("rain_05_pan"),
+            TEXT("rain_06_collar"),TEXT("rain_06_pan"),
+            TEXT("rain_07_collar"),TEXT("rain_07_pan"),
+            TEXT("rain_08_collar"),TEXT("rain_08_pan"),
+            TEXT("rain_09_collar"),TEXT("rain_09_pan"),
+        };
+        for(const auto* Part:PoolParts)if(Name.Equals(Part,ESearchCase::CaseSensitive))return true;
+        return false;
+    }
+    if(Merge&&Name.StartsWith(TEXT("coastrun_"),ESearchCase::CaseSensitive))
+    {
+        static const TCHAR* const Kinetic[]={
+            TEXT("coastrun_stripe"),TEXT("coastrun_geyser"),TEXT("coastrun_paddle"),
+            TEXT("coastrun_ray"),TEXT("coastrun_port"),TEXT("coastrun_starboard"),
+            TEXT("coastrun_kite"),TEXT("coastrun_standard"),TEXT("coastrun_terrace"),
+            TEXT("coastrun_seed")};
+        for(const auto* Part:Kinetic)if(Name.Equals(Part,ESearchCase::CaseSensitive))return true;
+        return false;
+    }
+    if(Merge&&Name.StartsWith(TEXT("wildcoast_"),ESearchCase::CaseSensitive))
+    {
+        for(const TCHAR* Stem:{TEXT("wildcoast_lava_"),TEXT("wildcoast_tide_"),TEXT("wildcoast_island_"),
+                              TEXT("wildcoast_dune_"),TEXT("wildcoast_team_"),TEXT("wildcoast_hill_")})
+        {
+            if(!Name.StartsWith(Stem,ESearchCase::CaseSensitive))continue;
+            const FString Piece=Name.Mid(FCString::Strlen(Stem));
+            return Piece.Equals(TEXT("landmark"),ESearchCase::CaseSensitive)||
+                Piece.Equals(TEXT("grove"),ESearchCase::CaseSensitive)||
+                Piece.Equals(TEXT("coast"),ESearchCase::CaseSensitive);
+        }
+        return false;
+    }
+    if(Merge&&Name.StartsWith(TEXT("crossrail_"),ESearchCase::CaseSensitive))
+        return Name==TEXT("crossrail_tram_gate")||Name==TEXT("crossrail_fen_gate")||
+               Name==TEXT("crossrail_cliff_gate")||Name==TEXT("crossrail_pad");
+    if(Merge&&Name.StartsWith(TEXT("causeway_"),ESearchCase::CaseSensitive))
+        return Name==TEXT("causeway_sun_frame")||Name==TEXT("causeway_sun_rose")||
+               Name==TEXT("causeway_brine_frame")||Name==TEXT("causeway_brine_rose")||
+               Name==TEXT("causeway_fig_frame")||Name==TEXT("causeway_fig_rose");
     if(Merge&&Name.StartsWith(TEXT("cartouche_"),ESearchCase::CaseSensitive))
     {
         static const TCHAR* const Inserts[]={

@@ -22,12 +22,19 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const text=fs.readFileSync(process.argv[1],'utf8');
 const body=k=>text.split('id="'+k+'">')[1].split('</script>')[0];
 new Function(body('app'));
-const {pets,check,threshold,gate,rank,spent,canon,upgrade,refund,plan,route,tier,prepare,simulate}=
- Function(body('model')+';return {pets,check,threshold,gate,rank,spent,canon,upgrade,refund,plan,route,tier,prepare,simulate}')();
-assert.deepEqual(pets.map(p=>p.name),['Faro','Gasket','Nori','Cirrus','Tock']);
-assert.equal(new Set(pets.flatMap(p=>p.perks.map(g=>g[0]))).size,15);
-assert.equal(new Set(pets.flatMap(p=>p.skills.map(s=>s[0]))).size,75);
-const stats='Power Stun Echo Guard Screen Mend Chain Evade Mark Rounds Tempo Cure Mana Nova Duration'.split(' ');
+const {pets,check,threshold,gate,rank,spent,canon,upgrade,refund,plan,route,tier,prepare,simulate,charged}=
+ Function(body('model')+';return {pets,check,threshold,gate,rank,spent,canon,upgrade,refund,plan,route,tier,prepare,simulate,charged}')();
+assert.deepEqual(pets.map(p=>p.name),['Faro','Gasket','Nori','Cirrus','Tock','Rime','Brim','Fin','Mica','Lux']);
+assert.equal(new Set(pets.flatMap(p=>p.perks.map(g=>g[0]))).size,30);
+assert.equal(new Set(pets.flatMap(p=>p.skills.map(s=>s[0]))).size,150);
+assert.equal(new Set(pets.flatMap(p=>p.techniques.map(t=>t[2]))).size,30);
+for(const p of pets){
+ assert.equal(p.techniques.length,3);
+ for(const [order,effect,cue] of p.techniques){
+  assert.ok(order.includes(' > ')&&effect.length>8&&cue.length>=4&&cue.length<=7);
+ }
+}
+const stats='Power Stun Echo Guard Screen Mend Chain Evade Mark Rounds Tempo Cure Mana Nova Duration Chill Cinders Soak Breach Daze Drain'.split(' ');
 const reasons='Ready Invalid Full OtherFork NeedRoot NeedThree NeedFive NoPoint'.split(' ');
 const profiles=[
  {Winding:false,Dodged:false,Hurt:false,Crowd:false,Aimed:false,Loaded:false,Spell:false,Warden:false,HP:.5,Enemy:.41,Magazine:.36,Mana:.51,Distance:8},
@@ -41,7 +48,7 @@ assert(!check('Low',profiles[0]));assert(check('Low',profiles[1]));assert(check(
 for(const k of ['Wounded','Dry','Spent','Close','Boss']){assert(!check(k,profiles[0]));assert(check(k,profiles[1]))}
 assert(check('Far',profiles[2]));
 let presets=0,checks=0;
-for(let id=1;id<=5;id++){
+for(let id=1;id<=10;id++){
  const p=pets[id-1];assert.equal(p.skills.length,15);assert.equal(p.perks.length,3);
  for(let lane=0;lane<3;lane++){
   const full=plan(id,lane,12),root=lane*5;
@@ -82,7 +89,37 @@ const tock=simulate(5,0,0,q);expect(tock.first,.265*500*(1+2*.65));assert.equal(
 const distant=simulate(1,0,0,{...q,distance:18.1});
 assert.equal(distant.targets,0);assert.equal(distant.first,0);
 assert(simulate(1,0,0,{...q,distance:18}).visible);
-console.log('PASS 5 portraits, 75 skills, '+presets+' preset budgets, '+checks+' medal and condition cases, gates, refunds and assist caps.');
+for(let id=1;id<=10;id++){
+ assert.equal(pets[id-1].art.length,5);
+ assert.equal(Object.keys(pets[id-1].effects).length,2);
+ assert(!charged(id,0,1,q).ready);
+ assert(!charged(id,0,2,{...q,distance:50}).inRange);
+ assert.equal(charged(id,0,7,q).recovery,17);
+ assert.equal(charged(id,0,8,q).recovery,15);
+ for(let lane=0;lane<3;lane++){
+  const code=plan(id,lane,12),move=charged(id,code,12,q);
+  for(let i=0;i<3;i++)assert.equal(move.perks[i],i!==(lane+2)%3);
+  const base=simulate(id,code,12,q),link=simulate(id,code,12,{...q,link:true});
+  for(const [key,n] of Object.entries(pets[id-1].effects))expect(link.values[key],(base.values[key]||0)+n);
+ }
+}
+expect(simulate(3,0,0,{...q,link:true,mana:0}).mana,23);
+assert.equal(simulate(5,0,0,{...q,link:true}).targets,4);
+expect(charged(1,0,2,{...q,shield:0}).guard,18);
+expect(charged(2,0,2,q).damage,135);
+expect(charged(2,0,2,{...q,boss:true}).damage,7.5);
+expect(charged(3,0,2,q).heal,15);
+expect(charged(4,0,2,q).damage,180);
+expect(charged(5,0,2,q).damage,285);
+expect(charged(6,0,2,q).damage,160);
+expect(charged(7,0,2,{...q,laneHold:true}).damage,168);
+expect(charged(8,0,2,{...q,wet:true}).damage,279);
+expect(charged(9,0,2,{...q,armor:true}).damage,165.2);
+expect(charged(10,0,2,q).damage,112.5);
+expect(simulate(7,0,0,{...q,laneHold:true}).heat,48);
+expect(simulate(9,0,0,{...q,armor:true}).markPower,20);
+console.log('PASS 10 spell links, 30 branch enhancements and art forecasts.');
+console.log('PASS 10 portraits, 150 skills, '+presets+' preset budgets, '+checks+' medal and condition cases, gates, refunds and assist caps.');
 if(process.argv[2]){
  const counts={};
  for(const line of fs.readFileSync(process.argv[2],'utf8').trim().split(/\r?\n/)){
@@ -109,7 +146,7 @@ if(process.argv[2]){
    assert.equal(plan(id,lane,bond),result);assert.equal(threshold(bond),xp);
   }else assert.fail(line);
  }
- assert.equal(counts.P,180);assert(counts.B>4000&&counts.A>=5*counts.B);
+ assert.equal(counts.P,360);assert(counts.B>4000&&counts.A>=10*counts.B);
  console.log('PASS native C++ parity',counts);
 }
 """
@@ -163,7 +200,7 @@ def verify():
     assert not re.search(r'\b(fetch|localStorage|sessionStorage|XMLHttpRequest)\b|https?://', page)
     assert len(re.findall(r' id="([^"]+)"', page)) == len(set(re.findall(r' id="([^"]+)"', page)))
     art = json.loads(page.split('id="portraits">')[1].split('</script>')[0])
-    assert len(art) == len(set(art)) == 5
+    assert len(art) == len(set(art)) == 10
     for i, img in enumerate(art):
         raw = base64.b64decode(img.split(',', 1)[1], validate=True)
         assert raw == (ROOT / 'Content/Portraits' / f'Pet{i+1}.png').read_bytes()

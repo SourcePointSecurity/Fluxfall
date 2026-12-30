@@ -1,6 +1,6 @@
 # Whitecap • field notes
 
-[Controls and survey rewards](../Docs/Handbook/Whitecap.md) · 29 editor captures · 80 district maps
+[Controls and survey rewards](../Whitecap.md) · [29 editor captures](../Previews/Whitecap.md) · [80 district maps](../Previews/Atlas.html)
 
 ## Ice changes how a fight moves
 

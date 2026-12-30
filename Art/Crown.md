@@ -1,12 +1,12 @@
 # Crown • Undertide and Moon Gate
 
-
+![Casting study](CrownBoard.png)
 
 ## Design
 
 Undertide winds inward from a spreading wave to a channeled spire. Brass chamber walls increase in length as the seal opens. The glowing conch motif uses [the Smithsonian's chambered-shell reference](https://ocean.si.edu/ocean-life/invertebrates/couple-nautiluses) and [a cutaway specimen](https://www.si.edu/object/chambered-nautilus-emperor-nautilus%3Anmnheducation_11004283) for growth and compartment shapes. Moon Gate uses a suspended pearl, open crescent cuts and a contrasting four-point eclipse. The settings and bright edges take inspiration from the construction of [a silver and gilt pendant at The Met](https://www.metmuseum.org/art/collection/search/471929). All meshes are original and procedural. No third-party models or textures are needed.
 
-
+![Conch Seal and Halo Pearl](CrownIcons.png)
 
 ## Integration
 
@@ -23,7 +23,7 @@ All moving spell pieces dedicate #FF355C to a single retintable Color signal thr
 
 ## Validation
 
-
+![Three Lens styles](CrownWrist.png)
 
 - Checked the 10 exports for reversed edge pairing, material and exact data re-import. Blender checked one connected assembly per mesh and zero unlike-material coplanar conflicts.
 - 2,744 new palm samples recorded from ArcShowMotion.h, seven FOVs 24–104°, both layers, focused and uncharged, frames 0–48 at 120 Hz. Closest projected left-side clearance at 1280 wide was 94.48 px for Undertide and 90.11 for Moon Gate. The Blender palm clips use those actual samples at FOV 94. Reopened transform error below 0.000008 cm.

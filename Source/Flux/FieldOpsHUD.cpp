@@ -117,47 +117,57 @@ void FFieldOps::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
     const bool Intro=F.Age<6.5f&&F.P->Wave<=2&&Eligible(F);
     if(!Heat.Busy()&&Notice<=0&&!Intro)return;
     const FScreen S(HUD,Canvas);
-    const float X=2*S.C-328,Y=float(CampaignHud::Measure(F).HoldTop);
+    const auto Layout=CampaignHud::Measure(F);
+    const bool Beside=Layout.SideHold;
+    const float X=2*S.C-(Beside?392:328),Y=float(Layout.HoldTop);
+    const float W=Beside?198.f:298.f,Bar=W-27.f;
+    auto Line=[&](const FString& Text,float Left,float Top,float Size,FLinearColor InkColor)
+    {
+        const float Start=Beside&&Left-X>140.f?X+93.f:Left;
+        const float Room=X+W-7-Start;
+        const float Fit=Size*FMath::Min(1.f,Room/FMath::Max(1.f,FluxTextWidth(Text,Size)));
+        S.Label(Text,Start,Top+(Size-Fit)*.5f,Fit,InkColor);
+    };
     if(!Heat.Busy())
     {
         const auto Accent=Intro?Gold:Banks?Cyan:Red;
-        S.Box(X,Y,298,51,Ink);
-        S.Label(Intro?TEXT("OPTIONAL   /   FOUNDRY HOLD"):Banks?TEXT("FOUNDRY BANKED"):TEXT("HOLD ENDED"),X+13,Y+5,15,Accent);
-        S.Label(Intro?FString(TEXT("RIGHT / M    Map    >    Y / C")):Banner,X+13,Y+27,14,Paper);
+        S.Box(X,Y,W,51,Ink);
+        Line(Intro?TEXT("OPTIONAL   /   FOUNDRY HOLD"):Banks?TEXT("FOUNDRY BANKED"):TEXT("HOLD ENDED"),X+13,Y+5,15,Accent);
+        Line(Intro?FString(TEXT("RIGHT / M    Map    >    Y / C")):Banner,X+13,Y+27,14,Paper);
         return;
     }
     const bool Offer=Heat.Phase==EPhase::Offer;
     const bool Travel=Heat.Phase==EPhase::Travel;
     const bool Live=Heat.Vent(),Hot=Live&&((F.GetActorLocation()-Center)|Axis)*Heat.Side()>0.;
     const auto Accent=Hot||Heat.Temp>=80?Red:Offer||Pulse>0?Cyan:Gold;
-    S.Box(X,Y,298,99,Ink);
+    S.Box(X,Y,W,99,Ink);
     S.Box(X,Y,3,99,Accent);
-    S.Label(FString::Printf(TEXT("HOLD  %d/3   %s   %.1fs"),Heat.Round,Stoke?TEXT("STOKE"):TEXT("GUARD"),Heat.Time),X+13,Y+7,16,Accent);
-    S.Box(X+13,Y+31,271,4,FoundryHUD::Panel);
-    S.Box(X+13,Y+31,271*(Offer?1.f:Heat.Progress/Target(Heat.Round)),4,Cyan);
+    Line(FString::Printf(TEXT("%d/3   %s   %.1fs"),Heat.Round,Stoke?TEXT("STOKE"):TEXT("GUARD"),Heat.Time),X+13,Y+7,16,Accent);
+    S.Box(X+13,Y+31,Bar,4,FoundryHUD::Panel);
+    S.Box(X+13,Y+31,Bar*(Offer?1.f:Heat.Progress/Target(Heat.Round)),4,Cyan);
     if(Offer)
     {
-        S.Label(FString::Printf(TEXT("BANK   %d"),Alloy(Heat.Stake,Stoke)),X+13,Y+40,15,Cyan);
-        S.Label(FString::Printf(TEXT("RISK FOR   %d"),Alloy(Heat.Stake+1,Stoke)),X+147,Y+40,15,Gold);
+        Line(FString::Printf(TEXT("BANK   %d"),Alloy(Heat.Stake,Stoke)),X+13,Y+40,15,Cyan);
+        Line(FString::Printf(TEXT("RISK   %d"),Alloy(Heat.Stake+1,Stoke)),X+147,Y+40,15,Gold);
         const TCHAR* Action=!Heat.Released?TEXT("Step clear to arm both pads"):
             Heat.Selected<0?TEXT("Banking now"):Heat.Selected>0?TEXT("Risking all"):
             nullptr;
-        if(Action)S.Label(Action,X+13,Y+64,15,Grey);
+        if(Action)Line(Action,X+13,Y+64,15,Grey);
         else
         {
-            S.Label(Bearing(F,Socket(-1)),X+13,Y+63,14,Paper);
-            S.Label(Bearing(F,Socket(1)),X+147,Y+63,14,Paper);
+            Line(Bearing(F,Socket(-1)),X+13,Y+63,14,Paper);
+            Line(Bearing(F,Socket(1)),X+147,Y+63,14,Paper);
         }
-        S.Box(X+13,Y+88,271*Clamp(Heat.Hold/Dwell,1.f),4,Heat.Selected>0?Gold:Cyan);
+        S.Box(X+13,Y+88,Bar*Clamp(Heat.Hold/Dwell,1.f),4,Heat.Selected>0?Gold:Cyan);
     }
     else if(Travel)
     {
-        S.Label(FString(TEXT("PRESS    /    "))+Bearing(F,Center),X+13,Y+40,16,Paper);
-        S.Label(TEXT("Enter ring     /     Map + Y or C to exit"),X+13,Y+65,14,Grey);
+        Line(FString(TEXT("PRESS    /    "))+Bearing(F,Center),X+13,Y+40,16,Paper);
+        Line(Beside?TEXT("Enter ring  /  Map + Y or C"):TEXT("Enter ring     /     Map + Y or C to exit"),X+13,Y+65,14,Grey);
     }
     else
     {
-        S.Label(FString::Printf(TEXT("STOPS   %d/%d       HEAT   %d%%"),Heat.Proof,Required(Heat.Round),FMath::FloorToInt(Heat.Temp)),
+        Line(FString::Printf(TEXT("STOPS %d/%d   HEAT %d%%"),Heat.Proof,Required(Heat.Round),FMath::FloorToInt(Heat.Temp)),
             X+13,Y+40,15,Paper);
         FString Message;
         if(!Reached)Message=FString(TEXT("Re-enter   /   "))+Bearing(F,Center);
@@ -167,9 +177,9 @@ void FFieldOps::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
         else if(Pulse>0)Message=TEXT("Siphon severed    /    cooling");
         else if(Heat.Warn())Message=TEXT("Vent incoming    /    avoid stripes");
         else Message=Heat.Proof<Required(Heat.Round)?TEXT("Defeat a foe or break a link"):TEXT("Keep fighting inside the ring");
-        S.Label(Message,X+13,Y+62,15,Hot?Red:Grey);
-        S.Box(X+13,Y+87,271,4,FoundryHUD::Panel);
-        S.Box(X+13,Y+87,271*Heat.Temp*.01f,4,Heat.Temp<60?Gold:Red);
+        Line(Message,X+13,Y+62,15,Hot?Red:Grey);
+        S.Box(X+13,Y+87,Bar,4,FoundryHUD::Panel);
+        S.Box(X+13,Y+87,Bar*Heat.Temp*.01f,4,Heat.Temp<60?Gold:Red);
     }
     auto Pin=[&](FVector Spot,FString Text,FLinearColor Color,float Wide)
     {

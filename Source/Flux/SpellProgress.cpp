@@ -1,5 +1,7 @@
 #include "Progress.h"
 #include "TalentDeck.h"
+#include "SpellEvolutionRules.h"
+#include "SpellVerseRules.h"
 
 namespace FluxBook
 {
@@ -139,6 +141,8 @@ void UFluxSave::NormalizeSpells()
     {
         auto& Book=Spellbooks[School];
         Book.Experience=FMath::Max(0,Book.Experience);
+        Book.Evolution=SpellEvo::Clean(Book.Evolution,EvolutionMK(School));
+        Book.Incantation=FluxVerses::Clean(Book.Incantation,VerseMK(School));
         Book.Grade=FMath::Clamp(Book.Grade,0,FluxBook::Legendary);
         Book.BookRank=FMath::Max(Book.Grade?1:0,Book.BookRank);
         if (Book.BookRank && !Book.Grade) Book.Grade=1;
@@ -473,6 +477,7 @@ FFluxSpellStats UFluxSave::SpellWith(int32 School,int32 Gear) const
     S.Execute=School<4 && RankAt(7)>0;
     S.Leech=RankAt(8)>0;
     S.Damage*=1.f+.044f*(Level-1);
+    if(FluxMastery::Spell(Calling(),School))S.Damage*=1.f+.01f*FluxMastery::Affinity(ClassRank());
     S.Damage*=1.f+.06f*FMath::Sqrt(float(SpellMK(School)-1));
     S.Damage*=1.f+.05f*TomeGrade(School)+.045f*FMath::Log2(1.f+TomeRank(School));
     if (Spec==2) { S.Cost*=.85f; S.Cooldown*=.8f; }
@@ -501,5 +506,8 @@ FFluxSpellStats UFluxSave::SpellWith(int32 School,int32 Gear) const
         }
     }
     FluxTalent::School(*this,School,S);
+    S.Damage*=Attire.Current.Gain(FluxAttire::Spell);
+    S.Cooldown/=Attire.Current.Gain(FluxAttire::Haste);
+    S.Cost*=Attire.Current.Reduce(FluxAttire::Focus);
     return S;
 }

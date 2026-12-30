@@ -1,6 +1,6 @@
 # Parallax
 
-[Player guide](../Docs/Handbook/Parallax.md) · In-game gallery · [Field research](ExpeditionDesign.md)
+[Player guide](../Parallax.md) · [In-game gallery](../Previews/Parallax.md) · [Field research](ExpeditionDesign.md)
 
 The Encore window belongs to the active fight. The scenario signs a contract, stages a regular fourth-sector opponent and checks combat time across a map pause. It casts a real spell with the second controller shortcut and tests a missed shot, protected and open impacts, a manual Nova and the end of combat. It uses controlled damage to measure the exact contribution.
 

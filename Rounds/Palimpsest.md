@@ -1,6 +1,6 @@
 # Palimpsest
 
-[Player guide](../Docs/Handbook/Palimpsest.md) · In-game gallery · [Field research](ExpeditionDesign.md)
+[Player guide](../Palimpsest.md) · [In-game gallery](../Previews/Palimpsest.md) · [Field research](ExpeditionDesign.md)
 
 Weapon Forge opens the pattern bench from an Expedition loadout. All three designs have a dedicated painted die. The meter accepts direct weapon hits with shot identifiers to avoid double counting pellets. A switch clears marks while preserving cooldown. Family unlocks use ownership, permanent mastery and the first Expedition milestones.
 

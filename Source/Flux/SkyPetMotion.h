@@ -7,13 +7,13 @@
 namespace SkyPetMotion
 {
     constexpr float Radians=.017453292519943295f,Period=6.283185307179586f;
-    constexpr int Nori=3,Cirrus=4,Capacity=18;
+    constexpr int Nori=3,Cirrus=4,Fin=8,Lux=10,Capacity=18;
     constexpr float Cap(float V,float A,float B){return V>A?(V<B?V:B):A;}
     constexpr float Limit(float V){return Cap(V,0,1);}
     constexpr float Blend(float X,float Y,float T){return X+(Y-X)*T;}
     constexpr float Ease(float V){const float X=Limit(V);return X*X*(3.f-2.f*X);}
     constexpr float Wave(float V){const float X=Limit(V);return 4.f*X*(1.f-X);}
-    constexpr int Count(int Id){return Id==Nori?18:Id==Cirrus?17:0;}
+    constexpr int Count(int Id){return Id==Nori||Id==Lux?18:Id==Cirrus||Id==Fin?17:0;}
     constexpr int Finish(int Bond){return Bond>=12?2:Bond>=6?1:0;}
 
     struct V
@@ -59,8 +59,10 @@ namespace SkyPetMotion
     };
     static_assert(sizeof(Swimmer)/sizeof(*Swimmer)==Count(Nori));
     static_assert(sizeof(Hunter)/sizeof(*Hunter)==Count(Cirrus));
-    constexpr const FBone& Bone(int Id,int I){return Id==Nori?Swimmer[I]:Hunter[I];}
-    constexpr V Port(int Id){return Id==Nori?V{13.26f,0,-2.66f}:V{14.5f,0,-2.34f};}
+    #include "PartnerWings.inl"
+    constexpr const FBone& Bone(int Id,int I){return Id==Fin?FinBones[I]:Id==Lux?LuxBones[I]:Id==Nori?Swimmer[I]:Hunter[I];}
+    constexpr V Port(int Id){return Id==Fin?V{11.5f,0,-1.24f}:Id==Lux?V{10.3f,0,-1.79f}:
+        Id==Nori?V{13.26f,0,-2.66f}:V{14.5f,0,-2.34f};}
 
     struct FJoint
     {
@@ -86,12 +88,15 @@ namespace SkyPetMotion
         }
     };
 
+    #include "PartnerFlight.inl"
+
     template<class Pose>
     inline FFrame Solve(int Id,const Pose& P,float RootPitch,float RootRoll)
     {
         FFrame Out{};
         for(int I=0;I<Count(Id);++I)Out.J[I].At=Bone(Id,I).Base;
         if(!Count(Id))return Out;
+        if(Id==Fin||Id==Lux){Glide(Out,Id,P,RootPitch,RootRoll);return Out;}
         const float M=P.Reduced?0.f:1.f;
         const float T=Cap(P.Time,0.f,1.e7f);
         const float Pace=Limit(P.Move);
@@ -148,10 +153,10 @@ namespace SkyPetMotion
                     R.Roll=S*(M*(4.1f*Ripple-8.4f*Cry+3.7f*Rest)+float(G-1)*(5.f*Wind+8.f*Hit+M*6.5f*Happy));
                     R.Pitch=M*(-3.3f*Ripple-4.2f*Rest+2.6f*Cry);
                 }
-                auto& Fin=Out.J[11+Side];
-                Fin.Pitch=M*(19.f*Swim*std::cos(Phase)-13.f*Pace+23.f*Cry+19.f*Happy)+14.f*Wind-13.f*Hit;
-                Fin.Roll=S*(M*(11.f*Swim*std::sin(Phase)+9.f*Rest-24.f*Cry)-11.f*Wind);
-                Fin.Yaw=S*M*(18.f*Swim*std::sin(Phase)-18.f*Happy);
+                auto& Palm=Out.J[11+Side];
+                Palm.Pitch=M*(19.f*Swim*std::cos(Phase)-13.f*Pace+23.f*Cry+19.f*Happy)+14.f*Wind-13.f*Hit;
+                Palm.Roll=S*(M*(11.f*Swim*std::sin(Phase)+9.f*Rest-24.f*Cry)-11.f*Wind);
+                Palm.Yaw=S*M*(18.f*Swim*std::sin(Phase)-18.f*Happy);
                 auto& Foot=Out.J[13+Side];
                 Foot.Pitch=M*(16.f*Swim*std::sin(Phase-1.f)-18.f*Pace-11.f*Happy);
                 Foot.Roll=S*M*(5.2f*std::cos(Beat)+6.7f*Rest);

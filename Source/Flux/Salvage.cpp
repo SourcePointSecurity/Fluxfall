@@ -4,7 +4,7 @@
 
 namespace FluxRequestData
 {
- using FRows=TArray<FluxRequests::FCandidate,TInlineAllocator<AfterstormBook::End>>;
+ using FRows=TArray<FluxRequests::FCandidate,TInlineAllocator<Arsenal::End>>;
  static FRows Read(const UFluxSave& P)
  {
   FRows Rows;
@@ -60,6 +60,22 @@ bool FSalvageBook::Select(const UFluxSave& P,int32 Row)
  const int32 Choice=Row==INDEX_NONE?INDEX_NONE:Cards[Row];
  if(Choice==Pending)return false;
  Pending=Choice;
+ return true;
+}
+bool FSalvageBook::Silver(const UFluxSave& P,int32 Id)
+{
+ // A paid Silver or Gold mark unlocks a choice, never an item or an
+ // additional draw. Do not inherit the LV 1 card's future reservation.
+ if(!OpenFor(P)||P.ReadOnly()||P.Bench.Loan||P.TrailPaid()<2||
+    Id==Pending||Id<0||Id>=P.GunCount()||!P.Rolls.IsValidIndex(Id)||!P.CanFind(Id))return false;
+ if(P.Owned.Contains(Id)){
+  if(Id!=P.Equipped&&!P.Roll(Id).Favorite)return false;
+  // A completed level bracket can pursue a favorite. Recheck the live
+  // pool here even if the view was built before a promotion or pickup.
+  for(int32 K=0;K<P.GunCount();++K)
+   if(!P.Owned.Contains(K)&&P.CanFind(K))return false;
+ }
+ Pending=Id;
  return true;
 }
 void FSalvageBook::Route(const UFluxSave& P,int32 PoolSize,int32 Guaranteed,int32& Pick,bool& NewItem)

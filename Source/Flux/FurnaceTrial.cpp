@@ -25,6 +25,7 @@ void FluxFurnaceTrial(AField& F,float Previous)
     if(S.Stopped)return;
     auto* PC=Cast<APlayerController>(F.GetController());
     const float T=F.Clock;
+    constexpr int Legs=Crew::Count-Crew::Cairn;
     auto& Kit=F.Furnace;
     auto Stop=[&](bool OK)
     {
@@ -34,7 +35,7 @@ void FluxFurnaceTrial(AField& F,float Previous)
         FPlatformMisc::RequestExit(false);
     };
     if(!PC||!F.Test||!F.TrialMode||F.Practice||F.Proof.Active||F.Story||!F.P||
-       F.TrialFail||F.Dead||T>18||!FParse::Param(FCommandLine::Get(),TEXT("FluxFurnace"))||
+       F.TrialFail||F.Dead||T>15.f+.64f*float(Legs)||!FParse::Param(FCommandLine::Get(),TEXT("FluxFurnace"))||
        !FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen")))
     {Stop(false);return;}
     auto* P=F.P.Get();
@@ -214,7 +215,6 @@ void FluxFurnaceTrial(AField& F,float Previous)
     }
     // Walk from Cairn through every later operator to Vega and back. Read
     // the actual selection after each key release, including both wraps.
-    constexpr int Legs=Crew::Count-Crew::Cairn;
     for(int Step=0;Step<2*Legs;++Step)
     {
         const bool Forward=Step<Legs;

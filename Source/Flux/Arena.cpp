@@ -12,6 +12,7 @@
 #include "WatchWorks.h"
 namespace FluxOutput { float WorldLamp(const UWorld* World); }
 #include "ProofroomArena.h"
+#include "Skystep.h"
 #include "Fathom.h"
 #include "RelayTransit.h"
 #include "NightglassPanorama.h"
@@ -28,6 +29,16 @@ namespace FluxOutput { float WorldLamp(const UWorld* World); }
 #include "Railhead.h"
 #include "Skyvault.h"
 #include "Cistern.h"
+#include "Causeway.h"
+#include "Wildcoast.h"
+#include "IslePlans.h"
+#include "CausewayPlots.h"
+#include "Crossrail.h"
+#include "CrossrailPlots.h"
+#include "Rainfront.h"
+#include "RainfrontPlans.h"
+static_assert(Rainfront::First==Crossrail::First+Crossrail::Total);
+static_assert(FluxDistrictCount==Rainfront::Count);
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "ProceduralMeshComponent.h"
@@ -85,12 +96,13 @@ constexpr double RingX = BoundaryOffset+5400.;
 constexpr double TurbineX = BoundaryOffset+5030.;
 constexpr double Entry = FluxWorldHalf-850.;
 constexpr double Parcel = 2000.;
-int32 DistrictOf(int32 Seed,bool Legacy=false,bool Breakline=false,bool HighlineEra=false,bool DriftEra=false,bool RelayEra=false,bool UndertowEra=false,bool LongreachEra=false,int32 FreshWave=0,bool RailEra=false,bool SkyEra=false,bool CisternEra=false,bool CanopyEra=false)
+int32 DistrictOf(int32 Seed,bool Legacy=false,bool Breakline=false,bool HighlineEra=false,bool DriftEra=false,bool RelayEra=false,bool UndertowEra=false,bool LongreachEra=false,int32 FreshWave=0,bool RailEra=false,bool SkyEra=false,bool CisternEra=false,bool CanopyEra=false,bool ZephyrEra=false,bool Wide=false)
 {
     // Existing active saves, including the previous 64-plan roster, bypass the deck.
     if(FreshWave!=0&&!Legacy&&!Breakline&&!HighlineEra&&!DriftEra&&!RelayEra&&!UndertowEra&&!LongreachEra)
         return FreshWave<0?Whitecap::Card(uint32(Seed),-FreshWave):
-            RailEra?Railhead::Card(uint32(Seed),FreshWave):SkyEra?Skyvault::Card(uint32(Seed),FreshWave):CisternEra?Waterway::Card(uint32(Seed),FreshWave):CanopyEra?Glasshouse::Card(uint32(Seed),FreshWave):Zephyr::Card(uint32(Seed),FreshWave);
+            RailEra?Railhead::Card(uint32(Seed),FreshWave):SkyEra?Skyvault::Card(uint32(Seed),FreshWave):CisternEra?Waterway::Card(uint32(Seed),FreshWave):CanopyEra?Glasshouse::Card(uint32(Seed),FreshWave):
+            ZephyrEra?Zephyr::Card(uint32(Seed),FreshWave):Wide?Rainfront::Card(uint32(Seed),FreshWave):Causeway::Card(uint32(Seed),FreshWave);
     uint32 V = uint32(Seed);
     V ^= V >> 16;
     V *= 0x7feb352du;
@@ -235,6 +247,10 @@ struct FSceneMotion
     TSharedPtr<WatchPlan::FStage> Watchtower;
     TSharedPtr<TheatrePlan::FStage> House;
     Galleria::FBlocks Blocks;
+    Causeway::FCourts Bells;
+    Wildcoast::FStage Regions;
+    Crossrail::FExchange Exchange;
+    Rainfront::FStage Waters;
     TArray<Highline::FSpan> Spans;
     int32 Zone = 0;
     TArray<FFluxMapRect> Map;
@@ -574,6 +590,10 @@ struct FYard
     int Garrison=-1;
     int32 MapKind = 0;
     Galleria::FBlocks GalleryBlocks;
+    Causeway::FPlan Belfries;
+    Crossrail::FPlan Junction;
+    Rainfront::FSite Weatherworks;
+    Wildcoast::FPlan Isles;
     Kerbworks::FBook Kerbs;
     bool ShowTradePlates=false;
     FSceneMotion* Anim = nullptr;
@@ -583,10 +603,19 @@ struct FYard
         return (Experiments&FluxLight::Trim) ? (PaintId|QuietStrip) : PaintId;
     }
 
-    FYard(AActor* InOwner, int32 Seed, int32 Stage,bool Legacy=false,bool Breakline=false,bool HighlineEra=false,bool DriftEra=false,bool RelayEra=false,bool UndertowEra=false,bool LongreachEra=false,int32 FreshWave=0,bool RailEra=false,bool SkyEra=false,bool CisternEra=false,bool CanopyEra=false)
-        : Owner(InOwner), Random(Seed), Climate(ZoneOf(Stage)), District(DistrictOf(Seed,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,FreshWave,RailEra,SkyEra,CisternEra,CanopyEra)), Mood(LightOf(Seed))
+    FYard(AActor* InOwner, int32 Seed, int32 Stage,bool Legacy=false,bool Breakline=false,bool HighlineEra=false,bool DriftEra=false,bool RelayEra=false,bool UndertowEra=false,bool LongreachEra=false,int32 FreshWave=0,bool RailEra=false,bool SkyEra=false,bool CisternEra=false,bool CanopyEra=false,bool ZephyrEra=false,bool Wide=false)
+        : Owner(InOwner), Random(Seed), Climate(ZoneOf(Stage)), District(DistrictOf(Seed,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,FreshWave,RailEra,SkyEra,CisternEra,CanopyEra,ZephyrEra,Wide)), Mood(LightOf(Seed))
     {
-        if(District>=Zephyr::First){
+        if(Rainfront::Present(District))Climate=Rainfront::Weather[Rainfront::Region(District-Rainfront::First)];
+        else if(District>=Crossrail::First){
+            constexpr int Weather[]={Foundry,Ward,Glacier};
+            Climate=Weather[(District-Crossrail::First)/4];
+        }
+        else if(District>=Causeway::First){
+            constexpr int Weather[]={Foundry,Glacier,Ward};
+            Climate=Weather[(District-Causeway::First)/6];
+        }
+        else if(District>=Zephyr::First){
             constexpr int Thermal[]={Ward,Foundry,Glacier};
             Climate=Thermal[(District-Zephyr::First)/4];
         }
@@ -967,6 +996,9 @@ struct FYard
             Palette[Lamp]={2.06f,1.62f,.751f};Palette[Beacon]=Lights[K];
             Palette[Lumen]=Lights[K]*.75f;Palette[Inlay]=Paint[K];
         }
+        if(Weatherworks.Ready())RainPalette(Palette);
+        else if(Junction.Active())CrossrailPalette(Palette);
+        else if(Belfries.Active())CausewayPalette(Palette);
         if(Cistern.Garden())
         {
             const int K=Cistern.Cultivar();
@@ -1063,6 +1095,7 @@ struct FYard
             Palette[Beacon]=FLinearColor(.17f,1.71f,1.88f);
             Palette[Lamp]=FLinearColor(2.24f,1.27f,.34f);
         }
+        if(Isles.Active())Wildcoast::TintDeck(Isles.Kind(),Palette);
         UMaterialInterface* Sheet=nullptr;
         if(Experiments&FluxLight::Surface)
         {
@@ -1307,11 +1340,13 @@ struct FYard
         const FLinearColor Wet[]={FLinearColor(.183f,.423f,.52f),FLinearColor(.355f,.159f,.103f),FLinearColor(.075f,.071f,.214f)};
         const FLinearColor PassKey[]={FLinearColor(1.f,.89f,.73f),FLinearColor(1.f,.72f,.43f),FLinearColor(.49f,.65f,1.f)};
         const FLinearColor PassFog[]={FLinearColor(.34f,.47f,.61f),FLinearColor(.55f,.26f,.095f),FLinearColor(.081f,.11f,.26f)};
-        const FLinearColor SunTint=Garrison==0?FLinearColor(.99f,.91f,.79f):Garrison==1?FLinearColor(.59f,.91f,.89f):Garrison==2?FLinearColor(.99f,.77f,.63f):Play>=0?PassKey[Play]:CloudFarm?FLinearColor(1.f,.86f,.67f):Opera?FLinearColor(1.f,.80f,.65f):Coast?FLinearColor(1.f,.844f,.625f):VaultTheme>=0?GlassKey[VaultTheme]:ShrineId>=0?Dawn[ShrineId]:Elevated?HighKey[Loft]:OnRail?RailKey[RailRegion]:Basin.Present()?TideKey[Basin.Theme()]:Expansion?AltKey[Climate]:Key[Climate];
-        const FLinearColor Cold=Elevated?HighRim[Loft]:OnRail?RailBounce[RailRegion]:Basin.Present()?TideBounce[Basin.Theme()]:Bounce[Climate];
+        FLinearColor SunTint=Garrison==0?FLinearColor(.99f,.91f,.79f):Garrison==1?FLinearColor(.59f,.91f,.89f):Garrison==2?FLinearColor(.99f,.77f,.63f):Play>=0?PassKey[Play]:CloudFarm?FLinearColor(1.f,.86f,.67f):Opera?FLinearColor(1.f,.80f,.65f):Coast?FLinearColor(1.f,.844f,.625f):VaultTheme>=0?GlassKey[VaultTheme]:ShrineId>=0?Dawn[ShrineId]:Elevated?HighKey[Loft]:OnRail?RailKey[RailRegion]:Basin.Present()?TideKey[Basin.Theme()]:Expansion?AltKey[Climate]:Key[Climate];
+        FLinearColor Cold=Elevated?HighRim[Loft]:OnRail?RailBounce[RailRegion]:Basin.Present()?TideBounce[Basin.Theme()]:Bounce[Climate];
+        float LocalLux=1.f;
+        if(Isles.Active())Wildcoast::Forecast(Isles.Kind(),SunTint,Cold,LocalLux);
         Sun->SetLightColor(ShrineId>=0?SunTint:Mood==1 ? SunTint*FLinearColor(1,.78f,.63f) : SunTint);
         Anim->Sunlight=Sun;
-        Anim->BaseLux=Intensity[Climate]*KeyScale[Mood]*(Elevated?HighLux[Loft]:OnRail?RailStrength[RailRegion]:1.f);
+        Anim->BaseLux=Intensity[Climate]*KeyScale[Mood]*LocalLux*(Elevated?HighLux[Loft]:OnRail?RailStrength[RailRegion]:1.f);
         if(Garrison>=0)Anim->BaseLux*=Garrison==1?.81f:Garrison==0?1.06f:.91f;
         if(Play>=0)Anim->BaseLux*=Play==2?.63f:Play==0?1.12f:1.05f;
         Anim->Strata.Create(Owner,Climate,District,Mood,Sun->GetRelativeRotation());
@@ -1381,11 +1416,13 @@ struct FYard
         if(Garrison>=0)Anim->Density*=Garrison==1?1.42f:Garrison==0?1.09f:1.25f;
         if(Play>=0)Anim->Density*=Play==2?1.2f:Play==0?.87f:1.16f;
         if(Opera)Anim->Density*=1.21f;
+        if(Isles.Active())Anim->Density*=Isles.Kind()==Wildcoast::Cinder?1.19f:Isles.Kind()==Wildcoast::Stadium?.54f:.82f;
         Haze->SetFogDensity(Anim->Density);
         Haze->SetFogHeightFalloff(Elevated?HighFalloff[Loft]:OnRail?RailHeight[RailRegion]:.12f);
         Haze->SetStartDistance(ShrineId>=0?2840.f:Elevated?1410.f:OnRail?1780.f:1250.f);
         Haze->SetFogInscatteringColor(Garrison==0?FLinearColor(.44f,.62f,.66f):Garrison==1?FLinearColor(.112f,.194f,.208f):Garrison==2?FLinearColor(.54f,.277f,.193f):Play>=0?PassFog[Play]:CloudFarm?FLinearColor(.29f,.38f,.51f):Opera?FLinearColor(.24f,.36f,.46f):Coast?FLinearColor(.27f,.48f,.57f):VaultTheme>=0?GlassAir[VaultTheme]:ShrineId>=0?Wet[ShrineId]:Elevated?HighHaze[Loft]:OnRail?RailSky[RailRegion]:Basin.Present()?TideAir[Basin.Theme()]:Expansion?AltAir[Climate]:Air[Climate]);
         Haze->SetDirectionalInscatteringColor(Elevated?HighKey[Loft]*.475f:OnRail?RailKey[RailRegion]*.49f:Climate == Ward ? FLinearColor(.19f,.07f,.25f) : Key[Climate]*.45f);
+        if(Isles.Active())Haze->SetFogInscatteringColor(Cold*.39f+SunTint*.1f);
         Haze->SetDirectionalInscatteringStartDistance(1700);
         Haze->RegisterComponent();
         Anim->Lighting.Bind(Sun,Haze,Grade,Climate,Mood);
@@ -3143,6 +3180,10 @@ struct FYard
     #include "CisternYard.inl"
 #include "FurnaceYard.inl"
 #include "ZephyrYard.inl"
+#include "CausewayYard.inl"
+#include "CrossrailYard.inl"
+#include "RainfrontYard.inl"
+#include "WildcoastYard.inl"
 #include "SkyYard.inl"
     void Layout()
     {
@@ -3211,9 +3252,13 @@ struct FYard
             if (X==1) Signature(Dressed);
             else Cover(0);
         }
+        if(Isles.Active()){CoastLayout();return;}
         if(District>=Longreach::First)
         {
-            if(District>=Zephyr::First)ZephyrLayout();
+            if(Rainfront::Present(District))RainLayout();
+            else if(District>=Crossrail::First)CrossrailLayout();
+            else if(District>=Causeway::First)CausewayLayout();
+            else if(District>=Zephyr::First)ZephyrLayout();
             else if(District>=Waterway::First)CisternLayout();
             else if(District>=Skyvault::First)SkyLayout();
             else if(District>=Railhead::First)RailLayout();
@@ -3798,7 +3843,7 @@ struct FYard
         for (int I=0; I<4; I++)
         {
             Frame(FVector::ZeroVector,90*I);
-            Shape({FluxWorldHalf+136.,0,Height*.5},{272,21500,Height},Carbon|Solid|(Coast||Play>=0||Garrison>=0?TicketProxy:0));
+            Shape({FluxWorldHalf+136.,0,Height*.5},{272,21500,Height},Carbon|Solid|(Coast||Play>=0||Garrison>=0||Isles.Active()?TicketProxy:0));
         }
     }
 
@@ -4257,6 +4302,7 @@ struct FYard
 void ClearFluxArena(UWorld* World)
 {
     if (!World) return;
+    Skystep::ClearWorld(World);
     ReleaseProofroom(World);
     if(auto* Old=FluxArena::Scenes.Find(World)){if(Old->Watchtower)Old->Watchtower->Hush();if(Old->Arcade)Old->Arcade->Hush();if(Old->House)Old->House->Hush();if(Old->Estuary)Old->Estuary->Hush();if(Old->Keeper)Old->Keeper->Hush();if(Old->Chambers)Old->Chambers->Loop.Voice.Reset();if(Old->Shrine)Old->Shrine->Loop.Voice.Reset();Old->Air.Hush();Old->Tide.Stop();Old->Station.Stop();Old->Winter.Restore();Old->Courier.Stop();Old->Skies.Loop.Voice.Reset();Old->Plant.Loop.Voice.Reset();Old->Plant.Falls.Reset();}
     for (auto It=FluxArena::Scenes.CreateIterator(); It; ++It)
@@ -4435,7 +4481,7 @@ FString FluxSummitName(int32 Zone)
     return SummitPlan::Valid(Zone)?FString(Names[Zone%3]):FString();
 }
 
-void BuildArena(UWorld* World, int32 Seed, int32 Stage,bool Legacy,bool Breakline,bool HighlineEra,bool DriftEra,bool RelayEra,bool UndertowEra,bool LongreachEra,int32 FreshWave,bool RailEra,bool SkyEra,bool CisternEra,int32 EndZone,int32 VaultId,bool Lighthouse,bool Estuary,int32 Theatre,int32 Passage,int32 Watch,bool CanopyEra)
+void BuildArena(UWorld* World, int32 Seed, int32 Stage,bool Legacy,bool Breakline,bool HighlineEra,bool DriftEra,bool RelayEra,bool UndertowEra,bool LongreachEra,int32 FreshWave,bool RailEra,bool SkyEra,bool CisternEra,int32 EndZone,int32 VaultId,bool Lighthouse,bool Estuary,int32 Theatre,int32 Passage,int32 Watch,bool CanopyEra,bool ZephyrEra,bool Regional,int32 IslandChart,bool Wide)
 {
     if (!World) return;
     ClearFluxArena(World);
@@ -4445,7 +4491,7 @@ void BuildArena(UWorld* World, int32 Seed, int32 Stage,bool Legacy,bool Breaklin
     auto* Root = NewObject<USceneComponent>(Owner);
     Owner->SetRootComponent(Root);
     Root->RegisterComponent();
-    FluxArena::FYard Yard(Owner,Seed,Stage,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,FreshWave,RailEra,SkyEra,CisternEra,CanopyEra);
+    FluxArena::FYard Yard(Owner,Seed,Stage,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,FreshWave,RailEra,SkyEra,CisternEra,CanopyEra,ZephyrEra,Wide);
     Yard.Anim = &FluxArena::Scenes.Add(World);
     const bool Dungeon=VaultPlan::Valid(VaultId);
     const bool Show=Theatre>=0&&Theatre<3;
@@ -4471,8 +4517,20 @@ void BuildArena(UWorld* World, int32 Seed, int32 Stage,bool Legacy,bool Breaklin
     else if(Lighthouse)FluxArena::RaiseBeacon(Yard,Equipment);
     else if(Dungeon)FluxArena::RaiseVault(Yard,VaultId,Interior);
     else if(Special)FluxArena::RaiseSanctum(Yard,EndZone,Kit);
+    const bool OnIsland=!Special&&BrassIsles::Valid(IslandChart);
+    if((Regional||OnIsland)&&!Special)
+    {
+        Yard.Isles.Id=OnIsland?BrassIsles::Geography(IslandChart):Wildcoast::Plan(Yard.District);
+        if(Yard.Isles.Active())
+        {
+            static constexpr int Weather[]={FluxArena::Foundry,FluxArena::Orbital,FluxArena::Ward,
+                                           FluxArena::Foundry,FluxArena::Orbital,FluxArena::Ward};
+            Yard.Climate=Weather[Yard.Isles.Kind()];
+        }
+    }
     Yard.Anim->Zone = Yard.Climate;
-    if(!Special)Yard.Layout();
+    if(OnIsland)Yard.CoastLayout(BrassIsles::Docks[IslandChart]);
+    else if(!Special)Yard.Layout();
     Yard.Anim->Detours=Yard.SurveyStops();
     Yard.Anim->Spans=MoveTemp(Yard.Spans);
     Yard.Anim->Sites=MoveTemp(Yard.Sites);
@@ -4482,16 +4540,16 @@ void BuildArena(UWorld* World, int32 Seed, int32 Stage,bool Legacy,bool Breaklin
     Yard.Frame(FVector::ZeroVector,0);
     if(!Special){Yard.Floor();Yard.Runway();}
     Yard.Perimeter();
-    if(!Special)for (int Side=0; Side<4; Side++) Yard.Gate(Side);
-    if (!Defense&&!Short&&Yard.Climate==FluxArena::Glacier) Yard.Mountains();
-    if(!Special)Yard.Highline();
+    if(!Special&&!Yard.Isles.Active())for (int Side=0; Side<4; Side++) Yard.Gate(Side);
+    if (!Defense&&!Short&&!Yard.Isles.Active()&&Yard.Climate==FluxArena::Glacier) Yard.Mountains();
+    if(!Special&&!Yard.Isles.Active())Yard.Highline();
     if(Yard.Service.Present())
     {
         Yard.Guideway();
         Yard.Anim->Traffic.Build(Owner,Yard.Service);
     }
-    else if(!Special&&!Yard.Cistern.Present()&&!Yard.SkyPlan.Present()&&!Yard.RailPlan.Present())Yard.Convoy();
-    if(!Special)Yard.Eclipse();
+    else if(!Special&&!Yard.Isles.Active()&&!Yard.Cistern.Present()&&!Yard.SkyPlan.Present()&&!Yard.RailPlan.Present())Yard.Convoy();
+    if(!Special&&!Yard.Isles.Active())Yard.Eclipse();
     auto& Air=Yard.Anim->Air;
     if(!Special&&Air.Begin(Owner,Seed,Yard.Climate,Yard.Anim->WindStrength))Yard.Weather();
     else if(Air.Actual)
@@ -4566,9 +4624,13 @@ void BuildArena(UWorld* World, int32 Seed, int32 Stage,bool Legacy,bool Breaklin
         Yard.Anim->Shrine=MakeShared<SummitPlan::FHouse>();
         Yard.Anim->Shrine->Begin(Owner,EndZone,Kit);
     }
-    else Yard.Anim->Panorama.Build(Owner,Yard.Climate,Yard.District,Yard.Mood,(Yard.Experiments&FluxLight::Skyline)!=0);
+    else if(!Yard.Isles.Active())Yard.Anim->Panorama.Build(Owner,Yard.Climate,Yard.District,Yard.Mood,(Yard.Experiments&FluxLight::Skyline)!=0);
     if(Yard.Basin.Present())Yard.Anim->Tide.Begin(Owner,MoveTemp(Yard.Basin));
     if(Yard.Reach.Present())Yard.Anim->Station.Begin(Owner,MoveTemp(Yard.Reach));
+    if(Yard.Belfries.Active())Yard.Anim->Bells.Start(Owner,Yard.Belfries);
+    if(Yard.Junction.Active())Yard.Anim->Exchange.Start(Owner,Yard.Junction);
+    if(Yard.Weatherworks.Ready())Yard.Anim->Waters.Start(Owner,Yard.Weatherworks);
+    if(Yard.Isles.Active())Yard.Anim->Regions.Start(Owner,MoveTemp(Yard.Isles));
     if(Yard.Cistern.Present())Yard.Anim->Plant.Begin(Owner,MoveTemp(Yard.Cistern));
     if(Yard.SkyPlan.Present())Yard.Anim->Skies.Begin(Owner,MoveTemp(Yard.SkyPlan));
     if(Yard.RailPlan.Present())Yard.Anim->Courier.Begin(Owner,MoveTemp(Yard.RailPlan));
@@ -4591,7 +4653,7 @@ const TArray<Kerbworks::FSite>* Kerbworks::Probe(UWorld* World)
 #if WITH_DEV_AUTOMATION_TESTS
 bool Airworks::Witness(int32 Wave,int32& District,FSchedule& Planned)
 {
-    FluxArena::FYard Yard(nullptr,757+Wave*7919,Wave,false,false,false,false,false,false,false,Wave);
+    FluxArena::FYard Yard(nullptr,757+Wave*7919,Wave,false,false,false,false,false,false,false,Wave,false,false,false,false,false,true);
     Yard.Layout();
     Yard.Perimeter();
     District=Yard.District;
@@ -4620,12 +4682,12 @@ const FluxAir::FField* FluxWeatherProbe(UWorld* World)
 
 FString FluxFreshDistrictName(int32 Campaign,int32 Wave)
 {
-    return FluxDistrictName(int32(uint32(Campaign)+uint32(Wave)*7919u),false,false,false,false,false,false,false,Wave);
+    return FluxDistrictName(int32(uint32(Campaign)+uint32(Wave)*7919u),false,false,false,false,false,false,false,Wave,false,false,false,false,false,true);
 }
 
-FString FluxDistrictName(int32 Seed,bool Legacy,bool Breakline,bool HighlineEra,bool DriftEra,bool RelayEra,bool UndertowEra,bool LongreachEra,int32 FreshWave,bool RailEra,bool SkyEra,bool CisternEra,bool CanopyEra)
+FString FluxDistrictName(int32 Seed,bool Legacy,bool Breakline,bool HighlineEra,bool DriftEra,bool RelayEra,bool UndertowEra,bool LongreachEra,int32 FreshWave,bool RailEra,bool SkyEra,bool CisternEra,bool CanopyEra,bool ZephyrEra,bool Wide)
 {
-    return WayfindingTitle(FluxArena::DistrictOf(Seed,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,FreshWave,RailEra,SkyEra,CisternEra,CanopyEra));
+    return WayfindingTitle(FluxArena::DistrictOf(Seed,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,FreshWave,RailEra,SkyEra,CisternEra,CanopyEra,ZephyrEra,Wide));
 }
 
 static FString WayfindingTitle(int32 Plan)
@@ -4671,15 +4733,34 @@ static FString WayfindingTitle(int32 Plan)
         TEXT("Lucent Spillway"), TEXT("Diver Walk"), TEXT("Ripple Stair"),
         TEXT("Pavilion of Rain"), TEXT("Cinnabar Wharf"), TEXT("Spool Bridge"),
         TEXT("Pennant Cut"), TEXT("Threadbare Pier"), TEXT("Mint Gear Row"),
-        TEXT("Turbine Steps"), TEXT("Weather Needle"), TEXT("Blue Alloy Loft") };
-    static_assert(UE_ARRAY_COUNT(Names)==FluxDistrictCount);
+        TEXT("Turbine Steps"), TEXT("Weather Needle"), TEXT("Blue Alloy Loft"),
+        TEXT("Sundial Walk"), TEXT("Prism Barracks"), TEXT("The Crescent"),
+        TEXT("Noon Chapel"), TEXT("Aureate Cut"), TEXT("Mosaic Parade"),
+        TEXT("Ballast Quay"), TEXT("Three Locks"), TEXT("Brine Mill"),
+        TEXT("Chime Foundry"), TEXT("Split Keel"), TEXT("Sounding Yard"),
+        TEXT("Velvet Court"), TEXT("Fig Market"), TEXT("Violet Pavilion"),
+        TEXT("Hanging Lights"), TEXT("Tamarind Rows"), TEXT("Moonlit Bower"),
+        TEXT("Copper Terminus"), TEXT("Scissor Cut"), TEXT("Roundhouse Mile"), TEXT("Eastbound Shed"),
+        TEXT("Rain Lily Works"), TEXT("Lotus Cascade"), TEXT("Clearwater Walk"), TEXT("Iris Arcade"),
+        TEXT("Highwave Relay"), TEXT("Storm Gable"), TEXT("Aerial Exchange"), TEXT("Echo Bluff") };
+    static_assert(UE_ARRAY_COUNT(Names)==Rainfront::First);
+    if(Rainfront::Present(Plan))return ANSI_TO_TCHAR(Rainfront::Atlas[Plan-Rainfront::First].Name);
     return Names[Plan];
 }
 
-FString FluxBiomeLabel(int32 Stage,int32 Seed,bool Legacy,bool Breakline,bool HighlineEra,bool DriftEra,bool RelayEra,bool UndertowEra,bool LongreachEra,int32 FreshWave,bool RailEra,bool SkyEra,bool CisternEra,bool CanopyEra)
+FString FluxBiomeLabel(int32 Stage,int32 Seed,bool Legacy,bool Breakline,bool HighlineEra,bool DriftEra,bool RelayEra,bool UndertowEra,bool LongreachEra,int32 FreshWave,bool RailEra,bool SkyEra,bool CisternEra,bool CanopyEra,bool ZephyrEra,bool Wide)
 {
-    const int Id=FluxArena::DistrictOf(Seed,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,FreshWave,RailEra,SkyEra,CisternEra,CanopyEra);
+    const int Id=FluxArena::DistrictOf(Seed,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,FreshWave,RailEra,SkyEra,CisternEra,CanopyEra,ZephyrEra,Wide);
     if(Id<FluxLegacyDistrictCount)return FluxBiomeName(Stage);
+    if(Rainfront::Present(Id))return ANSI_TO_TCHAR(Rainfront::Regions[Rainfront::Region(Id-Rainfront::First)]);
+    if(Id>=Crossrail::First){
+        static const TCHAR* const Region[]={TEXT("Switchback Depot"),TEXT("Glassfen"),TEXT("Signal Cliffs")};
+        return Region[(Id-Crossrail::First)/4];
+    }
+    if(Id>=Causeway::First){
+        static const TCHAR* const Region[]={TEXT("Solar Cloisters"),TEXT("Tidal Machines"),TEXT("Night Orchard")};
+        return Region[(Id-Causeway::First)/6];
+    }
     if(Id>=Zephyr::First){
         static const TCHAR* const Terraces[]={TEXT("Mother-of-Pearl Gardens"),TEXT("Red Kite Reach"),TEXT("Verdigris Works")};
         return Terraces[(Id-Zephyr::First)/4];
@@ -4782,6 +4863,29 @@ bool FluxInterceptBolt(UWorld* World,FVector Pawn,FVector At)
     return Scene&&Scene->Traffic.Route.Present()&&Scene->Traffic.Absorb(World,Pawn,At);
 }
 
+Rainfront::FStage* Rainfront::Find(UWorld* World)
+{
+    auto* Scene=World?FluxArena::Scenes.Find(World):nullptr;
+    return Scene&&Scene->Waters.Sites.Ready()?&Scene->Waters:nullptr;
+}
+
+Crossrail::FExchange* Crossrail::Find(UWorld* World)
+{
+    auto* Scene=World?FluxArena::Scenes.Find(World):nullptr;
+    return Scene&&Scene->Exchange.Sites.Active()?&Scene->Exchange:nullptr;
+}
+
+Wildcoast::FStage* Wildcoast::Find(UWorld* World)
+{
+    auto* Scene=FluxArena::Scenes.Find(World);
+    return Scene&&Scene->Regions.SitesPlan.Active()?&Scene->Regions:nullptr;
+}
+Causeway::FCourts* Causeway::Find(UWorld* World)
+{
+    auto* Scene=World?FluxArena::Scenes.Find(World):nullptr;
+    return Scene&&Scene->Bells.Sites.Active()?&Scene->Bells:nullptr;
+}
+
 Waterway::FPlant* FluxWaterway(UWorld* World)
 {
     auto* Scene=FluxArena::Scenes.Find(World);
@@ -4847,6 +4951,10 @@ void TickArena(UWorld* World, float Dt)
             if(Scene->Air.FixedStep)Dt=1.f/60.f;
 #endif
             Scene->Advance(Dt);
+            if(Scene->Bells.Sites.Active())Scene->Bells.Advance(World,Dt);
+            if(Scene->Regions.SitesPlan.Active())Scene->Regions.Tick(World,Dt);
+            if(Scene->Exchange.Sites.Active())Scene->Exchange.Advance(World,Dt);
+            if(Scene->Waters.Sites.Active())Scene->Waters.Advance(World,Dt);
             if(Scene->Shrine)Scene->Shrine->Advance(World,Dt);
             if(Scene->Estuary)Scene->Estuary->Tick(World,Dt);
             if(Scene->Arcade)Scene->Arcade->Tick(World,Dt);
@@ -5343,7 +5451,7 @@ bool FFluxNavTest::RunTest(const FString& Parameters)
     {
         constexpr int32 Seed=758,Sector=114;
         FluxArena::FYard Yard(nullptr,Seed+7919*Sector,FluxRun::Biome(Seed,Sector),
-            false,false,false,false,false,false,false,Sector);
+            false,false,false,false,false,false,false,Sector,false,false,false,false,true);
         Yard.Layout();
         Yard.Perimeter();
         if(!TestTrue(TEXT("Indigo Meridian fixture"),Yard.District==123&&Yard.SkyPlan.Id==19))return false;
@@ -5388,10 +5496,10 @@ bool FFluxNavTest::RunTest(const FString& Parameters)
         if(Seed>128)
         {
             if(Districts.Num()==FluxDistrictCount)break;
-            if(Districts.Contains(FluxArena::DistrictOf(Seed*7919,false,false,false,false,false,false,false,Seed)))continue;
+            if(Districts.Contains(FluxArena::DistrictOf(Seed*7919,false,false,false,false,false,false,false,Seed,false,false,false,false,false,true)))continue;
         }
         ++Tested;
-        FluxArena::FYard Yard(nullptr,Seed*7919,Seed,false,false,false,false,false,false,false,Seed);
+        FluxArena::FYard Yard(nullptr,Seed*7919,Seed,false,false,false,false,false,false,false,Seed,false,false,false,false,false,true);
         Yard.Layout();
         Yard.Perimeter();
         Districts.Add(Yard.District);
@@ -5472,6 +5580,23 @@ bool FFluxNavTest::RunTest(const FString& Parameters)
             if(Yard.Basin.Id!=Yard.District-Undertow::First||
                 Yard.Basin.Runs.Num()!=3||Yard.Basin.Doors.Num()!=2||Yard.Service.Present())
                 return TestTrue(TEXT("Undertow selection lineage and channels"),false);
+        }
+        else if(Rainfront::Present(Yard.District))
+        {
+            if(!Yard.Weatherworks.Ready()||Yard.Weatherworks.Id!=Yard.District-Rainfront::First||Yard.Spans.Num()!=2)
+                return TestTrue(TEXT("Rainfront plan identity and fixtures"),false);
+        }
+        else if(Yard.Junction.Active())
+        {
+            const auto& Plan=Yard.Junction;
+            if(Plan.Id!=Yard.District-Crossrail::First||!Crossrail::ValidPlan(Plan.Id))
+                return TestTrue(TEXT("Crossrail district identity"),false);
+        }
+        else if(Yard.Belfries.Active())
+        {
+            const auto& Plan=Yard.Belfries;
+            if(Plan.Id!=Yard.District-Causeway::First||!Causeway::ValidPlan(Plan.Id))
+                return TestTrue(TEXT("Causeway district identity"),false);
         }
         else if(Yard.District>=FluxDriftDistrictCount)
         {
@@ -5573,6 +5698,35 @@ bool FFluxNavTest::RunTest(const FString& Parameters)
         for (int X=0; X<=2500; X+=25)
             if (!Nav.Walkable(FVector(X,0,0))) return TestTrue(TEXT("Opening lane clear"),false);
         TArray<FVector> Goals={FVector::ZeroVector,Rooms[Seed%Rooms.Num()]};
+        if(Yard.Weatherworks.Ready())
+        {
+            for(int I=0;I<Rainfront::Pools;++I)for(int J=0;J<32;++J){
+                const FVector P=Yard.Weatherworks.Lake[I]+FRotator(0,J*11.25,0).Vector()*(Rainfront::Radius-1.);
+                if(!Nav.Walkable(P)||Yard.Weatherworks.At(P)!=I)
+                    return TestTrue(TEXT("Rainfront wet rim navigation"),false);
+            }
+        }
+        if(Yard.Junction.Active())
+        {
+            for(const auto& Pad:Yard.Junction.Pads)
+            {
+                for(int J=0;J<32;++J)
+                    if(!Nav.Walkable(Pad+FRotator(0,11.25*J,0).Vector()*Crossrail::Radius))
+                        return TestTrue(TEXT("Crossrail floor clearance"),false);
+                Goals.Add(Pad);
+            }
+            Goals.Add({5000,0,0});
+        }
+        if(Yard.Belfries.Active())
+        {
+            for(const auto& Bell:Yard.Belfries.Bells)
+            {
+                for(int J=0;J<16;++J)
+                    if(!Nav.Walkable(Bell+FRotator(0,22.5*J,0).Vector()*Causeway::Radius))
+                        return TestTrue(TEXT("Causeway bell pickup clearance"),false);
+                Goals.Add(Bell);
+            }
+        }
         if(Yard.Cistern.Present())
         {
             for(auto Stop:Yard.Cistern.Sites)Goals.Add(Stop);

@@ -20,10 +20,14 @@ Aim at a visible enemy within 23–30 m. Look for jade brackets through your sig
 
 ## Play and planning
 
-D-pad left or J opens Crew. LB / V goes back one operator, Y / C goes forward, RB / K switches between talents and advanced choices. RT / P opens paths at levels 2, 8 and 18. Complete your opening within eight seconds of activating the power. Press down or Z again within four seconds, then complete a chosen finish within five. B or Tab returns through Crew and the armory. The [Crew planner](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Crew.html) includes all 14 portraits, 28 presets and 84 path choices, with contact counts, fallback, return-catch, shield and level previews. Its copy function produces text only.
+D-pad left or J opens Crew. LB / V goes back one operator, Y / C goes forward, RB / K switches between talents and advanced choices. RT / P opens paths at levels 2, 8 and 18. Complete your opening within eight seconds of activating the power. Press down or Z again within four seconds, then complete a chosen finish within five. B or Tab returns through Crew and the armory. The [Crew planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#operators) includes all 14 portraits, 28 presets and 84 path choices, with contact counts, fallback, return-catch, shield and level previews. Its copy function produces text only.
 
 ## Practice
 
 Try Echo on a bend. Tag enemies along the first sightline, step out to a new angle and cast. The projection follows your previous route. It has to see each target when the shot goes off.
 
 For Ferris, circle the near side of a group and keep the path back clear. A closed door can spoil the catch. Only outbound hits deal damage. A shield requires Catch guard and at least one hit.
+
+## Development
+
+[Gameplay gallery](../Albums/Afterimage.md) · [Checks and controls](../../Rounds/Afterimage.md)

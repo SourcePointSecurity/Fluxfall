@@ -1,6 +1,6 @@
 # Nightglass • work 821–860
 
-43 gameplay and comparison frames · [Weapon techniques](../Docs/Handbook/Glassworks.md) · [Sky mechanisms](../Art/Nightglass.md) · [Previous release](Slipstream.md)
+[43 gameplay and comparison frames](../Previews/Nightglass.md) · [Weapon techniques](../Glassworks.md) · [Sky mechanisms](../Art/Nightglass.md) · [Previous release](Slipstream.md)
 
 ## A first run
 

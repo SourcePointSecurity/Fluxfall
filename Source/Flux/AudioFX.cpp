@@ -1,4 +1,5 @@
 #include "AudioFX.h"
+#include "AcousticBank.h"
 #include "OutputRules.h"
 #include "Components/AudioComponent.h"
 #include "Engine/World.h"
@@ -11,7 +12,7 @@
 
 namespace FluxPCM
 {
-    constexpr int32 SoundCount=928, Rate=48000;
+    constexpr int32 SoundCount=FluxAcoustic::Total, Rate=48000;
 
     // Only called from the game thread. Never share procedural FIFOs.
     static const TArray<uint8>* Read(int32 Id)
@@ -68,11 +69,12 @@ namespace FluxOutput
  {
   TWeakObjectPtr<UWorld> World;
   TArray<FVoice> Voices;
+  FluxAcoustic::FSequence Takes;
   float Effects=1.f,Rooms=1.f;
   void Prepare(UWorld* Current)
   {
    if(World.Get()==Current)return;
-   Voices.Reset();World=Current;Effects=Rooms=1.f;
+   Voices.Reset();Takes.Reset();World=Current;Effects=Rooms=1.f;
   }
   void Trim()
   {
@@ -124,10 +126,14 @@ UAudioComponent* FluxSoundAtGain(UWorld* World,int32 Id,float Gain)
 {
     if(!World||Gain<=0)return nullptr;
     FluxOutput::Bus.Prepare(World);
-    auto* Voice=FluxPCM::Make(World,Id);
+    if(FluxOutput::Bus.Effects<=0||!World->AllowAudioPlayback())return nullptr;
+    const int Take=FluxOutput::Bus.Takes.Choose(Id,World->GetTimeSeconds());
+    if(Take<0)return nullptr;
+    auto* Voice=FluxPCM::Make(World,Take);
+    if(!Voice&&Take!=Id)Voice=FluxPCM::Make(World,Id);
     if(!Voice)return nullptr;
-    const float Pitch=Id<10||Id==14?FMath::FRandRange(.94f,1.06f):1.f;
-    if(FluxOutput::Bus.Effects<=0)return nullptr;
+    const float Pitch=Id<10||Id==14||(Id>=FluxAcoustic::Hard&&Id<=FluxAcoustic::Dash)?
+      .973f+.054f*float(FluxOutput::Bus.Takes.State>>16)/65535.f:1.f;
     if(auto* Audio=UGameplayStatics::SpawnSound2D(World,Voice,Gain*FluxOutput::Bus.Effects,Pitch))
     {
         FluxOutput::Bus.Add(Audio,Gain,false);
@@ -141,8 +147,10 @@ UAudioComponent* FluxWorldSound(UWorld* World,int32 Id,FVector Location,float Ga
 {
     if(!World||Gain<=0||Reach<=0)return nullptr;
     FluxOutput::Bus.Prepare(World);
-    if(FluxOutput::Bus.Effects<=0)return nullptr;
-    auto* Voice=FluxPCM::Make(World,Id);
+    if(FluxOutput::Bus.Effects<=0||!World->AllowAudioPlayback())return nullptr;
+    const int Take=Id>=FluxAcoustic::Hard&&Id<=FluxAcoustic::Dash?
+        FluxOutput::Bus.Takes.Choose(Id,World->GetTimeSeconds()):Id;
+    auto* Voice=FluxPCM::Make(World,Take);
     if(!Voice)return nullptr;
     auto* Settings=NewObject<USoundAttenuation>(Voice);
     Settings->Attenuation=FluxPCM::Falloff(Reach);

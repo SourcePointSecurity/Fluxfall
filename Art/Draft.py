@@ -6,25 +6,25 @@ are bounded to encode linearly. This is a numerical field, not color art.
 from pathlib import Path
 import argparse, struct
 import numpy as np
-import cv2
-cv2.setNumThreads(1)
-N=512
+from scipy.ndimage import map_coordinates
+N=2048
 OUT=Path(__file__).with_name('T_Draft.tga')
 def build():
     rng=np.random.default_rng(197569)
     y,x=np.mgrid[0:N,0:N].astype(np.float32)
     def wave(tiles):
         cells=rng.standard_normal((tiles,tiles)).astype(np.float32)
-        return cv2.remap(cells,x*(tiles/N),y*(tiles/N),cv2.INTER_CUBIC,borderMode=cv2.BORDER_WRAP)
+        # Cubic interpolation keeps fractional motion at full field resolution.
+        return map_coordinates(cells,[y*(tiles/N),x*(tiles/N)],order=3,mode="grid-wrap")
     def octaves(base,gain,count):
         a=sum(gain**i*wave(base<<i) for i in range(count))
         return (a-a.mean())/a.std()
     def delta(a,axis):
         return np.roll(a,-1,axis)-np.roll(a,1,axis)
-    psi=octaves(6,.3,4)
+    psi=octaves(6,.3,6)
     vx,vy=delta(psi,0),-delta(psi,1)
     assert np.max(np.abs(delta(vx,1)+delta(vy,0)))<1.e-5
-    field=np.stack((octaves(11,.57,5),vy/vy.std(),vx/vx.std(),octaves(8,.66,5)),axis=2)
+    field=np.stack((octaves(11,.57,7),vy/vy.std(),vx/vx.std(),octaves(8,.66,7)),axis=2)
     packed=np.rint(np.clip(127.5+44.*field,0,255)).astype(np.uint8)
     return struct.pack('<BBBHHBHHHHBB',0,0,2,0,0,0,0,0,N,N,32,40)+packed.tobytes()
 def validate(raw):

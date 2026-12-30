@@ -1,6 +1,6 @@
 # Four operator powers
 
-[Player guide](../Docs/Handbook/Daybreak.md) · Rendered examples
+[Player guide](../Daybreak.md) · [Rendered examples](../Previews/Daybreak.md)
 
 After compiling FluxEditor, run `python -B Rounds/VerifyTogether.py --workers 1 --only SunprintCheck FireflyCheck` from the project root. The editor fixtures use disposable profiles. Read the fresh per-case logs in `Saved/Verification` for failures.
 

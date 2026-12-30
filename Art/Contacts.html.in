@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Fluxfall · Enemy tactics</title>
+<style>%%CSS%%</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 49 40" width="41" height="36" aria-hidden="true"><path d="M1 5H48L42 12H13L22 22L17 28Z M22 16H39L33 23H29L21 36L19 31L25 21Z" fill="currentColor"/></svg>
+  <span>FLUXFALL</span><i></i><strong>Field guide</strong>
+ </div>
+ <nav aria-label="Other guides">
+  <a href="Classes.html">Class planner</a><a href="Crew.html">Operators</a><a href="Partners.html">Pets</a><a href="Gunsmith.html">Gunsmith</a>
+ </nav>
+</header>
+<main>
+ <section class="intro" aria-labelledby="heading">
+  <div>
+   <h1 id="heading">Enemy tactics</h1>
+   <p>Study the warning before the attack. Pause to find the moment to move.</p>
+  </div>
+  <button class="test" id="test">Test yourself <span aria-hidden="true">↗</span></button>
+ </section>
+ <noscript>This offline player needs JavaScript. Open the Field Guide in Fluxfall to see the same enemies in a fight.</noscript>
+ <div id="gallery" role="group" aria-label="Choose an enemy"></div>
+ <section class="desk" aria-labelledby="contact">
+  <div class="viewer">
+   <button id="scene" aria-label="Play the model animation">
+    <img id="frame" width="720" height="450" alt="">
+    <span id="counter" aria-hidden="true"></span>
+    <span id="phase" aria-hidden="true"></span>
+    <svg class="playhead" viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M13 9L27 18L13 27Z"/></svg>
+   </button>
+   <div class="track">
+    <input id="line" type="range" aria-label="Animation frame" min="1" max="45" step="1" value="1">
+    <i aria-hidden="true"></i>
+   </div>
+   <div class="controls">
+    <button id="play">Play</button>
+    <button id="back" title="Previous frame" aria-label="Previous frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5H7V19H5ZM19 5V19L9 12Z"/></svg></button>
+    <button id="next" title="Next frame" aria-label="Next frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5H17V19H19ZM5 5V19L15 12Z"/></svg></button>
+    <button id="attack">Attack <kbd>V</kbd></button>
+    <button id="slow" aria-pressed="false">½ speed</button>
+   </div>
+   <div class="movieLine">
+    <div id="study" aria-live="polite"></div>
+    <button id="replay">Replay</button>
+   </div>
+  </div>
+  <aside>
+   <div class="topline">
+    <span id="style"></span>
+    <span id="score" hidden></span>
+   </div>
+   <h2 id="contact" aria-live="polite"></h2>
+   <div id="studyCard">
+    <div class="note"><h3>Watch for</h3><p id="tell"></p></div>
+    <div class="note answer"><h3>How to react</h3><p id="answer"></p></div>
+    <div class="rotations">
+     <div class="stats"><h3>Attack</h3><h3>Windup</h3></div>
+     <div id="attacks"></div>
+    </div>
+    <p id="pattern"></p>
+    <div class="weak"><svg viewBox="0 0 36 36" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="2.4"><circle cx="18" cy="18" r="12"/><path d="M18 1v10m0 14v10M1 18h10m14 0h10"/></g><circle cx="18" cy="18" r="3.5" fill="currentColor"/></svg><span id="critical"></span></div>
+   </div>
+   <div id="quiz" hidden>
+    <p id="question"></p>
+    <h3>Which move would you make?</h3>
+    <div role="group" aria-label="Choose your response" id="choices"></div>
+    <div id="outcome" role="status" tabindex="-1"></div>
+    <button class="test" id="proceed" hidden>Next enemy</button>
+   </div>
+  </aside>
+ </section>
+ <div class="key"><p>Use <kbd>Space</kbd> to play or pause, <kbd>←</kbd> <kbd>→</kbd> to step and <kbd>V</kbd> to find the attack. The animations show poses. Windup times refer to combat.</p></div>
+ <div class="sectionline"><h2>Read the squad</h2></div>
+ <section class="troops" aria-label="Foot troops">
+  <article>
+   <img id="longglass" width="720" height="405" alt="A purple Lancer levels a rifle beside an orange Sapper with an upward-facing mortar.">
+   <div><h3>Rifle or mortar?</h3><p>The Lancer on the left aims a long rifle. Step sideways as its charge closes. The Sapper on the right tips a tube upward. Change direction and cross the marked line before the shells land.</p></div>
+  </article>
+  <article>
+   <img id="flight" width="720" height="405" alt="A Vanguard, Reaper and Harvester tuck their knees while jumping.">
+   <div><h3>Track a jump</h3><p>A crouch signals takeoff. Follow the head through the jump. You can still hit a guard in the air. If you lose the shot, watch the boots and use the brief recovery after landing.</p></div>
+  </article>
+ </section>
+ <section class="access" aria-label="In-game guide">
+  <h2>Watch in game</h2>
+  <p>From the title screen, click <b>Field Guide</b> or press <kbd>L3</kbd> or <kbd>L</kbd>. Use the left and right arrows to choose <b>Enemy tactics</b>, then up or down to pick an enemy. Open the clip with <kbd>A</kbd> or <kbd>Enter</kbd>. Press <kbd>RB</kbd> or <kbd>V</kbd> to pause at the attack. Use <b>Class powers</b> to compare ways to respond.</p>
+ </section>
+</main>
+<footer><span>Fluxfall · Field guide</span><a href="Classes.html">Plan a class →</a></footer>
+<script id="data" type="application/json">%%DATA%%</script>
+<script>%%JS%%</script>
+</body>
+</html>

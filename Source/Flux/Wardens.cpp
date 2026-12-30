@@ -1,4 +1,5 @@
 #include "Field.h"
+#include "BlastCue.h"
 #include "Engine/World.h"
 #include "AudioFX.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -23,15 +24,26 @@ void AField::Signature(FHostile& B){
   Message(TEXT("TRIDENT   /   SLIP BETWEEN LANES"),16);break;
  }
  case 22:{
-  // Pair of advancing ranks. Dash across or run through the opening.
+  // These rows advance away from the Regent. Crossing half health
+  // cannot superimpose a second set over the one the player is reading.
+  if(Zones.ContainsByPredicate([](const FZone& Z){return Z.Royal&&Z.Life>0;}))break;
   FVector Forward=(Player-B.Pos).GetSafeNormal2D();
+  if(Forward.IsNearlyZero())Forward=-FRotator(0,GetControlRotation().Yaw,0).Vector();
   FVector Side=Forward.RotateAngleAxis(90,FVector::UpVector);
   const int Gap=B.Pattern%2?1:-1;
+  const int First=Zones.Num();
   for(int Row=0;Row<(Rage?3:2);Row++)for(int N=-3;N<=3;N++){
    if(N==(Row%2?-Gap:Gap))continue;
    Zone(Player+Side*N*329+Forward*Row*350,195,19,1.4f+Row*.61f);
+   Zones.Last().Royal=true;
   }
-  Message(TEXT("ROYAL GUARD   /   CROSS THE OPEN RANK"),16);break;
+  // Only the leading rank can advance straight into a clear lane.
+  // Record its original axis. The Regent may strafe after casting.
+  if(FVector::Dist2D(B.Pos,Player)>500.)for(int I=First;I<First+6;++I){
+   auto& Mark=Zones[I];
+   if(FluxContact::ClearLane(*this,Mark.Pos,Mark.Pos-Forward*288.))Mark.Seam=-Forward*288.;
+  }
+  Message(TEXT("ROYAL GUARD   /   CROSS THE RANKS"),16);break;
  }
  case 11:{
   // A gravity well drags the player into a delayed cross of strikes.

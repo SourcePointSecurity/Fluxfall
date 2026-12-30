@@ -34,17 +34,28 @@ namespace OutputDesk
             if(Index(I,Get(Config,I))<0)Config.*Keys[I]=Get(FOutputSettings{},I);
         if(Config.Compact!=1)Config.Compact=0;
         if(Config.SightFocus!=0)Config.SightFocus=1;
+        if(Config.NorthUp!=1)Config.NorthUp=0;
+        if(Config.BoldMap!=1)Config.BoldMap=0;
+    }
+    // HUD choices are drawn from Applied directly. Only the eight rows
+    // above require a sound, lighting or display update.
+    inline bool BackendDifferent(const FOutputSettings& A,const FOutputSettings& B)
+    {
+        for(int I=0;I<Count;++I) if(Get(A,I)!=Get(B,I))return true;
+        return false;
     }
     inline bool Different(const FOutputSettings& A,const FOutputSettings& B)
     {
-        for(int I=0;I<Count;++I) if(Get(A,I)!=Get(B,I))return true;
-        return A.Compact!=B.Compact||A.SightFocus!=B.SightFocus;
+        return BackendDifferent(A,B)||A.Compact!=B.Compact||A.SightFocus!=B.SightFocus||
+            A.NorthUp!=B.NorthUp||A.BoldMap!=B.BoldMap;
     }
     enum class EAction { None, Cancel, Preview, Apply };
     struct FKeys
     {
         bool Cancel=false,Up=false,Down=false,Left=false,Right=false;
         bool Defaults=false,Sample=false,Accept=false,HoldLeft=false,HoldRight=false,Layout=false,Sight=false;
+        bool NorthUp=false;
+        bool BoldMap=false;
     };
     struct FBoard
     {
@@ -70,6 +81,8 @@ namespace OutputDesk
             Repeat=0;
             if(K.Sight){Draft.SightFocus=Draft.SightFocus?0:1;return EAction::None;}
             if(K.Layout){Draft.Compact=Draft.Compact?0:1;return EAction::None;}
+            if(K.NorthUp){Draft.NorthUp=Draft.NorthUp?0:1;return EAction::None;}
+            if(K.BoldMap){Draft.BoldMap=Draft.BoldMap?0:1;return EAction::None;}
             if(K.Up||K.Down)
             {
                 Row=(Row+int(K.Down)-int(K.Up)+Count)%Count;

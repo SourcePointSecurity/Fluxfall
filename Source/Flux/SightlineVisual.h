@@ -3,6 +3,8 @@
 #include "StudioMotion.h"
 #include "ImpactMotion.h"
 #include "RailSoles.h"
+#include "RivetGuardMotion.h"
+#include "RivetArmature.h"
 
 struct FHostile;
 struct FFluxNav;
@@ -26,6 +28,13 @@ struct FRig
     float LastAge=0,LastAim=0;
     float PursuitTrail=0;
     bool Pursuit=false;
+    RivetGuardMotion::FDetail Detail;
+    RivetArms::FBody Body;
+    RivetArms::FMount Mount;
+    FVector Patient=FVector::ZeroVector;
+    float NextLook=0;
+    bool Aiding=false;
+    UProceduralMeshComponent* Implement=nullptr;
     StudioMotion::FStride Feet;
     ImpactMotion::FResponse Pulse;
     RailSoles::FGrade FeetSurface;
@@ -33,6 +42,8 @@ struct FRig
 };
 
 // Called only after the original movement, lift and heading logic.
+FVector Port(const FHostile& B);
+FVector Discharge(AField& F,FHostile& B,const FVector& Stock,const FVector& Target);
 void SlipPose(const FFluxNav& Nav,FHostile& B,float Dt,float Age,const FVector& Target);
 bool Bind(FHostile& B,int32 Tier);
 bool Attach(AField& F,FHostile& B);

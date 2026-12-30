@@ -1,6 +1,6 @@
 # Aperture
 
-[Player guide](../Docs/Handbook/Aperture.md) · Regional comparisons · [Route Atlas controls](RouteAtlas.md)
+[Player guide](../Aperture.md) · [Regional comparisons](../Previews/Aperture.md) · [Route Atlas controls](RouteAtlas.md)
 
 The Atlas opens a destination’s existing panel and waits for a fresh confirmation. Its recommendation does not commit a gun, consume a rank, sign a keep or clear a chamber. The Atlas test uses a synthetic profile and checks locked, available and completed destinations.
 

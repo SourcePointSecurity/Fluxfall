@@ -12,11 +12,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxLodestarLootTest,"Flux.Lodestar.Arsenal.Ca
 bool FFluxLodestarLootTest::RunTest(const FString&)
 {
  auto* P=NewObject<UFluxSave>();
- if(!TestTrue(TEXT("Append-only roster"),P->GunCount()==480&&P->Gun(271).Unlock==720&&
-    P->Gun(335).Unlock==900&&LootGroupCount()==53&&P->Owned.Num()==2))return false;
+ if(!TestTrue(TEXT("Append-only roster"),P->GunCount()==1120&&P->Gun(271).Unlock==720&&
+    P->Gun(335).Unlock==900&&LootGroupCount()==137&&P->Owned.Num()==2))return false;
  const TCHAR* Files[]={TEXT("sundog"),TEXT("chasm"),TEXT("bellvine"),TEXT("krait")};
  const int Arts[]={0,1,2,0};
- for(int Id=2;Id<480;++Id)P->Owned.AddUnique(Id);
+ for(int Id=2;Id<1120;++Id)P->Owned.AddUnique(Id);
  for(int Id=272;Id<336;Id++){
   const int F=(Id-272)/16;
   const auto& G=P->Gun(Id);
@@ -51,8 +51,8 @@ bool FFluxLodestarLootTest::RunTest(const FString&)
  Q->Normalize();
  TestTrue(TEXT("Old save has no free gear and intact mastery"),Q->Equipped==271&&Q->Rarity(271)==7&&
   Q->GunXP[271]==170180&&Q->Roll(271).Favorite&&Q->Roll(271).Refract&&Q->FocusProgress==2&&
-  Q->GunXP.Num()==480&&Q->Rolls.Num()==480&&Q->Owned.Num()==272&&Q->WeaponRanks.Num()==480*15&&
-  Q->Skins.Num()==480&&!Q->Roll(335).FirstValue&&!Q->Roll(335).Refract);
+  Q->GunXP.Num()==1120&&Q->Rolls.Num()==1120&&Q->Owned.Num()==272&&Q->WeaponRanks.Num()==1120*15&&
+  Q->Skins.Num()==1120&&!Q->Roll(335).FirstValue&&!Q->Roll(335).Refract);
  Q->Owned.Add(335);Q->Equip(335);
  auto& R=Q->Rolls[335];R.Quality=7;R.TemperHits=59;R.Primary=1;R.Secondary=3;R.FirstValue=18;R.SecondValue=17;
  Q->Alloy=2550;Q->GunXP[335]=38939;

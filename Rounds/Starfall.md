@@ -1,6 +1,6 @@
 # Starfall • work 701–740
 
-[Operator guide](../Docs/Handbook/Starfall.md) · Offline planner · Gameplay gallery · [Previous release](Undertow.md)
+[Operator guide](../Starfall.md) · [Offline planner](../Previews/Crew.html) · [Gameplay gallery](../Previews/Starfall.md) · [Previous release](Undertow.md)
 
 ## Picking a lane
 
@@ -27,7 +27,7 @@ The planner tests exercise 26,244 rank and mode snapshots, 264 preset budgets an
 
 The sphere test sweeps three radii and 102 offsets at 120 orientations. Its edge cases include a tangent, a stationary point, a chord that crosses the entire volume in one tick and a projectile stopped by a current. A timing test hides a marked target, changes the upgrade after the cast and confirms the original burst when the target returns.
 
-[Blender character notes](../Art/Starfall.md) · Ward study
+[Blender character notes](../Art/Starfall.md) · [Ward study](../Art/WardBell.png)
 
 
 ## Release validation

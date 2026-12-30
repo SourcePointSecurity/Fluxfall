@@ -53,4 +53,4 @@ Only confirmed gun contacts trigger weapon effects. A volley gets one opportunit
 
 Open **View or O**, then **X or R** for Audio & display. Press **RB or E** for Sight Focus. Confirm with **A or Enter**. It fades the control reminders while aiming, leaves alerts in view and works together with Compact HUD. Release aim for the full controls.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Filigree.md)

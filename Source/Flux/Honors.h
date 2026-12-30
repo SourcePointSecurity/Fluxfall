@@ -7,7 +7,7 @@ class UCanvas;
 namespace Heirloom
 {
  // Keep the saved ID stable. Zero means no insignia.
- constexpr int Count=12,Columns=4,Models=57;
+ constexpr int Count=12,Columns=4,Models=134;
  struct FRecord
  {
   int Have[Count]{},Need[Count]{};

@@ -360,6 +360,10 @@ void FFurnacePowers::Fly(AField& F,float Dt)
 void FFurnacePowers::Detonate(AField& F,const FSalvo& Shell)
 {
     ShowImpact(F,Shell.To);
+    if(!Shell.Manual&&F.Paths.Window.Hero==Crew::Cairn){
+        F.Paths.Site=Shell.To;
+        F.Paths.HadShell=true;
+    }
     FluxWorldSound(F.GetWorld(),411,Shell.To,.68f,4500.f);
     const float Power=Shell.Manual?FurnaceLogic::FollowDamage(Level):Kit.MortarDamage(Level);
     const auto Victims=KilnCrew::Visible(F,Shell.To,FVector::ZeroVector,Kit.Radius,false);

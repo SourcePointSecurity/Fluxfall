@@ -63,6 +63,8 @@ void FluxEncoreTrial(AField& F,float Previous)
  if(At(1.40f)){
   if(!Check(!F.Ready&&F.Deck.Visible&&Trek.Mode(F)&&F.P->Wave==1&&F.P->CampaignSeed==758,
      TEXT("Fresh Expedition"))){Stop(false);return;}
+  if(!Check(F.P->PetSlot==FieldPet::Cirrus&&F.Pets.Id==FieldPet::Cirrus,
+     TEXT("Fresh Expedition deploys Cirrus"))){Stop(false);return;}
   Run.Profile=F.P.Get();
  }
  Key(1.60f,A);
@@ -75,6 +77,9 @@ void FluxEncoreTrial(AField& F,float Previous)
   F.P->Wave=4;F.Sector();
   if(!Check(F.HasBoss&&Trek.Plan.Room==3&&Trek.Objective(*F.P)==Driftbound::Close&&
      F.Bots.Num()==1&&F.Bots[0].Boss()&&F.P->SpellSlot(1)==1,TEXT("Real close-range warden"))){Stop(false);return;}
+  if(!Check(F.ChallengeTier==0&&!Driftbound::Count(F.P->TrekSeals)&&
+     !F.BossPact.Guard.Remaining(F.Age)&&!F.BossPact.Flank.Drive.Enabled,
+     TEXT("Unsealed keep with no extra shell or flank multiplier"))){Stop(false);return;}
   F.Spawn=500;F.Left=0;
  }
  if(Time<2.58f)return;
@@ -85,14 +90,17 @@ void FluxEncoreTrial(AField& F,float Previous)
  Warden.Pos=F.GetActorLocation()+FVector(1700,0,-98);
  Warden.Actor->SetActorLocation(Warden.At(85));
  auto Contact=[&](bool Close,float Expected,const TCHAR* Label){
-  if(Warden.HP<=Expected){Check(false,TEXT("Unexpectedly low target HP"));return;}
+  if(Warden.HP<=Expected)return Check(false,TEXT("Unexpectedly low target HP"));
   const float Before=Warden.HP;
   if(Close)Warden.Pos=F.GetActorLocation()+FVector(800,0,-98);
   F.Damage(0,1.f,false);
-  Check(F.Bots.Num()==1&&FMath::IsNearlyEqual(Before-F.Bots[0].HP,Expected,.005f),Label);
+  const float Loss=F.Bots.Num()==1?Before-F.Bots[0].HP:-1.f;
+  UE_LOG(LogTemp,Display,TEXT("Encore contact %s loss=%.5f expected=%.5f mark=%.3f age=%.3f openUntil=%.3f charged=%d"),
+    Label,Loss,Expected,F.Pets.MarkScale,F.Age,Trek.Progress.OpenUntil,int(Award.Loaded));
+  return Check(F.Bots.Num()==1&&FMath::IsNearlyEqual(Loss,Expected,.005f),Label);
  };
  if(At(2.92f)){
-  Contact(true,1.1f,TEXT("Ordinary opening hit"));
+  if(!Contact(true,1.1f,TEXT("Ordinary opening hit")))return;
   Run.First=F.Age;Run.Due=Award.Due;
   Check(Award.Read(F.Age)==EStage::Waiting&&Award.Due==Run.First+7.f&&Trek.Progress.OpenUntil==Run.First+4.f,
    TEXT("First guard and seven seconds of live time"));
@@ -123,14 +131,33 @@ void FluxEncoreTrial(AField& F,float Previous)
   Check(F.Magic.Casts[1]==Run.Casts+1&&F.Magic.Mana<Run.Mana&&F.Magic.Cooldown[1]>0&&F.Pulse<=0&&
    Award.Read(F.Age)==EStage::Charged,TEXT("LT + RB paid cast"));
   PC->SetControlRotation(FRotator::ZeroRotator);
-  Contact(false,.85f,TEXT("No damage bonus through a closed guard"));
-  Check(Award.Loaded&&Trek.EncorePrompt(F).Contains(TEXT("Open guard")),TEXT("Charge retained"));
+  // The 17 m parking spot is inside the starting hawk's attack range. A
+  // real mark buffs the ordinary point before the contract scales it. A
+  // linked assist is worth another 8% if it landed after the paid cast.
+  const auto& Team=F.Pets;
+  const float Mark=Team.Answers==1?.20f:.12f;
+  if(!Check(Team.Id==FieldPet::Cirrus&&Team.Contacts>0&&Team.Answers<=1&&
+     Team.Marked.Get()==Warden.Actor&&Team.MarkTime>0&&FMath::IsNearlyEqual(Team.MarkScale,Mark,.0001f),
+     TEXT("Live Cirrus mark on the parked warden")))return;
+  auto Banked=[&](){
+   return Award.Read(F.Age)==EStage::Charged&&!Award.SpentOnce&&Award.Due==Run.Due&&
+    Trek.Progress.OpenUntil==Run.First+4.f&&Trek.Progress.OpenUntil<=F.Age;
+  };
+  if(!Contact(false,.85f*(1.f+Mark),TEXT("Closed guard scales a marked hit without Encore"))||
+     !Check(Banked(),TEXT("Cirrus mark neither opens the guard nor spends the charge")))return;
+  // Dismiss through the same team sync used by the companion menu. Repeat
+  // the unit hit on the same target, in the same frame, with no mark.
+  F.P->PetSlot=FieldPet::Alone;F.Pets.Sync(F);
+  if(!Check(Team.Id==FieldPet::Alone&&!Team.Marked.IsValid()&&Team.MarkTime==0&&Team.MarkScale==0,
+     TEXT("Solo clears target paint"))||
+     !Contact(false,.85f,TEXT("No damage bonus through a closed guard")))return;
+  Check(Banked()&&Trek.EncorePrompt(F).Contains(TEXT("Open guard")),TEXT("Charge retained"));
  }
  if(At(12.69f))Capture(TEXT("Held"));
  const float Extra=.08f*Warden.Max;
  if(At(13.02f)){
-  Contact(true,1.1f+Extra,TEXT("One weak hit spends the charge on reopen"));
-  Contact(true,1.1f,TEXT("A second pellet gets no additional award"));
+  if(!Contact(true,1.1f+Extra,TEXT("One weak hit spends the charge on reopen"))||
+     !Contact(true,1.1f,TEXT("A second pellet gets no additional award")))return;
   Check(!Award.Loaded&&Award.SpentOnce&&Award.Due==F.Age+7.f,TEXT("Rearmed seven seconds after spend"));
  }
  if(At(13.31f))Capture(TEXT("Hit"));
@@ -142,11 +169,13 @@ void FluxEncoreTrial(AField& F,float Previous)
  if(At(21.11f)){
   Check(F.Pulse>0&&F.Magic.Mana>=Run.Mana&&F.Magic.Casts[1]==Run.Casts+1&&Award.Loaded,
    TEXT("RB alone arms without mana or aim"));
-  Contact(true,1.1f+Extra,TEXT("Nova charge paid on a weak hit"));
+  if(!Contact(true,1.1f+Extra,TEXT("Nova charge paid on a weak hit")))return;
  }
  if(At(21.48f)){
+  F.P->PetSlot=FieldPet::Cirrus;
   F.Sector();
-  Check(!Award.Loaded&&!Award.SpentOnce&&Award.Read(F.Age)==EStage::Inactive&&Run.Views==5,
+  Check(!Award.Loaded&&!Award.SpentOnce&&Award.Read(F.Age)==EStage::Inactive&&Run.Views==5&&
+   F.Pets.Id==FieldPet::Cirrus&&!F.Pets.Marked.IsValid()&&!F.Pets.Contacts,
    TEXT("Retry clears all temporary state"));
   Stop(!F.TrialFail);
  }

@@ -8,6 +8,31 @@
 
 void FluxTailorTrial(AField& F,float Prior)
 {
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxGearStudio"))){
+  extern void FluxGearTrial(AField&,float);
+  FluxGearTrial(F,Prior);
+  return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxGlyphs"))){
+  extern void FluxGlyphTrial(AField&,float);
+  FluxGlyphTrial(F,Prior);
+  return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxAllies"))){
+  extern void FluxAllyTrial(AField&,float);
+  FluxAllyTrial(F,Prior);
+  return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxMedals"))){
+  extern void FluxMedalTrial(AField&,float);
+  FluxMedalTrial(F,Prior);
+  return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxOutfits"))){
+  extern void FluxOutfitTrial(AField&,float);
+  FluxOutfitTrial(F,Prior);
+  return;
+ }
  auto* PC=CastChecked<APlayerController>(F.Controller);
  const float T=F.Clock;
  const auto Device=FInputDeviceId::CreateFromInternalId(0);

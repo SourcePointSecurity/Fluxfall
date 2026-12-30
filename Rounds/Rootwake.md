@@ -1,6 +1,6 @@
 # Rootwake • rounds 941–980
 
-[Field guide](../Docs/Handbook/Rootwake.md) · Unreal captures · [Plant and movement studies](../Art/Rootwake.md) · Flower model
+[Field guide](../Rootwake.md) · [Unreal captures](../Previews/Rootwake.md) · [Plant and movement studies](../Art/Rootwake.md) · [Flower model](../Art/Raincatcher.png)
 
 Brambleheart adds a choice to the time you earn by breaking two pods. Keep the trigger down on the opened iris for criticals or run to one of the lit flowers for mana. If you are already full, that charge stays available. Every flower from one opening shares it.
 

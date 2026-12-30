@@ -3,9 +3,12 @@
 #include "SkyPet.h"
 #include "GroundPet.h"
 
+class UProceduralMeshComponent;
+
 struct FEscortRuntime
 {
     TWeakObjectPtr<AActor> Actor;
+    TWeakObjectPtr<UProceduralMeshComponent> Emblem;
     TSharedPtr<GroundPet::FRig> Ground;
     TSharedPtr<SkyPet::FRig> Air;
     Escort::FCourse Motion;

@@ -58,3 +58,4 @@ Open **Armory → Boss relics** with Menu then X on a controller, or Tab then R 
 | Amber seed | Successful bloom | A seed blooms after 1.6s for 10–18 mana and 3.5% max HP |
 
 Cooldown reductions preserve the final 0.35 seconds. The partial-magazine top-up cannot affect an empty, reloading, full or switched gun. The four-hit graft trigger counts a shotgun volley once. Storm's original arc behavior is unchanged.
+

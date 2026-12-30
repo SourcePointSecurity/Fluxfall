@@ -16,7 +16,7 @@ namespace FluxTalent
     default:return P.ArmorTraining;
    }
   }
-  constexpr int Sizes[Pages]={3,Crew::Count,AfterstormBook::End,UFluxSave::SchoolCount,UndertowPlate::Count};
+  constexpr int Sizes[Pages]={3,Crew::Count,Arsenal::End,UFluxSave::SchoolCount,UndertowPlate::Count};
   inline bool Valid(int K,int I){return Page(K)&&I>=0&&I<Sizes[K];}
  }
  int Owner(const UFluxSave& P,int PageId,int Side){
@@ -222,7 +222,33 @@ namespace FluxTalent
    {TEXT("Kindle"),TEXT("Foxfire restores 12 mana and 30% of a magazine.")},
    {TEXT("Refrain"),TEXT("Peal returns 2s to both spells and 1.75s to Nova.")},
    {TEXT("Film speed"),TEXT("Sunprint grants a 9% shield and restores 25% of a magazine.")},
-   {TEXT("Crosswind"),TEXT("Ramjet returns 1.2s to Dash and 3s to pet recovery.")}
+   {TEXT("Crosswind"),TEXT("Ramjet returns 1.2s to Dash and 3s to pet recovery.")},
+   {TEXT("Slip air"),TEXT("Crosswind grants 25% of a magazine and 1.3s off Dash.")},
+   {TEXT("Forge kick"),TEXT("Pile driver grants a 9% shield and 3s off Nova.")},
+   {TEXT("Rain check"),TEXT("Blue mercy grants 15 mana and 2.5s off pet recovery.")},
+   {TEXT("Amber resin"),TEXT("Hexcast grants 15 mana and 25% of a magazine.")},
+   {TEXT("Salvage"),TEXT("Brinehook grants a 9% shield and 25% of a magazine.")},
+   {TEXT("Sky draft"),TEXT("Gale crown grants 1.3s off Dash and 2.5s off pet recovery.")},
+   {TEXT("Dusk hunt"),TEXT("Blackout grants a 9% shield and 5% HP.")},
+   {TEXT("Strip feed"),TEXT("Rivet gun grants 25% of a magazine and 2s off Heal.")},
+   {TEXT("Slack water"),TEXT("Stillwater grants 15 mana and 3s off Nova.")},
+   {TEXT("Momentum"),TEXT("Crash rail grants 1.3s off Dash and 3s off Nova.")},
+   {TEXT("Ice bank"),TEXT("Frostwire grants 15 mana and 1.6s off both spells.")},
+   {TEXT("Moonrise"),TEXT("Moon twins grants a 9% shield and 1.3s off Dash.")},
+   {TEXT("Cut glass"),TEXT("Glasshouse grants a 9% shield and 2s off Heal.")},
+   {TEXT("Flight cell"),TEXT("Needler grants 25% of a magazine and 2.5s off pet recovery.")},
+   {TEXT("Range book"),TEXT("Dead reckon grants 25% of a magazine and 1.6s off both spells.")},
+   {TEXT("Afterburner"),TEXT("Flashfall grants 1.3s off Dash and 1.6s off both spells.")},
+   {TEXT("Field kit"),TEXT("Wake mines grants 2.5s off pet recovery and 5% HP.")},
+   {TEXT("Molting"),TEXT("Fang mist grants 2s off Heal and 5% HP.")},
+   {TEXT("Warm cover"),TEXT("Suncatch grants a 9% shield and 15 mana.")},
+   {TEXT("Wing guard"),TEXT("Pierce sky grants 3s off Nova and 2.5s off pet recovery.")},
+   {TEXT("Skate step"),TEXT("Frost wheel grants 1.3s off Dash and 5% HP.")},
+   {TEXT("Ore cart"),TEXT("Bore line grants 25% of a magazine and 3s off Nova.")},
+   {TEXT("Foam crest"),TEXT("Red tide grants 3s off Nova and 2s off Heal.")},
+   {TEXT("Tail draft"),TEXT("Wind relay grants 1.3s off Dash and 2s off Heal.")},
+   {TEXT("Chrome link"),TEXT("Hot mirror grants 2s off Heal and 1.6s off both spells.")},
+   {TEXT("Flower bed"),TEXT("Crownflare grants 5% HP and 1.6s off both spells.")}
   };
   constexpr FNote Awake[]={
    {TEXT("Thunderhead"),TEXT("+18% chain radius and 0.2s more stun per arc.")},
@@ -299,6 +325,32 @@ namespace FluxTalent
     case 19:Pair(F,2);Cut(F.Pulse,1.75f);break;
     case 20:Guard(F,.09f);Load(F,.25f);break;
     case 21:Cut(F.DashCD,1.2f);Pet(F,3);break;
+    case 22:Load(F,.25f);Cut(F.DashCD,1.3f);break;
+    case 23:Guard(F,.09f);Cut(F.Pulse,3);break;
+    case 24:Mana(F,15);Pet(F,2.5f);break;
+    case 25:Mana(F,15);Load(F,.25f);break;
+    case 26:Guard(F,.09f);Load(F,.25f);break;
+    case 27:Cut(F.DashCD,1.3f);Pet(F,2.5f);break;
+    case 28:Guard(F,.09f);Mend(F,.05f);break;
+    case 29:Load(F,.25f);Cut(F.Heal,2);break;
+    case 30:Mana(F,15);Cut(F.Pulse,3);break;
+    case 31:Cut(F.DashCD,1.3f);Cut(F.Pulse,3);break;
+    case 32:Mana(F,15);Pair(F,1.6f);break;
+    case 33:Guard(F,.09f);Cut(F.DashCD,1.3f);break;
+    case 34:Guard(F,.09f);Cut(F.Heal,2);break;
+    case 35:Load(F,.25f);Pet(F,2.5f);break;
+    case 36:Load(F,.25f);Pair(F,1.6f);break;
+    case 37:Cut(F.DashCD,1.3f);Pair(F,1.6f);break;
+    case 38:Pet(F,2.5f);Mend(F,.05f);break;
+    case 39:Cut(F.Heal,2);Mend(F,.05f);break;
+    case 40:Guard(F,.09f);Mana(F,15);break;
+    case 41:Cut(F.Pulse,3);Pet(F,2.5f);break;
+    case 42:Cut(F.DashCD,1.3f);Mend(F,.05f);break;
+    case 43:Load(F,.25f);Cut(F.Pulse,3);break;
+    case 44:Cut(F.Pulse,3);Cut(F.Heal,2);break;
+    case 45:Cut(F.DashCD,1.3f);Cut(F.Heal,2);break;
+    case 46:Cut(F.Heal,2);Pair(F,1.6f);break;
+    case 47:Mend(F,.05f);Pair(F,1.6f);break;
    }
   }
   void Evolve(int Id,FFluxSpellStats& S){

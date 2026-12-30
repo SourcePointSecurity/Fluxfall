@@ -1,5 +1,6 @@
 #include "BossPact.h"
 #include "KeepTempo.h"
+#include "Tactics.h"
 #include "Field.h"
 #include "AudioFX.h"
 #include "Type.h"
@@ -49,11 +50,20 @@ void FBossPact::Begin(AField& F,FHostile& B)
  const bool Regular=Warden&&B.Type==F.BossType&&F.Trek.RegularWarden(F);
  const float Growth=BossPact::Extra(F.P->Wave,Warden)*(Regular?KeepTempo::Lift(F.P->Wave,B.Type):1.f);
  B.Max*=Growth;
+ // Production Expedition districts share the opening lesson's sustained
+ // output reference. Exclude optional challenges and unsigned legacy runs.
+ if(F.Opening.Siege.Enabled&&B.Type==F.BossType&&F.P->Wave>1&&F.Trek.Mode(F)&&
+    Driftbound::Signed(*F.P)&&!F.Trek.Pending&&(!Warden||Regular)){
+  const float Rated=F.P->DPSFor(F.P->Equipped);
+  B.Max=BrassIsles::Hull(B.Max,Rated,F.P->Wave,Warden,B.Island.IsValid());
+ }
  B.HP=B.Max;
+ Flank.Begin(F,B);
  Score.Goal=BossPact::Windows(F.P->Wave,Warden);
  ReadyAt=F.Age+1.1f;
  Guard.Start(F.Age,Regular,F.P->Wave);
  if(Regular)Prize.Arm(F);
+ if(Regular&&F.Trek.Crown.Active())F.Trek.Crown.Awaken(F,B);
 }
 
 bool FBossPact::Warn(AField& F,FHostile& B)
@@ -72,9 +82,10 @@ bool FBossPact::Warn(AField& F,FHostile& B)
  if(Electric)Axis=FVector::CrossProduct(Axis,FVector::UpVector);
  Score.Start(BossPact::Crits(Wave,Warden));++MarkId;
  EndTime=F.Age+Delay;LastCrit=-1;
+ if(F.Trek.Crown.Awake)F.Trek.Crown.Begin(F,B,Axis);
  for(int32 I=0;I<N;++I){
   FVector At=Floor;
-  if(I&&(!BossPact::Floor(F,Here+Axis*BossPact::Offset(I),Here,At)||
+  if(I&&(!BossPact::Floor(F,Here+F.Trek.Crown.Offset(Axis,I),Here,At)||
     !FluxContact::GroundPath(&F,Floor,At)))continue;
   F.Zone(At,BossPact::Radius(Electric),BossPact::Power(Wave,Warden),Delay);
   auto& Z=F.Zones.Last();
@@ -95,6 +106,7 @@ void FBossPact::Resolve(AField& F,bool Stopped)
 {
  if(!Score.Live)return;
  const bool Good=!Score.Tagged;
+ if(F.Trek.Crown.Awake)F.Trek.Crown.Resolve(F,Good,Stopped);
  const bool Shattered=Guard.Clear(F.Age,Good);
  const bool Stamped=Prize.Press.Close(Good,Stopped);
  Prize.Release();
@@ -109,11 +121,14 @@ void FBossPact::Resolve(AField& F,bool Stopped)
 }
 void FBossPact::Tick(AField& F,float Dt)
 {
- if(!Main||!Score.Goal||!F.P||F.HP<=0||Dt<=0||F.Dead||F.Clear||!F.Ready||F.Menu||F.Wait>0)return;
+ if(F.Trek.Crown.Active())F.Trek.Crown.Visit(F,Dt);
+ if(!Main||(!Score.Goal&&!Flank.Drive.Enabled)||!F.P||F.HP<=0||Dt<=0||F.Dead||F.Clear||!F.Ready||F.Menu||F.Wait>0)return;
  const auto* Actor=Target.Get();
  if(!Actor||!Eligible(F)){Pennants.Release();return;}
  auto* B=F.Bots.FindByPredicate([&](const FHostile& E){return E.Actor==Actor;});
  if(!B||B->HP<=0){Pennants.Release();return;}
+ if(F.Trek.Crown.Awake)F.Trek.Crown.Animate(F,*B,Dt);
+ if(Flank.Drive.Enabled){Flank.Tick(F,*B,Dt);return;}
  if(Guard.Layers){
   const bool Bolt=BossPact::Storm(uint32(F.Seed),F.P->Wave,FMath::Min(1,Score.Resolved));
   Pennants.Frame(F,*B,Guard.Remaining(F.Age),Bolt,Guard.Pulse(F.Age));
@@ -150,7 +165,9 @@ void FBossPact::Hurt(int32 Id)
 void FBossPact::Knockout(AField& F,const FHostile& B)
 {
  if(!Main||Target.Get()!=B.Actor)return;
+ if(Flank.Drive.Enabled)Flank.Finish();
  if(Score.Live)Resolve(F,true);
+ if(F.Trek.Crown.Awake)F.Trek.Crown.Knockout(F,B);
  Pennants.Release();
  Target.Reset();Defeated=true;
 }
@@ -200,9 +217,12 @@ void FBossPact::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
   return;
  }
  if(F.Clear||F.Wait>0||Defeated)return;
+ if(Flank.Drive.Enabled){Flank.Draw(HUD,F,Canvas);return;}
  // Co-locate with the other dodge messages, away from flying weak points.
  const bool OtherDanger=F.Zones.ContainsByPredicate([&](const FZone& Z){
-  return !Z.Wave&&!Z.PactId&&FVector::Dist2D(F.GetActorLocation(),Z.Pos)<Z.Radius;
+  const double Gap=FVector::Dist2D(F.GetActorLocation(),Z.Pos);
+  if(Z.Wave)return !Z.Spent&&FluxTactics::QuakeLead(Z.Life,Gap)>=0;
+  return !Z.PactId&&Gap<Z.Radius;
  });
  // Keep the near edge of the safe lane in view below the prompt.
  // Follow the sight down smoothly to keep the optical aperture clear.
@@ -213,8 +233,14 @@ void FBossPact::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
   const float Left=FMath::Max(0.f,EndTime-F.Age);
   Box(C-232,Y,464,51,Slate);
   const auto Action=Risk?(F.DashCD>0?TEXT("MOVE OUT"):TEXT("EVADE")):TEXT("SAFE");
-  const auto Name=Electric?TEXT("THUNDER"):TEXT("FIRE");
-  Label(FString::Printf(TEXT("%s      /      %s      /      %.1fs"),Name,Action,Left),C,Y+2,16,Tint);
+  if(F.Trek.Crown.Awake){
+   const auto Name=F.Trek.Crown.Danger(Electric);
+   const TCHAR* Escape=Risk?F.Trek.Crown.Direction(F,Action):Action;
+   Label(FString::Printf(TEXT("%s   /   %s   /   %.1fs"),*Name,Escape,Left),C,Y+2,16,Tint);
+  }else{
+   const auto Name=Electric?TEXT("THUNDER"):TEXT("FIRE");
+   Label(FString::Printf(TEXT("%s      /      %s      /      %.1fs"),Name,Action,Left),C,Y+2,16,Tint);
+  }
   if(Prize.Press.InPlay)
    Label(FString::Printf(TEXT("%s   /   or %d of %d crits"),*Prize.Cue(Electric),Score.Marks,Score.Need),C,Y+23,15,White);
   else Label(FString::Printf(TEXT("Dodge or hit weak points    /    %d of %d    /    Bonus loot"),Score.Marks,Score.Need),C,Y+23,15,White);

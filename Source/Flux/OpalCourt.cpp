@@ -152,7 +152,7 @@ void Pounce(AField& F,FHostile& B,float Dt)
     const FVector Near=FMath::ClosestPointOnSegment(Here,Start,B.Pos);
     if(FVector::Dist2D(Here,Near)<113.&&FluxContact::MeleePath(&F,B,Here)&&FluxContact::GroundPath(&F,Start,Here))
     {
-        if(F.Evade<=0)F.TakeHit(F.Opera.Hard()?17.f:14.f);
+        if(F.Evade<=0)F.TakeHit(F.Opera.Hard()?17.f:14.f,false,{ImpactCue::EKind::Charge,Start-Here});
         B.Dash=0;
     }
     if(B.Dash<=0)Detail::Sound(F,B,3,.38f);

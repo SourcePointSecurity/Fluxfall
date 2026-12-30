@@ -1,6 +1,6 @@
 # Lens • rounds 1021–1060
 
-[Controls and example builds](../Docs/Handbook/Lens.md) · Unreal comparisons · [Hand studies](../Art/Lens.md) · Crew planner
+[Controls and example builds](../Lens.md) · [Unreal comparisons](../Previews/Lens.md) · [Hand studies](../Art/Lens.md) · [Crew planner](../Previews/Crew.html)
 
 ## Combat and progression
 

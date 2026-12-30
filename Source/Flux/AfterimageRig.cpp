@@ -1,4 +1,5 @@
 #include "AfterimageRig.h"
+#include "OperatorModels.h"
 #include "Field.h"
 #include "ProceduralMeshComponent.h"
 
@@ -38,6 +39,7 @@ static_assert(UE_ARRAY_COUNT(Parents)==JointCount && UE_ARRAY_COUNT(Mesh0)==Join
 const TCHAR* Mesh(int32 Pilot,int32 Joint)
 {
     if(!Available(Pilot)||Joint<0||Joint>=JointCount)return TEXT("");
+    if(OperatorModels::Has(Pilot))return OperatorModels::Key(Pilot,Joint);
     if(Pilot>=20)return Pilot==20?Animation::SunprintMesh0[Joint]:Animation::SunprintMesh1[Joint];
     if(Pilot>=18)return Pilot==18?Animation::FoxbellMesh0[Joint]:Animation::FoxbellMesh1[Joint];
     if(Pilot>=16)return Pilot==16?Animation::FoundryMesh0[Joint]:Animation::FoundryMesh1[Joint];
@@ -53,6 +55,7 @@ void Pose(int32 Pilot,EMove Move,float Seconds,FTransform* Out)
         return;
     }
     const int32 M=int32(Move);
+    if(OperatorModels::Has(Pilot)){OperatorModels::Animate(Pilot,M,Seconds,Out);return;}
     const auto& C=Pilot<14?Animation::Clips[Pilot-12][M]:
         Pilot<16?Animation::SolClips[Pilot-14][M]:
         Pilot<18?Animation::FoundryClips[Pilot-16][M]:
@@ -73,6 +76,7 @@ void Pose(int32 Pilot,EMove Move,float Seconds,FTransform* Out)
 
 void FPresentation::Hide()
 {
+    Whole=false;StandOffset=Performance=0.;StageRoot=FTransform::Identity;
     if(Last==INDEX_NONE)return;
     for(auto& Ref:Part)if(auto* C=Ref.Get())C->SetVisibility(false);
     Last=INDEX_NONE;
@@ -80,12 +84,26 @@ void FPresentation::Hide()
 void FPresentation::Update(AField& F,int32 Pilot,TWeakObjectPtr<UProceduralMeshComponent>& Drive,int32& Mechanism)
 {
     if(!Available(Pilot)){Hide();return;}
-    const bool Changed=Pilot!=Last;
+    const bool Figure=OperatorModels::Has(Pilot)&&!F.Deck.Fitting;
+    const bool Changed=Pilot!=Last||Figure!=Whole;
+    Whole=Figure;
+    if(Changed&&!Figure)for(int32 K=Waist+1;K<=JointCount;++K)if(auto* Previous=Part[K].Get())Previous->SetVisibility(false);
     FTransform Sockets[JointCount];
     Pose(Pilot,EMove::Deck,F.Tune[6]>.5f?F.Clock:0.f,Sockets);
     // Body is the display receiver. The original deck drive carries the
     // articulated head and returns to Lyra or Beryl when browsing back.
-    for(int32 J=Head;J<=Waist;++J)
+    StandOffset=Performance=0.;
+    StageRoot=FTransform::Identity;
+    if(Whole)
+    {
+        if(Changed)Opened=F.Clock;
+        const float T=F.Tune[6]>.5f?F.Clock:0.f;
+        double Sole=0.;
+        Performance=OperatorModels::Performance(Pilot,T,T-Opened,F.Deck.Study.Zoom,Sockets,Sole);
+        StageRoot=Sockets[Body];
+        StandOffset=Sole+49.;
+    }
+    for(int32 J=Head;J<=(Whole?JointCount:Waist);++J)
     {
         auto& Ref=J==Head?Drive:Part[J];
         const bool Create=!Ref.IsValid();
@@ -105,11 +123,12 @@ void FPresentation::Update(AField& F,int32 Pilot,TWeakObjectPtr<UProceduralMeshC
         {
             static const TCHAR* const Stand[]={TEXT("echo_stand"),TEXT("ferris_stand"),TEXT("kora_stand"),TEXT("vale_stand"),TEXT("juno_stand"),TEXT("cairn_stand"),TEXT("rill_stand"),TEXT("orris_stand"),TEXT("suri_stand"),TEXT("kest_stand")};
             static_assert(UE_ARRAY_COUNT(Stand)==10);
-            const TCHAR* Name=J==Waist?Stand[Pilot-12]:Mesh(Pilot,J);
+            const TCHAR* Name=J==JointCount?OperatorModels::Key(Pilot,18):J==Waist&&!Whole?(OperatorModels::Has(Pilot)?OperatorModels::Key(Pilot,18):Stand[Pilot-12]):Mesh(Pilot,J);
             FluxLoadMesh(C,Name);
         }
         if(!C->IsVisible())C->SetVisibility(true);
-        C->SetRelativeTransform(J==Waist?FTransform::Identity:Sockets[J]);
+        if(J==JointCount)C->SetRelativeTransform(FTransform(FVector(0,0,StandOffset)).GetRelativeTransform(StageRoot));
+        else C->SetRelativeTransform(J==Waist&&!Whole?FTransform::Identity:Sockets[J]);
     }
     Mechanism=Last=Pilot;
 }

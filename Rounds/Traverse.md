@@ -1,6 +1,6 @@
 # Traverse
 
-[Player guide](../Docs/Handbook/Traverse.md) · In-game gallery · [Field research](ExpeditionDesign.md)
+[Player guide](../Traverse.md) · [In-game gallery](../Previews/Traverse.md) · [Field research](ExpeditionDesign.md)
 
 Each of the three destinations has a separate patrol layout, route conditions, movement cue and Custodian. The nine site checks inspect ground samples, moving gates, a pursuit between floors and restoration of the previous arena. The material pair compares four unlockable finishes under two surface settings.
 

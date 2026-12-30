@@ -1,0 +1,24 @@
+#replayStage{width:100%;background:#091722;color:#bce7eb}
+#replayStage canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:pointer}
+#replayStage>div{display:grid;grid-template-columns:76px minmax(0,1fr) 65px;gap:8px;align-items:center;padding:4px 8px}
+#replayStage label{font-size:12px;text-transform:uppercase;letter-spacing:.07em;line-height:1.1}
+#replayStage input{display:block;box-sizing:border-box;margin:2px 0 0;width:100%;height:22px;accent-color:#7deadc;cursor:pointer}
+#replayStage output{font:600 13px/1.3 'Segoe UI',sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+#replayStage button{font-size:14px;text-align:center;display:block;min-height:42px;padding:5px}
+#replayStage button:hover{color:#fff}
+#replayStage p{padding:18px}
+#replayStage[hidden],#replayStage [hidden],video#take[hidden]{display:none!important}
+.cast-menu{display:grid;grid-template-columns:auto 42px minmax(0,1fr) 42px;gap:5px;align-items:center;margin-top:12px}
+.cast-menu label{font-size:14px;font-weight:650;margin:0 12px 0 2px;color:#c4d8e7}
+.cast-menu button{font:600 25px/1 system-ui,sans-serif;padding:0;min-width:0}
+.cast-menu select,.cast-menu button{height:40px}
+.cast-menu select{box-sizing:border-box;min-width:0;width:100%;font:600 15px/1.25 'Segoe UI',sans-serif;color:#f4fbff;background:#102838;border:1px solid #426074;padding:0 12px;cursor:pointer;border-radius:2px}
+.cast-menu select:focus-visible{outline:2px solid #6ff8ea;outline-offset:2px}
+.cast-menu select:hover{border-color:#6ff8ea}
+.role-set[hidden],#featured[hidden],#classPad[hidden]{display:none!important}
+.role-set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.role-set button{padding:9px 5px;line-height:1.35;min-height:54px}
+#classPad{padding:6px 0 0;font:600 13px/1.45 'Segoe UI',sans-serif;color:#ffc575}
+@media(max-width:1170px){.role-set{grid-template-columns:repeat(2,minmax(0,1fr))}.role-set button{min-height:45px}}
+@media(max-width:520px){.cast-menu{grid-template-columns:40px minmax(0,1fr) 40px;margin-top:8px}.cast-menu label{grid-column:1/-1;font-size:13px}.role-set button{font-size:13px;min-height:54px}.cast-menu select{padding:0 5px}}
+

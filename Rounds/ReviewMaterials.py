@@ -16,26 +16,42 @@ class Evidence:
     def __init__(self, folder):
         self.folder = folder
         self.dims = None
+        self.bindings = False
 
     def mips(self, trial, scene, path, size, count):
-        log = self.folder / 'Verification' / (trial+'Shots.log')
+        log = self.folder / 'Verification' / (trial+('Check' if self.bindings else 'Shots')+'.log')
         lines = log.read_text(encoding='utf-8-sig', errors='replace').splitlines()
         require(any('complete PASS' in s for s in lines), f'Unfinished run {log}')
-        records = []
+        # Old receivers use the brushed base. Five different dies are mounted
+        # on the second set of 67 receivers, even under ClassicLacquer.
+        groups = [(0, count, path, size)]
+        if scene == 'Weapon':
+            groups = [(0, 67, path, size)]
+            offsets = (0, 11, 22, 33, 50, 67)
+            for i, die in enumerate(('Bell','Ivy','Coal','Nacre','Astral')):
+                groups.append((67+offsets[i],67+offsets[i+1],'T_Atelier_'+die,2048))
+        expected = {i: (name,width) for start,end,name,width in groups for i in range(start,end)}
+        require(set(expected)==set(range(count)), f'Invalid material manifest for {scene}')
+        records = {}
         for line in lines:
             if 'FluxTexture scene='+scene+' ' not in line:continue
             props = dict(re.findall(r'(\w+)=(\w+)', line))
-            require(props['name']==path and int(props['width'])==size, line)
-            records.append(tuple(int(props[k]) for k in ('part','resident','loaded','total','format')))
-        require({q[0] for q in records}==set(range(count)), f'Incomplete {scene} material coverage in {log}')
-        for _,pixels,loaded,total,_ in records:
+            i=int(props['part'])
+            require(i in expected and i not in records, f'Duplicate or unknown slot {i} in {log}')
+            name,width=expected[i]
+            require(props['name']==name and int(props['width'])==width, line)
+            pixels,loaded,total,fmt=(int(props[k]) for k in ('resident','loaded','total','format'))
             require(0<=loaded<=total and total>1, f'Illegal mip counts in {log}')
-            require(pixels==(max(1,size>>(total-loaded)) if loaded else 0),f'Incorrect mip estimate in {log}')
-        values=[q[1] for q in records]
-        print(scene, path, 'width', size, 'observed resident range', min(values), max(values),
-              'full samples', values.count(size), 'of',len(values), 'pixel format', sorted({q[-1] for q in records}))
-        require(max(values)==size,f'Highest detail never observed in {trial}')
-        require(median(values)>=size/2,f'Most samples below half detail in {trial}')
+            require(pixels==(max(1,width>>(total-loaded)) if loaded else 0),f'Incorrect mip estimate in {log}')
+            records[i]=(pixels,fmt)
+        require(records.keys()==expected.keys(), f'Incomplete {scene} material coverage in {log}')
+        for start,end,name,width in groups:
+            values = [records[i][0] for i in range(start,end)]
+            formats = sorted({records[i][1] for i in range(start,end)})
+            print(scene, name, 'width', width, 'observed resident range', min(values), max(values),
+                  'full samples', values.count(width), 'of',len(values),'pixel format',formats)
+            require(max(values)==width,f'Highest detail never observed in {trial} {name}')
+            require(median(values)>=width/2,f'Most samples below half detail in {trial} {name}')
 
     def crop(self, shot, area):
         image = self.folder/'Screenshots'/(shot+'.png')
@@ -71,23 +87,25 @@ def main():
     parser.add_argument('--studio',action='store_true')
     parser.add_argument('--guns',action='store_true')
     parser.add_argument('--portraits',action='store_true')
+    parser.add_argument('--bindings',action='store_true',help='Check Verify.ps1 mip logs without paired captures')
     a=parser.parse_args()
     if not any([a.gloves,a.studio,a.guns,a.portraits]):parser.error('Choose at least one material group')
     review=Evidence(a.saved)
+    review.bindings=a.bindings
     if a.gloves:
         review.mips('Argent','Glove','T_Argent',2048,3)
         names=[str(i)+w for i in range(3) for w in 'Meter Reload Cast Twin TwinCast Pair Glance'.split()]
-        review.compare('gauntlets',names,'Argent','ArgentLens',(185,255,1175,660))
+        if not a.bindings:review.compare('gauntlets',names,'Argent','ArgentLens',(185,255,1175,660))
     if a.studio or a.portraits:
-        review.mips('Studio','Portrait','T_Lacquer',4096,16)
+        review.mips('Studio','Portrait','T_OpWeave',4096,48)
         names='VEGA MOSS LUX FLINT NYX SOL ROOK IRIS TERN BRIAR LYRA BERYL ECHO FERRIS KORA VALE'.split()
-        review.compare('operator and finish',names,'Studio','LegacyStudio',(634,92,1208,501))
+        if not a.bindings:review.compare('operator and finish',names,'Studio','LegacyStudio',(634,92,1208,501))
     if a.studio or a.guns:
-        review.mips('Lacquer','Weapon','T_Lacquer',4096,47)
-        review.mips('OldLacquer','Weapon','T_Workshop',512,47)
+        review.mips('Lacquer','Weapon','T_Lacquer',4096,134)
+        review.mips('OldLacquer','Weapon','T_Workshop',2048,134)
         ids=[f'{k:02d}' for k in [0,6,19,26,*range(28,39)]]
-        review.compare('receiver',ids,'Lacquer','Coarse',(345,82,1212,540))
-    print('Material binding and paired image checks passed')
+        if not a.bindings:review.compare('receiver',ids,'Lacquer','Coarse',(345,82,1212,540))
+    print('Material binding checks passed' if a.bindings else 'Material binding and paired image checks passed')
 
 if __name__=='__main__':
     main()

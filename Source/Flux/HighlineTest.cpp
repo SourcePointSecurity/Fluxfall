@@ -37,6 +37,8 @@ void AField::HighlineTest(float Previous){
  const auto Confirm=EKeys::Gamepad_FaceButton_Bottom,Leave=EKeys::Gamepad_FaceButton_Right;
  const auto Next=EKeys::Gamepad_FaceButton_Top,Prev=EKeys::Gamepad_LeftShoulder;
  const auto Page=EKeys::Gamepad_RightShoulder,Down=EKeys::Gamepad_DPad_Down;
+ // All three entries start in combat, where R3 is a melee strike.
+ const auto CrewKey=EKeys::Gamepad_DPad_Left;
  auto ClearLane=[&](){
   for(auto& E:Bots)E.Actor->Destroy();
   Bots.Reset();Left=8;Spawn=999;BossPending=false;
@@ -74,7 +76,7 @@ void AField::HighlineTest(float Previous){
   Home(-7);
  }
  // Step back through Briar from Lyra. Buy a base rank and try a locked choice.
- Button(.25f,EKeys::Gamepad_DPad_Left);
+ Button(.25f,CrewKey);
  Button(.41f,Prev);Button(.57f,Prev);
  if(Tap(.72f)){
   Check(HeroPage&&P->Hero==Crew::Tern&&!CrewMenu.Advanced&&HeroNode==0,TEXT("LB moves through Briar to Tern"));
@@ -146,7 +148,10 @@ void AField::HighlineTest(float Previous){
   Check(Mobility.Landings==1&&Ammo==Expected&&Mags.FindRef(P->Equipped)==Expected&&Magic.Mana>46&&Magic.Mana<54,
         TEXT("landing pays rounds and mana once"));
  }
- Button(8.06f,EKeys::Gamepad_RightThumbstick);Button(8.22f,Next);
+ Button(8.06f,CrewKey);
+ if(Tap(8.17f))Check(Menu&&HeroPage&&P->Hero==Crew::Tern&&!CrewMenu.Advanced&&!Blades.Active(),
+        TEXT("D-pad left reopens Crew on Tern without a melee strike"));
+ Button(8.22f,Next);
  if(Tap(8.39f)){
   Check(HeroPage&&P->Hero==Crew::Briar&&HeroCD>18&&HeroCD<21&&Crew::Choice(P,0)==0&&
         !Mobility.Landings&&ActiveCrew.Hero<0,TEXT("new operator keeps cooldown fraction and own build"));
@@ -190,7 +195,10 @@ void AField::HighlineTest(float Previous){
  if(Tap(14.58f)){
   Check(Mobility.Deployed()&&!Mobility.Linked&&Mobility.Pulses==2&&Mobility.Received==1,TEXT("out-of-link pulse is consumed without refund"));
  }
- Button(14.76f,EKeys::Gamepad_RightThumbstick);Button(14.92f,Page);Button(15.08f,EKeys::Gamepad_DPad_Up);
+ Button(14.76f,CrewKey);
+ if(Tap(14.87f))Check(Menu&&HeroPage&&P->Hero==Crew::Briar&&Mobility.Deployed()&&!CrewMenu.Advanced&&!Blades.Active(),
+        TEXT("D-pad left reopens Crew without interrupting the active kite"));
+ Button(14.92f,Page);Button(15.08f,EKeys::Gamepad_DPad_Up);
  Button(15.24f,Confirm);
  if(Tap(15.37f)){
   Check(Crew::Choice(P,2)==1&&ActiveCrew.Mode==2&&Mobility.Deployed()&&Mobility.Pulses==2,

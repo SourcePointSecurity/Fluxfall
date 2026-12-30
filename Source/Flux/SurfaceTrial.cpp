@@ -3,6 +3,7 @@
 #include "UnrealClient.h"
 #include "Engine/Texture2D.h"
 #include "TextureWitness.h"
+#include "ArsenalMetal.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ProceduralMeshComponent.h"
 
@@ -20,7 +21,7 @@ void FluxSurfaceTrial(AField& F,float Previous)
             F.TrialFail=true;
             UE_LOG(LogTemp,Error,TEXT("SurfaceTrial complete FAIL reason=%s frame=%.2f"),Reason,F.Clock);
         }
-        else {UE_LOG(LogTemp,Display,TEXT("SurfaceTrial complete PASS rigs=57 views=%d plain=%d"),ServiceBench?3:15,int(Plain));}
+        else {UE_LOG(LogTemp,Display,TEXT("SurfaceTrial complete PASS rigs=%d views=%d plain=%d"),Highwater::ModelCount,ServiceBench?3:15,int(Plain));}
         FPlatformMisc::RequestExit(false);
     };
     if(!F.Test||!F.TrialMode||F.Practice||!F.P||!FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen")))
@@ -28,7 +29,7 @@ void FluxSurfaceTrial(AField& F,float Previous)
     constexpr float Beat=.41f;
     F.Ready=F.Menu=true;
     F.Spawn=999;F.Left=1;F.BossPending=false;F.ToastTime=0;
-    for(int32 Model=0; Model<57; ++Model)
+    for(int32 Model=0; Model<Highwater::ModelCount; ++Model)
     {
         const float Start=.066f+Beat*Model;
         if(Previous<Start && F.Clock>=Start)
@@ -51,9 +52,11 @@ void FluxSurfaceTrial(AField& F,float Previous)
                 if(!M||!FMath::IsNearlyEqual(M->K2_GetScalarParameterValue(TEXT("WorkshopDepth")),1.f))continue;
                 auto* Tex=Cast<UTexture2D>(M->K2_GetTextureParameterValue(TEXT("WorkshopTile")));
                 const bool Coarse=FParse::Param(FCommandLine::Get(),TEXT("ClassicLacquer"));
-                const int32 Resolution=Coarse?512:4096;
-                if(!Tex||Tex->GetSizeX()!=Resolution||Tex->GetSizeY()!=Resolution||Tex->SRGB||
-                    (!Coarse&&Tex->GetPathName()!=TEXT("/Game/Finish/T_Lacquer.T_Lacquer")))
+                const bool Etched=Arsenal::Handles(Model)&&!FParse::Param(FCommandLine::Get(),TEXT("ClassicAtelier"));
+                const int32 Resolution=(Coarse||Etched)?2048:4096;
+                const bool Match=Tex&&(Etched?Tex==ArsenalMetal::Family(Model):
+                    Tex->GetName()==(Coarse?TEXT("T_Workshop"):TEXT("T_Lacquer")));
+                if(!Match||Tex->GetSizeX()!=Resolution||Tex->GetSizeY()!=Resolution||Tex->SRGB)
                 {Stop(TEXT("invalid linear texture"));return;}
                 if(Detail==0&&!FluxTextureCheck::Record(Tex,TEXT("Weapon"),Model,Resolution))
                 {Stop(TEXT("texture residency counters"));return;}
@@ -82,6 +85,8 @@ void FluxSurfaceTrial(AField& F,float Previous)
             FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("Screenshots")/Name,false,false);
         }
     }
-    if(F.Clock>.15f+57*Beat&&!FScreenshotRequest::IsScreenshotRequested())Stop(nullptr);
+    constexpr float Wrap=.15f+Highwater::ModelCount*Beat;
+    if(F.Clock>Wrap&&!FScreenshotRequest::IsScreenshotRequested())Stop(nullptr);
+    else if(F.Clock>Wrap+2.f)Stop(TEXT("surface capture timeout"));
 }
 #endif

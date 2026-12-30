@@ -1,4 +1,5 @@
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "Hero.h"
 #include "Finish.h"
 #include "AudioFX.h"
@@ -23,9 +24,9 @@ void AField::StartPower(int H){
  if(H==3){
   PowerTime=ActiveCrew.Duration;
   for(auto& B:Bots){
-   if(FVector::Dist2D(Here,B.Pos)>1250||GetWorld()->LineTraceTestByChannel(Here,B.At(110),ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)))continue;
+   if(FVector::Dist2D(Here,B.Pos)>1250||GetWorld()->LineTraceTestByChannel(Here,FluxWeakspot::Center(B,110),ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)))continue;
    B.HeatSource=INDEX_NONE;B.Burn=2+ActiveCrew.Rank(2); B.HeatDamage=(11+.8f*P->Level)*ActiveCrew.Hit*(1+.2f*ActiveCrew.Rank(3));
-   Burst(B.At(92),12);
+   Burst(FluxWeakspot::Center(B,92),12);
   }
  }
  if(H==4){
@@ -33,11 +34,11 @@ void AField::StartPower(int H){
   Bind=0;FillMag();Turbo=4;
   for(auto& B:Bots){
    if(FVector::Dist2D(Here,B.Pos)>1500+200*ActiveCrew.Rank(4))continue;
-   if(GetWorld()->LineTraceTestByChannel(Here,B.At(110),ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)))continue;
+   if(GetWorld()->LineTraceTestByChannel(Here,FluxWeakspot::Center(B,110),ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)))continue;
    B.Marked=ActiveCrew.Mark;
    B.Stun=FMath::Max(B.Stun,(.8f+ActiveCrew.Rank(5))*(B.Boss()?.25f:1.f));
    B.Wind=B.Dash=0;
-   FVector D=B.At(110)-Here;
+   FVector D=FluxWeakspot::Center(B,110)-Here;
    Particle(Here+.5*D,D.GetSafeNormal(),FVector(D.Size(),3,3),.2f,true);
   }
   if(ActiveCrew.Dash>0){
@@ -79,7 +80,7 @@ void AField::Powers(float Dt){
  FVector Here=GetActorLocation(),Front=GetControlRotation().Vector(),Right=GetControlRotation().RotateVector(FVector::RightVector);
  int Target=-1;float Best=ActiveCrew.Range;
  for(int I=0;I<Bots.Num();I++){
-  const FVector D=Bots[I].At(105)-Here;
+  const FVector D=FluxWeakspot::Center(Bots[I],105)-Here;
   if(D.Size()>=Best||GetWorld()->LineTraceTestByChannel(Here,Here+D,ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)))continue;
   Target=I;Best=D.Size();
  }
@@ -88,7 +89,7 @@ void AField::Powers(float Dt){
   FVector Start=Here+Front*115+Right*FMath::Cos(T)*86+FVector(0,0,64+FMath::Sin(T)*52);
   Burst(Start,3);
   if(Target>=0){
-   FVector Ray=Bots[Target].At(125)-Start;
+   FVector Ray=FluxWeakspot::Center(Bots[Target],125)-Start;
    Particle(Start+Ray*.5,Ray.GetSafeNormal(),FVector(Ray.Size(),1.8,1.8),.11f,false);
   }
  }

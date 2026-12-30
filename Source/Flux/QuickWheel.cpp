@@ -32,8 +32,10 @@ void FQuickdraw::Draw(AFluxHUD* HUD,const AField& F,UCanvas* Canvas)const
  Rect(32,24,1216,46,Ink);Rect(32,24,5,46,Accent);
  Text(Setup?TEXT("QUICKDRAW    /    SETUP"):TEXT("QUICKDRAW"),52,33,26,White);
  Text(F.Practice?TEXT("GAUNTLET   /   SESSION ONLY"):TEXT("COMBAT PAUSED"),500,39,16,Dim,true);
- Text(Enabled?TEXT("ON     R3 / V / MIDDLE    Wheel"):TEXT("OFF     R3 opens Crew"),700,36,18,Enabled?Teal:Gold);
- Text(TEXT("LEFT / H    Crew"),1078,36,18,White);
+ const TCHAR* Off=P.Edges.Layout==1?TEXT("OFF     D-pad left strikes"):P.Edges.Layout==2?TEXT("OFF     R3 casts Nova"):TEXT("OFF     R3 strikes");
+ const TCHAR* CrewKey=P.Edges.Layout==1?(Enabled?TEXT("LT+R3 / H   Crew"):TEXT("R3 / H   Crew")):TEXT("LEFT / H   Crew");
+ Text(Enabled?TEXT("ON     R3 / V / MIDDLE    Wheel"):Off,700,36,18,Enabled?Teal:Gold);
+ Text(CrewKey,1060,36,18,White);
 
  constexpr float CX=342,CY=326;
  constexpr float DX[]={0,1,1,0,-1,-1},DY[]={-1,-.5f,.5f,1,.5f,-.5f};
@@ -119,7 +121,7 @@ void FQuickdraw::Draw(AFluxHUD* HUD,const AField& F,UCanvas* Canvas)const
   if(Setup)Hint=Enabled?TEXT("Assign the highlighted Forge gun. A second press confirms any exchange."):TEXT("Enable to open the wheel on foot with R3, V or middle click. Empty wheels fill automatically.");
   else if(!Empty&&!Rounds(Focus))Hint=TEXT("This magazine is empty. Switch and reload, or choose a loaded weapon.");
   else if(F.Reload>0)Hint=TEXT("Drawing a different gun cancels this reload. Your current magazine is retained.");
-  else Hint=TEXT("Pin at least two guns to limit Y / Q cycling to favorites. Wheel slots stay independent.");
+  else Hint=TEXT("Pin two guns to limit cycling to favorites. Tap Y or press Q to cycle. Wheel slots stay independent.");
  }
  Text(Hint,54,609,18,Confirm?Gold:White);
  Text(Setup?TEXT("A / ENTER / CLICK   Assign"):TEXT("A / ENTER / CLICK   Draw"),54,650,17,Accent);

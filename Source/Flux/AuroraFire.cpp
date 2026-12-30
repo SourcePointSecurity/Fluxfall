@@ -1,5 +1,6 @@
 #include "AuroraFire.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "ShotCredit.h"
 #include "AudioFX.h"
 #include "Type.h"
@@ -162,8 +163,9 @@ void FAuroraFire::Shoot(AField& F)
    if(TechHit){++Tech[Index];Special=true;Flash=.28f;F.Lantern.Technique(F,Id,Point);}
   }
   Any=true;Prior=Target;
+  const FVector ChainFrom=Chain?FluxWeakspot::ChainOrigin(B,Point):Point;
   F.Damage(C.Index,Power*Mult*(TechHit?Boost(M):1.f),C.Critical,Id);
-  if(Chain)FFluxShotCredit::Chain(F,Point,Id,Power,O.RelicGrade);
+  if(Chain)FFluxShotCredit::Chain(F,ChainFrom,Id,Power,O.RelicGrade);
   if(M==Fanlight){
    if(TechHit)Splits.Add(FSplit{Target,Point,Id,Power*.35f,.20f,false});
    if(Stage&&C.Critical){
@@ -191,7 +193,7 @@ void FAuroraFire::Shoot(AField& F)
  }
  if(!Any)Prior.Reset();
  F.AuroraView.Shot(F,Kick,Special||Active,Clean);
- FluxSound(F.GetWorld(),454+3*Index+int(Special||Active));
+ F.BenchFX.Report(F,454+3*Index+int(Special||Active));
  if(M==Stoker&&Heat<.62f&&Heat+.084f>=.62f&&!Pulses)FluxSoundAtGain(F.GetWorld(),462,.5f);
  Finish(M,Interval,Any,Special,Pair,Same,Air);
 }

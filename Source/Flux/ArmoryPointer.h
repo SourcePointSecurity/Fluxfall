@@ -9,12 +9,14 @@ namespace FluxShelf
  {
   None,Workshop,Heroes,Skills,Title,Grid,Recent,
   Previous,Next,Request,Pin,Relics,Spec,Forge,Skins,
-  PageBack,PageNext,Sort,Equip,Resume
+  PageBack,PageNext,Sort,Equip,Resume,Edges,Bench
  };
  using FluxTitle::FRect;
  constexpr FRect Area(EKey A)
  {
   switch(A){
+   case EKey::Bench:return {375,41,153,35};
+   case EKey::Edges:return {251,41,119,35};
    case EKey::Workshop:return {534,41,178,38};
    case EKey::Heroes:return {720,41,146,38};
    case EKey::Skills:return {878,41,141,38};

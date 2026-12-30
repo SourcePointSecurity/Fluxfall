@@ -1,4 +1,5 @@
 #include "SpellUI.h"
+#include "TrainingMap.h"
 #include "SpellPairs.h"
 #include "HudLayout.h"
 #include "Field.h"
@@ -22,41 +23,89 @@ void AField::GrantTome(FVector Location,bool Elite){
 }
 
 void AField::UseSpell(int32 Slot){
+ if(!P||Slot<0||Slot>=2)return;
  const int Id=P->SpellSlot(Slot);
  if(Id<0||Id>=UFluxSave::SchoolCount)return;
+ auto& Follow=Magic.Recasts[Slot];
+ if(Magic.Cooldown[Id]>0&&Follow.Offer.Matches(Id,P->Hero)){
+  // Inputs reach here only on a fresh press. The initial windup absorbs a
+  // double tap and leaves the school unlock prompt visible.
+  if(!Follow.Offer.Ready()||Menu||Clear||Dead)return;
+  if(Follow.Attempt(*this,Slot)){SpellNoteTime=0.f;return;}
+  const int Price=Follow.Offer.Move.Mana();
+  if(Magic.Mana<Price)SpellNote=FString::Printf(TEXT("Recast needs %d mana"),Price);
+  else if(Id==3)SpellNote=TEXT("Aim at a visible foe within 26 m");
+  else if(Id==1||Id==4||Id==6)SpellNote=TEXT("Aim at open ground");
+  else SpellNote=TEXT("Recast needs a clear path");
+  SpellNoteTime=.79f;
+  return;
+ }
  const int OldMK=P->SpellMK(Id);
  const auto S=P->Spell(Id);
  SpellNoteTime=0;
  if(Magic.Cast(*this,Id)){
   if(P->SpellMK(Id)>OldMK){
    SpellNote=FString::Printf(TEXT("%s    /    MK %d    %s"),P->SpellName(Id),P->SpellMK(Id),P->SpellMK(Id)<=12?TEXT("+1 POINT"):TEXT("DAMAGE UP"));
+   if(!P->Bench.Loan&&SpellEvo::Budget(P->SpellMK(Id))>SpellEvo::Budget(OldMK))
+    SpellNote=FString::Printf(TEXT("MK %d    +1 EVOLUTION POINT    /    G then L"),P->SpellMK(Id));
+   if(Follow.Offer.Open()&&(P->SpellMK(Id)==SpellRecast::Unlock||P->SpellMK(Id)==SpellRecast::Mastery))
+    SpellNote=FString::Printf(TEXT("MK %d   +1 PT   /   %s    %s"),P->SpellMK(Id),
+      Follow.Offer.Move.Master?TEXT("UPGRADED"):TEXT("RECAST"),ANSI_TO_TCHAR(SpellRecast::Cards[Id].Name));
+   if(!P->Bench.Loan&&FluxVerses::Tier(P->SpellMK(Id))>FluxVerses::Tier(OldMK))
+    SpellNote=FString::Printf(TEXT("MK %d    %s    /    %s"),P->SpellMK(Id),
+     P->SpellMK(Id)==4?TEXT("VERSE + EVOLUTION PT"):P->SpellMK(Id)==9?TEXT("2ND PATTERN"):TEXT("VERSE UPGRADE"),
+     ANSI_TO_TCHAR(FluxVerses::Page(Id).Name));
    SpellNoteTime=2.3f;
   }
   return;
  }
- if(Magic.Cooldown[Id]>0)SpellNote=FString::Printf(TEXT("%s    /    %.1fs"),P->SpellName(Id),FMath::Max(.1f,Magic.Cooldown[Id]));
+ if(Magic.Cooldown[Id]>0)SpellNote=FString::Printf(TEXT("%s    /    %.1fs"),*FluxVerses::Label(*P,Id),FMath::Max(.1f,Magic.Cooldown[Id]));
  else if(Magic.Mana<S.Cost)SpellNote=FString::Printf(TEXT("Need %d mana"),FMath::CeilToInt(S.Cost));
+ else if(P->VerseChoice(Id))SpellNote=ANSI_TO_TCHAR(FluxVerses::Page(Id).Tip);
  else SpellNote=SpellPairs::CastHint(Id,Magic.TideTime()>0,Magic.GateTime()>0&&Magic.GateLeft()>0);
  SpellNoteTime=1.1f;
 }
 
 void AField::BookInput(APlayerController* PC,bool Accept,bool BindLeft,bool BindRight){
  auto Press=[&](FKey Pad,FKey Key){return PC->WasInputKeyJustPressed(Pad)||PC->WasInputKeyJustPressed(Key);};
- if(Press(EKeys::Gamepad_FaceButton_Top,EKeys::C)){
-  School=(School+1)%UFluxSave::SchoolCount;Node=60;FluxSound(GetWorld(),13);return;
+ if(SpellDesk::Skills.Hit(Pointer)){Node=0;return;}
+ if(SpellDesk::Armory.Hit(Pointer)){Tree=false;Node=0;return;}
+ for(int I=0;I<UFluxSave::SchoolCount;++I)if(SpellDesk::School(I).Hit(Pointer)){
+  if(School!=I){School=I;Node=60;FluxSound(GetWorld(),13);}
+  return;
+ }
+ for(int I=0;I<SpellDesk::Count;++I)if(SpellDesk::Perk(I).Hit(Pointer)){
+  if(Node!=60+I){Node=60+I;FluxSound(GetWorld(),13);}
+  return;
+ }
+ const int Flick=Rejoin.BlockPad?0:Rituals.Flick.Read(PadFeel.MoveRaw.X,PadFeel.MoveRaw.Y);
+ const bool Prev=PC->WasInputKeyJustPressed(EKeys::Q)||Flick<0;
+ const bool Next=Press(EKeys::Gamepad_FaceButton_Top,EKeys::C)||Flick>0||SpellDesk::Cycle.Hit(Pointer);
+ if(Next||Prev){
+  if(Next!=Prev){School=(School+UFluxSave::SchoolCount+(Prev?-1:1))%UFluxSave::SchoolCount;Node=60;FluxSound(GetWorld(),13);}
+  return;
  }
  const int X=int(Press(EKeys::Gamepad_DPad_Right,EKeys::Right))-int(Press(EKeys::Gamepad_DPad_Left,EKeys::Left));
  const int Y=int(Press(EKeys::Gamepad_DPad_Down,EKeys::Down))-int(Press(EKeys::Gamepad_DPad_Up,EKeys::Up));
  const int N=FMath::Clamp(Node-60,0,8);
  Node=60+((N%3+3+X)%3)+3*((N/3+3+Y)%3);
+ if(X||Y||P->ReadOnly())return;
+ BindLeft|=SpellDesk::Bind(0).Hit(Pointer);
+ BindRight|=SpellDesk::Bind(1).Hit(Pointer);
+ Accept|=SpellDesk::Learn.Hit(Pointer);
+ const bool Refund=Press(EKeys::Gamepad_FaceButton_Left,EKeys::R)||SpellDesk::Refund.Hit(Pointer);
+ const bool Reset=Press(EKeys::Gamepad_LeftShoulder,EKeys::Z)||SpellDesk::Reset.Hit(Pointer);
+ const bool Cycle=Press(EKeys::Gamepad_RightShoulder,EKeys::V)||SpellDesk::Catalyst.Hit(Pointer);
+ if(int(BindLeft)+int(BindRight)+int(Accept)+int(Refund)+int(Reset)+int(Cycle)!=1)return;
  bool Changed=false;
- if(BindLeft||BindRight) Changed=P->EquipSpell(BindLeft?0:1,School);
- else if(Accept)Changed=P->SpellLearn(School,Node-60);
- else if(Press(EKeys::Gamepad_FaceButton_Left,EKeys::R))Changed=P->SpellRefund(School,Node-60);
- else if(Press(EKeys::Gamepad_LeftShoulder,EKeys::Z))Changed=P->SpellReset(School);
- else if(Press(EKeys::Gamepad_RightShoulder,EKeys::V))Changed=P->CycleCatalyst(School);
+ if(BindLeft||BindRight)Changed=P->EquipSpell(BindLeft?0:1,School);
+ else if(Accept)Changed=P->SpellLearn(School,N);
+ else if(Refund||Reset){
+  if(Rituals.Review.Ask(School,N,SpellDesk::Snapshot(*P,School),Reset)){FluxSound(GetWorld(),13);return;}
+  if(Refund)Changed=P->SpellRefund(School,N);
+ }else if(Cycle)Changed=P->CycleCatalyst(School);
  if(Changed){
-  if(BindLeft||BindRight||Press(EKeys::Gamepad_RightShoulder,EKeys::V))Insignia.Changed();
+  if(BindLeft||BindRight||Cycle)Insignia.Changed();
   Store();FluxSound(GetWorld(),17);
  }
 }
@@ -79,6 +128,11 @@ struct FPanel {
  }
  void Text(const FString& S,float X,float Y,float Size,FLinearColor Color,bool Center=false){
   FluxText(C,S,X0+X*U,Y0+Y*U,Size*U,Color,Center);
+ }
+ void Highlight(const FluxTitle::FPointer& Pointer,SpellDesk::FRect Area){
+  if(!Area.Hot(Pointer))return;
+  Box(Area.X,Area.Y+Area.H-4,Area.W,4,Ink);
+  Box(Area.X+1,Area.Y+Area.H-3,Area.W-2,2,White);
  }
  void Rune(int Id,float X,float Y,float R,FLinearColor Color){
   auto Edge=[&](float A,float B,float D,float E){Line(X+A*R,Y+B*R,X+D*R,Y+E*R,Color,FMath::Max(1.4f,.108f*R));};
@@ -232,11 +286,14 @@ void DrawRituals(AFluxHUD* HUD,AField* F,UCanvas* Canvas)
      F->SaveFail?TEXT("Save failed. Selection active in this session."):
      TEXT("One shared hunt bonus per sector. Retrying keeps earned steps and completed hunts.");
  D.Text(Hint,57,597,17,Gold);
+ FluxLesson::Draw(*HUD,*Canvas,*F,FluxLesson::EPage::Foci,K,Accent);
  D.Box(56,632,1168,1,Card);
  D.Text(TEXT("UP / DOWN    Browse"),56,653,16,White);
  D.Text(Owned?TEXT("A / ENTER    Equip"):TEXT("A / ENTER    Track"),352,653,16,!Disabled&&!Selected?Accent:Grey);
  D.Text(Owned?TEXT("X / R    Unequip"):TEXT("X / R    Untrack"),654,653,16,!Disabled&&Selected?White:Grey);
  D.Text(TEXT("B / TAB    Spellbook"),1010,653,16,White);
+ for(int I=0;I<UFluxSave::SchoolCount;++I)D.Highlight(F->Pointer,SpellDesk::Focus(I));
+ for(auto Box:{SpellDesk::Sigils,SpellDesk::Wear,SpellDesk::Unequip,SpellDesk::Back})D.Highlight(F->Pointer,Box);
 }
 }
 
@@ -244,12 +301,35 @@ namespace FluxBook
 {
  struct FBookRows
  {
-  int Start=226,Step=96,Height=76;
-  float Hint=501;
-  float Panel=334,Title=195,Effect=228,Need=252,Rule1=277;
-  float Aim=287,Stats=313,Area=341,Rule2=367;
-  float Tome=378,Core=408,Modifier=436,Cycle=477;
+  int Start=219,Step=69,Height=57;
+  float Hint=421;
+  float Panel=255,Title=189,Effect=219,Need=242,Rule1=264;
+  float Aim=269,Stats=291,Area=316,Rule2=337;
+  float Tome=341,Core=365,Modifier=387,Cycle=413;
  };
+
+ static void CanticleStrip(FPanel& D,const UFluxSave& P,int K)
+ {
+  const auto& CardText=Canticles::Cards[K];
+  const int Rank=P.SpellMK(K);
+  const auto Accent=Tint[K];
+  D.Box(55,449,1168,93,Card);D.Box(55,449,4,93,Accent);
+  D.Text(TEXT("CANTICLE"),72,454,17,Gold);
+  D.Text(TEXT("Spell    >    Power (D-pad down / Z)    >    Other spell     |     6s per step"),188,454,16,White);
+  D.Text(TEXT("Reverse the order for a different finish"),875,454,16,Grey);
+  D.Text(FString::Printf(TEXT("FINISH   /   %s"),ANSI_TO_TCHAR(CardText.Name)),72,477,16,Accent);
+  D.Text(ANSI_TO_TCHAR(CardText.Effect),72,497,16,White);
+  D.Text(Rank>=3?TEXT("OPEN   /   MK 3 ACTIVE"):TEXT("OPEN   /   REQUIRES MK 3"),459,477,16,Rank>=3?Accent:Grey);
+  D.Text(ANSI_TO_TCHAR(CardText.Lead),459,497,16,White);
+  D.Text(Rank>=6?TEXT("FINISH   /   MK 6 ACTIVE"):TEXT("FINISH   /   REQUIRES MK 6"),844,477,16,Rank>=6?Accent:Grey);
+  D.Text(ANSI_TO_TCHAR(CardText.Mastery),844,497,16,White);
+  const auto& Repeat=SpellRecast::Cards[K];
+  D.Text(FString::Printf(TEXT("MK 2   /   %s   /   %d MP"),ANSI_TO_TCHAR(Repeat.Name),Repeat.Mana),
+    72,518,16,Rank>=SpellRecast::Unlock?Accent:Grey);
+  D.Text(FString::Printf(TEXT("Recast within 2.5s   /   %s"),ANSI_TO_TCHAR(Repeat.Effect)),399,518,16,White);
+  D.Text(FString::Printf(TEXT("MK 5   /   %s"),ANSI_TO_TCHAR(Repeat.Upgrade)),844,518,16,
+    Rank>=SpellRecast::Mastery?Accent:Grey);
+ }
 
  static void PairStrip(FPanel& D,const UFluxSave& P,int K,const FFluxSpellStats& Pick)
  {
@@ -302,6 +382,8 @@ namespace FluxBook
 }
 
 void DrawSpellbook(AFluxHUD* HUD,AField* F,UCanvas* Canvas){
+ if(F->Magic.Verses.Desk.Open()){F->Magic.Verses.Draw(*HUD,*F,*Canvas);return;}
+ if(F->Magic.Evolution.Desk.Open()){F->Magic.Evolution.Draw(*HUD,*F,*Canvas);return;}
  if(F->Bonds.Open){FluxBook::DrawBonds(HUD,F,Canvas);return;}
  if(F->Rituals.Open&&F->Insignia.Open){FluxBook::DrawSigils(HUD,F,Canvas);return;}
  if(F->Rituals.Open){FluxBook::DrawRituals(HUD,F,Canvas);return;}
@@ -328,10 +410,12 @@ void DrawSpellbook(AFluxHUD* HUD,AField* F,UCanvas* Canvas){
  HUD->DrawRect(FLinearColor(.001f,.003f,.009f,.84f),0,0,Canvas->SizeX,Canvas->SizeY);
  D.Box(32,25,1216,670,FLinearColor(.004f,.009f,.020f,.96f));D.Box(32,25,1216,3,Bright);
  D.Text(TEXT("SPELLBOOK"),55,39,32,White);
- D.Text(TEXT("Y / C    Change school"),298,49,17,Bright);
+ D.Text(TEXT("Flick LS or Y    Q / C    School"),275,49,16,Bright);
  D.Text(TEXT("L3 / T    Base skills"),531,49,17,Grey);
  D.Text(TEXT("R3 / N    Moonwell"),740,49,17,BondColor[2]);
- D.Text(P->Spec==2?TEXT("Arcanist    /    Lower mana and CD"):TEXT("Cast to earn school points"),1084,49,16,Gold,true);
+ const TCHAR* Context=F->Proof.ClassLabActive()?TEXT("CLASS LAB    /    UNSAVED"):F->Proof.GardenActive()?TEXT("SPELL GARDEN    /    Unsaved"):F->Practice?TEXT("PRACTICE    /    Unsaved"):
+  P->ReadOnly()?TEXT("Protected profile"):P->Spec==2?TEXT("Arcanist    /    Lower mana and CD"):TEXT("Cast to earn school points");
+ FluxLesson::Draw(*HUD,*Canvas,*F,FluxLesson::EPage::Book,K,Bright,Context);
  for(int I=0;I<UFluxSave::SchoolCount;I++){
   const int X=55+147*I;const bool On=K==I;
   const auto Accent=Tint[I];
@@ -345,7 +429,15 @@ void DrawSpellbook(AFluxHUD* HUD,AField* F,UCanvas* Canvas){
  const int Need=P->SpellNeed(K),Progress=P->SpellProgress(K);
  D.Text(FString::Printf(TEXT("%d POINT%s"),P->SpellPoints(K),P->SpellPoints(K)==1?TEXT(""):TEXT("S")),55,188,22,Gold);
  D.Text(Need>0?FString::Printf(TEXT("%d / %d XP TO NEXT MK"),Progress,Need):FString(TEXT("MAX MASTERY")),219,193,16,Grey);
- D.Box(479,199,263,6,Card);D.Box(479,199,263*(Need>0?FMath::Clamp(float(Progress)/Need,0.f,1.f):1.f),6,Bright);
+#if !UE_BUILD_SHIPPING
+ if(Reference){
+   D.Box(479,199,263,6,Card);D.Box(479,199,263*(Need>0?FMath::Clamp(float(Progress)/Need,0.f,1.f):1.f),6,Bright);
+ }else
+#endif
+ {
+  D.Box(55,213,399,3,Card);D.Box(55,213,399*(Need>0?FMath::Clamp(float(Progress)/Need,0.f,1.f):1.f),3,Bright);
+  F->Magic.Evolution.Button(*HUD,*F,*Canvas,K);
+ }
  for(int I=0;I<9;I++){
   const auto& Perk=P->SpellNode(K,I);
   const int X=55+232*(I%3),Y=Rows.Start+Rows.Step*(I/3),Rank=P->SpellRank(K,I),Max=P->SpellMax(I);
@@ -353,11 +445,15 @@ void DrawSpellbook(AFluxHUD* HUD,AField* F,UCanvas* Canvas){
   const bool Open=Rank>0||P->SpellRequirement(K,I).IsEmpty();
   if(I>=3)D.Line(X+111,Y-(Rows.Step-Rows.Height),X+111,Y,Rank>0?Bright:FLinearColor(.07f,.13f,.20f),3);
   D.Box(X,Y,223,Rows.Height,Focus?Bright:Card);
-  D.Text(Perk.Name,X+14,Y+10,19,Focus?Ink:Open?White:Grey);
-  D.Text(FString::Printf(TEXT("%d / %d"),Rank,Max),X+14,Y+46,17,Focus?Ink:Open?Bright:Grey);
-  for(int J=0;J<Max;J++)D.Box(X+187-30*(Max-1-J),Y+52,23,8,J<Rank?(Focus?Ink:Bright):(Focus?FLinearColor(.14f,.16f,.23f):FLinearColor(.07f,.13f,.2f)));
+  const int Offset=Rows.Height<65?31:46;
+  D.Text(Perk.Name,X+14,Y+(Rows.Height<65?5:10),19,Focus?Ink:Open?White:Grey);
+  D.Text(FString::Printf(TEXT("%d / %d"),Rank,Max),X+14,Y+Offset,17,Focus?Ink:Open?Bright:Grey);
+  for(int J=0;J<Max;J++)D.Box(X+187-30*(Max-1-J),Y+Offset+6,23,8,J<Rank?(Focus?Ink:Bright):(Focus?FLinearColor(.14f,.16f,.23f):FLinearColor(.07f,.13f,.2f)));
  }
- if(K==3)D.Text(FString::Printf(TEXT("Moonwell    /    %s    /    %s     R3 or N to compare forms"),FCompanionMenu::FormName(S.Form),FCompanionMenu::GiftName(S.Form,S.Gift)),55,Rows.Hint,16,Bright);
+ const int Verse=P->VerseChoice(K);
+ if(Verse)D.Text(FString::Printf(TEXT("%s    /    %s     %s"),*FluxVerses::Label(*P,K),
+  ANSI_TO_TCHAR(FluxVerses::Option(K,Verse)),ANSI_TO_TCHAR(FluxTraining::SpellHint(K,Verse))),55,Rows.Hint,16,Bright);
+ else if(K==3)D.Text(FString::Printf(TEXT("Moonwell    /    %s    /    %s     R3 or N to compare forms"),FCompanionMenu::FormName(S.Form),FCompanionMenu::GiftName(S.Form,S.Gift)),55,Rows.Hint,16,Bright);
  else if(K==6)D.Text(S.Mode==1?TEXT("Look along a lane to plant a row. Each blast pulses twice."):TEXT("Face a group or aim down to cover a doorway with pods."),55,Rows.Hint,16,Bright);
  else if(K==7)D.Text(S.Mode==1?TEXT("Keep aiming to stream beams. Release aim to conserve them."):TEXT("Charge above the notch, then release aim. A full bar deals full damage."),55,Rows.Hint,16,Bright);
  else if(K>=4)D.Text(S.Focused?Aim[K]:K==4?TEXT("Ground wave    /    Cast on clear terrain to line up the crowd."):
@@ -368,14 +464,18 @@ void DrawSpellbook(AFluxHUD* HUD,AField* F,UCanvas* Canvas){
  else D.Text(TEXT("Follow a column to its capstone. Each enemy has a 2s cooldown after a combo."),55,Rows.Hint,16,Grey);
  D.Box(765,186,458,Rows.Panel,Card);
  D.Text(P->SpellNode(K,N).Name,787,Rows.Title,26,Bright);
- D.Text(P->SpellNode(K,N).Effect,787,Rows.Effect,K>=4?17:19,White);
+ D.Text(FluxVerses::Perk(*P,K,N),787,Rows.Effect,K>=4||Verse?17:19,White);
  const auto NeedText=P->SpellRequirement(K,N);
  D.Text(NeedText.IsEmpty()?TEXT("A / ENTER     Learn for 1 point"):NeedText,787,Rows.Need,17,Gold);
  D.Box(785,Rows.Rule1,412,1,Grey);
- D.Text(S.Focused?FString(TEXT("FOCUS   /   "))+P->RitualName(K):FString(Aim[K]),787,Rows.Aim,17,S.Focused?Gold:White);
- if(K==3)D.Text(FString::Printf(TEXT("%.0f BITE     %.1fs CD     %.1f MANA"),S.Damage*MoonBond::Bite(S.Form),S.Cooldown,S.Cost),787,Rows.Stats,20,Bright);
+ if(Verse)D.Text(FString(ANSI_TO_TCHAR(FluxVerses::Page(K).Tip)),787,Rows.Aim,17,S.Focused?Gold:White);
+ else D.Text(S.Focused?FString(TEXT("FOCUS   /   "))+P->RitualName(K):FString(Aim[K]),787,Rows.Aim,17,S.Focused?Gold:White);
+ if(Verse)D.Text(FluxVerses::Forecast(*P,K),787,Rows.Stats,18,Bright);
+ else if(K==3)D.Text(FString::Printf(TEXT("%.0f BITE     %.1fs CD     %.1f MANA"),S.Damage*MoonBond::Bite(S.Form),S.Cooldown,S.Cost),787,Rows.Stats,20,Bright);
  else D.Text(FString::Printf(TEXT("%.0f DMG     %.1fs CD     %.1f MANA"),S.Damage,S.Cooldown,S.Cost),787,Rows.Stats,20,Bright);
- if(K==4)D.Text(FString::Printf(TEXT("%.1f m travel   /   %.1f m radius   /   %.2fs stun"),S.Reach*.01,S.Radius*.01,S.Stun),787,Rows.Area,16,Grey);
+ if(Verse)D.Text(FString::Printf(TEXT("%.1fs CD     %.1f MANA    /    %s"),S.Cooldown,S.Cost,
+  S.Focused?P->RitualName(K):TEXT("Verse")),787,Rows.Area,16,Grey);
+ else if(K==4)D.Text(FString::Printf(TEXT("%.1f m travel   /   %.1f m radius   /   %.2fs stun"),S.Reach*.01,S.Radius*.01,S.Stun),787,Rows.Area,16,Grey);
  else if(K==7)D.Text(FString::Printf(TEXT("%d beams   /   %.2fs charge   /   %.1fs active"),S.Count,S.Interval,S.Duration),787,Rows.Area,16,Grey);
  else if(K==5)D.Text(FString::Printf(TEXT("%d blades   /   %d %s   /   %.1f m   /   %.1fs"),S.Count,S.Budget,S.Mode==1?TEXT("sweeps"):TEXT("shots"),.01*(S.Mode==1?S.Radius:S.Reach),S.Duration),787,Rows.Area,16,Grey);
  else D.Text(FString::Printf(TEXT("%d %s     /     %.1f m     /     %.2fs %s"),S.Count,Counts[K],S.Radius/100.f,K<2?S.Stun:S.Duration,K<2?TEXT("stun"):TEXT("duration")),787,Rows.Area,16,Grey);
@@ -398,12 +498,43 @@ void DrawSpellbook(AFluxHUD* HUD,AField* F,UCanvas* Canvas){
   D.Text(TEXT("VIEW / BACKSPACE    Foci + sigils"),894,604,17,Gold);
  }else
 #endif
- PairStrip(D,*P,K,S);
- D.Text(TEXT("D-PAD / ARROWS   Move"),56,654,16,Grey);
- D.Text(TEXT("A / ENTER   Learn"),314,654,16,White);
- D.Text(TEXT("X / R   Refund"),523,654,16,White);
- D.Text(TEXT("LB / Z   Reset school"),712,654,16,White);
- D.Text(TEXT("B / TAB   Armory"),1040,654,16,Grey);
+ {
+  CanticleStrip(D,*P,K);
+  D.Y0+=18*D.U;
+  PairStrip(D,*P,K,S);
+  D.Y0-=18*D.U;
+ }
+ D.Text(TEXT("D-PAD / ARROWS   Move"),56,665,16,Grey);
+ D.Text(TEXT("A / ENTER   Learn"),314,665,16,White);
+ D.Text(TEXT("X / R   Refund"),523,665,16,White);
+ D.Text(TEXT("LB / Z   Reset school"),712,665,16,White);
+ D.Text(TEXT("B / TAB   Armory"),1040,665,16,Grey);
+ const auto& Edit=F->Rituals.Review;
+ if(Edit.Active()){
+  D.Box(0,0,1280,720,FLinearColor(.001f,.003f,.009f,.77f));
+  D.Box(296,238,688,220,Card);D.Box(296,238,688,4,Gold);
+  D.Text(FString::Printf(TEXT("%s   /   %s"),P->SpellName(K),Edit.All?TEXT("RESET SCHOOL"):TEXT("REFUND")),328,258,19,Gold);
+  D.Text(FString::Printf(TEXT("Return %d skill point%s?"),Edit.Amount,Edit.Amount==1?TEXT(""):TEXT("s")),
+    327,290,31,White);
+  D.Text(Edit.All?TEXT("Clears the tree. You keep mastery, tomes and catalysts."):
+     TEXT("This also returns points spent on skills that depend on this rank."),328,338,18,Grey);
+  auto Button=[&](SpellDesk::FRect Area,const TCHAR* Label,FLinearColor Color){
+   const bool Hot=Area.Hot(F->Pointer);
+   D.Box(Area.X,Area.Y,Area.W,Area.H,Hot?Color:Ink);
+   D.Box(Area.X,Area.Y,3,Area.H,Color);
+   D.Text(Label,Area.X+Area.W*.5f,Area.Y+14,19,Hot?Ink:Color,true);
+  };
+  Button(SpellDesk::Confirm,TEXT("A / ENTER    Return points"),Gold);
+  Button(SpellDesk::Cancel,TEXT("B / ESC    Cancel"),White);
+  return;
+ }
+ for(int I=0;I<UFluxSave::SchoolCount;++I)D.Highlight(F->Pointer,SpellDesk::School(I));
+ for(int I=0;I<SpellDesk::Count;++I)D.Highlight(F->Pointer,SpellDesk::Perk(I));
+ for(auto Area:{SpellDesk::Cycle,SpellDesk::Skills,SpellDesk::Forms,SpellDesk::Foci,
+                SpellDesk::Learn,SpellDesk::Refund,SpellDesk::Reset,SpellDesk::Armory})D.Highlight(F->Pointer,Area);
+ if(Found)D.Highlight(F->Pointer,SpellDesk::Catalyst);
+ if(P->SpellSlot(0)!=K)D.Highlight(F->Pointer,SpellDesk::Bind(0));
+ if(P->SpellSlot(1)!=K)D.Highlight(F->Pointer,SpellDesk::Bind(1));
 }
 
 
@@ -414,11 +545,53 @@ void DrawCasting(AFluxHUD* HUD,AField* F,UCanvas* Canvas){
  const auto& Magic=F->Magic;
  const float Base=720+D.Y0/D.U;
  const FLinearColor Dark(.004f,.012f,.023f,.94f),Ice(.13f,.94f,.88f),ManaColor(.46f,.56f,1.f);
+ const auto& Song=Magic.Canticle;
+ const auto& Clock=Song.Clock;
+ if(!F->Dead&&!F->Clear&&(!F->Practice||F->Proof.PowersActive())&&F->Bind<=0&&F->Turbo<=0&&
+   ((Clock.Open()&&(Clock.Ready||F->HeroCD<Clock.Left))||Song.Banner>0))
+ {
+  const bool Done=Song.Banner>0;
+  const int End=Done?Song.Answer%Canticles::Schools:Clock.Finish;
+  if(Canticles::School(End))
+  {
+   const auto Color=Tint[End];
+   const TCHAR* Key=P->SpellSlot(0)==End?TEXT("LT+LB / 1"):TEXT("LT+RB / 2");
+   const FString Name(ANSI_TO_TCHAR(Canticles::Cards[End].Name));
+   FString Help;
+   if(Done)
+   {
+    const bool Master=Song.Answer>=Canticles::Schools;
+    const auto& Info=Canticles::Cards[End];
+    Help=FString::Printf(TEXT("%s    /    %s%s"),*Name,Master?TEXT("MK 6   "):TEXT(""),ANSI_TO_TCHAR(Master?Info.Mastery:Info.Effect));
+   }
+   else if(!Clock.Ready)
+   {
+    const FString Next=F->HeroCD>0?FString::Printf(TEXT("Power in %.1fs"),F->HeroCD):FString(TEXT("D-pad down / Z"));
+    Help=FString::Printf(TEXT("CANTICLE   %s   >   %s     %.1fs"),*Next,Key,Clock.Left);
+   }
+   else
+   {
+    FString Action=Key;
+    if(Magic.Cooldown[End]>0)Action=FString::Printf(TEXT("Ready in %.1fs"),Magic.Cooldown[End]);
+    else if(Magic.Mana<P->Spell(End).Cost)Action=FString::Printf(TEXT("Need %d mana"),FMath::CeilToInt(P->Spell(End).Cost));
+    Help=FString::Printf(TEXT("%s     %s     %.1fs"),*Name,*Action,Clock.Left);
+   }
+   D.Box(414,Base-166,452,30,Dark);
+   D.Rune(End,433,Base-152,9,Color);
+   D.Text(Help,652,Base-161,Help.Len()>46?14:16,Done?Color:White,true);
+   D.Box(414,Base-138,452*(Done?Song.Banner/1.65f:float(Clock.Left/Canticles::Window)),2,Color);
+  }
+ }
  D.Box(360,Base-129,372,31,Dark);
  D.Text(FString::Printf(TEXT("%d  MANA"),FMath::FloorToInt(Magic.Mana)),372,Base-124,16,ManaColor);
- D.Box(478,Base-116,242,6,Card);D.Box(478,Base-116,242*FMath::Clamp(Magic.Mana/Magic.MaxMana,0.f,1.f),6,ManaColor);
+ const auto EvolutionCue=Magic.Evolution.Cue(*F);
+ const float ManaWidth=EvolutionCue.IsEmpty()?242.f:48.f;
+ D.Box(478,Base-116,ManaWidth,6,Card);D.Box(478,Base-116,ManaWidth*FMath::Clamp(Magic.Mana/Magic.MaxMana,0.f,1.f),6,ManaColor);
+ if(!EvolutionCue.IsEmpty())D.Text(EvolutionCue,629,Base-123,14,Gold,true);
  D.Box(737,Base-129,183,31,Dark);
- D.Text(F->DashCD>0?FString::Printf(TEXT("EVADE   %.1f s"),F->DashCD):TEXT("B / CTRL   EVADE"),828,Base-124,16,F->DashCD>0?Grey:Ice,true);
+ const auto CapeStrip=F->Ward.Kit.Weave.Strip(*F);
+ if(!CapeStrip.IsEmpty())D.Text(CapeStrip,828,Base-123,14,F->DashCD>0?Grey:Ice,true);
+ else D.Text(F->DashCD>0?FString::Printf(TEXT("EVADE   %.1f s"),F->DashCD):TEXT("B / CTRL   EVADE"),828,Base-124,16,F->DashCD>0?Grey:Ice,true);
  for(int I=0;I<2;I++){
   const int Id=P->SpellSlot(I);
   if(Id<0||Id>=UFluxSave::SchoolCount)continue;
@@ -429,20 +602,41 @@ void DrawCasting(AFluxHUD* HUD,AField* F,UCanvas* Canvas){
   if(P->RitualSlot==Id)D.Box(X,Base-94,3,60,Gold);
   if(F->SpellAim)D.Box(X,Base-94,162,2,Color);
   D.Rune(Id,X+17,Base-75,10,Color);
-  D.Text(Id==3?FCompanionMenu::FormName(P->WolfForm()):P->SpellName(Id),X+34,Base-86,16,Ready?White:Grey);
-  D.Text(I?TEXT("LT+RB / 2"):TEXT("LT+LB / 1"),X+9,Base-58,14,Color);
+  const auto& Follow=Magic.Recasts[I].Offer;
+  const bool Repeat=Follow.Matches(Id,P->Hero)&&T>0;
+  const bool Lit=Repeat&&Follow.Ready()&&Magic.Mana>=Follow.Move.Mana();
+  if(Repeat){
+   D.Box(X,Base-94,162,2,Lit?Color:Grey);
+   D.Text(ANSI_TO_TCHAR(SpellRecast::Cards[Id].Name),X+34,Base-86,16,Lit?White:Grey);
+   D.Text(I?TEXT("LT+RB / 2 again"):TEXT("LT+LB / 1 again"),X+6,Base-58,13,Follow.Ready()?Color:Grey);
+  }else{
+   D.Text(FluxVerses::Label(*P,Id),X+34,Base-86,16,Ready?White:Grey);
+   D.Text(I?TEXT("LT+RB / 2"):TEXT("LT+LB / 1"),X+9,Base-58,14,Color);
+  }
   FString Info=T>0?FString::Printf(TEXT("%.1fs"),T):FString::Printf(TEXT("%.1f MP"),Cost);
   const bool Thorn=Id==6&&Magic.ActiveRoots()>0,Lens=Id==7&&Magic.SunSeconds()>0.f;
   if(Thorn)Info=FString::Printf(TEXT("%d live"),Magic.ActiveRoots());
   if(Lens)Info=FString::Printf(TEXT("%.1fs"),Magic.SunSeconds());
-  D.Text(Info,X+128,Base-58,T>0?14:13,Thorn||Lens?Color:T<=0&&!Ready?Gold:White,true);
+  if(Repeat)D.Text(FString::Printf(TEXT("%d MP"),Follow.Move.Mana()),X+134,Base-58,13,Magic.Mana<Follow.Move.Mana()?Gold:White,true);
+  else D.Text(Info,X+128,Base-58,T>0?14:13,Thorn||Lens?Color:T<=0&&!Ready?Gold:White,true);
   D.Box(X,Base-33,162,5,Card);
   float Fill=T>0?1-T/FMath::Max(.001f,Magic.Duration[Id]):Magic.Mana/FMath::Max(.01f,Cost);
-  D.Box(X,Base-33,162*FMath::Clamp(Fill,0.f,1.f),5,Ready?Color:Grey);
+  if(Repeat)Fill=float(Follow.Remaining/SpellRecast::Window);
+  D.Box(X,Base-33,162*FMath::Clamp(Fill,0.f,1.f),5,Ready||Lit?Color:Grey);
   const float SupportT=I?F->Pulse:F->Heal,SX=I?811:360;
   D.Box(SX,Base-94,109,66,Dark);
-  D.Text(I?TEXT("RB / F   NOVA"):TEXT("LB / E   HEAL"),SX+54,Base-84,14,F->SpellAim?Grey:White,true);
+  const bool Stick=P->Edges.Layout==2,UseLT=Stick&&P->QuickEnabled&&!F->Proof.Active;
+  const TCHAR* NovaKey=UseLT?TEXT("LT+R3 / F NOVA"):Stick?TEXT("R3 / F   NOVA"):TEXT("RB / F   NOVA");
+  D.Text(I?NovaKey:TEXT("LB / E   HEAL"),SX+54,Base-84,I&&UseLT?13:14,F->SpellAim&&!(I&&Stick)?Grey:White,true);
   D.Text(SupportT>0?FString::Printf(TEXT("%.1fs"),SupportT):TEXT("READY"),SX+54,Base-59,16,SupportT>0?Grey:Ice,true);
+  const auto& Heart=F->IsleRun.Heart;
+  if(Heart.Code>0&&Heart.Code<=6&&GuardianHeart::Healing(Heart.Code)==(I==0)){
+   const bool Armed=Heart.Clock>=0&&(Heart.Code==4||Heart.Code==6);
+   const FString Caption=Armed?FString::Printf(TEXT("%s %.1fs"),Heart.Code==4?TEXT("Guard"):TEXT("Dash"),FMath::Max(0.f,(Heart.Code==4?3.f:5.f)-Heart.Clock)):
+     FString(ANSI_TO_TCHAR(GuardianHeart::Ability[Heart.Code-1]));
+   D.Box(SX,Base-28,109,20,Dark);
+   D.Text(Caption,SX+54,Base-26,14,Armed?Gold:Ice,true);
+  }
   D.Box(SX,Base-33,109,5,Card);
   D.Box(SX,Base-33,109*FMath::Clamp(1-SupportT/((I?10:14)*P->Cooldown()),0.f,1.f),5,Ice);
  }

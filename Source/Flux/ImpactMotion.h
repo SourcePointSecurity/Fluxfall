@@ -56,7 +56,7 @@ struct FStart
     int Type=0,Tier=0;
     bool Compact=false,Calm=false,Hard=false;
     float Side=1;
-    bool Pursuit=false;
+    bool Pursuit=false,Razor=false,Held=false;
 };
 // A ramp is never steeper than 30%. Reject vertical discontinuities instead
 // of tilting toward the floor underneath a gallery. At a convex ramp foot
@@ -156,7 +156,14 @@ inline void Pose(const FStart& Src,float Age,FJoint (&J)[12])
         {{88,31,59.25f,92.25f,59.25f,91.5f,0},{88,31,55.5f,0,55.25f,0,77.25f},{88,31,55.5f,0,55.25f,0,77.25f}},
         {{-39,39,25.25f,33.25f,25.25f,22.5f,0},{-39,39,7,0,6.25f,0,71.5f},{-39,39,7,0,6.25f,0,71.5f}}
     };
-    const auto& Land=(Src.Pursuit&&Src.Type==0)?Pistons[Src.Compact?1:0][Src.Tier]:
+    // Razor packs a second regulator behind the spine. Keep both blades
+    // outside the support plane when folding from an airborne interruption.
+    static constexpr FSet Sabres[2][3]={
+        {{88,42,59.25f,71.25f,59.25f,71.f,0},{88,42,55.5f,0,55.25f,0,77.25f},{88,42,55.5f,0,55.25f,0,77.25f}},
+        {{-39,39,25.25f,41.75f,25.25f,37.f,0},{-39,39,7,0,6.25f,0,71.5f},{-39,39,7,0,6.25f,0,71.5f}}
+    };
+    const auto& Land=Src.Razor?Sabres[Src.Compact?1:0][Src.Tier]:
+        (Src.Pursuit&&Src.Type==0)?Pistons[Src.Compact?1:0][Src.Tier]:
         Contacts[Src.Compact?1:0][Src.Tier][RoleId];
     const float T=Clamp(Age/Duration(Src.Type),0.f,1.f);
     const float Motion=Src.Calm?0.f:1.f;
@@ -198,8 +205,14 @@ inline void Pose(const FStart& Src,float Age,FJoint (&J)[12])
         // leads the hand. A small turn on contact lets the wrist roll out.
         const auto& A=Src.J[2+I];
         auto& Arm=J[2+I];
-        Arm=At(Chest,0,S*36,53);
+        Arm=At(Chest,0,S*(Src.Razor?39.f:36.f),53);
         Arm.Pitch=Mix(A.Pitch,Lead?Land.ArmA:Land.ArmB,Hand)+Hit*(Lead?7:4);
+        if(Src.Held&&I==1&&Src.Tier&&(Src.Type==0||Src.Type==2||Src.Type==7||Src.Type==16))
+        {
+            const float Clear=Src.Razor||Src.Type==16?67.f:Src.Type==7&&Src.Tier==1?72.f:
+                Src.Type==0?76.75f:77.25f;
+            Arm.Pitch=Mix(Arm.Pitch,Clear,Stage(T,.025f,.42f));
+        }
         Arm.Roll=Mix(A.Roll,-S*(Src.Tier?16.f:18.f),Hand);
         Arm.Yaw=Mix(A.Yaw,S*(Lead?27.f:20.f),Hand);
         if(Src.Tier==0)
@@ -209,6 +222,8 @@ inline void Pose(const FStart& Src,float Age,FJoint (&J)[12])
             Wrist=At(Arm,0,0,-29);
             Wrist.Pitch=Mix(G.Pitch,Lead?Land.GripA:Land.GripB,Stage(T,.09f,.61f))+Hit*3;
             Wrist.Roll=Mix(G.Roll,-S*6,Hand);
+            Wrist.Stretch=Mix(G.Stretch,1.f,Hand);
+            if(Src.Held&&I==1&&(Src.Type==15||Src.Type==19))Wrist.Pitch+=8.f*Hand;
             Wrist.Yaw=Mix(G.Yaw,S*(Lead?32.f:26.f),Hand)+S*Bounce*6;
         }
     }

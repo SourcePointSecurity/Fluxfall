@@ -13,6 +13,8 @@ struct FEscortPose
     float FootZ[6]={}; // residual local height per pair, front to rear, -Y then +Y
     float Yaw=0,Pitch=0; // local gaze with respect to already rotated root
     float Wind=0,Strike=0,Joy=0,Call=0; // raise to 1, decay 1..0, decay, decay
+    float LinkLeft=0,AnswerLeft=0; // spell assist charge and release timers
+    float ArtLoad=0,ArtPulse=0; // charged Bond Art envelope
     float Flash=1; // 0..1 setting
     bool Reduced=false,Low=false; // reduced motion, low detail
 };

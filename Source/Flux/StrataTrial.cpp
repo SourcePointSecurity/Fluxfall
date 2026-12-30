@@ -104,6 +104,11 @@ void FluxStrataTrial(AField& F,float Previous)
         {
             const int Zone=F.Biome-1;
             if(Zone<0||Zone>=4){Stop(false);return;}
+            // The same pre-regional profile must drive the shader and
+            // classic passes, including the wave reloaded after signing.
+            Check(P.CacheWave==P.Wave&&P.RelayfallWave==P.Wave&&P.UndertowWave==0&&
+                  P.CausewayWave==0&&P.WildcoastWave==0&&F.LayoutSeed==757+7919*P.Wave,
+                  TEXT("historical sector version and layout seed"));
             Check(!(S.Seen&(1<<Zone)),TEXT("fresh climate"));
             S.Seen|=1<<Zone;
             int Batches=0,Floors=0,Old=0,Solids=0,Count=0;

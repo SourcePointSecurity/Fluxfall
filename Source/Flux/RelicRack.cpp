@@ -55,6 +55,9 @@ void FFluxRelics::Input(AField& F,APlayerController& PC,bool Accept)
   if(Confirm){Confirm=false;return;}
   Active=false;F.BlockTrigger=true;F.PadFeel.Exit(F,PC);return;
  }
+ if(Confirm&&F.Practice){
+  Choose(F,PC,Accept);return;
+ }
  if(Press(EKeys::Gamepad_RightThumbstick,EKeys::H)||PC.WasInputKeyJustPressed(EKeys::MiddleMouseButton)){
   Grafting=!Grafting;Confirm=false;Notice.Reset();return;
  }
@@ -96,9 +99,7 @@ void FFluxRelics::Input(AField& F,APlayerController& PC,bool Accept)
  if(F.Practice&&(Target||Confirm)){
   if(!F.Story||F.Story==F.P||!F.HasBoss||!F.Ready||F.Wait>0){Notice=TEXT("Choose a boss from a live Gauntlet.");Confirm=false;return;}
   Notice.Reset();
-  if(Target){Confirm=true;return;}
-  TrialType=FluxRelic::Source(Row);TrialWave=P.Wave;
-  F.Sector();F.BlockTrigger=true;F.PadFeel.Exit(F,PC);
+  Study(F);
   return;
  }
  if(Target){
@@ -232,6 +233,7 @@ namespace CarillonRack
 void FFluxRelics::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
 {
  if(!HUD||!Canvas||!F.P||!FluxRelic::Valid(Row))return;
+ if(F.Practice&&Confirm){Roster(HUD,F,Canvas);return;}
  const auto& P=*F.P;
  const float U=FMath::Min(Canvas->SizeX/1280.f,Canvas->SizeY/720.f);
  const float X0=(Canvas->SizeX-1280*U)*.5f,Y0=(Canvas->SizeY-720*U)*.5f;
@@ -279,9 +281,9 @@ void FFluxRelics::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
  }
  Box(43,495,457,104,Card);
  Text(Grafting?TEXT("R3 / H   Back to cores"):TEXT("R3 / H   Graft a second relic"),59,504,21,Ice);
- Text(FString(TEXT("Graft    /    "))+(P.Scion?Name(P.Scion):TEXT("None    •    Rank 2 required")),59,536,18,Pale);
+ Text(FString(TEXT("Graft    /    "))+(P.Scion?Name(P.Scion):TEXT("None    /    Rank 2 required")),59,536,18,Pale);
  const bool TidePage=Tidepool::Core(Row)&&!Grafting&&!Confirm;
- if(TidePage&&!F.Proof.Active)Text(P.TideMarks(Row)?TEXT("L3 / V     Switch mode   •   All builds"):TEXT("Break a lit target and win to unlock"),59,567,16,Gold);
+ if(TidePage&&!F.Proof.Active)Text(P.TideMarks(Row)?TEXT("L3 / V     Switch mode   /   All builds"):TEXT("Break a lit target and win to unlock"),59,567,16,Gold);
  else Text(TEXT("Mouse wheel   Select      Middle click   Switch"),59,567,16,Grey);
  Box(522,107,714,492,Card);
  Box(522,107,714,3,Gold);
@@ -327,21 +329,21 @@ void FFluxRelics::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
    FString::Printf(TEXT("Kills restore %.1f%% HP and cut reload by %.2fs."),Law.Amount*100,Law.Span);
   Box(549,313,657,49,!Alt?Blue:Ink);
   if(!Alt)Box(549,313,4,49,Tint);
-  Text(Alt?TEXT("Classic"):TEXT("Classic   •"),565,326,18,!Alt?Tint:Grey);
+  Text(Alt?TEXT("Classic"):TEXT("Classic   *"),565,326,18,!Alt?Tint:Grey);
   Text(BaseEffect,701,326,17,!Alt?Pale:Grey);
   Box(549,370,657,88,Alt?Blue:Ink);
   if(Alt)Box(549,370,4,88,Tint);
-  Text(FString::Printf(TEXT("%s%s"),Mode,Alt?TEXT("  •"):TEXT("")),565,380,17,Tint);
+  Text(FString::Printf(TEXT("%s%s"),Mode,Alt?TEXT("  *"):TEXT("")),565,380,17,Tint);
   Text(IsWave?FString::Printf(TEXT("Use Nova, then land a gun hit in %.1fs."),Span):
     FString::Printf(TEXT("Cast a spell, then hit with 3 shots in %.1fs."),Span),701,380,17,Pale);
   Text(IsWave?FString::Printf(TEXT("Burst at the hit for %.1f%% of Nova. Miss the window and lose it."),100*Law.Amount*Tidepool::Ripple):
     TEXT("Heal once. Reload within 3s for the cut. No kill bonus. 8s lock."),565,416,16,Grey);
   const FString Progress=Loan?FString(TEXT("Practice   /   full mastery   /   no rewards")):
     !Depth?(IsWave?FString(TEXT("Locked   /   Break a glowing coil and win.")):FString(TEXT("Locked   /   Break a glowing jaw and win."))):
-    Next?FString::Printf(TEXT("%d / 6 marks    •    Window +0.5s at %d marks"),Depth,Next):FString(TEXT("6 / 6 marks    •    Maximum window"));
+    Next?FString::Printf(TEXT("%d / 6 marks    /    Window +0.5s at %d marks"),Depth,Next):FString(TEXT("6 / 6 marks    /    Maximum window"));
   Text(Progress,549,471,19,Tint);
   Text(Loan?TEXT("Y / C selects this boss for your practice fight."):
-   Depth<6?TEXT("Campaign win   /   One break +1 mark   •   Full interrupt +2 total"):
+   Depth<6?TEXT("Campaign win   /   One break +1 mark   /   Full interrupt +2 total"):
    TEXT("Mode selection is free. Rank and graft progress stay yours."),549,504,16,Grey);
   if(!Loan)Text(FString::Printf(TEXT("Bonus in %d boss wins    /    %s"),4-P.RelicMeter,P.RelicFocus?Name(P.RelicFocus):TEXT("Lowest collection first")),549,530,16,Pale);
  }else{
@@ -353,7 +355,7 @@ void FFluxRelics::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
  Text(Grade&&!Max?FString::Printf(TEXT("Rank %d     /     %s"),Grade+1,*CarillonRack::Info(FluxRelic::Rule(Row,Grade+1)).Gain):
   Complete?TEXT("All 15 relics are at maximum rank."):Max?TEXT("Extra copies go to your lowest-ranked relics."):TEXT("Unlock the first rank with a single copy."),549,442,17,Gold);
  if(Loan){
-  Text(Confirm?FString::Printf(TEXT("Restart now against %s?"),CarillonRack::Boss(Row)):TEXT("Try a boss with your current Gauntlet build."),549,492,21,Confirm?Gold:Pale);
+  Text(Confirm?FString::Printf(TEXT("Restart now against %s?"),CarillonRack::Boss(Row)):TEXT("Try all 45 wardens and 9 Summit fights."),549,492,21,Confirm?Gold:Pale);
   Text(Confirm?TEXT("Current fight resets. Your campaign stays unchanged."):TEXT("Your kit is on loan. Practice grants no campaign rewards."),549,525,17,Grey);
  }else if(Complete){
   Text(TEXT("Collection complete"),549,492,21,Ice);
@@ -367,7 +369,7 @@ void FFluxRelics::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
  if(F.SaveFail&&!F.Practice)Text(TEXT("Save failed. Check disk space before leaving."),549,561,17,Gold);
  else if(!Notice.IsEmpty())Text(Notice,549,561,17,Ice);
  else if(TidePage)Text(F.Proof.Active?TEXT("View only. Choose a mode in the campaign or Gauntlet."):
-  P.TideMarks(Row)?TEXT("L3 / V   Switch behavior   •   Core only   •   Graft unchanged"):
+  P.TideMarks(Row)?TEXT("L3 / V   Switch behavior   /   Core only   /   Graft unchanged"):
   TEXT("Practice both modes in the Gauntlet."),549,561,17,Ice);
  else if(Grafting&&!Confirm)Text(TEXT("A graft adds only its listed effect. The core keeps its full power."),549,561,17,Ice);
  else if(!Loan&&!Complete)Text(P.BossKills<6?TEXT("The first six wardens also unlock a classic relic each."):TEXT("Target any rank, even locked. Change freely until the bonus lands."),549,561,17,Ice);
@@ -376,7 +378,7 @@ void FFluxRelics::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
  Text(TEXT("LB RB / Q E    Page"),254,653,17,Pale);
  if(!F.Proof.Active){
   Text(Confirm?TEXT("A / ENTER    Restart"):Grafting?(P.Scion==Row?TEXT("A / ENTER   Remove"):TEXT("A / ENTER   Graft")):P.Relic==Row?TEXT("A / ENTER    Remove"):Grade?TEXT("A / ENTER    Equip"):TEXT("A / ENTER    Locked"),471,653,17,Ice);
-  if(!Confirm)Text(Loan?TEXT("Y / C    Challenge boss"):P.RelicFocus==Row?TEXT("Y / C    Clear target"):Max?TEXT("Max rank"):TEXT("Y / C    Target bonus"),721,653,17,Gold);
+  if(!Confirm)Text(Loan?TEXT("Y / C    54 bosses"):P.RelicFocus==Row?TEXT("Y / C    Clear target"):Max?TEXT("Max rank"):TEXT("Y / C    Target bonus"),721,653,17,Gold);
  }
  Text(Confirm?TEXT("B / ESC    Cancel"):TEXT("B / ESC    Armory"),1053,653,17,Pale);
 }

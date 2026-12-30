@@ -19,3 +19,4 @@ You can take two flight partners on a **solo Summit** after beating that arena o
 Gold earns more alloy. A late link still works. A win guarantees at least **Aurum** for the target. Three gold links on Apex guarantee **Aurora** immediately. From the sixth team victory in that arena, every win guarantees Aurora.
 
 On the Summit board press **X or R** to wear the selected crest. Use **Y or F** to cycle through pinned weapons. Your left cuff gains a working dial after a team win. The perfect Apex result unlocks its gold counterpart. Look for the dial during a cast or reload. It stays out of sight when you aim or when a grip would cover the lens.
+

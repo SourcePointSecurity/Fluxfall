@@ -1,8 +1,10 @@
 #include "CisternCards.h"
+#include "CausewayRules.h"
 #include "Field.h"
 #if !UE_BUILD_SHIPPING
 #include "Galleria.h"
 #include "PolarGallery.h"
+#include "Wildcoast.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -58,10 +60,13 @@ static bool Stage(AField& F,FConcourseStudy& S,const FConcourseShot& Shot)
 {
     if(S.Loaded!=Shot.Card)
     {
-        F.P->Wave=PolarGallery::Sector(757,Shot.Card);
+        F.P->Wave=PolarGallery::Sector(757,Shot.Card,Shot.Card==0);
         if(F.P->Wave<=0)return false;
-        F.P->CacheWave=0;F.P->Equip(0);
+        if(Shot.Card==0)PolarGallery::RestoreBeforeRegions(*F.P);
+        else F.P->CacheWave=0;
+        F.P->Equip(0);
         F.Sector();
+        if(Shot.Card==0&&(F.P->CausewayWave!=F.P->Wave||F.P->WildcoastWave||Wildcoast::Find(F.GetWorld())))return false;
         if(S.Last.IsValid()&&S.Last->IsRegistered())return false;
         S.Loaded=Shot.Card;
         F.GetCharacterMovement()->StopMovementImmediately();
@@ -72,7 +77,7 @@ static bool Stage(AField& F,FConcourseStudy& S,const FConcourseShot& Shot)
     }
     F.ToastTime=0;F.Menu=F.Chart=false;F.LineOps.Present=false;
     const auto* Sites=Galleria::Probe(F.GetWorld());
-    if(!Sites||Zephyr::Card(uint32(F.LayoutSeed),F.P->Wave)!=Shot.Card)return false;
+    if(!Sites||(Shot.Card==0?Causeway::Card:Rainfront::Card)(uint32(F.LayoutSeed),F.P->Wave)!=Shot.Card)return false;
     auto* PC=Cast<APlayerController>(F.GetController());
     if(!PC)return false;
     if(auto* HUD=PC->GetHUD())HUD->bShowHUD=false;
@@ -146,6 +151,29 @@ static bool Stage(AField& F,FConcourseStudy& S,const FConcourseShot& Shot)
     return true;
 }
 
+// The last shot is at the old Crossroads. Visit the identical seed as a
+// regional 192-card profile, then locate it on the expanded deck.
+static bool FreshCrossroads(AField& F)
+{
+    const int32 Wave=F.P->Wave,Layout=F.LayoutSeed;
+    const FString Name=F.District;
+    if(Name!=TEXT("Crossroads")||Causeway::Card(uint32(Layout),Wave)!=0)return false;
+    PolarGallery::Restore192(*F.P);
+    F.Sector();
+    const auto* Current=Wildcoast::Find(F.GetWorld());
+    if(F.P->Wave!=Wave||F.LayoutSeed!=Layout||F.District!=Name||F.P->WildcoastWave!=Wave||
+       !Current||Current->SitesPlan.Id!=Wildcoast::Plan(0)||Current->SitesPlan.Kind()!=Wildcoast::Cinder||
+       Current->SitesPlan.Built!=Wildcoast::Sites||F.BiomeLabel!=TEXT("Lava Fields"))return false;
+    F.Nav.Update(FVector::ZeroVector);
+    for(const auto& Well:Current->SitesPlan.Wells)
+        if(!F.Nav.Walkable(Well)||!F.Nav.Connected(Well))return false;
+    UE_LOG(LogTemp,Display,TEXT("Concourse same seed regional Crossroads wave=%d layout=%d wells=%d"),Wave,Layout,Wildcoast::Sites);
+    F.P->CacheWave=0;F.P->Wave=PolarGallery::Sector(F.Seed,0);F.Sector();
+    Current=Wildcoast::Find(F.GetWorld());
+    return Current&&Current->SitesPlan.Id==Wildcoast::Plan(0)&&F.District==Name&&
+           F.P->RainfrontWave==F.P->Wave&&Rainfront::Card(uint32(F.LayoutSeed),F.P->Wave)==0;
+}
+
 static bool Verify(AField& F,FConcourseStudy& S,const FConcourseShot& V)
 {
     if(!F.Eye||FVector::Dist(S.Camera,F.Eye->GetComponentLocation())>12.||!F.Bots.IsEmpty())return false;
@@ -211,7 +239,11 @@ void FluxConcourseTrial(AField& F,float Previous)
     if(F.Clock>75.f){Stop(TEXT("timeout"));return;}
     if(F.Clock<.17f||(Shots&&FScreenshotRequest::IsScreenshotRequested()))return;
     F.Ready=true;F.SavePending=false;
-    if(S.Index>=int32(UE_ARRAY_COUNT(ConcourseFrames))){Stop(nullptr);return;}
+    if(S.Index>=int32(UE_ARRAY_COUNT(ConcourseFrames)))
+    {
+        Stop(FreshCrossroads(F)?nullptr:TEXT("current Crossroads and well routes"));
+        return;
+    }
     const auto& V=ConcourseFrames[S.Index];
     if(!S.Set)
     {

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Armorer · Fluxfall field guide</title>
+<style>%%STYLE%%</style>
+</head>
+<body>
+<header class="mast">
+ <div class="frame bar">
+  <a class="brand" href="Gallery.html" title="Fluxfall gallery">
+   <svg aria-hidden="true" viewBox="0 0 46 42"><path fill="currentColor" d="M18 2H46L40 11H22L6 40H0ZM22 16H37L32 24H26L16 40H10Z"/><path fill="#fff" d="M30 30H40L34 40H24Z"/></svg>
+   FLUXFALL
+  </a>
+  <nav aria-label="Field guides"><a href="Crew.html">Operators</a><a href="Classes.html">Classes</a><a href="Gunsmith.html">Gunsmith</a><b aria-current="page">Armorer</b></nav>
+  <button class="thin" id="help">Controls <kbd>?</kbd></button>
+ </div>
+</header>
+<main class="frame">
+ <section class="headline">
+  <div><h1>Armorer</h1><span class="tag">Outfit planner</span></div>
+  <div class="actions">
+   <button id="mantles" aria-controls="mantlePanel" aria-expanded="false" title="Victory Mantles · V">Mantles <kbd>V</kbd></button>
+   <select aria-label="Load an example" id="examples">
+    <option value="">Try a build</option><option value="starter">Starter kit</option>
+    <option value="guard">Bulwark · defense</option><option value="caster">Eclipse · spells</option>
+    <option value="rifle">Hotshot · firearms</option><option value="blank">Empty outfit</option>
+   </select>
+   <button id="undo">Undo</button><button class="tint" id="share">Plan code</button>
+  </div>
+ </section>
+ <section class="studio">
+  <aside id="locations" class="panel" aria-label="Outfit locations">
+   <div class="switch"><button id="body">Armor <em>14</em></button><button id="bands">Rings <em>10</em></button></div>
+   <div id="slots"></div>
+   <div class="railfoot"><strong id="count"></strong><span>Equipped</span></div>
+  </aside>
+  <section class="scene" aria-label="3D fitting room">
+   <div class="operator">
+    <button aria-label="Previous operator" id="heroBack" class="chev">‹</button>
+    <label>Operator<select id="hero"></select></label>
+    <button aria-label="Next operator" id="heroNext" class="chev">›</button>
+   </div>
+   <div class="plinth">
+    <div class="reticle" aria-hidden="true"><div></div></div>
+    <canvas tabindex="0" width="480" height="560" id="stage" aria-label="Outfit model. Drag or use the arrow keys to rotate. Click a part to edit it."></canvas>
+    <span class="datum label" id="viewTag"></span>
+    <div class="zooms">
+     <button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+     <button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+     <button id="home" aria-label="Reset camera" title="Reset camera">⟲</button>
+    </div>
+    <span class="datum ruler" aria-hidden="true"></span>
+    <button id="compare" title="Show the last applied plan · C">Compare</button>
+   </div>
+   <div class="tools">
+    <button id="detail">Inspect</button><button id="face">Show face</button><button id="motion">Pause</button>
+   </div>
+   <div class="footnote" id="gesture">Drag to turn · Scroll to zoom · Tap a piece</div>
+  </section>
+  <section class="panel tailor" aria-label="Select an item and adjust it">
+   <section class="block" id="mantlePanel" aria-labelledby="mantleTitle" hidden>
+    <div class="line">
+     <h2 id="mantleTitle">Victory Mantles</h2>
+     <button id="gearBack" class="asLink">Edit gear</button>
+    </div>
+    <div id="looks" role="group" aria-label="Armor look"></div>
+    <p id="lookDetail"></p>
+    <p id="lookGoal" class="note"></p>
+    <button id="fillBody" class="asLink">Fill empty armor slots</button>
+    <div class="line moveRow">
+     <label for="technique"><b>Technique</b></label>
+     <button id="matchMove" class="asLink">Match look</button>
+    </div>
+    <div class="pair" id="movePicker">
+     <select id="technique"></select><span id="rank"></span>
+    </div>
+    <div id="sequence" aria-live="polite">
+     <b id="trigger"></b>
+     <p class="note" id="timing"></p>
+     <div class="threshold" id="rankOne">
+      <div class="line"><span id="rankI"></span><span class="dots"></span></div>
+      <p id="effect"></p>
+     </div>
+     <div class="threshold" id="rankTwo">
+      <div class="line"><span id="rankII"></span><span class="dots"></span></div>
+      <p id="stronger"></p>
+     </div>
+    </div>
+    <p class="note" id="boundAt"></p>
+    <p class="note" id="mantleHelp">W/S look · A/D technique · Q/E inspect</p>
+   </section>
+   <div class="block">
+    <div class="line">
+     <select id="where" aria-label="Selected location"></select>
+     <span id="index" class="micro"></span>
+    </div>
+    <div class="carousel">
+     <button class="chev" aria-label="Previous design" id="prev">‹</button>
+     <select id="item" aria-label="Design"></select>
+     <button class="chev" aria-label="Next design" id="next">›</button>
+    </div>
+    <div class="note" id="affinity"></div>
+     <p hidden id="capeArt" style="color:#ffcf88;font-size:14px;line-height:1.35;margin:.4rem 0"></p>
+   </div>
+   <fieldset id="fit">
+    <legend class="sr">Item settings</legend>
+    <div class="block">
+     <div class="pair">
+      <label>Rarity<select id="tier"></select></label>
+      <label>Gear level<select id="level"></select></label>
+     </div>
+     <div class="note" id="cost"></div>
+     <div class="line small"><b>Finish</b><span id="paintName"></span></div>
+     <div id="colors" role="group" aria-label="Finish color"></div>
+    </div>
+    <div class="block tune">
+     <div class="line"><b>Skills</b><span id="budget" class="chip"></span></div>
+     <div id="tracks"></div>
+     <div class="note" id="grow"></div>
+    </div>
+   </fieldset>
+   <div class="block apply">
+    <div class="line" id="status">
+     <strong id="pending"></strong>
+     <button id="remove" class="asLink">Unequip</button>
+    </div>
+    <div class="pair">
+     <button id="discard">Revert</button><button class="gold" id="apply">Apply plan</button>
+    </div>
+   </div>
+  </section>
+ </section>
+ <div class="feedback"><span id="message" role="status" aria-live="polite"></span><span id="device" class="micro"></span></div>
+ <section class="readout">
+  <div class="line"><h2>Outfit bonuses</h2><span id="basis">Active gear</span></div>
+  <div id="totals"></div>
+ </section>
+ <section class="readout">
+  <div class="line"><h2>Set effects</h2><span>Unlock at 3 · Improve at 6</span></div>
+  <div id="sets"></div>
+ </section>
+ <footer>Offline planner · Changes stay on this page. Save a plan code to use it again. <button id="guide" class="asLink">How gear works</button></footer>
+</main>
+<dialog id="manual" aria-labelledby="guideTitle">
+ <div class="line"><h2 id="guideTitle">The fitting room</h2><button class="close" aria-label="Close controls">×</button></div>
+ <div class="scroll">
+  <button class="tint" id="guideMantles">Victory Mantles <kbd>V</kbd> · Controller A</button>
+  <p>Choose an operator and a location, then change the design, grade, color or ranks. Select <b>Inspect</b> for a close-up. <b>Compare</b> switches the model between the preview and your last applied outfit. You can edit several locations at once. Equipping an existing ring moves it to that finger.</p>
+  <p><b>Apply plan</b> sets the preview as your comparison point. Revert cancels pending changes. Undo returns to the last applied outfit. <b>Plan code</b> includes the entire preview. Keep the code before closing this page.</p>
+  <h3>In the game</h3>
+  <p>The sample starter outfit uses the 14 armor pieces and four rings available in your bag. Choose what to wear in the game. This planner never opens or changes your save.</p>
+  <p>Worn items gain 5 XP per takedown or 38 on a major kill. A repeat drop adds 68 XP or 132 on a major kill. Gear earns one skill point every two levels, up to six at level 12. Three ranks unlock a track’s extra benefit.</p>
+  <p>The price shown is for one step to the selected rarity. Buying the next grade requires enough operator levels and alloy. All pieces contribute to the eight totals, each with its own limit. Set effects activate independently.</p>
+  <h3>Victory Mantles</h3>
+  <p>Use <b>V</b> or press <b>Menu</b> then <b>A</b> to pair a look and a technique. Both are free to preview here. In play, earn each by winning Warden fights or clearing the listed Expedition encounters on this character. Choose <b>Armor Shop → Mantles</b> to wear the look and bind the technique separately.</p>
+  <p>Wear three body pieces for rank I. Six body pieces at level four or higher enable rank II. Rings never count. A mantle follows the armor you wear and keeps individual dyes. Choose <b>Edit gear</b> or select the model to change a piece.</p>
+  <div class="keymap">
+   <b>Mantles</b><b>Keyboard</b><b>Controller</b>
+   <span>Look</span><span>W / S</span><span>D-pad ↑ ↓</span>
+   <span>Technique</span><span>A / D</span><span>D-pad ← →</span>
+   <span>Match look</span><span>M</span><span>X</span>
+   <span>Fill empty armor</span><span>G</span><span>RT</span>
+   <span>Detail tour</span><span>Q / E</span><span>LB / RB</span>
+   <span>Back to gear</span><span>V or Esc</span><span>B</span>
+  </div>
+  <h3>Gear controls</h3>
+  <div class="keymap">
+   <b>Action</b><b>Keyboard</b><b>Controller</b>
+   <span>Location</span><span>W / S</span><span>D-pad ↑ ↓</span>
+   <span>Design</span><span>A / D</span><span>D-pad ← →</span>
+   <span>Finish</span><span>Q / E</span><span>LB / RB</span>
+   <span>Rarity · level</span><span>R · L</span><span>LT · RT</span>
+   <span>Skill track</span><span>1 · 2 · 3</span><span>Left stick ↑ ↓</span>
+   <span>Adjust rank</span><span>[ / ]</span><span>Left stick ← →</span>
+   <span>Turn model</span><span>Focus, then arrows</span><span>Right stick</span>
+   <span>Inspect</span><span>I</span><span>Y</span>
+   <span>Compare</span><span>C</span><span>View</span>
+   <span>Show face</span><span>F</span><span>Right stick press</span>
+   <span>Next operator</span><span>O</span><span>Left stick press</span>
+   <span>Apply · unequip</span><span>P · U</span><span>A · X</span>
+   <span>Revert · undo</span><span>Esc · Ctrl Z</span><span>B</span>
+   <span>Help</span><span>?</span><span>Menu</span>
+  </div>
+  <p>Keyboard shortcuts pause in selection lists. Use Tab to leave the list. Press a controller button to connect, release it, then continue.</p>
+ </div>
+</dialog>
+<dialog id="codes" aria-labelledby="codeTitle">
+ <div class="line"><h2 id="codeTitle">Plan code</h2><button class="close" aria-label="Close plan code">×</button></div>
+ <p>Keep this preview for later or paste another Armorer plan to try it on. This code works only here.</p>
+ <textarea aria-label="Plan code" rows="5" id="code" maxlength="220" spellcheck="false" autocapitalize="off"></textarea>
+ <p id="report" role="status"></p>
+ <div class="pair"><button id="copy">Copy code</button><button class="gold" id="load">Try plan</button></div>
+</dialog>
+<noscript>Enable JavaScript in your browser to view the models and edit an outfit.</noscript>
+<script>const D=%%DATA%%;</script>
+<script>%%VIEW%%</script>
+<script>%%APP%%</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Crosswind • Firearms, sky districts and interior lighting
 
-[Player guide](../Docs/Handbook/Crosswind.md) · Unreal views · [Companion and patrol tests](Pathfinder.md)
+[Player guide](../Crosswind.md) · [Unreal views](../Previews/Crosswind.md) · [Companion and patrol tests](Pathfinder.md)
 
 ## 1501–1540 • Brassline
 
@@ -46,6 +46,6 @@ The trial now measures each hit separately, restores its test operator’s HP be
 
 ## Release validation
 
-The editor passed all 118 checks, including 117 Unreal automation cases. With seed 757 the accelerated loot sweep obtained all 400 weapons after 14,444 defeats. This is an eligibility and collection test, independent of player pace. The plan survey covered 1,024 maps. Fourteen image sessions delivered 170 verified 1280 × 720 frames across both Pathfinder and Crosswind, plus separate rail and harbor lighting reviews. The mesh audit counted 1,276 model files and 2,762,043 triangles.
+The editor passed all 118 checks, including 117 Unreal automation cases. With seed 757 the accelerated loot sweep obtained all 400 weapons after 14,444 defeats. This is an eligibility and collection test, independent of player pace. The plan survey covered 1,024 maps. Fourteen image sessions delivered 170 verified 1280 × 720 frames across both [Pathfinder](../Previews/Pathfinder.md) and [Crosswind](../Previews/Crosswind.md), plus separate rail and harbor lighting reviews. The mesh audit counted 1,276 model files and 2,762,043 triangles.
 
 The standalone Shipping target compiled. Package checks verified the Windows launcher and target architecture, installer, cooked materials, map, archive integrity and packaged model, audio and portrait hashes. The editor tests used disposable profiles. The standalone executable stayed closed. Both campaign checkpoint hashes matched their pre-test copies.

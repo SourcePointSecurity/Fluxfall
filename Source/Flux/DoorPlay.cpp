@@ -88,7 +88,13 @@ void FDoorPlay::Admit(AField& F,FHostile& B)
     // An open plaza may have no shade. Delay combat and clearly mark the arrival.
     ++Reveals;
     B.Attack=FMath::Max(1.52f,B.Attack);
-    Beacon(F,B.Pos,.54f);
+    if(F.EnemyMotion.Active)B.Door.Signal=true;
+    else Beacon(F,B.Pos,.54f);
+}
+void FDoorPlay::Arrived(AField& F,FHostile& B)
+{
+    if(B.Door.Signal)DoorPlay::Beacon(F,B.Pos,.54f);
+    B.Door.Signal=false;
 }
 
 bool FDoorPlay::Shelter(AField& F,FHostile& B)

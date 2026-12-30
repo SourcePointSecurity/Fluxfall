@@ -25,4 +25,4 @@ Hold **LT or right mouse** at the chest. Compare the three offers with left and 
 
 After a clear, switch to Veteran with **X or R** on the show selection screen. Expect more guards and timed blasts. You can earn up to two family insights per clear.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Opaline.md)

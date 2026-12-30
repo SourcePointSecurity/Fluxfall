@@ -1,6 +1,6 @@
 # Headwater • Runtime and test guide
 
-[Field instructions](../Docs/Handbook/Headwater.md) · District and inventory gallery · [Solarium tests](Solarium.md)
+[Field instructions](../Headwater.md) · [District and inventory gallery](../Previews/Headwater.md) · [Solarium tests](Solarium.md)
 
 ## Waterworks
 
@@ -24,14 +24,14 @@ The rail displays use local light and a brighter material response to make the h
 
 | Station | Earlier | Current |
 | --- | --- | --- |
-| 93 | Blue case | Blue case |
-| 99 | Gold case | Gold case |
+| 93 | [Blue case](../Previews/LampRail93.png) | [Blue case](../Previews/HeadwaterRail93.png) |
+| 99 | [Gold case](../Previews/LampRail99.png) | [Gold case](../Previews/HeadwaterRail99.png) |
 
 
 ## Release validation
 
 This release passed all 128 entries in the editor checklist. The automation entry exercised 128 cases. The ten reservoir maps covered 159 pads, 33 ramps and two pursuit routes. The district survey covered 1,104 seeded maps and 138 plans. The offline model check found 1,429 meshes with 3,261,353 triangles.
 
-The Solarium and Headwater galleries contain 101 verified 1280 × 720 frames. Separate glove comparisons checked 21 pairs each at 720p and 1440p. The two failed fixtures from the first run were corrected. The retreat test now checks the landing area for the full move, and the spell test reads actual mana costs.
+The [Solarium](../Previews/Solarium.md) and [Headwater](../Previews/Headwater.md) galleries contain 101 verified 1280 × 720 frames. Separate glove comparisons checked 21 pairs each at 720p and 1440p. The two failed fixtures from the first run were corrected. The retreat test now checks the landing area for the full move, and the spell test reads actual mana costs.
 
 The Windows Shipping target compiled. Package checks cover the launcher, target architecture, cooked content, archive integrity and asset hashes. The editor exercises ran in disposable profiles. The standalone game stayed closed and both campaign checkpoints matched their original hashes.

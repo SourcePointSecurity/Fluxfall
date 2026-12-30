@@ -4,6 +4,7 @@
 #include "ShotSweep.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "AudioFX.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/World.h"
@@ -52,9 +53,22 @@ int32 Find(const AField& F,const TWeakObjectPtr<AActor>& Actor)
     auto* Target=Actor.Get();
     return Target ? F.Bots.IndexOfByPredicate([Target](const FHostile& B){return B.Actor==Target;}) : INDEX_NONE;
 }
-// Actors are visual rigs without collision. Test the same four body samples as the gun.
+// Custom fauna and machines expose a moving torso, lens and separate limbs.
+// Keep the original four sample order on legacy spells and actors.
+static int Part(int Index)
+{
+    static constexpr int Priority[]={1,3,2,0};
+    return Index<4?Priority[Index]:Index;
+}
 bool Exposed(AField& F,FVector From,const FHostile& B,FVector& To)
 {
+    if(B.Maneuver.Custom()){
+        for(int I=0;I<Wildhunt::SampleCount(B);++I){
+            To=Wildhunt::Sample(B,Part(I)).Center;
+            if(Open(F,From,To))return true;
+        }
+        return false;
+    }
     for (int H : {105,164,65,35})
     {
         To=Wildhunt::New(B.Type)?Wildhunt::Sample(B,H==105?1:H==164?3:H==65?2:0).Center:B.At(H);
@@ -69,9 +83,12 @@ int32 Acquire(AField& F,FVector Origin,FVector Dir,double MaxDist,FVector& Aim)
     for (int I=0; I<F.Bots.Num(); ++I)
     {
         const auto& B=F.Bots[I];
-        for (int H : {105,164,65,35})
+        const bool Custom=B.Maneuver.Custom();
+        const int Count=Custom?Wildhunt::SampleCount(B):4;
+        for(int L=0;L<Count;++L)
         {
-            const FVector P=Wildhunt::New(B.Type)?Wildhunt::Sample(B,H==105?1:H==164?3:H==65?2:0).Center:B.At(H);
+            static constexpr int Height[]={105,164,65,35};
+            const FVector P=(Custom||Wildhunt::New(B.Type))?Wildhunt::Sample(B,Part(L)).Center:B.At(Height[L]);
             const FVector D=P-Origin;
             const double Along=D|Dir;
             if (Along<=0 || Along>MaxDist) continue;
@@ -150,9 +167,21 @@ struct FArcCombat::FInvocation
     FFluxSpellStats Stats;
     int32 School=0, Leeches=0;
     VanguardInk::Cast Ink;
+    SpellEvo::FSeed EvolutionSeed;
+    unsigned CraftTag=0;
     unsigned LoomPass=0;
     FVector LoomFrom{};
 };
+
+bool FArcCombat::RecastHit(AField& F,int32 School,int32 Index,float Amount)
+{
+    if(!SpellRecast::Valid(School))return false;
+    // A school tag credits real damage and kills. Secondary spell dispatch
+    // bypasses all cast, focus, echo, reaction and equipment callbacks.
+    auto& Tag=RecastPayload[School];
+    if(!Tag){Tag=MakeShared<FInvocation>();Tag->School=School;}
+    return Strike(F,Index,Tag,Amount,true);
+}
 
 bool FArcCombat::Strike(AField& F,int32 Index,const FSpell& Spell,float Amount,bool Secondary)
 {
@@ -183,6 +212,8 @@ bool FArcCombat::Strike(AField& F,int32 Index,const FSpell& Spell,float Amount,b
         }
     }
     const FVector LoomPoint=!Secondary&&Spell->LoomPass?Wildhunt::Body(B):FVector::ZeroVector;
+    const bool Evolve=!Secondary&&Spell->EvolutionSeed.Ticket.Fresh()&&Evolution.Target(F,B);
+    const FVector EvolutionPoint=(Evolve||Spell->CraftTag)?Wildhunt::Body(B):FVector::ZeroVector;
     // Damage grants drops, XP and contract credit and may swap-remove the target.
     // The original reference cannot be used past this point.
     if(F.Proof.Active){
@@ -193,6 +224,8 @@ bool FArcCombat::Strike(AField& F,int32 Index,const FSpell& Spell,float Amount,b
     const bool Died=Live==INDEX_NONE;
     const float Loss=F.Proof.Active?(F.Proof.Exercise.Enabled?F.Proof.Exercise.LastLoss:Amount):ArcFlight::ActualLoss(Before,Died?0.f:F.Bots[Live].HP);
     if (Loss<=0) return false;
+    if(!Secondary&&Spell->CraftTag)F.Craft.Land(F,FluxFieldcraft::Spellwork,Spell->CraftTag,Id,EvolutionPoint);
+    if(Evolve)Evolution.Touch(F,Spell->EvolutionSeed,Target,EvolutionPoint);
     if (!Secondary&&Spell->LoomPass){
         F.Loom.Arm(F,Spell->LoomPass,Spell->LoomFrom,LoomPoint);
         Spell->LoomPass=0;
@@ -297,7 +330,7 @@ void FArcCombat::Lightning(AField& F,const FSpell& Spell,int32 First)
             for (int I=0; I<F.Bots.Num(); ++I){
                 const FHostile& B=F.Bots[I];
                 if(Visited.Contains(B.Actor))continue;
-                const double Dist=FVector::DistSquared(Wildhunt::New(B.Type)?Wildhunt::Body(B):B.At(105),From);
+                const double Dist=FVector::DistSquared((B.Maneuver.Custom()||Wildhunt::New(B.Type))?Wildhunt::Body(B):B.At(105),From);
                 if(Dist>=S.Radius*S.Radius)continue;
                 const bool LiveProjector=B.Type==Wildhunt::Prism &&
                    ((F.Squad.Panel.Active()&&F.Squad.Panel.Owner.Get()==B.Actor) || (B.Wind>0&&B.Hunt.Linked));
@@ -320,6 +353,17 @@ bool FArcCombat::Cast(AField& F,int32 School)
     int32 First=INDEX_NONE;
     FVector Aim=FVector::ZeroVector;
     FVector Den[3];
+    FPlant Where{};
+    const bool Variant=F.P->VerseChoice(School)>0;
+    FluxVerses::FTicket NewVerse;
+    if(Variant)
+    {
+        if(!Verses.Prepare(F,School,NewVerse))return false;
+        const auto& Spot=NewVerse.Track.Focus;
+        Aim=FVector(Spot.X,Spot.Y,Spot.Z);
+    }
+    else
+    {
     if (School==0)
     {
         First=ArcFlight::Acquire(F,Origin,Dir,6200.,Aim);
@@ -335,15 +379,28 @@ bool FArcCombat::Cast(AField& F,int32 School)
             if (!ArcFlight::SpawnPoint(F,J,Den[J],Den)) return false;
 
     if((School==4||School==5)&&!ReadyCrown(F,School,S))return false;
-    FPlant Where;
+    // Plant location declared before the alternative launch path.
     if(School==6&&(Thorns||!Sow(F,S,Where)))return false;
     if(School==7&&Sun)return false;
+    } // original incantation
     FSpell Spell=MakeShared<FInvocation>();
     Spell->Stats=S;
+    if(Variant)Spell->Stats.Stun*=.65f;
     Spell->School=School;
     Mana=FMath::Max(0.f,Mana-S.Cost);
     Cooldown[School]=Duration[School]=S.Cooldown;
     ++Casts[School];
+    Spell->EvolutionSeed=Evolution.Pay(F,School,S.Damage,Dir);
+    F.Pets.LinkCast(F,School);
+    F.GunTrack.Cast(F,School);
+    Spell->CraftTag=F.Craft.Token(F,FluxFieldcraft::Spellwork);
+    if(Canticle.Paid(F,School,S.Damage,Origin,Dir,Aim))
+    {
+        // Only a school tag. Secondary damage cannot cast a second spell,
+        // leech, trigger a pair, or grant another cast's worth of mastery.
+        CanticlePayload=MakeShared<FInvocation>();
+        CanticlePayload->School=School;
+    }
     Spell->Ink=F.Insignia.Paid(F,School);
     Spell->LoomPass=F.Loom.Clock.Permit();Spell->LoomFrom=Origin;
     F.Prism.Cast(F);
@@ -360,9 +417,17 @@ bool FArcCombat::Cast(AField& F,int32 School)
         F.P->AwardSpellXP(School,20);
         F.SavePending=true;
     }
+    for(int Slot=0;Slot<2;++Slot)
+        if(F.P->SpellSlot(Slot)==School)Recasts[Slot].Paid(F,Slot,School,S.Damage);
     F.Cast=.4f;
     ArcShow.Begin(School,S.Focused);
     F.AdvanceContract(2);
+    if(Variant)
+    {
+        VersePayload[School]=Spell;
+        Verses.Start(F,NewVerse);
+        return true;
+    }
     FluxSound(F.GetWorld(),School==4?364:School==5?371:School==6?412:School==7?415:18+School);
     const FVector Palm=Origin+F.GetControlRotation().RotateVector({79,-33,-24});
     if (ArcFlight::Open(F,Origin,Palm)) F.Flare(Palm,ArcFlight::Tint(School),39,.24f,2,1.7f);
@@ -466,6 +531,11 @@ void FArcCombat::Projectiles(AField& F,float Dt)
         for (int I=0; !B.Snare&&I<F.Bots.Num(); ++I)
         {
             const auto& Enemy=F.Bots[I];
+            if(Enemy.Maneuver.Custom()){
+                const auto Tap=FluxWeakspot::Trace(F,Enemy,Start,B.Dir,Distance,14.);
+                if(Tap.Slot>=0){Direct=I;Distance=Tap.Travel;}
+                continue;
+            }
             for (int Slot=0;Slot<Wildhunt::SampleCount(Enemy);Slot++)
             {
                 const auto Sample=Wildhunt::Sample(Enemy,Slot);
@@ -537,7 +607,7 @@ void FArcCombat::Projectiles(AField& F,float Dt)
             for (int I=F.Bots.Num()-1; I>=0; --I)
             {
                 const FHostile& Enemy=F.Bots[I];
-                const double Range=FVector::Dist(Enemy.At(92),B.Point);
+                const double Range=FVector::Dist(FluxWeakspot::Center(Enemy,92),B.Point);
                 FVector Face;
                 if (I!=Direct && (Range>S.Radius || !ArcFlight::Exposed(F,B.Point,Enemy,Face))) continue;
                 const float Falloff=I==Direct?1.f:FMath::Lerp(1.f,.49f,float(Range/FMath::Max(1.f,S.Radius)));
@@ -594,7 +664,7 @@ void FArcCombat::Blizzard(AField& F,float Dt)
                 const FHostile& B=F.Bots[I];
                 FVector Impact;
                 if (FVector::DistSquared2D(B.Pos,Core)>S.Radius*S.Radius ||
-                    FMath::Abs(B.At(100).Z-Core.Z)>605 || !ArcFlight::Exposed(F,Core,B,Impact)) continue;
+                    FMath::Abs(FluxWeakspot::Center(B,100).Z-Core.Z)>605 || !ArcFlight::Exposed(F,Core,B,Impact)) continue;
                 F.Flare(Impact,ArcFlight::Tint(2),73,.22f,2,1.94f);
                 F.Burst(Impact,4,true);
                 Strike(F,I,Ice,S.Damage);
@@ -693,7 +763,7 @@ static bool Valid(const FHostile& B,FVector Player,float Limit)
 static bool Lane(AField& F,FVector From,const FHostile& B)
 {
     const auto Head=From+FVector(0,0,78);
-    return ArcFlight::Open(F,Head,B.Pos+FVector(0,0,78))&&ArcFlight::Open(F,Head,B.At(65));
+    return ArcFlight::Open(F,Head,B.Pos+FVector(0,0,78))&&ArcFlight::Open(F,Head,FluxWeakspot::Center(B,65));
 }
 static bool Straight(AField& F,FVector From,const FHostile& B)
 {
@@ -769,9 +839,9 @@ void FArcCombat::ChoosePack(AField& F)
             {
                 if(I>0&&W.Target!=Pack[0].Target)++Flanks;
                 if(!I&&CueDelay<=0&&FVector::DistSquared2D(W.At,B.Pos)>440.*440.&&
-                   ArcFlight::Open(F,F.Eye->GetComponentLocation(),B.At(105)))
+                   ArcFlight::Open(F,F.Eye->GetComponentLocation(),FluxWeakspot::Center(B,105)))
                 {
-                    Moonwell::FX(F,7,Kit.Form,B.At(105),W.At+FVector(0,0,78));
+                    Moonwell::FX(F,7,Kit.Form,FluxWeakspot::Center(B,105),W.At+FVector(0,0,78));
                     CueDelay=1.1f;
                 }
             }
@@ -806,7 +876,7 @@ void FArcCombat::Spirits(AField& F,float Dt)
         const bool Hunting=Index!=INDEX_NONE&&MoonChase::Valid(F.Bots[Index],Here,S.Radius);
         const FVector Goal=Hunting?F.Bots[Index].Pos:Here;
         const auto Old=W.At;
-        const FVector Face=Hunting?F.Bots[Index].At(65):Here;
+        const FVector Face=Hunting?FluxWeakspot::Center(F.Bots[Index],65):Here;
         const double D=FVector::Dist2D(W.At,Goal);
         const bool Lane=Hunting&&MoonChase::Lane(F,W.At,F.Bots[Index]);
         const bool Direct=Lane&&FBreadcrumbPath::Straight(F.Nav,W.At,Goal);
@@ -997,7 +1067,7 @@ void FArcCombat::Tick(AField& F,float Dt)
         Hit.Delay-=Dt;
         if (Hit.Delay>0) continue;
         Hit.Delay+=.38f;
-        const FVector P=F.Bots[Index].At(104);
+        const FVector P=FluxWeakspot::Center(F.Bots[Index],104);
         F.Flare(P,ArcFlight::Tint(Hit.Spell->School),78,.18f,0,1.38f);
         Strike(F,Index,Hit.Spell,Hit.Amount,true);
         if (--Hit.Remaining<=0) Delayed.RemoveAtSwap(I);
@@ -1009,6 +1079,10 @@ void FArcCombat::Tick(AField& F,float Dt)
     if(Moon)AdvanceMoon(F,Dt);
     if(Thorns)Grow(F,Dt);
     if(Sun)FocusLight(F,Dt);
+    Canticle.Tick(F,Dt);
+    for(int Slot=0;Slot<2;++Slot)Recasts[Slot].Tick(F,Slot,Dt);
+    Verses.Tick(F,Dt);
+    Evolution.Tick(F,Dt);
     Books(F,Dt);
     for(const auto& Trap: Balls)if(Trap.Snare){ArcShow.Snare(Trap.Point,Trap.Normal,Trap.Life);break;}
     ArcShow.Tick(F,Dt);
@@ -1016,6 +1090,11 @@ void FArcCombat::Tick(AField& F,float Dt)
 
 void FArcCombat::Reset(AField&)
 {
+    Verses.Release();
+    for(auto& ActiveVerse:VersePayload)ActiveVerse.Reset();
+    Evolution.Release();
+    Canticle.Clear();
+    for(auto& Follow:Recasts)Follow.Clear();
     EndGarden();
     EndCrown();
     EndPack();

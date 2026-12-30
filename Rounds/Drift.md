@@ -1,6 +1,6 @@
 # Fluxfall | Drift
 
-District, hunt and boss gallery · [Player guide](../Docs/Handbook/README.md) · [Previous release](Wildhunt.md)
+[District, hunt and boss gallery](../Previews/Drift.md) · [Player guide](../README.md) · [Previous release](Wildhunt.md)
 
 **An alternative to standing still.** The new pads provide a few seconds of protection while you heal or reload. Because the screen also blocks outgoing fire, stepping around the end is an opportunity to ambush a pursuer. Orrery tests a different instinct. When the aperture flashes, you can choose to hold your ground long enough to land an interrupt.
 
@@ -8,13 +8,13 @@ These work numbers identify related implementation and test tasks that share bui
 
 | Work | Result |
 | --- | --- |
-| 421–424 | A suspended ferry, casting machinery, hanging bells and star charts in four original districts. Blender studies |
+| 421–424 | A suspended ferry, casting machinery, hanging bells and star charts in four original districts. [Blender studies](../Art/Drift.png) |
 | 425–428 | Street plans 36–39, connected station halls, roof landmarks, themed lighting, interactive relay sites and two approaches to a courier route. |
 | 429–432 | Preserve earlier saved maps through the current sector. New sectors use a 40-plan selector. Keep a saved boss selection associated with the existing layout. |
 | 433–436 | Pressure pads, a fixed collision plinth and a timed visibility screen. Four draining lights plus rise, warning and recharge sounds communicate the cycle. |
 | 437–440 | Optional marked opponents, eight combinations of finish conditions, a map brief and a control to hide the extra cues. |
 | 441–444 | Three one-time rewards per sector. Mastery follows the weapon that earned it, including delayed hits. Death keeps paid rewards and resets the active hunt. |
-| 445–448 | An articulated celestial boss with a following pupil, working shutters, rotating armillary rings and twin telescopes. Orrery |
+| 445–448 | An articulated celestial boss with a following pupil, working shutters, rotating armillary rings and twin telescopes. [Orrery](../Art/Orrery.png) |
 | 449–452 | Alternating crossfire, a low sweep checked against player height and obstruction, and satellite area attacks. Timing a critical hit opens the eye and cancels a move. |
 | 453–456 | Thirteen-boss rotation, a third Gauntlet encounter, new attack sounds and visual warning geometry. |
 | 457–460 | Playtest and collision fixes, extra route tests, two-seed layout survey and Windows release checks. |

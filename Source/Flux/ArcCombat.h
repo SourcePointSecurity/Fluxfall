@@ -6,6 +6,10 @@
 #include "ArcShow.h"
 #include "TideRules.h"
 #include "GlassGarden.h"
+#include "Canticle.h"
+#include "SpellRecast.h"
+#include "SpellEvolution.h"
+#include "SpellVerse.h"
 
 class AField;
 class UProceduralMeshComponent;
@@ -17,6 +21,10 @@ void FluxLoadMesh(UProceduralMeshComponent* Mesh,FString Name);
 struct FArcCombat
 {
     FArcShow ArcShow;
+    FCanticle Canticle;
+    FSpellEvolution Evolution;
+    FSpellVerse Verses;
+    FSpellRecast Recasts[2];
     float Mana=100, MaxMana=100;
     static constexpr int32 Schools=8;
     float Cooldown[Schools]={}, Duration[Schools]={};
@@ -29,7 +37,7 @@ struct FArcCombat
     void Reset(AField& F);
     void Drop(AField& F,FVector Location,int School,int Grade);
     int32 ActiveFireballs() const { return Balls.Num(); }
-    bool PendingHits() const { return !Delayed.IsEmpty()||Tide.IsValid()||Moon.IsValid()||Thorns.IsValid()||Sun.IsValid(); }
+    bool PendingHits() const { return Verses.Pending()||Evolution.Pending()||!Delayed.IsEmpty()||Tide.IsValid()||Moon.IsValid()||Thorns.IsValid()||Sun.IsValid()||Canticle.Active()||Recasts[0].Move.Live()||Recasts[1].Move.Live(); }
     int32 GateLeft() const {return Budget;}
     int32 GateReady() const;
     bool AutoGate() const;
@@ -73,6 +81,14 @@ private:
     using FMesh=TWeakObjectPtr<UProceduralMeshComponent>;
     struct FInvocation;
     using FSpell=TSharedPtr<FInvocation>;
+    friend struct FCanticle;
+    FSpell CanticlePayload;
+    friend struct FSpellRecast;
+    friend struct FSpellEvolution;
+    bool RecastHit(AField& F,int32 School,int32 Index,float Damage);
+    FSpell RecastPayload[Schools];
+    friend struct FSpellVerse;
+    FSpell VersePayload[Schools];
     struct FBall
     {
         FMesh Core,Shell;

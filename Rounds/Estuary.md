@@ -1,6 +1,6 @@
 # Estuary
 
-[Player guide](../Docs/Handbook/Estuary.md) · In-game gallery · [Field research](ExpeditionDesign.md)
+[Player guide](../Estuary.md) · [In-game gallery](../Previews/Estuary.md) · [Field research](ExpeditionDesign.md)
 
 The open region uses one continuous layout with eleven ramps, a courier gondola and three linked wards. The Atlas preserves the main Expedition contract. Each sealed chest remembers the seed, circuit, ward, difficulty and exact gun. A separate payment consumes the ticket once. The board compares the three offers together, preserving an unclaimed chest before choosing the remaining guns. It favors distinct weapons, then new items, then the ward’s specialty and new families. The ledger checks 160 combinations of player level, seed, circuit and claim status as well as missing and stale records, capped experience, repeated claims and upgrades.
 

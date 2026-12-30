@@ -108,8 +108,9 @@ struct FView
     double X=0.;
 };
 static constexpr FView Frames[]={
-    // Plan -1 exercises a real fresh Expedition and real controller view.
-    {TEXT("Expedition"),1,2,-1,-1.,94.f},
+    // The fresh 757 expedition draws Noon Chapel. Its Foundry sky is
+    // independent of the campaign's third biome at this wave.
+    {TEXT("Expedition"),1,1,-1,-1.,94.f},
     {TEXT("Frostharp"),1,2,0,-1.,94.f},
     {TEXT("FrostharpWest"),14,2,25,27.,52.f},
     {TEXT("FrostharpEast"),14,2,25,74.,52.f},
@@ -173,7 +174,15 @@ static bool Frame(AField& F,const FView& V)
     }
     else PC->HiddenActors.AddUnique(&F);
     auto* Site=const_cast<Nightglass::FPanorama*>(Nightglass::Probe(F.GetWorld()));
-    if(!Site||Site->Climate!=V.Region||Site->District!=(Expedition?16:V.Plan))return false;
+    const int32 Expected=Expedition?Causeway::Card(uint32(F.LayoutSeed),V.Wave):V.Plan;
+    const int32 Stamp=Expedition?V.Wave:0;
+    if((Expedition&&Expected!=Causeway::First+3)||F.P->CausewayWave!=Stamp||F.P->WildcoastWave!=Stamp||
+       !Site||Site->Climate!=V.Region||Site->District!=Expected)
+    {
+        UE_LOG(LogTemp,Error,TEXT("Atlas %s setup plan=%d/%d climate=%d/%d causeway=%d wildcoast=%d"),
+            V.Title,Site?Site->District:-1,Expected,Site?Site->Climate:-1,V.Region,F.P->CausewayWave,F.P->WildcoastWave);
+        return false;
+    }
     Site->Range.ReviewAt=V.Seconds;
     Site->ReviewAt=V.Seconds;
     F.GetCharacterMovement()->StopMovementImmediately();
@@ -189,7 +198,7 @@ static bool Frame(AField& F,const FView& V)
     }
     PC->SetControlRotation(Look);
     PC->PlayerCameraManager->SetFOV(V.Lens);
-    return F.LayoutSeed==757+7919*V.Wave&&F.Biome==1+V.Region;
+    return F.LayoutSeed==757+7919*V.Wave&&F.Biome==(Expedition?3:1+V.Region);
 }
 
 static bool Inspect(AField& F,const FView& V,FTake& T)

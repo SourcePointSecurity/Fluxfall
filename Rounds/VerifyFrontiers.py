@@ -3,9 +3,10 @@
 Run python Rounds/VerifyFrontiers.py 1296 757 current for the campaign survey.
 Append "breakline" to replay Tempest and Breakline campaigns.
 Append "relayfall" for 44 plans, "drift" for 40 plans or "highline" for 36 plans.
-Append "undertow" for 52 plans , "longreach" for 64 plans or "whitecap" for the 80-plan legacy lineage and "railhead" for the pinned 104-plan deck, "skyvault" for 128 plans, "cistern" for 138 "furnace" for 150, "canopy" to focus on Glasshouse or "zephyr" to focus on terraces.
+Append "undertow" for 52 plans , "longreach" for 64 plans or "whitecap" for the 80-plan legacy lineage and "railhead" for the pinned 104-plan deck, "skyvault" for 128 plans, "cistern" for 138 "furnace" for 150, "canopy" to focus on Glasshouse or "zephyr" to focus on terraces or "pinned162" for a 1.2 active sector.
 Append "all" to exercise all thirteen selectors in one build.
 Append "legacy" to replay pre-Breakline selection and compare the pinned hash.
+Append "wildcoast" to replay the 24 regional variations with bridge and well checks.
 Uses only the Python standard library plus a C++20 compiler. The adapter supplies vector
 math and the deterministic RNG. Rendering, physics and UObject calls are out of scope.
 """
@@ -74,7 +75,9 @@ header = (root / "Arena.h").read_text(encoding="utf-8-sig")
 # remove a neighbouring building even when the remaining roads stay connected.
 rows = re.findall(r'"([^"]+)"', cpp[cpp.index("static constexpr const char* Plans"):cpp.index("const int Axis=90")])
 names = re.findall(r'TEXT\("([^"]+)"\)', cpp[cpp.index("FString FluxDistrictName"):cpp.index("FString FluxBiomeLabel")])
-assert len(rows)==40*9 and len(set(names))==len(names)==162
+assert len(rows)==40*9 and len(set(names))==len(names)==192
+names += re.findall(r'^\s*\{"([^"]+)",\{', (root/'RainfrontPlans.h').read_text('utf-8-sig'), re.M)
+assert len(set(names))==len(names)==350
 for i, row in enumerate(rows):
     assert len(row)==9 and row.count("Ww")==row.count("W")==row.count("w")
     if i%9==4: assert row[4:6]=="S>"
@@ -413,6 +416,15 @@ adapter += (root/"Highline.h").read_text(encoding="utf-8-sig").replace('#pragma 
 cpp='\n'.join(row for row in cpp.split('\n') if "Kerbworks::FBook Kerbs" not in row and "Kerbs.Add(" not in row and "Kerbs.Build(" not in row and "Galleria::StationThresholds(" not in row)
 cpp=cpp.replace('HorizonKit::Build(Owner,Climate,District)','false')
 cpp=cpp.replace('#include "FurnaceYard.inl"',(root/'FurnaceYard.inl').read_text('utf-8-sig'))
+causeway=(root/'CausewayYard.inl').read_text('utf-8-sig')
+causeway=causeway[causeway.index('    void CausewayTower('):].replace('if(Owner)Accent(', 'if (Owner) Accent(')
+cpp=cpp.replace('#include "CausewayYard.inl"',causeway)
+rain=(root/'RainfrontYard.inl').read_text('utf-8-sig')
+cpp=cpp.replace('#include "RainfrontYard.inl"',rain[rain.index('    void RainPlinth('):])
+crossrail=(root/'CrossrailYard.inl').read_text('utf-8-sig')
+crossrail=crossrail[crossrail.index('    void CrossrailTower('):].replace('if(Owner)Accent(', 'if (Owner) Accent(')
+cpp=cpp.replace('#include "CrossrailYard.inl"',crossrail)
+cpp=cpp.replace('#include "WildcoastYard.inl"',(root/'WildcoastYard.inl').read_text('utf-8-sig'))
 cpp=cpp.replace('#include "ZephyrYard.inl"',(root/'ZephyrYard.inl').read_text('utf-8-sig'))
 cpp=cpp.replace('#include "CisternYard.inl"' ,(root/'CisternYard.inl').read_text('utf-8-sig'))
 cpp=cpp.replace('Accent({S*880.,0,370},Sun?FLinearColor(.52f,.85f,1.f):FLinearColor(1.f,.61f,.20f));','(void)S;')
@@ -453,37 +465,38 @@ int main(int argc,char**argv){
  using namespace FluxArena;
  if(int e=Railhead::Validate()){std::cerr<<"signal "<<e<<std::endl;return 50+e;}
  std::cout<<"Railhead validated 20-240 Hz controller / switch / escape / attenuation"<<std::endl;
- // Distribution and order, including the compacted 162-card schedule.
+ // Distribution and order, including the compacted 192-card schedule.
  if(argc>3&&(std::string(argv[3])=="current"||std::string(argv[3])=="skyvault")){
-   int hist[162]{},boss[162]{},maxDry=0,maxReturn=0;
-   constexpr int trials=256,horizon=1296;
+   int hist[192]{},boss[192]{},maxDry=0,maxReturn=0;
+   constexpr int trials=256,horizon=1536;
    for(int s=0;s<trials;s++){
     uint32 seed=s==0?757u:uint32(s)*2654435761u;
-    int last[162]{},old=0,gap=0,prior=-1;
+    int last[192]{},old=0,gap=0,prior=-1;
     for(int wave=1;wave<=horizon;wave++){
      uint32 key=seed+uint32(wave)*7919u;
      const int id=DistrictOf(int(key),false,false,false,false,false,false,false,wave);
-     if(id<0||id>=162||id==prior)return 41;
-     if(last[id]>0&&(last[id]-1)/162==(wave-1)/162)return 42;
+     if(id<0||id>=192||id==prior)return 41;
+     if(last[id]>0&&(last[id]-1)/192==(wave-1)/192)return 42;
      if(DistrictOf(int(key),false,false,false,false,false,false,false,-wave)!=Whitecap::Card(key,wave))return 43;
      if(DistrictOf(int(key),false,false,false,false,false,false,false,wave,true)!=Railhead::Card(key,wave))return 47;
      if(DistrictOf(int(key),false,false,false,false,false,false,false,wave,false,true)!=Skyvault::Card(key,wave))return 48;
      if(DistrictOf(int(key),false,false,false,false,false,false,false,wave,false,false,true)!=Waterway::Card(key,wave))return 49;
      if(DistrictOf(int(key),false,false,false,false,false,false,false,wave,false,false,false,true)!=Glasshouse::Card(key,wave))return 54;
-     if(id<150){
+     if(DistrictOf(int(key),false,false,false,false,false,false,false,wave,false,false,false,false,true)!=Zephyr::Card(key,wave))return 62;
+     if(id<Causeway::First){
       ++old;
-      if(id!=Glasshouse::Card(seed+7919u*uint32(old),old))return 44;
+      if(id!=Zephyr::Card(seed+7919u*uint32(old),old))return 44;
       maxDry=std::max(maxDry,++gap);
-     }else{if(prior>=150)return 45;gap=0;}
+     }else{if(prior>=Causeway::First&&(prior>=Crossrail::First)==(id>=Crossrail::First))return 45;gap=0;}
      if(last[id]>0)maxReturn=std::max(maxReturn,wave-last[id]);
      hist[id]++;if(wave%4==0)boss[id]++;
      prior=id;last[id]=wave;
     }
    }
-   for(int i=0;i<162;i++)if(!boss[i]||hist[i]!=trials*horizon/162)return 46;
-   std::cout<<"campaigns: "<<trials*horizon<<" draws, no repeated districts in 162, exact Furnace ordering, "
-     <<hist[0]<<" of each, warden draws "<<*std::min_element(boss,boss+162)<<".."<<*std::max_element(boss,boss+162)
-     <<", max zephyr dry "<<maxDry<<" longest return "<<maxReturn<<std::endl;
+   for(int i=0;i<192;i++)if(!boss[i]||hist[i]!=trials*horizon/192)return 46;
+   std::cout<<"campaigns: "<<trials*horizon<<" draws, no repeated districts in 192, exact Zephyr ordering, "
+     <<hist[0]<<" of each, warden draws "<<*std::min_element(boss,boss+192)<<".."<<*std::max_element(boss,boss+192)
+     <<", max causeway dry "<<maxDry<<" longest return "<<maxReturn<<std::endl;
  }
  int seeds=argc>1?atoi(argv[1]):128, routes=0, rooms=0,halls=0, largest=0, scene=0;
  uint64_t variants=0, memory=1469598103934665603ull;
@@ -496,7 +509,11 @@ int main(int argc,char**argv){
  bool prior128=argc>3&&std::string(argv[3])=="skyvault";
  bool prior138=argc>3&&std::string(argv[3])=="cistern";
  int windJumps=0;
+ bool onlyCoast=argc>3&&std::string(argv[3])=="wildcoast";
+ bool atlasCoast=argc>3&&std::string(argv[3])=="wildatlas";
  bool onlyAir=argc>3&&std::string(argv[3])=="zephyr";
+ bool current=atlasCoast||argc<=3||std::string(argv[3])=="current"||std::string(argv[3])=="rainfront";
+ bool prior162=onlyAir||(argc>3&&std::string(argv[3])=="pinned162");
  bool focus=onlyAir||(argc>3&&std::string(argv[3])=="canopy");
  bool prior150=(focus&&!onlyAir)||(argc>3&&std::string(argv[3])=="furnace");
  bool longreach=argc>3&&std::string(argv[3])=="longreach";
@@ -531,9 +548,15 @@ int main(int argc,char**argv){
   if(!bounced || p.Life>0 || p.V.X>=150.)return 4;
  }
  for(int s=1;s<=seeds;s++){
-  FYard yard(nullptr,int(uint32(base)+7919u*s),base?Biome(base,s):s,legacy,pinned,highline,drift,relayfall,undertow,longreach,prior80?-s:s,prior104,prior128,prior138,prior150);
+  FYard yard(nullptr,int(uint32(base)+7919u*s),base?Biome(base,s):s,legacy,pinned,highline,drift,relayfall,undertow,longreach,prior80?-s:s,prior104,prior128,prior138,prior150,prior162,current);
   if(focus&&yard.District<(onlyAir?Zephyr::First:Glasshouse::First))continue;
   scanned++;
+  if(onlyCoast||(atlasCoast&&Wildcoast::Valid(Wildcoast::Plan(yard.District)))){
+   yard.Isles.Id=Wildcoast::Plan(yard.District);
+   if(!yard.Isles.Active())continue;
+   const int sky[]={Foundry,Orbital,Ward,Foundry,Orbital,Ward};
+   yard.Climate=sky[yard.Isles.Kind()];
+  }
   yard.Layout();yard.Perimeter();
   if(yard.SkyPlan.Present())for(int side=0;side<4;side++)yard.SkyStreets(side);
   if(yard.RailPlan.Present())for(int side=0;side<4;side++)yard.RailSidings(side);
@@ -1068,6 +1091,35 @@ int main(int argc,char**argv){
    choices[best]=choices.back();choices.pop_back();
   }
   check(placed.size()>=4 && quadrants.size()>=3,"cache spread");
+  if(yard.Junction.Active()){
+   const auto& rail=yard.Junction;
+   check(yard.District==Crossrail::First+rail.Id&&Crossrail::ValidPlan(rail.Id),"rail selector");
+   check(placed.size()==8,"missing indoor rail cache");
+   for(const auto& node:rail.Pads){
+    check(nav.Walkable(node),"blocked pad center",node);
+    for(int j=0;j<32;++j){
+     const auto rim=node+FRotator(0,j*11.25,0).Vector()*Crossrail::Radius;
+     check(nav.Walkable(rim),"blocked pad edge",rim);
+    }
+   }
+   // The first offset hard-cover wall intentionally breaks sniper sight at 43m.
+   for(int x=2500;x<=5000;x+=10){
+    double y=std::clamp(double(640-std::abs(x-4320)),0.,223.);
+    check(nav.Walkable(FVector(x,y,0)),"foyer through offset screen",FVector(x,y,0));
+   }
+  }
+  if(yard.Belfries.Active()){
+   const auto& bells=yard.Belfries;
+   check(yard.District==Causeway::First+bells.Id&&Causeway::ValidPlan(bells.Id),"bell selector");
+   check(placed.size()==8,"missing indoor cache");
+   for(const auto& node:bells.Bells){
+    check(nav.Walkable(node),"blocked bell center",node);
+    for(int j=0;j<32;++j){
+     const auto rim=node+FRotator(0,j*11.25,0).Vector()*Causeway::Radius;
+     check(nav.Walkable(rim),"blocked bell edge",rim);
+    }
+   }
+  }
   int stairs=0;
   for(auto& r:yard.Rects)if(r.Kind==0 && r.Half.Z==13)stairs++;
   check(stairs>=4,"climbable cover missing");
@@ -1087,6 +1139,33 @@ int main(int argc,char**argv){
   check(!large.empty()&&cells.size()>=8,"room count");
   for(int x=0;x<=2500;x+=25)for(int y:{-200,0,200})check(nav.Walkable({double(x),double(y),0}),"initial lane");
   std::vector<FVector> goals{FVector(),cells[s%cells.size()],large[s%large.size()],yard.Sites[s%5]};
+  if(yard.Isles.Active()){
+   auto& stage=yard.Isles;
+   check(Wildcoast::ValidPlan(stage.Id)&&stage.Built==3,"coast manifest");
+   check(stage.Peaks.Num()>=2&&stage.Stands.Num()>=4&&yard.Spans.Num()>=2,"coast silhouettes");
+   for(auto well:stage.Wells){
+    check(!Highline::Reserved(yard.Spans,well,360.),"well on ramp",well);
+    for(int j=0;j<32;j++)for(int r=0;r<390;r+=49){
+     auto rim=well+FRotator(0,j*11.25,0).Vector()*r;
+     check(nav.Walkable(rim),"well clearance",rim);
+    }
+    goals.push_back(well);
+   }
+  }
+  if(Rainfront::Present(yard.District)){
+   const auto& chart=yard.Weatherworks;
+   check(chart.Id==yard.District-Rainfront::First&&chart.Ready()&&yard.Spans.Num()==2,"rainfront fixtures");
+   for(int j=0;j<Rainfront::Pools;++j){
+    goals.push_back(chart.Lake[j]);
+    for(int i=0;i<32;++i)for(double dist:{0.,190.,340.,511.}){
+     auto pt=chart.Lake[j]+FRotator(0,i*11.25,0).Vector()*dist;
+     check(nav.Walkable(pt)&&chart.At(pt)==j,"channel approach",pt);
+    }
+   }
+  }else if(yard.Junction.Active()){
+   goals.push_back({5000,0,0});
+   for(const auto& item:yard.Junction.Pads)goals.push_back(item);
+  }
   if(yard.Cistern.Present()){
     for(auto p:yard.Cistern.Sites)goals.push_back(p);
     for(auto& r:yard.Cistern.Ramps)goals.push_back(r.High);
@@ -1249,10 +1328,13 @@ int main(int argc,char**argv){
  if(pinned&&base==757&&seeds==480&&memory!=11339683345958775037ull)return 8;
  if(legacy&&base==757&&seeds==480&&memory!=10684224511283198599ull)return 7;
  if(!legacy&&!pinned&&!highline&&!drift&&!relayfall&&!undertow&&!longreach&&!prior80&&!prior104&&!prior128&&prior150&&!focus&&base==757&&seeds==1200&&memory!=8005262356937905239ull)return 23;
- if(base==757&&seeds==1296&&argc>3&&std::string(argv[3])=="current"&&(memory!=4784911339618386184ull||windJumps!=16128))return 61;
+ if(base==757&&seeds==1296&&argc>3&&std::string(argv[3])=="pinned162"&&(memory!=4784911339618386184ull||windJumps!=16128))return 61;
+ if(base==757&&seeds==1296&&argc>3&&std::string(argv[3])=="pinned192"&&(memory!=5194257372932388773ull||windJumps!=13608))return 62;
+ if(base==757&&seeds==1296&&current&&(memory!=(atlasCoast?5959545801505107247ull:1684248500203289427ull)||windJumps!=7392))return 64;
  if(windJumps)std::cout<<"wind jumps including ordinary controller sprints: "<<windJumps<<std::endl;
+ if(onlyCoast){int total=0;for(int i=0;i<24;i++){if(!visits[i])return 63;total+=visits[i];}return int(masks.size())!=total;}
  if(focus){for(int i=onlyAir?150:138;i<(onlyAir?162:150);++i)if(!visits[i])return 17;return int(masks.size())!=scanned;}
- int span=legacy?24:pinned?32:highline?36:drift?40:relayfall?44:undertow?52:longreach?64:prior80?80:prior104?104:prior128?128:prior138?138:prior150?150:162;
+ int span=legacy?24:pinned?32:highline?36:drift?40:relayfall?44:undertow?52:longreach?64:prior80?80:prior104?104:prior128?128:prior138?138:prior150?150:prior162?162:current?Rainfront::Count:192;
  if(span>=80)for(int i=64;i<span;++i)if(!visits[i])return 18;
  const auto expected=span>=64?~0ull:(1ull<<span)-1ull;
  return int(masks.size())!=seeds||variants!=expected||scene!=15||states!=4095;
@@ -1275,8 +1357,12 @@ struct FMath{
 adapter+= '\nFRotator FVector::Rotation()const{return {0,std::atan2(Y,X)*180./UE_DOUBLE_PI,0};}\n'+routes
 adapter+=(root/'SlipstreamPath.h').read_text('utf-8-sig').replace('#pragma once','')
 adapter+=(root/'LongreachRules.h').read_text('utf-8-sig').replace('#pragma once','').replace('#include "CoreMinimal.h"','')
-for fname in ['RailCards.h','SkyCards.h','CisternCards.h','FurnaceCards.h','ZephyrCards.h','WindstepRules.h','ZephyrPlan.h','CisternPlan.h','SkyPlan.h','SkyLift.h','RailPlan.h','RailRun.h','SightlineRules.h','RailChecks.h']:
+for fname in ['RailCards.h','SkyCards.h','CisternCards.h','FurnaceCards.h','ZephyrCards.h','CausewayRules.h','RainfrontRules.h','RainfrontPlans.h','RainfrontSite.h','CausewayPlots.h','CrossrailRules.h','CrossrailPlots.h','WildcoastRules.h','WildcoastPaths.h','WildcoastPlan.h','WindstepRules.h','ZephyrPlan.h','CisternPlan.h','SkyPlan.h','SkyLift.h','RailPlan.h','RailRun.h','SightlineRules.h','RailChecks.h']:
     adapter+=re.sub(r'(?m)^#(?:pragma|include).*$', '', (root/fname).read_text('utf-8-sig').replace('TWeakObjectPtr<AActor> SoundAnchor;', '').replace('class UWorld;', '').replace('class AActor;', ''))
+causeway_lib=(root/'Causeway.h').read_text('utf-8-sig')
+adapter+=causeway_lib[causeway_lib.index('namespace Causeway'):causeway_lib.index('// Owned by one district')]+'}\n'
+crossrail_lib=(root/'Crossrail.h').read_text('utf-8-sig')
+adapter+=crossrail_lib[crossrail_lib.index('namespace Crossrail'):crossrail_lib.index('// Arena-owned effects')]+'}\n'
 adapter+=(root/'UndertowRules.h').read_text('utf-8-sig').replace('#pragma once','').replace('#include "CoreMinimal.h"','')
 adapter+=(root/'TempestRoutes.h').read_text('utf-8').replace('#pragma once','').replace('#include "CoreMinimal.h"','')
 main=main.replace('if(yard.District>=FluxBreaklineDistrictCount)check','if(yard.District>=FluxBreaklineDistrictCount&&yard.District<FluxHighlineDistrictCount)check')
@@ -1284,7 +1370,7 @@ main=main.replace('else if(yard.District>=FluxLegacyDistrictCount)check(grand','
 main=main.replace('check(grand>=2,"missing new landmarks");','check(grand>=2,"missing new landmarks");')
 main=main.replace('if(yard.District>=FluxLegacyDistrictCount){','if(yard.District>=FluxLegacyDistrictCount&&yard.District<FluxHighlineDistrictCount){')
 main=main.replace('check(stairs>=4,','if(yard.District<36||yard.District>=40)check(stairs>=4,')
-main=main.replace('  int n=0;', '''  if(yard.Service.Present()||yard.Basin.Present()||yard.Reach.Present()||yard.Polar.Id>=0||yard.RailPlan.Present()||yard.SkyPlan.Present()||yard.Cistern.Present()){
+main=main.replace('  int n=0;', '''  if(yard.Weatherworks.Ready()||yard.Belfries.Active()||yard.Service.Present()||yard.Basin.Present()||yard.Reach.Present()||yard.Polar.Id>=0||yard.RailPlan.Present()||yard.SkyPlan.Present()||yard.Cistern.Present()){
       if(yard.Service.Present())yard.Guideway();
       for(int start=0;start<5;start++){
        auto fork=TempestRoutes::Pick(yard.Sites,base+7919*s,start);
@@ -1422,7 +1508,16 @@ bool testTides(){
 """
 main=main.replace(' using namespace FluxArena;', ' using namespace FluxArena;\n if(!testTides())return 31;')
 
-with tempfile.TemporaryDirectory(dir=stage,prefix="flux-geometry-") as directory:
+def survey_scratch():
+    # Other probes reuse the adapter above without running this survey.
+    project = root.parents[1].resolve()
+    scratch = project / "Saved" / "Verification"
+    if not scratch.resolve().is_relative_to(project):
+        raise ValueError("Survey scratch must stay in the project")
+    scratch.mkdir(parents=True, exist_ok=True)
+    return scratch
+
+with tempfile.TemporaryDirectory(dir=survey_scratch(),prefix="flux-geometry-") as directory:
     target = Path(directory)
     (target / "check.cpp").write_text(adapter + api + world + "\nnamespace Galleria{ void StationThresholds(void*,const FVector&,double,bool){} }\n" + (root/"BreadcrumbPath.h").read_text(encoding="utf-8-sig").replace("#pragma once","") + main, encoding="utf-8")
     if os.name == "nt":
@@ -1440,9 +1535,9 @@ with tempfile.TemporaryDirectory(dir=stage,prefix="flux-geometry-") as directory
         program = target / "check"
     if (stage/"Generate.py").exists():shutil.copy2(program,stage/"Survey.exe")
     if sys.argv[3:]==["all"]:
-        for variant in ["current","furnace","cistern","skyvault","railhead","whitecap","longreach","undertow","relayfall","drift","highline","breakline","legacy"]:
+        for variant in ["current","pinned192","pinned162","furnace","cistern","skyvault","railhead","whitecap","longreach","undertow","relayfall","drift","highline","breakline","legacy"]:
             print("Surveying",variant,flush=True)
-            amount=(1200 if variant=="furnace" else 1104 if variant=="cistern" else 1024 if variant=="skyvault" else 832 if variant=="railhead" else 640 if variant=="whitecap" else 480) if variant!="current" and sys.argv[1:3]==["1296","757"] else int(sys.argv[1])
+            amount=(1296 if variant in ("pinned162","pinned192") else 1200 if variant=="furnace" else 1104 if variant=="cistern" else 1024 if variant=="skyvault" else 832 if variant=="railhead" else 640 if variant=="whitecap" else 480) if variant!="current" and sys.argv[1:3]==["1296","757"] else int(sys.argv[1])
             subprocess.run([str(program), str(amount),sys.argv[2],variant], check=True, cwd=target)
     else:
         subprocess.run([str(program), *sys.argv[1:]], check=True, cwd=target)

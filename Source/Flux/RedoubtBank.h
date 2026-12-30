@@ -1,4 +1,5 @@
 #pragma once
+#include "ArsenalBook.h"
 #include "SummitRules.h"
 #include "SoundingRules.h"
 #include "VaultRules.h"
@@ -73,21 +74,21 @@ namespace RedoubtBank
    FPick Local[2],Wide[4];
    const unsigned Draw=Driftbound::Mix(unsigned(P.CampaignSeed)^(unsigned(Serial)*0xd2a97e05u)^unsigned(Site+1)*4523u);
    const int N=P.GunCount();
-   // Fast ownership mask for the current 480 entries. Future catalogs
+   // Fast ownership mask for all current entries. Future catalogs
    // beyond the local cache fall back to the profile's normal predicates.
-   bool Known[512]{},HaveFamily[128]{};
+   bool Known[Arsenal::End]{},HaveFamily[Arsenal::ModelCount]{};
    for(int Id:P.Owned)if(Id>=0&&Id<N){
-    if(Id<512)Known[Id]=true;
+    if(Id<Arsenal::End)Known[Id]=true;
     const int Family=P.Gun(Id).Model;
-    if(Family>=0&&Family<128)HaveFamily[Family]=true;
+    if(Family>=0&&Family<Arsenal::ModelCount)HaveFamily[Family]=true;
    }
-   auto Owned=[&](int Id){return Id>=0&&Id<N&&(Id<512?Known[Id]:P.Owned.Contains(Id));};
+   auto Owned=[&](int Id){return Id>=0&&Id<N&&(Id<Arsenal::End?Known[Id]:P.Owned.Contains(Id));};
    if(Owned(P.Equipped))OffersOut.Id[3]=P.Equipped;
    for(int Id=0;Id<N;++Id){
     const auto& G=P.Gun(Id);
     const bool Have=Owned(Id);
     if(!Have&&(G.Unlock>P.Level||!Eligible(P,Id)))continue;
-    const bool Discovery=G.Model>=0&&G.Model<128&&!HaveFamily[G.Model];
+    const bool Discovery=G.Model>=0&&G.Model<Arsenal::ModelCount&&!HaveFamily[G.Model];
     FPick Pick{Id,int(!Have)*8+int(Discovery)*4+int(Id!=P.Equipped),Driftbound::Mix(Draw^unsigned(Id+1)*120127u)};
     if(Specialty(G,Site)){
      FPick Arm=Pick;

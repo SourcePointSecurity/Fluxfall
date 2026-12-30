@@ -1,5 +1,6 @@
 #include "Nightglass.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "ShotCredit.h"
 #include "ShotSweep.h"
 #include "AudioFX.h"
@@ -319,6 +320,7 @@ void FNightglass::Direct(AField& F,FRound& R,int Target,int Bone,bool Crit)
     const float DirectPower=File.Power*Mult*(R.Empowered?Bonus(R.Model):1.f);
     // Damage can kill, split, summon and swap. From here all target lookups
     // use actor identity or a fresh index. Never dereference B or Victim.
+    const FVector ChainFrom=Storm?FluxWeakspot::ChainOrigin(B,From):From;
     F.Damage(Target,DirectPower,Crit,File.Id);
     if(R.Model==Hailstone)Scatter(F,R,Victim);
     else
@@ -326,7 +328,7 @@ void FNightglass::Direct(AField& F,FRound& R,int Target,int Bone,bool Crit)
         HitFX(F,R.At,R.Model,R.Empowered);
         if(R.Model==Diadem&&R.Empowered)Chain(F,R,Victim,From);
     }
-    if(Storm)FFluxShotCredit::Chain(F,From,File.Id,File.Power,O.RelicGrade);
+    if(Storm)FFluxShotCredit::Chain(F,ChainFrom,File.Id,File.Power,O.RelicGrade);
 }
 
 void FNightglass::Scatter(AField& F,FRound& R,AActor* Exclude)

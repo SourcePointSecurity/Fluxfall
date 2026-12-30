@@ -1,6 +1,7 @@
 #pragma once
 #include "VaultRules.h"
 #include "Honors.h"
+#include "LootLens.h"
 class AField;
 class APlayerController;
 class AFluxHUD;
@@ -9,6 +10,7 @@ struct FVaultDesk
 {
  VaultTrail::FGesture Gesture;
  Heirloom::FRecord Honors;
+ FluxLootLens::FBoard Lens;
  int Medal=0;
  int Counts[VaultTrail::Cells]{};
  int Cell=0,Selection=0,Remembered=0;

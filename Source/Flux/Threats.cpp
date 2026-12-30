@@ -8,10 +8,13 @@ void AField::AttackExtra(FHostile& B){
  const FVector Here=GetActorLocation(),At=B.At(114),Direction=(B.Lock-At).GetSafeNormal();
  const bool Exposed=!GetWorld()->LineTraceTestByChannel(At,Here,ECC_Visibility,FCollisionQueryParams(NAME_None,false,this));
  switch(B.Type){
- case 15:
+ case 15:{
   B.Guard=2;B.Attack=2.7f;
-  for(int I=-1;I<=1;I++)Bolt(At,At+Direction.RotateAngleAxis(I*9,FVector::UpVector)*1200,660,14);
+  const auto Port=SightlineVisual::Discharge(*this,B,At,B.Lock);
+  const auto Line=(B.Lock-Port).GetSafeNormal();
+  for(int I=-1;I<=1;I++)Bolt(Port,Port+Line.RotateAngleAxis(I*9,FVector::UpVector)*1200,660,14);
   FluxSound(GetWorld(),14);break;
+ }
  case 16:
   B.Dash=.38f;B.Attack=2;
   Zone(B.Lock,182,13,1.08f);break;
@@ -32,14 +35,15 @@ void AField::AttackExtra(FHostile& B){
   break;
  }
  case 18:
+  SightlineVisual::Discharge(*this,B,At,B.Lock);
   for(int I=0;I<3;I++)Zone(B.Lock+GetVelocity().GetSafeNormal2D()*I*335,215,16,.91f+I*.21f);
   B.Attack=2.65f;FluxSound(GetWorld(),11);break;
  case 19:
   if(Exposed&&Evade<=0&&FVector::Dist2D(B.Lock,Here)<190){
-   FVector Line=At-Here;
+   FVector Line=SightlineVisual::Discharge(*this,B,At,Here)-Here;
    Particle(Here+.5*Line,Line.GetSafeNormal(),FVector(Line.Size(),6,6),.35f,true);
-   Bind=1.7f;TakeHit(7);FluxSound(GetWorld(),11);
-  }else Bolt(At,B.Lock,930,10);
+   Bind=1.7f;TakeHit(7,false,{ImpactCue::EKind::Beam,Line});FluxSound(GetWorld(),11);
+  }else Bolt(SightlineVisual::Discharge(*this,B,At,B.Lock),B.Lock,930,10);
   B.Attack=3;break;
  case 20:
   for(int I=0;I<3;I++)Bolt(At,B.Lock+GetVelocity()*(I*.29),785+I*240,7);

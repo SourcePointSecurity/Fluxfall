@@ -1,7 +1,9 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "OperatorCardRules.h"
 #include "AfterimageRig.h"
 #include "Portrait.h"
+#include "Wardrobe.h"
 class AField;
 class APlayerController;
 class AFluxHUD;
@@ -13,6 +15,9 @@ class UProceduralMeshComponent;
 struct FFlightDeck
 {
  int32 Selected=INDEX_NONE,Shown=INDEX_NONE;
+ OperatorCards::FStudy Study;
+ // -1 leaves the loaded profile alone. 0 is an explicit solo deployment.
+ int32 Partner=INDEX_NONE;
  float Yaw=0,Velocity=0,Pushed=0,Hold=0;
  bool Visible=false;
  bool BrowseArmed=false;
@@ -23,9 +28,12 @@ struct FFlightDeck
  int32 Mechanism=INDEX_NONE;
  Afterimage::FPresentation CastRig;
  FStudioPortrait Portrait;
+ FluxWardrobe::FDisplay Wardrobe;
  void Animate(AField& F,int32 Pilot);
  bool Fitting=false,Dressed=false,Refit=false,Turned=false;
  float FittingYaw=0,FittingTilt=0,FittingVelocity=0;
+ bool PlateZoom=false,PlateMatch=false,PlateLatch=false,PlateDrag=false;
+ float PlateFocus=0,PlateX=0,PlateY=0;
  int32 Fitted=INDEX_NONE;
  TWeakObjectPtr<UProceduralMeshComponent> Cuirass;
  void Suit(AField& F,int32 Id);

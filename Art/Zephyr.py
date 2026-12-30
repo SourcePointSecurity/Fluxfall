@@ -47,16 +47,31 @@ def tri(x,y,z,col):
     faces.append((x,y,z));groups.append(col)
 def poly(base,list_,col):
     for j in range(1,len(list_)-1):tri(base+list_[0],base+list_[j],base+list_[j+1],col)
-def extrusion(points,rings,n,col,flip=False):
+def extrusion(points,rings,n,col,flip=False,cap=None):
+    first=len(faces)
     p=len(pts);pts.extend(points)
     def side(i,k):
         return i*n+(k%n)
-    poly(p,list(reversed(range(n))),col)
+    # A concave outline needs a non-overlapping triangulation. Its
+    # supplied triangles wind in the same direction as the ring.
+    if cap is None:
+        poly(p,list(reversed(range(n))),col)
+    else:
+        assert len(cap)==n-2 and all(0<=v<n for t in cap for v in t)
+        for a,b,c in cap:tri(p+a,p+c,p+b,col)
     for i in range(rings-1):
         for k in range(n):
             a,b,c,d=side(i,k),side(i,k+1),side(i+1,k+1),side(i+1,k)
             poly(p,[a,b,c,d],col)
-    poly(p,list(range((rings-1)*n,rings*n)),col)
+    if cap is None:
+        poly(p,list(range((rings-1)*n,rings*n)),col)
+    else:
+        q=p+(rings-1)*n
+        for a,b,c in cap:tri(q+a,q+b,q+c,col)
+    if flip:
+        # Reverse each triangle in the shell after triangulating to
+        # preserve the diagonals and the original silhouette.
+        faces[first:]=[(i,k,j) for i,j,k in faces[first:]]
 def beam(a,b,r,col,n=7,r2=None):
     axis=unit(sub(b,a))
     x=unit(cross((1,0,0) if abs(axis[2])>.93 else (0,0,1),axis));y=cross(axis,x)

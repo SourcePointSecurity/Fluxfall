@@ -2,8 +2,8 @@
 
 The file Skyvault.blend holds 56 editable meshes with named vertex groups, palette slots, 150 cm UVs, cameras, 24 fps turn studies and hidden far collections. Enable only one tier per region in Blender. Both tiers share origins and angles. Region spacing on the contact sheet is for viewing. Export vertices stay object local. The build does not consume external artwork.
 
-
-
+![The moving landmarks](SkyvaultHero.png)
+![Entrances and console studies](SkyvaultGate.png)
 
 ## Region language
 
@@ -39,7 +39,7 @@ The normal loader merges physical and static luminous surfaces into a single dra
 
 ## District order
 
-
+![Local trades by district](SkyvaultStories.png)
 
 |Story|Fair|Bath|Pear|Ink|
 |---|---|---|---|---|
@@ -54,7 +54,7 @@ Each station emblem has a matching transparent 512 square icon Skyvault0.png thr
 
 ## Measurement
 
-
+![Perspective and LOD study](SkyvaultCamera.png)
 
 Rows above show a street view, a gallery view, then detailed and distant versions at 30 m. The raster study uses a 94 degree horizontal camera with explicit center crops. For the first two rows the full view widths are 288 and 407 pixels. At 30 m they are 1280 pixels. Sight line points at Z450. Eye heights are 166 and 526. Additional 60 m sweeps alternate these heights across eight azimuths. IoU is occupied pixel intersection over union for identical camera and animation pairs. These tests measure silhouette only, excluding map occlusion and Unreal post-processing.
 

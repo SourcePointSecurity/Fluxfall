@@ -17,4 +17,4 @@ The bottom two cards have their own shortcuts. Both activities unlock at sector 
 
 A saved Passage and a Redoubt watch can coexist. Browsing the two desks leaves both orders in place. If you have a rank reward waiting, collect it from the rewards card. **Y or F** opens the progress guide.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Compass.md)

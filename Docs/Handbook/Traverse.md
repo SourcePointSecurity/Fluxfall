@@ -24,4 +24,4 @@ Shoot the gold joint before a solo attack. When both joints light up, break both
 
 Clear all three destinations in any order to earn an extra **300 XP and 75 alloy**. Defeat does not remove your stamps. Unlock all three Heroic finishes to earn **Star Charter**. After you collect all 24 inlays the board offers XP and alloy in place of the missing piece.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Traverse.md)

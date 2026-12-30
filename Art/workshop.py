@@ -5,18 +5,19 @@ here=Path(__file__).resolve().parent
 project=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else here.parent
 archive=(project/'Previews/Arsenal.html').read_text(encoding='utf8')
 def data(key):return json.JSONDecoder().raw_decode(archive.split(key,1)[1])[0]
-guns,meshes=data('const guns='),data(',parts=')
+guns,meshes=data('const guns='),data(',packed=')
 rules=(project/'Source/Flux/TempestRules.h').read_text()
 curve=[[float(v) for v in re.findall(r'\d+(?:\.\d+)?',line)] for line in rules.split('Ladder[]={')[1].split('};')[0].splitlines() if '{' in line]
 traits=re.findall(r'"([^"]+)"',rules.split('Names[]={')[1].split('};')[0])
 scales=list(map(int,rules.split('Scales[]={')[1].split('};')[0].split(',')))
 def constant(name):return int(re.search(r'\b'+name+r'=(\d+)',rules)[1])
-assert len(guns)==480 and len(meshes)==60 and len(curve)==6 and len(traits)==len(scales)==8
+assert len(guns)==1120 and len(meshes)==137 and len(curve)==6 and len(traits)==len(scales)==8
 assert constant('UnlockCost')==12 and constant('DuplicateLimit')==6
 names=re.findall(r'TEXT\("(\w+)"\)',(project/'Source/Flux/Finish.h').read_text(encoding='utf-8-sig').split('Models[]={')[1].split('};')[0])
-catalog=(project/'Source/Flux/Progress.cpp').read_text(encoding='utf-8-sig').replace('#include "AfterstormCatalog.inl"',(project/'Source/Flux/AfterstormCatalog.inl').read_text(encoding='utf-8-sig')).split('FFluxGun Catalog[]')[1].split('};')[0]
+catalog=(project/'Source/Flux/Progress.cpp').read_text(encoding='utf-8-sig').replace('#include "AfterstormCatalog.inl"',(project/'Source/Flux/AfterstormCatalog.inl').read_text(encoding='utf-8-sig')).replace('#include "HighwaterCatalog.inl"',(project/'Source/Flux/HighwaterCatalog.inl').read_text(encoding='utf-8-sig')).replace('#include "ArchipelagoCatalog.inl"',(project/'Source/Flux/ArchipelagoCatalog.inl').read_text(encoding='utf-8-sig')).replace('#include "ArsenalCatalog.inl"',(project/'Source/Flux/ArsenalCatalog.inl').read_text(encoding='utf-8-sig')).split('FFluxGun Catalog[]')[1].split('};')[0]
 pairs=re.findall(r'\{TEXT\("([^"]+)"\),\s*(\d+)',catalog)
-assert len(names)==57 and names[-4:]==['mainspring','turnstile','crosstie','palisade']
+from ArsenalDesign import NAMES
+assert len(names)==134 and names[67:]==NAMES and names[57:67]==['gannet','killick','snowline','thresher','fulmar','catspaw','polestar','cutwater','helmsman','shearwater']
 assert [(g['name'],str(g['m'])) for g in guns]==pairs, 'Rebuild Arsenal.html first'
 assert all(g['id']==i for i,g in enumerate(guns)) and set(g['m'] for g in guns)==set(range(len(names)))
 assert all(g["art"]==(len(names)+g["dungeon"] if g["dungeon"]>=0 else g["m"]) for g in guns)
@@ -30,7 +31,8 @@ def project(source):
         out.append((y+y1+y2,[r,g,b,x,z,x1,z1,x2,z2]))
     assert out
     return [item for _,item in sorted(out,reverse=True,key=lambda v:v[0])]
-art=[project(m) for m in meshes]
+from WeaponTriangles import unpack
+art=[project(unpack(m)) for m in meshes]
 
 page="""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fluxfall · Afterstorm workshop</title>
@@ -85,7 +87,7 @@ footer{color:var(--grey);font-size:14px;margin-top:18px}#trial{max-width:100%}
 <main>
 <header><b>FLUXFALL　 /　 <em>AFTERSTORM</em></b><span class="flag">OFFLINE PREVIEW　 /　 NO PLAYER SAVES</span></header>
 <div class="line"><div><h1>Afterstorm workshop</h1><p>Plan the next sector and try a different weapon trait.</p></div>
-<div class="buttons"><select id="trial" aria-label="Scenario"><option>Veteran · Level 968</option><option>First challenge · Level 30</option><option>Hot drop · Level 300</option><option>Practice · Read only</option><option>All weapons · Level 974</option></select><button id="reset">Restart trial</button></div></div>
+<div class="buttons"><select id="trial" aria-label="Scenario"><option>Veteran · Level 968</option><option>First challenge · Level 30</option><option>Hot drop · Level 300</option><option>Practice · Read only</option><option>All weapons · Level 1200</option></select><button id="reset">Restart trial</button></div></div>
 <div class="bar"><span><small>Sector</small><b id="wave"></b></span><span><small>Active</small><b id="now"></b></span><span><small>Scheduled</small><b id="next"></b></span><span><small>Clear bonus</small><b id="bounty"></b></span><span class="gold"><small>Sparks</small><b id="wallet"></b></span></div>
 <div class="columns">
 <section>
@@ -114,12 +116,12 @@ footer{color:var(--grey);font-size:14px;margin-top:18px}#trial{max-width:100%}
 <div class="buttons"><button id="buy" class="primary">Research</button><button id="restore">Restore original</button></div>
 <div id="hint" class="note"></div>
 </section></div>
-<footer>Preview rules use the challenge tiers and all 480 weapons across 57 families. This preview uses ordinary level gates. In Expedition, earn dungeon arms by winning their matching dungeon. Trials use example rolls, assume ownership of eligible guns and let you compare top-grade trait values in Veteran or All weapons. Research requires Rare or better. Each alternate costs 12 Sparks to learn once per gun. You can freely switch learned traits or restore the original. Only one secondary applies at a time. Changing trials or refreshing clears this sandbox.</footer>
+<footer>Preview rules use the challenge tiers and all 1,120 weapons across 134 families. This preview uses ordinary level gates. In Expedition, earn dungeon arms by winning their matching dungeon. Trials use example rolls, assume ownership of eligible guns and let you compare top-grade trait values in Veteran or All weapons. Research requires Rare or better. Each alternate costs 12 Sparks to learn once per gun. You can freely switch learned traits or restore the original. Only one secondary applies at a time. Changing trials or refreshing clears this sandbox.</footer>
 </main>
 <script>
 const DATA=__DATA__;
 const {guns,curve,traits,scales,art,families,limit}=DATA, el=id=>document.getElementById(id),txt=(id,v)=>el(id).textContent=v;
-const scenarios=[[968,298,0,12,336],[30,17,0,8,0],[300,103,4,24,151],[300,104,0,0,130],[974,298,0,12,448]];
+const scenarios=[[968,298,0,12,336],[30,17,0,8,0],[300,103,4,24,151],[300,104,0,0,130],[1200,298,0,12,480]];
 const tier=t=>t?'Tier '+t:'Standard';
 let state,preview,selected,lastModel=-1;
 el('quality').onchange=()=>{if(state.level>=900)render()};

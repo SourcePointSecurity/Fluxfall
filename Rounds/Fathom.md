@@ -1,6 +1,6 @@
 # Fathom • work 581–620
 
-Unreal captures · [How to save a build](../Docs/Handbook/README.md) · [Blender motion study](../Art/Fathom.md) · [Previous release](Sightline.md)
+[Unreal captures](../Previews/Fathom.md) · [How to save a build](../README.md) · [Blender motion study](../Art/Fathom.md) · [Previous release](Sightline.md)
 
 The same character can carry a boss build and a crowd build. Save the first one in Crew, then change specialization, operator, weapons or spells and record the second. The compare screen shows how your current equipment would perform with each combination. A second confirmation protects a slot when it already contains a build.
 

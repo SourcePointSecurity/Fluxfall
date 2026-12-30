@@ -144,12 +144,18 @@ void AField::ArcTest(float Previous){
  Button(8.35f,EKeys::Gamepad_DPad_Up);
  for(int I=0;I<4;I++)Button(8.51f+I*.17f,EKeys::Gamepad_LeftThumbstick);
  if(Tap(9.15f))Check(Menu&&Tree&&Node==60,TEXT("fifth page from skills"));
- Button(9.28f,LB);Button(9.47f,EKeys::Gamepad_LeftThumbstick);
- if(Tap(9.62f))Check(Node==0&&P->SpellRank(2,6)==0&&P->Spell(3).Execute,TEXT("reset one school and return to skills"));
- Button(9.8f,B);Button(9.98f,B);
- if(Tap(10.12f)){HP=25;Lane(2);}
- Button(10.26f,LB);Button(10.45f,RB);
- if(Tap(10.65f)){
+ Button(9.28f,LB);
+ if(Tap(9.48f))Check(Rituals.Review.Active()&&Rituals.Review.Neutral&&School==2&&P->SpellRank(2,6)>0&&P->Spell(3).Execute,
+   TEXT("school review leaves both capstones intact"));
+ Button(9.55f,A);
+ if(Tap(9.72f))Check(!Rituals.Review.Active()&&Node==60&&!P->SpellRank(2,6)&&P->Spell(3).Execute,
+   TEXT("controller confirmation resets only the current school"));
+ Button(9.81f,EKeys::Gamepad_LeftThumbstick);
+ if(Tap(9.96f))Check(Node==0&&P->SpellRank(2,6)==0&&P->Spell(3).Execute,TEXT("reset one school and return to skills"));
+ Button(10.14f,B);Button(10.32f,B);
+ if(Tap(10.46f)){Check(!Tree&&!Menu,TEXT("back to combat"));HP=25;Lane(2);}
+ Button(10.60f,LB);Button(10.79f,RB);
+ if(Tap(10.99f)){
   Check(Heal>0&&Pulse>0&&HP>25,TEXT("unmodified heal and Nova"));
   UE_LOG(LogTemp,Display,TEXT("FluxArc complete %s"),TrialFail?TEXT("FAIL"):TEXT("PASS"));
   FPlatformMisc::RequestExit(false);

@@ -1,6 +1,6 @@
 # Build room
 
-[Player guide](../Docs/Handbook/Builds.md) · Rendered examples
+[Player guide](../Builds.md) · [Rendered examples](../Previews/Builds.md)
 
 After compiling FluxEditor, run `python -B Rounds/VerifyTogether.py --workers 1 --only TalentCheck` from the project root. The editor fixtures use disposable profiles. Read the fresh per-case logs in `Saved/Verification` for failures.
 

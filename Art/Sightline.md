@@ -1,14 +1,14 @@
 # Sightline • first-contact hostiles
 
-Before and after · 20 m read study · Motion samples · Blender source
+[Before and after](Sightline.png) · [20 m read study](SightlineRead.png) · [Motion samples](SightlineMotion.png) · [Blender source](Sightline.blend)
 
 ## Design
 
 The base asset audit used charger, ranged and tank meshes with the original five-part Bind/Anim transforms from Field.cpp and Encounter.cpp. Gameplay references included Saved/Screenshots/GripHeal.png, HighlineShock.png, VectorCharge.png and VectorRecurve.png, with Previews/Strike1.png through Strike4.png as arena lighting and screen composition references. The clearest original close-up views showed the orange Vanguard. The other families were compared directly using the game meshes. Existing long-range cues were color, eye shape, crest and forearm silhouette. The original torso carried the head through full lean, and the launcher's authored forward bores rotated upward another 55 degrees in the resting animation.
 
-- Vanguard keeps orange forked ears and sharp running greaves. A broad red visor follows the target. Hooked knuckles and point claws alternate into the leading strike.
-- Lancer keeps violet fins and an enlarged cyan cyclops lens. Charged twin forks converge toward the projected aim line. A circular power aperture sits at nominal B.At(128), matching the existing projectile height. Gameplay still fires from the center of the body.
-- Bulwark keeps amber armor, a slotted optic and the six-port hammer faces. Tall stack shoulders and a heavy shielded lower leg broaden the silhouette. Both fists raise, snap their shock cells down and rebound during the existing strike. The ground zone remains a separate gameplay effect.
+- [Vanguard](SightlineVanguard.png) keeps orange forked ears and sharp running greaves. A broad red visor follows the target. Hooked knuckles and point claws alternate into the leading strike.
+- [Lancer](SightlineLancer.png) keeps violet fins and an enlarged cyan cyclops lens. Charged twin forks converge toward the projected aim line. A circular power aperture sits at nominal B.At(128), matching the existing projectile height. Gameplay still fires from the center of the body.
+- [Bulwark](SightlineBulwark.png) keeps amber armor, a slotted optic and the six-port hammer faces. Tall stack shoulders and a heavy shielded lower leg broaden the silhouette. Both fists raise, snap their shock cells down and rebound during the existing strike. The ground zone remains a separate gameplay effect.
 
 Layered plates, inset vents, keyed pivots, exposed rams and repeated chest hardware connect all three. Colored greaves and boots carry through the distant meshes. The activation signal uses the existing material and quantizes brightness to limit updates. No additional point lights or particle systems.
 

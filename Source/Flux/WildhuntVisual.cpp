@@ -1,4 +1,5 @@
 #include "WildhuntVisual.h"
+#include "WildhuntForge.h"
 #include "Wildhunt.h"
 #include "Field.h"
 #include "ArcCombat.h"
@@ -43,7 +44,11 @@ static UProceduralMeshComponent* Make(FHostile& B,const TCHAR* File,UProceduralM
             }
         }
     }
-    else FluxLoadMesh(Part,FString(File));
+    else
+    {
+        FluxLoadMesh(Part,FString(File));
+        Forge::Plate(*Part);
+    }
     Part->RegisterComponent();
     if(!Part->GetNumSections())UE_LOG(LogTemp,Warning,TEXT("Wildhunt missing visual %s"),File);
     return Part;
@@ -51,26 +56,27 @@ static UProceduralMeshComponent* Make(FHostile& B,const TCHAR* File,UProceduralM
 
 static void Signal(FHostile& B,UProceduralMeshComponent* Part)
 {
-    // Shape gives emissive swatches a fourfold gain. Every selected part has
-    // exactly one of these, so the material map's iteration order is immaterial.
+    // The optic has blue rail lights AND a pink sight. Address the
+    // actual sight by hue, never by section order or map iteration.
     for(int32 I=0;I<Part->GetNumSections();++I)
     {
         auto* M=Cast<UMaterialInstanceDynamic>(Part->GetMaterial(I));
         if(!M)continue;
         const FLinearColor C=M->K2_GetVectorParameterValue(TEXT("Color"));
-        if(FMath::Max3(C.R,C.G,C.B)>2.f){B.Visual.Signal=M;break;}
+        const bool Match=B.Type==Wildhunt::Prism?C.B>2.f&&C.G>C.R:C.R>2.f&&C.B>C.G;
+        if(Match){B.Visual.Signal=M;break;}
     }
 }
 
 static void Light(FHostile& B,float Bright,bool Locked=false)
 {
-    const int32 Step=FMath::Clamp(FMath::RoundToInt(Bright*8),0,104);
+    const int32 Step=FMath::Clamp(FMath::RoundToInt(Forge::Intensity(B,Bright)*8),0,104);
     const int32 Code=Step+(Locked?128:0);
     if(B.Visual.LightCode==Code)return;
     B.Visual.LightCode=Code;
     if(auto* M=B.Visual.Signal.Get())
     {
-        const FLinearColor Tint=Locked?FLinearColor(1.f,.37f,.13f):
+        const FLinearColor Tint=Locked?FLinearColor(1.f,.19f,.022f):
             B.Type==Wildhunt::Prism?FLinearColor(.063f,.776f,1.f):FLinearColor(1.f,.037f,.418f);
         M->SetVectorParameterValue(TEXT("Color"),Tint*(Step*.125f));
     }
@@ -148,7 +154,7 @@ static void Scope(FHostile& B,float W,float Walk,float C,float Kick,float Hurt)
         Move(B.Limb[I],FVector(-3*Kick,27*Side,0),0,Side*(-9-13*C),
             Side*(8+12*S-27*C+18*Kick)+8*Bank);
     }
-    Light(B,(B.Stun>0||B.Disrupt>0)?1.f:Fixed?10.5f:2.6f+6*C*C+2.7f*Kick,Fixed);
+    Light(B,(B.Stun>0||B.Disrupt>0)?1.f:Fixed?7.6f:2.6f+6*C*C+2.7f*Kick,Fixed);
 }
 }
 
@@ -194,6 +200,7 @@ bool Bind(FHostile& B)
     }
     Trunk->SetCastShadow(true);
     B.Visual.Trunk=Trunk;
+    Forge::Attach(B);
     Pose(B,0,0,0,B.Pos+FVector(-100,0,0));
     return true;
 }
@@ -224,6 +231,7 @@ bool Pose(FHostile& B,float Dt,float Speed,float Age,const FVector& Target,bool 
     if(B.Type==Wildhunt::Prism)Mechanism::Guard(B,B.Phase,Walk,C,Kick,Hurt,Age,PanelOwner);
     else if(B.Type==Wildhunt::Weevil)Mechanism::Skitter(B,B.Phase,Walk,C,Kick,Hurt);
     else Mechanism::Scope(B,B.Phase,Walk,C,Kick,Hurt);
+    Forge::Animate(B,Dt,Walk,C,Kick,Hurt,PanelOwner,Target);
     return true;
 }
 
@@ -243,6 +251,7 @@ void Release(FHostile& B)
     if(!Wildhunt::New(B.Type))return;
     // Wrecks retain actor ownership. Freeze at death instead of removing the mesh.
     if(B.Visual.Trunk)Mechanism::Light(B,.3f);
+    Forge::Retire(B);
     B.Visual=FRig{};
     B.Core=nullptr;
     for(auto& Limb:B.Limb)Limb=nullptr;

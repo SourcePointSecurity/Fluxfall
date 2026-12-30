@@ -1,6 +1,6 @@
 # Outrider
 
-[Three ways to play](../Docs/Handbook/Outrider.md) · Journey, scope and swarm gallery · [Optical sight construction](../Art/Oculus.md)
+[Three ways to play](../Outrider.md) · [Journey, scope and swarm gallery](../Previews/Outrider.md) · [Optical sight construction](../Art/Oculus.md)
 
 The opening sequence now stores independent Campaign, PvE Expedition and Endless Swarm profiles. The editor test switches among them and checks confirmations, rapid inputs and restoration. The Expedition test exercises both approaches to a keep and retains the chosen reward after a retry. The swarm script reaches a district boss and a warden. The optics tests fire from aim, change power and compare with the original models.
 

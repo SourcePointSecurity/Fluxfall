@@ -19,7 +19,7 @@ namespace AuroraBook
   if(Journey!=1||Zone(Id)<0||Level>=120)return 1.f;
   return .68f+.32f*(Level>1?float(Level-1)/119.f:0.f);
  }
- constexpr int Preview(int Id,int Model){return Zone(Id)>=0?100+Zone(Id):Model;}
+ constexpr int Preview(int Id,int Model){return Zone(Id)>=0?160+Zone(Id):Model;}
  constexpr bool Eligible(int Journey,int Id,bool Owned,int Level,int Gate){
   return Owned||(Level>=Gate&&(Journey!=1||Zone(Id)<0));
  }

@@ -56,7 +56,22 @@ namespace PetLaurel
   {"Headwind","mana",EGiftEffect::Mana,3.f},
   {"Static bloom","s longer mark",EGiftEffect::Duration,.30f},
   {"Live circuit","% heal",EGiftEffect::Cure,1.f},
-  {"Thunder step","% shield",EGiftEffect::Guard,2.f}
+  {"Thunder step","% shield",EGiftEffect::Guard,2.f},
+  {"Snowslide","s off Evade",EGiftEffect::Evade,.24f},
+  {"Cold front","bolts removed",EGiftEffect::Screen,1.f},
+  {"Winter cache","% magazine",EGiftEffect::Rounds,3.f},
+  {"Warm coals","% heal",EGiftEffect::Cure,1.f},
+  {"Molten heart","s off Heal",EGiftEffect::Mend,.3f},
+  {"Hot spring","mana",EGiftEffect::Mana,3.f},
+  {"Rip tide","s longer mark",EGiftEffect::Duration,.35f},
+  {"Salt lantern","% shield",EGiftEffect::Guard,2.f},
+  {"Shore break","s off Evade",EGiftEffect::Evade,.22f},
+  {"Stone wheel","% magazine",EGiftEffect::Rounds,3.f},
+  {"Crag walk","s off Nova",EGiftEffect::Nova,.32f},
+  {"Lodestone","s longer mark",EGiftEffect::Duration,.32f},
+  {"Afterglow","mana",EGiftEffect::Mana,3.f},
+  {"Dust cloud","bolts removed",EGiftEffect::Screen,1.f},
+  {"Night watch","s off Heal",EGiftEffect::Mend,.33f}
  };
  static_assert(sizeof(Pairs)/sizeof(*Pairs)==FieldPet::Count*FieldPet::Trees);
  constexpr bool Choice(int Idx){return Idx>=0&&Idx<3;}
@@ -77,7 +92,9 @@ namespace PetLaurel
   if(!FieldPet::Valid(Pet)||!Choice(Idx))return 0;
   // Preferred fork depends on the partner and the complementary tree.
   // Finish each column in order. A partial plan can be reapplied later.
-  constexpr int Side[][3]={{1,2,1},{2,1,2},{1,1,2},{2,2,1},{1,2,2}};
+  constexpr int Side[][3]={{1,2,1},{2,1,2},{1,1,2},{2,2,1},{1,2,2},
+   {2,1,1},{2,1,2},{1,2,1},{1,2,2},{2,1,1}};
+  static_assert(sizeof(Side)/sizeof(*Side)==FieldPet::Count);
   int Code=0;
   for(int N=0;N<2;++N){
    const int Tree=(Idx+N)%3;

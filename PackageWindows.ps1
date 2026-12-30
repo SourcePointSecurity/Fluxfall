@@ -1,9 +1,11 @@
-param([switch]$SkipCompile,[string]$Output='Releases/Production12')
+param([switch]$SkipCompile,[string]$Output='Releases/Production121')
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $ue="$HOME\Epic Games\UE_5.9\Engine"
 $folder=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot $Output))
 $project="-project=$PSScriptRoot\Flux.uproject"
+python -B Rounds/StageReels.py
+if ($LASTEXITCODE) {throw 'Missing or malformed in-game demonstration before packaging.'}
 python -B Art/CombatParts.py --verify
 if ($LASTEXITCODE) {throw 'Rebuild the combat mesh group with python -B Art/CombatParts.py before packaging.'}
 if(!$SkipCompile){

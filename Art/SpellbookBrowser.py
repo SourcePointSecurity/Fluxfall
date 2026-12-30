@@ -32,8 +32,12 @@ with sync_playwright() as engine:
         page.locator('[data-pair="%d"]'%i).click()
         assert page.locator('[data-pair="%d"]'%i).get_attribute('aria-pressed')=='true'
         assert 'undefined' not in page.locator('#res').inner_text()
-        page.locator('#swap').click()
+        before=page.locator('#weave-order').inner_text()
+        assert page.locator('#weave-cards article').count()==3
+        page.locator('#weave-swap' if i%2 else '#swap').click()
+        assert before!=page.locator('#weave-order').inner_text()
         assert page.locator('[data-pair="%d"]'%i).get_attribute('aria-pressed')=='true'
+    if o.shots:page.locator('#weave').screenshot(path=o.shots/'Canticles.png')
     for width in (1440,1240,1024,760,640,412,360):
         page.set_viewport_size({'width':width,'height':991})
         for i in range(8):

@@ -14,7 +14,7 @@ Flick the **right stick left or right** or use **J and L** to choose a wake to s
 
 At the junction, select a learned option and use **LT or G** to equip it. Use the same button to remove it. Each of the four saved builds can remember its own wake.
 
-Cast a spell successfully, then **dash within six seconds** with **B or Left Ctrl**. The trail follows your movement for five seconds. Dash across the enemy’s path for Snare or across enemy fire for Screen. For Return, move back to the lit start. You can leave a trail once every twelve seconds. Only regular keeps earn stitches.
+Cast a spell successfully, then **dash within six seconds** with **B or Ctrl**. The trail follows your movement for five seconds. Dash across the enemy’s path for Snare or across enemy fire for Screen. For Return, move back to the lit start. You can leave a trail once every twelve seconds. Only regular keeps earn stitches.
 
 ## Sky Tithe
 
@@ -35,3 +35,4 @@ Starting at sector 13, look for these machines on patrol. **Hit the center of th
 - **Vesper** raises ivory forks to project a fence. Move around the ends.
 - **Piledriver** lifts two red shoulder blocks. Move sideways before both rams land.
 - **Harrier** spreads violet fins before a fast dive. Leave the marked lane.
+

@@ -7,6 +7,7 @@
 #include "Misc/Paths.h"
 
 const FString& FluxControlTestIni();
+namespace OutputDesk { bool TryOutputFile(AField& F,const FString& File,bool AfterReload); }
 
 void FluxExitReplay(AField& F,float Prev)
 {
@@ -42,10 +43,14 @@ void FluxExitReplay(AField& F,float Prev)
  if(Tap(.35f)){
   if(F.Tune[4]!=-1){Fail(TEXT("title R3 invalid inversion"));return;}
   if(!FPaths::FileExists(File)){Fail(TEXT("missing private settings file"));return;}
+  if(!OutputDesk::TryOutputFile(F,File,false)){Fail(TEXT("isolated legacy and malformed minimap settings"));return;}
   GConfig->UnloadFile(File);
   F.Tune[4]=1;F.PadFeel.Config={};
   GConfig->LoadFile(File);
   F.Options(false);
+  if(!OutputDesk::TryOutputFile(F,File,true)){Fail(TEXT("north up and HUD choices after settings reload"));return;}
+  UE_LOG(LogTemp,Display,TEXT("FluxExitReplay minimap PASS absent=rotate malformed=rotate reload=north compact=1 sight=0 flash=50"));
+  UE_LOG(LogTemp,Display,TEXT("FluxExitReplay bold map PASS absent=off malformed=off independent=1 reload=on"));
   if(F.Tune[4]!=-1||!F.PadFeel.Config.Radial()||!FMath::IsNearlyEqual(F.PadFeel.Config.V[FluxPad::LookCenter],.11f)){
    Fail(TEXT("inversion and separate dead zone"));return;
   }

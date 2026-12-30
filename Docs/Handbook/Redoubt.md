@@ -26,4 +26,4 @@ Your choice pays out on the last wave. On a long run, the first two commanders a
 
 To return later, use **B or Esc at the shop** instead. If you fall or lose the generator, retry from the saved wave with your purchased defenses.
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery)
+[See the in-game gallery](../Albums/Redoubt.md)

@@ -45,6 +45,7 @@ void FCrewMotion::Reset(AField& F){
  F.Furnace.Reset(F);
  F.Firefly.Reset(F);
  F.PilotRites.Reset(F);
+ F.OperatorArt.Reset(F);
  RecoverFlight(F);Release();Elapsed=PaintTimer=0;
  Pulses=Landings=Received=0;
 }

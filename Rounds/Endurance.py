@@ -12,6 +12,7 @@ import math
 import re
 from pathlib import Path
 from statistics import median
+from Editions import WEAPONS
 
 
 def require(ok, detail):
@@ -69,7 +70,7 @@ def report(data, expected=None, paired=False, inverted=False):
                 pair['assists'] >= 1 and last['bond'] == 12, 'inactive pair')
     require([r['wave'] for r in groups['retained']]==[r['wave'] for r in groups['defeat']], 'no inventory recovery record')
     for kept in groups['retained']:
-        require(kept['rolls']==480 and kept['books']==8 and 2 <= kept['weapons'] <= kept['rolls'] and
+        require(kept['rolls']==WEAPONS and kept['books']==8 and 2 <= kept['weapons'] <= kept['rolls'] and
                 kept['equipped']==0 and kept['alloy']>=0 and kept['sparks']>=0, 'incomplete inventory recovery')
     active, waiting, sector = False, False, 1
     for name, line in events[:-1]:

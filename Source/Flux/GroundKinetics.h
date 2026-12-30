@@ -7,11 +7,14 @@ namespace GroundKinetics
 {
 constexpr float Pi=3.14159265359f,Rad=Pi/180.f,Tau=2*Pi;
 constexpr int MaxJoints=26;
-constexpr int Count(int Id){return Id==2?26:(Id==1||Id==5?22:0);}
+constexpr int Rime=6,Brim=7,Mica=9;
+constexpr bool NewRig(int Id){return Id==Rime||Id==Brim||Id==Mica;}
+constexpr int Count(int Id){return NewRig(Id)?(Id==Rime?24:26):Id==2?26:(Id==1||Id==5?22:0);}
 constexpr int Feet(int Id){return Id==2?6:4;}
-constexpr float Stride(int Id){return Id==1?63.f:Id==2?41.f:70.f;}
+constexpr float Stride(int Id){return Id==Rime?67.f:Id==Brim?38.f:Id==Mica?46.f:Id==1?63.f:Id==2?41.f:70.f;}
 constexpr int Channel(int Id,int J)
 {
+    if(NewRig(Id))return J==2||J==3?0:(J==0||J==4||J==5||J==(Id==Brim?25:22))?1:-1;
     return J==2||J==3?0:(J==4||J==5||(Id==2?J==6:J==0))?1:-1;
 }
 struct V
@@ -67,18 +70,27 @@ inline V Foot(int Id,int I)
     const float S=I%2?1.f:-1.f;
     if(Id==2)return {24.f*(1-I/2),34*S,4};
     if(Id==1)return {I<2?24.f:-24.f,14*S,6};
+    if(Id==Rime)return {I<2?18.f:-18.f,12.75f*S,I<2?5.1f:5.4f};
+    if(Id==Brim)return {I<2?13.6f:-13.6f,20.25f*S,2.9f};
+    if(Id==Mica)return {I<2?14.f:-14.f,13.8f*S,4.5f};
     return {I<2?17.f:-16.f,11*S,5};
 }
 inline float Length(int Id,bool Front)
 {
+    if(Id==Rime)return Front?18.f:20.f;
+    if(Id==Brim)return Front?10.7f:11.2f;
+    if(Id==Mica)return Front?14.7f:16.f;
     return Id==2?20.f:Id==1?23.f:Front?16.f:20.f;
 }
+
+#include "PartnerGround.inl"
 
 template<typename Pose>
 inline void Solve(Frame& F,const Pose& P)
 {
     const int Id=P.Id;
     if(!Count(Id))return;
+    if(NewRig(Id)){SolvePartner(F,P);return;}
     auto* J=F.Parts;
     const bool Ram=Id==1,Bug=Id==2,Hare=Id==5;
     const float T=P.Time;

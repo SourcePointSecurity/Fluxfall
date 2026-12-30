@@ -1,3 +1,4 @@
+#include "ArsenalBook.h"
 #include "Progress.h"
 #include "AuroraRules.h"
 #include "StrongholdRules.h"
@@ -92,7 +93,7 @@ bool FFluxAuroraAwards::RunTest(const FString&)
   return Copy;
  };
  auto* P=NewObject<UFluxSave>();
- if(!TestTrue(TEXT("Catalog and receipt shape"),P->GunCount()==AfterstormBook::End&&End==AfterstormBook::First&&P->DungeonReceipts.Num()==3&&P->Gun(399).Unlock==968))return false;
+ if(!TestTrue(TEXT("Catalog and receipt shape"),P->GunCount()==Arsenal::End&&End==AfterstormBook::First&&P->DungeonReceipts.Num()==3&&P->Gun(399).Unlock==968))return false;
  for(int Id=2;Id<400;++Id)P->Owned.Add(Id);
  P->Owned.Add(407);P->WornHonor=12;
  P->Rolls.SetNum(400);P->GunXP.SetNum(400);P->WeaponRanks.SetNum(6000);
@@ -101,7 +102,7 @@ bool FFluxAuroraAwards::RunTest(const FString&)
  P=Roundtrip(P);
  if(!TestTrue(TEXT("Old collection badge and mastery survive, malformed tail fails closed"),P&&P->Owned.Num()==400&&
     !P->Owned.Contains(407)&&P->OriginalAwards==3&&P->WornHonor==12&&P->Equipped==399&&
-    P->Roll(399).Favorite&&P->Roll(399).TemperHits==360&&P->GunXP[399]==100000&&P->Rarity(399)==9&&P->WeaponRanks.Num()==7200))return false;
+    P->Roll(399).Favorite&&P->Roll(399).TemperHits==360&&P->GunXP[399]==100000&&P->Rarity(399)==9&&P->WeaponRanks.Num()==16800))return false;
  P=Roundtrip(P);
  if(!TestTrue(TEXT("Legacy badge migration is idempotent"),P&&P->WornHonor==12&&Heirloom::Inspect(*P).CanWear(9)))return false;
  for(int Mode:{0,2}){
@@ -129,11 +130,11 @@ bool FFluxAuroraAwards::RunTest(const FString&)
   P->RepairCase();TestTrue(TEXT("Reject stale indoor request"),P->CaseFind==INDEX_NONE);
   TestTrue(TEXT("No skipped award"),P->DungeonPay(Z,2,true)==INDEX_NONE&&P->DungeonReceipts[Z]==0);
  }
- for(int I=0;I<950;++I){
+ for(int I=0;I<2200;++I){
   const int Id=P->RollLoot(I%3!=0);
   if(Id<0||Zone(Id)>=0)return TestTrue(TEXT("Blocked in both pools"),false);
  }
- if(!TestTrue(TEXT("All ordinary finds remain reachable"),P->Owned.Num()==477&&Driftbound::Scout(*P)<0&&
+ if(!TestTrue(TEXT("All ordinary finds remain reachable"),P->Owned.Num()==1117&&Driftbound::Scout(*P)<0&&
     !Heirloom::Inspect(*P).CanWear(12)))return false;
  for(int Z=0;Z<3;++Z){
   const int Id=Weapon(Z),Serial=P->LootSerial;
@@ -153,7 +154,7 @@ bool FFluxAuroraAwards::RunTest(const FString&)
   P->FocusGun=Id;P->FocusProgress=2;P->GunXP[Id]=MAX_int32-1;
   TestTrue(TEXT("After discovery a duplicate can improve the gun"),P->RollLoot(true)==Id&&!P->LastWasNew&&P->GunXP[Id]==MAX_int32);
  }
- if(!TestTrue(TEXT("Complete Expedition collection"),P->Owned.Num()==480&&Heirloom::Inspect(*P).CanWear(12)&&Heirloom::Inspect(*P).CanWear(9)))return false;
+ if(!TestTrue(TEXT("Complete Expedition collection"),P->Owned.Num()==1120&&Heirloom::Inspect(*P).CanWear(12)&&Heirloom::Inspect(*P).CanWear(9)))return false;
  P->DungeonReceipts[0]=MAX_int32;
  TestTrue(TEXT("Maximum receipt is inert"),P->DungeonPay(0,MAX_int32,true)==INDEX_NONE);
  P->GunXP[0]=10*174*181;P->Rolls[0].Quality=9;P->Alloy=5050;

@@ -1,4 +1,9 @@
 #include "Progress.h"
+#include "TrainingMap.h"
+#include "LootLens.h"
+#include "GunLegacyRules.h"
+#include "WaymarkRules.h"
+#include "WardrobeRules.h"
 #include "TalentDeck.h"
 #include "FieldPrizes.h"
 #include "PrizewindRules.h"
@@ -576,10 +581,13 @@ namespace FluxProgress
         {TEXT("Bright Chord"), 52, 108.74f, 0.214f, 0.43f, 1.09f, 16, 1, 737},
         {TEXT("Octave Split"), 52, 98.05f, 0.177f, 0.43f, 1.30f, 20, 1, 926},
 #include "AfterstormCatalog.inl"
+#include "HighwaterCatalog.inl"
+#include "ArchipelagoCatalog.inl"
+#include "ArsenalCatalog.inl"
     };
 
     static_assert(Glassworks::First==KilnGrowth::End);
-    static_assert(BrassBook::End==AuroraBook::First&&AuroraBook::End==AfterstormBook::First&&UE_ARRAY_COUNT(Catalog)==AfterstormBook::End);
+    static_assert(BrassBook::End==AuroraBook::First&&AuroraBook::End==AfterstormBook::First&&UE_ARRAY_COUNT(Catalog)==Arsenal::End);
 
     const TCHAR* Slot(int64 Revision)
     {
@@ -589,10 +597,13 @@ namespace FluxProgress
 
 UFluxSave::UFluxSave()
 {
+    Vocation.Repair(Spec,Level);
+    Edges.Repair();
     DungeonReceipts.SetNumZeroed(AuroraBook::Vaults);
     RepairArmor();
     FLoadoutRules::Repair(*this);
     Owned = {0, 1};
+    MasteryPaths.SetNumZeroed(GunCount());
     HuntRanks.Init(0,2);
     HuntFitted.Init(0,GunCount());
     RepairLens();
@@ -602,6 +613,7 @@ UFluxSave::UFluxSave()
     Rolls.SetNum(GunCount());
     Skins.SetNumZeroed(GunCount());
     HeroRanks.SetNumZeroed(Crew::RankSlots);
+    OutfitIds.Init(0,Crew::Count);
     HeroPaths.SetNumZeroed(Crew::Count);
     HeroChoices.SetNumZeroed(Crew::ChoiceSlots);
     SkillRanks.SetNumZeroed(Nodes * 3);
@@ -610,6 +622,7 @@ UFluxSave::UFluxSave()
     WeaponRanks.SetNumZeroed(GunCount()*Nodes);
     NormalizeSpells();
     FluxTalent::Repair(*this);
+    Bench.Repair(*this);Kits.Repair(*this);
 }
 
 int32 UFluxSave::GunCount() { return UE_ARRAY_COUNT(FluxProgress::Catalog); }
@@ -657,6 +670,7 @@ void UFluxSave::Normalize()
     EliteRewardWave=FMath::Max(EliteRewardWave,LastRewardedBossWave);
     RepairRelics();
     Spec = FMath::Clamp(Spec, 0, 2);
+    Vocation.Repair(Spec,Level);
     SkillRanks.SetNumZeroed(Nodes * 3);
     AdvancedRanks.SetNumZeroed(Nodes * 3);
     Doctrines.SetNumZeroed(15);
@@ -669,7 +683,7 @@ void UFluxSave::Normalize()
     DryKills = FMath::Clamp(DryKills, 0, 12);
     TArray<int32> Valid = {0, 1};
     const int32 PriorCapacity=Rolls.Num()==GunXP.Num()&&
-        (Rolls.Num()==AuroraBook::First||Rolls.Num()==AfterstormBook::First)?Rolls.Num():GunCount();
+        (Rolls.Num()==AuroraBook::First||Rolls.Num()==AfterstormBook::First||Rolls.Num()==Highwater::First||Rolls.Num()==Archipelago::First||Rolls.Num()==Arsenal::First)?Rolls.Num():GunCount();
     for (const int32 Id : Owned)
     {
         if (Id >= 0 && Id < PriorCapacity) Valid.AddUnique(Id);
@@ -696,6 +710,10 @@ void UFluxSave::Normalize()
     FocusProgress=FocusGun<0?0:FMath::Clamp(FocusProgress,0,2);
     GunXP.SetNumZeroed(GunCount());
     for (int32& Value : GunXP) Value = FMath::Max(0, Value);
+    RepairGunLegacies();
+    FieldStudy.Repair();
+    Priorities.Repair();
+    FTrainingMap::Repair(*this);
     PatternLaw::Repair(*this);
     Rolls.SetNum(GunCount());
     Skins.SetNumZeroed(GunCount());
@@ -703,6 +721,7 @@ void UFluxSave::Normalize()
     PassageBook::Repair(*this);
     FCircuit::Repair(*this);
     Hero=FMath::Clamp(Hero,0,Crew::Count-1);
+    FluxWardrobe::Repair(OutfitIds);
     FBattleDossier::Repair(*this);
     Shards=FMath::Clamp(Shards,0,MAX_int32-1);
     if (!Shards && BossKills>0) Shards=FMath::Min(BossKills,9);
@@ -740,12 +759,16 @@ void UFluxSave::Normalize()
     if(SkyvaultWave<0||SkyvaultWave>Wave)SkyvaultWave=0;
     if(CanopyWave<0||CanopyWave>Wave)CanopyWave=0;
     if(ZephyrWave<0||ZephyrWave>Wave||CanopyWave!=ZephyrWave)ZephyrWave=0;
+    if(CausewayWave<0||CausewayWave>Wave||ZephyrWave!=CausewayWave)CausewayWave=0;
+    if(WildcoastWave<0||WildcoastWave>Wave||CausewayWave!=WildcoastWave)WildcoastWave=0;
+    if(RainfrontWave<0||RainfrontWave>Wave||WildcoastWave!=RainfrontWave)RainfrontWave=0;
  if(CisternWave<0||CisternWave>Wave)CisternWave=0;
     if(GyreSector<=0||GyreSector!=Wave||GyreMask<=0||GyreMask>15)GyreSector=GyreMask=0;
     BeaconWave=FMath::Clamp(BeaconWave,0,Wave);
     BeaconCount=FMath::Max(0,BeaconCount);
     Contracts=FMath::Max(0,Contracts);
     LootSerial = FMath::Max(0,LootSerial);
+    Priorities.LastCredit=FMath::Clamp(Priorities.LastCredit,0,LootSerial);
     for (FFluxRoll& R : Rolls)
     {
         R.Frame=FMath::Clamp(R.Frame,0,4);
@@ -798,6 +821,8 @@ void UFluxSave::Normalize()
     FluxTalent::Repair(*this);
     Filigree::Repair(*this,Crew::Count);
     RepairLens();
+    Edges.Repair();
+    Bench.Repair(*this);Kits.Repair(*this);
     FLoadoutRules::Repair(*this);
     Confluence::Repair(*this);
     if(WornHonor)WornHonor=Heirloom::Inspect(*this).Validate(WornHonor);
@@ -813,7 +838,7 @@ const TCHAR* UFluxSave::SpecBonus() const
     return Spec == 0 ? TEXT("+15% weapon damage") : Spec == 1 ? TEXT("+35% max health") : TEXT("Heal/Nova -30% CD");
 }
 
-void UFluxSave::CycleSpec() { Spec = (Spec + 1) % 3; }
+void UFluxSave::CycleSpec() { Spec = (Spec + 1) % 3; Vocation.Selected=Spec; }
 
 namespace FluxProgress
 {
@@ -1056,8 +1081,11 @@ int32 UFluxSave::DoctrinePick(int32 Row) const
 
 int32 UFluxSave::ArtFamily(int32 Id)
 {
-    constexpr int32 Groups[]={0,2,1,0,1,2,0,2,1,2,0,1,0,2,1,1,0,0,0,1,2,0,0,1,0,2,2,1,2,0,2,0,1,0,1,1,2,1,0,0,1,2,0,2,1,0,2,2,1,1,2,0,0,0,2,2,1};
-    static_assert(UE_ARRAY_COUNT(Groups)==AfterstormBook::Palisade+1);
+    constexpr int32 Groups[]={0,2,1,0,1,2,0,2,1,2,0,1,0,2,1,1,0,0,0,1,2,0,0,1,0,2,2,1,2,0,2,0,1,0,1,1,2,1,0,0,1,2,0,2,1,0,2,2,1,1,2,0,0,0,2,2,1,0,2,2,1,0,2,2,1,0,2,
+        0,2,1,2,0,0,1,0,2,1,2,0,2,2,0,1,1,2,0,0,1,2,0,2,1,0,1,0,0,2,1,2,1,
+        1,0,0,2,2,1,2,0,0,0,2,1,0,1,1,2,2,0,2,0,1,2,0,2,1,1,0,0,2,1,0,0,1,
+        2};
+    static_assert(UE_ARRAY_COUNT(Groups)==Highwater::ModelCount);
     return Groups[Gun(Id).Model];
 }
 
@@ -1273,6 +1301,10 @@ FFluxSkills UFluxSave::SkillsFor(int32 Id) const
     for (int32 I=0;I<12;++I)
         if (const int32 R=ArtRank(Id,I)) Arts[I].Apply(Result,R);
     FluxTalent::Passive(*this,Id,Result);
+    ApplyClass(Id,Result);
+    Result.Health*=Attire.Current.Gain(FluxAttire::Health);
+    Result.Power*=Attire.Current.Gain(FluxAttire::Power);
+    Result.Reload/=Attire.Current.Gain(FluxAttire::Reload);
     return Result;
 }
 
@@ -1287,7 +1319,7 @@ void UFluxSave::Cycle(int32 Delta)
 {
     const int32 Count = Owned.Num();
     if (Count == 0) return;
-    TArray<int32,TInlineAllocator<AfterstormBook::End>> Pinned;
+    TArray<int32,TInlineAllocator<Arsenal::End>> Pinned;
     for (int32 Id:Owned) if (Roll(Id).Favorite) Pinned.Add(Id);
     if (Pinned.Num()>=2)
     {
@@ -1298,7 +1330,7 @@ void UFluxSave::Cycle(int32 Delta)
     Equipped = Owned[(Owned.IndexOfByKey(Equipped) + Count + Delta % Count) % Count];
 }
 
-int32 UFluxSave::NextXP() const { return 140 + 10 * FMath::Min(Level - 1, 16); }
+int32 UFluxSave::NextXP() const { return FluxWaymark::Cost(Level); }
 
 int32 UFluxSave::GunLevel(int32 Id) const
 {
@@ -1325,33 +1357,39 @@ float UFluxSave::DamageFor(int32 Id) const
     // Keep the operator's growth on every gun. Item level adds a gentle, uncapped
     // curve so an old favorite never becomes unusable just for missing drops.
     const float ItemScale = FMath::Pow(1.f+.06f*(Roll(Id).ItemLevel-1),.065f);
-    return Gun(Id).Power * AuroraBook::Attunement(JourneyId,Id,Level) * (1.f + .035f * (Level - 1) + .04f * (GunLevel(Id) - 1))
+    return Bench.Stats(Id).Damage() * Gun(Id).Power * AuroraBook::Attunement(JourneyId,Id,Level) * (1.f + .035f * (Level - 1) + .04f * (GunLevel(Id) - 1))
         * (Spec == 0 ? 1.15f : 1.f) * SkillsFor(Id).Power * ItemScale * (1.f+.032f*Rarity(Id)+Bonus(Id,0))
         * (1.f+.015f*Roll(Id).Refinement)
         * (Roll(Id).Frame==1?1.18f:Roll(Id).Frame==2?.92f:1.f)
-        * (Roll(Id).ChipA==1 ? 1.f+.04f*Roll(Id).RankA : 1.f);
+        * (Roll(Id).ChipA==1 ? 1.f+.04f*Roll(Id).RankA : 1.f)
+        * GunLegacy::Direct(LegacyCode(Id));
+}
+
+float UFluxSave::MagazineBase(int32 Id) const
+{
+    const int32 Base = Gun(Id).Mag + (Gun(Id).Model==40?FMath::Min((GunLevel(Id)-1)/8,1):FMath::Min((GunLevel(Id) - 1) / 2, 6)) * FMath::Max(1, Gun(Id).Mag / 12);
+    return Base * (Roll(Id).Frame==3?1.35f:1.f) * SkillsFor(Id).Capacity * (1.f+1.7f*Bonus(Id,3));
 }
 
 int32 UFluxSave::MagazineFor(int32 Id) const
 {
-    const int32 Base = Gun(Id).Mag + (Gun(Id).Model==40?FMath::Min((GunLevel(Id)-1)/8,1):FMath::Min((GunLevel(Id) - 1) / 2, 6)) * FMath::Max(1, Gun(Id).Mag / 12);
-    return FMath::CeilToInt(Base * (Roll(Id).Frame==3?1.35f:1.f) * SkillsFor(Id).Capacity * (1.f+1.7f*Bonus(Id,3)) - .0001f);
+    return FMath::Max(1,FMath::CeilToInt(Bench.Stats(Id).CapacityScale() * MagazineBase(Id) - .0001f));
 }
 
 float UFluxSave::ReloadFor(int32 Id) const
 {
-    return Gun(Id).Reload * (Roll(Id).Frame==3?1.15f:1.f) * FMath::Max(.65f, 1.f - .025f * (GunLevel(Id) - 1)) * SkillsFor(Id).Reload * (1.f-Bonus(Id,1))
+    return Bench.Stats(Id).Recovery() * Gun(Id).Reload * (Roll(Id).Frame==3?1.15f:1.f) * FMath::Max(.65f, 1.f - .025f * (GunLevel(Id) - 1)) * SkillsFor(Id).Reload * (1.f-Bonus(Id,1))
         * (Roll(Id).ChipA==3 ? 1.f-.06f*Roll(Id).RankA : 1.f);
 }
 
 float UFluxSave::IntervalFor(int32 Id) const
 {
-    return Gun(Id).Interval*(Roll(Id).Frame==1?1.12f:Roll(Id).Frame==2?.83f:1.f)*SkillsFor(Id).Interval/(1.f+Bonus(Id,2))/(Roll(Id).ChipA==2 ? 1.f+.04f*Roll(Id).RankA : 1.f);
+    return Bench.Stats(Id).Interval()*Gun(Id).Interval*(Roll(Id).Frame==1?1.12f:Roll(Id).Frame==2?.83f:1.f)*SkillsFor(Id).Interval/(1.f+Bonus(Id,2))/(Roll(Id).ChipA==2 ? 1.f+.04f*Roll(Id).RankA : 1.f);
 }
 
 float UFluxSave::SpreadFor(int32 Id) const
 {
-    return Gun(Id).Spread*SkillsFor(Id).Spread*(1.f-2.f*Bonus(Id,4));
+    return Bench.Stats(Id).Spread()*Gun(Id).Spread*SkillsFor(Id).Spread*(1.f-2.f*Bonus(Id,4));
 }
 
 float UFluxSave::DPSFor(int32 Id) const
@@ -1364,7 +1402,12 @@ namespace FluxProgress
 {
     enum ETrigger : uint8 { Precision, Warden, Shock, Execute, Fresh, Scoped, Hip, Close, Far, Opener, Last, Volley,
                             Middle, Upper, Wounded, Edge, Distant, PointBlank, OpeningThird, MiddleThird, Triplet, Airburst, LowCell, Snared, Pierced, Choked, Charged, Banked,
-                            OnBeat, SpunUp, Converged, FullBurst, Attached, PairHit, GroundSkip, FullFan, Crowned, FanLink, IceBreak, Thorn, Sixth, LinkedPair, SlugStrike, Crossfire, AirPop, Nocked, Repump, Weld, Lever, Flak, ForkShot, Flywheel, Hammerfall, Railcut, Borefan };
+                            OnBeat, SpunUp, Converged, FullBurst, Attached, PairHit, GroundSkip, FullFan, Crowned, FanLink, IceBreak, Thorn, Sixth, LinkedPair, SlugStrike, Crossfire, AirPop, Nocked, Repump, Weld, Lever, Flak, ForkShot, Flywheel, Hammerfall, Railcut, Borefan, ArcFork, AnchorBurst, IceLance, DrumSalvo,
+                            RatchetRound, FreshSail, CompassRail, SplitLink, SteamVent, TineStrike,
+                            AtelierBeat,AtelierRun,AtelierFocus,AtelierRest,AtelierRepeat,
+                            AtelierChange,AtelierRise,AtelierFade,AtelierBurst,AtelierLow,
+                            AtelierOpening,AtelierHit,AtelierCrit,AtelierVolley,AtelierVent,
+                            AtelierForward,AtelierBack,AtelierBrace,AtelierLand,AtelierReverse };
     struct FSignature { const TCHAR* Name; ETrigger First, Second; };
     constexpr FSignature Signs[] = {
         {TEXT("Fire Control"),Scoped,Precision}, {TEXT("Quick Draw"),Hip,Opener},
@@ -1806,7 +1849,41 @@ namespace FluxProgress
         {TEXT("Blast screen"),Borefan,Middle},
         {TEXT("Falling column"),Scoped,Borefan},
         {TEXT("Rough cut"),Borefan,Snared},
-        {TEXT("Lane sweep"),PointBlank,Borefan}
+        {TEXT("Lane sweep"),PointBlank,Borefan},
+        {TEXT("Pier lightning"),ArcFork,Scoped},
+        {TEXT("Channel jump"),Precision,ArcFork},
+        {TEXT("Loose wire"),ArcFork,Warden},
+        {TEXT("Quiet spark"),Fresh,ArcFork},
+        {TEXT("Shore lead"),ArcFork,Middle},
+        {TEXT("Rapid circuit"),Close,ArcFork},
+        {TEXT("Night crossing"),ArcFork,Shock},
+        {TEXT("Fault finder"),Far,ArcFork},
+        {TEXT("Drag chain"),AnchorBurst,Close},
+        {TEXT("Mooring line"),Fresh,AnchorBurst},
+        {TEXT("Chain ring"),AnchorBurst,Middle},
+        {TEXT("Chain tension"),Precision,AnchorBurst},
+        {TEXT("Anchor watch"),AnchorBurst,Warden},
+        {TEXT("Safe harbor"),Scoped,AnchorBurst},
+        {TEXT("Harbor master"),AnchorBurst,Hip},
+        {TEXT("Seabed echo"),Execute,AnchorBurst},
+        {TEXT("Icebound"),IceLance,Scoped},
+        {TEXT("Frost wake"),Fresh,IceLance},
+        {TEXT("Perennial ice"),IceLance,Far},
+        {TEXT("Wind chill"),Precision,IceLance},
+        {TEXT("Cold horizon"),IceLance,Distant},
+        {TEXT("Drift lens"),Middle,IceLance},
+        {TEXT("Needle frost"),IceLance,OpeningThird},
+        {TEXT("White corona"),Warden,IceLance},
+        {TEXT("Rake the deck"),DrumSalvo,Hip},
+        {TEXT("Sound barrier"),Close,DrumSalvo},
+        {TEXT("Stern sweep"),DrumSalvo,Warden},
+        {TEXT("Heavy cargo"),Wounded,DrumSalvo},
+        {TEXT("Salt abrasion"),DrumSalvo,Middle},
+        {TEXT("Shingle shore"),PointBlank,DrumSalvo},
+        {TEXT("Keelhaul"),DrumSalvo,Scoped},
+        {TEXT("Last tide"),Execute,DrumSalvo},
+#include "ArchipelagoSigns.inl"
+#include "ArsenalSigns.inl"
     };
     static_assert(UE_ARRAY_COUNT(Signs)==UE_ARRAY_COUNT(Catalog));
     constexpr const TCHAR* Targets[]={TEXT("headshots"),TEXT("vs bosses"),TEXT("vs stunned"),
@@ -1824,8 +1901,16 @@ namespace FluxProgress
         TEXT("on the fourth hit"),TEXT("on perfect release"),TEXT("on direct seed stick"),TEXT("on sixth hit or reset"),
         TEXT("on linked second shot"),TEXT("on primed slug"),TEXT("on a transfer"),TEXT("on manual blast"),
         TEXT("with aimed nock"),TEXT("on pressure hit"),TEXT("on heat surge"),TEXT("on lever return"),TEXT("on tracking lock"),TEXT("on a fork hit"),
-        TEXT("at full wind"),TEXT("on a charged round"),TEXT("on a rail strike"),TEXT("on a core pellet")};
-    static_assert(UE_ARRAY_COUNT(Targets)==Borefan+1);
+        TEXT("at full wind"),TEXT("on a charged round"),TEXT("on a rail strike"),TEXT("on a core pellet"),
+        TEXT("on arc discharge"),TEXT("on anchor burst"),TEXT("on ice lance"),TEXT("on tight salvo"),
+        TEXT("on third round"),TEXT("on target switch"),TEXT("on rested rail"),
+        TEXT("on mode link"),TEXT("on hot round"),TEXT("on tine or skewer"),
+        TEXT("on timed shot"),TEXT("after strafing"),TEXT("on steady aim"),TEXT("after resting"),
+        TEXT("on repeat hit"),TEXT("on target swap"),TEXT("after hip hit"),TEXT("after aimed hit"),
+        TEXT("on burst end"),TEXT("at mag end"),TEXT("on full mag"),TEXT("on hit chain"),
+        TEXT("after a crit"),TEXT("after pellet fan"),TEXT("on vent"),TEXT("on advance"),
+        TEXT("on retreat"),TEXT("when braced"),TEXT("after landing"),TEXT("after reversing")};
+    static_assert(UE_ARRAY_COUNT(Targets)==AtelierReverse+1);
     int32 Percent(ETrigger Trigger,int32 Tier,bool Secondary)
     {
         if (Secondary && Tier<2) return 0;
@@ -1887,6 +1972,9 @@ const TCHAR* UFluxSave::WeaponBehavior(int32 Id)
         TEXT("Aim during lever return for +28%"),
         TEXT("4 hits lock. Flyers count twice"),
         TEXT("Second round arcs after a pair hits")};
+    if(Arsenal::Gun(Id))return Arsenal::Effect(Id);
+    if(Archipelago::Gun(Id))return Archipelago::Effect(Id);
+    if(Highwater::Gun(Id))return Highwater::Effect(Id);
     if(AfterstormBook::Gun(Id))return AfterstormBook::Effect(Id);
     const int32 Index=Gun(Id).Model-22;
     return Index>=0 && Index<int32(UE_ARRAY_COUNT(Behaviors)) ? Behaviors[Index] : TEXT("");
@@ -1937,7 +2025,7 @@ FString UFluxSave::TemperText(int32 Id) const
     if(StarKit::Gun(Id)&&Roll(Id).Refract&&RankNow>=3)
         return FString::Printf(TEXT("Both    %s -%.2fs / 1.25s"),SpellName(StarKit::School(Id)),StarKit::Cut(RankNow,Attuned(Id)));
     if(!RankNow)return FString::Printf(TEXT("Temper %d / 5 hits    Next +1 mana on both"),Value);
-    if(RankNow==KilnGrowth::Ranks&&(GlassGun(Id)||AuroraBook::Gun(Id)||AfterstormBook::Gun(Id))&&Roll(Id).Refract)
+    if(RankNow==KilnGrowth::Ranks&&(GlassGun(Id)||AuroraBook::Gun(Id)||AfterstormBook::Gun(Id)||Highwater::Gun(Id)||Archipelago::Gun(Id)||Arsenal::Gun(Id))&&Roll(Id).Refract)
         return TEXT("Temper MAX    Both -0.5s CD / 1.25s");
     if(RankNow==KilnGrowth::Ranks)return TEXT("Temper MAX    Both +5 mana / 1.25s");
     return FString::Printf(TEXT("Temper %d/%d    Both +%d mana / 1.25s"),Value,KilnGrowth::Next(Value),RankNow);
@@ -1947,7 +2035,7 @@ FFluxOffense UFluxSave::Offense() const
 {
     FFluxOffense O;
     const auto& R=Roll(Equipped);
-    O.Id=Equipped; O.S=Skills(); O.Mag=Magazine();
+    O.Id=Equipped; O.S=Skills(); O.Mag=Magazine(); O.FireClass=Calling();
     O.Tier=SignatureTier(Equipped); O.LinkTuned=R.Tuning==3;
     O.Temper=TemperRank(Equipped);
     O.Refract=StarKit::Switch(Equipped,O.Temper)&&R.Refract;
@@ -1986,7 +2074,13 @@ float FFluxOffense::HitBonus(bool Crit,bool Boss,bool Stunned,float TargetHP,flo
                      Technique,Technique,Technique,Technique,
                      Technique,Technique,Technique,Technique,
                      Technique,Technique,Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique};
+                     Technique,Technique,Technique,Technique,
+                     Technique,Technique,Technique,Technique,
+                     Technique,Technique,Technique,Technique,Technique,Technique,
+                     Technique,Technique,Technique,Technique,Technique,
+                     Technique,Technique,Technique,Technique,Technique,
+                     Technique,Technique,Technique,Technique,Technique,
+                     Technique,Technique,Technique,Technique,Technique};
     static_assert(UE_ARRAY_COUNT(On)==UE_ARRAY_COUNT(FluxProgress::Targets));
     const bool Linked=Tier>=2 && On[Sign.First] && On[Sign.Second];
     if(LinkedOut)*LinkedOut=Linked;
@@ -2275,10 +2369,13 @@ int32 UFluxSave::RollLoot(bool Elite,VaultTrail::ESource Source,int32 BossFloor)
     if (Owned.IsEmpty() || Rolls.Num()!=GunCount()) Normalize();
     if (LootSerial < MAX_int32) ++LootSerial;
     FRandomStream RNG(int32(uint32(CampaignSeed) ^ uint32(LootSerial)*0x9e3779b9u ^ uint32(Kills)*0x85ebca6bu));
-    TArray<int32,TInlineAllocator<AfterstormBook::End>> Pool;
-    bool Collected[AfterstormBook::End]{};
+    TArray<int32,TInlineAllocator<Arsenal::End>> Pool;
+    bool Collected[Arsenal::End]{},HaveModel[Arsenal::ModelCount]{};
     for(const int32 Existing:Owned)
-        if(Existing>=0&&Existing<AfterstormBook::End)Collected[Existing]=true;
+        if(Existing>=0&&Existing<Arsenal::End){
+            Collected[Existing]=true;
+            HaveModel[Gun(Existing).Model]=true;
+        }
     for (int32 Id=0;Id<GunCount();++Id)
         if (!Collected[Id]&&AuroraBook::Eligible(JourneyId,Id,false,Level,Gun(Id).Unlock)) Pool.Add(Id);
     // Preserve Breakline family priority. Next, introduce missing Vector mechanisms.
@@ -2309,13 +2406,13 @@ int32 UFluxSave::RollLoot(bool Elite,VaultTrail::ESource Source,int32 BossFloor)
     // reservations and focus. Never turn a duplicate into a discovery.
     if(Elite && LastWasNew && Guaranteed==INDEX_NONE && !Requests.JustFilled)
     {
-        const auto FirstMissing=[this](int32 From,int32 Until,int32 Step)
+        const auto FirstMissing=[this,&HaveModel](int32 From,int32 Until,int32 Step)
         {
             for(int32 First=From;First<Until;First+=Step)
             {
                 if(Gun(First).Unlock>Level)continue;
                 const int32 Family=Gun(First).Model;
-                if(!Owned.ContainsByPredicate([Family](int32 Id){return UFluxSave::Gun(Id).Model==Family;}))
+                if(!HaveModel[Family])
                     return First;
             }
             return int32(INDEX_NONE);
@@ -2326,7 +2423,24 @@ int32 UFluxSave::RollLoot(bool Elite,VaultTrail::ESource Source,int32 BossFloor)
         if(Missing==INDEX_NONE)Missing=FirstMissing(BrassBook::First,BrassBook::End,BrassBook::Variants);
         if(Missing==INDEX_NONE)Missing=FirstMissing(AuroraBook::First,AuroraBook::End,AuroraBook::Variants);
         if(Missing==INDEX_NONE)Missing=FirstMissing(AfterstormBook::First,AfterstormBook::End,AfterstormBook::Variants);
+        if(Missing==INDEX_NONE)Missing=FirstMissing(Highwater::First,Highwater::End,Highwater::Variants);
+        if(Missing==INDEX_NONE)Missing=FirstMissing(Archipelago::First,Archipelago::End,Archipelago::Variants);
+        constexpr int32 BreakAt=Arsenal::First+Arsenal::Wide;
+        if(Missing==INDEX_NONE)Missing=FirstMissing(Arsenal::First,BreakAt,9);
+        if(Missing==INDEX_NONE)Missing=FirstMissing(BreakAt,Arsenal::End,8);
         if(Missing!=INDEX_NONE)Pick=Missing;
+    }
+    // Prefer a new mechanism from the drawn atelier. The older family
+    // guarantees below keep priority when one of their slots comes due.
+    if(!Elite&&LastWasNew&&Owned.Num()>2&&Arsenal::Gun(Pick)&&Arsenal::Discovery(LootSerial)){
+        const int32 House=Arsenal::Rule(Pick).House;
+        const int32 Start=Arsenal::HouseStart[House];
+        const int32 Size=Arsenal::HouseStart[House+1]-Start;
+        for(int32 Offset=0;Offset<Size;++Offset){
+            const int32 Row=Start+(Arsenal::Family(Pick)-Start+Offset)%Size;
+            const int32 Id=Arsenal::FirstIn(Row);
+            if(!HaveModel[Row+Arsenal::FirstModel]&&CanFind(Id)){Pick=Id;break;}
+        }
     }
     // One in three ordinary stock positions can introduce a missing element.
     // Only a new-gun result qualifies. Never disturb elite orders or focus.
@@ -2363,6 +2477,24 @@ int32 UFluxSave::RollLoot(bool Elite,VaultTrail::ESource Source,int32 BossFloor)
             const int I=AfterstormBook::First+Family*AfterstormBook::Variants;
             if(!CanFind(I))continue;
             if(!Owned.ContainsByPredicate([Family](int Id){return AfterstormBook::Family(Id)==Family;})){Pick=I;break;}
+        }
+    }
+    // Only new discoveries can fill a Highwater family gap. The fifth and
+    // tenth positions are distinct from all older ordinary reservations.
+    if(!Elite&&LastWasNew&&Owned.Num()>2&&Highwater::Reserve(LootSerial)){
+        for(int I=Highwater::First;I<Highwater::End;I+=Highwater::Variants){
+            if(!CanFind(I))continue;
+            const int Model=Gun(I).Model;
+            if(!Owned.ContainsByPredicate([Model](int Id){return Gun(Id).Model==Model;})){Pick=I;break;}
+        }
+    }
+    // The eighth position never overlaps the earlier family cadences.
+    // Only an existing, non-elite new item may introduce a missing model.
+    if(!Elite&&LastWasNew&&Owned.Num()>2&&Archipelago::Reserve(LootSerial)){
+        for(int I=Archipelago::First;I<Archipelago::End;I+=Archipelago::Variants){
+            if(!CanFind(I))continue;
+            const int Model=Gun(I).Model;
+            if(!Owned.ContainsByPredicate([Model](int Id){return Gun(Id).Model==Model;})){Pick=I;break;}
         }
     }
     if(!CanFind(Pick))return INDEX_NONE;
@@ -2420,9 +2552,12 @@ int32 UFluxSave::RollLoot(bool Elite,VaultTrail::ESource Source,int32 BossFloor)
     TempestDrop(!LastWasNew && R.Quality==PreviousQuality && R.FirstValue==PreviousFirst && R.SecondValue==PreviousSecond);
     if(Elite&&Source==VaultTrail::ESource::Normal)Source=VaultTrail::ESource::Elite;
     const bool Cleared=Source==VaultTrail::ESource::Sector||Source==VaultTrail::ESource::Chapter;
-    Findings.Push({Pick,Cleared&&Wave>1?Wave-1:Wave,Source,LastWasNew,Requests.JustFilled,
+    VaultTrail::FEntry Receipt{Pick,Cleared&&Wave>1?Wave-1:Wave,Source,LastWasNew,Requests.JustFilled,
         PreviousQuality,R.Quality,PreviousFirst,PreviousSecond,R.FirstValue,R.SecondValue,R.Primary,R.EffectiveSecondary(),
-        LastCaseXP,LastCaseAlloy,Sparks-SparksBefore});
+        LastCaseXP,LastCaseAlloy,Sparks-SparksBefore};
+    Receipt.RollNo=LootSerial;
+    FluxLootLens::Share(*this,Receipt);
+    Findings.Push(Receipt);
     DryKills=0;
     return Pick;
 }
@@ -2507,9 +2642,9 @@ void UFluxSave::AwardMastery(int32 Amount)
     Value += FMath::Min(Amount, MAX_int32 - Value);
 }
 
-int32 UFluxSave::Kill()
+int32 UFluxSave::Kill(bool Melee)
 {
-    AwardMastery(20);
+    if(!Melee)AwardMastery(20);
     GrantAlloy(1);
     if (Kills < MAX_int32) ++Kills;
     XP += 20;
@@ -2545,7 +2680,7 @@ bool FFluxEclipseLootTest::RunTest(const FString& Parameters)
     P->WeaponRanks.Reset();P->Normalize();
     TestTrue(TEXT("Prior save keeps all old fields"),P->HeroRanks.Num()==Crew::RankSlots && P->HeroRanks[35]==2 &&
         P->Rarity(79)==5 && P->Roll(79).Favorite && P->GunLevel(79)==12 && P->Skins[79]==3 &&
-        P->GunXP.Num()==480 && P->Rolls.Num()==480 && P->WeaponRanks.Num()==480*15);
+        P->GunXP.Num()==Arsenal::End && P->Rolls.Num()==Arsenal::End && P->WeaponRanks.Num()==Arsenal::End*15);
     TestTrue(TEXT("New data starts neutral"),!P->Rank(45) && P->ArtPoints(79)==11 && !P->Learn(45) &&
         !P->Learn(60) && !P->Roll(79).EngravingRank && !P->Roll(79).Refinement);
     TestTrue(TEXT("New panels wrap within page"),MoveSkill(45,-1,-1)==59 && MoveForge(18,-1,-1)==26);
@@ -2557,9 +2692,9 @@ bool FFluxEclipseLootTest::RunTest(const FString& Parameters)
         P->Owned.AddUnique(Id);
         if(Id>=80 && Id<84) TestEqual(TEXT("New model order"),P->Gun(Id).Model,18+Id-80);
         if(!TestTrue(TEXT("Valid trigger pair and style"),P->ArtFamily(Id)>=0 && P->ArtFamily(Id)<3 &&
-            P->Gun(Id).Unlock<=974 && P->SpreadFor(Id)>0 && P->DPSFor(Id)>0)) return false;
+            P->Gun(Id).Unlock<=1200 && P->SpreadFor(Id)>0 && P->DPSFor(Id)>0)) return false;
     }
-    TestTrue(TEXT("Unique catalog"),Names.Num()==480 && Signs.Num()==480 && P->Gun(127).Unlock==300);
+    TestTrue(TEXT("Unique catalog"),Names.Num()==Arsenal::End && Signs.Num()==Arsenal::End && P->Gun(127).Unlock==300);
     for(int32 Id:{80,81,82})
     {
         P->Equip(Id);
@@ -2635,7 +2770,7 @@ bool FFluxEclipseLootTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Full weapon build persists"),Copy->Hero==7 && Copy->HeroRanks[47]==2 &&
         Copy->WeaponRanks==P->WeaponRanks && Copy->Rarity(83)==7 && Copy->Roll(83).EngravingRank==5 &&
         Copy->Roll(83).Engraving==3 && Copy->Roll(83).Refinement==10 && Copy->PrecisionRank(83)==10);
-    Copy->WeaponRanks.Init(255,480*15);Copy->Rolls[83].Engraving=999;Copy->Rolls[83].Quality=99;
+    Copy->WeaponRanks.Init(255,Arsenal::End*15);Copy->Rolls[83].Engraving=999;Copy->Rolls[83].Quality=99;
     Copy->Normalize();
     TestTrue(TEXT("Reject excess ranks"),Copy->Points(45)>=0 && Copy->Rarity(83)==11 && Copy->Roll(83).Engraving<=6);
     return true;
@@ -2661,7 +2796,9 @@ bool FFluxProgressTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Mastery increases damage"), P->Damage() > StarterDamage);
     TestTrue(TEXT("Mastery reduces reload"), P->ReloadTime() < P->Gun().Reload);
     TestEqual(TEXT("Next mastery threshold"), P->GunNextXP(0), 180);
-    for (int32 I = 4; I < 9; ++I) P->Kill();
+    for (int32 I = 4; I < 13; ++I) P->Kill();
+    TestEqual(TEXT("Operator promotion trails early weapon mastery"), P->Level, 1);
+    for (int32 I = 13; I < 16; ++I) P->Kill();
     TestEqual(TEXT("Operator reached level two"), P->Level, 2);
     TestEqual(TEXT("Surplus XP carried over"), P->XP, 40);
     TestTrue(TEXT("Magazine increased"), P->Magazine() > P->Gun().Mag);
@@ -2685,8 +2822,8 @@ bool FFluxProgressTest::RunTest(const FString& Parameters)
         if (I % 10 == 9) P->Advance();
     }
     TestEqual(TEXT("Wave persisted through progression"), P->Wave, 41);
-    P->Level=974;
-    for(int32 I=0; I<650 && P->Owned.Num()<P->GunCount(); ++I) P->RollLoot(true);
+    P->Level=1200;
+    for(int32 I=0; I<2*P->GunCount() && P->Owned.Num()<P->GunCount(); ++I) P->RollLoot(true);
     TestEqual(TEXT("Full armory"), P->Owned.Num(), P->GunCount());
     TestTrue(TEXT("Sector upgrades continue"), P->Advance()>=0);
     TestEqual(TEXT("No duplicate rows"), P->Owned.Num(), P->GunCount());
@@ -2758,29 +2895,28 @@ bool FFluxLootTest::RunTest(const FString& Parameters)
     const double Expected=4800.*.22/(1.-FMath::Pow(.78,6.));
     AddInfo(FString::Printf(TEXT("Weapon rolls in 4800 kills: %d (expected %.1f)"),Count,Expected));
     TestTrue(TEXT("Weapon frequency with six-kill guarantee"),FMath::Abs(double(Count)-Expected)<120.);
-    for (int32 Id=0;Id<180;++Id) TestTrue(TEXT("Every pre-320 unlock found"),P->Owned.Contains(Id));
-    for (int32 I=4801; I<=6600; ++I) P->Kill();
-    for (int32 Id=0;Id<184;++Id) TestTrue(TEXT("Every legacy gun still arrives by 6600 kills"),P->Owned.Contains(Id));
-    for (int32 I=6601; I<=9400; ++I) P->Kill();
-    for (int32 Id=0;Id<224;++Id) TestTrue(TEXT("All Kiln unlocks found by 9400 kills"),P->Owned.Contains(Id));
-    for (int32 I=9401; I<=11400; ++I) P->Kill();
-    for (int32 Id=0;Id<272;++Id) TestTrue(TEXT("Glassworks preserved by 11400 kills"),P->Owned.Contains(Id));
-    for(int32 I=11401;I<=14200;++I)P->Kill();
-    // 14,200 standard kills reach operator 952. Five later launches
-    // become eligible at 962, 964, 966, 968 and 974. Check both sides of each gate.
-    TestEqual(TEXT("Old campaign milestone"),P->Level,952);
-    TestEqual(TEXT("All 475 eligible weapons found"),P->Owned.Num(),475);
-    for (int32 Id=0;Id<P->GunCount();++Id)
-        TestEqual(TEXT("Exactly the eligible inventory at 14,200 kills"),P->Owned.Contains(Id),P->Gun(Id).Unlock<=P->Level);
-    int32 LastUnlock=INDEX_NONE;
-    for (int32 I=14201;I<=15000;++I)
+    // Sweep the actual unlock schedule. Detect both early drops and any
+    // missing families after a generous window of eligible rolls.
+    int32 FinalGate=1;
+    for(int32 I=0;I<P->GunCount();++I) FinalGate=FMath::Max(FinalGate,P->Gun(I).Unlock);
+    if(!TestTrue(TEXT("New progression continues to level 1200"),FinalGate==1200))return false;
+    int32 LastUnlock=INDEX_NONE,EndKills=0;
+    for(int32 L=1;L<FinalGate;++L)EndKills+=FluxWaymark::Cost(L)/20;
+    for(int32 I=4801;I<=EndKills+400;++I)
     {
         const int32 Award=P->Kill();
-        if (Award!=INDEX_NONE && !TestTrue(TEXT("Late roll respects the unlock level"),P->Gun(Award).Unlock<=P->Level)) return false;
-        if (P->Owned.Num()==P->GunCount() && LastUnlock==INDEX_NONE) LastUnlock=I;
+        if(Award!=INDEX_NONE && P->Gun(Award).Unlock>P->Level)
+            return TestTrue(TEXT("Late roll respects the unlock level"),false);
+        if((I%2000)==0)
+            for(int32 Id=0;Id<P->GunCount();++Id)
+                if(P->Gun(Id).Unlock+10<=P->Level&&!P->Owned.Contains(Id))
+                    return TestTrue(TEXT("Existing and new unlocks arrive promptly"),false);
+        if(I==EndKills-1 && !TestEqual(TEXT("Final unlock still locked one kill early"),P->Level,FinalGate-1))return false;
+        if(I==EndKills && !TestEqual(TEXT("Final unlock level"),P->Level,FinalGate))return false;
+        if(P->Owned.Num()==P->GunCount()){LastUnlock=I;break;}
     }
-    TestTrue(TEXT("Collection completes only after the final unlock"),LastUnlock>=14527 && LastUnlock<=15000);
-    TestEqual(TEXT("All 480 permanent weapons collected"),P->Owned.Num(),480);
+    TestTrue(TEXT("Full collection follows final unlock"),LastUnlock>=EndKills && LastUnlock<=EndKills+400);
+    TestEqual(TEXT("Every permanent weapon collected"),P->Owned.Num(),P->GunCount());
     UE_LOG(LogTemp,Display,TEXT("Loot sweep seed=757 killsAtComplete=%d found=%d"),LastUnlock,P->Owned.Num());
     TSet<int32> TriggerPairs;
     for (int32 I=0;I<P->GunCount();++I)
@@ -2789,7 +2925,7 @@ bool FFluxLootTest::RunTest(const FString& Parameters)
         TriggerPairs.Add(100*Skill.First+Skill.Second);
         TestTrue(TEXT("Distinct traits on advanced guns"),P->Rarity(I)<2 ||
             (P->Roll(I).Primary!=P->Roll(I).Secondary && P->Roll(I).SecondValue>0));
-        TestTrue(TEXT("Valid class and effective stats"),P->Gun(I).Model<=AfterstormBook::Palisade &&
+        TestTrue(TEXT("Valid class and effective stats"),P->Gun(I).Model<Highwater::ModelCount &&
             P->DPSFor(I)>0 && P->SpreadFor(I)>0 && P->IntervalFor(I)>0);
     }
     TestEqual(TEXT("Every signature is distinct"),TriggerPairs.Num(),P->GunCount());
@@ -2852,7 +2988,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxAscensionTest, "Flux.Ascension",
 bool FFluxAscensionTest::RunTest(const FString& Parameters)
 {
     auto* P=NewObject<UFluxSave>();
-    TestEqual(TEXT("New catalog size"),P->GunCount(),480);
+    TestEqual(TEXT("New catalog size"),P->GunCount(),Arsenal::End);
     TestTrue(TEXT("Starter guns unchanged"),P->Owned.Num()==2 && P->Owned[0]==0 && P->Owned[1]==1);
     P->Level=24;
     P->HeroRanks.SetNum(18);
@@ -2864,7 +3000,7 @@ bool FFluxAscensionTest::RunTest(const FString& Parameters)
     P->Spec=2;P->Learn(2);
     P->Normalize();
     TestTrue(TEXT("Expand arrays without shifting ranks"),P->HeroRanks.Num()==Crew::RankSlots && P->HeroRanks[12]==1 &&
-        P->GunLevel(47)==12 && P->Rarity(47)==4 && P->Rank(2)==1 && P->Skins.Num()==480);
+        P->GunLevel(47)==12 && P->Rarity(47)==4 && P->Rank(2)==1 && P->Skins.Num()==Arsenal::End);
     TestFalse(TEXT("Ascension gated at 24"),P->Learn(15));
     P->Level=25;
     TestTrue(TEXT("First point at 25"),P->Learn(15) && !P->Learn(16) && P->Points(15)==0);

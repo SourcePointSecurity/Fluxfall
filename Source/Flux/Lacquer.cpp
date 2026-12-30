@@ -1,4 +1,5 @@
 #include "Lacquer.h"
+#include "OperatorModels.h"
 #include "SurfaceFinish.h"
 #include "Engine/Texture2D.h"
 #include "Materials/MaterialInterface.h"
@@ -16,7 +17,9 @@ static bool Enabled()
 }
 static bool Accept(const FString& Name)
 {
-    if(Name.StartsWith(TEXT("deck_"))||Name.StartsWith(TEXT("echo_"))||Name.StartsWith(TEXT("ferris_"))||
+    if(OperatorModels::Has(OperatorModels::ModelId(Name)))return true;
+    if(Name.StartsWith(TEXT("skystep_"))||Name.StartsWith(TEXT("deck_"))||Name.StartsWith(TEXT("plate"))||Name.StartsWith(TEXT("calling"))||
+       Name.StartsWith(TEXT("echo_"))||Name.StartsWith(TEXT("ferris_"))||
        Name.StartsWith(TEXT("kora_"))||Name.StartsWith(TEXT("vale_"))||
        Name.StartsWith(TEXT("rill_"))||Name.StartsWith(TEXT("orris_"))||
        Name.StartsWith(TEXT("suri_"))||Name.StartsWith(TEXT("kest_"))||
@@ -74,6 +77,12 @@ UTexture2D* Detail()
 FPanel::FPanel(const FString& Model)
 {
     if(!Accept(Model)||!Detail())return;
+    Wardrobe=OperatorModels::Has(OperatorModels::ModelId(Model))||Model.StartsWith(TEXT("deck_"))||
+        Model.StartsWith(TEXT("plate"))||Model.StartsWith(TEXT("echo_"))||Model.StartsWith(TEXT("ferris_"))||
+        Model.StartsWith(TEXT("kora_"))||Model.StartsWith(TEXT("vale_"))||
+        Model.StartsWith(TEXT("rill_"))||Model.StartsWith(TEXT("orris_"))||
+        Model.StartsWith(TEXT("suri_"))||Model.StartsWith(TEXT("kest_"))||
+        Model.StartsWith(TEXT("juno_"))||Model.StartsWith(TEXT("cairn_"));
     static TWeakObjectPtr<UMaterialInterface> Saved;
     static bool Missing=false;
     if(Missing)return;
@@ -98,6 +107,7 @@ UMaterialInstanceDynamic* FPanel::Apply(UProceduralMeshComponent* Part,FColor Sw
     }
     auto* Painted=UMaterialInstanceDynamic::Create(Parent,Part);
     if(!Painted)return nullptr;
+    if(Wardrobe)if(auto* Weave=OperatorModels::Cloth())Painted->SetTextureParameterValue(TEXT("LacquerTile"),Weave);
     const auto Profile=Coating(Swatch);
     Painted->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(Swatch));
     Painted->SetVectorParameterValue(TEXT("Surface"),FLinearColor(Profile.X,Profile.Y,Profile.Z,1.f));

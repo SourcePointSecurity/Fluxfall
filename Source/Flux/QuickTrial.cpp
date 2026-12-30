@@ -1,14 +1,15 @@
 #include "Field.h"
 #if !UE_BUILD_SHIPPING
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "InputKeyEventArgs.h"
 #include "UnrealClient.h"
 
 void FluxQuickdrawTrial(AField& F,float Previous)
 {
  static TWeakObjectPtr<AField> Owner;
- static int Views,Drawn;
- static float Age,Reload,Heal;
+ static int Views,Drawn,PriorStrikes;
+ static float Age,Reload,Heal,WalkSpeed,RightSprint;
  static FVector Rest;
  static bool Done;
  if(Previous<=0||Owner.Get()!=&F){Owner=&F;Views=Drawn=0;Done=false;}
@@ -22,7 +23,7 @@ void FluxQuickdrawTrial(AField& F,float Previous)
   FPlatformMisc::RequestExit(false);
  };
  auto* PC=Cast<APlayerController>(F.GetController());
- if(!PC||!F.Test||!F.TrialMode||F.Practice||F.Proof.Active||F.Story||!F.P||F.TrialFail||T>16.f||
+ if(!PC||!F.Test||!F.TrialMode||F.Practice||F.Proof.Active||F.Story||!F.P||F.TrialFail||T>24.f||
     !FParse::Param(FCommandLine::Get(),TEXT("FluxQuickdraw"))||
     (Gallery&&!FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen")))){Stop(false);return;}
  auto& P=*F.P;
@@ -37,8 +38,9 @@ void FluxQuickdrawTrial(AField& F,float Previous)
   if(OK){UE_LOG(LogTemp,Display,TEXT("Quickdraw OK %s"),Label);}
   else{
    F.TrialFail=true;
-   UE_LOG(LogTemp,Error,TEXT("Quickdraw FAILED %s at %.2f menu=%d crew=%d forge=%d wheel=%d setup=%d index=%d gun=%d ammo=%d"),
-     Label,T,int(F.Menu),int(F.HeroPage),F.ForgeRow,int(Q.Active),int(Q.Setup),Q.At,P.Equipped,F.Ammo);
+   UE_LOG(LogTemp,Error,TEXT("Quickdraw FAILED %s at %.2f menu=%d crew=%d forge=%d wheel=%d setup=%d index=%d gun=%d ammo=%d layout=%d locker=%d strikes=%d nova=%.2f"),
+     Label,T,int(F.Menu),int(F.HeroPage),F.ForgeRow,int(Q.Active),int(Q.Setup),Q.At,P.Equipped,F.Ammo,
+     int(P.Edges.Layout),int(F.Blades.Open),F.Blades.Serial,F.Pulse);
   }
  };
  auto Snap=[&](const TCHAR* Name){
@@ -57,8 +59,9 @@ void FluxQuickdrawTrial(AField& F,float Previous)
   F.Bots.Reset();F.Squad.Reset();
   F.HP=P.MaxHP();F.Ammo=9;F.Mags.Add(0,9);F.Mags.Add(1,6);
  }
- Key(.45f,EKeys::Gamepad_RightThumbstick);
- if(At(.62f))Check(!P.QuickEnabled&&F.Menu&&F.HeroPage&&!Q.Active,TEXT("Default R3 opens Crew"));
+ const auto Stick=EKeys::Gamepad_RightThumbstick,West=EKeys::Gamepad_DPad_Left,Back=EKeys::Gamepad_FaceButton_Right;
+ Key(.45f,West);
+ if(At(.62f))Check(P.Edges.Layout==0&&!P.QuickEnabled&&F.Menu&&F.HeroPage&&!Q.Active,TEXT("Default D-pad left opens Crew"));
  Key(.72f,EKeys::Gamepad_FaceButton_Right);
  Key(.94f,EKeys::Gamepad_LeftThumbstick);
  Key(1.2f,EKeys::Gamepad_Special_Left);
@@ -88,8 +91,9 @@ void FluxQuickdrawTrial(AField& F,float Previous)
  Key(4.03f,EKeys::Gamepad_RightThumbstick);
  if(At(4.21f))Check(F.Menu&&!F.HeroPage&&!Q.Active,TEXT("R3 from Crew returns to Armory without losing focus"));
  Key(4.31f,EKeys::Gamepad_FaceButton_Right);
- Key(4.55f,EKeys::Gamepad_FaceButton_Top,.24f);
- if(At(4.69f))Check(!F.Menu&&P.Equipped==1&&F.Ammo==6,TEXT("Y on press without awaiting release"));
+ Key(4.55f,EKeys::Gamepad_FaceButton_Top,.10f);
+ if(At(4.62f))Check(!F.Menu&&F.Arts.Grip.Armed&&P.Equipped==0&&F.Ammo==9,TEXT("Y waits for a tap or a class chord"));
+ if(At(4.76f))Check(!F.Menu&&!F.Arts.Grip.Armed&&P.Equipped==1&&F.Ammo==6,TEXT("Releasing a Y tap draws the next pinned gun once"));
  Key(4.88f,EKeys::Q,.23f);
  if(At(5.04f))Check(P.Equipped==0&&F.Ammo==9&&Q.Remember==1,TEXT("Q while held still cycles pinned pair"));
  if(At(5.19f)){F.Reload=1.2f;F.Heal=7;F.Pulse=6;}
@@ -128,8 +132,11 @@ void FluxQuickdrawTrial(AField& F,float Previous)
  if(At(9.55f))Check(!F.Menu&&P.Equipped==0&&Q.Remember==1&&F.Ammo==9,TEXT("Previous gun recalls stored magazine"));
  Key(9.69f,EKeys::MiddleMouseButton);
  Key(9.93f,EKeys::Two);
+ Key(10.01f,EKeys::RightShift,.37f);
  Key(10.13f,EKeys::LeftMouseButton,.25f);
+ if(At(10.29f))Check(Q.Blocked(EKeys::RightShift)&&!Q.Blocked(EKeys::LeftShift),TEXT("wheel latches only the held sprint key"));
  if(At(10.28f))Check(!Q.Active&&!F.Menu&&P.Equipped==1&&F.Ammo==Drawn&&Q.Blocked(EKeys::LeftMouseButton),TEXT("Mouse click commits without ammo gain and latches down"));
+ if(At(10.49f))Check(!Q.Blocked(EKeys::RightShift),TEXT("right Shift rearms after release"));
  Key(10.53f,EKeys::V);
  Key(10.73f,EKeys::One);
  Key(10.94f,EKeys::Gamepad_FaceButton_Right);Key(10.94f,EKeys::Gamepad_FaceButton_Bottom);
@@ -142,9 +149,53 @@ void FluxQuickdrawTrial(AField& F,float Previous)
  Key(12.13f,EKeys::C);
  if(At(12.31f))Check(Q.Active&&Q.Setup&&!P.QuickEnabled&&P.QuickId(1)==1,TEXT("Keyboard opts out without erasing assignments"));
  Key(12.43f,EKeys::Escape);Key(12.66f,EKeys::Escape);Key(12.89f,EKeys::Tab);
- Key(13.15f,EKeys::Gamepad_RightThumbstick);
- if(At(13.39f)){
-  Check(!Q.Active&&F.HeroPage&&F.Menu&&P.QuickId(0)==0&&P.QuickId(1)==1&&P.Owned.Num()==6,TEXT("Opt-out immediately restores original R3 shortcut"));
+ // Exercise the saved melee binding through the locker. Only R3 is borrowed
+ // by the wheel, and the normal action must come back on the very next press.
+ if(At(13.07f)){
+  Check(!F.Menu&&!F.HeroPage&&!Q.Active&&!P.QuickEnabled,TEXT("Leaving setup with Quickdraw disabled"));
+  PriorStrikes=F.Blades.Serial;
+ }
+ auto Strike=[&](int Layout,int Count,const TCHAR* Label){
+  Check(!Q.Active&&!F.Menu&&!F.HeroPage&&!P.QuickEnabled&&P.Edges.Layout==Layout&&F.Blades.Active()&&
+   F.Blades.Serial==PriorStrikes+Count&&P.Equipped==1&&F.Ammo==Drawn,Label);
+ };
+ Key(13.15f,Stick);
+ if(At(13.30f))Strike(0,1,TEXT("Opt-out immediately restores R3 melee without spending ammo"));
+ Key(13.90f,West);
+ if(At(14.05f))Check(F.Menu&&F.HeroPage&&!Q.Active,TEXT("D-pad left still opens Crew after opt-out"));
+ Key(14.16f,Stick);Key(14.39f,Back);
+ Key(14.65f,EKeys::B);Key(14.88f,Stick);Key(15.14f,Back);
+ Key(15.38f,Stick);
+ if(At(15.55f))Check(P.Edges.Layout==1&&F.Menu&&F.HeroPage&&!Q.Active,TEXT("D-pad melee layout restores R3 Crew"));
+ Key(15.68f,Stick);Key(15.90f,Back);
+ Key(16.14f,West);
+ if(At(16.30f))Strike(1,2,TEXT("D-pad left strikes in the alternate layout"));
+ Key(17.01f,EKeys::B);Key(17.25f,Stick);Key(17.48f,Back);
+ if(At(18.78f))Check(P.Edges.Layout==2&&!F.Menu&&F.Pulse<=0,TEXT("Nova has naturally recovered before R3 test"));
+ Key(18.94f,Stick);
+ if(At(19.11f))Check(!F.Menu&&!Q.Active&&!F.Blades.Active()&&F.Pulse>0,TEXT("RB melee layout restores R3 Nova"));
+ Key(19.36f,EKeys::Gamepad_RightShoulder);
+ if(At(19.51f))Strike(2,3,TEXT("RB strikes during Nova cooldown"));
+ // Verify actual character movement and priority when aiming.
+ if(At(20.05f)){
+  WalkSpeed=F.GetCharacterMovement()->MaxWalkSpeed;
+  Q.TrialModifiers=true;
+ }
+ Key(20.15f,EKeys::RightShift,.73f);
+ if(At(20.36f)){
+  RightSprint=F.GetCharacterMovement()->MaxWalkSpeed;
+  Check(WalkSpeed>0&&RightSprint>WalkSpeed*1.45f,TEXT("right Shift engages sprint"));
+ }
+ Key(20.43f,EKeys::RightMouseButton,.25f);
+ if(At(20.59f))Check(F.Aim>.4f&&F.GetCharacterMovement()->MaxWalkSpeed<=WalkSpeed*1.01f,
+  TEXT("aim overrides right Shift sprint"));
+ Key(21.14f,EKeys::LeftShift,.23f);
+ if(At(21.29f))Check(FMath::IsNearlyEqual(F.GetCharacterMovement()->MaxWalkSpeed,RightSprint,.1f),
+  TEXT("both Shift keys give the same movement"));
+ if(At(21.44f))Q.TrialModifiers=false;
+ Key(21.52f,West);
+ if(At(21.72f)){
+  Check(!Q.Active&&F.HeroPage&&F.Menu&&P.QuickId(0)==0&&P.QuickId(1)==1&&P.Owned.Num()==6,TEXT("Crew, slots and weapons survive all three layouts"));
   Stop(!Gallery||Views==4);
  }
 }

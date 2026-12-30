@@ -56,14 +56,32 @@ void FLoadoutMenu::Compare(AField& F,const FFluxPreset& B)
   for(int I=0;I<3;++I)Diff(TEXT("Spell Loom"),I==0?TEXT("Anchor"):I==1?TEXT("Shot"):TEXT("Effect"),
    FSpellLoom::Piece(I,SpellLoom::Piece(From,I)),FSpellLoom::Piece(I,SpellLoom::Piece(To,I)));
  }
+ {
+  auto Study=[](const UFluxSave& S,int Step)->FString{
+   const int Page=FluxFieldcraft::PageOf(S.FieldStudy.Word(S.Bench.Loan));
+   if(Page<0)return Step<0?TEXT("Off"):TEXT("-");
+   if(Step<0)return ANSI_TO_TCHAR(FluxFieldcraft::Names[Page]);
+   const int T=FluxFieldcraft::Tier(S.FieldStudy.Marks(Page,S.Bench.Loan));
+   if(Step>=T)return TEXT("Locked");
+   const int Node=Step*2+FluxFieldcraft::Pick(S.FieldStudy.Bits(Page,S.Bench.Loan),Step);
+   return ANSI_TO_TCHAR(FluxFieldcraft::Choices[Page][Node].Title);
+  };
+  Diff(TEXT("Fieldcraft"),TEXT("Reload"),Study(*Before,-1),Study(*D,-1));
+  for(int Step=0;Step<FluxFieldcraft::Depth;++Step)
+   Diff(TEXT("Fieldcraft"),ANSI_TO_TCHAR(FluxFieldcraft::Row[Step]),Study(*Before,Step),Study(*D,Step));
+ }
+ const int OldLegacy=Before->LegacyCode(B.Gun),NewLegacy=D->LegacyCode(B.Gun);
+ Diff(TEXT("Gun Legacy"),TEXT("Path"),ANSI_TO_TCHAR(GunLegacy::Name(OldLegacy)),ANSI_TO_TCHAR(GunLegacy::Name(NewLegacy)));
+ Diff(TEXT("Gun Legacy"),TEXT("Opener"),ANSI_TO_TCHAR(GunLegacy::Action(OldLegacy)),ANSI_TO_TCHAR(GunLegacy::Action(NewLegacy)));
+ Diff(TEXT("Gun Legacy"),TEXT("Finish"),ANSI_TO_TCHAR(GunLegacy::Finish(OldLegacy)),ANSI_TO_TCHAR(GunLegacy::Finish(NewLegacy)));
  if(F.Trek.Mode(F))Diff(TEXT("Expedition"),TEXT("Dash wake"),FWake::Name(Wakecraft::Worn(*Before)),FWake::Name(Wakecraft::Worn(*D)));
  for(int I=0;I<6;++I)Number(Crew::Name(B.Hero),Crew::Talent(B.Hero,I),Crew::Rank(Before,I),Crew::Rank(D,I));
  auto Side=[](int I){return I==1?TEXT("Left"):I==2?TEXT("Right"):TEXT("Standard");};
  for(int I=0;I<3;++I)
   Diff(Crew::Name(B.Hero),FString::Printf(TEXT("Advanced row %d"),I+1),Side(Crew::Choice(Before,I)),Side(Crew::Choice(D,I)));
- for(int I=0;I<3;++I){
-  const int H=B.Hero;
-  Diff(Crew::Name(H),I==0?TEXT("Opening"):I==1?TEXT("Style"):TEXT("Finish"),
+ for(int V=0;V<SlipPaths::Rows;++V){
+  const int H=B.Hero,I=SlipPaths::StageRow(V);
+  Diff(Crew::Name(H),I==0?TEXT("Opening"):I==1?TEXT("Style"):I==2?TEXT("Finish"):TEXT("Action"),
    FOperatorPaths::Choice(H,FOperatorPaths::Read(*Before,H),I),
    FOperatorPaths::Choice(H,FOperatorPaths::Read(*D,H),I));
  }
@@ -81,8 +99,13 @@ void FLoadoutMenu::Compare(AField& F,const FFluxPreset& B)
  for(int Socket=0;Socket<2;++Socket)
   Diff(TEXT("Prismforge"),Socket?TEXT("Coupler"):TEXT("Rail"),Prism::Name(Before->PrismPart(B.Gun,Socket)),Prism::Name(D->PrismPart(B.Gun,Socket)));
  for(int K:{B.First,B.Second}){
+  Diff(D->SpellName(K),TEXT("Verse"),ANSI_TO_TCHAR(FluxVerses::Option(K,Before->VerseChoice(K))),
+   ANSI_TO_TCHAR(FluxVerses::Option(K,D->VerseChoice(K))));
   Diff(D->SpellName(K),TEXT("Catalyst"),D->CatalystName(Before->Catalyst(K)),D->CatalystName(D->Catalyst(K)));
   for(int I=0;I<9;++I)Number(D->SpellName(K),D->SpellNode(K,I).Name,Before->SpellRank(K,I),D->SpellRank(K,I));
+  for(int I=0;I<SpellEvo::Nodes;++I)
+   Number(D->SpellName(K),ANSI_TO_TCHAR(SpellEvo::Choice(K,I).Name),
+    SpellEvo::Pick(Before->EvolutionCode(K),I),SpellEvo::Pick(D->EvolutionCode(K),I));
  }
 }
 
@@ -198,14 +221,14 @@ void FLoadoutMenu::Draw(AFluxHUD* HUD,const AField& F,UCanvas* Canvas)const
  if(!Details){
   auto Info=[](const UFluxSave& S,int I)->FString{
    switch(I){
-    case 0:return FString::Printf(TEXT("%s   /   %s"),Crew::Name(S.Hero),S.SpecName());
+    case 0:return FString::Printf(TEXT("%s   /   %s"),Crew::Name(S.Hero),*S.CallingName());
     case 1:return FString::Printf(TEXT("%s   /   %.0fs"),Crew::Power(S.Hero),Crew::Cooldown(&S));
     case 2:return FString::Printf(TEXT("%s   MK %d"),S.Gun().Name,S.GunLevel(S.Equipped));
     case 3:return S.AffixText(S.Equipped,true);
     case 4:return FString::Printf(TEXT("%.0f DPS   /   %.0f HP"),S.DPSFor(S.Equipped),S.MaxHP());
     case 5:case 6:{
      const int K=S.SpellSlot(I-5);
-     return FString::Printf(TEXT("%s   /   %s"),K==3?FCompanionMenu::FormName(S.WolfForm()):S.SpellName(K),S.CatalystName(S.Catalyst(K)));
+     return FString::Printf(TEXT("%s   /   %s"),*FluxVerses::Label(S,K),S.CatalystName(S.Catalyst(K)));
     }
     case 7:{const auto* R=ArcPair::Rule(S.SpellSlot(0),S.SpellSlot(1));return R?FString::Printf(TEXT("%s   %s"),R->Name,R->Effect):FString(TEXT("None"));}
     case 8:return S.RitualSlot>=0?S.RitualName(S.RitualSlot):TEXT("None");

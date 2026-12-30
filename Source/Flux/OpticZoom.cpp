@@ -1,6 +1,7 @@
 #include "OpticZoom.h"
 #include "Field.h"
 #include "OpticMount.h"
+#include "FluxGlassHUD.h"
 #include "Type.h"
 #include "AudioFX.h"
 #include "GameFramework/PlayerController.h"
@@ -28,10 +29,10 @@ void FOpticZoom::Step(AField& F,APlayerController& PC,int32 Family,float Degrees
     const bool Changed=Ring.Step(Dt,Allow,CanAdjust(Aiming,F.Aim,Toggle),Toggle,
         PC.WasInputKeyJustPressed(EKeys::MouseScrollUp),PC.WasInputKeyJustPressed(EKeys::MouseScrollDown));
     if(Changed)FluxSoundAtGain(F.GetWorld(),400,.57f);
-    const float Base=94.f-F.Aim*Degrees;
-    const double Factor=Ring.Ratio(FOpticMount::Group(Family),F.Aim);
-    View=float(Fov(Base,Factor));
-    Gain=AimGain(Base,View);
+    const int Preset=Allow&&F.P?FluxGlass::Selected(*F.P,F.P->Equipped):0;
+    const auto Camera=FluxGlass::Zoom(Preset,FOpticMount::Group(Family),Degrees,F.Aim,Ring);
+    View=float(Camera.Angle);
+    Gain=Camera.Gain;
 }
 
 FluxOptics::FReticle FOpticZoom::Read(const AField& F,AFluxHUD& HUD,UCanvas& Canvas)const
@@ -48,13 +49,16 @@ FluxOptics::FReticle FOpticZoom::Read(const AField& F,AFluxHUD& HUD,UCanvas& Can
 
 void FOpticZoom::Shade(const AField& F,UCanvas& Canvas,const FluxOptics::FReticle& Aim)const
 {
-    if(!Aim.Inside||FOpticMount::Group(Ring.Family)!=2)return;
+    if(!Aim.Inside)return;
+    const int Profile=F.P?FluxGlass::Safe(FluxGlass::Selected(*F.P,F.P->Equipped)):0;
+    if(Profile?FluxGlass::Objective(Profile).Shade<=0.:FOpticMount::Group(Ring.Family)!=2)return;
     // Tint the periphery from the projected bore outwards. This single
     // canvas batch sits behind damage warnings, objectives and hit markers.
     // The picture through the centre is always the live game camera.
-    const float Weight=float(Aim.Alpha*(.43+.31*Ring.Mix));
-    const FLinearColor Clear(.002f,.005f,.014f,0),Rim(.002f,.004f,.011f,Weight),
-        Corner(.001f,.003f,.008f,Weight*.83f);
+    const float Weight=float(Aim.Alpha*(Profile?FluxGlass::Objective(Profile).Shade*(.75+.36*Ring.Mix):.43+.31*Ring.Mix));
+    const bool Cool=Profile==FluxGlass::Nocturne;
+    const FLinearColor Clear(.002f,.005f,.014f,0),Rim(.002f,Cool?.16f:.004f,Cool?.21f:.011f,Weight),
+        Corner(.001f,Cool?.046f:.003f,Cool?.067f:.008f,Weight*.83f);
     const FVector2D At(Canvas.SizeX*.5,Canvas.SizeY*.5);
     const double Outer=At.Size()*1.025;
     const double Radius=Aim.Radius;
@@ -97,6 +101,7 @@ void FOpticZoom::Draw(AField& F,AFluxHUD& HUD,UCanvas& Canvas,const FluxOptics::
 {
     if(!Aim.Inside)return;
     const int32 Group=FOpticMount::Group(Ring.Family);
+    if(FluxGlass::Draw(F,HUD,Canvas,Aim,Group,View,Ring.Seconds))return;
     const float U=FMath::Min(Canvas.SizeX/1280.f,Canvas.SizeY/720.f);
     const float X=Canvas.SizeX*.5f,Y=Canvas.SizeY*.5f;
     const float Opacity=float(Aim.Alpha);
@@ -148,10 +153,11 @@ void FOpticZoom::Draw(AField& F,AFluxHUD& HUD,UCanvas& Canvas,const FluxOptics::
     HUD.DrawRect(Shadow,X-Mark,Y-Mark,Mark*2,Mark*2);
     HUD.DrawRect(Dot,X-Mark*.5f,Y-Mark*.5f,Mark,Mark);
     // Keep the reticle live while the lower callout is teaching a dodge.
-    if(Opacity<.85f||F.BossPact.Prompt(F)||(F.OutputCab.Applied.Compact&&Ring.Seconds<=0))return;
+    if(Opacity<.85f||Aim.HideReadout||F.BossPact.Prompt(F)||(F.OutputCab.Applied.Compact&&Ring.Seconds<=0))return;
     const bool Long=Ring.Seconds>0;
     const float W=(Long?180.f:137.f)*U;
-    const float Left=X+109.f*U,Top=Y+106.f*U;
+    const auto Offset=FluxGlass::Readout(X,Aim.Radius,U,W);
+    const float Left=X+float(Offset.X),Top=Y+float(Offset.Y);
     HUD.DrawRect(FLinearColor(.002f,.008f,.017f,.81f),Left,Top,W,26.f*U);
     HUD.DrawRect(Sign,Left,Top,3.f*U,26.f*U);
     const float Full=View;

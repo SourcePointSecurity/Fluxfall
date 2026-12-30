@@ -1,6 +1,6 @@
 # Prismforge • rounds 901–940
 
-[Open the fitting guide](../Docs/Handbook/Prismforge.md) · View the Unreal captures · [Inspect the Blender models](../Art/Prismforge.md)
+[Open the fitting guide](../Prismforge.md) · [View the Unreal captures](../Previews/Prismforge.md) · [Inspect the Blender models](../Art/Prismforge.md)
 
 These are development work packages. Multiple packages share integration builds and regression runs.
 

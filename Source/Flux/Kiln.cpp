@@ -71,7 +71,7 @@ float FKiln::Begin(AField& F,float Interval)
     const float Force=M==KilnFire::Bellows?.54f-.17f*Spin:M==KilnFire::Trident?.29f+.045f*Stage:
         M==KilnFire::Cleaver?1.27f:M==KilnFire::Pitch?.94f:Technique?1.22f:.83f;
     F.LineOps.Feedback(F,Force*.59f,Heavy?.109f:M==KilnFire::Trident?.037f:.056f,Heavy);
-    FluxSound(F.GetWorld(),72+Slot);
+    F.BenchFX.Report(F,72+Slot);
     F.Kick=FMath::Min(1.f,Force);
     F.Rebound=Force;
     F.BankSpeed+=Force*(M==KilnFire::Bellows&&Fired[Slot]%2? -16.f:24.f);

@@ -1,4 +1,5 @@
 #include "Resonance.h"
+#include "Counterpoint.h"
 #include "Field.h"
 
 namespace ArcPair {
@@ -52,15 +53,20 @@ const FRule* FMark::Apply(int32 Incoming,float Time){
 }
 
 void Trigger(AField& Field,FHostile& Enemy,int32 Incoming,float& Damage){
+ const int32 Opening=Enemy.Reaction.School;
  const auto* Result=Enemy.Reaction.Apply(Incoming,Field.Age);
- if(!Result)return;
+ if(!Result){
+  if(Enemy.Reaction.Until>Field.Age)Counterpoint::Mark(Field);
+  return;
+ }
  Damage*=Result->Multiplier;
  Enemy.Stun=FMath::Max(Enemy.Stun,Result->Stun*(Enemy.Boss()?.18f:1.f));
  const float Max=Field.P->MaxHP();
  Field.HP=FMath::Min(Max,Field.HP+Max*Result->Heal);
  Field.Shield=FMath::Max(Field.Shield,FMath::Min(Max*.5f,Field.Shield+Max*Result->Shield));
  Field.Magic.Mana=FMath::Min(Field.Magic.MaxMana,Field.Magic.Mana+Result->Mana);
- Field.Flare(Enemy.At(117),FLinearColor(2.4f,.53f,1.6f),113,.27f,1,3.2f);
+ if(!Counterpoint::React(Field,Enemy.At(117),Opening,Incoming))
+  Field.Flare(Enemy.At(117),FLinearColor(2.4f,.53f,1.6f),113,.27f,1,3.2f);
  Field.SpellNote=FString(Result->Name).ToUpper()+TEXT("   /   ")+Result->Effect;
  Field.SpellNoteTime=1.55f;
 }

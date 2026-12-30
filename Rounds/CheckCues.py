@@ -6,6 +6,12 @@ import numpy as np
 
 root=Path(__file__).resolve().parents[1]
 source=(root/'Source/Flux/AudioFX.cpp').read_text(encoding='utf-8-sig')
+if 'SoundCount=FluxAcoustic::Total' in source:
+    bank=(root/'Source/Flux/AcousticBank.h').read_text(encoding='utf-8-sig')
+    marker=re.search(r'constexpr\s+int\s+Total\s*=\s*(\d+)',bank)
+    if not marker:
+        raise RuntimeError('Review FluxAcoustic::Total in the game cue table.')
+    source=source.replace('SoundCount=FluxAcoustic::Total','SoundCount='+marker.group(1))
 match=re.search(r'SoundCount\s*=\s*(\d+),\s*Rate\s*=\s*(\d+)',source)
 if not match or 'NumChannels=1' not in source or '%02d.pcm' not in source:
     raise RuntimeError('Review the audio loader format before verifying these cues.')

@@ -4,7 +4,11 @@ import re,json
 root=Path(__file__).resolve().parents[1]
 def file(name):
     return (root/'Source/Flux'/name).read_text(encoding='utf-8-sig')
-s=file('Progress.cpp').replace('#include "AfterstormCatalog.inl"',file('AfterstormCatalog.inl'))
+s=file('Progress.cpp').replace('#include "AfterstormCatalog.inl"',file('AfterstormCatalog.inl')).replace('#include "HighwaterCatalog.inl"',file('HighwaterCatalog.inl')).replace('#include "ArchipelagoCatalog.inl"',file('ArchipelagoCatalog.inl')).replace('#include "ArchipelagoSigns.inl"',file('ArchipelagoSigns.inl'))
+for sub in ('ArsenalCatalog.inl','ArsenalSigns.inl'):
+    s=s.replace('#include "'+sub+'"',file(sub))
+from WeaponTriangles import pack,unpack
+import csv
 def block(src,k):
     return src.split(k,1)[1].split('{',1)[1].split('}',1)[0]
 def quoted(txt):return re.findall(r'TEXT\("([^"]+)"\)',txt)
@@ -34,19 +38,30 @@ quality=roll.split('const int32 Quality=')[1].split(';')[0]
 floor=roll.split('const int32 Floor=')[1].split(';')[0].replace('Gun(Pick).Unlock','g.level').replace('AuroraBook::Zone(Pick)>=0&&JourneyId==1','expedition&&g.dungeon>=0')
 assert 'Level/2' in roll and 'Elite?17:0' in roll and 'FMath::Min(30,Level/2)' in roll
 behaviors=quoted(block(s,'Behaviors[]'))
-assert len(models)==len(cats)==len(arts)==57 and len(terms)==len(targets)==55 and len(tiers)==16
-assert len(behaviors)==31 and models[22:]==['bullpup','breach','ion','harpoon','recurve','rampart','dynamo','skipper','cadence','bellows','cleaver','trident','pitch','duet','hailstone','shiver','diadem','sundog','chasm','bellvine','krait','bobbin','ratchet','accord','shrike','fanlight','tapper','stoker','longspur','cicada','tine','mainspring','turnstile','crosstie','palisade']
-assert len(catalog)==len(signs)==480
+assert len(models)==len(cats)==len(arts)==134 and len(terms)==len(targets)==85 and len(tiers)==16
+assert len(behaviors)==31 and models[22:67]==['bullpup','breach','ion','harpoon','recurve','rampart','dynamo','skipper','cadence','bellows','cleaver','trident','pitch','duet','hailstone','shiver','diadem','sundog','chasm','bellvine','krait','bobbin','ratchet','accord','shrike','fanlight','tapper','stoker','longspur','cicada','tine','mainspring','turnstile','crosstie','palisade','gannet','killick','snowline','thresher','fulmar','catspaw','polestar','cutwater','helmsman','shearwater']
+assert len(catalog)==len(signs)==1120
 after=file('AfterstormBook.h')
 styles=quoted(block(after.split(' TCHAR* Style(')[1],'Names[]'))
 effects=quoted(block(after.split(' TCHAR* Effect(')[1],'Help[]'))
 assert len(styles)==len(effects)==16 and 'Variant(Id)%4' in after
-assert len(set(cats))==41 and len(set(classes[i] for i in cats))==41
+assert len(set(cats))==118 and len(set(classes[i] for i in cats))==118
+high=quoted(block(file('HighwaterBook.h'),'Text[]'))
+assert len(high)==16
+isles=quoted(block(file('ArchipelagoBook.h'),'Text[]'))
+assert len(isles)==len(set(isles))==48
 growth=file('KilnGrowth.h')
 marks=numbers(block(growth,'int Steps[]'))
 assert marks==[0,5,20,60,150,360] and 'Lock=1.25f;' in growth
 assert 'Trigger==FullBurst||Trigger==Crowned||Trigger==FanLink||Trigger==Sixth||Trigger==Crossfire?2*Base:Base' in s
 assert len(set(g[0] for g in catalog))==len(set(g[0] for g in signs))==len(set(g[1:] for g in signs))==len(catalog)
+hints=quoted(file('ArsenalHints.inl'))
+fittings=[quoted(line) for line in file('ArsenalLabels.inl').splitlines() if 'TEXT(' in line]
+ledger=[x.split('//')[0].strip(' {},').split(',') for x in file('ArsenalRegister.inl').splitlines() if 'EPump::' in x]
+with (root/'Rounds/AtelierPlayback.tsv').open(encoding='utf8') as f:
+    actions=list(csv.DictReader(f,delimiter='\t'))
+assert len(actions)==len(hints)==560 and len(fittings)==len(ledger)==67
+assert len(classes)==137 and len(set(tuple(r[i] for i in [6,8,9]) for r in ledger))==67
 guns=[]
 for i,(name,data) in enumerate(catalog):
     m,hit,rate,spread,reload,mag,pellets,level=map(lambda t:float(t.strip().rstrip('f')),data.split(','))
@@ -60,7 +75,35 @@ for i,(name,data) in enumerate(catalog):
         j=dungeon*2
         meta.update(site=sites[dungeon],perk=terms_by_site[j+1],effect=effects_by_site[j+1],second=terms_by_site[j],upgrade=effects_by_site[j])
     behavior=behaviors[m-22] if 22<=m<53 else ""
-    if i>=448:
+    if i>=560:
+        j=i-560
+        row=j//9 if j<216 else 24+(j-216)//8
+        variant=j-8*row-min(24,row)
+        assert m==67+row
+        label,prefix,idle,ready,flight=fittings[row]
+        d=ledger[row]
+        assert int(d[0])==row and int(d[3])==arts[m] and label==classes[cats[m]]
+        house=classes[65+int(d[2])]
+        record=actions[j]
+        seq=record['string']
+        assert (i,int(mag),int(level))==tuple(int(record[k]) for k in ('id','capacity','gate'))
+        assert len(seq)==mag and seq.index('1')+1==int(record['first']) and seq.count('1')==int(record['procs'])
+        assert abs(float(record['seconds'])*float(record['woven'])-float(record['power']))<.001
+        meta.update(style=label,tune=variant,house=house,idle=idle,ready=ready,flight=flight,
+                    effect=d[9].split('::')[1],motion=d[10].split('::')[1],pulse=d[6].split('::')[1],
+                    technique={k:round(float(record[k]),5) for k in ('base','woven','seconds','power','prime','critical','finish')},seq=seq)
+        behavior=hints[j]
+    elif i>=512:
+        assert m==61+(i-512)//8
+        tune=(i-512)%4
+        meta.update(style=models[m].title(),tune=tune)
+        behavior=isles[i-512]
+    elif i>=480:
+        assert m==57+(i-480)//8
+        tune=(i-480)%4
+        meta.update(style=models[m].title(),tune=tune)
+        behavior=high[4*(m-57)+tune]
+    elif i>=448:
         assert m==53+(i-448)//8
         tune=(i-448)%4
         key=4*(m-53)+tune
@@ -97,10 +140,12 @@ for name in models+['fanlight_sunspoke','stoker_counterflow','cicada_lockwing']:
         if not v:continue
         assert len(v)==12
         triangles.append([int(x) for x in v[:3]]+[round(x*100) for x in v[3:]])
-    meshes.append(triangles)
+    encoded=pack(triangles)
+    assert all(tuple(a)==b for a,b in zip(triangles,unpack(encoded),strict=True))
+    meshes.append(encoded)
 assert all(meshes)
 page="""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fluxfall · Afterstorm weapon archive</title>
+<title>Fluxfall · Highwater weapon archive</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:32px 5%;background:#07121d;color:#eaf1f5;font:16px system-ui;max-width:1610px;margin:auto}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}a,small,em{color:#52e6db;text-decoration:none;font-style:normal}small,em,header,nav,aside{font:bold 13px ui-monospace,Consolas,monospace;letter-spacing:.07em}h1{font-size:clamp(26px,4vw,52px);letter-spacing:-.04em;margin:12px 0 20px}header{border-bottom:1px solid #295064;padding:0 0 17px}nav{padding:20px 0;justify-content:left}input,select,button{border:1px solid #305066;background:#122537;color:#f4fafc;padding:11px 14px;border-radius:3px;font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffcc71}main{display:grid;grid-template-columns:minmax(278px,29%) 1fr;gap:26px}#rows{max-height:74vh;overflow:auto;scrollbar-color:#467083 #142435}#rows button{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;border:0;margin-bottom:3px;gap:8px}b{font-weight:680}#rows small{display:block;margin-top:5px;font-size:11px}#rows button:hover{background:#234056}#rows button[aria-current=true]{background:#55e1d8;color:#061927}#rows button[aria-current=true] small{color:#153b47}article{padding:22px 26px;background:#0e1e2c;border-top:3px solid #56dfd3;min-width:0;align-self:start}canvas{width:100%;height:auto;display:block;touch-action:none;cursor:grab;background:radial-gradient(ellipse at center,#536e81,#1d3549)}aside{color:#93b1c5;margin:10px 0 16px;font-size:12px}#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:9px}#stats div{background:#192e41;padding:12px 9px}#stats small{font-size:10px}strong{font-size:20px;display:block}#sign{color:#ffca70;font-size:22px}section{border-top:1px solid #295064;margin-top:19px;padding-top:16px}p{line-height:1.55;margin:12px 0}footer{color:#aac0d0;font-size:13px;margin-top:16px}#count{margin-left:auto}@media(max-width:760px){main{grid-template-columns:1fr}#rows{max-height:185px}article{padding:14px}body{padding:18px 3%}}
 #dungeon{margin:15px 0;background:linear-gradient(114deg,#233543,#111e35);border-left:4px solid #ffc06a;padding:14px 18px;line-height:1.5}
@@ -118,15 +163,23 @@ label{display:inline-flex;align-items:center;gap:6px}input[type=checkbox]{accent
 #switchTemper:disabled{color:#95a7b9;background:#192932}#temper p{line-height:1.5}
 [hidden]{display:none!important}nav{flex-wrap:wrap}
 @media(max-width:760px){header,.line{flex-wrap:wrap;gap:10px}#compare button{white-space:normal}}
+#cycle{padding:17px;background:linear-gradient(115deg,#122b3d,#15263a);border-left:3px solid #ffc974;margin:4px 0 14px;line-height:1.5}
+#cycle summary{color:#a6c3cc;font-size:14px;cursor:pointer}#cartridges{display:flex;gap:2px;height:15px;margin:13px 0}#cartridges i{flex:1;background:#486477;border-radius:2px}#cartridges i.hot{background:#ffc974}#atHit{font-size:14px;color:#d0eaf3;margin:8px 0}
 </style>
-<header><span>FLUXFALL　 /　 <em>AFTERSTORM</em></span><span>WEAPON ARCHIVE　 /　 480 WEAPONS</span></header>
-<nav><input type="search" id="q" placeholder="Gun, trim, skill or trigger" aria-label="Search weapons"><select id="cls" aria-label="Weapon class"></select><select id="sort" aria-label="Sort"><option>Unlock level</option><option>Fire rate</option><option>Damage per shot</option><option>Magazine</option><option>Sustained DPS</option><option>Ideal DPS</option></select><label><input type="checkbox" id="newOnly"> Vector</label><label><input type="checkbox" id="kilnOnly"> Kiln</label><label><input type="checkbox" id="glassOnly"> Glassworks</label><label><input type="checkbox" id="starOnly"> Lodestar</label><label><input type="checkbox" id="brassOnly"> Brassline</label><label><input type="checkbox" id="auroraOnly"> Aurora</label><label><input type="checkbox" id="afterOnly"> Afterstorm</label><label><input type="checkbox" id="vaultOnly"> Dungeon rewards</label><button id="reset" hidden>Reset filters</button><small id="count"></small></nav>
+<header><span>FLUXFALL　 /　 <em>HIGHWATER</em></span><span>WEAPON ARCHIVE　 /　 1,120 WEAPONS</span></header>
+<nav><input type="search" id="q" placeholder="Gun, trim, skill or trigger" aria-label="Search weapons"><select id="cls" aria-label="Weapon class"></select><select id="sort" aria-label="Sort"><option>Unlock level</option><option>Fire rate</option><option>Damage per shot</option><option>Magazine</option><option>Sustained DPS</option><option>Ideal DPS</option></select><label><input type="checkbox" id="newOnly"> Vector</label><label><input type="checkbox" id="kilnOnly"> Kiln</label><label><input type="checkbox" id="glassOnly"> Glassworks</label><label><input type="checkbox" id="starOnly"> Lodestar</label><label><input type="checkbox" id="brassOnly"> Brassline</label><label><input type="checkbox" id="auroraOnly"> Aurora</label><label><input type="checkbox" id="afterOnly"> Afterstorm</label><label><input type="checkbox" id="highOnly"> Highwater</label><label><input type="checkbox" id="isleOnly"> Archipelago</label><label><input type="checkbox" id="atelierOnly"> Atelier</label><select id="house" aria-label="Atelier foundry"><option value="">All foundries</option></select><label><input type="checkbox" id="vaultOnly"> Dungeon rewards</label><button id="reset" hidden>Reset filters</button><small id="count"></small></nav>
 <div class="line" style="margin-bottom:16px;justify-content:flex-start"><small>LOOT PLANNER</small><label>Level <input type="number" id="level" value="30" min="1" max="99999" step="1" aria-label="Operator level"></label>
 <label><input type="checkbox" id="elite"> Elite roll</label><label><input type="checkbox" id="expedition"> PvE Expedition</label><label><input type="checkbox" id="eligible"> Hide locked</label></div>
 <main><div id="rows"></div><article><div class="line"><small id="type"></small><small id="lvl"></small></div><h1 id="name"></h1><strong id="behavior" style="color:#4acfc7"></strong>
 <canvas id="stage" width="1000" height="370" tabindex="0" aria-label="3D gun model. Rotate with arrow keys."></canvas>
 <aside>DRAG OR USE ARROWS TO ROTATE　 /　 DOUBLE CLICK TO RESET</aside><div id="stats"></div><p id="sustain" style="color:#add6ee"></p>
 <p id="technique"></p>
+<div id="cycle" hidden>
+ <div class="line"><small id="flow"></small><b id="flight"></b></div>
+ <div id="cartridges" role="img"></div><div id="pace"></div>
+ <p id="atHit"></p>
+ <details><summary>How to read a magazine</summary><p>Gold rounds land a technique. Compare a steady burst with the movement, aiming or timing shown above. The 120 Hz simulation includes preparation, full pellet contact and reload. It leaves out secondary targets, bonus headshot damage, gear and refunds. A low DPS technique can still pierce cover lanes, control a crowd or save ammo.</p></details>
+</div>
 <section id="dungeon" hidden aria-label="Dungeon reward preview">
 <small>EXPEDITION   /   DUNGEON WEAPON</small>
 <p><strong id="site"></strong> &nbsp; <span id="place"></span></p>
@@ -160,13 +213,36 @@ label{display:inline-flex;align-items:center;gap:6px}input[type=checkbox]{accent
 </section>
 <section><small>RARITY ON DROP</small>
 <p id="forecast" aria-live="polite"></p><div id="meter" aria-hidden="true"></div><div id="odds"></div><p id="advice"></p>
-<footer>Odds apply once this gun has been selected for a drop. Duplicates preserve any higher rarity you already own. Gear caches, beacons, gold hunts, bosses and chapter rewards use elite rolls. Reserve a weapon on the elite request board in the Armory. Elite rolls introduce missing eligible Breakline families first, then crossbows, slugs, charge coils and bank discs in that order. Any model you already own counts. An eligible request takes precedence over an unclaimed Kiln or Glassworks discovery. Other elite discoveries introduce missing Kiln models, then Duet, Hailstone, Shiver, Diadem, Sundog, Chasm, Bellvine, Krait, Bobbin, Ratchet, Accord and Shrike, followed by Aurora and Afterstorm families in catalog order, leaving duplicate rolls intact. Every third drop position also gives a regular discovery priority for the first missing eligible Lodestar family. After the starter drop, positions 6, 11, 16 and so on also prioritize new Brassline families on regular discoveries, skipping Lodestar positions. On a new regular drop after the starter, Aurora reserves positions 2, 7 and 13 in each block of 15. Afterstorm uses 4 and 14 to introduce Mainspring, Turnstile, Palisade and Crosstie in that order as levels allow. Special reward floors are excluded from these odds. If just one eligible gun remains undiscovered, the next elite roll grants it.</footer></section>
-<footer>Stats use the base model before rolls, training or operator bonuses. Sustained DPS includes reload time. Afterstorm uses a full magazine fired from the hip with no stored wind or stance change. Damage and RPM in the stat row are catalog values. Both projections count gold chambers, the Cold bore opener, Line drive cadence and Flare hip damage. Ideal DPS holds full wind on Mainspring, picks the faster damage cycle for Turnstile and primes Fold by changing stance before each volley. All nine Palisade pellets hit. Ideal DPS models Kiln, Glassworks, Lodestar, Brassline and Aurora techniques. Aurora assumes an aimed opening, repeated pumps, one release every eight heat shots, successful lever returns, tracking a ground target and complete pairs. Secondary hits and optional perks are excluded except for Counterflow’s extra stored pulse. Sundog fan shards strike other targets. The perfect Chasm pair assumes a 0.50 s hold. Bellvine ideal includes the bloom on a surviving direct target. Krait uses continuous central hits without pausing for arcs. Bobbin assumes linked hits, Ratchet alternates pellet and primed slug, Accord holds a boss for the eighth-hit transfer and Shrike assumes full direct splash. Older families use base DPS for both. Technique projections assume ideal timing and a single target, excluding signatures, armor, crits, secondary enemies, chain damage and misses. Shiver ideal DPS includes its 0.48 s hold per fan and delayed shatter on surviving targets. Burst RPM is the average cadence. Beam damage excludes sustained fire. Hailstone splash excludes its direct target. A drop level marks eligibility. Tuning is a preview. No save files are read or changed. Guns in a family share a Blender model.</footer></article></main>
+<footer>Odds apply once this gun has been selected for a drop. Duplicates preserve any higher rarity you already own. Gear caches, beacons, gold hunts, bosses and chapter rewards use elite rolls. Reserve a weapon on the elite request board in the Armory. Elite rolls introduce missing eligible Breakline families first, then crossbows, slugs, charge coils and bank discs in that order. Any model you already own counts. An eligible request takes precedence over an unclaimed Kiln or Glassworks discovery. Other elite discoveries introduce missing Kiln models, then Duet, Hailstone, Shiver, Diadem, Sundog, Chasm, Bellvine, Krait, Bobbin, Ratchet, Accord and Shrike, followed by Aurora, Afterstorm, Highwater and Archipelago families in catalog order, leaving duplicate rolls intact. Every third drop position also gives a regular discovery priority for the first missing eligible Lodestar family. After the starter drop, positions 6, 11, 16 and so on also prioritize new Brassline families on regular discoveries, skipping Lodestar positions. On a new regular drop after the starter, Aurora reserves positions 2, 7 and 13 in each block of 15. Afterstorm uses 4 and 14 to introduce Mainspring, Turnstile, Palisade and Crosstie in that order as levels allow. Highwater reserves positions 5 and 10 under the same conditions. Archipelago looks for a missing family at position 8 of each 15 when the same rules apply. Special reward floors are excluded from these odds. If just one eligible gun remains undiscovered, the next elite roll grants it.</footer></section>
+<footer>Stats use the base model before rolls, training or operator bonuses. Sustained DPS includes reload time. For the five Atelier foundries, the ideal column uses the better of the two measured rhythms. Afterstorm uses a full magazine fired from the hip with no stored wind or stance change. Damage and RPM in the stat row are catalog values. Both projections count gold chambers, the Cold bore opener, Line drive cadence and Flare hip damage. Ideal DPS holds full wind on Mainspring, picks the faster damage cycle for Turnstile and primes Fold by changing stance before each volley. All nine Palisade pellets hit. Highwater base DPS uses unprimed damage. Archipelago compares a steady magazine with a technique cycle. Both include normal Fulmar triples. Ideal cycles switch Catspaw targets, rest Polestar between shots, link Cutwater stances, vent Helmsman or switch from aimed Shearwater bolts to all three hip tines. These estimates count one foe per shot and exclude critical hits. Its ideal DPS assumes body hits, full contact, repeated discharges, an aimed Killick and a fully drawn Snowline after each reload. Ideal DPS models Kiln, Glassworks, Lodestar, Brassline and Aurora techniques. Aurora assumes an aimed opening, repeated pumps, one release every eight heat shots, successful lever returns, tracking a ground target and complete pairs. Secondary hits and optional perks are excluded except for Counterflow’s extra stored pulse. Sundog fan shards strike other targets. The perfect Chasm pair assumes a 0.50 s hold. Bellvine ideal includes the bloom on a surviving direct target. Krait uses continuous central hits without pausing for arcs. Bobbin assumes linked hits, Ratchet alternates pellet and primed slug, Accord holds a boss for the eighth-hit transfer and Shrike assumes full direct splash. Older families use base DPS for both. Technique projections assume ideal timing and a single target, excluding signatures, armor, crits, secondary enemies, chain damage and misses. Shiver ideal DPS includes its 0.48 s hold per fan and delayed shatter on surviving targets. Burst RPM is the average cadence. Beam damage excludes sustained fire. Hailstone splash excludes its direct target. A drop level marks eligibility. Tuning is a preview. No save files are read or changed. Guns in a family share a Blender model.</footer></article></main>
 <script>
-const guns=GUNDATA,parts=MESHDATA,tiers=TIERDATA,el=k=>document.getElementById(k);
-let chosen=400,yaw=-.27,tilt=.12;
+const guns=GUNDATA,packed=MESHDATA,tiers=TIERDATA,el=k=>document.getElementById(k);
+// Decode one indexed model when selected. Keep just the three most recent turns.
+const parts=[],cache=new Map();
+function meshAt(id){
+ if(cache.has(id))return cache.get(id);
+ const raw=atob(packed[id]),bytes=new Uint8Array(raw.length);
+ for(let n=0;n<raw.length;n++)bytes[n]=raw.charCodeAt(n);
+ const dv=new DataView(bytes.buffer),n=dv.getUint32(0,true),mesh=[];
+ for(let i=4+n*6;i<bytes.length;i+=9){
+  const t=[bytes[i],bytes[i+1],bytes[i+2]];
+  for(let j=i+3;j<i+9;j+=2){
+   const k=4+dv.getUint16(j,true)*6;
+   t.push(dv.getInt16(k,true),dv.getInt16(k+2,true),dv.getInt16(k+4,true));
+  }
+  mesh.push(t);
+ }
+ if(cache.size===3)cache.delete(cache.keys().next().value);
+ cache.set(id,mesh);return mesh;
+}
+packed.forEach((_,id)=>Object.defineProperty(parts,id,{get:()=>meshAt(id)}));
+let chosen=560,yaw=-.27,tilt=.12;
 const stage=el('stage'),ctx=stage.getContext('2d'),W=stage.width,H=stage.height;
+let lastView='';
 function draw(){
+ const key=[guns[chosen].art,yaw,tilt].join(',');
+ if(lastView===key)return;
+ lastView=key;
  const mesh=parts[guns[chosen].art],c=Math.cos(yaw),s=Math.sin(yaw),v=Math.cos(tilt),u=Math.sin(tilt);
  let lo=Infinity,hi=-Infinity,bot=Infinity,top=-Infinity;
  let triangles=mesh.map(t=>{
@@ -208,6 +284,40 @@ function compare(){
  ref===g?ref.name+' is your reference. Pick a different weapon to compare.':
  'Against '+ref.name+' · '+delta(gap(false))+' base DPS · '+delta(gap(true))+' ideal DPS · '+delta(g.mag-ref.mag)+' ammo · '+delta((g.reload-ref.reload)*1000)+' ms reload';
  const h=g.hit,p=g.period;
+ el('cycle').hidden=!g.technique;
+ if(g.technique){
+  const t=g.technique,n=g.seq.split('1').length-1,first=g.seq.indexOf('1')+1;
+  el('technique').textContent=g.house+'  /  '+g.motion+' action · '+g.flight+' · '+g.effect.toLowerCase();
+  el('flow').textContent=g.idle+'   →   '+g.ready;
+  el('flight').textContent=n+' of '+g.mag+' empowered';
+  el('cartridges').innerHTML=Array.from(g.seq,c=>c==='1'?'<i class="hot"></i>':'<i></i>').join('');
+  el('cartridges').setAttribute('aria-label','Technique on rounds '+Array.from(g.seq,(c,i)=>c==='1'?i+1:0).filter(Boolean).join(', '));
+  el('pace').textContent='First payoff on round '+first+'  ·  '+Math.round(t.power)+' damage in '+t.seconds.toFixed(2)+' s';
+  el('atHit').textContent='Full technique contact  '+t.prime.toFixed(1)+(t.critical>t.prime?'   /   Precision  '+t.critical.toFixed(1):'')+(t.finish>t.prime?'   /   Execute  '+t.finish.toFixed(1):'')+(t.woven<t.base?'   ·   Steady fire wins on single-target DPS.':'');
+  return;
+ }
+ if(g.m>=61){
+  const k=g.tune,third=h*(k===2?1.56:1.30),rail=h*(k===2?1.73:1.49),linked=k===2?1.54:1.31;
+  el('technique').textContent=[
+   'Three-round string '+(2*h+third).toFixed(1)+' to one foe. The third shot reaches '+(k===0?'three':'two')+' in a line.',
+   'Switching foes hits for '+(h*(k===2?1.64:1.45)).toFixed(1)+' damage. A miss does not extend your window.',
+   'Charged rail '+rail.toFixed(1)+' damage with no spread. Release the trigger for '+(k===1?'0.55':'0.75')+' s.',
+   'Linked fan '+(h*7*linked).toFixed(1)+' with all seven hits. Linked slug '+(h*6.05*linked).toFixed(1)+' damage.',
+   (k===0?'Five':'Four')+' hot rounds at '+(h*(k===2?1.56:1.36)).toFixed(1)+' damage each.'+(g.id>=548?' Each pierces one more foe.':''),
+   'Aimed skewer '+(h*2.42).toFixed(1)+' on the first foe. Hip trident '+(h*(k===2?3.50:3)).toFixed(1)+' with all three tines.'
+  ][g.m-61];
+  return;
+ }
+ if(g.m>=57){
+  const k=g.tune;
+  el('technique').textContent=[
+   'Primed shot '+(h*1.23).toFixed(1)+' plus up to two arcs of '+(h*1.23*(k===2?.94:.70)).toFixed(1)+' within '+(k===0?'8.65':'6.50')+' m.',
+   'Anchor burst '+(h*(k===0?1.92:1.64)).toFixed(1)+' on body hit. Splashes up to three targets within '+(k===2?'5.40':'3.65')+' m.',
+   'Lance '+(h*(k===3?1.67:1.46)).toFixed(1)+'. Second and third hits retain '+(k===2?'91% and 79%':'74% and 54%')+'. Chill lasts '+(k===0?'0.68':'0.42')+' s on non-bosses.',
+   'Primed salvo '+(h*g.pellets*(k===2?1.45:1.30)).toFixed(1)+' with all pellets. Quarter spread for '+(k===3?'5':'2.4')+' s or until fired.'
+  ][g.m-57];
+  return;
+ }
  if(g.m>=53){
   el('technique').textContent=stormTechnique(g);
   return;
@@ -279,8 +389,51 @@ function stormTechnique(g){
  if(g.m===55)return 'Opening hit · '+(peak.hit*(k===2?1.24:1)).toFixed(1)+' at '+rate(peak)+'. Second and third targets take '+(k===0?'84% and 63%':'67% and 46%')+' of the shot.';
  return 'Nine pellets · '+peak.hit.toFixed(1)+' total on '+(k===3?'a primed volley.':'a full hip hit.');
 }
+// One-magazine estimates. Breakpoint jumps are intentional. A partial last
+// string never gets a free finisher, surge, linked opener or steam reserve.
+function isleCycle(g,perfect=false){
+ const n=g.mag,k=g.tune;
+ let hit=n,period=n*g.period;
+ if(g.m===61){
+  const finish=Math.floor(n/3);
+  hit+=finish*(k===2?.56:.30);
+  period=g.period*((n-finish)*.665+finish*(k===1?1.35:1.67));
+ }else if(perfect){
+  if(g.m===62)hit+=(n-1)*(k===2?.64:.45);
+  if(g.m===63){
+   const draw=k===1?.55:.75;
+   period=draw+(n-1)*Math.max(g.period,draw)+g.period;
+   hit=n*(k===2?1.73:1.49);
+  }
+  if(g.m===65){
+   const bank=k===1?5:7,steam=k===0?5:4;
+   let hot=0,vents=0;
+   for(let i=bank;i<n;i+=bank+steam){vents++;hot+=Math.min(steam,n-i);}
+   hit+=hot*(k===2?.56:.36);
+   period+=Math.max(0,.13-g.period)*vents-.17*g.period*hot;
+  }
+  if(g.m===66)hit=n*(k===2?3.50:3);
+ }
+ if(g.m===66&&!perfect)hit=n*2.42;
+ if(g.m===64){
+  const pairs=Math.floor(n/2);
+  hit=perfect?7+((n-pairs-1)*7+pairs*6.05)*(k===2?1.54:1.31):n*7;
+ }
+ return g.hit*hit/(g.reload+period);
+}
 function sustained(g,perfect=false){
- if(g.m>=53){
+ if(g.technique)return perfect?Math.max(g.technique.base,g.technique.woven):g.technique.base;
+ if(g.m>=61)return isleCycle(g,perfect);
+ if(perfect&&g.m>=57){
+  const n=g.mag,k=g.tune;
+  let extra=0,period=g.period,draw=0;
+  if(g.m===57)extra=.23*Math.floor(n/(k===1?4:5));
+  if(g.m===58){extra=(k===0?.92:.64)*Math.floor(n/2);period*=.935;}
+  if(g.m===59){extra=(k===3?.67:.46)*n;draw=k===1?.4:.6;period=Math.max(period,draw);}
+  if(g.m===60)extra=(k===2?.45:.30)*Math.floor(n/2);
+  return g.hit*g.pellets*(n+extra)/(g.reload+n*period+draw);
+ }
+ if(g.m>=53&&g.m<57){
   const hip=stormCycle(g,false,perfect).dps;
   return perfect&&g.m===54?Math.max(hip,stormCycle(g,true).dps):hip;
  }
@@ -361,11 +514,34 @@ function signature(){
  'After landing a hit, hold aim for 60 percent of the lever cycle. Your next shot gets the bonus. A miss resets the chain.',
  'Stay on one target for four consecutive hits within 0.72 seconds of each other. Flyers count twice. A miss or changing victims resets the lock.',
  'Tap to commit two rounds. Land both for a stronger second hit that arcs to a visible neighbor. Swapping ends the pair.'][g.m-26];
- el('method').textContent=g.m>=53?[
+ const notes={
+  Pierce:'Line up three targets. Each follow-through loses some power.',
+  Chain:'Tag the nearest foe in a cluster. A live arc can jump to two more foes.',
+  Blast:'Prime before the crowd closes. A blast can hit up to three nearby foes.',
+  Freeze:'Use the freeze to hold a charging enemy in place for a follow-up shot. Bosses resist it.',
+  Scorch:'The hit leaves a burn on ordinary enemies for 1.46 seconds. A stronger burn takes over.',
+  Quick:'After a successful technique, the next shot can leave 40% sooner.',
+  Needle:'Tighten the pattern for a precision hit. A critical technique carries extra power.',
+  Return:'Score a technique to feed a round back into the magazine. Low-ammo variants refund only once.',
+  Stagger:'A short stagger on ordinary enemies gives you room to reposition between shots.',
+  Execute:'Spend the prepared round on a wounded foe for a stronger finishing hit.',
+  Surge:'The prepared hit gains extra direct power. Save it for a clear sightline.'
+ };
+ el('method').textContent=g.technique?g.idle+' → '+g.ready+'. '+notes[g.effect]+(g.tune===8&&g.effect!=='Blast'?' This variant chains to as many as three nearby foes.':''):g.m>=53?[
   'Move sideways until charged. Full wind holds down to 60% energy. Each shot spends 4.5% of the meter.',
   'Every sixth round is gold. Reloading starts the count again. Last word also charges the final round, once.',
   'Pierce into a second target or score an aimed critical hit.'+(g.tune===2?' The first shot from a full magazine also qualifies.':''),
-  'Finish aiming for a center hit or fire from the hip for an outer pellet hit.'+(g.tune===3?' Switch fully between the two to prime one volley for 1.35 s.':'')
+  'Finish aiming for a center hit or fire from the hip for an outer pellet hit.'+(g.tune===3?' Switch fully between the two to prime one volley for 1.35 s.':''),
+  'Keep landing hits within 2.8 s. Crits count twice.'+(g.tune===3?' Aimed crits count three times.':'')+' The next hit after the meter fills spends the charge.',
+  'Mark a living target and hit it again to detonate within '+(g.tune===1?'4':'2')+' s.'+(g.tune===3?' A critical detonation hits at 2.12 times damage.':''),
+  'Hold aim until ICE LANCE. Line up three foes and fire. Firing spends the charge.',
+  'Connect with '+(g.tune===1?'four':'five')+' of nine pellets. Your next volley spends the charge and cannot prime itself.',
+  'Hold fire for a three-shot rhythm. Keep the gap under 0.56 s to finish the string. Stop after any round to save ammunition.',
+  'Hit a different enemy before the switch meter fades. Each contact restarts the '+(g.tune===1?'5':'3')+' s window.',
+  'Let go of fire until RAIL READY. You can aim or move during the rest. Firing spends the rail charge.',
+  'Land a hip shot and then aim fully for a linked slug, or reverse the order. Change stance after every hit within '+(g.tune===1?'5':'3')+' s.',
+  'Fire '+(g.tune===1?'five':'seven')+' ordinary shots. Lift the trigger for 0.13 s and spend your hot rounds within four seconds. Hot rounds cannot fuel a new vent.',
+  'Catch a foe with either side tine from the hip. When aiming, strike a weak point or a second target behind the first.'
  ][g.m-53]:tip||'';
  const mk=tiers[n-1],xp=10*(mk-1)*(mk+6),pts=artGates.filter(v=>mk>=v).length;
  el('route').textContent='At MK '+mk+' · '+xp.toLocaleString('en-US')+' total weapon XP · '+pts+' Weapon Arts points'+
@@ -452,31 +628,34 @@ function plan(){
 function show(g){
  chosen=g.id;el('behavior').textContent=g.behavior;el('type').textContent=(g.cls+'　 /　 '+g.tree+' arts').toUpperCase();el('name').textContent=g.name;el('lvl').textContent=expeditionMode()&&g.dungeon>=0?g.site:'LEVEL '+g.level;
  el('stats').innerHTML=[['DAMAGE',g.hit+(g.pellets>1?' × '+g.pellets:'')],['RPM',g.rpm],['MAG',g.mag],['RELOAD',g.reload+'s'],['SPREAD',g.spread+'°']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
- el('sustain').textContent='Sustained    '+Math.round(sustained(g))+' DPS'+(g.m>=30?'　 /　 Ideal technique    '+Math.round(sustained(g,true))+' DPS':'');
+ el('sustain').textContent='Sustained    '+Math.round(sustained(g))+' DPS'+(g.technique?'　 /　 Technique   '+Math.round(g.technique.woven)+' DPS':g.m>=30?'　 /　 Ideal technique    '+Math.round(sustained(g,true))+' DPS':'');
  el('marks').value=marksByGun.get(g.id)||0;
  compare();el('sign').textContent=g.sig;signature();plan();draw();
  for(let b of el('rows').children)b.setAttribute('aria-current',+b.value===chosen);
 }
 function filter(){
  let term=el('q').value.toLowerCase(),family=el('cls').value;
- let list=guns.filter(g=>(!el('eligible').checked||available(g,level()))&&(!el('newOnly').checked||(g.id>=152&&g.id<184))&&(!el('kilnOnly').checked||(g.id>=184&&g.id<224))&&(!el('glassOnly').checked||(g.id>=224&&g.id<272))&&(!el('starOnly').checked||(g.id>=272&&g.id<336))&&(!el('brassOnly').checked||(g.id>=336&&g.id<400))&&(!el('auroraOnly').checked||(g.id>=400&&g.id<448))&&(!el('afterOnly').checked||g.id>=448)&&(!el('vaultOnly').checked||g.dungeon>=0)&&(!family||family===g.cls)&&[g.name,g.sig,g.cls,g.behavior,g.a[0],g.b[0],g.tree,g.site,g.perk,g.second].join(' ').toLowerCase().includes(term));
+ let list=guns.filter(g=>(!el('eligible').checked||available(g,level()))&&(!el('newOnly').checked||(g.id>=152&&g.id<184))&&(!el('kilnOnly').checked||(g.id>=184&&g.id<224))&&(!el('glassOnly').checked||(g.id>=224&&g.id<272))&&(!el('starOnly').checked||(g.id>=272&&g.id<336))&&(!el('brassOnly').checked||(g.id>=336&&g.id<400))&&(!el('auroraOnly').checked||(g.id>=400&&g.id<448))&&(!el('afterOnly').checked||(g.id>=448&&g.id<480))&&(!el('highOnly').checked||(g.id>=480&&g.id<512))&&(!el('isleOnly').checked||(g.id>=512&&g.id<560))&&(!el('atelierOnly').checked||g.id>=560)&&(!el('house').value||el('house').value===g.house)&&(!el('vaultOnly').checked||g.dungeon>=0)&&(!family||family===g.cls)&&[g.name,g.sig,g.cls,g.behavior,g.a[0],g.b[0],g.tree,g.site,g.perk,g.second,g.house,g.ready,g.flight,g.effect,g.motion,g.idle].join(' ').toLowerCase().includes(term));
  let by=el('sort').selectedIndex,key=g=>[-g.level,g.rpm,g.hit*g.pellets,g.mag,sustained(g),sustained(g,true)][by];
  list.sort((a,b)=>key(b)-key(a));el('count').textContent=list.length+' MATCHES';el('rows').replaceChildren();
  for(let g of list){
    let b=document.createElement('button');b.value=g.id;b.innerHTML='<div><b>'+g.name+'</b><small>'+g.sig+'</small></div><small>'+(expeditionMode()&&g.dungeon>=0?(clears[g.dungeon]?'EARNED':'DUNGEON'):'LV '+g.level)+'</small>';b.onclick=()=>show(g);el('rows').append(b);
  }
  document.querySelector('article').hidden=!list.length;
- el('reset').hidden=!!list.length&&!term&&!family&&!el('eligible').checked&&!sets.some(k=>el(k).checked);
+ el('reset').hidden=!!list.length&&!term&&!family&&!el('house').value&&!el('eligible').checked&&!sets.some(k=>el(k).checked);
  if(list.length)show(list.find(g=>g.id===chosen)||list[0]);
 }
 el('cls').add(new Option('All classes',''));for(let c of new Set(guns.map(g=>g.cls)))el('cls').add(new Option(c,c));
 tiers.forEach((v,i)=>el('tier').add(new Option('T'+(i+1)+'　 MK '+v,i+1)));
 el('tier').onchange=el('tune').onchange=signature;for(let k of ['q','cls','sort','eligible'])el(k).oninput=filter;
-const sets=['newOnly','kilnOnly','glassOnly','starOnly','brassOnly','auroraOnly','afterOnly','vaultOnly'];
-for(const current of sets)el(current).oninput=()=>{if(el(current).checked)for(const other of sets)if(current!==other)el(other).checked=false;filter()};
+const sets=['newOnly','kilnOnly','glassOnly','starOnly','brassOnly','auroraOnly','afterOnly','highOnly','isleOnly','atelierOnly','vaultOnly'];
+for(const name of new Set(guns.map(g=>g.house).filter(Boolean)))el('house').add(new Option(name,name));
+el('house').value='';
+el('house').oninput=()=>{if(el('house').value)for(const other of sets)el(other).checked=other==='atelierOnly';filter()};
+for(const current of sets)el(current).oninput=()=>{el('house').value='';if(el(current).checked)for(const other of sets)if(current!==other)el(other).checked=false;filter()};
 el('expedition').oninput=filter;el('elite').oninput=plan;el('level').oninput=()=>el('eligible').checked?filter():plan();
 el('level').onchange=()=>{el('level').value=level()};
-el('reset').onclick=()=>{el('eligible').checked=el('newOnly').checked=el('kilnOnly').checked=el('glassOnly').checked=el('starOnly').checked=el('brassOnly').checked=el('auroraOnly').checked=el('afterOnly').checked=el('vaultOnly').checked=false;el('q').value=el('cls').value='';filter()};
+el('reset').onclick=()=>{el('eligible').checked=el('newOnly').checked=el('kilnOnly').checked=el('glassOnly').checked=el('starOnly').checked=el('brassOnly').checked=el('auroraOnly').checked=el('afterOnly').checked=el('highOnly').checked=el('isleOnly').checked=el('atelierOnly').checked=el('vaultOnly').checked=false;el('q').value=el('cls').value=el('house').value='';filter()};
 let last=null;stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};
 stage.onlostpointercapture=()=>last=null;
 stage.onpointermove=e=>{if(!last)return;yaw+=(e.clientX-last[0])*.013;tilt+=(e.clientY-last[1])*.011;last=[e.clientX,e.clientY];draw()};

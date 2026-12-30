@@ -1,5 +1,6 @@
 #include "PetTeam.h"
 #include "PetLaurel.h"
+#include "PetReplyPose.h"
 #include "Field.h"
 #include "AudioFX.h"
 #include "Wildhunt.h"
@@ -10,6 +11,8 @@ namespace PetSupport
 {
  static bool Clear(const AField& F,FVector A,FVector B,AActor* Target=nullptr)
  {
+  const auto Span=B-A;
+  if(!Span.IsNearlyZero()&&F.Squad.PanelHit(A,Span.GetSafeNormal(),float(Span.Size()))>=0.f)return false;
   FCollisionQueryParams Params(NAME_None,false,&F);
   if(Target)Params.AddIgnoredActor(Target);
   return !F.GetWorld()->LineTraceTestByChannel(A,B,ECC_Visibility,Params);
@@ -34,6 +37,16 @@ namespace PetSupport
   if(FVector::DistSquared(Start,End)>FMath::Square(Range*100.))return false;
   return Clear(F,Start,End,B.Actor);
  }
+ static bool Ordinary(const FHostile& B)
+ {
+  return !B.Boss()&&!B.Patrol.Kind&&!B.Pursuit.Kind&&!B.Caravan.Kind;
+ }
+ static PartnerCombat::FState Surface(const AField& F,const FHostile& B)
+ {
+  const bool Plate=B.Variant==3||B.Armor>0.f||B.Guard>0.f||B.Shell.IsValid()||
+   B.Court.GuardedBy.IsValid()||B.Maneuver.ShelteredUntil>F.Age;
+  return {Ordinary(B)&&!B.Court.Kind&&!B.Moon.Active,Plate,B.SoakedUntil>F.Age};
+ }
  static bool Grouped(const AField& F,int32 Lead)
  {
   const auto Place=Wildhunt::Body(F.Bots[Lead]);
@@ -46,11 +59,49 @@ namespace PetSupport
   return false;
  }
  struct FHit{TWeakObjectPtr<AActor> Actor;double Range;};
+
+ // Fin's wave jumps from the previous target. Every leg has a six metre
+ // limit and both the operator and prior contact must have a clear lane.
+ static void Conduct(const AField& F,FVector Point,float Range,int Limit,TArray<FHit,TInlineAllocator<24>>& Chain)
+ {
+  while(Chain.Num()<Limit){
+   const FHostile* Best=nullptr;
+   double Distance=600.*600.;
+   for(const auto& B:F.Bots){
+    if(B.HP<=0||!IsValid(B.Actor)||B.Cloaked||
+      Chain.ContainsByPredicate([&](const FHit& Entry){return Entry.Actor.Get()==B.Actor;}))continue;
+    const auto End=Wildhunt::Body(B);
+    const double Gap=FVector::DistSquared(Point,End);
+    if(Gap<=Distance&&Clear(F,Point,End,B.Actor)&&Within(F,B,Range)){Best=&B;Distance=Gap;}
+   }
+   if(!Best)break;
+   Chain.Add(FHit{Best->Actor,Distance});Point=Wildhunt::Body(*Best);
+  }
+ }
+ // A short, species-shaped flourish at the companion's muzzle. Everything
+ // uses the bounded shared pool. Fallback shots at eye level skip the cue.
+ static void Flourish(AField& F,int Id,FVector Origin,bool Linked)
+ {
+  if(F.OutputCab.Applied.Compact||F.Tune[6]<.5f||F.OutputCab.Applied.Flash<=0||
+     FVector::DistSquared(F.Eye->GetComponentLocation(),Origin)<145.*145.)return;
+  const FVector Side=F.Eye->GetRightVector(),Up=FVector::UpVector;
+  const int Hue=Id==FieldPet::Faro?0:Id==FieldPet::Nori?4:Id==FieldPet::Gasket?2:3;
+  const int Count=Linked?8:4;
+  for(int J=0;J<Count;++J){
+   const double Angle=2.*PI*J/Count+Id*.4;
+   const FVector Dir=Side*FMath::Cos(Angle)+Up*FMath::Sin(Angle);
+   const FVector Across=Up*FMath::Cos(Angle)-Side*FMath::Sin(Angle);
+   const double Span=Linked?24.:16.;
+   const FVector At=Origin+Dir*Span;
+   F.TraceLight(At,At+(Id==FieldPet::Faro||Id==FieldPet::Cirrus?Dir:Across)*8.,Hue,.92f,.14f);
+   if(Linked)F.Particle(At,Dir*66.+Across*96.+Up*97.,FVector(6,2,2),.28f,Id!=FieldPet::Faro);
+  }
+ }
 }
 
 bool FPetTeam::Playing(const AField& F)const
 {
- return F.P&&FieldPet::Valid(Id)&&F.P->PetSlot==Id&&!F.Practice&&!F.Proof.Active&&
+ return F.P&&FieldPet::Valid(Id)&&F.P->PetSlot==Id&&((!F.Practice&&!F.Proof.Active)||F.Proof.PowersActive())&&
   !F.Proof.Leaving&&F.Ready&&!F.Dead&&!F.Clear&&F.HP>0&&!F.Menu&&!F.AirGate.Open&&F.Wait<=0&&
   !F.Trek.Choosing(F)&&!F.Swarm.Resting(F);
 }
@@ -62,14 +113,36 @@ void FPetTeam::Reset(AField& F)
 
 void FPetTeam::Sync(AField& F)
 {
- const int NewId=F.P&&FieldPet::Valid(F.P->PetSlot)&&!F.Practice&&!F.Proof.Active?F.P->PetSlot:0;
+ const int NewId=F.P&&FieldPet::Valid(F.P->PetSlot)&&((!F.Practice&&!F.Proof.Active)||F.Proof.PowersActive())?F.P->PetSlot:0;
+ const int Raw=NewId&&F.P->PetTrees.IsValidIndex(NewId-1)?F.P->PetTrees[NewId-1]:0;
+ const int Level=NewId?FieldPet::Level(FieldPet::XP(*F.P,NewId)):0;
+ Training.Select(NewId,Raw,Level);
  if(NewId==Id)return;
+ F.Duets.Stop();
  // A new partner inherits the shared recovery even after dismissal.
- const float Kept=Cooldown;
+ const float Kept=Cooldown,SpellRest=Link.Rest;
+ auto Stored=Art.Meter;
+ Stored.Swap();
+ const auto Trained=Training;
  *this={};
  Id=NewId;
+ Training=Trained;
+ Art.Meter=Stored;
+ Link.Rest=SpellRest;
  Cooldown=FMath::Max(Kept,FieldPet::Initial(Id));
  Period=Cooldown;
+}
+
+void FPetTeam::LinkCast(AField& F,int School)
+{
+ if(!Playing(F)||(F.Story&&!F.Proof.PowersActive())||F.Showcase)return;
+ // Paid casts count even while the separate partner reply is recovering.
+ if(School>=0)Observe(F,{PetTraining::EStep::Cast,School});
+ if(!Link.Arm(Id,Cooldown,School))return;
+ const FVector At=Source(F);
+ Joy=.78f;
+ FluxWorldSound(F.GetWorld(),FieldPet::AnswerCue(Id),At,.45f,2200);
+ PetSupport::Flourish(F,Id,At,true);
 }
 
 int32 FPetTeam::Credit(AField& F,bool Boss,bool Storm,bool Relay,bool Chain)
@@ -118,6 +191,14 @@ int32 FPetTeam::Target(const AField& F)const
   double Value=Dist+(1-Angle)*(Id==FieldPet::Cirrus||F.Aim>.5f?4600.:820.);
   if(B.Wind>0)Value-=Id==FieldPet::Faro?3200.:330.;
   if(B.Boss()&&Id==FieldPet::Cirrus)Value-=500.;
+  if(FieldPet::Newcomer(Id)){
+   const auto State=PetSupport::Surface(F,B);
+   if(Id==FieldPet::Rime&&B.ChilledUntil>F.Age)Value+=390.;
+   if(Id==FieldPet::Brim&&B.Burn>0)Value+=360.;
+   if(Id==FieldPet::Fin&&State.Wet)Value-=520.;
+   if(Id==FieldPet::Mica&&State.Armor)Value-=1850.;
+   if(Id==FieldPet::Lux&&State.Ordinary&&B.Wind>0)Value-=1450.;
+  }
   Picks.Add(PetSupport::FHit{B.Actor,Value});
  }
  Picks.Sort([](const auto& A,const auto& B){return A.Range<B.Range;});
@@ -179,6 +260,7 @@ void FPetTeam::Release(AField& F,int32 Lead,bool Echo)
   else if(PetSupport::Clear(F,Aim,Point,First.Actor))Origin=Aim;
   else return;
  }
+ bool Linked=false;
  if(!Echo){
   FieldPet::FSignal State;
   State.HP=F.HP/FMath::Max(1.f,F.P->MaxHP());
@@ -190,8 +272,17 @@ void FPetTeam::Release(AField& F,int32 Lead,bool Echo)
   State.Hurt=RecentHit>0;State.Loaded=RecentLoad>0;State.Aimed=F.Aim>.5f;
   State.Dodged=RecentDodge>0;State.Spell=RecentSpell>0;
   State.Warden=First.Boss();State.Crowd=PetSupport::Grouped(F,Lead);
+  State.Plated=PetSupport::Surface(F,First).Armor;
   const int Code=FieldPet::Code(*F.P,Id);
   Trigger=FieldPet::Prepare(Id,Code,State);
+  const float JustBefore=Link.Left;
+  const bool Suited=FieldPet::Suits(Id,Link.School);
+  Linked=Link.Answer(Id,Trigger);
+  Matched=Linked&&Suited;
+  if(Matched)++Affinities;
+  if(Linked){
+   ++Answers;AnswerTime=FieldPet::FReplyPose::ReplySpan;ChargeAtHit=JustBefore;
+  }
   Pair=PetLaurel::Apply(Trigger,Id,Code,PetLaurel::Medals(*F.P,Id));
   Period=Cooldown=Trigger.Period(Id);
   Follow=Trigger.Read(S::Echo)>0?.62f:0;
@@ -199,11 +290,14 @@ void FPetTeam::Release(AField& F,int32 Lead,bool Echo)
   if(F.P->Plate==UndertowPlate::Accord)F.Ward.Cue(F,UndertowPlate::EEvent::Assist);
   Benefit(F,Trigger);
  }
- const float Ceiling=Trigger.Strength(Id)*(Echo?Trigger.Read(S::Echo):1.f);
+ const auto Boost=Echo?PetTraining::FBoost{}:Training.Boost();
+ const int HitLimit=FMath::Min(4,Trigger.Hits()+Boost.Extras);
+ const float Ceiling=Trigger.Strength(Id)*(Echo?Trigger.Read(S::Echo):1.f+Boost.Power);
  const float Power=Ceiling*FMath::Max(1.f,F.P->DPSFor(F.P->Equipped));
  TArray<PetSupport::FHit,TInlineAllocator<24>> List;
  List.Add(PetSupport::FHit{First.Actor,-1});
- if(Trigger.Hits()>1){
+ if(HitLimit>1&&Id==FieldPet::Fin)PetSupport::Conduct(F,Point,Species.Range,HitLimit,List);
+ else if(HitLimit>1){
   for(const FHostile& B:F.Bots){
    if(B.Actor==First.Actor||B.HP<=0||!IsValid(B.Actor)||B.Cloaked)continue;
    const auto End=Wildhunt::Body(B);
@@ -218,28 +312,43 @@ void FPetTeam::Release(AField& F,int32 Lead,bool Echo)
  const int Style=Id==FieldPet::Faro?0:Id==FieldPet::Nori?4:3;
  FluxWorldSound(F.GetWorld(),Voice(Id,2),Origin,Echo?.22f:.43f,2200);
  F.Flare(Origin,Color,64,.17f,1);
- TGuardValue<bool> Suppress(Releasing,true);
+ if(Linked)PetSupport::Flourish(F,Id,Origin,true);
  int Hit=0;
+ FVector Previous=Origin;
+ {
+ TGuardValue<bool> Suppress(Releasing,true);
  for(const auto& Item:List){
-  if(Hit>=Trigger.Hits()||F.HP<=0||F.Clear||F.Dead||!F.P||F.P->PetSlot!=Id)break;
+  if(Hit>=HitLimit||F.HP<=0||F.Clear||F.Dead||!F.P||F.P->PetSlot!=Id)break;
   const int Index=PetSupport::Locate(F,Item.Actor);
   if(Index==INDEX_NONE)continue;
   FHostile& B=F.Bots[Index];
   const auto End=Wildhunt::Body(B);
   const bool Secondary=Item.Range>=0;
-  if(!PetSupport::Clear(F,Secondary?Point:Origin,End,B.Actor))continue;
+  const auto Start=Secondary&&Id!=FieldPet::Fin?Point:Previous;
+  if(!PetSupport::Clear(F,Start,End,B.Actor))continue;
+  if(Secondary&&Id==FieldPet::Fin&&FVector::DistSquared(Start,End)>600.*600.)break;
   // Every target passes through the existing damage accounting and boss
   // gates. Don't finish an unpaid carrier before its interrupt window.
   const bool Boss=B.Boss();
-  float Amount=FMath::Min(Power*(Secondary?.65f:1.f),B.Max*(Boss?.019f:.55f));
+  const auto State=PetSupport::Surface(F,B);
+  auto Impact=PartnerCombat::Assist(Id,Trigger,State,Echo,Secondary);
+  if(State.Ordinary&&!Echo)Impact.Stun+=Boost.Stun;
+  float Amount=FMath::Min(Impact.Scale*Power*(Secondary?.65f:1.f),B.Max*(Boss?.019f:.55f));
   if(B.Caravan.Kind&&!B.Caravan.Earned&&F.P->CaravanPaid<F.P->Wave)
    Amount=FMath::Min(Amount,FMath::Max(0.f,B.HP-1.f));
   if(Amount<=0)continue;
-  if(!Echo&&!Boss&&!B.Patrol.Kind&&Trigger.Read(S::Stun)>0)
-   B.Stun=FMath::Max(B.Stun,Trigger.Read(S::Stun));
-  if(!Echo&&!Secondary&&Trigger.Read(S::Mark)>0){
-   Marked=B.Actor;MarkTime=3.2f+Trigger.Read(S::Duration);
-   MarkScale=Trigger.Read(S::Mark)*.01f;
+  const float Stagger=Trigger.Read(S::Stun)+(B.Pursuit.Kind||B.Caravan.Kind?0.f:Boost.Stun);
+  if(!FieldPet::Newcomer(Id)&&!Echo&&!Boss&&!B.Patrol.Kind&&Stagger>0)B.Stun=FMath::Max(B.Stun,Stagger);
+  if(!FieldPet::Newcomer(Id)&&!Echo&&!Secondary&&Trigger.Read(S::Mark)>0)
+   Paint(B.Actor,Trigger.Read(S::Mark)*.01f,3.2f+Trigger.Read(S::Duration));
+  if(FieldPet::Newcomer(Id)){
+   if(!Echo&&!Secondary&&Id!=FieldPet::Mica&&Trigger.Read(S::Mark)>0){
+    Impact.Mark=Trigger.Read(S::Mark)*.01f;Impact.Time=3.2f+Trigger.Read(S::Duration);
+   }
+   if(!Echo&&!Hit)F.Calling.Assist(F,B);
+   if(Deliver(F,Index,Amount,Start,Impact,false)){++Contacts;++Hit;Previous=End;}
+   else if(Id==FieldPet::Fin)break;
+   continue;
   }
   if(Id==FieldPet::Tock)F.Pyro.Arc(F,Secondary?Point:Origin,End,Secondary?.64f:.96f,true);
   if(Id==FieldPet::Faro&&!Secondary)F.Pyro.Fire(F,End,46.f,FVector::UpVector,false);
@@ -249,10 +358,15 @@ void FPetTeam::Release(AField& F,int32 Lead,bool Echo)
    const auto Dir=FVector(1,0,.48).RotateAngleAxis(72.*J+Id*23.,FVector::UpVector);
    F.Particle(End+12.*Dir,Dir*176.,FVector(9,3,3),.21f,true);
   }
+  if(!Echo&&!Hit)F.Calling.Assist(F,B);
   ++Contacts;++Hit;
   F.Damage(Index,Amount);
  }
+ }
  if(!Echo&&Hit){
+  Training.Spent();
+  Observe(F,{PetTraining::EStep::Assist});
+  ArmArt(F,FieldPet::Arts::ECause::Assist);
   Result=FString::Printf(TEXT("%s    /    %d hit"),ANSI_TO_TCHAR(FieldPet::Card(Id).Signature),Hit);
   if(Pair>=0){
    Result=ANSI_TO_TCHAR(PetLaurel::Gift(Id,Pair).Name);
@@ -266,20 +380,35 @@ void FPetTeam::Release(AField& F,int32 Lead,bool Echo)
     }
    }
   }
-  Focus=1.3f;
+  if(Linked)Result=ANSI_TO_TCHAR(FieldPet::Reply(Id));
+  Focus=Linked?FieldPet::FReplyPose::ReplySpan:1.3f;
  }
 }
 
 void FPetTeam::Tick(AField& F,float Dt)
 {
  Sync(F);
- if(Dt<=0)return;
+ if(Dt<=0||F.Menu)return;
+ F.Duets.Tick(F,Dt);
+ ArtStep(F,Dt);
+ Link.Advance(Dt);
  Cooldown=FMath::Max(0.f,Cooldown-Dt);
- if(!Playing(F))return;
+ Training.Advance(Dt);
+ if(!Playing(F)){Training.Cancel();for(auto& Trail:Trails)Trail={};return;}
+ if(TrailLive()){Embers(F,Dt);if(!Playing(F))return;}
+ const bool Arriving=TravelTime<.32f;
+ TravelTime+=Dt;
+ if(Arriving&&TravelTime>=.32f){
+  const auto At=Source(F);
+  FluxWorldSound(F.GetWorld(),FieldPet::ArriveCue(Id),At,.39f,2200);
+  PetSupport::Flourish(F,Id,At,false);
+ }
  auto Decay=[Dt](float& Timer){Timer=FMath::Max(0.f,Timer-Dt);};
+ Decay(AnswerTime);
  Decay(MarkTime);Decay(Flash);Decay(Toast);Decay(Joy);Decay(Focus);
  Decay(RecentDodge);Decay(RecentHit);Decay(RecentLoad);Decay(RecentSpell);
  if(!MarkTime||PetSupport::Locate(F,Marked)==INDEX_NONE){Marked.Reset();MarkScale=MarkTime=0;}
+ if(Training.Mask)TrainingStep(F);
  if(F.Hurt>0)RecentHit=3;
  if(F.Cast>0)RecentSpell=4;
  if(F.Evade>0)RecentDodge=4;
@@ -310,3 +439,7 @@ void FPetTeam::Tick(AField& F,float Dt)
  Charge=.33f;
  FluxWorldSound(F.GetWorld(),Voice(Id,1),Source(F),.32f,2200);
 }
+
+#include "PartnerHits.inl"
+#include "PetArts.inl"
+#include "PetTraining.inl"

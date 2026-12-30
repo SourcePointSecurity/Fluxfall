@@ -4,6 +4,8 @@
 #include "EscortMetal.h"
 #include "Field.h"
 #include "PetLaw.h"
+#include "PetReplyPose.h"
+#include "BondPose.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ProceduralMeshComponent.h"
@@ -12,6 +14,7 @@ namespace SkyPet
 {
     namespace Motion=SkyPetMotion;
     static_assert(Motion::Nori==FieldPet::Nori&&Motion::Cirrus==FieldPet::Cirrus);
+    static_assert(Motion::Fin==FieldPet::Fin&&Motion::Lux==FieldPet::Lux);
 
     struct FRig
     {
@@ -53,9 +56,12 @@ namespace SkyPet
         Rig->Id=Id;
         const bool Swimmer=Id==Motion::Nori;
         const int32 Tier=Motion::Finish(F.P?FieldPet::Level(FieldPet::XP(*F.P,Id)):1);
-        const FString Prefix=Swimmer?TEXT("skypet_nori_"):TEXT("skypet_cirrus_");
-        Rig->Hue[0]=FLinearColor::FromSRGBColor(Swimmer?FColor(51,189,202):FColor(251,177,76))*1.52f;
-        Rig->Hue[1]=FLinearColor::FromSRGBColor(Swimmer?FColor(131,239,224):FColor(98,229,252))*1.43f;
+        const FString Prefix=Id==Motion::Fin?TEXT("partner_fin_"):Id==Motion::Lux?TEXT("partner_lux_"):
+            Swimmer?TEXT("skypet_nori_"):TEXT("skypet_cirrus_");
+        Rig->Hue[0]=FLinearColor::FromSRGBColor(Id==Motion::Fin?FColor(162,255,244):
+            Id==Motion::Lux?FColor(242,255,192):Swimmer?FColor(51,189,202):FColor(251,177,76))*1.52f;
+        Rig->Hue[1]=FLinearColor::FromSRGBColor(Id==Motion::Fin?FColor(70,212,255):
+            Id==Motion::Lux?FColor(250,155,254):Swimmer?FColor(131,239,224):FColor(98,229,252))*1.43f;
         for(auto& Lamp:Rig->Lamps)
         {
             Lamp=UMaterialInstanceDynamic::Create(Signal,&Owner);
@@ -106,7 +112,9 @@ namespace SkyPet
         const AActor* Owner=Rig.Owner.Get();
         if(!Owner)return;
         const FRotator Attitude=Owner->GetActorRotation();
-        const auto Frame=Motion::Solve(Rig.Id,P,float(Attitude.Pitch),float(Attitude.Roll));
+        auto Frame=Motion::Solve(Rig.Id,P,float(Attitude.Pitch),float(Attitude.Roll));
+        FieldPet::FReplyPose::Sample(P.LinkLeft,P.AnswerLeft,P.Flash,P.Reduced).Sky(Rig.Id,Frame);
+        FieldPet::FBondPose::Sample(P).Sky(Rig.Id,Frame);
         for(int32 I=0;I<Motion::Count(Rig.Id);++I)
         {
             if(auto* Part=Rig.Parts[I].Get())

@@ -2,7 +2,7 @@
 
 Work after [Arcanum](Arcanum.md) brings the armory to 152 permanent weapons and the district generator to 32 plans. The first four additions start entering the drop pool by operator level eight. A fixed route to loot across all seeds would work against exploration, so a regular sector offers a short, optional hold in the open. The first few relays sit near the insertion lane. Later relays can move to different parts of the district.
 
-[Field guide](../Docs/Handbook/README.md) · Captured gameplay · [Model report](BreaklineArt.md) · [Districts](BreaklineWorld.md) · [Weapon economy](BreaklineLoot.md) · [Balance study](BalanceReview.md)
+[Field guide](../README.md) · [Captured gameplay](../Previews/Breakline.md) · [Model report](BreaklineArt.md) · [Districts](BreaklineWorld.md) · [Weapon economy](BreaklineLoot.md) · [Balance study](BalanceReview.md)
 
 ## Work record
 

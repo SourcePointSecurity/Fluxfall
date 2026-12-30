@@ -2,11 +2,13 @@
 #include <cstdint>
 
 // Companions use stable 1-based IDs. Zero means the operator is travelling
-// alone. Each of the five records owns its own experience and a 30-bit tree.
+// alone. Each record owns its own experience and a 30-bit tree.
 namespace FieldPet
 {
-enum ESpecies : int { Alone=0,Faro=1,Gasket,Nori,Cirrus,Tock };
-constexpr int Count=Tock,Trees=3,Rows=5,Nodes=Trees*Rows,MaxBond=12;
+enum ESpecies : int { Alone=0,Faro=1,Gasket,Nori,Cirrus,Tock,Rime=6,Brim,Fin,Mica,Lux };
+constexpr int Count=Lux,Trees=3,Rows=5,Nodes=Trees*Rows,MaxBond=12;
+constexpr bool Newcomer(int Id){return Id>=Rime&&Id<=Lux;}
+constexpr int MechanicalCue(int Id,int Event){return Newcomer(Id)&&Event>=0&&Event<4?1660+(Id-Rime)*4+Event:-1;}
 constexpr bool Valid(int Id){return Id>Alone&&Id<=Count;}
 constexpr bool Node(int Index){return Index>=0&&Index<Nodes;}
 constexpr int Clamp(int V,int A,int B){return V<A?A:V>B?B:V;}
@@ -109,6 +111,14 @@ constexpr int Pick(int Id,int D)
  if(!Valid(Id))Id=Faro;
  return 1+(Id-1+Count+D%Count)%Count;
 }
+// These bounds are shared by pointer input, drawing, and the preview trial.
+struct FTab {float X,Y,W,H;};
+constexpr FTab RosterTab(int Id)
+{
+ constexpr float Pitch=1190.f/Count;
+ return Valid(Id)?FTab{46.f+(Id-1)*Pitch,88.f,Pitch-5.f,65.f}:FTab{};
+}
+static_assert(RosterTab(Count).X+RosterTab(Count).W<=1236.f&&RosterTab(Count).W>=110.f);
 static_assert(Nodes*2<31&&MaxXP==1408&&Threshold(2)==48&&Level(111)==2);
 static_assert(Canon(0x3fffffff,MaxBond)==Canon(Canon(0x3fffffff,MaxBond),MaxBond));
 
@@ -122,7 +132,10 @@ template<class T> int Code(const T& P,int Id)
 }
 template<class T> void Repair(T& P)
 {
- if(!Valid(P.PetSlot))P.PetSlot=Alone;
+ // Old saves had five records. An out-of-range slot in a damaged old
+ // profile cannot select a newly appended companion on its own.
+ const bool Old=P.PetXP.Num()==Tock&&P.PetTrees.Num()==Tock;
+ if(!Valid(P.PetSlot)||(Old&&Newcomer(P.PetSlot)))P.PetSlot=Alone;
  P.PetXP.SetNumZeroed(Count);
  P.PetTrees.SetNumZeroed(Count);
  for(int Id=1;Id<=Count;Id++){
@@ -141,6 +154,7 @@ template<class T> FAward Credit(T& P,bool Warden,bool Storm=false,bool Relay=fal
 {
  if(!Valid(P.PetSlot))return {};
  if(P.PetXP.Num()!=Count||P.PetTrees.Num()!=Count)Repair(P);
+ if(!Valid(P.PetSlot))return {};
  const int Active=P.PetSlot;
  const int Old=XP(P,Active);
  for(int Id=1;Id<=Count;Id++){

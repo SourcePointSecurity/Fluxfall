@@ -1,4 +1,5 @@
 #pragma once
+#include "ArsenalBook.h"
 #include "StrongholdRules.h"
 
 // All durable state lives on the Expedition profile. An open ticket points
@@ -22,14 +23,15 @@ namespace SummitRules
   return Floor>8?8:Floor;
  }
  constexpr int Family(int Model){
+  if(Arsenal::Handles(Model))return Arsenal::Summit(Model);
   switch(Model){
    case 1: case 5: case 7: case 9: case 13: case 20: case 25: case 26:
-   case 28: case 30: case 37: case 39: case 43: case 47: case 50: case 54: case 55: return 0; // precision, shard
+   case 28: case 30: case 37: case 39: case 43: case 47: case 50: case 54: case 55: case 58: case 59: case 62: case 63: case 66: return 0; // precision, shard
    case 2: case 3: case 8: case 10: case 14: case 16: case 19: case 21:
    case 23: case 27: case 31: case 32: case 34: case 36: case 40: case 44:
-   case 45: case 46: case 48: case 51: case 56: return 1; // scatter, heavy
+   case 45: case 46: case 48: case 51: case 56: case 60: case 64: case 65: return 1; // scatter, heavy
    case 0: case 4: case 6: case 11: case 12: case 15: case 17: case 18:
-   case 22: case 24: case 29: case 33: case 35: case 38: case 41: case 42: case 49: case 52: case 53:
+   case 22: case 24: case 29: case 33: case 35: case 38: case 41: case 42: case 49: case 52: case 53: case 57: case 61:
     return 2; // automatic, burst, arc
    default:return -1;
   }

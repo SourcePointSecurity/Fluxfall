@@ -1,10 +1,25 @@
-"""Build the portable Glass Garden spellbook with standard-library Python 3.9+."""
+"""Build the portable Fluxfall 1.2.1 spellbook with standard-library Python 3.9+."""
 from pathlib import Path
-import argparse,base64,hashlib,struct
+import argparse,base64,hashlib,json,re,struct
 here=Path(__file__).resolve().parent
 project=here.parent
+def spell_cards(header, mana=False):
+    source=(project/'Source/Flux'/header).read_text('utf-8')
+    rows=source.split('inline constexpr FCard Cards[]={',1)[1].split('};',1)[0]
+    cards=[]
+    for row in rows.splitlines():
+        if not row.strip():continue
+        text=re.findall(r'"([^"]+)"',row)
+        if len(text)!=4:raise ValueError('Unexpected spell card '+row)
+        if mana:text[3]=int(row.rsplit('"',1)[-1].split(',')[1])
+        cards.append(text)
+    if len(cards)!=8:raise ValueError('Expected eight spell cards for '+header)
+    return json.dumps(cards,ensure_ascii=True,separators=(',',':')).replace('<',r'\u003c')
+
 def build(dest,crew):
     template=(here/'spellbook.html.in').read_text('utf-8')
+    template=template.replace('@CANTICLES@',spell_cards('CanticleRules.h'))
+    template=template.replace('@RECASTS@',spell_cards('RecastRules.h',True))
     for i,name in enumerate(('Moonwell0.png','Moonwell1.png','Moonwell2.png','Focus5.png','Focus6.png','Focus7.png','Focus8.png')):
         data=(project/'Content/Portraits'/name).read_bytes()
         size=768 if i>=5 else 512

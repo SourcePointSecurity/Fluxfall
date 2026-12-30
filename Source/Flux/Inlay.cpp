@@ -1,5 +1,6 @@
 #include "Inlay.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "AudioFX.h"
 #include "CrewRules.h"
 #include "Engine/World.h"
@@ -23,7 +24,7 @@ namespace InlayPlay
    for(const FHostile& B:F.Bots){
     if(!IsValid(B.Actor)||B.HP<=0||(Ordinary&&B.Boss()))continue;
     if(Targets.ContainsByPredicate([&](const auto& A){return A.Get()==B.Actor;}))continue;
-    const FVector P=B.At(110);
+    const FVector P=FluxWeakspot::Center(B,110);
     const double D=FVector::DistSquared(Center,P);
     if(D>Near||!Clear(F,Center,P))continue;
     if(First==B.Actor){Pick=B.Actor;break;}
@@ -163,7 +164,7 @@ void FInlay::Hit(AField& F,FHostile& B,uint32 Stamp,bool Crit)
  if(!Live(F)||!IsValid(B.Actor)||B.HP<=0)return;
  const int Mag=F.P->Magazine();
  const auto R=Beat.Contact(Stamp,!B.Boss(),Crit,F.HeroCD,F.Reload>0?0:Mag-F.Ammo,Mag,F.DashCD,F.Reload);
- const FVector Site=B.At(110);
+ const FVector Site=FluxWeakspot::Center(B,110);
  if(R.Lock){
   const auto Targets=InlayPlay::Choose(F,Site,450,B.Actor,R.Lock,true);
   for(const auto& Victim:Targets){
@@ -171,7 +172,7 @@ void FInlay::Hit(AField& F,FHostile& B,uint32 Stamp,bool Crit)
    if(I<0)continue;
    auto& Target=F.Bots[I];
    Target.Stun=FMath::Max(Target.Stun,Filigree::Stagger);Target.Wind=Target.Dash=0;
-   if(&Target!=&B)F.Flare(Target.At(100),Tint(Filigree::Quay),42,.24f,2,1.8f);
+   if(&Target!=&B)F.Flare(FluxWeakspot::Center(Target,100),Tint(Filigree::Quay),42,.24f,2,1.8f);
 #if !UE_BUILD_SHIPPING
    ++Trace.Locked;
 #endif
@@ -209,7 +210,7 @@ void FInlay::Burn(AField& F)
  if(Fire.MaxHits==1){
   const int I=InlayPlay::Resolve(F,Fire.Direct.Get());
   if(I<0)return;
-  Site=F.Bots[I].At(110); // The pair sticks to the original foe.
+  Site=FluxWeakspot::Center(F.Bots[I],110); // The pair sticks to the original foe.
  }
  const auto Targets=InlayPlay::Choose(F,Site,420,Fire.Direct.Get(),Fire.MaxHits,false);
 #if !UE_BUILD_SHIPPING

@@ -43,6 +43,19 @@ def artwork(folder):
     print('Blender splash and source icon verified')
 
 def verify(folder):
+    from ClassFilms import delivery_files
+    check((folder/'PvE'/'Playbook.html').is_file(),'Missing PvE playbook')
+    movies=delivery_files(folder/'Handbook'/'ClassesMedia', ROOT)
+    check((folder/'Release Notes.html').is_file(),'Missing release notes')
+    for page in ('FirstSector.html','Checkpoint.html','Bearings.html'):
+        tool=folder/'Handbook'/page
+        check(tool.is_file() and digest(tool)==digest(ROOT/'Previews'/page),'Missing or stale page '+page)
+    for name in ('Skystep.html','SkystepRun121.mp4','SkyRange121.mp4','ImpactShield121.png',
+                 'ImpactBolt121.png','ImpactGuard121.png','ImpactDefeat121.png','ScopeFixedEast121.png',
+                 'ScopeBoldEast121.png','CabinetComfort121.png'):
+        resource=folder/'Handbook/Highlights'/name
+        check(resource.is_file() and digest(resource)==digest(ROOT/'Previews'/name),'Missing or stale highlight '+name)
+    print(len(movies)-1,'offline class movies verified')
     files=collect(folder)
     expected={}
     for row in (folder / MANIFEST).read_text(encoding='utf-8-sig').splitlines():

@@ -1,6 +1,6 @@
 # Fluxfall | Tempest
 
-[Player guide](../Docs/Handbook/README.md) · Workshop · Frame gallery · [Blender art](TempestArt.md)
+[Player guide](../README.md) · [Workshop](../Previews/Workshop.html) · [Frame gallery](../Previews/Tempest.md) · [Blender art](TempestArt.md)
 
 Tempest gives an operator who clears fights quickly a way to choose tougher enemies and earn a specific upgrade. The ordinary campaign starts at Standard. A returning character keeps the current sector, boss, guns and original traits.
 
@@ -56,6 +56,6 @@ Use Unreal Engine 5.9 with the project in the archive. Build FluxEditor Win64 De
 
 Both the Development Editor and Win64 Shipping targets compiled with Unreal Engine 5.9. All 12 engine checks passed, including 22 automation cases. The endurance run reached sector 17 with 318 kills, four boss defeats, 64 guns and level 26. The relay test covered 431.8 m in the game world and exercised both gates, expiry, retry and a clear. Unattended controller tests use simulated input. A physical controller and the packaged executable were not exercised. The Windows package passed the launcher, prerequisites, executable, pak and 271 resource checks. The two existing save files retained their original SHA-256 digests.
 
-The Unreal survey covered 480 maps. A separate geometry run inspected 46,080 routes and 2,400 objective sites. The model check covered 218 meshes and 526,244 triangles. See 17 in-engine captures and the offline workshop.
+The Unreal survey covered 480 maps. A separate geometry run inspected 46,080 routes and 2,400 objective sites. The model check covered 218 meshes and 526,244 triangles. See [17 in-engine captures](../Previews/Tempest.md) and the [offline workshop](../Previews/Workshop.html).
 
 The first engine survey failed 25 route selections. Several 80 m pads rotated onto grid coordinates a fraction outside the exact mathematical edge. The route eligibility test now tolerates 0.01 cm of rounding. It still rejects a pad 0.1 cm beyond the edge. The repeated survey and controller route both passed on the rebuilt editor. The final survey found 7,679 interiors, 3,840 caches, 337 atria and 120 major wardens on 32 street plans.

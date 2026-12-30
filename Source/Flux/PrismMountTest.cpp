@@ -124,11 +124,11 @@ void FPrismHardware::Trial(AField& F,float Previous)
     };
     if(At(.38f))
     {
-        for(int32 M=0;M<=AfterstormBook::Palisade&&!F.TrialFail;++M)
+        for(int32 M=0;M<Highwater::ModelCount&&!F.TrialFail;++M)
         {
             const int32 Kit=Prism::Pair(1+M%4,5+(M/3)%4);
             Select(M,Kit);
-            const int32 Index=Legacy&&M<=4?39+M:(M>=39?M+5:M);
+            const int32 Index=Legacy&&M<=4?39+M:(M>=39?Highwater::Socket(M)+5:M);
             const auto* Seat=Find(Index);
             Check(Seat&&Receiver==Index,TEXT("receiver table indexed correctly"));
             if(!Seat)break;
@@ -194,7 +194,7 @@ void FPrismHardware::Trial(AField& F,float Previous)
     }
     if(T>12.13f&&!FScreenshotRequest::IsScreenshotRequested())
     {
-        Check(Run.Tested==AfterstormBook::Palisade+1&&Run.Slides==(Legacy?3:4)&&Run.Views==12,TEXT("complete receiver run"));
+        Check(Run.Tested==Highwater::ModelCount&&Run.Slides==(Legacy?3:4)&&Run.Views==12,TEXT("complete receiver run"));
         End();
     }
     else if(F.TrialFail)End();

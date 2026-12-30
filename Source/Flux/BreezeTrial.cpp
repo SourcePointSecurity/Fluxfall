@@ -91,7 +91,9 @@ void FluxBreezeTrial(AField& F,float Prev)
     const bool Classic=FParse::Param(FCommandLine::Get(),TEXT("ClassicBreeze"));
     const bool Shots=FParse::Param(FCommandLine::Get(),TEXT("FluxShots"));
     const int Id=Tour.Scene;
-    static const int Wave[]={15,3,1,7};
+    // Seed 757 on the 192-district deck. Retain the clear, kiln,
+    // glacier and quay climates even when regional weather is applied.
+    static const int Wave[]={18,5,4,9};
     static const TCHAR* const Label[]={TEXT("Optic"),TEXT("Kiln"),TEXT("Frost"),TEXT("Quay")};
     const int Key=Classic?0:Tier;
     const auto Snap=[&](const TCHAR* Kind)

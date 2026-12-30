@@ -1,6 +1,6 @@
 # Confluence
 
-[Player guide](../Docs/Handbook/Confluence.md) · In-game gallery · [Field research](ExpeditionDesign.md)
+[Player guide](../Confluence.md) · [In-game gallery](../Previews/Confluence.md) · [Field research](ExpeditionDesign.md)
 
 The journal stores the first stamp, chosen weapon, round number and previous bonus. It advances on a paid receipt. The test verifies that repeated receipts, canceled confirmations and malformed data never generate bonus credit. It checks the stored target after changing the equipped gun and rebuilding the sector.
 

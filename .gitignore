@@ -2,8 +2,25 @@ Binaries/
 Intermediate/
 Saved/
 DerivedDataCache/
-Releases/
 *.log
 .vs/
 *.sln
 *.blend1
+/Releases/
+/Content/
+/Previews/
+/Art/**/*.blend
+/Art/**/*.png
+/Art/**/*.jpg
+/Art/**/*.tga
+/Art/**/*.wav
+/Start Here.html
+/*.md
+!/README.md
+/Docs/Project/
+/.Fluxfall-*.transfer/
+/Fluxfall-*.zip*
+/Fluxfall-*.mp4
+/Fluxfall-1.2.1-Project/
+__pycache__/
+*.pyc

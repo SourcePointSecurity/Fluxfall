@@ -13,7 +13,7 @@ DEST='/Game/Finish'
 TILE='T_Workshop'
 NAME=globals().get('LayerAsset','M_Workshop')
 src=HERE/(TILE+'.tga')
-assert src.stat().st_size==1048594,src
+assert src.stat().st_size==18+2048*2048*4,src
 assert not EAL.does_asset_exist(DEST+'/'+NAME),'Refusing to overwrite an existing Workshop material'
 if EAL.does_asset_exist(DEST+'/'+TILE):
     tex=u.load_asset(DEST+'/'+TILE)
@@ -36,7 +36,7 @@ assert not tex.get_editor_property('srgb') and not tex.get_editor_property('virt
 assert not tex.get_editor_property('compression_no_alpha')
 assert tex.get_editor_property('compression_settings')==u.TextureCompressionSettings.TC_BC7
 assert all(tex.get_editor_property(k)==u.TextureAddress.TA_WRAP for k in ('address_x','address_y'))
-assert tex.blueprint_get_size_x()==tex.blueprint_get_size_y()==512
+assert tex.blueprint_get_size_x()==tex.blueprint_get_size_y()==2048
 mat=TOOLS.create_asset(NAME,DEST,u.Material,u.MaterialFactoryNew())
 assert mat
 def node(cls,x,y,**attrs):

@@ -163,7 +163,7 @@ void FMeridian::Update(AField& F,float Dt)
    if(FluxDial::Touches(F,Origin,Tip)){
     Hit=true;
     if(F.Evade<=0&&F.SinceHit>=.26f){
-     F.TakeHit(19,true);
+     F.TakeHit(19,true,{ImpactCue::EKind::Beam,Origin-F.GetActorLocation()});
      ++Caught;
     }else ++Dodged;
     break;

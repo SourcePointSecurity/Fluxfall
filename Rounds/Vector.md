@@ -1,6 +1,6 @@
 # Fluxfall | Vector
 
-Compare guns · Gameplay and interior gallery · [Build suggestions](../Docs/Handbook/Skills.md) · [Player guide](../Docs/Handbook/README.md)
+[Compare guns](../Previews/Arsenal.html) · [Gameplay and interior gallery](../Previews/Vector.md) · [Build suggestions](../Skills.md) · [Player guide](../README.md)
 
 ## Pick a firing style
 
@@ -13,7 +13,7 @@ These work numbers track related implementation and verification tasks. Each gro
 | 341–344 | Appended 32 guns with their own unlocks, base stats, signature conditions, class filters and loot rules. Tiers XI and XII become available at MK 160 and 200 on all guns. |
 | 345–348 | Ballistic flight with a limit of three distinct hits, swept impacts, one surface rebound, an aimed forecast and damage attributed to the original gun on swap. |
 | 349–352 | Slug choke, tap or hold timing, automatic charged release, cancellation and held trigger behavior, audio and visual feedback. |
-| 353–356 | Blender models for all four families. Paired cams and recurve strings, a chamber and pump, the coil rotor and a spinning disc. Art study |
+| 353–356 | Blender models for all four families. Paired cams and recurve strings, a chamber and pump, the coil rotor and a spinning disc. [Art study](../Art/Vector.png) |
 | 357–360 | Grip, reload and cast poses, sightline clearance, weapon skins and workbench framing. In combat each gun's seven-segment readout follows the actual magazine and changes color for the last two rounds. |
 | 361–364 | Pin weapons without entering the Forge, move nine rows with the right stick, preserve the active filter across a return and protect against a partial trigger pull firing through the menu. |
 | 365–368 | Upgraded eight district interiors with a market, pumps, a salvage craft, helix exhibit, stacks, foundry presses, suspended gardens and relay consoles. More varied signs and entrances distinguish the streets. |

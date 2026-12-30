@@ -6,7 +6,7 @@ deposition layers and runoff. The fields are periodic in both directions.
 import sys,struct,hashlib
 from pathlib import Path
 import numpy as np
-side=512
+side=2048
 def sat(x):return np.clip(x,0.,1.)
 def smooth(x):
     x=sat(x)
@@ -45,12 +45,16 @@ def channels(x,y):
     medium=terrain(8921,9,12,x,y)
     drift=terrain(1896,5,7,x,y)
     fine=lattice(733,127,157,x,y)
+    # Fine aggregate and a second chipped edge within every major fault.
+    grit=lattice(761,641,785,x,y)
+    fine+=.31*lattice(749,337,499,x,y)+.23*grit
     p=x+.039*broad+.012*medium
     q=y+.026*drift+.009*medium
     block,cut=facets(627,9,6,p,q)
     _,small=facets(258,16,17,x-.013*drift,y-.024*broad)
     crack=(1.-smooth(cut*11.7))*(.54+.61*sat(.49+drift+.21*medium))
     chip=(1.-smooth(small*8.4))*sat(.29+.51*medium-.44*broad)
+    chip+=.09*(1.-smooth(cut*28.))*sat(.62+.65*grit)
     sear=.31*block+.63*broad+.42*medium+.1*fine
     # Heavier deposits are interrupted by the local drop and split lines.
     tilt=q+.081*broad+.007*lattice(923,14,23,x,y)
@@ -85,5 +89,5 @@ if __name__=='__main__':
     content=generate()
     if len(sys.argv)>1:dest.write_bytes(content)
     else:assert dest.read_bytes()==content
-    assert hashlib.sha256(content).hexdigest()=='517726a26e793dbe5a5814a8c53e86703c18ae18bcd4a785900061a8894e7a39'
+    assert hashlib.sha256(content).hexdigest()=='e55d08d39340dd486e15e7724fa4b00c05584f38dc12c5724179b00b98ffba9f'
     print('Atlas strata',dest,hashlib.sha256(content).hexdigest())

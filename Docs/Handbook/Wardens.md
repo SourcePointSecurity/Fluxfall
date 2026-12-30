@@ -1,8 +1,18 @@
 # Warden crests and clean breaks
 
+## Rehearse a boss before you deploy
+
+Open [Warden drills](https://sourcepointsecurity.github.io/Fluxfall/guide/#wardens) to watch the attack and test a route around it. The 15 field families have 45 encounters between them. The three Summit families bring another nine. Start with the original form to learn the basic tell. Each alternate adds three phases with its own timing. Watch where the first strike lands, then try for a clean escape on the next one.
+
+To fight the boss yourself, press **Y or G** on the operator screen for the Warden Gauntlet. Close Skills with **B or Esc**, open Relics with **X or R**, then press **Y or C** to choose an opponent. The Gauntlet creates a temporary level 300 loan kit for the selected operator. To rehearse a build from one of your saves, use Train my operator on the home screen.
+
+- Move up or down for a family and left or right for a form. Skip a page with **LB / RB** or **Q / E**.
+- Press **Y or C** on an alternate to review its next phase. Press **R3 or H** for a larger film.
+- Press **A or Enter** to start the fight. Retry to face the same form. Practice awards no loot and leaves your save alone.
+
 ## Compare the next two Wardens
 
-At an unsigned **PvE Expedition** contract press **Menu or M** for the Route Atlas, then **R3 or T** for Warden crests. A grid shows all 15 Wardens. Move with the left stick, D-pad or arrows. **A or Enter** switches between the two current offers. **B or Esc** returns to the Atlas. Choose the contract back at the junction.
+At an unsigned **PvE Expedition** contract press **Menu or M** for the Route Atlas, then **R3 or T** for Warden crests. A grid shows the 15 field families. Move with the left stick, D-pad or arrows. **A or Enter** switches between the two current offers. **B or Esc** returns to the Atlas. Choose the contract back at the junction.
 
 The first boss of a new chapter cannot be the Warden you just fought. Your contract keeps the same opponents on a retry. If you upgrade with a contract already signed, its original order stays in place until you finish it.
 

@@ -5,6 +5,7 @@
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
+#include "Misc/Paths.h"
 #include "Type.h"
 
 namespace OutputDesk
@@ -15,21 +16,21 @@ namespace OutputDesk
             FApp::IsUnattended() || FParse::Param(FCommandLine::Get(),TEXT("NullRHI")) ||
             FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"));
     }
-    static void Config(FOutputSettings& S,bool Write)
+    static void Config(FOutputSettings& S,bool Write,const FString& File=GGameUserSettingsIni)
     {
-        if(!GConfig || GGameUserSettingsIni.IsEmpty())return;
+        if(!GConfig || File.IsEmpty())return;
         constexpr const TCHAR* Group=TEXT("Flux.Output");
         static const TCHAR* const Names[]={TEXT("Master"),TEXT("Effects"),TEXT("Flash"),
                                           TEXT("Edges"),TEXT("Lighting"),TEXT("FrameCap"),TEXT("VSync"),TEXT("RenderScale")};
         static_assert(UE_ARRAY_COUNT(Names)==Count);
         for(int I=0;I<Count;++I)
         {
-            if(Write)GConfig->SetInt(Group,Names[I],Get(S,I),GGameUserSettingsIni);
+            if(Write)GConfig->SetInt(Group,Names[I],Get(S,I),File);
             else
             {
                 // Strict decimal tokens. A partial parse could mute everything.
                 FString Raw;
-                if(GConfig->GetString(Group,Names[I],Raw,GGameUserSettingsIni))
+                if(GConfig->GetString(Group,Names[I],Raw,File))
                     for(int J=0;J<Steps(I);++J)
                         if(Raw==FString::FromInt(At(I,J))){S.*Keys[I]=At(I,J);break;}
             }
@@ -37,17 +38,59 @@ namespace OutputDesk
         Sanitize(S);
         if(Write)
         {
-            GConfig->SetInt(Group,TEXT("CompactHUD"),S.Compact,GGameUserSettingsIni);
-            GConfig->SetInt(Group,TEXT("SightFocus"),S.SightFocus,GGameUserSettingsIni);
-            GConfig->Flush(false,GGameUserSettingsIni);
+            GConfig->SetInt(Group,TEXT("CompactHUD"),S.Compact,File);
+            GConfig->SetInt(Group,TEXT("SightFocus"),S.SightFocus,File);
+            GConfig->SetInt(Group,TEXT("NorthUp"),S.NorthUp,File);
+            GConfig->SetInt(Group,TEXT("BoldMap"),S.BoldMap,File);
+            GConfig->Flush(false,File);
         }
         else
         {
             FString Choice;
-            S.SightFocus=GConfig->GetString(Group,TEXT("SightFocus"),Choice,GGameUserSettingsIni)&&Choice==TEXT("0")?0:1;
-            S.Compact=GConfig->GetString(Group,TEXT("CompactHUD"),Choice,GGameUserSettingsIni)&&Choice==TEXT("1")?1:0;
+            S.SightFocus=GConfig->GetString(Group,TEXT("SightFocus"),Choice,File)&&Choice==TEXT("0")?0:1;
+            S.Compact=GConfig->GetString(Group,TEXT("CompactHUD"),Choice,File)&&Choice==TEXT("1")?1:0;
+            S.NorthUp=GConfig->GetString(Group,TEXT("NorthUp"),Choice,File)&&Choice==TEXT("1")?1:0;
+            S.BoldMap=GConfig->GetString(Group,TEXT("BoldMap"),Choice,File)&&Choice==TEXT("1")?1:0;
         }
     }
+
+#if !UE_BUILD_SHIPPING
+    // Only the disposable ExitReplay profile can exercise disk persistence.
+    // Read the legacy layout first, then load the new values from a cold cache.
+    bool TryOutputFile(AField& F,const FString& File,bool AfterReload)
+    {
+        if(!F.Test||!F.TrialMode||F.Automation||!GConfig||File.IsEmpty()||File==GGameUserSettingsIni||
+           !FParse::Param(FCommandLine::Get(),TEXT("FluxExitReplay"))||
+           !FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"))||
+           !FPaths::IsUnderDirectory(File,FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir())))return false;
+        FOutputSettings Stored;
+        if(!AfterReload)
+        {
+            Stored.NorthUp=Stored.BoldMap=1;
+            Config(Stored,false,File);
+            if(Stored.NorthUp!=0||Stored.BoldMap!=0)return false;
+            GConfig->SetString(TEXT("Flux.Output"),TEXT("NorthUp"),TEXT("1bad"),File);
+            GConfig->SetString(TEXT("Flux.Output"),TEXT("BoldMap"),TEXT("1"),File);
+            Config(Stored,false,File);
+            if(Stored.NorthUp!=0||Stored.BoldMap!=1)return false;
+            GConfig->SetString(TEXT("Flux.Output"),TEXT("NorthUp"),TEXT("1"),File);
+            GConfig->SetString(TEXT("Flux.Output"),TEXT("BoldMap"),TEXT("1bad"),File);
+            Config(Stored,false,File);
+            if(Stored.NorthUp!=1||Stored.BoldMap!=0)return false;
+            // Both cached tokens must be invalid before the real save so that
+            // a missing write for either setting fails the cold reload.
+            GConfig->SetString(TEXT("Flux.Output"),TEXT("NorthUp"),TEXT("1bad"),File);
+            Stored.BoldMap=1;
+            Stored.SightFocus=0;
+            Stored.Compact=1;
+            Stored.Flash=50;
+            Config(Stored,true,File);
+            return true;
+        }
+        Config(Stored,false,File);
+        return Stored.NorthUp==1&&Stored.BoldMap==1&&Stored.SightFocus==0&&Stored.Compact==1&&Stored.Flash==50;
+    }
+#endif
 
     static FString Value(int I,int V)
     {
@@ -85,9 +128,9 @@ void FOutputCabinet::Init(AField& F)
 void FOutputCabinet::Restore(AField& F)
 {
     Active=false;ReceiptUntil=PreviewUntil=0;
-    if(!OutputDesk::Different(Applied,BeforeRange))return;
+    const bool UpdateBackend=OutputDesk::BackendDifferent(Applied,BeforeRange);
     Draft=Applied=BeforeRange;
-    if(!OutputDesk::Isolated(F))FluxApplyOutput(F,Applied);
+    if(UpdateBackend&&!OutputDesk::Isolated(F))FluxApplyOutput(F,Applied);
 }
 
 void FOutputCabinet::Input(AField& F,APlayerController& PC,bool Accept)
@@ -99,6 +142,8 @@ void FOutputCabinet::Input(AField& F,APlayerController& PC,bool Accept)
         ||Tap(EKeys::Gamepad_Special_Right,EKeys::Tab);
     K.Layout=Tap(EKeys::Gamepad_LeftShoulder,EKeys::Q);
     K.Sight=Tap(EKeys::Gamepad_RightShoulder,EKeys::E);
+    K.NorthUp=Tap(EKeys::Gamepad_RightThumbstick,EKeys::N);
+    K.BoldMap=Tap(EKeys::Gamepad_LeftThumbstick,EKeys::H);
     K.Up=Tap(EKeys::Gamepad_DPad_Up,EKeys::Up);
     K.Down=Tap(EKeys::Gamepad_DPad_Down,EKeys::Down);
     K.Left=Tap(EKeys::Gamepad_DPad_Left,EKeys::Left);
@@ -115,6 +160,8 @@ void FOutputCabinet::Input(AField& F,APlayerController& PC,bool Accept)
     K.Defaults|=Click(738,542,318,57);
     K.Layout|=Click(350,26,418,64);
     K.Sight|=Click(24,502,592,32);
+    K.BoldMap|=Click(650,457,390,40);
+    K.NorthUp|=Click(650,502,390,32);
     for(int32 I=0;I<OutputDesk::Count;++I){
         const float Top=127.f+I*45.f+(I>=3?24.f:0.f);
         if(!Click(32,Top,592,40))continue;
@@ -122,10 +169,7 @@ void FOutputCabinet::Input(AField& F,APlayerController& PC,bool Accept)
         if(F.Pointer.X>=374){K.Left=F.Pointer.X<642;K.Right=!K.Left;}
     }
     const bool Dirty=Changed();
-    FOutputSettings Preview=Draft;
-    Preview.Compact=Applied.Compact;
-    Preview.SightFocus=Applied.SightFocus;
-    const bool UpdateBackend=OutputDesk::Different(Preview,Applied);
+    const bool UpdateBackend=OutputDesk::BackendDifferent(Draft,Applied);
     const auto Result=Step(K,F.Clock);
     if(Result==OutputDesk::EAction::None)return;
     const bool Live=!OutputDesk::Isolated(F);
@@ -176,6 +220,7 @@ void FOutputCabinet::Draw(AFluxHUD& HUD,const AField& F,UCanvas* Canvas) const
         TEXT("Anti-aliasing"),TEXT("Lighting"),TEXT("Frame limit"),TEXT("Vertical sync"),TEXT("3D render scale")};
     static_assert(UE_ARRAY_COUNT(Names)==OutputDesk::Count);
     Label(TEXT("AUDIO  &  COMFORT"),32,104,16,Soft);
+    Label(TEXT("D-pad / arrows    Select and adjust"),302,104,16,Ice);
     Label(TEXT("DISPLAY"),32,262,16,Soft);
     for(int I=0;I<OutputDesk::Count;++I)
     {
@@ -206,7 +251,7 @@ void FOutputCabinet::Draw(AFluxHUD& HUD,const AField& F,UCanvas* Canvas) const
         {TEXT("Lower for a lighter GPU load."),TEXT("3D edges may look softer."),TEXT("Menus keep their resolution.")}
     };
     static_assert(UE_ARRAY_COUNT(Copy)==OutputDesk::Count);
-    Box(650,110,390,400,Panel);
+    Box(650,110,390,342,Panel);
     Label(Names[Row],676,134,26,White);
     Box(676,183,337,1,Cell);
     Label(TEXT("ACTIVE"),676,204,15,Soft);
@@ -228,10 +273,16 @@ void FOutputCabinet::Draw(AFluxHUD& HUD,const AField& F,UCanvas* Canvas) const
         Label(TEXT("Full adds extra sparks. Shake is separate."),676,426,17,Soft);
     else
         Label(FString::Printf(TEXT("Effects volume in mix    %d%%"),(Draft.Master*Draft.Effects+50)/100),676,426,18,Soft);
-    Label(TEXT("D-pad / arrows    Select and adjust"),676,463,17,Ice);
     Label(Draft.SightFocus?TEXT("RB / E    Fade shortcuts while aiming       ON"):TEXT("RB / E    Fade shortcuts while aiming       OFF"),
           34,512,16,Draft.SightFocus!=Applied.SightFocus?Gold:Ice);
-    Label(TEXT("Health, spells and warnings stay visible."),676,512,16,Soft);
+    const auto BoldColor=Draft.BoldMap!=Applied.BoldMap?Gold:Ice;
+    const auto MapColor=Draft.NorthUp!=Applied.NorthUp?Gold:Ice;
+    Box(650,457,390,40,Panel);Box(650,457,4,40,BoldColor);
+    Label(TEXT("L3 / H    Bold map"),676,467,17,White);
+    Label(Draft.BoldMap?TEXT("ON"):TEXT("OFF"),951,467,17,BoldColor,true);
+    Box(650,502,390,32,Panel);Box(650,502,4,32,MapColor);
+    Label(TEXT("R3 / N    Minimap"),676,508,17,White);
+    Label(Draft.NorthUp?TEXT("NORTH UP"):TEXT("ROTATING"),951,508,17,MapColor,true);
     Box(32,537,1008,1,Cell);
     Label(TEXT("A / Enter    Apply"),34,562,18,Ice);
     Label(TEXT("B / Esc    Discard"),273,562,18,White);

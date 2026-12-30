@@ -9,6 +9,8 @@ struct FOutputSettings
     int32 Compact=0;
     int32 Edges=0, Lighting=0;
     int32 SightFocus=1;
+    int32 NorthUp=0;
+    int32 BoldMap=0;
 };
 
 void FluxApplyOutput(AField& F,const FOutputSettings& Settings);

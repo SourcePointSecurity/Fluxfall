@@ -1,4 +1,5 @@
 #include "TalentDeck.h"
+#include "TrainingMap.h"
 #include "Field.h"
 #include "Hero.h"
 #include "Type.h"
@@ -137,6 +138,7 @@ void FFluxTalentDesk::Badge(AFluxHUD& HUD,const AField& F,UCanvas& C)const
 {
  using namespace TalentHud;
  if(!Available(F)||Active)return;
+ FTrainingMap::Badge(HUD,F,C);
  FPainter A(HUD,C,F);
  const int Left=Total(*F.P);
  A.Button(618,38,170,36,Left>0?FString::Printf(TEXT("LT / U   Build +%d"),Left):FString(TEXT("LT / U   Build room")),Gold,true);
@@ -146,6 +148,7 @@ void FFluxTalentDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& C)const
 {
  using namespace TalentHud;
  if(!F.P||Index<0||Index>=18)return;
+ if(Training){Training->Draw(HUD,F,C);return;}
  const auto& P=*F.P;
  const int K=Plan.PageId,I=Plan.Subject;
  const FPainter A(HUD,C,F);
@@ -191,7 +194,7 @@ void FFluxTalentDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& C)const
   }
   A.Write(Until>F.Clock?Notice:FString(Details[Index]),48,612,18,Until>F.Clock?Gold:Text);
   Action(0,TEXT("A / Enter   Open"),Fresh,true);Action(4,TEXT("Menu / Tab   Resume"),Text);
-  A.Write(TEXT("Stick, D-pad, arrows or mouse to choose"),258,664,17,Soft);
+  FTrainingMap::Invitation(HUD,F,C);
   return;
  }
  if(!Cell(Target)||Index>=6)return;

@@ -1,4 +1,5 @@
 #include "HorizonKit.h"
+#include "CausewayRules.h"
 #if !UE_BUILD_SHIPPING
 #include "HorizonLayout.h"
 #include "HorizonCounts.inl"
@@ -29,9 +30,10 @@ struct FShot
     bool Target;
 };
 static constexpr FShot Tour[]={
-    {TEXT("Arrival"),1,-1,-1,0,0,0,0,true},
-    {TEXT("Flight"),1,-1,-1,0,0,6,0,false},
-    {TEXT("Treads"),1,-1,-1,0,0,-14,-7,false},
+    // Current first card is Noon Chapel. It wears the Foundry palette.
+    {TEXT("Arrival"),1,-1,1,0,0,0,0,true},
+    {TEXT("Flight"),1,-1,1,0,0,6,0,false},
+    {TEXT("Treads"),1,-1,1,0,0,-14,-7,false},
     {TEXT("Ice"),1,0,2,121,30,-6,41,false},
     {TEXT("Floe"),1,0,2,851,0,19,24,false},
     {TEXT("Transit"),47,22,0,0,0,3,0,true},
@@ -40,12 +42,13 @@ static constexpr FShot Tour[]={
     {TEXT("Bellows"),189,12,1,121,-15,-6,-46,false},
     {TEXT("Leaves"),139,21,3,0,0,1,0,true},
     {TEXT("Tickets"),139,21,3,137,-41,-3,-44,false},
-    {TEXT("Shields"),0,11,-1,0,0,8,0,false},
-    {TEXT("Rotor"),0,20,-1,0,0,9,0,false},
+    // The two fresh regional cards use Floodwater and Cloud Hills.
+    {TEXT("Shields"),0,11,0,0,0,8,0,false},
+    {TEXT("Rotor"),0,20,3,0,0,9,0,false},
     {TEXT("Offset"),0,36,-1,444,0,-7,34,false},
     {TEXT("Station"),0,84,3,991,0,14,-26,false},
     {TEXT("Archive"),0,94,0,636,0,10,0,false},
-    {TEXT("Return"),1,-1,-1,0,0,0,0,true}
+    {TEXT("Return"),1,-1,1,0,0,0,0,true}
 };
 struct FPlazaSurvey
 {
@@ -67,8 +70,13 @@ static bool ComposeKit(AField& F,FPlazaSurvey& S,const FShot& V)
     else F.P->CacheWave=0;
     F.P->BeaconWave=0;F.P->Equip(0);F.Sector();
     if(S.Prior.IsValid()&&S.Prior->IsRegistered())return false;
-    if(F.LayoutSeed!=757+7919*F.P->Wave)return false;
-    if(!V.Wave&&Zephyr::Card(uint32(F.LayoutSeed),F.P->Wave)!=V.District)return false;
+    if(F.LayoutSeed!=757+7919*F.P->Wave||F.Biome!=FluxRun::Biome(F.Seed,F.P->Wave))return false;
+    const int Stamp=V.Wave>0&&V.District>=0?0:F.P->Wave;
+    if(F.P->WildcoastWave!=Stamp||F.P->CausewayWave!=Stamp)return false;
+    if(!V.Wave&&Rainfront::Card(uint32(F.LayoutSeed),F.P->Wave)!=V.District)return false;
+    if(V.District<0&&Rainfront::Card(uint32(F.LayoutSeed),F.P->Wave)!=Causeway::First+3)return false;
+    if(!V.Wave&&V.District==11&&F.BiomeLabel!=TEXT("Floodwater"))return false;
+    if(!V.Wave&&V.District==20&&F.BiomeLabel!=TEXT("Cloud Hills"))return false;
     F.GetCharacterMovement()->StopMovementImmediately();
     F.GetCharacterMovement()->DisableMovement();
     F.Spawn=999;F.Left=20;F.Anomaly=0;F.HasBoss=false;F.BossPending=false;
@@ -99,17 +107,10 @@ static bool VerifyKit(AField& F,FPlazaSurvey& S,const FShot& V)
     if(!F.Eye||!F.Weapon||!F.Weapon->IsVisible()||
        FVector::Dist(F.Eye->GetComponentLocation(),FVector(V.X,V.Y,166.))>12.)return false;
     if(F.Bots.Num()!=int32(V.Target))return false;
-    const int D=V.District<0?Zephyr::Card(uint32(F.LayoutSeed),F.P->Wave):V.District;
-    int Theme=V.Theme;
-    if(Theme<0)
-    {
-        if(D<52)Theme=F.Biome-1;
-        else if(D<64){constexpr int Select[]={3,1,2};Theme=Select[(D-52)/4];}
-        else if(D<80)Theme=2;
-        else if(D<104){constexpr int Select[]={3,1,0,2};Theme=Select[(D-80)/6];}
-        else if(D<128){constexpr int Select[]={1,2,3,0};Theme=Select[(D-104)/6];}
-        else Theme=D<133?0:2;
-    }
+    const int D=V.District<0?Rainfront::Card(uint32(F.LayoutSeed),F.P->Wave):V.District;
+    // Each overriding palette is an independent expectation in Tour.
+    // The unmodified Tideglass Terminal card uses the campaign weather.
+    const int Theme=V.Theme<0?F.Biome-1:V.Theme;
     if(Theme<0||Theme>=Climates)return false;
     int32 Count=0,Total=0,Corners=0,Light=0;
     for(TActorIterator<AActor> I(W);I;++I)
@@ -140,7 +141,12 @@ static bool VerifyKit(AField& F,FPlazaSurvey& S,const FShot& V)
     }
     int Desired=0;
     for(int J=0;J<Units;++J)if(Present(EUnit(J),D))Desired+=Expected[Theme][J]*2;
-    if(Classic()?Count!=0:Count!=1||Total!=Desired||!Light)return false;
+    if(Classic()?Count!=0:Count!=1||Total!=Desired||!Light)
+    {
+        UE_LOG(LogTemp,Error,TEXT("Horizon %s plan=%d theme=%d kit=%d faces=%d/%d lit=%d"),
+            V.Label,D,Theme,Count,Total,Desired,Light);
+        return false;
+    }
     uint32 Finger=2166136261u;
     auto Mix=[&](double N){Finger=(Finger^uint32(FMath::RoundToInt(10*N)))*16777619u;};
     for(auto& R:FluxMap(W))

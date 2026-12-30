@@ -285,7 +285,7 @@ static void Blade(AField& F,FHostile& B,float Dt)
            Free(F,End,Player)&&Free(F,B.At(116),Player))
         {
             S.Spent=1;
-            if(F.Evade<=0){F.TakeHit(F.HasBoss?19.f:13.f,true);++S.Contacts;}
+            if(F.Evade<=0){F.TakeHit(F.HasBoss?19.f:13.f,true,{ImpactCue::EKind::Pattern,Start-End});++S.Contacts;}
         }
     }
     if(!S.Primed||S.Travel<=0)

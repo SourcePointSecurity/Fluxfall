@@ -60,14 +60,38 @@ namespace Traverse
   const TCHAR* Error(const UFluxSave& P){
    if(!Snapshot.IsValid())return TEXT("missing recovery snapshot");
    for(const TCHAR* Key:{TEXT("Owned"),TEXT("Rolls"),TEXT("GunXP"),TEXT("Spellbooks"),TEXT("EquippedSpells"),
+     TEXT("MasteryPaths"),
+     TEXT("TrainingGoal"),
      TEXT("Sparks"),TEXT("Alloy"),TEXT("TrekHall"),TEXT("TrekLane"),TEXT("TrekGun"),TEXT("TrekReserve"),TEXT("TrekFreshOpening"),
      TEXT("WardenCrests"),TEXT("CrestThrough"),TEXT("Equipped"),TEXT("Plate"),TEXT("PlateStock"),
      TEXT("Lining"),TEXT("PlateOrder"),TEXT("PlatePhase"),TEXT("PetSlot"),TEXT("PetXP"),TEXT("PetMedals"),
      TEXT("PetTrees"),TEXT("ClassTraining"),TEXT("WeaponTraining"),TEXT("OperatorTraining"),TEXT("SpellTraining"),
-     TEXT("ArmorTraining"),TEXT("SkillRanks")}){
+    TEXT("ArmorTraining"),TEXT("SkillRanks"),TEXT("PlateWave"),TEXT("Spec"),TEXT("Hero"),
+    TEXT("HeroRanks"),TEXT("HeroPaths"),TEXT("HeroChoices"),TEXT("OutfitIds"),TEXT("Skins"),
+    TEXT("StyleBits"),TEXT("WeaponRanks")}){
     const auto* Property=FindFProperty<FProperty>(UFluxSave::StaticClass(),Key);
     if(!Property||!Property->HasAnyPropertyFlags(CPF_SaveGame)||!Property->Identical_InContainer(Snapshot.Get(),&P))return Key;
    }
+   // Compare only the persistent members of the newer equipment records.
+   // A range loan, the active power and derived armor benefits are session state.
+   auto Retained=[&](const TCHAR* Key,int32 Required){
+    const auto* Group=FindFProperty<FStructProperty>(UFluxSave::StaticClass(),Key);
+    if(!Group||!Group->Struct||!Group->HasAnyPropertyFlags(CPF_SaveGame))return false;
+    const void* Before=Group->ContainerPtrToValuePtr<void>(Snapshot.Get());
+    const void* After=Group->ContainerPtrToValuePtr<void>(&P);
+    int32 Compared=0;
+    for(TFieldIterator<FProperty> Member(Group->Struct);Member;++Member){
+     if(!Member->HasAnyPropertyFlags(CPF_SaveGame)||Member->HasAnyPropertyFlags(CPF_Transient))continue;
+     if(!Member->Identical_InContainer(Before,After))return false;
+     ++Compared;
+    }
+    return Compared>=Required;
+   };
+   if(!Retained(TEXT("Vocation"),4))return TEXT("Vocation");
+   if(!Retained(TEXT("Bench"),8))return TEXT("Bench");
+   if(!Retained(TEXT("Attire"),6))return TEXT("Attire");
+   if(!Retained(TEXT("Edges"),7))return TEXT("Edges");
+   if(!Retained(TEXT("Kits"),3))return TEXT("Kits");
    const auto* Array=FindFProperty<FArrayProperty>(UFluxSave::StaticClass(),TEXT("Spellbooks"));
    const auto* Stock=FindFProperty<FIntProperty>(UFluxSave::StaticClass(),TEXT("Sparks"));
    if(!Array||!Stock)return TEXT("changed profile layout");
@@ -263,6 +287,9 @@ void FluxTraverseTrial(AField& F,float Previous)
   if(!F.Ready||!F.Trek.Choosing(F)||P.JourneyId!=1||P.Hero!=J.OperatorId||P.Equipped!=0||P.Kills||P.Owned.Num()!=2){
    J.Stop(F,TEXT("journey signup"));return;
   }
+  if(P.PetSlot!=FieldPet::Cirrus||F.Pets.Id!=FieldPet::Cirrus){
+   J.Stop(F,TEXT("fresh Expedition must start with Cirrus"));return;
+  }
   J.Journey=&P;
  }
  if((F.Tune[4]<0)!=J.Invert){J.Stop(F,TEXT("vertical setting lost"));return;}
@@ -332,8 +359,15 @@ void FluxTraverseTrial(AField& F,float Previous)
   J.Schedule(T+.15f);
   if(P.Wave==1){
    for(const auto& K:{Up,A,RT})J.QueueKey(K);
-   for(int N=1;N<J.Partner;++N)J.QueueKey(RB);
-   for(const auto& K:{Y,A,Start})J.QueueKey(K);
+   // The desk starts on the equipped partner. Y on that same card would
+   // dismiss the starter, so press it only after choosing a different pet.
+   int Card=FieldPet::Valid(P.PetSlot)?P.PetSlot:FieldPet::Faro;
+   for(int N=0;Card!=J.Partner&&N<FieldPet::Count;++N){
+    J.QueueKey(RB);Card=FieldPet::Pick(Card,1);
+   }
+   if(Card!=J.Partner){J.Stop(F,TEXT("partner missing from pet carousel"));return;}
+   if(P.PetSlot!=J.Partner)J.QueueKey(Y);
+   J.QueueKey(A);J.QueueKey(Start);
   }
   if(J.Plan&&!J.Fitted&&FieldPet::Level(FieldPet::XP(P,J.Partner))==12){
    J.Fitted=true;

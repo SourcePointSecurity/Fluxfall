@@ -1,8 +1,9 @@
 #include "Summit.h"
+#include "Highcourt.h"
 #include "Progress.h"
 #include "SoundingRules.h"
 
-bool FSummit::Settle(UFluxSave& P,const SummitRules::FOrder& Attempt,int32 Marks,SummitRules::FPrize& Receipt,int32 TeamGold)
+bool FSummit::Settle(UFluxSave& P,const SummitRules::FOrder& Attempt,int32 Marks,SummitRules::FPrize& Receipt,int32 TeamGold,int32 Diadem,bool Medal)
 {
  // Validate the entire ticket before the first change. The ticket is consumed
  // in the same profile as the results, in one ordinary Continuity checkpoint.
@@ -30,6 +31,11 @@ bool FSummit::Settle(UFluxSave& P,const SummitRules::FOrder& Attempt,int32 Marks
  R.FirstValue=Lift(A);R.SecondValue=Lift(B);
  P.GunXP[Id]+=Receipt.WeaponXP;
  P.GrantAlloy(Receipt.Metal);
+ // Sign and consume the first-clear bonus in the same payout. Both the
+ // victory card and Recent now use this exact receipt, even on a replay.
+ if(Highcourt::Peak(Diadem)&&Diadem==Highcourt::Summit(Z,Attempt.Threat)&&P.HighcourtTicket==Diadem+1&&
+    !P.Bench.Loan&&!P.ReadOnly())Receipt.Metal+=Highcourt::Collect(P,Diadem,Medal);
+ P.HighcourtTicket=0;
  P.XP+=Receipt.OperatorXP;
  while(P.XP>=P.NextXP()){
   P.XP-=P.NextXP();if(P.Level<100000000)++P.Level;

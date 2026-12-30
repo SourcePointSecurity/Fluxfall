@@ -11,6 +11,8 @@ struct FFluxShotMarks
  bool Returned=false,Cracked=false;
  bool RelicUsed=false,PathUsed=false;
  FTechnique::FShot LensHit;
+ bool BenchPaid=false;
+ bool LegacyUsed=false;
  bool PrismUsed=false;
  bool BrandUsed=false;
  float BrandBoost=1.f;

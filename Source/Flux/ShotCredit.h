@@ -1,5 +1,6 @@
 #pragma once
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "AudioFX.h"
 #include "ShotMarks.h"
 #include "Hero.h"
@@ -17,12 +18,20 @@ struct FFluxShotCredit : FFluxShotMarks {
  static FFluxOffense Capture(AField& F){
    auto* P=F.P.Get();
    FFluxOffense O=P->Offense();
+   O.BenchMask=P->Bench.Stats(P->Equipped).Effects;
+   F.BenchFX.Stamp(F,O);
+   O.BenchStill=F.GetVelocity().Size2D()<80;
+   O.BenchRiposte=F.BenchFX.CutUntil>F.Age;
+   O.EdgeShot=F.Blades.Ranged(F);
    O.SlipLaunch=F.Slip.Shot();
+   if(F.SkySteps.Lesson)O.RangeTread=F.SkySteps.Release(F);
    O.MoonSerial=F.Magic.GateSerial();
    O.FurnaceSerial=F.Furnace.Serial;
    O.LensSerial=F.Technique.Stamp(F);
    O.LoomStamp=F.Loom.Clock.Shot();
    O.PatternStamp=F.Patterns.Press.Ticket();
+   F.GunTrack.Stamp(F,O);
+   O.CraftTag=F.Craft.Token(F,FluxFieldcraft::Gunnery);
    O.BrandEpoch=F.Brands.Stamp(F);
    O.InlayStamp=F.Inlay.Ticket(F);
    O.PrismShot=F.Prism.Shot;
@@ -104,16 +113,20 @@ struct FFluxShotCredit : FFluxShotMarks {
     }}else if(!Crit)GunBoost*=.55f;
    }else if(Bot.Type==24&&Bot.Exposure>0)GunBoost*=1.35f;
    if(O.Hero==7&&O.Powered&&Bot.Disrupt>0)GunBoost*=1+.12f*O.Talent3;
-   if(Bot.Type==15&&Bot.Guard>0&&!Crit&&Bot.Stun<=0)GunBoost*=.32f;
+   if(!Bot.Maneuver.Custom()&&Bot.Type==15&&Bot.Guard>0&&!Crit&&Bot.Stun<=0)GunBoost*=.32f;
+   GunBoost*=F.Paths.Action.Exposure(F,Bot,O.Hero);
    if(Bot.Marked>0&&O.Hero==4)GunBoost*=1.3f+.12f*O.Talent2;
    if(O.Hero==3){
     if(Bot.Burn>0)GunBoost*=1+.15f*O.Talent1;
     if(O.Powered){Bot.HeatSource=Id;Bot.Burn=2.f+O.Talent2;Bot.HeatDamage=(11+.8f*O.Level)*O.BurnScale*(1+.2f*O.Talent3);}
    }
-   if(Bot.Type==7&&!Crit&&Bot.Stun<=0)GunBoost*=.55f;
+   if(!Bot.Maneuver.Custom()&&Bot.Type==7&&!Crit&&Bot.Stun<=0)GunBoost*=.55f;
    if(O.Hero==0){if(Crit)GunBoost*=1+.08f*O.Talent3;if(O.Powered)GunBoost*=1+.12f*O.Talent2;}
    if(O.Hero==2&&Bot.Stun>0)GunBoost*=1+.12f*O.Talent5;
-   GunBoost*=O.RelicScale;
+   GunBoost*=O.RelicScale*O.EdgeShot;
+   if((O.BenchMask||O.CharmId)&&GunBoost>0)GunBoost*=F.BenchFX.Contact(F,Bot,O,Crit,Range,ShotAmmo,InHands,BenchPaid);
+   if(InHands&&GunBoost>0&&Bot.HP>0&&O.FireClass==P->Calling())
+    GunBoost*=F.Calling.Gun(F,Bot,Crit,Range,!PrismUsed);
    if(InHands&&GunBoost>0&&Bot.HP>0)F.Summit.Contact(F,Aim,Range);
    if(GunBoost>0)F.Vault.Contact(F,Bot,O,Crit,RelicUsed);
    if(GunBoost>0)F.Paths.Contact(F,Bot,O,Crit,Aim,Range,PathUsed);
@@ -131,7 +144,9 @@ struct FFluxShotCredit : FFluxShotMarks {
    // One direct-contact pulse per actual release. Pellets and blades in
    // the same volley share the pulse but never advance the meter twice.
    if(!PrismUsed&&Mult>0){
+    if(InHands)F.Pets.Shot(F,Bot,Crit,O.BenchMask);
     if(F.Proof.Exercise.Enabled)F.Proof.Exercise.Mark(F,Bot);
+    if(F.SkySteps.Lesson)F.SkySteps.Contact(F,O.RangeTread);
     PrismUsed=true;PrismPower=F.Prism.Contact(F,Bot,Id,O.PrismShot);}
    if(InHands&&Mult>0&&O.LoomStamp)F.Loom.Hit(F,Bot,O.LoomStamp,Id,Aim,LoomUsed);
    if(!MoonTried&&Mult>0){MoonTried=true;F.Magic.MoonContact(F,Bot,O.MoonSerial);}
@@ -151,6 +166,9 @@ struct FFluxShotCredit : FFluxShotMarks {
    }
    const float Direct=Prism::Extra(Mult,PrismPower)*
       ((InHands&&O.BrandEpoch==F.Brands.Epoch)?BrandBoost:1.f);
+   if(Direct>0&&InHands)F.Ward.Kit.Weave.Touch(F,Bot,false);
+   if(Direct>0&&O.LegacySerial&&!LegacyUsed)F.GunTrack.Contact(F,Bot,O,InHands,LegacyUsed,Aim);
+   if(Direct>0&&O.CraftTag&&InHands)F.Craft.Gun(F,Bot,O);
    if(Direct>0&&O.Hero==Crew::Orris&&Bot.HP>0)F.Firefly.Contact(F,O.RelicSent,Crit);
    if(Direct>0&&O.Hero==Crew::Suri&&Bot.HP>0)F.PilotRites.Contact(F,Bot,O.RelicSent);
    if(Direct>0&&(O.Hero==Crew::Juno||O.Hero==Crew::Cairn)&&!FurnaceUsed)
@@ -162,7 +180,7 @@ struct FFluxShotCredit : FFluxShotMarks {
    // Fix the target set before Damage, which can destroy or swap actors.
    TArray<TWeakObjectPtr<AActor>,TInlineAllocator<16>> Targets;
    for(int32 K=F.Bots.Num()-1;K>=0;K--){
-    const FVector End=F.Bots[K].At(120);
+    const FVector End=FluxWeakspot::Center(F.Bots[K],120);
     const FVector D=End-From;
     if(D.Size()<=5||D.Size()>=650)continue;
     if(F.GetWorld()->LineTraceTestByChannel(From,End,ECC_Visibility,FCollisionQueryParams(NAME_None,false,&F)))continue;
@@ -173,7 +191,7 @@ struct FFluxShotCredit : FFluxShotMarks {
     if(!Target.IsValid())continue;
     const int K=F.Bots.IndexOfByPredicate([&](const FHostile& B){return B.Actor==Target.Get()&&B.HP>0;});
     if(K==INDEX_NONE)continue;
-    const FVector D=F.Bots[K].At(120)-From;
+    const FVector D=FluxWeakspot::Center(F.Bots[K],120)-From;
     F.Particle(From+D*.5,D.GetSafeNormal(),FVector(D.Size(),3,3),.12f,true);
     F.Damage(K,Power*ArcScale,false,Id);
    }

@@ -1,6 +1,6 @@
 #pragma once
 #include "AuroraBook.h"
-#include "AfterstormBook.h"
+#include "HighwaterBook.h"
 
 // Stable, append-only family groups. The drill never consumes a normal roll.
 namespace BrassBook
@@ -72,7 +72,7 @@ namespace StarKit
         return Gun(Id)&&(Stat==Stats[Family(Id)][0]||Stat==Stats[Family(Id)][1]);
     }
     constexpr bool Switch(int Id,int Rank){
-        return ((AuroraBook::Gun(Id)||AfterstormBook::Gun(Id))&&Rank==5)||BrassBook::Switch(Id,Rank)||(Rank<=5&&((Gun(Id)&&Rank>=3)||(Glassworks::Gun(Id)&&Rank==5)));
+        return ((AuroraBook::Gun(Id)||AfterstormBook::Gun(Id)||Highwater::Gun(Id)||Archipelago::Gun(Id)||Arsenal::Gun(Id))&&Rank==5)||BrassBook::Switch(Id,Rank)||(Rank<=5&&((Gun(Id)&&Rank>=3)||(Glassworks::Gun(Id)&&Rank==5)));
     }
     constexpr float Cut(int Rank,bool Matched){
         return Rank>=3&&Rank<=5?.12f*Rank+(Matched?.2f:0.f):0.f;
@@ -121,7 +121,7 @@ namespace KilnGrowth
         // checkpoint writes. Remaining progress travels with campaign saves.
         bool Resolve(FContact C,int& Hits,float& Mana,float MaxMana,float& ReadyAt,float* Timers=nullptr,int* Ammo=nullptr,int Capacity=0,int TimerCount=4)
         {
-            if((!Gun(C.Id)&&!Glassworks::Gun(C.Id)&&!StarKit::Gun(C.Id)&&!BrassBook::Gun(C.Id)&&!AuroraBook::Gun(C.Id)&&!AfterstormBook::Gun(C.Id))||C.Id!=C.SnapshotId||!C.Technique||!C.Campaign||!C.Live)return false;
+            if((!Gun(C.Id)&&!Glassworks::Gun(C.Id)&&!StarKit::Gun(C.Id)&&!BrassBook::Gun(C.Id)&&!AuroraBook::Gun(C.Id)&&!AfterstormBook::Gun(C.Id)&&!Highwater::Gun(C.Id)&&!Archipelago::Gun(C.Id)&&!Arsenal::Gun(C.Id))||C.Id!=C.SnapshotId||!C.Technique||!C.Campaign||!C.Live)return false;
             bool Promoted=false;
             if(Owner<0){
                 Owner=C.Id;

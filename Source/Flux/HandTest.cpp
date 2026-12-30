@@ -37,7 +37,7 @@ void AField::HandTest(float Previous){
  if(Cross(.05f)){
   P->Hero=Crew::Tern;BadgeSwap();
   // Keep the real magazine transform and hierarchy. Verify every registered component.
-  for(int M=0;M<57;++M){
+  for(int M=0;M<Highwater::ModelCount;++M){
    Choose(M);
    auto State=Hands.DebugState(*this);
    Check(State.Valid&&State.Model==M&&State.VisibleMeshes==(State.Style==INDEX_NONE?5:6)&&State.Built==FFluxHandRig::Count,TEXT("built held mesh set"));
@@ -77,7 +77,7 @@ void AField::HandTest(float Previous){
    Hands.Reset(*this);State=Hands.DebugState(*this);
    Check(State.Valid&&State.LeftMesh!=FFluxHandRig::Asset(FFluxHandRig::Cup),TEXT("returns to grip"));
   }
-  Check(HandParts.Num()==FFluxHandRig::Capacity,TEXT("components reused across 57 gun swaps"));
+  Check(HandParts.Num()==FFluxHandRig::Capacity,TEXT("components reused across all gun swaps"));
   for(int I=0;I<Crew::Count;++I){
    P->Hero=I;BadgeSwap();
    Check(Badge->GetNumSections()>0&&Hands.DebugState(*this).Valid,TEXT("operator trim and pin"));
@@ -127,7 +127,7 @@ void AField::HandTest(float Previous){
   Capture(TEXT("GripBriar"));
  }
  if(Cross(7.24f)){
-  UE_LOG(LogTemp,Display,TEXT("HandTrial complete %s models=57 operators=%d built=%d"),TrialFail?TEXT("FAIL"):TEXT("PASS"),Crew::Count,Hands.DebugState(*this).Built);
+  UE_LOG(LogTemp,Display,TEXT("HandTrial complete %s models=%d operators=%d built=%d"),TrialFail?TEXT("FAIL"):TEXT("PASS"),Highwater::ModelCount,Crew::Count,Hands.DebugState(*this).Built);
   FPlatformMisc::RequestExit(false);
  }
 #endif

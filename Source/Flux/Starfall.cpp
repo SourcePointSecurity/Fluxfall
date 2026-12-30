@@ -1,5 +1,6 @@
 #include "Starfall.h"
 #include "Field.h"
+#include "FluxWeakspot.h"
 #include "Hero.h"
 #include "Type.h"
 #include "AudioFX.h"
@@ -101,7 +102,7 @@ void FConstellation::Paint(AField& F,const FHostile& Bot)
  for(auto& T:Marks)if(T.Actor.Get()==Bot.Actor)return;
  if(Marks.Num()>=Kit.Targets)Cull(F);
  if(Marks.Num()>=Kit.Targets)return;
- const auto Eye=F.Eye->GetComponentLocation(),P=Bot.At(123);
+ const auto Eye=F.Eye->GetComponentLocation(),P=FluxWeakspot::Center(Bot,123);
  if((P-Eye).SizeSquared()>FMath::Square(Kit.Range)||!FluxStar::Open(F,Eye,P))return;
  auto& M=Marks.AddDefaulted_GetRef();M.Actor=Bot.Actor;
  M.Compass.Spawn(F,true,Bot.At(6));
@@ -125,7 +126,7 @@ void FConstellation::Volley(AField& F,float Dt)
   auto& M=Marks[I];
   int K=Find(F,M);
   if(K<0)continue;
-  FVector At=F.Bots[K].At(124);
+  FVector At=FluxWeakspot::Center(F.Bots[K],124);
   M.Hidden=!Open(F,Eye,At);
   const auto& B=F.Bots[K];
   M.Compass.Pose(B.At(6),FMath::Clamp(104.f*B.Scale,76.f,255.f),Elapsed,Returning?1.f:0.f,Elapsed/Kit.Duration);
@@ -201,7 +202,7 @@ void FConstellation::Release(AField& F)
   }
   for(int I=F.Bots.Num()-1;I>=0;--I){
    auto& B=F.Bots[I];
-   const auto Where=B.At(107);
+   const auto Where=FluxWeakspot::Center(B,107);
    if(FVector::DistSquared(Anchor,Where)>FMath::Square(Kit.Range)||!FluxStar::Open(F,Anchor,Where))continue;
    F.TraceLight(Anchor,Where,Hue,3.1f,.13f);
    F.Flare(Where,Tint,105,.3f,1,1.82f);

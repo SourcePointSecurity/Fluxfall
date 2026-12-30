@@ -1,6 +1,6 @@
 # Slipstream • work 781–820
 
-Gameplay and comparison gallery · [Path guide](../Docs/Handbook/Paths.md) · [Airframe studies](../Art/Slipstream.md) · [Previous release](Carillon.md)
+[Gameplay and comparison gallery](../Previews/Slipstream.md) · [Path guide](../Paths.md) · [Airframe studies](../Art/Slipstream.md) · [Previous release](Carillon.md)
 
 ## First flight
 

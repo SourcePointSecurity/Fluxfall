@@ -33,7 +33,8 @@ namespace SkyPetMotion
     inline bool CheckRig(int& Checks)
     {
         if(Count(0)||Count(1)||Count(2)||Count(5)||Finish(5)!=0||Finish(6)!=1||Finish(11)!=1||Finish(12)!=2)return false;
-        for(int Id=Nori;Id<=Cirrus;++Id)
+        constexpr int Flyers[]={Nori,Cirrus,Fin,Lux};
+        for(int Id:Flyers)
         {
             if(Count(Id)>Capacity||Count(Id)<10)return false;
             for(int J=0;J<Count(Id);++J)

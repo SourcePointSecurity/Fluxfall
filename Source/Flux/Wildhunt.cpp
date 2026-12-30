@@ -1,11 +1,14 @@
 #include "Wildhunt.h"
 #include "Field.h"
+#include "ShellBeasts.h"
+#include "FieldContacts.h"
+#include "ConvoyGiants.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
 
 namespace Wildhunt
 {
-FVector Body(const FHostile& B) { return B.At(85); }
+FVector Body(const FHostile& B) { return B.Maneuver.Custom()?FluxLife::Body(B):B.At(85); }
 
 namespace Detail
 {
@@ -32,9 +35,24 @@ FHostile* Alive(AField& F,const TWeakObjectPtr<AActor>& Handle)
 }
 }
 
-int SampleCount(const FHostile& B){return (B.Pursuit.Kind||B.Moon.Active)?6:B.CrownFight?SummitDuel::Samples(B.Type-SummitDuel::First):B.Mael?Maelstrom::Samples:B.Beacon?TitanBeam::Samples:B.Bloom?Rootwake::Samples:B.Chimes?Carillon::Samples:4;}
+static int BaseSamples(const FHostile& B){
+    if(B.Island)return 8;
+    if(B.Shell&&B.Shell->Vow)return SaltVow::Samples;
+    if(B.Shell&&B.Shell->Wings)return Glasswing::Samples;
+    if(B.Maneuver.Custom())return FluxLife::Samples(B);
+    if(B.Giant&&B.Giant->Davit)return WakeEngines::Samples;
+    return B.Giant&&B.Giant->Drive.Kind==ConvoyGiants::EKind::Marshal?GlassMarshal::Samples:(B.Giant||B.Shell||B.Pursuit.Kind||B.Moon.Active)?6:B.CrownFight?SummitDuel::Samples(B.Type-SummitDuel::First):B.Mael?Maelstrom::Samples:B.Beacon?TitanBeam::Samples:B.Bloom?Rootwake::Samples:B.Chimes?Carillon::Samples:4;}
+int SampleCount(const FHostile& B){
+    return BaseSamples(B)+int(B.AstralLens.IsValid());
+}
 FBodySample Sample(const FHostile& B,int Slot)
 {
+    if(auto* Lens=B.AstralLens.Get();Lens&&Slot==BaseSamples(B))
+        return {Lens->GetComponentLocation(),32.f*float(Lens->GetComponentScale().Z),true};
+    if(B.Island)return BrassIsles::Sample(B,Slot);
+    if(B.Maneuver.Custom())return FluxLife::Sample(B,Slot);
+    if(B.Giant)return ConvoyGiants::Sample(B,Slot);
+    if(B.Shell)return ShellBeasts::Sample(B,Slot);
     if(B.Court.Kind&&Slot==3)return {FoldedCourt::Face(B),27.f*B.Scale,true};
     if(B.Patrol.Kind)
     {
@@ -80,6 +98,10 @@ FBodySample Sample(const FHostile& B,int Slot)
 }
 FVector Aim(const FHostile& B)
 {
+    if(B.Island)return BrassIsles::Sample(B,3).Center;
+    if(B.Maneuver.Custom())return FluxLife::Lens(B);
+    if(B.Giant)return ConvoyGiants::Sample(B,3).Center;
+    if(B.Shell)return ShellBeasts::Sample(B,3).Center;
     if(B.Court.Casting)return FoldedCourt::Face(B);
     if(B.Chorus)return OpalCourt::Eye(B);
     if(B.Pursuit.Kind)return Thunder::Aim(B);
@@ -96,6 +118,8 @@ FVector Aim(const FHostile& B)
 }
 FVector Muzzle(const FHostile& B)
 {
+    if(B.Island)return BrassIsles::Sample(B,3).Center;
+    if(B.Maneuver.Custom())return FluxLife::Muzzle(B);
     using Detail::Local;
     if (B.Type==Prism) return Local(B,49,40,15);
     if (B.Type==Weevil) return Local(B,-34,0,50);
@@ -223,7 +247,7 @@ void FSquad::Begin(AField& F,float Dt)
             if (B.Wind>0) { Detail::Interrupt(B); Rest=FMath::Max(Rest,.38f); }
             continue;
         }
-        if(B.Patrol.Telling||B.Patrol.Life>0||((B.Court.Kind||B.Caravan.Kind)&&B.Wind>0))Special=true;
+        if((B.Maneuver.Custom()&&(B.Wind>0||B.Maneuver.Busy()))||B.Patrol.Telling||B.Patrol.Life>0||((B.Giant||B.Shell||B.Court.Kind||B.Caravan.Kind)&&B.Wind>0))Special=true;
         if(B.Mael&&B.Surge.Travel>0)BossWind=true;
         if(B.Beacon&&B.Beacon->Burn>0)BossWind=true;
         if ((B.Wind<=0 && B.Dash<=0) || B.Stun>0) continue;
@@ -235,7 +259,8 @@ void FSquad::Begin(AField& F,float Dt)
 bool FSquad::CanStart(const AField& F,const FHostile& B) const
 {
     if (B.Boss()) return true;
-    if(B.Patrol.Kind||B.Caravan.Kind||B.Court.Kind)return !Special&&!BossWind&&!Hazard&&Rest<=0&&!Orb.Active();
+    if(B.Maneuver.Custom())return B.Disrupt<=0&&!Special&&!BossWind&&!Hazard&&Rest<=0&&!Orb.Active();
+    if(B.Giant||B.Shell||B.Patrol.Kind||B.Caravan.Kind||B.Court.Kind)return !Special&&!BossWind&&!Hazard&&Rest<=0&&!Orb.Active();
     if (!New(B.Type)) return !Detail::Pressure(B.Type) || (!Special && !Orb.Active());
     if (B.Stun>0 || B.Disrupt>0 || Special || BossWind || Hazard || Rest>0 || Orb.Active()) return false;
     return F.Bind<=0 && F.SinceHit>=.40f && F.Zones.IsEmpty();
@@ -243,7 +268,7 @@ bool FSquad::CanStart(const AField& F,const FHostile& B) const
 
 void FSquad::BeginTell(AField& F,FHostile& B)
 {
-    if(B.Patrol.Kind||B.Caravan.Kind||B.Court.Kind){Special=true;return;}
+    if(B.Maneuver.Custom()||B.Giant||B.Shell||B.Patrol.Kind||B.Caravan.Kind||B.Court.Kind){Special=true;return;}
     if (B.Boss()) { BossWind=true; return; }
     if (!New(B.Type)) { Hazard|=Detail::Pressure(B.Type); return; }
     Special=true;
@@ -352,7 +377,7 @@ bool FSquad::Fire(AField& F,FHostile& B)
         Orb.Pulses=3;
     }
     if (B.Type==Sentry && H.Locked && F.Bind<=0 && F.SinceHit>=.40f &&
-        Detail::Clear(F,H.Origin,H.LineEnd) && Detail::Contact(F,H.Origin,H.LineEnd)) F.TakeHit(16);
+        Detail::Clear(F,H.Origin,H.LineEnd) && Detail::Contact(F,H.Origin,H.LineEnd)) F.TakeHit(16,false,{ImpactCue::EKind::Beam,H.Origin-F.GetActorLocation()});
     return true;
 }
 

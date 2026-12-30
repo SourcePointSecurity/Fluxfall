@@ -9,14 +9,25 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
+// Derive the expected pull direction from the physical service socket,
+// independently of Gunplay::Feed's family-specific motion code.
+static constexpr bool CantedFeedSocket(int32 Model)
+{
+    const int32 Socket=Highwater::Socket(Model);
+    return Socket==1||Socket==52||Socket==54;
+}
+static_assert(CantedFeedSocket(Archipelago::Catspaw)&&!CantedFeedSocket(Archipelago::Fulmar));
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStudioGunplay,"Flux.Studio.Gunplay",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::ClientContext|EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter)
 bool FStudioGunplay::RunTest(const FString& Parameters)
 {
-    int32 Families=0;
-    for(int32 M=0;M<57;++M){
+    int32 Families=0,Canted=0;
+    for(int32 M=0;M<Highwater::ModelCount;++M){
         if(!Gunplay::Detachable(M))continue;
         ++Families;
+        const bool Angled=CantedFeedSocket(M);
+        if(Angled)++Canted;
         for(int32 Rate:{20,30,60,90,120,144,240}){
             double Last=-1.;
             for(int32 I=0;I<=Rate;++I){
@@ -28,18 +39,50 @@ bool FStudioGunplay::RunTest(const FString& Parameters)
                 if(D==0.||D==1.){
                     if(A.X!=B.X||A.Y!=B.Y||A.Z!=B.Z||A.Pitch!=B.Pitch||A.Yaw!=B.Yaw||A.Roll!=B.Roll)return false;
                 }
-                if(D<=((M==1||M==52||M==54)?.13:.25)){
-                    if(A.Y!=0.||A.Pitch!=0.||A.Yaw!=0.||A.Roll!=0.)return false;
-                    if(FMath::Abs(A.X+((M==1||M==52||M==54)?.17632698:0.)*A.Z)>.001)return false;
+                if(D<=(Angled?.13:.25)){
+                    if(A.Y!=0.||A.Pitch!=0.||A.Yaw!=0.||A.Roll!=0.||
+                        FMath::Abs(A.X+(Angled?.17632698:0.)*A.Z)>.001)
+                        return TestTrue(*FString::Printf(TEXT("Straight pull along rail at model %d step %d/%d"),M,I,Rate),false);
                 }
             }
         }
     }
-    TestEqual(TEXT("Detachable magazines"),Families,22);
+    TestEqual(TEXT("Detachable magazines"),Families,99);
+    TestEqual(TEXT("Ten-degree feed sockets"),Canted,18);
     auto Rest=Gunplay::Correction(0.,false,3.,.25,1.,3.);
     auto Hold=Gunplay::Correction(1.,false,0.,.25,1.,3.);
     TestTrue(TEXT("Hip pose unchanged"),Rest.Y==0.&&Rest.Z==0.&&Rest.Yaw==0.&&Rest.Roll==0.);
     TestTrue(TEXT("Cancel incidental full-sight motion"),Hold.Z==-.25&&Hold.Yaw==1.&&Hold.Roll==-3.);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxReceiverPose,"Flux.Studio.ReceiverAndWrist",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::ClientContext|EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter)
+bool FFluxReceiverPose::RunTest(const FString&)
+{
+    static_assert(ReceiverMotion::Count==Highwater::ModelCount);
+    for(int32 Id=0;Id<ReceiverMotion::Count;++Id){
+        for(int32 Rate:{20,30,60,90,120,144,240}){
+            ReceiverMotion::FArm Arm,Quiet;
+            const float Dt=1.f/Rate;
+            const auto Rest=Quiet.Sample(Id,Dt,9,0,0,false,0,0,false,0);
+            if(Rest.Active())return TestTrue(TEXT("No idle jitter"),false);
+            for(int32 I=0;I<=Rate;++I){
+                const float U=I*Dt;
+                const auto Pose=Arm.Sample(Id,Dt,U,0,0,I==0,1,1,false,1);
+                if(!I&&!Pose.Active())return TestTrue(TEXT("Same frame response"),false);
+                if(I==Rate&&Pose.Active())return TestTrue(TEXT("Finite recovery"),false);
+                const auto Locked=Quiet.Sample(Id,Dt,U,1,U,I==0,1,1,false,1);
+                if(Locked.Active())return TestTrue(TEXT("Fully aligned ADS has no added motion"),false);
+                if(Gunplay::Detachable(Id)&&U<=(CantedFeedSocket(Id)?.13f:.25f)){
+                    const auto Old=Gunplay::Feed(Id,U,true,false);
+                    const auto New=Gunplay::Feed(Id,U,true,true);
+                    if(Old.X!=New.X||Old.Y!=New.Y||Old.Z!=New.Z||Old.Yaw!=New.Yaw||Old.Pitch!=New.Pitch||Old.Roll!=New.Roll)
+                        return TestTrue(TEXT("Feed clears its mounting rail before added arc"),false);
+                }
+            }
+        }
+    }
     return true;
 }
 #endif

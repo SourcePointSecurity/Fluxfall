@@ -17,10 +17,12 @@ struct FFall
     RailSoles::FGrade FeetSurface;
     TWeakObjectPtr<UProceduralMeshComponent> Part[12];
     TWeakObjectPtr<UMaterialInstanceDynamic> Signal;
+    TWeakObjectPtr<UProceduralMeshComponent> Implement;
+    SightlineMotion::FJoint Grasp;
     FLinearColor Initial=FLinearColor::Black;
     FVector FloorPivot=FVector::ZeroVector;
     FQuat ActorYaw=FQuat::Identity,Plane=FQuat::Identity,Stance=FQuat::Identity;
-    float Hip=85,Shift=0;
+    float Hip=85,Shift=0,Air=0,Climb=0;
     int32 Level=8;
     bool Tilt=false,Seam=false,Settled=false;
 };

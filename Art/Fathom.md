@@ -6,7 +6,7 @@ Fathom.png shows close, 94-degree hand studies (cropped) and response geometry i
 
 The integrated project reads the models in Content/Models through the ArcShow component. Only successful casts, actual contacts, active storm, snare and summon hooks feed the pooled layer. The Field tick suspends effects behind screens. Destruction, reset, blocking casts, regeneration and controller feedback stay with the original game code. Use -NoArcShow to compare the original visuals. The procedural component pool creates at most 16 pieces with at most 10 visible and one world channel per school. The nearest, newest impact of a burst is represented by the last contact reported on that channel. Hand meshes remain at least 108 px left of center at 1920 px in the sampled range. Close or excessively distant world effects are suppressed. Existing damage telegraphs continue independently.
 
-Use a disposable offscreen trial with -game -RenderOffscreen -FluxTrial -FluxArcShow -FluxShots -UseFixedTimeStep -FPS=60 on the development build. Check the log for FluxArcShow complete PASS and eight Fathom{Volt,Pyre,Rime,Pack}{Palm,World}.png captures. See Unreal frames for the integrated effects.
+Use a disposable offscreen trial with -game -RenderOffscreen -FluxTrial -FluxArcShow -FluxShots -UseFixedTimeStep -FPS=60 on the development build. Check the log for FluxArcShow complete PASS and eight Fathom{Volt,Pyre,Rime,Pack}{Palm,World}.png captures. See [Unreal frames](../Previews/Fathom.md) for the integrated effects.
 
 ## Repeat checks
 

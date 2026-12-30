@@ -99,10 +99,10 @@ FluxRelic::FClaim UFluxSave::ClaimRelic(int32 Type,bool Warden,bool Practice,int
 void FFluxRelics::Reset(AField& F)
 {
  const bool Retry=F.Practice&&!F.Proof.Active&&F.Story&&F.P&&F.P->Wave==TrialWave;
- const int Arena=Retry?TrialType:-1;
+ const int Arena=Retry?TrialType:-1,Form=Retry?TrialFace:0;
  *this=FFluxRelics{};
  if(F.P&&!F.Proof.Active)F.P->RepairRelics();
- if(Arena>=0){TrialType=Arena;TrialWave=F.P->Wave;}
+ if(Arena>=0){TrialType=Arena;TrialFace=Form;TrialWave=F.P->Wave;}
 }
 
 void FFluxRelics::Reward(AField& F,int Type,int Broken,int Interrupts)
@@ -135,6 +135,8 @@ void FFluxRelics::Reward(AField& F,int Type,int Broken,int Interrupts)
    FluxSound(F.GetWorld(),280);
    return;
   }
+  if(!Before&&Destination.IsEmpty()&&F.IsleRun.Active()&&Id==FluxRelic::Echo)
+   Destination=TEXT("Break the Hart's lens during a charge to unlock Riptide.");
   if(!Before&&Destination.IsEmpty())Destination=Id==FluxRelic::Echo?
    TEXT("Next time break a lit coil before winning to unlock Riptide."):
    TEXT("Next time break a lit jaw before winning to unlock Threefold.");

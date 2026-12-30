@@ -2,7 +2,7 @@
 
 Four contemporary Fluxfall weapons share a glove, badge and attachment standard. Each uses its own machined front end, cartridge feed, barrel group and mechanical indicator. Thirty-two blueprints use the four bodies. Each family offers four mechanical trims, with a second set of higher-level stat curves reusing the same trims.
 
-
+![Receiver studies](AfterstormReceivers.jpg)
 
 | Family | Gun IDs | Model | Seat | Muzzle X (cm) | Assembly triangles | Sections |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ Counts include the separate iron sights in each complete assembly. Hands, sight 
 
 Open **AfterstormReceivers.blend** in Blender 5.3. Each model has a Bench scene with Quarter, Rear, Muzzle and Magazine cameras, plus a Field scene with the Player eye, two sleeves, a moving trigger finger, deployed optic and operator pin. View the action at 30 fps from frame 1 to 180. Useful marks include 12 for firing, 57 for steady aim, 65 for the aimed stroke, 121 for withdrawing the magazine and 142 for insertion. The studio render uses the default Gunner gauntlets and fixed softboxes. It does not simulate every game material, recoil filter or HUD overlay.
 
-
+![Field studies](AfterstormField.jpg)
 
 Lengths are centimeters. In the game +X is forward, +Y right and +Z up. The Blender root reflects Y for display. The exported local coordinates have no reflection baked into them. All parts except the trigger use the magazine or firing motion sampled from the C++ math. The trigger follows the right index finger. Reload anchor transforms are compared with their independent Python equivalents before use. The hand motion in the master previews a representative grip and recoil cycle.
 

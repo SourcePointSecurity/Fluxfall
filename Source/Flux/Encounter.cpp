@@ -1,4 +1,10 @@
 #include "Field.h"
+#include "Highcourt.h"
+#include "BlastCue.h"
+#include "Standard.h"
+#include "ShellBeasts.h"
+#include "ConvoyGiants.h"
+#include "Crossrail.h"
 #include "SignalPlan.h"
 #include "BasinPlan.h"
 #include "TheatrePlan.h"
@@ -8,6 +14,8 @@
 #include "StageRecovery.h"
 #include "BoltTrack.h"
 #include "Blindside.h"
+#include "FieldContacts.h"
+#include "Mech.h"
 #include "ImpactRig.h"
 #include "Whitecap.h"
 #include "Undertow.h"
@@ -50,6 +58,55 @@ namespace FluxContact
  FVector ImpactOrigin(FVector Marker)
  {
   return Marker+FVector(0,0,55);
+ }
+ // Warnings use the same cover and platform rules as the eventual hit.
+ bool BlastReaches(AField* Field,const FZone& Zone,FVector Here)
+ {
+  return (!Zone.Thunder||FMath::Abs(Here.Z-Zone.Pos.Z-90.)<124.)&&
+   FVector::Dist2D(Here,Zone.Pos)<Zone.Radius&&Path(Field,ImpactOrigin(Zone.Pos),Here);
+ }
+ bool ClearLane(AField& F,FVector From,FVector To)
+ {
+  const FVector Floor=F.Nav.OnFloor(To);
+  // The height graph is optional on flat maps. Check the 64 cm
+  // occupancy grid along the route in both map formats. GroundPath
+  // then checks the actual wall, deck and ramp collision.
+  const int Steps=FMath::CeilToInt(FVector::Dist2D(From,Floor)/28.);
+  if(Steps<1||Steps>64)return false;
+  for(int I=1;I<=Steps;++I)
+   if(!F.Nav.Walkable(FMath::Lerp(From,Floor,double(I)/Steps)))return false;
+  if(!GroundPath(&F,From,Floor))return false;
+  // Never recommend a destination in a second blast, even if the
+  // footprint belongs to an escort or would detonate a little later.
+  for(const auto& Zone:F.Zones)if(!Zone.Wave&&!Zone.Spent&&Zone.Life>0&&
+     FVector::DistSquared2D(To,Zone.Pos)<FMath::Square(Zone.Radius+25.))return false;
+  return true;
+ }
+ FBlastCue BlastCue(AField& F,FVector Here)
+ {
+  FBlastCue Cue;
+  const FZone* First=nullptr;
+  for(const auto& Zone:F.Zones){
+   if(Zone.Wave||Zone.Spent||Zone.PactId||Zone.Life<=0||(First&&Zone.Life>=First->Life))continue;
+   if(BlastReaches(&F,Zone,Here))First=&Zone;
+  }
+  if(!First)return Cue;
+  Cue.Life=First->Life;
+  Cue.Ranks=First->Royal;
+  if(!First->Seam.IsNearlyZero()){
+   const FVector To=First->Pos+First->Seam;
+   if(ClearLane(F,Here,To)){
+    Cue.Step=To-Here;Cue.Step.Z=0;
+   }
+  }
+  return Cue;
+ }
+ bool Crossing(const AField& F)
+ {
+  return F.Zones.ContainsByPredicate([&](const FZone& Z){
+   return (Z.Royal||Z.Umbra)&&!Z.Spent&&Z.Life>0&&
+    FVector::DistSquared2D(F.GetActorLocation(),Z.Pos)<FMath::Square(Z.Radius+55.f);
+  });
  }
  bool MeleePath(AField* Field,const FHostile& B,FVector Player)
  {
@@ -139,10 +196,16 @@ namespace FluxContact
     Field->Sparks.Add({Bar,FVector(0,0,28),.08f});
    }
   }else{
-   const FVector Axis=(B.Lock-B.At(122)).GetSafeNormal();
+   const FVector Goal=B.Sight.Aiding?B.Sight.Patient:B.Lock;
+   const FVector Axis=(Goal-B.At(122)).GetSafeNormal();
    const FVector Tangent=FVector::CrossProduct(FVector::UpVector,Axis).GetSafeNormal();
    const FVector Up=FVector::CrossProduct(Axis,Tangent);
    FVector Hub=B.At(125)+Axis*(56*B.Scale);
+   if(T>.22f&&!B.Maneuver.Custom()&&B.Sight.Mount.Armed&&RivetArms::Shooter(B.Type)&&IsValid(B.Actor)){
+    const auto Tip=SightlineVisual::Port(B);
+    if(Path(Field,B.At(125),Tip))Hub=FMath::Lerp(Hub,Tip+Axis*(7*B.Scale),
+      double(SightlineMotion::Ease((T-.22f)/.64f)));
+   }
    int Color=B.Boss()?3:B.Type==10?4:T>.72f?2:0;
    for(int I=0;I<4;I++){
     FVector Arm=(I%2?Tangent:Up)*(I<2?1:-1);
@@ -207,24 +270,38 @@ void AField::Nova(FVector Point,float Factor,bool Routed){
  }
  FluxSound(GetWorld(),Routed?282:11);
 }
-void AField::TakeHit(float Power,bool BossStrike){
+void AField::TakeHit(float Power,bool BossStrike,ImpactCue::FAttack From){
  if(Aviary.Active()&&(Aviary.Won||Aviary.Failed))return;
  if(Swarm.Clock.Rest&&Swarm.Resting(*this))return;
  if(Wait>0||Dead||Clear||Evade>0||SinceHit<.26f)return;
  const bool SiegeHit=BossStrike&&Opening.Siege.Enabled;
  if(SiegeHit)Power*=FluxSiege::Strike(P->Wave);
+ else if(!BossStrike&&FluxStandards::Enabled(*this))
+  Power*=FluxStandards::Force(P->Wave,FluxStandards::Round(*this),Swarm.District>0);
  Power*=Foundry.Heat.Incoming();
  if(P->Hero==1)Power*=1-.05f*Crew::Rank(P,1);
  const float AreaScale=1.032f+.05f*(P->Wave-1)+.078f*FMath::Max(0,P->Wave-15);
  Power*=Tempest::Rules(ChallengeTier).Incoming*P->Skills().Incoming*
    (Aviary.Active()?Moonsail::Incoming(P->Wave):Redoubt.Active()?WatchPace::Incoming(Redoubt.PaceLevel,AreaScale):AreaScale);
+ Power=Calling.Guard(*this,Power);
+ if(Power<=0)return;
+ Power=Blades.Arts.Intercept(*this,Power,BossStrike);
  const float DrillHP=HP;
  float Absorb=FMath::Min(Shield,Power); Shield-=Absorb;
  HP-=Technique.Intercept(*this,Ward.Intercept(*this,Power-Absorb,Absorb>0&&Shield<=0)); SinceHit=0; Hurt=.33f; Shock=1;
- if(SiegeHit&&FluxSiege::Brace(DrillHP,P->MaxHP(),HP)){
-  HP=1.f;Evade=FMath::Max(Evade,1.25f);
+ const auto Recovery=FluxSiege::BossRecovery(SiegeHit,DrillHP,SiegeHit?P->MaxHP():0.f,HP);
+ if(Recovery.Grace>0){
+  HP=Recovery.HP;Evade=FMath::Max(Evade,Recovery.Grace);
   Message(TEXT("LAST STAND   /   HEAL TO 80% TO REARM"),10);
  }
+ LastImpact.Record(From,BossStrike,DrillHP,HP,Absorb,Recovery.Grace>0);
+#if !UE_BUILD_SHIPPING
+ if(TrialMode&&SiegeHit&&FParse::Param(FCommandLine::Get(),TEXT("FluxHarborRun"))){
+  UE_LOG(LogTemp,Display,TEXT("HarborRun impact age=%.2f initial=%.1f current=%.1f max=%.1f hit=%.1f shield=%.1f grace=%.2f heal=%.2f dash=%.2f zones=%d bolts=%d"),
+    Age,DrillHP,HP,P->MaxHP(),Power,Absorb,Evade,Heal,DashCD,Zones.Num(),Bolts.Num());
+ }
+#endif
+ if(IsleRun.Engaged&&!IsleRun.Defeated&&HP<DrillHP)++IsleRun.Hits;
  if(HP>0&&HP<DrillHP)Inlay.Wound(*this,DrillHP-HP);
  if(Proof.Exercise.Enabled&&Proof.Current.Live()){
   Proof.Exercise.Run.Lost+=FMath::Clamp(DrillHP-HP,0.f,DrillHP);
@@ -234,6 +311,7 @@ void AField::TakeHit(float Power,bool BossStrike){
  LineOps.Feedback(*this,.42f,.09f,true);
  FluxSound(GetWorld(),9);
  if(HP<=0 && P->Relic==5&&!Revived){
+  LastImpact.Lethal=false;
   const auto Law=P->RelicLaw();HP=P->MaxHP()*Law.Amount;Revived=true;Evade=Law.Span;Message(TEXT("PHOENIX   /   REBOOT"),10);
   Vault.Sprout(*this,FluxRelic::Phoenix);
  }
@@ -286,6 +364,7 @@ void AField::Zone(FVector Point,float Radius,float Power,float Delay){
 void AField::Overload(FHostile& B){
  TGuardValue<bool> BossSource(Opening.Siege.FromBoss,B.Principal());
  B.Enraged=true;
+ if(B.Island){IsleRun.Enrage(*this,B);return;}
  if(B.CrownFight){SummitCombat::Change(*this,B);return;}
  if(B.Mael){Maelstrom::Change(*this,B);return;}
  if(B.Beacon)TitanBeam::Overload(*this,B);
@@ -293,6 +372,26 @@ void AField::Overload(FHostile& B){
  if(B.Chimes){Carillon::Change(*this,B);return;}
  Burst(B.At(125),30,true);
  if(B.Type>=11){
+  if(B.Type==23){
+   // Set up the enraged volley through the regular, visible windup.
+   // Crossing half life used to throw a second fan without any tell.
+   // Honor the original target if a volley is already on its way.
+   if(B.Wind<=0){
+    float RemainingSpiral=0.f;
+    for(const auto& Z:Zones)if(Z.Umbra)RemainingSpiral=FMath::Max(RemainingSpiral,Z.Life);
+    B.Pattern=((B.Pattern+2)/3)*3;
+    B.Attack=FMath::Max(.28f,RemainingSpiral+.15f-FluxTactics::Warning(B.Type));
+   }
+   return;
+  }
+  if(B.Type==13&&Zones.ContainsByPredicate([](const FZone& Z){return Z.Wave&&!Z.Spent&&Z.Life>0;}))return;
+  if(B.Type==22){
+   // Preserve an attack whose windup is already visible. A phase
+   // transition with a clear floor leads with the new three-rank set.
+   if(B.Wind>0||Zones.ContainsByPredicate([](const FZone& Z){return Z.Royal&&Z.Life>0;}))return;
+   B.Attack=FMath::Max(B.Attack,1.96f);
+   if(B.Pattern%3==0)++B.Pattern;
+  }
   Signature(B);return;
  }
  if(B.Type==5){
@@ -355,7 +454,7 @@ namespace FluxContact
   if(Root){F.Magic.RootBlock(F,Stem,Pod);return true;}
   if(F.Trek.Wake.Stop(F,Old,End))return true;
   if(Body){
-   if(!F.Sol.Parry(F,End,Old,Round.Velocity)&&!F.Magic.GuardBolt(F,End)&&!F.Patterns.Stop(F,End))F.TakeHit(Damage);
+   if(F.Calling.Aegis<=0&&!F.Sol.Parry(F,End,Old,Round.Velocity)&&!F.Magic.GuardBolt(F,End)&&!F.Patterns.Stop(F,End))F.TakeHit(Damage,false,{ImpactCue::EKind::Bolt,-Round.Velocity});
    F.Flare(End,FLinearColor(.10f,2.1f,1.62f),79,.22f,1,1.54f);
    return true;
   }
@@ -396,7 +495,7 @@ void AField::UpdateFX(float Dt){
    Beam->SetMaterial(0,Paints[2]);
    Beam->SetWorldScale3D(FVector((BeamEnd-BeamStart).Size()/100,.19,.19));
    if(FVector::Dist(FMath::ClosestPointOnSegment(Here,BeamStart,BeamEnd),Here)<90 &&
-    !GetWorld()->LineTraceTestByChannel(BeamStart,Here,ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)))TakeHit(22,true);
+    !GetWorld()->LineTraceTestByChannel(BeamStart,Here,ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)))TakeHit(22,true,{ImpactCue::EKind::Beam,BeamStart-Here});
   }
   if(BeamTime<0){Recycle(Beam);Beam=nullptr;}
  }
@@ -435,6 +534,8 @@ void AField::UpdateFX(float Dt){
  }
  for(int32 I=Bolts.Num()-1;I>=0;I--){
   auto& B=Bolts[I];
+  // Never advance an unrenderable bolt into the player after pool teardown.
+  if(!IsValid(B.Orb)){Bolts.RemoveAtSwap(I);continue;}
   if(B.Thunder&&!Pursuers.Active()){Recycle(B.Orb);Bolts.RemoveAtSwap(I);continue;}
   const float Seconds=FMath::Clamp(B.Life,0.f,Dt);
   FHitResult Surface;
@@ -481,10 +582,18 @@ void AField::UpdateFX(float Dt){
     Flare(End,FLinearColor(.08f,2.45f,1.55f),127,.14f,1);
     Recycle(B.Orb);Bolts.RemoveAtSwap(I);continue;
    }
-   if(Contact&&(Sol.Parry(*this,End,B.Pos,B.Velocity)||Magic.GuardBolt(*this,End))){
+   if(Contact&&!B.BossStrike){
+    if(IsleRun.Heart.Catch(*this,B,End)){
+     Recycle(B.Orb);Bolts.RemoveAtSwap(I);continue;
+    }
+    if(auto* Gate=Crossrail::Find(GetWorld());Gate&&Gate->Intercept(*this,B.BossStrike,AtContact,End)){
+     Recycle(B.Orb);Bolts.RemoveAtSwap(I);continue;
+    }
+   }
+   if(Contact&&(Calling.Aegis>0||Sol.Parry(*this,End,B.Pos,B.Velocity)||Magic.GuardBolt(*this,End))){
     Recycle(B.Orb);Bolts.RemoveAtSwap(I);continue;
    }
-   if(Contact&&!Patterns.Stop(*this,End)) TakeHit(B.Power,B.BossStrike);
+   if(Contact&&!Patterns.Stop(*this,End)) TakeHit(B.Power,B.BossStrike,{ImpactCue::EKind::Bolt,-B.Velocity});
    Flare(End,FLinearColor(2,.3f,.13f),98,.13f,3);Burst(End,5);Recycle(B.Orb);Bolts.RemoveAtSwap(I);
   }else{B.Pos=End;B.Orb->SetWorldLocation(End);}
  }
@@ -494,7 +603,7 @@ void AField::UpdateFX(float Dt){
  }
  // One impact sound for simultaneous lanes. Choose the nearest active center
  // to preserve its direction and avoid five stacked peaks at a warden's feet.
- int32 ImpactCue=-1;
+ int32 AreaSound=-1;
  FVector ImpactSite=FVector::ZeroVector;
  for(int32 I=Zones.Num()-1;I>=0;I--){
   auto& Z=Zones[I];
@@ -511,11 +620,11 @@ void AField::UpdateFX(float Dt){
    Face->AddLocalRotation(FRotator(0,-Dt*(135+Closing*200),0));
   }
   if(Z.Wave){
-   float Radius=100+FMath::Max(0.f,2.6f-Z.Life)*1000;
+   const float Radius=FluxTactics::QuakeRadius(Z.Life);
    Z.Ring->SetWorldScale3D(FVector(Radius/880,Radius/880,1));
    FluxContact::FitContour(Nav,Z);
    if(!Z.Spent&&FluxTactics::QuakeTouches(Z.Life,PriorLife,Radius,FVector::Dist2D(Here,Z.Pos))){
-    if(Here.Z-Highline::Floor(Nav.Spans,Here)<139&&FluxContact::GroundPath(this,Z.Pos,Here))TakeHit(Z.Power,Z.BossStrike);
+    if(Here.Z-Highline::Floor(Nav.Spans,Here)<139&&FluxContact::GroundPath(this,Z.Pos,Here))TakeHit(Z.Power,Z.BossStrike,{ImpactCue::EKind::Quake,Z.Pos-Here});
     Z.Spent=true;
    }
    if(Z.Life<=0){FluxContact::DestroyMarker(Z.Ring);Zones.RemoveAtSwap(I);}
@@ -524,9 +633,9 @@ void AField::UpdateFX(float Dt){
   FluxContact::FitContour(Nav,Z);
   if(Z.Life<.34f)Z.Ring->SetMaterial(0,Paints[0]);
   if(Z.Life>0)continue;
-  if((!Z.Thunder||FMath::Abs(Here.Z-Z.Pos.Z-90.)<124.)&&FVector::Dist2D(Here,Z.Pos)<Z.Radius&&FluxContact::Path(this,FluxContact::ImpactOrigin(Z.Pos),Here)){
+  if(FluxContact::BlastReaches(this,Z,Here)){
    const bool Exposed=SinceHit>=.26f&&Evade<=0&&Wait<=0&&!Dead&&!Clear;
-   TakeHit(Z.Power,Z.BossStrike);
+   TakeHit(Z.Power,Z.BossStrike,{ImpactCue::EKind::Blast,Z.Pos-Here});
    if(Z.PactId&&Exposed&&SinceHit==0)BossPact.Hurt(Z.PactId);
   }
   const bool Plain=Z.Element==Sunforge::EMark::Plain;
@@ -546,8 +655,8 @@ void AField::UpdateFX(float Dt){
     Particle(Z.Pos+Dir*Z.Radius*.63,Velocity,FVector(22.+(K%4)*8.,2.2,2.2),.24f+.03f*(K%4),Electric);
    }
    Pyro.Hit(*this,Z.Pos,Z.Radius,Z.Element);
-   if(ImpactCue<0||FVector::DistSquared(Here,Z.Pos)<FVector::DistSquared(Here,ImpactSite)){
-    ImpactCue=Electric?855:854;
+   if(AreaSound<0||FVector::DistSquared(Here,Z.Pos)<FVector::DistSquared(Here,ImpactSite)){
+    AreaSound=Electric?855:854;
     ImpactSite=Z.Pos;
    }
   }
@@ -559,14 +668,18 @@ void AField::UpdateFX(float Dt){
   if(Plain)Burst(Z.Pos,14);
   FluxContact::DestroyMarker(Z.Ring);Zones.RemoveAtSwap(I);
  }
- if(ImpactCue>=0)FluxWorldSound(GetWorld(),ImpactCue,ImpactSite,.46f,4300);
+ if(AreaSound>=0)FluxWorldSound(GetWorld(),AreaSound,ImpactSite,.46f,4300);
  Pyro.Tick(*this,Dt);
 }
 void AField::EnemyAttack(FHostile& B){
  TGuardValue<bool> BossSource(Opening.Siege.FromBoss,B.Principal());
  if(B.Pursuit.Kind)return;
+ if(B.Island){IsleRun.Fire(*this,B);return;}
+ if(B.Maneuver.Custom()){FluxLife::Attack(*this,B);return;}
  if(B.Court.Kind){FoldedCourt::Attack(*this,B);return;}
  if(B.Caravan.Kind){Caravan::Attack(*this,B);return;}
+ if(B.Shell){ShellBeasts::Attack(*this,B);return;}
+ if(B.Giant){ConvoyGiants::Launch(*this,B);return;}
  if(B.Chorus){OpalCourt::Attack(*this,B);return;}
  if(Squad.Fire(*this,B)){
   if(B.Type==Wildhunt::Prism&&Squad.Panel.Active()&&Squad.Panel.Owner.Get()==B.Actor)FluxSound(GetWorld(),44);
@@ -600,7 +713,9 @@ void AField::EnemyAttack(FHostile& B){
    }
    B.Pattern++;B.Attack=Rage?1.28f:1.71f;return;
   }
-  if(B.Type>=11&&B.Pattern%3==(B.Type>=21?0:2)){Signature(B);B.Attack=1.48f;B.Pattern++;return;}
+  if(B.Type>=11&&B.Pattern%3==(B.Type>=21?0:2)){
+   Signature(B);B.Attack=B.Type==22&&Rage?1.96f:1.48f;B.Pattern++;return;
+  }
   if(B.Pattern%2==0){
    int32 Count=B.Type==5?2:3;
    if(Rage)Count+=2;
@@ -622,34 +737,46 @@ void AField::EnemyAttack(FHostile& B){
  }else if(B.Type==8){
   Zone(B.Lock,230,14,.96f);B.Attack=1.85f;FluxSound(GetWorld(),14);
  }else if(B.Type==9){
-  for(int I=-1;I<=1;I++)Bolt(Origin,Origin+(B.Lock-Origin).RotateAngleAxis(I*15,FVector::UpVector),920,13);
+  const auto Port=SightlineVisual::Discharge(*this,B,Origin,B.Lock);
+  for(int I=-1;I<=1;I++)Bolt(Port,Port+(B.Lock-Port).RotateAngleAxis(I*15,FVector::UpVector),920,13);
   B.Attack=1.35f;FluxSound(GetWorld(),14);
  }else if(B.Type==10){
   FHostile* Friend=FluxContact::Patient(this,B);
   if(Friend){
-   FVector End=Friend->At(110);FVector D=End-Origin;
-   Particle((End+Origin)*.5,D.GetSafeNormal(),FVector(D.Size(),7,7),.38f,true);
+   FVector End=Friend->At(110);
+   if(B.Sight.Mount.Armed){B.Sight.Patient=End;B.Sight.Aiding=true;}
+   const auto Port=SightlineVisual::Discharge(*this,B,Origin,End);
+   FVector D=End-Port;
+   Particle((End+Port)*.5,D.GetSafeNormal(),FVector(D.Size(),7,7),.38f,true);
    Friend->HP=FMath::Min(Friend->Max,Friend->HP+.16f*FMath::Min(350.f,Friend->Max));
    Burst(End,10,true);
-  }else if(FluxContact::Path(this,Origin,Here))Bolt(Origin,B.Lock,900,8);
+  }else{
+   B.Sight.Aiding=false;
+   if(FluxContact::Path(this,Origin,Here))Bolt(SightlineVisual::Discharge(*this,B,Origin,B.Lock),B.Lock,900,8);
+  }
   B.Attack=1.9f;
  }else if(B.Type==1||B.Type==3){
-  Bolt(Origin,B.Lock,B.Type==1?1380:1000,B.Type==1?13:8);FluxSound(GetWorld(),14);
+  const auto Port=SightlineVisual::Discharge(*this,B,Origin,B.Lock);
+  Bolt(Port,B.Lock,B.Type==1?1380:1000,B.Type==1?13:8);FluxSound(GetWorld(),14);
   B.Attack=B.Type==1?1.75f:1.25f;
  }else if(B.Type==4 && Range>160){
   B.Dash=.33f;B.Attack=1.5f;
  }else if(B.Type==2){
   Zone(B.Pos,325,25,.55f); B.Attack=1.7f;
  }else{
-  if(Range<186&&FluxContact::MeleePath(this,B,Here))TakeHit(B.Type==4?15:11);
+  if(Range<186&&FluxContact::MeleePath(this,B,Here))TakeHit(B.Type==4?15:11,false,{ImpactCue::EKind::Melee,B.Pos-Here});
   B.Attack=.95f;
  }
  B.Pattern++;
 }
 void AField::Anim(FHostile& B,float Dt,float Speed){
+ if(B.Island){IsleRun.Animate(*this,B,Dt,Speed);return;}
+ if(B.Maneuver.Custom()){FluxLife::Flight(*this,B,Dt,Speed);return;}
  if(B.Pursuit.Kind){Thunder::Pose(*this,B,Dt,Speed);return;}
  if(B.Court.Kind){FoldedCourt::Pose(*this,B,Dt,Speed);return;}
  if(B.Caravan.Kind){CaravanVisual::Pose(*this,B,Dt,Speed);return;}
+ if(B.Shell){ShellBeasts::Animate(*this,B,Dt,Speed);return;}
+ if(B.Giant){ConvoyGiants::Pose(*this,B,Dt,Speed);return;}
  if(B.Chorus){OpalCourt::Pose(*this,B,Dt,Speed);return;}
  if(B.Patrol.Kind){Vanguard::Animate(*this,B,Dt,Speed);return;}
  if(B.CrownFight){SummitVisual::Pose(*this,B,Dt,Speed);return;}
@@ -658,6 +785,11 @@ void AField::Anim(FHostile& B,float Dt,float Speed){
  if(B.Bloom){Rootwake::Pose(*this,B,Dt,Speed);return;}
  if(B.Chimes){Carillon::Pose(*this,B,Dt,Speed);return;}
  const FVector AimAt=B.Breach.Heading()?B.Lock:GetActorLocation();
+ B.Sight.Detail.Still=Tune[6]<.5f;
+ if(B.Sight.Detail.Fitted||B.Sight.Mount.Armed){
+  const auto Gain=FluxOutput::Signal(OutputCab.Applied.Flash);
+  if(B.Sight.Detail.Gain!=Gain){B.Sight.Detail.Gain=Gain;B.Sight.LightCode=INDEX_NONE;}
+ }
  if(SightlineVisual::Pose(Nav,B,Dt,Speed,Age,AimAt))return;
  if(DriftOrrery::Pose(B,Dt,Speed,Age,Meridian.Sweeping(B)?B.Lock:GetActorLocation()))return;
  if(WildhuntVisual::Pose(B,Dt,Speed,Age,GetActorLocation(),Squad.Panel.Active()&&Squad.Panel.Owner.Get()==B.Actor))return;
@@ -679,12 +811,25 @@ void AField::Anim(FHostile& B,float Dt,float Speed){
   B.Core->SetRelativeRotation(FRotator(0,0,Age*(B.Enraged?260:95)+Windup*90));
   B.Core->SetRelativeScale3D(FVector(1+Windup*.29f+Recoil*.13f));
  }
- B.Lift=Flying?(B.Type==3?95:78)+FMath::Sin(Age*3.4f+B.Phase*.15f)*24+Thrust:0;
+ B.Lift=Flying?(B.Type==3?95:78)+FMath::Sin(Age*3.4f+B.Phase*.15f)*24+Thrust:B.Sight.Body.Air;
+ if(Flying&&B.Maneuver.Enabled)B.Lift+=FMath::Sin(B.Maneuver.Elapsed*1.63f+B.Maneuver.Style)*38.f;
  const float Bob=FMath::Abs(Swing)*.15f+FMath::Sin(Age*3+B.Phase)*1.3f;
  float Lean=-6*Move+6*Recoil+Windup*12-HitPhase*15;
  if(B.Dash>0) Lean=-36;
  if(B.Stun>0)Lean=-31+FMath::Sin(Age*54)*4;
- FVector Delta=(B.Wind>0||B.Dash>0?B.Lock:AimAt)-B.Pos;
+ // A conductor's restorative cast follows its actual patient. Visibility
+ // and target ownership are still resolved by the combat branch on release.
+ if(B.Type==10&&B.Sight.Mount.Armed){
+  auto& Arm=B.Sight;
+  if(B.Wind>0&&Age>=Arm.NextLook){
+   const auto* Mate=FluxContact::Patient(this,B);
+   Arm.Aiding=Mate!=nullptr;
+   if(Mate)Arm.Patient=Mate->At(110);
+   Arm.NextLook=Age+.135f;
+  }else if(B.Wind<=0&&B.Strike<=0){Arm.Aiding=false;Arm.NextLook=0;}
+ }
+ const bool HeldShot=B.Sight.Mount.Armed&&RivetArms::Shooter(B.Type)&&B.Strike>.2f;
+ FVector Delta=(B.Sight.Aiding?B.Sight.Patient:B.Wind>0||B.Dash>0||HeldShot?B.Lock:AimAt)-B.Pos;
  B.Turn=FMath::FixedTurn(B.Turn,float(Delta.Rotation().Yaw),Dt*370);
  if(B.Sight.Tier!=INDEX_NONE&&B.Type>2&&IsValid(B.Actor)){
   // Preserve variant trails. Apply after AnimateExtra so the old Wasp spin
@@ -738,6 +883,7 @@ void AField::UpdateEnemies(float Dt){
  const double TrialStart=(Test&&TrialMode)?FPlatformTime::Seconds():0.;
 #endif
  const auto* Frost=FluxWinter(GetWorld());
+ const auto* Junction=Crossrail::Find(GetWorld());
  const FVector Here=GetActorLocation();
  Flow-=Dt;if(Flow<=0){Nav.Update(Here);Flow=.2f;}
  Spawn-=Dt;
@@ -753,14 +899,17 @@ void AField::UpdateEnemies(float Dt){
   if(Convoy.Offered)Caravan::Intro(*this);
   BossPending=false;Left=FluxSiege::Arrival(HasBoss&&Siege.Total,P->Wave);AddBot(BossType);
   if(HasBoss&&Siege.Total)Spawn=2.5f;
-  Message(FString(TEXT("BOSS INBOUND   /   "))+FluxRun::Name(BossType),16);
+  Message(FString(TEXT("BOSS INBOUND   /   "))+Highcourt::Name(*this),16);
  }
  const int32 Capacity=Opening.Active?FOpeningRanks::Cap(P->Wave):FMath::Min(18,6+P->Wave);
  if(Left>0&&Spawn<=0&&Bots.Num()<Capacity){
   if(Opening.Active)Opening.Add(*this);
   else{
    AddBot();Spawn=HasBoss&&Bots.ContainsByPredicate([](const FHostile& B){return B.Boss();})?2.6f:FMath::Max(.36f,1.34f-P->Wave*.055f);
-   if(BossPending&&Siege.Round>1)Spawn=FluxSiege::Delay(Siege.Count-Left);
+   if(BossPending&&Siege.Round>1){
+    Spawn=FluxSiege::Delay(Siege.Count-Left);
+    if(FluxStandards::Enabled(*this))Spawn*=FluxStandards::Rally(P->Wave,Siege.Round,false);
+   }
    else if(Left>0&&!HasBoss)Spawn=Orders.State.NextArrival(Spawn);
   }
  }
@@ -776,8 +925,17 @@ void AField::UpdateEnemies(float Dt){
  FPressure Budget;
  Blindside::FWindow RearWindow;
  const bool WatchRear=Blindside::Eligible(Trek.Mode(*this),HasBoss,Trek.Pending||Foundry.Heat.Work()||Redoubt.Active());
- const FVector Facing=WatchRear?GetControlRotation().Vector():FVector::ZeroVector;
+ const FVector Facing=(WatchRear||EnemyMotion.Active)?GetControlRotation().Vector():FVector::ZeroVector;
  const auto ProfileOf=[](const FHostile& Enemy){
+  if(Enemy.Maneuver.Custom())return FluxLife::Profile(Enemy.Maneuver.Kind,Enemy.Maneuver.Fold);
+  if(Enemy.Giant){
+   const auto K=Enemy.Giant->Drive.Kind;
+   return FProfile{ConvoyGiants::Reach(K),ConvoyGiants::Pace(K),ERole::Gunner};
+  }
+  if(Enemy.Shell){
+   const int K=Enemy.Shell->State.Family;
+   return FProfile{ShellBeasts::Range(K),ShellBeasts::Pace(K),K==ShellBeasts::KilnCrab?ERole::Gunner:ERole::Skirmisher};
+  }
   if(Enemy.Chorus)return Enemy.Type?FProfile{1970.f,276.f,ERole::Skirmisher}:FProfile{458.f,327.f,ERole::Lancer};
   if(Enemy.Court.Kind){
    const auto K=Enemy.Court.Kind;
@@ -806,10 +964,15 @@ void AField::UpdateEnemies(float Dt){
    }
    continue;
   }
+  if(B.Diadem){
+   Highcourt::Advance(*this,B,Dt);
+   if(Highcourt::Exclusive(B))Budget.Reserve(Profile.Role,0.f);
+  }
   if(B.CrownFight){
    // The duel owns facing, phase transitions and attack timers. Reserve
    // hostile pressure for its live tells before admitting ordinary enemies.
    SummitCombat::Advance(*this,B,Dt);
+   if(B.Diadem)Highcourt::Pose(*this,B);
    if(B.CrownTell||B.CrownFight->Beat.Live())Budget.Reserve(Profile.Role,B.WindMax-B.Wind);
    continue;
   }
@@ -821,6 +984,8 @@ void AField::UpdateEnemies(float Dt){
   if(B.Chorus)OpalCourt::Advance(*this,B,Dt);
   if(B.Court.Kind)FoldedCourt::Step(*this,B,Dt);
   if(B.Caravan.Kind)Caravan::Step(*this,B,Dt);
+  if(B.Shell)ShellBeasts::Prepare(*this,B,Dt);
+  if(B.Giant)ConvoyGiants::Update(*this,B,Dt);
   if(B.Patrol.Kind)Vanguard::Pre(*this,B,Dt);
   if(B.Mael)Maelstrom::Update(*this,B,Dt);
   if(B.Beacon)TitanBeam::Update(*this,B,Dt);
@@ -833,12 +998,14 @@ void AField::UpdateEnemies(float Dt){
    B.Exposure-=Dt;
    if(B.Exposure<=0&&B.Type==24){B.Armor=1;Burst(B.At(108),12);}
   }
-  B.Flash-=Dt;B.Stun-=Dt;B.Attack-=Dt*(B.Variant==2?1.42f:1);B.Strike-=Dt;
-  const bool Idle=B.Dash<=0&&B.Wind<=0&&B.Stun<=0&&B.Patrol.Life<=0;
+  if(B.Maneuver.Enabled&&B.RearTell&&B.Wind<=0&&B.Dash<=0&&!B.Maneuver.Busy())B.RearTell=false;
+  B.Flash-=Dt;B.Stun-=Dt;B.Attack-=Dt*Calling.Pace(B)*(B.Variant==2?1.42f:1);B.Strike-=Dt;
+  FluxLife::Plan(*this,B,Dt);
+  const bool Idle=!FluxLife::Deploying(B)&&!B.Maneuver.Busy()&&B.Maneuver.Grace<=0&&B.Maneuver.Recovery<=0&&B.Dash<=0&&B.Wind<=0&&B.Stun<=0&&B.Patrol.Life<=0;
   const bool ContactRole=Profile.Role==ERole::Brawler||Profile.Role==ERole::Lancer;
   const bool CanCommit=!ContactRole||Nav.Spans.IsEmpty()||!Idle||FVector::DistSquared2D(B.Pos,Here)>FMath::Square(Profile.Reach)||FluxContact::GroundPath(this,B.Pos,Here);
-  const FVector Sensor=Wildhunt::New(B.Type)?Wildhunt::Aim(B):B.At(115);
-  const bool Sight=Idle&&CanCommit&&FVector::DistSquared2D(B.Pos,Here)<FMath::Square(Profile.Reach)&&FluxContact::Path(this,Sensor,Here);
+  const FVector Sensor=(B.Island||B.Maneuver.Custom()||B.Giant||B.Shell||Wildhunt::New(B.Type))?Wildhunt::Aim(B):B.At(115);
+  const bool Sight=!Calling.Hidden()&&Idle&&CanCommit&&FVector::DistSquared2D(B.Pos,Here)<FMath::Square(Profile.Reach)&&FluxContact::Path(this,Sensor,Here);
   const bool Healing=Idle&&!B.Patrol.Kind&&B.Type==10&&B.Attack<=0&&FluxContact::Patient(this,B)!=nullptr;
   // A wounded scout breaks away from a held sightline, with a per-unit recovery.
   if(Sight&&Profile.Role==ERole::Skirmisher&&Aim>.55f&&B.EvadeTime<-2.6f&&B.Flash>0&&
@@ -849,10 +1016,10 @@ void AField::UpdateEnemies(float Dt){
   B.Readiness=(Sight||Healing)&&Permitted&&B.Attack<=0&&!Packs.Holds(B,Age)?B.Readiness+Dt:0;
   if(B.Stun<=0&&(B.Wind>0||B.Dash>0||B.Patrol.Life>0))
    Budget.Reserve(Profile.Role,B.Wind>0?B.WindMax-B.Wind:1);
-  if(WatchRear)RearWindow.Observe(B.RearTell,B.Wind,B.Dash);
+  if(WatchRear||EnemyMotion.Active)RearWindow.Observe(B.RearTell,B.Wind,B.Dash);
   const double Bearing=Facing.X*(B.Pos.X-Here.X)+Facing.Y*(B.Pos.Y-Here.Y);
-  const bool Rear=WatchRear&&B.Readiness>0&&((B.Caravan.Kind||B.Court.Kind)?Blindside::Behind(Bearing):Blindside::Candidate(B.Type,Bearing,
-      B.Chorus.IsValid()||B.Patrol.Kind||Orders.Slot(B)>=0));
+  const bool Rear=B.Readiness>0&&((B.Maneuver.Enabled&&Bearing<0)||(WatchRear&&((B.Giant||B.Shell||B.Caravan.Kind||B.Court.Kind)?Blindside::Behind(Bearing):Blindside::Candidate(B.Type,Bearing,
+      B.Chorus.IsValid()||B.Patrol.Kind||Orders.Slot(B)>=0))));
   Order.Add({I,Sight,Healing,Rear,B.Readiness});
  }
  Order.Sort([](const FTurn& A,const FTurn& B){
@@ -866,7 +1033,10 @@ void AField::UpdateEnemies(float Dt){
   const FVector Forward=(Here-Start).GetSafeNormal2D();
   const FVector Right=FVector::CrossProduct(FVector::UpVector,Forward);
   bool Pursuing=false;
-  if(B.Stun<=0){
+  // A transforming machine has planted its feet. Treat this as a
+  // deliberate stop so pursuit recovery cannot cancel its unfold.
+  const bool Maneuvering=FluxLife::Deploying(B)||FluxLife::Move(*this,B,Dt);
+  if(!Maneuvering&&B.Stun<=0){
    if(B.Chorus&&B.Dash>0){
     OpalCourt::Pounce(*this,B,Dt);
    }else if(B.Patrol.Kind&&(B.Patrol.Telling||B.Patrol.Life>0)){
@@ -878,7 +1048,7 @@ void AField::UpdateEnemies(float Dt){
     if(FluxContact::ClearStep(Nav,B.Pos,Step)&&FluxContact::GroundPath(this,B.Pos,B.Pos+Step))B.Pos=Nav.OnFloor(B.Pos+Step);
     else B.Dash=0;
     const FVector Nearest=FMath::ClosestPointOnSegment(Here,Start,B.Pos);
-    if(FVector::Dist2D(Nearest,Here)<145&&FluxContact::MeleePath(this,B,Here)){TakeHit(B.Type==25?23:17,B.Principal());B.Dash=0;}
+    if(FVector::Dist2D(Nearest,Here)<145&&FluxContact::MeleePath(this,B,Here)){TakeHit(B.Type==25?23:17,B.Principal(),{ImpactCue::EKind::Charge,Start-Here});B.Dash=0;}
     if(B.Type==25&&B.Dash<=0){
      B.Exposure=2.45f;B.Attack=2.63f;B.Strike=.32f;
      Burst(B.At(85),19);Flare(B.At(132),FLinearColor(2.74f,.71f,.22f),205,.32f,1,1.82f);
@@ -891,9 +1061,10 @@ void AField::UpdateEnemies(float Dt){
      const float Before=B.Wind;
      B.Wind-=Dt;
      if(B.Wind<=0){if(Orders.Release(*this,B)&&Doorways.Release(*this,B)&&SupportLine.Release(*this,B))EnemyAttack(B);}
+     else if(B.Maneuver.Custom())FluxLife::AimLine(*this,B,Before);
      else if(B.Court.Kind)FoldedCourt::Cue(*this,B,Before);
      else if(B.Caravan.Kind)Caravan::Cue(*this,B,Before);
-     else if(!B.Mael&&!B.Beacon&&!B.Chimes&&!B.Bloom&&!Wildhunt::New(B.Type)&&B.Type!=DriftOrrery::Type)FluxContact::Tell(this,B,Before);
+     else if(!B.Giant&&!B.Shell&&!B.Mael&&!B.Beacon&&!B.Chimes&&!B.Bloom&&!Wildhunt::New(B.Type)&&B.Type!=DriftOrrery::Type)FluxContact::Tell(this,B,Before);
     }else if(Wildhunt::New(B.Type)){
      // If the muzzle became obstructed, try a new lateral lane before reacquiring.
      B.EvadeTime=.44f;B.Lane=-B.Lane;
@@ -919,28 +1090,54 @@ void AField::UpdateEnemies(float Dt){
     if(B.Type==26)B.WarningVoice=FluxSound(GetWorld(),30);
     if(B.Type==Wildhunt::Sentry)B.WarningVoice=FluxSound(GetWorld(),47);
     B.Discharges=0;
-    if(B.Chorus)OpalCourt::Raise(*this,B);else B.WindMax=B.Wind=Warning(B.Type);
+    if(B.Maneuver.Custom())FluxLife::Tell(*this,B);
+    else if(B.Chorus)OpalCourt::Raise(*this,B);else B.WindMax=B.Wind=Warning(B.Type);
     if(Firefly.Active())Firefly.Consider(*this,B);
+    else Paths.Action.Distract(*this,B);
     SupportLine.Begin(*this,B);
     B.RearTell=Turn.Rear;
-    if(B.RearTell)B.Wind=B.WindMax=RearWindow.Start(B.Type,B.WindMax);
+    if(B.RearTell)B.Wind=B.WindMax=RearWindow.Start(B.Type,B.Maneuver.Enabled?FMath::Max(.91f,B.WindMax):B.WindMax);
     if(B.Court.Kind)FoldedCourt::Start(*this,B);
     if(B.Caravan.Kind)Caravan::Start(*this,B);
+    if(B.Shell)ShellBeasts::Tell(*this,B);
+    if(B.Giant)ConvoyGiants::Begin(*this,B);
     Doorways.Commit(*this,B);
     Squad.BeginTell(*this,B);
     if(B.Mael)Maelstrom::Wind(*this,B);
     if(B.Beacon)TitanBeam::Wind(*this,B);
     if(B.Bloom)Rootwake::Wind(*this,B);
     if(B.Chimes)Carillon::Wind(*this,B);
+    if(B.Island)IsleRun.WindUp(*this,B);
     if(B.Type==DriftOrrery::Type)Meridian.Wind(*this,B);
     Budget.Reserve(Profile.Role,0);
     B.Readiness=0;
-    if(!B.Court.Kind&&!B.Caravan.Kind&&!B.Mael&&!B.Beacon&&!B.Chimes&&!B.Bloom&&!Wildhunt::New(B.Type)&&B.Type!=DriftOrrery::Type)FluxContact::Tell(this,B,B.WindMax);
+    if(!B.Maneuver.Custom()&&!B.Court.Kind&&!B.Caravan.Kind&&!B.Giant&&!B.Shell&&!B.Mael&&!B.Beacon&&!B.Chimes&&!B.Bloom&&!Wildhunt::New(B.Type)&&B.Type!=DriftOrrery::Type)FluxContact::Tell(this,B,B.WindMax);
    }else if(B.Strike<.12f&&(!B.Mael||B.Surge.Travel<=0)&&!Meridian.Sweeping(B)&&(!B.Beacon||B.Beacon->Burn<=0)){
     Pursuing=!Turn.Sight&&!Turn.Healing;
     FMove FireStep=Reposition(Profile.Role,Distance/Profile.Reach,B.Lane,B.Pattern);
     if(B.EvadeTime>0)FireStep={-.34f,float(B.Lane),1.4f};
     if(B.Type==25&&B.Exposure<=0)FireStep={Distance>800?.55f:0.f,0,.77f};
+    if(B.Shell)FireStep=B.Shell->State.Family==ShellBeasts::KilnCrab?
+     FMove{Distance>1000?.48f:Distance<550?-.36f:0.f,.16f*B.Lane,.62f}:
+     FMove{Distance<960?-.52f:Distance>1670?.32f:0.f,.78f*B.Lane,.94f};
+    if(B.Shell&&B.Shell->Vow){
+     const auto VowStep=SaltVow::Footwork(B.Shell->State.Family,float(Distance),B.Lane,B.Pattern,B.Shell->State.Open>0);
+     FireStep={VowStep.Along,VowStep.Side,VowStep.Pace};
+     if(B.Shell->State.Open>0){Pursuing=false;FireStep={0,0,0};}
+    }
+    if(B.Giant)FireStep=B.Giant->Drive.Kind==ConvoyGiants::EKind::Ferry?
+     FMove{Distance<660?-.26f:Distance>1220?.41f:0.f,.28f*B.Lane,.67f}:
+     FMove{Distance<920?-.42f:Distance>1610?.36f:0.f,.73f*B.Lane,.93f};
+    if(B.Giant&&B.Giant->Davit){
+     const bool Crane=B.Giant->Drive.Kind==ConvoyGiants::EKind::Chainwright;
+     FireStep=Crane?FMove{Distance<721?-.35f:Distance>1370?.56f:0.f,.14f*B.Lane,.72f}:
+       FMove{Distance<1078?-.52f:Distance>1770?.43f:0.f,.66f*B.Lane,.85f};
+     if(B.Giant->Drive.Live||B.Giant->Drive.Exposed>0){Pursuing=false;FireStep={0,0,0};}
+    }
+    if(B.Giant&&B.Giant->Drive.Kind==ConvoyGiants::EKind::Marshal){
+     FireStep={Distance<805?-.55f:Distance>1580?.56f:0.f,(B.Giant->Drive.Phase==2?.64f:.34f)*B.Lane,.81f};
+     if(B.Giant->Drive.Exposed>0){Pursuing=false;FireStep={0,0,0};}
+    }
     if(B.Bloom){
      FireStep={Distance<904?-.56f:Distance>1780?.51f:.04f,B.Pattern%2?.44f:-.44f,.68f};
      if(B.Bloom->Age<Rootwake::Intro||B.Exposure>0){Pursuing=false;FireStep={0,0,0};}
@@ -957,7 +1154,7 @@ void AField::UpdateEnemies(float Dt){
     if(B.Type==26)FireStep={Distance<940?-.58f:Distance>1800?.33f:0.f,B.Pattern%2?.8f:-.8f,.81f};
     if(B.Type==23)FireStep={Distance<820?-.64f:0.f,B.Pattern%2?.96f:-.96f,.73f};
     if(B.Type==24&&B.Exposure<=0)FireStep={Distance>510?.64f:0.f,0,.73f};
-    if(B.Type==15&&B.Guard>0){
+    if(!B.Maneuver.Custom()&&B.Type==15&&B.Guard>0){
      for(auto& Ally:Bots)if(Ally.Boss()&&FVector::DistSquared2D(B.Pos,Ally.Pos)<1250.*1250.){
       FVector Cover=Ally.Pos+(Here-Ally.Pos).GetSafeNormal2D()*330;
       FVector ToCover=(Cover-B.Pos).GetSafeNormal2D();
@@ -976,8 +1173,11 @@ void AField::UpdateEnemies(float Dt){
     const bool Splitting=!Ordered&&!Raider&&!Transfer&&!TakingCover&&!Yielding&&Packs.Route(*this,B,Assigned,Rate);
     if(Ordered||Raider||TakingCover||Yielding||Splitting)Pursuing=false;
     if(B.Guard>0)Rate*=.4f;
+    if(Highcourt::Exclusive(B))Rate*=.14f;
+    if(Junction)Rate*=Junction->Run.Pace(B.Boss(),B.Pos.X,B.Pos.Y,B.Pos.Z,Age);
     if(Rate>0){
-     const FVector Route=(Ordered||Raider||TakingCover||Yielding||Splitting)?Assigned:Transfer?Nav.Direction(B.Pos):Squad.Steer(*this,B,Pursuing?Nav.Direction(B.Pos):Forward*FireStep.Advance+Right*FireStep.Side,Dt);
+     FVector Route=(Ordered||Raider||TakingCover||Yielding||Splitting)?Assigned:Transfer?Nav.Direction(B.Pos):Squad.Steer(*this,B,Pursuing?Nav.Direction(B.Pos):Forward*FireStep.Advance+Right*FireStep.Side,Dt);
+     if(!Ordered&&!Raider&&!TakingCover&&!Yielding&&!Splitting&&!Transfer)FluxLife::Steer(*this,B,Pursuing,Route,Rate);
      FVector D=Route;
      const bool ThroughDoor=Pursuing&&(Transfer||B.Door.Narrowing);
      if(Pursuing&&!ThroughDoor&&B.Blocked<.45f&&FVector::DotProduct(Forward,Route)>.91){
@@ -994,7 +1194,7 @@ void AField::UpdateEnemies(float Dt){
       }
      }
      const float Ground=(Frost?Frost->EnemyRate(GetWorld(),B):1.f)*(B.Disrupt>0?.52f:1.f);
-     const float Pace=Rate*Stitch.Pace(*this,B,Ground)*Profile.Speed*(B.Variant==1?1.33f:1)*FMath::Min(1.5f,1+.018f*P->Wave);
+     const float Pace=Rate*Calling.Pace(B)*Stitch.Pace(*this,B,Ground)*Profile.Speed*(B.Variant==1?1.33f:1)*FMath::Min(1.5f,1+.018f*P->Wave);
      FVector Step=FluxContact::SafeStep(Nav,B.Pos,D,Route.GetSafeNormal2D(),Dt*Pace);
      const bool TestRoom=B.Mael&&!Pursuing&&!Ordered&&!TakingCover&&!Yielding&&!Raider;
      if(TestRoom&&!Maelstrom::CanStrafe(*this,B,Step))Step=FVector::ZeroVector;
@@ -1004,6 +1204,7 @@ void AField::UpdateEnemies(float Dt){
       if(TestRoom&&!Maelstrom::CanStrafe(*this,B,Step))Step=FVector::ZeroVector;
       if(!Step.IsNearlyZero())B.Lane=-B.Lane;
      }
+     if(B.Maneuver.MachineRig)Step=Mech::Step(*this,B,Step);
      if((!Ordered||Orders.Safe(*this,B,Step,Dt))&&(!Yielding||SupportLine.Safe(*this,B,Step))){
       if(Ordered&&!Step.IsNearlyZero())++Orders.Moves;
       B.Pos=Nav.OnFloor(B.Pos+Step);
@@ -1023,6 +1224,7 @@ void AField::UpdateEnemies(float Dt){
    for(int Attempt=0;Attempt<12;Attempt++){
     const FVector Candidate=FluxSpawn(GetWorld(),Dice.RandRange(0,23));
     if(!Nav.Walkable(Candidate)||FVector::DistSquared2D(Candidate,Here)<1800.*1800.)continue;
+    if(B.Maneuver.MachineRig&&!Mech::Room(*this,B,Nav.OnFloor(Candidate)))continue;
     if(Attempt<8&&FluxContact::Path(this,Candidate+FVector(0,0,110),Here))continue;
     B.Prev=B.Pos=Nav.OnFloor(Candidate);B.Attack=.85f;
     break;
@@ -1036,6 +1238,8 @@ void AField::UpdateEnemies(float Dt){
   B.Strafe=FMath::FInterpTo(B.Strafe,Lateral,Dt,9);
   if(B.Mael)Maelstrom::Fit(*this,B,Dt);
   Anim(B,Dt,Pace);
+  if(B.Diadem)Highcourt::Pose(*this,B);
+  if(B.Maneuver.Standard)FluxStandards::Step(*this,B,Dt);
  }
 #if !UE_BUILD_SHIPPING
  if(TrialStart>0){
@@ -1050,6 +1254,7 @@ void AField::Simulate(float Dt){
  Lantern.Clock(Dt);
  // Process delayed arcs after the previous damage batch released every target.
  Brands.Resolve(*this,Dt);
+ Opening.Pressure.Tick(*this,Dt);
  SpecialFX(Dt);Age+=Dt;SinceHit+=Dt;Relay-=Dt;HuntImpact=FMath::Max(0.f,HuntImpact-Dt);
  Storm-=Dt;
  if(Anomaly==2&&Storm<=0&&!Swarm.Resting(*this)){
@@ -1067,11 +1272,12 @@ void AField::Simulate(float Dt){
  Vector.Tick(*this,Dt);
  Kiln.Tick(*this,Dt);
  Glass.Tick(*this,Dt);
+ Atelier.Tick(*this,Dt);
  Lode.Tick(*this,Dt);
  Brass.Tick(*this,Dt);
  Aurora.Tick(*this,Dt);
  Courier.Tick(*this,Dt);
- if(Proof.Active){Magic.Tick(*this,Dt);UpdateFX(Dt);Ribbons.Frame(*this,Dt);Proof.Tick(*this,Dt);return;}
+ if(Proof.Active){Magic.Tick(*this,Dt);if(Proof.PowersActive())Pets.Tick(*this,Dt);UpdateFX(Dt);Ribbons.Frame(*this,Dt);Proof.Tick(*this,Dt);return;}
  if(Aviary.Active()){
   Magic.Tick(*this,Dt);Pets.Tick(*this,Dt);UpdateFX(Dt);Aviary.Flight(*this,Dt);Ribbons.Frame(*this,Dt);
   Aviary.Resolve(*this,Dt);return;
@@ -1081,6 +1287,7 @@ void AField::Simulate(float Dt){
  Magic.Tick(*this,Dt);
  Pets.Tick(*this,Dt);
  UpdateFX(Dt);Meridian.Update(*this,Dt);Foundry.Tick(*this,Dt);UpdateEnemies(Dt);
+ if(Trek.Mode(*this))Trek.Arch.Tick(*this,Dt);
  BossPact.Tick(*this,Dt);PaintHunt();Ribbons.Frame(*this,Dt);
  Cabinet.Tick(*this,Dt);
  Summit.Tick(*this,Dt);
@@ -1093,6 +1300,9 @@ void AField::Simulate(float Dt){
  const bool GuardingPost=Redoubt.Active();
  const bool FellOutside=GetActorLocation().Z< -300;
  if(GuardingPost&&!FellOutside&&HP>0)Redoubt.Step(*this,Dt);
+ if(FellOutside&&HP>0){
+  LastImpact={};LastImpact.Kind=ImpactCue::EKind::Fall;LastImpact.Lethal=true;
+ }
  if(HP<=0 || FellOutside){Dead=true;Magic.EndPack();if(Redoubt.Active()){Redoubt.Defeat=true;Redoubt.Briefing=true;}if(Passage.Active())Passage.Fail(*this);if(Dungeon.Active())Dungeon.Die(*this);if(Vigil.Active)Vigil.Death(*this);Wait=2.6f;Store();SavePending=false;}
  else if(GuardingPost)return;
  else if(Passage.Active()){Passage.Step(*this,Dt);return;}
@@ -1103,6 +1313,8 @@ void AField::Simulate(float Dt){
  else if(FluxSiege::Clearable(BossPending,Left,Bots.Num(),Courier.Running())){
   Clear=true;Magic.EndPack();Wait=2.6f;
   if(Summit.Active()){Summit.Finish(*this);return;}
+  if(Opening.Giants.Down)ConvoyGiants::Payout(*this);
+  if(Opening.Vow.Down)SaltVow::Payout(*this);
   if(FSwarmRun::Active(*this))Swarm.Award(*this);
   const bool ChapterReward=!Practice&&P->Wave%(Trek.Mode(*this)?12:10)==0;
   if(ChapterReward){
@@ -1112,6 +1324,7 @@ void AField::Simulate(float Dt){
   Soundings.Finish(*this);
   Dossier.Resolve(*this);
   Ward.Advance(*this);
+  IsleRun.Finish(*this);
   Trek.Finish(*this);
   int32 Reward=P->Advance();
   if(ChapterReward){
@@ -1122,6 +1335,7 @@ void AField::Simulate(float Dt){
   if(Practice)P->Wave=FluxRun::NextBoss(Seed,P->Wave);
   Store();SavePending=false;
   if(Reward>=0)Prize(Reward,GetActorLocation());
+  AfterAction.Finish(*this);
  }
 }
 

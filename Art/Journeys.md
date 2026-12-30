@@ -1,6 +1,6 @@
 # Journey mode artwork
 
-The built-in imagegen tool produced the three-panel texture. JourneyHub reads the three horizontal strips directly. Each source panel spans 1,024 by 512 pixels. These are illustrated mode covers. Engine captures appear in the gameplay galleries.
+The built-in imagegen tool produced [the three-panel texture](../Content/Portraits/Journeys.png). JourneyHub reads the three horizontal strips directly. Each source panel spans 1,024 by 512 pixels. These are illustrated mode covers. Engine captures appear in the gameplay galleries.
 
 ## Original generation prompt
 

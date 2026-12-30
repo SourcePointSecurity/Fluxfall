@@ -1,9 +1,12 @@
 #include "Field.h"
+#include "BlastCue.h"
+#include "FluxWeakspot.h"
 #include "Hero.h"
 #include "AudioFX.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "ProceduralMeshComponent.h"
+
 
 namespace {
 bool OpenRay(AField* Field,FVector A,FVector B){
@@ -26,7 +29,14 @@ void AField::EclipseWeapon(int Model,FVector Origin,FVector Dir,float HitRange,f
   TraceLight(Origin+Dir*HitRange,Exit,1,2.5f,.085f);
   for(int I=Bots.Num()-1;I>=0;--I){
    auto& B=Bots[I];
-   if(FVector::DistSquared(B.At(120),Center)<1)continue;
+   if(FVector::DistSquared(FluxWeakspot::Center(B,120),Center)<1)continue;
+   if(B.Maneuver.Custom()){
+    const auto Tap=FluxWeakspot::Trace(*this,B,Origin,Dir,WallRange);
+    if(Tap.Slot>=0&&Tap.Travel>HitRange){
+     Burst(Origin+Dir*Tap.Travel,8,true);Damage(I,DamageBase*.74f);
+    }
+    continue;
+   }
    const FVector Target=B.At(105);
    const float T=(Target-Origin)|Dir;
    if(T<=HitRange||T>=WallRange)continue;
@@ -38,11 +48,11 @@ void AField::EclipseWeapon(int Model,FVector Origin,FVector Dir,float HitRange,f
  }else if(Model==18){
   int Next=-1;float Dist=700;
   for(int I=0;I<Bots.Num();I++){
-   FVector At=Bots[I].At(120);float D=FVector::Dist(At,Center);
+   FVector At=FluxWeakspot::Center(Bots[I],120);float D=FVector::Dist(At,Center);
    if(D>1&&D<Dist&&OpenRay(this,Center,At)){Next=I;Dist=D;}
   }
   if(Next>=0){
-   const FVector Target=Bots[Next].At(120);
+   const FVector Target=FluxWeakspot::Center(Bots[Next],120);
    FVector Last=Center;
    for(int K=1;K<=7;K++){
     FVector Hop=FMath::Lerp(Center,Target,K/7.)+(K==7?FVector::ZeroVector:FMath::VRand()*16);
@@ -53,8 +63,8 @@ void AField::EclipseWeapon(int Model,FVector Origin,FVector Dir,float HitRange,f
  }else if(Model==19&&HitRange<1000){
   // Sweep the impulse in short increments so a blast cannot tunnel through a wall.
   for(auto& B:Bots){
-   const FVector Offset=B.At(105)-Origin;
-   if(B.Boss()||Offset.Size()>1050||(Offset.GetSafeNormal()|Dir)<.89||!OpenRay(this,Origin,B.At(105)))continue;
+   const FVector Offset=FluxWeakspot::Center(B,105)-Origin;
+   if(B.Boss()||Offset.Size()>1050||(Offset.GetSafeNormal()|Dir)<.89||!OpenRay(this,Origin,FluxWeakspot::Center(B,105)))continue;
    const FVector Step=Offset.GetSafeNormal2D()*18;
    if(B.PushCD<=0){
     for(int K=0;K<9;K++){
@@ -93,12 +103,12 @@ void AField::EclipsePower(float Dt){
    Flare(Contact,FLinearColor(.08f,2.88f,2.25f),165,.3f,2,1.38f);Burst(Contact,5,true);
    int Best=-1;float Range=3000;
    for(int K=0;K<Bots.Num();K++){
-    FVector T=Bots[K].At(115);
+    FVector T=FluxWeakspot::Center(Bots[K],115);
     float D=FVector::Dist(Contact,T);
     if(D<Range&&OpenRay(this,Contact,T)){Best=K;Range=D;}
    }
    if(Best>=0){
-    TraceLight(Contact,Bots[Best].At(115),4,5,.13f);
+    TraceLight(Contact,FluxWeakspot::Center(Bots[Best],115),4,5,.13f);
     Damage(Best,(45.f+2*P->Level)*ActiveCrew.Hit*(1+.25f*ActiveCrew.Rank(3)));
    }
    if(BarrierPulse<=0){FluxSound(GetWorld(),15);BarrierPulse=.26f;}
@@ -120,15 +130,15 @@ void AField::EclipsePower(float Dt){
   if(Last){Burst(GravityWell,48,true);FluxSound(GetWorld(),11);}
  }
  for(int I=Bots.Num()-1;I>=0;--I){
-  auto& B=Bots[I];FVector To=GravityWell-B.At(110);
-  if(To.Size()>Radius||!OpenRay(this,GravityWell,B.At(110)))continue;
+  auto& B=Bots[I];FVector To=GravityWell-FluxWeakspot::Center(B,110);
+  if(To.Size()>Radius||!OpenRay(this,GravityWell,FluxWeakspot::Center(B,110)))continue;
   B.Disrupt=.16f;
   if(!B.Boss()&&To.Size2D()>115){
    FVector Step=To.GetSafeNormal2D()*Dt*480;
    if(Nav.Walkable(B.Pos+Step)&&OpenRay(this,B.At(72),B.At(72)+Step))B.Pos=Nav.OnFloor(B.Pos+Step);
   }
   if(PulseNow){
-   TraceLight(B.At(96),GravityWell,3,3,.14f);
+   TraceLight(FluxWeakspot::Center(B,96),GravityWell,3,3,.14f);
    if(Last)B.Stun=FMath::Max(B.Stun,(1+.5f*ActiveCrew.Rank(5))*(B.Boss()?.22f:1.f));
    Damage(I,(19.f+.98f*P->Level)*ActiveCrew.Hit*(1+.2f*ActiveCrew.Rank(2))*(Last?3.f:1.f));
   }
@@ -148,11 +158,36 @@ void AField::EclipseStrike(FHostile& B){
    FVector Ray=D.RotateAngleAxis(K*12,FVector::UpVector);
    Bolt(Start,Start+Ray*FMath::Max(500.,FVector::Dist2D(Player,Start))+FVector(0,0,Player.Z-Start.Z),710,14);
   }
+  // Mirror the two spirals around their own exits. Starting 49 degrees
+  // off the far ray keeps the open lane clear from 2.8 to 8 metres,
+  // including the two extra inner detonations in the enraged pattern.
+  const int First=Zones.Num();
   for(int K=0;K<(Rage?9:6);K++){
-   FVector Spiral=Across.RotateAngleAxis(Side*K*53,FVector::UpVector);
+   FVector Spiral=(Across*double(-Side)).RotateAngleAxis(Side*(49+K*53),FVector::UpVector);
    Zone(Player+Spiral*(740-K*83),177,18,.92f+K*.15f);
+   Zones.Last().Umbra=true;
   }
   Zone(Player,235,21,Rage?2.31f:1.86f);
+  auto& Center=Zones.Last();Center.Umbra=true;
+  // Rays at 12 and 24 degrees were omitted. Indicate that seam in
+  // world space. Never direct a player into a wall or over a drop.
+  const double Range=FVector::Dist2D(Start,Player);
+  const double Gap=FMath::Clamp(.325*Range,280.,800.);
+  const FVector Offset=Across*double(Side)*Gap;
+  const FVector Exit=Player+Offset;
+  if(Range>=525.&&FluxContact::ClearLane(*this,Player,Exit)){
+   // The same exit also belongs to the earlier inner blast. At close
+   // range even a 2.8m step could touch a live outer bolt. Omit the cue.
+   for(int I=First;I<Zones.Num();++I){
+    auto& Mark=Zones[I];
+    if(FVector::Dist2D(Mark.Pos,Player)<Mark.Radius+50.)Mark.Seam=Exit-Mark.Pos;
+   }
+   const FVector Along=Offset.GetSafeNormal2D();
+   for(int K=1;K<=3;++K){
+    const FVector Tip=Nav.OnFloor(Player+Offset*(K*.31))+FVector(0,0,14);
+    for(int Arm:{-1,1})TraceLight(Tip-Along*38.+D*(Arm*26.),Tip,1,4.5f,.39f);
+   }
+  }
   Message(TEXT("UMBRA   /   LEAVE THE SPIRAL"),16);
  }else{
   // Shield slam forces a lateral choice followed by a jump.

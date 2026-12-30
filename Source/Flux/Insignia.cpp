@@ -154,7 +154,8 @@ FString FInsignia::Prompt(const AField& F)const
 bool FInsignia::Input(AField& F,APlayerController& PC,bool Accept)
 {
  auto Press=[&](FKey Pad,FKey Key){return PC.WasInputKeyJustPressed(Pad)||PC.WasInputKeyJustPressed(Key);};
- const bool Toggle=Press(EKeys::Gamepad_FaceButton_Top,EKeys::C);
+ const bool Toggle=Press(EKeys::Gamepad_FaceButton_Top,EKeys::C)||
+  (Open?SpellDesk::Back.Hit(F.Pointer):SpellDesk::Sigils.Hit(F.Pointer));
  const bool Back=Press(EKeys::Gamepad_Special_Left,EKeys::BackSpace)||Press(EKeys::Gamepad_FaceButton_Right,EKeys::Escape)||
   Press(EKeys::Gamepad_Special_Right,EKeys::Tab)||PC.WasInputKeyJustPressed(EKeys::I)||PC.WasInputKeyJustPressed(EKeys::G);
  auto& P=*F.P;
@@ -165,6 +166,12 @@ bool FInsignia::Input(AField& F,APlayerController& PC,bool Accept)
   Row=Equipped?Equipped-1:Notice?Notice-1:0;Status.Reset();return true;
  }
  if(Back||Toggle){Open=false;return true;}
+ for(int I=0;I<UFluxSave::SchoolCount;++I)if(SpellDesk::Rune(I).Hit(F.Pointer)){
+  School=I;Status.Reset();return true;
+ }
+ for(int I=0;I<4;++I)if(SpellDesk::Sigil(I).Hit(F.Pointer)){
+  Row=I;Status.Reset();return true;
+ }
  const bool Up=Press(EKeys::Gamepad_DPad_Up,EKeys::Up),Down=Press(EKeys::Gamepad_DPad_Down,EKeys::Down);
  const bool Prev=Press(EKeys::Gamepad_DPad_Left,EKeys::Left),Next=Press(EKeys::Gamepad_DPad_Right,EKeys::Right);
  if(Up||Down||Prev||Next){
@@ -172,8 +179,9 @@ bool FInsignia::Input(AField& F,APlayerController& PC,bool Accept)
   else School=(School+UFluxSave::SchoolCount+int(Next)-int(Prev))%UFluxSave::SchoolCount;
   Status.Reset();return true;
  }
- const bool Clear=Press(EKeys::Gamepad_FaceButton_Left,EKeys::R);
- if(Clear==Accept)return true;
+ const bool Clear=Press(EKeys::Gamepad_FaceButton_Left,EKeys::R)||SpellDesk::Remove.Hit(F.Pointer);
+ Accept|=SpellDesk::Select.Hit(F.Pointer);
+ if(Clear==Accept||P.ReadOnly())return true;
  if((F.Practice&&!F.Proof.Active)||F.Proof.Leaving){Status=TEXT("Return to your campaign to change sigils.");return true;}
  if(!P.SetSigil(School,Clear?0:Row+1)){
   Status=Clear?TEXT("No sigil equipped on this school."):P.SigilShelf().Has(Row+1)?TEXT("Already equipped."):TEXT("Defeat this elite to collect its sigil.");

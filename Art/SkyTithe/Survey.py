@@ -1,8 +1,10 @@
 """Survey Sky Tithe using the project's real district and navigation adapter.
 
-Run python -B Art/SkyTithe/Survey.py for eight decks each of current (162)
-and Furnace (150). Optional arguments: [sectors per lineage] [seed] [all|current|furnace].
-Physical sweeps use solid geometry proxies. This does not start Unreal.
+Run python -B Art/SkyTithe/Survey.py for eight decks each of current (192,
+including Wildcoast), pinned162 (162), and furnace (150). Optional arguments
+are [sectors per lineage] [seed] [all|current|pinned162|furnace].
+The native survey runs one process at a time. Physical sweeps use solid
+geometry proxies. This does not start Unreal.
 """
 import argparse
 import os
@@ -30,7 +32,8 @@ def translation_unit():
         raise RuntimeError("Expected this project's Source/Flux")
     main = scope['main']
     front = main[main.index('  FYard yard(nullptr', main.index('int main(')):main.index('  for(auto i:nav.Blocked)')]
-    if 'prior150' not in front or 'nav.MarkCover' not in front:
+    if any(token not in front for token in ('prior150', 'prior162', 'atlasCoast',
+                                           'Wildcoast::Plan', 'nav.MarkCover', 'yard.Layout();yard.Perimeter();')):
         raise RuntimeError("Frontiers selector or navigation initialization changed")
     front = front.replace('yard.Layout();yard.Perimeter();',
                           'yard.Layout();auto surveys=yard.SurveyStops();auto mapRects=yard.Rects;yard.Perimeter();')
@@ -121,9 +124,9 @@ def run():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sectors', nargs='?', type=int)
     parser.add_argument('seed', nargs='?', type=int, default=757)
-    parser.add_argument('lineage', nargs='?', choices=('all', 'current', 'furnace'), default='all')
+    decks = {'current': 192, 'pinned162': 162, 'furnace': 150}
+    parser.add_argument('lineage', nargs='?', choices=('all', *decks), default='all')
     args = parser.parse_args()
-    decks = {'current': 162, 'furnace': 150}
     if args.lineage != 'all':
         decks = {args.lineage: decks[args.lineage]}
     if not 0 < args.seed <= 2147483647:

@@ -28,7 +28,7 @@ struct TGround : TScene
         // touching the ramp on ascent. Birds need full bank clearance.
         const double R=Clearance(Id);
         const auto Lifted=Lift(Sky(Id)?Height(Id):R*1.05+10.);
-        return this->Clear(From+Lifted,To+Lifted,R);
+        return this->Clear(From+Lifted,To+Lifted,R)&&this->LowHull(From,To);
     }
     bool Pocket(FVector Point)
     {
@@ -62,8 +62,8 @@ struct TGround : TScene
             if(Budget<=0||!Highline::LegalRise(A,Mid)||!Highline::LegalRise(B,Mid))return false;
             --Budget;
             const FVector Lifted=Lift(Sky(Id)?Height(Id):Clearance(Id)*1.05+27.);
-            return this->Clear(A+Lifted,Mid+Lifted,Clearance(Id))&&
-                this->Clear(Mid+Lifted,B+Lifted,Clearance(Id));
+            return this->Clear(A+Lifted,Mid+Lifted,Clearance(Id))&&this->LowHull(A,Mid)&&
+                this->Clear(Mid+Lifted,B+Lifted,Clearance(Id))&&this->LowHull(Mid,B);
         }
         return Shape(A,B);
     }

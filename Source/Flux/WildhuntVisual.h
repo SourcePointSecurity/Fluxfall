@@ -7,6 +7,7 @@ class UMaterialInstanceDynamic;
 
 namespace WildhuntVisual
 {
+struct FCarapace;
 // Integration map. Add FRig Visual to FHostile. Bind after root registration
 // and uniform actor scale, instead of entering the legacy body loop. Call
 // Pose at the very start of Anim and return on true. PanelOwner is true only
@@ -22,18 +23,30 @@ namespace WildhuntVisual
 //     The lens is 42 cm ahead. Locked holds the yaw and lamp through release.
 // Eye is the gameplay weak point, not a mesh's frontmost vertex. The world
 // owns shots, frozen Hunt.Origin/LineEnd, indicator geometry, orbs and panels.
-// Owned by the scene actor, never by the resizable FHostile array. Additional
-// component slots are only populated for the extra pair of legs and the pod.
+// The scene actor owns all components. Carapace keeps weak references
+// to four additional local mechanisms and survives a moving hostile array.
 struct FRig
 {
     USceneComponent* Trunk=nullptr;
     USceneComponent* Extra[3]={};
     TWeakObjectPtr<UMaterialInstanceDynamic> Signal;
     int32 LightCode=INDEX_NONE;
+    TSharedPtr<FCarapace> Carapace;
 };
 bool Bind(FHostile& B);
 bool Pose(FHostile& B,float Dt,float Speed,float Age,const FVector& Target,bool PanelOwner=false);
 FVector Projector(const FHostile& B);
 FVector Eye(const FHostile& B);
 void Release(FHostile& B);
+#if !UE_BUILD_SHIPPING
+struct FInspection
+{
+    FTransform Main=FTransform::Identity,Accessory=FTransform::Identity;
+    float Draw=0;
+    int32 Scars=0,Triangles=0;
+    bool Amber=false;
+};
+bool Study();
+bool Inspect(const FHostile& B,FInspection& State);
+#endif
 }

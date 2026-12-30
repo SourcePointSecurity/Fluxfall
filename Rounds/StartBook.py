@@ -20,16 +20,135 @@ INSTRUCTIONS=[
 ]
 INSTRUCTIONS[2:2]=[PAGES[-1]]
 INSTRUCTIONS.extend(PAGES[:-1])
-PLANNERS=['Arsenal','Crew','Spellbook','Atlas','Workshop','Partners']
+UTILITIES=('FirstSector','Bearings','Checkpoint')
+PLANNERS=['Arsenal','Crew','Spellbook','Atlas','Workshop','Partners','Gunsmith','Classes','Contacts','Armorer','EdgeArts','Wardens']
 HINTS=["Fire until your magazine runs low, then refill it with Quickdraw and unload the faster burst into a weak point.","Raise a barrier when you’re hurt. Stay mobile while Sanctuary restores your health.","Pull a group into one spot, then send Fireball into the center before the stun ends.","Close the distance, ignite the group and keep your incendiary rounds moving between targets.","Use Phase Step to reload and mark enemies. Turn back toward the closest mark and take the opening.","Release your drones before stepping out of cover. Keep enemies in range while the swarm fires.","Face a volley of bolts. Aegis Net intercepts the incoming fire and shoots back.","Hold a group in the gravity well. Pick off its strongest member while the others are trapped.","Lift off near a crowd. Aim your landing to stun nearby enemies and give yourself space.","Stay close to the kite as it pulses to restore shield and mana. Cast between pulses.","Activate Star Loom, then tag several enemies with gunfire. Keep them in sight until the strikes arrive.","Catch incoming bolts in the bell. Its stored energy releases in a wave.","Move and shoot for four seconds, then replay those attacks while you change position.","Throw the saw at a tight cluster. It jumps between enemies and returns toward you.","Time the guard as a bolt reaches you. A parry strengthens the slash that follows.","Lay a link across a narrow passage. Cross it once to earn a bonus as the lane pulses."]
 HINTS.extend(["Throw the cutter down a lane. Shoot while it spins, then step sideways to change its return path.","Mark a pack with the moving mortar. Slow the group to keep it in the rings, then shoot a primed target."])
 HINTS.extend(["Send Foxfire toward a dangerous group. Let it draw fire, then trigger the burst or call it home.","Fire in time with Peal. Use a steady weapon to build the chord before the finale.","Set Sunprint over a cluster, then cast a spell to power the next rays.","Keep moving while Ramjet is active. Turn toward the next group before each wave."])
-CONTROLS=[["At the title",[["Choose an operator","LS / LB / RB","← • →"],["Rotate the model","Right stick","A • D"],["Deploy or resume","A","Space"],["Practice in Proofroom","X","T"],["Warden Gauntlet","Y","G"],["Field guide","↓","L"],["Control Room","View","O"]]],["In a fight",[["Move and look","Both sticks","WASD • Mouse"],["Sprint","Hold L3","Hold Shift"],["Jump","A","Space"],["Evade","B","Left Ctrl"],["Aim","LT","Right click"],["Fire","RT","Left click"],["Reload","X","R"],["Cycle weapons","Y","Q"]]],["Abilities",[["Heal","LB","E"],["Nova","RB","F"],["Spell 1","LT + LB","1"],["Spell 2","LT + RB","2"],["Operator power","↓","Z"],["Spellbook","LT + ↑","G"]]],["Between fights",[["Skills","↑","K"],["Crew","←","J"],["Map","→","M"],["Armory","Menu","Tab"],["Control Room","View","O"],["Return to title from Armory","View","Backspace"]]]]
-CONTROLS[0][1].insert(0,["Select mode, then slot","D-pad + A","Arrows + Enter"])
-CONTROLS[0][1].extend([["Invert Y","R3 click","I"],["Save and exit","B then A","Esc then Enter"]])
-CONTROLS[1][1].insert(5,["Zoom while aimed","L3 click","T / Wheel"])
-CONTROLS[3][1].extend([["Calibrate in Controller Lab","L3 click","C"],["Resume after pad loss","Release A, tap A","Enter"]])
-CONTROLS[3][1].extend([["Build room from Skills","LT","U"],["Pets from Skills","RT","P"],["Compare pet pairs from Pets","L3 click","T"],["Route Atlas at contract","Menu","M"],["Trip finder from Atlas","RT","H"],["Warden crests from Atlas","R3 click","T"]])
+CONTROLS = [
+    ["At the title", [
+        ["Select mode, then slot", "D-pad + A", "Arrows + Enter"],
+        ["Practice Range at mode select", "X", "T"],
+        ["Practice a saved slot", "Y", "R"],
+        ["Field Guide at mode select", "L3", "L"],
+        ["Control Room", "View", "O"],
+        ["Invert Y", "R3 click", "I"],
+        ["Save and exit at mode select", "B then A", "Esc then Enter"],
+        ["Return from slots to modes", "B", "Esc"],
+        ["Review deletion on an occupied slot", "X", "Delete"],
+        ["Keep the slot at confirmation", "A", "Enter"],
+    ]],
+    ["Practice Range", [
+        ["Range desk from firing line", "Release LT, tap →", "M"],
+        ["Exit at range desk", "View", "Backspace"],
+        ["Class Lab at range desk", "Start", "C"],
+        ["Choose a tree at Class Lab", "Y, select, then A", "R, select, then Enter"],
+        ["Spell Garden at loan desk", "R3 click", "G"],
+    ]],
+    ["At operator selection", [
+        ["Choose an operator", "LS / LB / RB", "← • →"],
+        ["Rotate the model", "Right stick", "A • D"],
+        ["Choose a class", "Start", "C"],
+        ["Choose a pet", "L3 click", "P"],
+        ["Field Guide", "D-pad down", "L"],
+        ["Warden Gauntlet", "Y", "G"],
+        ["Choose among 54 bosses from Gauntlet Skills", "B, X, then Y", "Esc, R, then C"],
+        ["Boss family, form and lineup", "D-pad, LB / RB", "Arrows, Q / E"],
+        ["Study a phase or open the film", "Y or R3", "C or H"],
+        ["Start the selected duel", "A", "Enter"],
+        ["Deploy or resume", "A", "Space"],
+    ]],
+    ["In a fight", [
+        ["Move and look", "Both sticks", "WASD • Mouse"],
+        ["Sprint", "Hold L3", "Hold Shift"],
+        ["Jump", "A", "Space"],
+        ["Evade", "B", "Ctrl"],
+        ["Cast an equipped cape move", "Hold B for 0.21 s", "Hold Ctrl for 0.21 s"],
+        ["Aim", "LT", "Right click"],
+        ["Zoom while aimed", "L3 click", "T / Wheel"],
+        ["Fire", "RT", "Left click"],
+        ["Reload", "X", "R"],
+        ["Cycle weapons", "Y", "Q"],
+    ]],
+    ["Abilities", [
+        ["Heal", "LB", "E"],
+        ["Nova", "RB", "F"],
+        ["Spell 1", "LT + LB", "1"],
+        ["Spell 2", "LT + RB", "2"],
+        ["Operator power", "↓", "Z"],
+        ["Class signature", "LT + Y", "3"],
+        ["Three class paths", "Hold Y + LB / X / RB", "4 / 5 / 6"],
+        ["Melee (default)", "R3", "X"],
+        ["Melee gear", "LT + ←", "B"],
+        ["Gunsmith", "LT + →", "N"],
+        ["Spellbook", "LT + ↑", "G"],
+    ]],
+    ["Between fights", [
+        ["Skills", "↑", "K"],
+        ["Crew", "←", "H or J"],
+        ["Map", "→", "M"],
+        ["Pin a climb on the map", "R3 click", "N"],
+        ["Clear climb pin or cycle route", "L3 click", "T"],
+        ["Route Atlas at contract", "Menu", "M"],
+        ["Trip finder from Atlas", "RT", "H"],
+        ["Warden crests from Atlas", "R3 click", "T"],
+        ["Armory", "Menu", "Tab"],
+        ["Return to title from Armory", "View", "Backspace"],
+    ]],
+    ["Settings and controller", [
+        ["Control Room", "View", "O"],
+        ["Audio & display in Control Room", "X", "R"],
+        ["Minimap in Audio & display", "R3 click", "N"],
+        ["Bold map in Audio & display", "L3 click", "H"],
+        ["Calibrate in Controller Lab", "L3 click", "C"],
+        ["Resume after pad loss", "Release A, tap A", "Enter"],
+    ]],
+    ["Builds and equipment", [
+        ["Build room from Skills", "LT", "U"],
+        ["Pets from Skills", "RT", "P"],
+        ["Compare pet pairs from Pets", "L3 click", "T"],
+        ["Classes in Skills", "Y", "C"],
+        ["Armor from Crew", "L3", "O"],
+        ["Armor shop from Armor", "RT", "G"],
+        ["Full-body fitting from Armor", "R3 click", "I"],
+        ["Inspect piece in Armor Shop", "R3 click", "Z"],
+    ]],
+    ["Spellbook", [
+        ["Change school", "Flick LS", "Q / C"],
+        ["Bind left or right", "LT / RT", "U / P"],
+        ["Recast at MK 2", "Repeat spell", "Repeat 1 or 2"],
+        ["Confirm spell refund", "A", "Enter"],
+        ["Cancel spell refund", "B", "Esc"],
+    ]],
+    ["Class powers in the guide", [
+        ["Change class", "LT / RT", "Q / E"],
+        ["Select a power", "D-pad up / down", "Up / down"],
+        ["Watch the selected power", "A", "Enter"],
+        ["Watch the signature", "Select it, then A", "3"],
+        ["Watch a path in the guide or tree", "Hold Y + LB / X / RB", "4 / 5 / 6"],
+        ["Preview a skill in the tree", "L3 click", "J"],
+        ["Preview its path", "R3 click", "P"],
+        ["Compare a pinned skill in the tree", "Hold LT", "Hold Shift"],
+    ]],
+    ["In the game’s preview player", [
+        ["Play or pause", "A", "Space"],
+        ["Replay", "X", "R"],
+        ["Find the recorded effect", "RB", "V"],
+        ["Step through the clip", "D-pad left / right", "Left / right"],
+        ["Cycle speed (1x, 0.5x, 0.25x)", "Menu", "K"],
+        ["Seek and pause", "Right stick left / right", "Click or drag the timeline"],
+        ["Step a single frame", "D-pad left / right at 0.25x", "Comma / period"],
+        ["Close preview", "B", "Esc"],
+    ]],
+    ["In a class path or skill preview", [
+        ["Open a path from a signature", "Hold Y + LB / X / RB", "4 / 5 / 6"],
+        ["Compare 11 skills on a path", "D-pad up / down", "Up / down or wheel"],
+        ["Compare forms", "LT / RT", "Q / E"],
+        ["Watch the class signature", "View", "3"],
+        ["Return to the path action", "R3 click", "P"],
+        ["Return to the highlighted skill", "L3 click", "J"],
+    ]],
+]
 def read(file):
     return file.read_text(encoding='utf-8-sig')
 def player(page,body):
@@ -41,11 +160,12 @@ def player(page,body):
     body=body.replace('[Open the offline gallery](Previews/Gallery.html)','[View the galleries](Start%20Here.html#gallery)')
     body=re.sub(r'\[Open the offline gallery\].*','See Skills.md for operator builds.',body)
     body=body.replace('Previews/Gallery.html','Start%20Here.html#gallery')
-    for k in PLANNERS:body=body.replace('Previews/'+k+'.html',k+'.html')
+    for k in (*PLANNERS,*UTILITIES):body=body.replace('Previews/'+k+'.html',k+'.html')
     return body.strip()+'\n'
 def identifier(label):
     return re.sub('[^a-z0-9 -]','',label.strip().lower()).replace(' ','-')
 def articles(folder,rel):
+    from BundleSource import project_file
     md=MarkdownIt('commonmark',{'html':False,'linkify':False}).enable('table')
     guides=[]
     index={item[1] for item in INSTRUCTIONS}
@@ -53,7 +173,7 @@ def articles(folder,rel):
     anchors=set()
     hops=set()
     for group,name,title in INSTRUCTIONS:
-        raw=player(name,read(folder/(name+'.md')))
+        raw=player(name,read(project_file(folder, name+'.md')))
         doc=BeautifulSoup(md.render(raw),'html.parser')
         for x in doc.find_all('h1'):x.decompose()
         parts=[]
@@ -83,14 +203,22 @@ def articles(folder,rel):
                 e['href']='#gallery'
                 e.string='Browse the game gallery'
             elif key=='Start Here.html':e['href']='#'+(section or 'start')
+            elif key in (item+'.html' for item in UTILITIES):
+                e['href']=rel+key+('#'+section if section else '')
             elif Path(key).stem in PLANNERS and key.endswith('.html'):
                 files.add(Path(key).name)
-                e['href']=rel+Path(key).name
+                e['href']=rel+Path(key).name+('#'+section if section else '')
             elif key.startswith('https://learn.microsoft.com/'):
                 e['rel']='noreferrer'
                 e.append(' ↗')
             else:raise ValueError((name,e['href']))
-        if doc.find('img'):raise ValueError(('Use portable illustrations',name))
+        for im in doc.find_all('img'):
+            local=unquote(im.get('src',''))
+            if local!='Previews/'+name+'.png' or not im.get('alt'):raise ValueError(('Unknown illustration',name,local))
+            im['src']=inline(folder/local)
+            im['loading']='lazy'
+            im['decoding']='async'
+            im['style']='display:block;width:100%;height:auto;margin:18px 0;border-radius:6px;'
         guides.append({'name':name,'group':group,'title':title,'parts':parts,'html':str(doc)})
     assert not hops-anchors,sorted(hops-anchors)
     assert files=={item+'.html' for item in PLANNERS},files
@@ -115,6 +243,9 @@ def inline(f):
     return 'data:image/'+media+';base64,'+b64encode(f.read_bytes()).decode()
 def build(root,output,package=False):
     rel='Handbook/' if package else 'Previews/'
+    notes='Release Notes.html' if package else 'Previews/Highwater.html'
+    playbook='PvE/Playbook.html' if package else 'Previews/Expedition.html'
+    jumps=rel+('Highlights/' if package else '')+'Skystep.html'
     def tool(x):return rel+x+'.html'
     out=Path(output)
     photos=root/'Previews'
@@ -142,8 +273,15 @@ def build(root,output,package=False):
         line=next(l for l in crewfile.splitlines() if 'TCHAR* '+tag+'(' in l)
         return re.findall(r'TEXT\("([^"]+)"\)',line)
     names,powers=row('Name'),row('Power')
-    assert len(names)==len(powers)==len(HINTS)==OPERATORS
-    hero=[dict(name=n.capitalize(),power=p,advice=s,frame=inline(photos/('Studio'+n+'.png'))) for n,p,s in zip(names,powers,HINTS)]
+    hints=list(HINTS)
+    for line in read(root/'Operators48.md').splitlines():
+        if not re.match(r'^\|\s*\d+\s*\|',line):continue
+        tile,name,power,advice,options=[x.strip() for x in line.strip('|').split('|')]
+        i=int(tile)-1
+        assert i==len(hints) and names[i]==name.upper() and powers[i].lower()==power.lower(),(name,power)
+        hints.append(advice+' Choose '+options+'.')
+    assert len(names)==len(powers)==len(hints)==OPERATORS
+    hero=[dict(name=n.capitalize(),power=p,advice=s,frame=inline(photos/('Studio'+n+'.png'))) for n,p,s in zip(names,powers,hints)]
     render=HIGHLIGHTS+[
       ('Optics00Aim','Optical sights','Aim first. Click the left stick or press T to change power.'),
       ('MoonTrio','Spirit companions','Open Spirit Wolf to choose a form and a gift.'),
@@ -153,11 +291,16 @@ def build(root,output,package=False):
       ('HeirloomReward','Permanent loot','Read the rarity on the seal as the case opens.')
     ]
     gallery=[dict(frame=inline(photos/(name+'.png')),title=title,sub=sub) for name,title,sub in render]
+    assert (out.parent/notes).is_file(),notes
     for guide in PLANNERS:assert (out.parent/tool(guide)).is_file(),guide
+    assert (out.parent/playbook).is_file(),playbook
+    for item in UTILITIES:
+        assert (out.parent/tool(item)).is_file(),item
+    assert (out.parent/jumps).is_file(),jumps
     data={'heroes':hero,'docs':docs,'gallery':gallery,'controls':CONTROLS,'keepRules':chapter_rules(root)}
     src=read(HERE/'PlayerBook.html.in')
     for tag,val in {'ICON':inline(showcase/'Pennant.ico'),'BRAND':inline(showcase/'Brand.png'),
-            'COVER':inline(showcase/'BannerClean.png'),'TOOLS':rel,'GALLERY':str(len(gallery)),'VERSION':VERSION,'OPERATORS':str(OPERATORS),'WEAPONS':str(WEAPONS),
+            'COVER':inline(showcase/'BannerClean.png'),'NOTES':notes.replace(' ','%20'),'TOOLS':rel,'PLAYBOOK':playbook,'JUMPS':jumps,'GALLERY':str(len(gallery)),'VERSION':VERSION,'OPERATORS':str(OPERATORS),'WEAPONS':str(WEAPONS),
             'DATA':json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')}.items():
         tok='%%'+tag+'%%'
         assert tok in src

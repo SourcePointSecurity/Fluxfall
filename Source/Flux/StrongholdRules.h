@@ -1,4 +1,5 @@
 #pragma once
+#include "ArsenalBook.h"
 // Driftbound uses the campaign wave as its only checkpoint. There is no
 // separate room cursor to reset on a death, or to fall behind after a save.
 namespace Driftbound
@@ -165,18 +166,18 @@ namespace Driftbound
  // Missing firing families first, then any missing eligible weapon. The card
  // names a specific prize. If found en route, grant the next eligible find.
  template<class S> int Scout(const S& P){
-  bool Models[64]{};
+  bool Models[Arsenal::ModelCount]{};
   for(int Id:P.Owned){
    if(Id<0||Id>=P.GunCount())continue;
    const int M=P.Gun(Id).Model;
-   if(M>=0&&M<64)Models[M]=true;
+   if(M>=0&&M<Arsenal::ModelCount)Models[M]=true;
   }
   const unsigned Seed=Mix(unsigned(P.CampaignSeed)^unsigned(Hall(P.Wave))*0x6ae6517du);
   int Best=-1,Priority=0;unsigned Key=0;
   for(int Id=0;Id<P.GunCount();++Id){
    const auto& G=P.Gun(Id);
    if(!P.CanFind(Id)||P.Owned.Contains(Id))continue;
-   const int Rank=G.Model>=0&&G.Model<64&&!Models[G.Model]?2:1;
+   const int Rank=G.Model>=0&&G.Model<Arsenal::ModelCount&&!Models[G.Model]?2:1;
    const unsigned Draw=Mix(Seed^unsigned(Id));
    if(Rank>Priority||(Rank==Priority&&Draw>Key)){Best=Id;Key=Draw;Priority=Rank;}
   }

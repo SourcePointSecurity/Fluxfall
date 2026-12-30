@@ -9,8 +9,17 @@ ROOT_FILES = ('QA/FluxSiege12.cpp', 'Build.cmd', 'Play.cmd', 'Flux.uproject', 'R
               'Arcanum.md', 'Starfall.md', 'Relics.md', 'Paths.md', 'Glassworks.md', 'Orders.md', 'Prismforge.md', 'Rootwake.md', 'Ironwork.md', 'Lens.md', 'Whitecap.md', 'Lodestar.md', 'Galleria.md', 'Afterimage.md', 'Breakwater.md', 'Pathfinder.md', 'Crosswind.md', 'Solarium.md', 'Headwater.md', 'Heirloom.md', 'Studio.md', 'Launch.md', 'Fieldbook.md', 'Start Here.html', 'Build/Windows/Application.ico', 'Verify.ps1', 'Capture.ps1', 'VerifyPackage.ps1',
               'PackageWindows.ps1', '.gitignore')
 ROOT_FILES += tuple(page+'.md' for _,page,_ in PAGES)
+ROOT_FILES += ('Fluxfall-1.2.1-Release-Notes.md',)
 ROOT_DIRS = ('Art', 'Source', 'Content', 'Config', 'Previews', 'Rounds', 'Unity')
 EXCLUDED = {'.dat', '.blend1', '.blend2', '.blend3', '.pyc', '.tmp', '.log', '.sav', '.pdb', '.dmp', '.bak'}
+EXCLUDED.update({'.exe', '.obj', '.o', '.ilk', '.idb', '.ipdb', '.iobj', '.pch', '.exp', '.lib'})
+# A live or interrupted probe can leave a whole generated source tree,
+# including check.cpp and extensionless executables, beside its driver.
+PROBE_DIRS = {
+    'Rounds': ('flux-geometry-', 'ironwork-qa-', 'iron-qa-', 'garden-qa-',
+               'roots-qa-', 'wind-qa-', 'clock-qa-', 'polar-qa-', 'atlas-qa-'),
+    'Art': ('.court-',),
+}
 REQUIRED = ('Source/Flux/Expedition.cpp', 'Source/Flux/Resonance.cpp', 'Source/Flux/ArcCombat.cpp',
             'Previews/Spellbook.html', 'Art/Arcanum.blend', 'Content/Models/wolf_body.tri',
             'Content/Audio/21.pcm', 'Previews/ArcBook.png', 'Source/Flux/Breakline.cpp',
@@ -105,18 +114,86 @@ TriptychFit.py Vector.py VectorQA.py
 REQUIRED += tuple(key+'/'+name+'.md' for _,name,_ in PAGES for key in ('Rounds','Previews'))
 
 
-REQUIRED += ('Art/CombatParts.py', 'Content/Models/CombatParts.ffg',
+REQUIRED += ( 'Art/CombatParts.py', 'Content/Models/CombatParts.ffg',
+             'Source/Flux/Standard.cpp','Source/Flux/StandardTrial.cpp','Art/Standards.blend',
+             'Source/Flux/BlastCue.h','Source/Flux/HarborRun.cpp','Source/Flux/EclipseTest.cpp',
+             'Rounds/NotePlayer.py','Rounds/NotePlayer.css','Rounds/NotePlayer.js','Rounds/NoteStage.js','Rounds/CheckNotePlayer.py',
+             'Rounds/CrewTours.py','Rounds/ReleaseChecks.py','Rounds/ReleaseSummary.py',
+             'Source/Flux/FieldSuit.cpp','Art/FieldSuit.blend','Art/FieldSuitCycle.z',
+             'Source/Flux/ArmorShop.cpp','Source/Flux/AttireCombat.cpp','Previews/Armorer.html',
+             'Rounds/HighwaterNotes.py','Rounds/HighwaterNotes.html.in','Rounds/CheckHighwaterNotes.py','Previews/Highwater.html','Rounds/CheckPlanners.py',
+             'Source/Flux/SignatureMoments.h','Source/Flux/ReelTrial.cpp','Source/Flux/MoonBondTrial.cpp','Source/Flux/BondTrial.cpp',
+             'Source/Flux/FieldGalleryTrial.cpp','Source/Flux/DemoReel.cpp','Art/ClassesMedia.js',
+             'Source/Flux/VocationEchoFX.cpp','Source/Flux/VocationEchoes.inl','Source/Flux/VocationMap.inl',
+             'Previews/Classes.html','Previews/Expedition.html','Rounds/ExpeditionBook.py','Rounds/ExpeditionBook.html.in',
+             'Rounds/CheckExpeditionBook.py','Rounds/CheckPreviewLinks.py','Rounds/StageReels.py','Rounds/ClassFilms.py','Rounds/PreviewParity.py','Art/Classes.js',
+             'Previews/Contacts.html','Previews/Gunsmith.html','Art/Standards.py','Art/CheckScenes.py','Rounds/Wildcoast.md',
              'Source/Flux/CombatParts.cpp', 'Source/Flux/CombatParts.h',
              'Rounds/VerifyIndigo.py','Rounds/IndigoChecks.inl')
 
 
+REQUIRED += ('Source/Flux/WardenBoard.cpp','Source/Flux/WardenBoardTrial.cpp',
+             'Source/Flux/Highcourt.cpp','Source/Flux/HighcourtRules.h','Source/Flux/Highcourt.h',
+             'Art/HighcourtArt.blend','Art/Operators48.blend','Art/HighcourtPortraits.tsv',
+             'Art/WardenStudy.cpp','Art/WardenBook.py','Art/WardenBook.html.in','Art/WardenBoard.js',
+             'Art/WardenBookTest.py','Rounds/WardenStudy.json','Rounds/WardenFilms.py',
+             'Previews/Wardens.html','Previews/EdgeArts.html','Rounds/PilotFilms.py')
+
+
+REQUIRED += ('Rounds/HighwaterFrames.py','Rounds/HighwaterFrames.json',
+             'Rounds/PortableTextures.py','Rounds/TextureDelivery.json')
+REQUIRED += ('Previews/HighwaterTitle121.png','Previews/Slots121.png','Previews/Erase121.png')
+REQUIRED += ('Art/ImpactCueQA.py','Source/Flux/ImpactCue.h','Source/Flux/ImpactCueTrial.cpp',
+             'Source/Flux/ImpactCueTests.cpp','Rounds/CheckVerifyRecovery.py','Previews/ScopeFixedEast121.png',
+             'Art/BoldMapQA.py','Previews/ScopeBoldEast121.png','Previews/CabinetComfort121.png',
+             'Previews/ImpactBolt121.png','Previews/ImpactShield121.png','Previews/ImpactGuard121.png',
+             'Previews/ImpactDefeat121.png')
+REQUIRED += ('Art/ScopeMapQA.py','Previews/ScopeEast121.png',
+             'Source/Flux/ScopeMap.cpp','Source/Flux/ScopeMap.h',
+             'Source/Flux/ScopeGoals.cpp','Source/Flux/ScopeGoals.h',
+             'Previews/ScopeNorth121.png','Previews/ScopeNotices121.png')
+REQUIRED += ('Art/Skystep.blend','Art/Skystep.py','Art/SkystepSigns.py',
+             'Source/Flux/Skystep.cpp','Source/Flux/Skystep.h','Source/Flux/SkystepFilm.h',
+             'Source/Flux/SkystepCorridors.cpp','Source/Flux/SkystepCorridors.h',
+             'Source/Flux/SkystepTrial.cpp','Source/Flux/SkyRangeTrial.cpp',
+             'Rounds/SkyGuide.py','Rounds/SkyFilms.py','Rounds/CheckSkyGuide.py',
+             'Previews/Skystep.html','Previews/SkystepRun121.mp4','Previews/SkyRange121.mp4',
+             'Previews/SkystepApproach121.png','Previews/SkyRangeLaunch121.png',
+             'Previews/SkyRangeClear121.png','Art/WildhuntForge.blend','Art/WildhuntForge.py')
+
+
+REQUIRED += ('Rounds/OpeningStudy.py','Rounds/OpeningStudy.json',
+             'Rounds/OpeningGuide.py','Rounds/OpeningGuide.html.in',
+             'Rounds/CheckOpeningGuide.py','Previews/FirstSector.html',
+             'Rounds/CheckCheckpoint.py','Previews/Checkpoint.html',
+             'Rounds/Bearings.py','Rounds/Bearings.html.in','Rounds/BearingsPad.js',
+             'Rounds/BearingsModel.js','Rounds/CheckBearings.py','Previews/Bearings.html')
+
+
+def project_file(folder, name):
+    # GitHub keeps its own README and ignore rules. /restore places the two
+    # original project files under Docs/Project, without changing their links.
+    target = folder / name
+    if name not in ('README.md', '.gitignore'):
+        return target
+    originals = folder / 'Docs' / 'Project'
+    overlay = originals / name
+    if not (originals / 'README.md').is_file() or not (originals / '.gitignore').is_file():
+        return target
+    if overlay.is_symlink() or folder.resolve() not in overlay.resolve().parents:
+        raise ValueError('Unexpected project overlay ' + name)
+    return overlay
+
+
 def enumerate_files():
-    files = {x: ROOT / x for x in ROOT_FILES}
+    files = {x: project_file(ROOT, x) for x in ROOT_FILES}
     for base in ROOT_DIRS:
         for f in (ROOT / base).rglob('*'):
+            rel = f.relative_to(ROOT)
+            if len(rel.parts) > 2 and rel.parts[1].casefold().startswith(PROBE_DIRS.get(base, ())):
+                continue
             if not f.is_file() or f.suffix.lower() in EXCLUDED:
                 continue
-            rel = f.relative_to(ROOT)
             if any(x.casefold() in {'saved', 'intermediate', 'savegames', '__pycache__', '.git', 'node_modules'} for x in rel.parts):
                 continue
             if f.is_symlink() or ROOT not in f.resolve().parents:
@@ -126,6 +203,19 @@ def enumerate_files():
 
 
 def check_files(files):
+    from ClassFilms import delivery_files
+    from PilotFilms import operator_files
+    from WardenFilms import warden_files
+    import StageReels
+    reels = {'Content/Reels/'+key+'.ffr' for group in StageReels.LAYOUT for key in StageReels.expected(group)}
+    selected = {key for key in files if key.startswith('Content/Reels/') and key.lower().endswith('.ffr')}
+    if selected != reels:
+        raise ValueError('Unexpected recording set in source '+str(sorted(selected ^ reels)[:5]))
+    for p in (delivery_files(ROOT/'Previews'/'ClassesMedia', ROOT)
+              +operator_files(ROOT/'Previews'/'CrewMedia',ROOT)
+              +warden_files(ROOT/'Previews'/'WardenMedia',ROOT)):
+        if p.relative_to(ROOT).as_posix() not in files:
+            raise ValueError('Recording not selected for source '+p.name)
     errors = []
     for n in REQUIRED:
         if n not in files:
@@ -144,7 +234,7 @@ def check_files(files):
         for link in re.findall(r'\]\(([^)]+)\)', f.read_text(encoding='utf-8-sig')):
             if link.startswith(('http:', 'https:', '#', 'mailto:')):
                 continue
-            dest = (f.parent / unquote(link.split('#')[0])).resolve()
+            dest = ((ROOT / n).parent / unquote(link.split('#')[0])).resolve()
             if ROOT not in dest.parents or dest.relative_to(ROOT).as_posix() not in files:
                 errors.append(n + ' -> ' + link)
     if len({n.casefold() for n in files}) != len(files):
@@ -169,14 +259,29 @@ def desktop_config(src):
     return result
 
 
+def portable_bytes(name, src):
+    # Do not change the artist's source. Remove only deployment-irrelevant
+    # local configuration and Blender workspace/output history in the ZIP.
+    if name == 'Config/DefaultEngine.ini':
+        return desktop_config(src.read_text(encoding='utf-8-sig')).encode('utf-8')
+    if src.suffix.lower()=='.uasset':
+        from PortableTextures import export_texture
+        return export_texture(src)
+    if src.suffix.lower()=='.blend':
+        from PortableScenes import portable_scene
+        return portable_scene(src)
+    return None
+
+
 def bundle(dest, files):
     if dest.suffix.lower() != '.zip' or dest.parent.resolve() != ROOT:
         raise ValueError('Choose a project-root .zip')
     temp = dest.with_suffix('.zip.part')
     with zipfile.ZipFile(temp, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as z:
         for n in sorted(files):
-            if n == 'Config/DefaultEngine.ini':
-                z.writestr(n, desktop_config(files[n].read_text(encoding='utf-8-sig')).encode('utf-8'))
+            content = portable_bytes(n, files[n])
+            if content is not None:
+                z.writestr(n, content)
             else:
                 z.write(files[n], n)
     with zipfile.ZipFile(temp) as z:

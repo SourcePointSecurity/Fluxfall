@@ -1,11 +1,14 @@
 #pragma once
+#include "OperatorRules.h"
 
 // This is the portable part of the progression and activation snapshot.
 // Save layout: 6 rank slots + 3 independent paired choices per operator.
 namespace Crew
 {
-    constexpr int Count=22, Nodes=6, Rows=3, RankSlots=Count*Nodes, ChoiceSlots=Count*Rows;
+    constexpr int Count=48, Nodes=6, Rows=3, RankSlots=Count*Nodes, ChoiceSlots=Count*Rows;
     constexpr int Tern=8, Briar=9, Lyra=10, Beryl=11, Echo=12, Ferris=13, Kora=14, Vale=15, Juno=16, Cairn=17, Rill=18, Orris=19, Suri=20, Kest=21;
+    constexpr int Ziva=22, Garr=23, Ione=24, Hexa=25, Omar=26, Seya=27, Nox=28, Tycho=29, Oona=30, Brax=31, Tala=32, Orin=33, Vexa=34, Ulix=35, Zeno=36, Amra=37, Ivo=38, Reko=39, Opia=40, Wren=41, Neve=42, Doro=43, Suko=44, Jada=45, Voss=46, Myra=47;
+    static_assert(OperatorRules::Last+1==Count&&OperatorRules::First==Kest+1);
     constexpr float SightGrace=1.5f;
     constexpr bool Valid(int H){return H>=0 && H<Count;}
     constexpr bool NodeValid(int Node){return Node>=0 && Node<Nodes;}
@@ -104,9 +107,10 @@ namespace Crew
             return Hero==Kest?(36.f+1.8f*Bound(Level,1,100000000))*Hit:0.f;
         }
         int Rank(int Index) const {return NodeValid(Index)?Ranks[Index]:0;}
-        int Pulses() const {return Hero==Briar && Interval>0?int(Duration/Interval):0;}
+        int Pulses() const {return OperatorRules::Valid(Hero)?Shots:Hero==Briar && Interval>0?int(Duration/Interval):0;}
         int PulsesDue(float Elapsed) const
         {
+            if(OperatorRules::Valid(Hero))return OperatorRules::Due(*this,Elapsed);
             if(Hero!=Briar || !(Elapsed>0) || !(Interval>0))return 0;
             return Elapsed>=Duration?Pulses():Bound(int((Elapsed+.0001f)/Interval),0,Pulses());
         }
@@ -121,6 +125,7 @@ namespace Crew
         S.Resource=ChoiceValue(Shards,0,Choices?Choices[0]:0);
         S.Stance=ChoiceValue(Shards,1,Choices?Choices[1]:0);
         S.Mode=ChoiceValue(Shards,2,Choices?Choices[2]:0);
+        if(OperatorRules::Valid(H)){OperatorRules::Tune(S);return S;}
         const bool A=S.Mode==1,B=S.Mode==2;
         switch(H)
         {

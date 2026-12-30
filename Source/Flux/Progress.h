@@ -5,9 +5,12 @@
 #include "TempestRules.h"
 #include "Salvage.h"
 #include "Loadout.h"
+#include "Bench.h"
+#include "Attire.h"
+#include "KitBag.h"
 #include "KilnGrowth.h"
 #include "AuroraBook.h"
-#include "AfterstormBook.h"
+#include "HighwaterBook.h"
 #include "ArmorRules.h"
 #include "VaultRules.h"
 #include "RelicRules.h"
@@ -20,6 +23,12 @@
 #include "DungeonRecord.h"
 #include "VigilRecord.h"
 #include "TandemRecord.h"
+#include "EdgeLocker.h"
+#include "Vocation.h"
+#include "IsleRecord.h"
+#include "FieldStudy.h"
+#include "LootPrefs.h"
+#include "CrownfallBook.h"
 #include "Progress.generated.h"
 
 // Catalog indices are permanent save IDs. Append entries, never reorder them.
@@ -53,10 +62,18 @@ struct FFluxSkills
 // Fixed-size trigger-time values only. No save object or per-weapon arrays retained.
 struct FFluxOffense
 {
+    int32 FireClass=INDEX_NONE;
+    uint32 BenchMask=0;
+    int32 CharmId=0,SurgeTier=0,SurgeIndex=0;
+    float EdgeShot=1;
+    bool BenchStill=false,BenchRiposte=false;
     int32 SlipLaunch=0;
+    int32 RangeTread=INDEX_NONE;
     uint32 LensSerial=0;
     uint32 LoomStamp=0;
     uint32 PatternStamp=0;
+    uint32 LegacyEpoch=0,LegacySerial=0;
+    uint32 CraftTag=0;
     uint32 BrandEpoch=0;
     uint32 InlayStamp=0;
     uint32 MoonSerial=0;
@@ -120,6 +137,9 @@ struct FFluxSpellRecord
     UPROPERTY(SaveGame) int32 ActiveCatalyst=0;
     UPROPERTY(SaveGame) int32 HuntSteps=0;
     UPROPERTY(SaveGame) int32 HuntWave=0;
+    // Optional school branches. An old record keeps the original spell.
+    UPROPERTY(SaveGame) int32 Evolution=0;
+    UPROPERTY(SaveGame) int32 Incantation=0;
 };
 
 USTRUCT()
@@ -190,6 +210,11 @@ public:
     UPROPERTY(SaveGame) int32 Kills = 0;
     UPROPERTY(SaveGame) TArray<int32> Owned;
     UPROPERTY(SaveGame) TArray<int32> GunXP;
+    UPROPERTY(SaveGame) FFieldStudy FieldStudy;
+    UPROPERTY(SaveGame) FLootPrefs Priorities;
+    // Board, subject ID and target rank. Absent on older profiles.
+    UPROPERTY(SaveGame) FIntVector TrainingGoal=FIntVector::ZeroValue;
+    friend class FTrainingMapProfile;
     UPROPERTY(SaveGame) int32 CampaignSeed = 0;
     UPROPERTY(SaveGame) int32 BossKills = 0;
     UPROPERTY(SaveGame) int32 LastRewardedBossWave = 0;
@@ -211,6 +236,8 @@ public:
     UPROPERTY(SaveGame) int32 TrekReserve=0;
     UPROPERTY(SaveGame) int32 TrekSeals=0;
     UPROPERTY(SaveGame) int32 TrekPaid=0;
+    UPROPERTY(SaveGame) FBrassChart Isles;
+    UPROPERTY(SaveGame) FFluxAstralLog Astral;
     // Indexed by the permanent relic source, never by a shuffled Warden card.
     UPROPERTY(SaveGame) TArray<uint8> WardenCrests;
     UPROPERTY(SaveGame) int32 CrestThrough=0;
@@ -346,6 +373,12 @@ public:
  UPROPERTY(SaveGame) int32 CisternWave=0;
  UPROPERTY(SaveGame) int32 CanopyWave=0;
     UPROPERTY(SaveGame) int32 ZephyrWave=0;
+    UPROPERTY(SaveGame) int32 CausewayWave=0;
+    UPROPERTY(SaveGame) int32 WildcoastWave=0;
+    UPROPERTY(SaveGame) int32 RainfrontWave=0;
+    UPROPERTY(SaveGame) int32 HighcourtTicket=0;
+    UPROPERTY(SaveGame) int64 HighcourtLedger=0;
+    UPROPERTY(SaveGame) int64 HighcourtStars=0;
     UPROPERTY(SaveGame) int32 StormRosterWave=0;
     UPROPERTY(SaveGame) int32 CarillonRosterWave=0;
     UPROPERTY(SaveGame) int32 RootwakeRosterWave=0;
@@ -355,11 +388,14 @@ public:
     UPROPERTY(SaveGame) int32 BeaconWave=0;
     UPROPERTY(SaveGame) int32 BeaconCount=0;
     UPROPERTY(SaveGame) int32 CacheMask=0;
+    UPROPERTY(SaveGame) int32 SkystepWave=0;
+    UPROPERTY(SaveGame) int32 SkystepMask=0;
     UPROPERTY(SaveGame) int32 WornHonor=0;
     UPROPERTY(SaveGame) int32 HonorClaims=0;
     friend class FFluxHonorsTest;
     friend void FluxHonorsTrial(class AField&,float);
     UPROPERTY(SaveGame) int32 Hero = 0;
+    UPROPERTY(SaveGame) TArray<uint8> OutfitIds;
     UPROPERTY(SaveGame) TArray<int32> HeroRanks;
     UPROPERTY(SaveGame) TArray<int32> HeroPaths;
     UPROPERTY(SaveGame) TArray<int32> HeroChoices; // Three independent rows per hero, 0 default / 1 left / 2 right.
@@ -417,6 +453,23 @@ public:
     UPROPERTY(SaveGame) int32 FocusProgress = 0;
     UPROPERTY(SaveGame) FSalvageBook Requests;
     UPROPERTY(SaveGame) TArray<FFluxPreset> Presets;
+    UPROPERTY(SaveGame) FFluxEdgeLocker Edges;
+    UPROPERTY(SaveGame) FFluxBench Bench;
+    UPROPERTY(SaveGame) FFluxAttire Attire;
+    UPROPERTY(SaveGame) FFluxKitBag Kits;
+    UPROPERTY(SaveGame) FFluxVocation Vocation;
+    int32 Calling()const{return Vocation.Active(Spec);}
+    int64 CallingBuild()const{return Vocation.Code(Calling());}
+    FString CallingName()const{return FString(ANSI_TO_TCHAR(FluxClasses::Roster[Calling()].Name));}
+    int32 ClassLevel()const{return Bench.Loan?FluxClasses::Levels[FluxClasses::Budget-1]:Level;}
+    int32 ClassRank(int32 Id=-1)const{return Bench.Loan?FluxMastery::MaxRank:Vocation.Mastery(Id<0?Calling():Id);}
+    int32 ClassPoints(int32 Id=-1)const{return FluxMastery::Budget(ClassLevel(),ClassRank(Id));}
+    FluxMastery::FWorn Attunement(int32 Id)const{return FluxMastery::Wearing(Id,Gun().Model,EdgeLaw::Family(Edges.Worn()),Plate,SpellSlot(0),SpellSlot(1));}
+    int32 ClassCrest()const{return FluxMastery::Crest(ClassRank(),Attunement(Calling()).Total());}
+    float ClassEdgePower(int32 Item)const;
+    void ApplyClass(int32 Item,FFluxSkills& Info)const;
+    int32 CallingFocus()const{return Vocation.FocusOf(Calling());}
+    bool ChooseCalling(int32 Id,int64 Value,int32 Pins=INDEX_NONE){return Vocation.Set(Spec,ClassLevel(),Id,Value,Pins,Bench.Loan);}
     UPROPERTY(SaveGame) bool QuickEnabled=false;
     UPROPERTY(SaveGame) TArray<int32> QuickSlots;
     void RepairQuick();
@@ -504,7 +557,7 @@ public:
     void RepairDungeons();
     static bool KilnGun(int32 Id){return KilnGrowth::Gun(Id);}
     static bool GlassGun(int32 Id){return Glassworks::Gun(Id);}
-    static bool CanTemper(int32 Id){return KilnGun(Id)||GlassGun(Id)||StarKit::Gun(Id)||BrassBook::Gun(Id)||AuroraBook::Gun(Id)||AfterstormBook::Gun(Id);}
+    static bool CanTemper(int32 Id){return KilnGun(Id)||GlassGun(Id)||StarKit::Gun(Id)||BrassBook::Gun(Id)||AuroraBook::Gun(Id)||AfterstormBook::Gun(Id)||Highwater::Gun(Id)||Archipelago::Gun(Id)||Arsenal::Gun(Id);}
     bool Attuned(int32 Id) const
     {
         const auto& R=Roll(Id);
@@ -549,7 +602,14 @@ public:
     bool SpellLearn(int32 School,int32 NodeId);
     bool SpellRefund(int32 School,int32 NodeId);
     bool SpellReset(int32 School);
+    int32 SpellCareerXP(int32 School)const{return Spellbooks.IsValidIndex(School)?Spellbooks[School].Experience:0;}
     int32 SpellMK(int32 School) const;
+    int32 EvolutionMK(int32 SchoolId)const;
+    int32 VerseMK(int32 SchoolId)const;
+    int32 VerseChoice(int32 SchoolId)const;
+    bool SetVerse(int32 SchoolId,int32 Form);
+    int32 EvolutionCode(int32 SchoolId)const;
+    bool SetEvolution(int32 SchoolId,int32 Code);
     int32 SpellProgress(int32 School) const;
     int32 SpellNeed(int32 School) const;
     void AwardSpellXP(int32 School,int32 Amount);
@@ -573,6 +633,7 @@ public:
     int32 TomeGrade(int32 School) const;
     int32 TomeRank(int32 School) const;
     FString RollTome(bool Elite);
+    int32 IsleTome(int32 School,int32 Grade,int32 Gain);
 
     UPROPERTY(SaveGame) int32 RitualSlot=INDEX_NONE;
     UPROPERTY(SaveGame) int32 RitualTarget=INDEX_NONE;
@@ -600,11 +661,15 @@ public:
 
     int32 NextXP() const;
     int32 GunLevel(int32 Id) const;
+    int32 LegacyMK(int32 GunId)const;
+    int32 LegacyCode(int32 GunId)const;
+    bool SetLegacy(int32 GunId,int32 Word);
     int32 GunNextXP(int32 Id) const;
     void AwardMastery(int32 Amount);
     float MaxHP() const;
     float Cooldown() const;
     float DamageFor(int32 Id) const;
+    float MagazineBase(int32 Id) const;
     int32 MagazineFor(int32 Id) const;
     float ReloadFor(int32 Id) const;
     float Damage() const;
@@ -636,7 +701,7 @@ public:
     bool Forge(int32 Id,int32 Row);
 
     // Return the new or upgraded catalog ID, already permanently owned, or INDEX_NONE.
-    int32 Kill();
+    int32 Kill(bool Melee=false);
     int32 Advance();
 
 private:
@@ -692,6 +757,9 @@ private:
     UPROPERTY(SaveGame) TArray<int32> SkillRanks;
     UPROPERTY(SaveGame) TArray<int32> AdvancedRanks;
     UPROPERTY(SaveGame) TArray<uint8> WeaponRanks;
+    UPROPERTY(SaveGame) TArray<uint8> MasteryPaths;
+    void RepairGunLegacies();
+    friend class FGunLegacyProfile;
     UPROPERTY(SaveGame) TArray<FFluxSpellRecord> Spellbooks;
     UPROPERTY(SaveGame) TArray<int32> EquippedSpells;
     UPROPERTY(SaveGame) int64 TomeSerial=0;
@@ -705,6 +773,8 @@ private:
     friend class FFluxFoundryHoldTest;
     void ValidateSpells(int32 School);
     friend class FFluxArcanumTest;
+    friend class FFluxEvolutionProfile;
+    friend class FSpellVerseProfile;
     friend class FFluxCrownBookTest;
     friend class FFluxGardenTest;
     friend class FVanguardSigilTest;
@@ -725,10 +795,19 @@ private:
     friend class FFluxKilnLootTest;
     friend class FFluxGlassLootTest;
     friend class FFluxVaultDrops;
+    friend class FLootPrioritiesTest;
     friend void FluxVaultTrial(class AField&,float);
     friend struct FProofRoom;
     friend struct FLoadoutRules;
     friend class FLoadoutRecallTest;
+    friend class FFluxVocationPersistence;
+    friend class FFluxSkillForks;
+    friend class FFluxSecondCast;
+    friend class FFluxWardrobeMemoryTest;
+    friend class FFluxOperatorPersistence;
+    friend class FFluxBenchTest;
+    friend class FFluxEdgeTest;
+    friend class FFluxEdgeArtsStudy;
     friend class FFluxWakecraft;
     friend class FFluxSpellLoom;
     friend class FFluxPatternLedger;

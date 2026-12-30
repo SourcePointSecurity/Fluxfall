@@ -58,6 +58,8 @@ bool FAirGate::Input(AField& F,APlayerController& PC)
  }
  if(!Same(F)||!F.Ready||F.Menu||F.Dead||F.Clear||F.Aviary.Active()||
     (View!=EView::Prize&&!F.Aviary.Eligible(F))){Open=false;return true;}
+ // On focus return wait for held menu keys, never for the fire trigger.
+ if(!F.Rejoin.Foreground){Neutral=false;return true;}
  if(!Neutral){
   Neutral=true;
   for(const auto& Key:{EKeys::Gamepad_FaceButton_Left,EKeys::Gamepad_FaceButton_Bottom,
@@ -66,7 +68,7 @@ bool FAirGate::Input(AField& F,APlayerController& PC)
   return true;
  }
  const auto Tap=[&](FKey Key){return PC.WasInputKeyJustPressed(Key);};
- const auto Pad=[&](FKey Key){return !F.Rejoin.BlockPad&&Tap(Key);};
+ const auto Pad=[&](FKey Key){return !F.PadLink.PreviewGuard&&Tap(Key);};
  const bool Proceed=Tap(EKeys::Enter)||Tap(EKeys::SpaceBar)||Tap(EKeys::Escape)||
   Pad(EKeys::Gamepad_FaceButton_Bottom)||Pad(EKeys::Gamepad_FaceButton_Right)||
   F.Pointer.Hit(View==EView::Prize?73:654,598,View==EView::Prize?1134:553,63);

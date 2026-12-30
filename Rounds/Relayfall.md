@@ -1,6 +1,6 @@
 # Fluxfall | Relayfall
 
-Gallery · [Controls](../Docs/Handbook/README.md) · [Previous release](Proofroom.md)
+[Gallery](../Previews/Relayfall.md) · [Controls](../README.md) · [Previous release](Proofroom.md)
 
 The station clock can buy you a reload. Slip into the signal ring just before a train arrives, stand inside while the shield is lit and fire through it. Rushers and ground attacks still get through. The elite request system gives the fight a second purpose when you are looking for a particular firearm.
 

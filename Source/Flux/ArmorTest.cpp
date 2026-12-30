@@ -167,8 +167,10 @@ void AField::ArmorTest(float Previous)
   P->PlateStock={6,2,4,6,0,4};P->RepairArmor();Sector();Quiet();
  }
  const bool Hold=Clock>=5.35f&&Clock<6.68f;
- Axis(EKeys::Gamepad_RightTriggerAxis,Hold?.85f:0.f);
- Axis(EKeys::Gamepad_LeftTriggerAxis,Hold||(Clock>=6.97f&&Clock<7.83f)||(Clock>=9.47f&&Clock<10.79f)?.95f:0.f);
+ const bool Watch=Clock>=3.48f&&Clock<3.61f;
+ const bool ReleaseRight=Clock>=5.45f&&Clock<5.58f;
+ Axis(EKeys::Gamepad_RightTriggerAxis,Hold&&!ReleaseRight?.85f:0.f);
+ Axis(EKeys::Gamepad_LeftTriggerAxis,Watch||Hold||(Clock>=6.97f&&Clock<7.83f)||(Clock>=9.47f&&Clock<10.79f)?.95f:0.f);
  Axis(EKeys::Gamepad_RightX,Hold?.75f:0.f);
  Button(.27f,EKeys::Gamepad_FaceButton_Bottom);
  Button(.47f,EKeys::Gamepad_DPad_Left);
@@ -202,9 +204,15 @@ void AField::ArmorTest(float Previous)
   Check(Builds.Active&&!Ward.Active&&P->Presets[0].PlateId==1&&P->Presets[0].PlateStyle==1,TEXT("worn armor included in build"));
  }
  Button(3.36f,EKeys::Gamepad_FaceButton_Right);
- Button(3.54f,EKeys::Gamepad_FaceButton_Right);
- Button(3.72f,EKeys::Gamepad_FaceButton_Right);
- Button(3.98f,EKeys::Gamepad_FaceButton_Right);
+ if(Tap(3.58f)){
+  Check(HeroPage&&Reel.Active&&Reel.Chosen==FReel::Hero(P->Hero)&&!Builds.Active&&P->Lining==1,
+   TEXT("solo LT in Crew still previews the equipped operator"));
+ }
+ Button(3.63f,EKeys::BackSpace);
+ if(Tap(3.73f))Check(HeroPage&&!Reel.Active&&!Builds.Active,TEXT("closing the reel does not open loadouts"));
+ Button(3.77f,EKeys::Gamepad_FaceButton_Right);
+ Button(3.91f,EKeys::Gamepad_FaceButton_Right);
+ Button(4.05f,EKeys::Gamepad_FaceButton_Right);
  if(Tap(4.19f)){
   Check(!Menu&&!HeroPage&&Ward.Serial==1&&Ward.Life>3&&Ward.Speed()>1.15f&&DashCD>0,TEXT("real evade activates Skiff"));
   Capture(TEXT("ArmorDash"));
@@ -218,13 +226,17 @@ void AField::ArmorTest(float Previous)
    Heal<=0&&P->Alloy==370,TEXT("keyboard lining swap cancels activity without resetting shared recovery"));
  }
  Button(5.21f,EKeys::O);
- Button(5.43f,EKeys::BackSpace);
- if(Tap(5.59f)){
+ if(Tap(5.43f)||Tap(5.55f)){
+  Check(HeroPage&&!Ward.Active&&!Reel.Active&&!Paths.Active&&!Builds.Active&&P->Lining==2,
+   ReleaseRight?TEXT("releasing RT first cannot convert a held LT into a preview"):TEXT("combat chord stays in Crew"));
+ }
+ Button(5.62f,EKeys::BackSpace);
+ if(Tap(5.73f)){
   Check(Builds.Active&&LoadoutPreview&&LoadoutPreview->Lining==1&&P->Lining==2,TEXT("read-only armor comparison"));
   Capture(TEXT("ArmorCompare"));
  }
- Button(5.74f,EKeys::Enter);
- if(Tap(5.90f)){
+ Button(5.82f,EKeys::Enter);
+ if(Tap(5.94f)){
   Check(!Builds.Active&&P->Lining==1&&P->Plate==1&&Ward.Cool>4&&Ward.Serial==1&&P->Alloy==370,
    TEXT("current armor rank recalled without gain or timer reset"));
  }

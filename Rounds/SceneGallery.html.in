@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Field gallery · Fluxfall %%VERSION%% Highwater</title>
+<style>
+:root {
+ --paper:#eff7ff;--sub:#a6becd;--ocean:#081521;--surface:#0f2232;--line:#254053;
+ --gold:#ffcc7d;--mint:#6aefd9;--clock:ui-monospace,Consolas,monospace;
+ --frame:min(1536px,94vw);--rail:clamp(288px,24vw,375px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#06121c;color:var(--paper);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 5% 0%,#15374780,transparent 58%),linear-gradient(165deg,#0b1b28,#06131e 65%)}
+h1,h2,p,figure{margin:0}
+button,input{color:inherit;font:inherit}
+button,a{touch-action:manipulation}
+a{text-decoration:none;color:var(--mint);font-weight:650}
+a:hover{text-decoration:underline;text-underline-offset:.22em}
+button{padding:0;cursor:pointer;border:0;background:none}
+button:disabled{opacity:.44;cursor:default}
+:is(a,button,input):focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;width:19px;height:19px;flex:none}
+.icon{display:inline-flex;align-items:center;justify-content:center}
+.shell{width:var(--frame);margin:auto}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.top{border-bottom:1px solid var(--line);background:#081723cc}
+.top>.shell{min-height:58px;padding:9px 0}
+.wordmark{color:white;letter-spacing:.065em;font-weight:900;font-size:21px;line-height:1;gap:9px}
+.wordmark:hover{text-decoration:none;color:var(--mint)}
+.mark{display:block;transform:skew(-19deg);position:relative;width:22px;height:21px;border-top:6px solid var(--mint);border-left:6px solid var(--mint)}
+.mark::after,.mark::before{content:"";position:absolute;left:0;top:3px;background:var(--mint);height:5px;width:13px}
+.mark::before{top:11px;left:-6px;width:11px;background:var(--gold)}
+.nav{gap:24px;font-size:14px}
+.nav a{color:#c6d9e5}
+.nav a:hover{color:var(--mint)}
+main{padding:23px 0 18px}
+h1{letter-spacing:-.045em;font-size:clamp(29px,2.75vw,43px);font-weight:730;line-height:1.1}
+.mast{gap:18px}
+.editions{display:inline-flex;gap:4px;align-items:center;background:#06131e;border:1px solid var(--line);padding:4px;border-radius:7px}
+.editions button{color:var(--sub);font-size:14px;font-weight:670;min-height:35px;padding:7px 13px;border-radius:4px;white-space:nowrap}
+.editions button[aria-pressed=true]{background:#174348;color:#96ffec;box-shadow:inset 0 0 0 1px #2a6664}
+.editions button[data-release=eclipse][aria-pressed=true]{background:#403526;color:var(--gold);box-shadow:inset 0 0 0 1px #826448}
+.editions button:hover,.tab:hover,.controls button:hover:not(:disabled){color:white;background:#203749}
+.find{width:var(--rail);background:#081722;display:flex;align-items:center;gap:8px;color:var(--sub);padding:0 10px 0 13px;height:45px;border:1px solid #355265;border-radius:6px}
+.find:focus-within{border-color:var(--mint);box-shadow:0 0 0 2px #61e0ca38}
+.find input{background:none;min-width:0;width:100%;border:0;padding:5px;color:white;outline:none}
+.find input::placeholder{color:#9db3c3;opacity:1}
+.find input::-webkit-search-cancel-button{display:none}
+.find input:focus-visible{outline:none}
+.find button{color:var(--mint);font-size:14px;font-weight:650;min-height:40px;padding:0 3px}
+kbd{display:inline-block;font:13px var(--clock);border:1px solid #3c586b;background:#112432;border-radius:4px;padding:3px 6px;color:#bdd3de}
+#filters{gap:6px;margin:17px 0 15px}
+.tab{border-radius:4px;min-height:37px;padding:7px 15px;color:#ccdeeb;letter-spacing:.005em;font-size:14px;font-weight:650}
+.tab[aria-pressed=true]{color:#051d24;background:var(--mint)}
+.tab .count{font:12px var(--clock);opacity:.8;margin-left:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:clamp(14px,1.5vw,26px)}
+.card,.panel{min-width:0;border-radius:8px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 29px #030e1721}
+#expand{display:block;background:#050d14;width:100%;aspect-ratio:16/9;position:relative;cursor:zoom-in}
+#expand:focus-visible{outline-offset:-4px}
+#main{display:block;width:100%;position:absolute;inset:0;height:100%;object-fit:contain}
+#enlarge{position:absolute;right:11px;bottom:11px;background:#051522e6;border-radius:5px;padding:9px;color:white;border:1px solid #a6becd8a}
+#expand:hover #enlarge{background:var(--mint);color:#061b25}
+figcaption{padding:18px 22px 19px;border-top:1px solid var(--line)}
+.eyebrow{font-size:11.5px;line-height:1.25;letter-spacing:.125em;text-transform:uppercase;font-weight:750;color:var(--mint)}
+.meta{gap:10px}
+.meta small,.footnote{color:var(--sub);font-size:13px}
+.meta small{font:12px var(--clock)}
+.caption{gap:16px;margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+h2{font-size:clamp(22px,1.9vw,32px);line-height:1.19;letter-spacing:-.027em;overflow-wrap:anywhere}
+#detail{color:#c3d5e2;margin-top:6px;max-width:76ch;font-size:clamp(14px,1.07vw,16px);line-height:1.5}
+.destination{display:flex;align-items:center;flex-direction:column;gap:10px;padding-top:3px}
+#action{background:#65edd7;color:#081d26;border-radius:4px;padding:11px 17px;min-height:43px;font-size:14px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px;max-width:228px;text-align:center}
+#action:hover{background:#a0ffed;text-decoration:none}
+#action[data-film=true]{background:var(--gold);color:#231a0d}
+#action[data-film=true]:hover{background:#ffe0a8}
+#guide{font-size:13px;color:#d1e4ef}
+.panel{display:flex;flex-direction:column}
+.panelhead{padding:12px 13px 12px 17px;gap:4px;border-bottom:1px solid var(--line)}
+.panelhead .eyebrow{color:var(--sub);font-size:11px}
+.controls{display:flex;align-items:center;justify-content:center;gap:7px}
+.controls button{display:flex;align-items:center;justify-content:center;min-width:38px;height:39px;border:1px solid #355264;border-radius:5px;background:#162b3c;color:#cfe2ed}
+#position,#zoomPosition{font:650 13px var(--clock);font-variant-numeric:tabular-nums;color:var(--gold)}
+.list{position:relative;flex:1;min-height:0}
+#tiles{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-color:#3e6071 #0b1d2a;padding:6px}
+.tile{border-radius:4px;border:1px solid transparent;padding:7px;display:grid;width:100%;grid-template-columns:38% minmax(0,1fr);align-items:center;text-align:left;gap:12px}
+.tile+.tile{margin-top:3px}
+.tile:focus-visible{outline-offset:-2px}
+.tile:hover{background:#162f42}
+.tile img{background:#08151f;width:100%;aspect-ratio:16/9;display:block;object-fit:cover;border-radius:3px}
+.tile strong{display:block;overflow-wrap:anywhere;line-height:1.32;font-size:14px;font-weight:650}
+.tile small{color:#9fbacc;font-size:12px;display:block;margin-top:4px}
+.tile i{font-style:normal;color:var(--gold)}
+.tile[aria-current=true]{border-color:#337378;box-shadow:inset 3px 0 var(--mint);background:#153a44}
+.tile[aria-current=true] strong{color:var(--mint)}
+#empty{padding:56px 20px;min-height:300px;border:1px dashed #537388;border-radius:8px;text-align:center}
+#empty button{margin-top:19px;background:var(--mint);color:#102532;font-weight:750;padding:11px 25px;border-radius:5px}
+#empty p{margin-top:8px;color:#bdcdd7}
+.reels{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-top:20px;padding:17px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.reels h2{font-size:17px;font-weight:670;letter-spacing:-.01em}
+.reels .eyebrow{color:var(--gold);margin-bottom:4px}
+.reels nav{gap:6px}
+.reels a{padding:9px 12px;border-radius:5px;border:1px solid #30475a;color:#d8e3ee;font-size:13px;display:inline-flex;align-items:center;min-height:39px;gap:7px}
+.reels a:hover,.reels a[aria-current=true]{text-decoration:none;border-color:#eeb858;color:#ffe5bb;background:#27281f}
+.reels i,.play{display:inline-block;border:5px solid transparent;border-left:8px solid var(--gold);border-right:none}
+.play{border-left-color:currentColor}
+footer{padding:0 0 24px;color:var(--sub);font-size:13px}
+footer nav{font-size:13px}
+footer p{max-width:80ch}
+footer a{color:#c3dae7}
+dialog{margin:0;width:100vw;height:100dvh;max-height:none;max-width:none;padding:0;background:#040b11;border:0;color:var(--paper);overflow:hidden}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+dialog::backdrop{background:#040b11}
+body:has(dialog[open]){overflow:hidden}
+.zoomTop{padding:10px clamp(12px,2vw,30px);background:var(--ocean);border-bottom:1px solid var(--line)}
+.zoomTop h2{font-size:18px}
+.zoomTop .controls{flex-wrap:wrap}
+.zoomTop .controls button{font-size:14px;padding:0 10px}
+.zoomTop a{font-size:14px;padding:9px}
+.zoomView{position:relative;overflow:auto;display:grid}
+.zoomView button{width:100%;height:100%;position:absolute;inset:0;cursor:zoom-in}
+.zoomView img{display:block;margin:auto;height:100%;width:100%;object-fit:contain}
+.zoomView.actual button{position:relative;margin:auto;width:max-content;height:max-content;cursor:zoom-out}
+.zoomView.actual img{width:auto;height:auto;max-width:none}
+#zoomTarget:focus-visible{outline-offset:-3px}
+#zoomTarget:focus:not(:focus-visible){outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%);white-space:nowrap}
+@media(max-width:1140px){
+ .tab{padding-inline:11px}
+ #filters{gap:4px}
+ #filters .tab:not(:first-child) .count{display:none}
+ .caption{gap:12px}
+ .destination{flex-direction:row;flex-wrap:wrap;gap:16px}
+ .caption{grid-template-columns:1fr}
+ figcaption{padding:14px 17px 16px}
+ .find{width:246px}
+}
+@media(max-width:920px){
+ .grid{grid-template-columns:1fr}
+ .top>.shell{min-height:53px}
+ main{padding:17px 0}
+ .mast{gap:11px}
+ h1{font-size:27px}
+ .editions button{padding:5px 10px}
+ .find{width:218px;height:43px}
+ .list{min-height:0}
+ #tiles{position:relative;display:grid;grid-template-columns:1fr 1fr;max-height:390px;align-items:center;gap:5px}
+ .tile+.tile{margin-top:0}
+ .tile{height:100%}
+ #filters{margin:13px 0}
+ .nav{gap:17px}
+ .reels{margin-top:15px}
+ .reels h2{font-size:17px}
+}
+@media(max-width:730px){
+ .top>.shell{gap:11px}
+ .wordmark{font-size:17px}
+ .mark{transform:skew(-19deg) scale(.85);margin-left:1px}
+ .nav{font-size:13px;gap:14px}
+ .searchRow,.mast{width:100%;justify-content:space-between}
+ .find{width:100%;height:41px}
+ .tile{gap:8px;padding:5px}
+ .tile strong{font-size:13px}
+ .tile small{font-size:11px}
+ #filters{gap:5px}
+ .tab{font-size:13px;padding:7px 10px;border:1px solid #253f50}
+ #filters .count{display:none}
+ .zoomTop h2{max-width:100%;font-size:16px}
+ .zoomTop,.zoomTop .controls{gap:5px}
+ .zoomTop a,.zoomTop .controls button{font-size:13px;padding:5px}
+ .zoomTop .controls{width:100%;justify-content:space-between}
+ .meta small{font-size:11px}
+}
+@media(max-width:540px){
+ :root{--frame:92vw}
+ .nav{font-size:12px;gap:10px}
+ .wordmark{font-size:16px;gap:6px}
+ .mast{gap:12px;flex-wrap:wrap}
+ .editions{padding:3px}
+ .editions button{font-size:13px}
+ #tiles{display:block;max-height:328px}
+ .tile{height:auto;grid-template-columns:112px minmax(0,1fr);padding:7px;gap:13px}
+ .tile strong{font-size:14px}
+ .tile small{font-size:12px}
+ .panelhead{padding:8px 11px 8px 15px}
+ .tile+.tile{margin-top:4px}
+ .tab{min-height:36px;padding:6px 9px}
+ #filters{gap:5px;margin:12px 0}
+ .reels a{font-size:13px;padding:10px}
+ footer p{font-size:12px}
+ .meta .eyebrow{font-size:10.5px}
+ .destination{gap:10px 14px}
+ #action{font-size:13px;padding:10px 13px}
+ #enlarge{bottom:6px;right:6px;padding:7px}
+}
+@media(max-width:360px){
+ .nav{width:100%;justify-content:space-between}
+ .top>.shell{justify-content:center}
+ .tile{grid-template-columns:96px minmax(0,1fr)}
+ .controls{gap:6px}
+ .panelhead .eyebrow{font-size:10px}
+ #zoomPosition{font-size:11px}
+ .zoomTop .controls{justify-content:center}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none">
+ <symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol>
+ <symbol id="right" viewBox="0 0 24 24"><path d="M4 12H20m-7-7 7 7-7 7"/></symbol>
+ <symbol id="fullscreen" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+</svg>
+<header class="top">
+ <div class="shell row spread">
+  <a href="../Start%20Here.html" class="row wordmark" aria-label="Fluxfall handbook"><span class="mark" aria-hidden="true"></span>FLUXFALL</a>
+  <nav class="nav row" aria-label="Player guides">
+   <a href="../Start%20Here.html">Start Here</a>
+   <a href="Expedition.html">PvE playbook</a>
+   <a href="Highwater.html">Release notes</a>
+  </nav>
+ </div>
+</header>
+<main class="shell">
+ <div class="row spread searchRow">
+  <div class="row mast">
+   <h1>Field gallery</h1>
+   <div class="editions" role="group" aria-label="Select an edition">
+    <button data-release="highwater" aria-pressed="true">Highwater %%VERSION%%</button>
+    <button data-release="eclipse" aria-pressed="false">Eclipse archive</button>
+   </div>
+  </div>
+  <div class="find">
+   <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+   <input id="query" type="search" autocomplete="off" spellcheck="false" maxlength="90" placeholder="Search Highwater" aria-label="Search Highwater">
+   <kbd id="findKey" aria-hidden="true">/</kbd>
+   <button id="clear" type="button" hidden>Clear</button>
+  </div>
+ </div>
+ <nav id="filters" class="row" aria-label="Scene collections"></nav>
+ <noscript>Enable JavaScript to browse the gallery or <a href="Highwater.html">read the release notes</a>.</noscript>
+ <div id="announcement" class="sr" role="status"></div>
+ <section id="empty" hidden>
+  <h2>No matching scenes</h2>
+  <p id="suggest"></p>
+  <button id="reset">Show all scenes</button>
+ </section>
+ <section id="gallery" class="grid" aria-label="Scene viewer">
+  <figure class="card">
+   <button id="expand" aria-label="Enlarge scene" aria-haspopup="dialog">
+    <img id="main" decoding="async" alt="">
+    <span id="enlarge" class="icon"><svg aria-hidden="true"><use href="#fullscreen"/></svg></span>
+   </button>
+   <figcaption>
+    <div class="row meta spread"><div class="eyebrow" id="category"></div><small id="origin"></small></div>
+    <div class="caption">
+     <div><h2 id="caption"></h2><p id="detail"></p></div>
+     <div class="destination"><a id="action"></a><a id="guide">Read the guide ↗</a></div>
+    </div>
+   </figcaption>
+  </figure>
+  <aside class="panel" aria-label="Browse scenes">
+   <div class="row spread panelhead">
+    <div class="eyebrow" id="collection">All scenes</div>
+    <div class="controls">
+     <button id="prev" aria-label="Previous image" title="Previous (←)"><svg aria-hidden="true"><use href="#left"/></svg></button>
+     <output id="position" aria-live="off"></output>
+     <button id="next" aria-label="Next image" title="Next (→)"><svg aria-hidden="true"><use href="#right"/></svg></button>
+    </div>
+   </div>
+   <div class="list"><div id="tiles"></div></div>
+  </aside>
+ </section>
+ <section class="reels" id="reels" aria-label="Watch Paladin actions">
+  <div><div class="eyebrow">Watch in motion</div><h2>Paladin actions</h2></div>
+  <nav class="row" id="movies" aria-label="Paladin clips in the class planner"></nav>
+ </section>
+</main>
+<footer class="shell row spread">
+ <p id="credit"></p>
+ <nav class="row" aria-label="Planners">
+  <a href="Classes.html">Classes</a><a href="Armorer.html">Armorer</a><a href="Gunsmith.html">Gunsmith</a><a href="Arsenal.html">Arsenal</a>
+ </nav>
+</footer>
+<dialog id="zoom" aria-labelledby="zoomTitle">
+ <div class="zoomTop row spread">
+  <h2 id="zoomTitle"></h2>
+  <div class="controls">
+   <button id="zoomPrev" aria-label="Previous image"><svg aria-hidden="true"><use href="#left"/></svg></button>
+   <span id="zoomPosition"></span>
+   <button id="zoomNext" aria-label="Next image"><svg aria-hidden="true"><use href="#right"/></svg></button>
+   <a id="full" target="_blank" rel="noopener" title="Open the original image in a new tab">PNG ↗</a>
+   <button id="actual" aria-pressed="false">1:1</button>
+   <button id="close" autofocus>Close</button>
+  </div>
+ </div>
+ <div id="viewport" class="zoomView">
+  <button id="zoomTarget" aria-label="Toggle original image size"><img alt="" id="zoomImage"></button>
+ </div>
+</dialog>
+<script type="application/json" id="data">%%INDEX%%</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {scenes,actions}=JSON.parse($('data').textContent);
+const packs={highwater:'Highwater',eclipse:'Eclipse'};
+const sections={highwater:['Classes','Armor','Weapons','Range','Enemies','Bosses','Field','Wildcoast'],
+               eclipse:['Bosses','Equipment','Operators','Hostiles','Districts','Blender']};
+const query=$('query'),tiles=$('tiles'),zoom=$('zoom');
+let pack='highwater',group='All',rows=[],current=0;
+const fold=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+for(const bank of Object.values(scenes)){
+ for(const c of bank){
+  c.search=fold([c.group,c.topic,c.title,c.detail,c.label,c.film,c.id,c.type,c.guide.split('/').at(-1)].join(' '));
+ }
+}
+for(const movie of actions){
+ const link=document.createElement('a');
+ link.href='Classes.html#play/'+movie.film;
+ link.dataset.play=movie.film;
+ link.title='Watch '+movie.title+' in the class planner';
+ link.setAttribute('aria-label',link.title);
+ link.append(document.createElement('i'),movie.short);
+ $('movies').append(link);
+}
+function setEdition(name){
+ pack=name;
+ const high=pack==='highwater';
+ for(const b of document.querySelectorAll('[data-release]')){
+  b.setAttribute('aria-pressed',String(pack===b.dataset.release));
+ }
+ $('reels').hidden=!high;
+ query.placeholder='Search '+packs[pack];
+ query.setAttribute('aria-label',query.placeholder);
+ $('credit').textContent=high?
+  'Use ← and → to browse. Select the image to enlarge it. Unreal captures use demonstration profiles. The armor lineup is a Blender render.':
+  'These early scenes show Eclipse equipment, controls and maps. Visit Highwater for the current game.';
+}
+function button(label,cls){
+ const b=document.createElement('button');
+ b.type='button';b.className=cls;b.textContent=label;
+ return b;
+}
+function createFilters(){
+ $('filters').replaceChildren();
+ for(const tag of ['All',...sections[pack]]){
+  const n=scenes[pack].filter(c=>tag==='All'||c.group===tag).length;
+  if(!n)continue;
+  const b=button(tag==='All'?'All scenes':tag,'tab');
+  const count=document.createElement('span');
+  count.className='count';count.textContent=n;
+  b.append(count);b.dataset.group=tag;
+  b.onclick=()=>{group=tag;query.value='';filter()};
+  $('filters').append(b);
+ }
+}
+function remember(){
+ const c=rows[current];
+ const parts=[pack,group,c?c.id:''];
+ if(query.value.trim())parts.push(query.value.trim());
+ const path='#'+parts.map(encodeURIComponent).join('/');
+ if(location.hash!==path)history.replaceState(null,'',path);
+}
+function readAddress(){
+ let parts=[];
+ try{parts=location.hash.slice(1).split('/').map(decodeURIComponent)}catch{}
+ const [edition,tag,key,term='']=parts;
+ if(zoom.open)zoom.close();
+ setEdition(Object.hasOwn(scenes,edition)?edition:'highwater');
+ group=sections[pack].includes(tag)?tag:'All';
+ query.value=term.slice(0,90);
+ createFilters();
+ filter(key);
+}
+function filter(id){
+ const words=fold(query.value).split(' ').filter(Boolean);
+ $('clear').hidden=!query.value;
+ $('findKey').hidden=!!query.value;
+ for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.dataset.group===group));
+ rows=scenes[pack].filter(c=>(group==='All'||c.group===group)&&words.every(w=>c.search.includes(w)));
+ $('empty').hidden=rows.length>0;
+ $('gallery').hidden=!rows.length;
+ $('collection').textContent=words.length?'Matches':group==='All'?'All scenes':group;
+ const items=document.createDocumentFragment();
+ for(const [i,c] of rows.entries()){
+  const b=button('','tile'),img=new Image(),copy=document.createElement('span');
+  img.alt='';img.loading=i<5?'eager':'lazy';img.decoding='async';img.src=c.src;
+  const title=document.createElement('strong'),label=document.createElement('small');
+  title.textContent=c.title;
+  label.textContent=group==='All'?c.group:c.topic;
+  if(c.film){
+   const symbol=document.createElement('i');
+   symbol.textContent='  ·  Replay';
+   label.append(symbol);
+  }
+  copy.append(title,label);
+  b.append(img,copy);
+  b.dataset.id=c.id;b.tabIndex=-1;b.setAttribute('aria-current','false');
+  b.onclick=()=>{
+   show(i);
+   if(matchMedia('(max-width:920px)').matches&&$('expand').getBoundingClientRect().top<0){
+    $('expand').focus({preventScroll:true});
+    $('expand').scrollIntoView({block:'start'});
+   }
+  };
+  items.append(b);
+ }
+ tiles.replaceChildren(items);
+ tiles.scrollTop=0;current=0;
+ if(rows.length){show(Math.max(0,rows.findIndex(c=>c.id===id)));return}
+ $('suggest').textContent=group==='All'?'Try a shorter name or switch editions.':
+  'Try a shorter name or search all '+packs[pack]+' scenes.';
+ for(const a of $('movies').children)a.removeAttribute('aria-current');
+ $('announcement').textContent='No matching scenes';
+ remember();
+}
+function destination(link,href,label){
+ link.hidden=!href;
+ if(!href){link.removeAttribute('href');return}
+ link.href=href;
+ if(label)link.textContent=label;
+}
+function show(index){
+ if(!rows.length)return;
+ const focusList=tiles.contains(document.activeElement);
+ const prior=tiles.children[current];
+ prior.tabIndex=-1;prior.setAttribute('aria-current','false');
+ current=(index+rows.length)%rows.length;
+ const c=rows[current],active=tiles.children[current];
+ const count=(current+1)+' / '+rows.length;
+ $('caption').textContent=c.title;$('detail').textContent=c.detail;
+ $('category').textContent=pack==='highwater'?c.group+'  /  '+c.topic:'Eclipse  /  '+c.group;
+ $('origin').textContent=c.type+' · '+c.size;
+ $('position').textContent=count;
+ $('main').alt=c.title+'. '+c.detail;$('main').src=c.src;
+ $('expand').setAttribute('aria-label','Enlarge '+c.title);
+ $('action').dataset.film=String(!!c.film);
+ destination($('action'),c.action,c.label+(c.film?'':' ↗'));
+ if(c.film){
+  const symbol=document.createElement('i');
+  symbol.className='play';$('action').prepend(symbol);
+ }
+ destination($('guide'),c.guide);
+ for(const a of $('movies').children)a.setAttribute('aria-current',String(a.dataset.play===c.film));
+ for(const k of ['prev','next','zoomPrev','zoomNext'])$(k).disabled=rows.length<2;
+ active.tabIndex=0;active.setAttribute('aria-current','true');
+ if(focusList)active.focus({preventScroll:true});
+ const a=active.getBoundingClientRect(),v=tiles.getBoundingClientRect();
+ if(a.top<v.top)tiles.scrollTop+=a.top-v.top-4;
+ if(a.bottom>v.bottom)tiles.scrollTop+=a.bottom-v.bottom+4;
+ $('announcement').textContent=c.title+', image '+(current+1)+' of '+rows.length;
+ document.title=c.title+' · '+packs[pack]+' · Fluxfall gallery';
+ if(zoom.open)zoomScene();
+ remember();
+}
+function zoomSize(original){
+ const box=$('viewport');
+ box.classList.toggle('actual',original);
+ $('actual').setAttribute('aria-pressed',String(original));
+ $('actual').textContent=original?'Fit':'1:1';
+ box.scrollTop=(box.scrollHeight-box.clientHeight)/2;
+ box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;
+}
+function zoomScene(){
+ const c=rows[current];
+ $('zoomTitle').textContent=c.title;
+ $('zoomImage').alt=$('main').alt;
+ $('zoomImage').src=c.src;
+ $('full').href=c.src;
+ $('zoomPosition').textContent=$('position').textContent;
+ zoomSize(false);
+}
+function navigate(step){show(current+step)}
+function all(){group='All';query.value='';filter()}
+for(const b of document.querySelectorAll('[data-release]')){
+ b.onclick=()=>{setEdition(b.dataset.release);createFilters();all()};
+}
+query.oninput=()=>filter();
+$('clear').onclick=()=>{query.value='';filter();query.focus()};
+$('reset').onclick=()=>{all();query.focus()};
+$('prev').onclick=$('zoomPrev').onclick=()=>navigate(-1);
+$('next').onclick=$('zoomNext').onclick=()=>navigate(1);
+$('expand').onclick=()=>{zoom.showModal();zoomScene()};
+$('actual').onclick=$('zoomTarget').onclick=()=>zoomSize(!$('viewport').classList.contains('actual'));
+$('close').onclick=()=>zoom.close();
+zoom.onclose=()=>{$('zoomImage').removeAttribute('src')};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ if(e.target===query){
+  if(e.key==='Escape'){e.preventDefault();query.value='';filter();query.blur()}
+  else if(e.key==='Enter'&&rows.length){e.preventDefault();$('expand').focus()}
+  return;
+ }
+ const key=e.key;
+ if(!zoom.open&&key==='/'){e.preventDefault();query.focus();query.select();return}
+ if(!rows.length)return;
+ if(key==='ArrowLeft'||key==='ArrowRight'||(tiles.contains(e.target)&&(key==='ArrowUp'||key==='ArrowDown'))){
+  e.preventDefault();navigate(key==='ArrowLeft'||key==='ArrowUp'?-1:1);
+ }else if(tiles.contains(e.target)&&(key==='Home'||key==='End')){
+  e.preventDefault();show(key==='Home'?0:rows.length-1);
+ }
+});
+window.addEventListener('hashchange',readAddress);
+readAddress();
+</script>
+</body>
+</html>

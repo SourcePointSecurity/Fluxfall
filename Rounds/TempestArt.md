@@ -8,7 +8,7 @@ python Art/StormGuardQA.py --render
 & 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' --background --factory-startup -t 2 --python-exit-code 1 -P Art/StormGuard.py
 ~~~
 
-Pose sheet shows front, three-quarter and full deployment. The software preview reads the eight serialized meshes directly and uses directional shading with brighter signal colors. The engine adds its own lighting. The Blender timeline is a four-second demonstration at 24 fps with the closing pose on frame 97. The blade and ring movements use opposite signs.
+[Pose sheet](../Art/StormGuard.png) shows front, three-quarter and full deployment. The software preview reads the eight serialized meshes directly and uses directional shading with brighter signal colors. The engine adds its own lighting. The Blender timeline is a four-second demonstration at 24 fps with the closing pose on frame 97. The blade and ring movements use opposite signs.
 
 ## Rig
 

@@ -93,14 +93,25 @@ void FluxAirGateTrial(AField& F,float Previous)
  using View=FAirGate::EView;
  Key(.10f,X,.41f);
  if(At(.24f)&&!Test(Fresh(),TEXT("first ticket")))return;
+ // A background X must not start a duel. The held trigger should stay
+ // fenced when the player returns and accepts the regular deployment.
+ if(At(.57f)){F.Rejoin.Sim.Enabled=true;F.Rejoin.Sim.Pressure=.70f;F.Rejoin.Sim.Focus=false;}
+ Key(.60f,X);
  if(At(.64f)){
-  Test(Panel.Open&&Panel.View==View::Brief&&F.Age==0&&Home(),TEXT("held input protected"));
+  Test(!F.Rejoin.Foreground&&Panel.Open&&Panel.View==View::Brief&&F.Age==0&&Home(),TEXT("held input protected"));
   Test(FAirGate::Portrait()!=nullptr,TEXT("portrait"));
   Shot(TEXT("Brief"));
  }
+ if(At(.72f))F.Rejoin.Sim.Focus=true;
+ if(At(.80f))Test(F.Rejoin.Foreground&&F.Rejoin.BlockPad&&Panel.Open&&Home(),TEXT("held RT after focus"));
  Key(.82f,A);
+ if(At(.95f)){
+  Test(!Panel.Open&&Home()&&F.Rejoin.BlockPad&&F.Rejoin.Trigger==0&&!F.Firing,TEXT("deploy through held RT"));
+  F.Rejoin.Sim.Pressure=0;
+ }
  if(At(1.07f)){
-  Test(!Panel.Open&&Home()&&F.Age>0&&F.P->MoonsailWave==0,TEXT("normal fight"));
+  Test(!Panel.Open&&Home()&&F.Age>0&&F.P->MoonsailWave==0&&!F.Rejoin.BlockPad,TEXT("normal fight"));
+  F.Rejoin.Sim={};
   F.Sector();
  }
  if(At(1.28f))Test(!Panel.Open&&Home()&&F.Age>0,TEXT("skip retained"));

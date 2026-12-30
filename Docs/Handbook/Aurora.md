@@ -39,4 +39,4 @@ After your first win, press up or down to switch difficulty before starting a fr
 | Cicada | Land four hits on one enemy. Flyers count twice. |
 | Tine | Connect both rounds in the burst to create an arc. |
 
-[Browse the game gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery) · [Explore the armory](https://sourcepointsecurity.github.io/Fluxfall/guide/Handbook/Arsenal.html)
+[Browse the dungeon and weapon gallery](../Albums/Aurora.md) · [Explore the armory](https://sourcepointsecurity.github.io/Fluxfall/guide/#weapons)

@@ -312,7 +312,7 @@ void Attack(AField& F,FHostile& B)
     }
     U.Strike=1;B.Strike=.39f;++B.Pattern;
     FluxWorldSound(F.GetWorld(),WindCue(K)+1,B.At(119),.53f,3600);
-    if(Harm)F.TakeHit(Force(K));
+    if(Harm)F.TakeHit(Force(K),false,{ImpactCue::EKind::Pattern,B.Pos-Here});
 }
 
 const TCHAR* Name(int32 K)

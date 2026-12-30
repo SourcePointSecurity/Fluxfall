@@ -1,6 +1,9 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "SiegeRules.h"
+#include "ConvoyGiantRules.h"
+#include "SaltVowRules.h"
+#include "Pressureworks.h"
 
 class AField;
 
@@ -23,8 +26,11 @@ struct FOpeningRanks
   return Wave<=8?.53f+.041f*float(Wave):Old>.36f?Old:.36f;
  }
  FluxSiege::FSchedule Siege;
+ ConvoyGiants::FVisit Giants;
+ SaltVow::FVisit Vow;
+ Pressureworks::FRun Pressure;
  bool Active=false;
- int32 Issued=0,Placed=0;
+ int32 Issued=0,Placed=0,LastShell=0;
  void Begin(AField& Field);
  void Add(AField& Field);
 };

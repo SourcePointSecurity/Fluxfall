@@ -81,19 +81,22 @@ namespace PetPairsUI
    Text(TEXT("NOW"),X+198,292,59,16,Pale,true);
    Text(TEXT("PLAN"),X+251,292,60,16,White,true);
    for(int J=0;J<5;++J){
-    const float Y=318+45.f*J;
+    const float Y=313+35.f*J;
     const int Id=Tree*FieldPet::Rows+J;
     const int A=FieldPet::Rank(Before,Id),B=FieldPet::Rank(After,Id),Cap=FieldPet::Cap(Id);
     const bool End=J==4;
     const auto Hue=A>B?Peach:B>A?Mint:B?White:Dim;
-    if(End)Box(X+7,Y,270,43,Ink);else Box(X+13,Y,258,1,Line);
-    if(A!=B)Box(X+8,Y+8,3,28,Hue);
-    if(End)Jewel(X+24,Y+21,6,Linked?Gold:Dim);
-    Text(ANSI_TO_TCHAR(FieldPet::Talent(Pet,Id).Label),X+(End?38:17),Y+11,End?131:149,
+    if(End)Box(X+7,Y,270,34,Ink);else Box(X+13,Y,258,1,Line);
+    if(A!=B)Box(X+8,Y+6,3,23,Hue);
+    if(End)Jewel(X+24,Y+17,6,Linked?Gold:Dim);
+    Text(ANSI_TO_TCHAR(FieldPet::Talent(Pet,Id).Label),X+(End?38:17),Y+7,End?131:149,
      18,End&&Linked?Gold:A||B?White:Pale);
-    Text(FString::Printf(TEXT("%d/%d"),A,Cap),X+198,Y+11,47,18,A?White:Dim,true);
-    Text(FString::Printf(TEXT("%d/%d"),B,Cap),X+251,Y+11,47,18,Hue,true);
+    Text(FString::Printf(TEXT("%d/%d"),A,Cap),X+198,Y+7,47,18,A?White:Dim,true);
+    Text(FString::Printf(TEXT("%d/%d"),B,Cap),X+251,Y+7,47,18,Hue,true);
    }
+   const auto& R=PetTraining::Rule(Pet,Tree);
+   Text(ANSI_TO_TCHAR(R.Pattern),X+142,493,264,17,New==6?Gold:Linked?Tone:Pale,true);
+   Text(ANSI_TO_TCHAR(R.Result),X+142,518,266,15,New==6?White:Pale,true);
    if(Old>New)Box(X+5,546,274,2,Peach);
   }
  };

@@ -1,6 +1,7 @@
 #include "Field.h"
 #include "Hero.h"
 #include "ShotCredit.h"
+#include "PathTree.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "InputKeyEventArgs.h"
@@ -9,10 +10,91 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPathBranchTest,"Flux.Slipstream.Paths.Branches",
+ EAutomationTestFlags::EditorContext|EAutomationTestFlags::ClientContext|EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter)
+bool FPathBranchTest::RunTest(const FString& Parameters)
+{
+ // Portable tree checks begin
+ using namespace SlipPaths;
+ int Valid=0,Stories=0,Choices=0;
+ for(int Raw=-2048;Raw<=Alternate+2048;++Raw){
+  const bool Standard=Raw>=0&&Raw<27;
+  const bool Tagged=Raw>=Alternate&&Raw<Alternate+27;
+  const int Base=Tagged?Raw-Alternate:Raw;
+  const bool Active=(Standard||Tagged)&&Base%3!=0;
+  TestTrue(TEXT("No damaged or reserved codes can activate"),Legal(Raw)==(Raw==0||Active));
+  if(!Active){
+   TestTrue(TEXT("Malformed codes clear at every level"),Clean(Raw,2)==0&&Clean(Raw,8)==0&&Clean(Raw,950)==0&&!Other(Raw));
+   continue;
+  }
+  ++Valid;
+  TestTrue(TEXT("Tag survives only for an open alternative"),
+     Clean(Raw,1)==0&&Clean(Raw,2)==(Base%3)+(Tagged?Alternate:0)&&
+     Clean(Raw,8)==(Base%9)+(Tagged?Alternate:0)&&Clean(Raw,18)==Raw&&
+     Pick(Raw,3)==(Tagged?2:1)&&Other(Raw)==Tagged);
+  for(int Level:{1,2,7,8,17,18,950})for(int N=0;N<Nodes;++N)for(bool Clear:{false,true}){
+   const int Next=Write(Raw,N,Level,Clear);
+   TestTrue(TEXT("No choice grants an extra locked row"),Legal(Next)&&Next==Clean(Next,Level)&&
+    (!Clear||N>=2||Next==0)&&(!Clear||N/2!=ActionRow||!Other(Next)));
+   ++Choices;
+  }
+ }
+ TestTrue(TEXT("All 36 legal combinations"),Valid==36&&Choices==4032);
+ for(int N=0;N<Nodes;++N){
+  const auto Z=Tree::PickBox(N);
+  TestTrue(TEXT("Mouse targets and controller order agree"),Tree::Hit(Z.Center(),Z.Middle())==N&&
+   Move(Move(N,0,1),0,-1)==N&&Move(Move(N,1,0),-1,0)==N&&Move(N,0,1)/2==StageRow((Visual(N/2)+1)%Rows));
+ }
+ OperatorCards::FSelector Axis;
+ TestTrue(TEXT("No carried input, bounded repeat and fresh stick on rejoin"),
+  !Axis.Move(.85f,0,false)&&!Axis.Move(0,.02f,false)&&Axis.Move(-1,.03f,false)==1&&
+  !Axis.Move(-1,.30f,false)&&Axis.Move(-1,.53f,false)==1&&!Axis.Move(-1,.59f,true)&&!Axis.Move(-1,.9f,false));
+ for(int H=0;H<Heroes;++H)for(int Side=0;Side<2;++Side)for(int Level:{1,2,7,8,17,18,950}){
+  const int Code=Suggest(H,Side,Level);
+  TestTrue(TEXT("Preview cannot bypass a lock"),Legal(Code)&&bool(Pick(Code,0))==(Level>=2)&&
+   Pick(Code,3)==(Level>=2?Side+1:0)&&bool(Pick(Code,1))==(Level>=8)&&bool(Pick(Code,2))==(Level>=18));
+  if(!Code)continue;
+  FWindow W;
+  W.Begin(H,Code,Level,0,100);
+  const int Stamp=W.Serial;
+  for(int I=0;I<NeedCount(H,Code);++I)W.Signal(H,103,W.GoalNow(),Stamp);
+  TestTrue(TEXT("Both routes arm and spend once"),W.Spend(H,106)&&!W.Spend(H,106)&&W.Serial!=Stamp&&W.Code==Code);
+  if(Pick(Code,2))TestTrue(TEXT("Finish once after action"),W.Signal(H,108,W.GoalNow(),W.Serial)==ESignal::Reward);
+  TestTrue(TEXT("No lingering window"),W.Phase==EPhase::Off);
+  ++Stories;
+ }
+ TestTrue(TEXT("Every preview and unlock threshold"),Stories==Heroes*12);
+ // Portable tree checks end
+ return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPathProfileTest,"Flux.Slipstream.Paths.Persistence",
  EAutomationTestFlags::EditorContext|EAutomationTestFlags::ClientContext|EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter)
 bool FPathProfileTest::RunTest(const FString& Parameters)
 {
+ auto AlternateSave=[&](){
+  using namespace SlipPaths;
+  auto* P=NewObject<UFluxSave>();
+  P->Level=28;P->Hero=11;P->Shards=9;P->Normalize();
+  for(int H=0;H<Heroes;++H)P->HeroPaths[H]=Suggest(H,1,P->Level);
+  const auto Draft=FLoadoutRules::Capture(*P,0);
+  P->Presets={Draft};
+  TArray<uint8> Data;
+  if(!TestTrue(TEXT("In-memory save"),UGameplayStatics::SaveGameToMemory(P,Data)))return false;
+  auto* Q=Cast<UFluxSave>(UGameplayStatics::LoadGameFromMemory(Data));
+  if(!TestNotNull(TEXT("In-memory restore"),Q))return false;
+  Q->Normalize();
+  const int Code=P->HeroPaths[11];
+  TestTrue(TEXT("All operator choices and preset survive a reload"),Q->HeroPaths==P->HeroPaths&&Q->Presets.Num()&&Q->Presets[0].PathCode==Code);
+  Q->HeroPaths[11]=1;
+  FString Why;
+  TestTrue(TEXT("Restores the alternative"),FLoadoutRules::Commit(*Q,Draft,Why)&&Q->HeroPaths[11]==Code);
+  auto Corrupt=Draft;
+  Corrupt.PathCode=Code|0x4000;
+  TestTrue(TEXT("Invalid high bits cannot change the build"),!FLoadoutRules::Commit(*Q,Corrupt,Why)&&Q->HeroPaths[11]==Code);
+  return true;
+ };
+ if(!AlternateSave())return false;
  auto* Profile=NewObject<UFluxSave>();
  Profile->Level=30;Profile->Hero=10;Profile->Shards=9;Profile->HeroPaths.Reset();
  Profile->Normalize();
@@ -93,6 +175,10 @@ void AField::PathTest(float Previous)
 {
 #if !UE_BUILD_SHIPPING
  if(!Test||!TrialMode)return;
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxPathActions"))){
+  extern void FluxPathActionTrial(AField&,float);
+  FluxPathActionTrial(*this,Previous);return;
+ }
  auto* PC=CastChecked<APlayerController>(Controller);
  const auto Device=FInputDeviceId::CreateFromInternalId(0);
  auto Tap=[&](float At){return Previous<At&&Clock>=At;};
@@ -132,7 +218,8 @@ void AField::PathTest(float Previous)
  if(Tap(.91f)){P->Level=18;HP=P->MaxHP();}
  Button(1.03f,Press);
  Button(1.20f,Down);Button(1.20f,Press);
- if(Tap(1.34f))Check(P->HeroPaths[0]==1&&Paths.Node==2,TEXT("navigation wins over accept"));
+ if(Tap(1.34f))Check(P->HeroPaths[0]==1&&Paths.Node==6,TEXT("navigation to the new action row wins over accept"));
+ Button(1.34f,Down);
  Button(1.43f,EKeys::Gamepad_DPad_Right);Button(1.60f,Press);
  Button(1.77f,Down);Button(1.95f,Press);
  if(Tap(2.09f)){

@@ -6,9 +6,9 @@ function make(){return {value:'',checked:false,width:1000,height:370,selectedInd
 const nodes={},document={getElementById:k=>nodes[k]??=make(),createElement:make,querySelector:()=>nodes.article??=make()};
 const js=fs.readFileSync("Previews/Arsenal.html","utf8").split("<script>")[1].split("</script>")[0];
 eval(js+"\n"+String.raw`
-assert.equal(parts.length,60);
-assert.equal(chosen,400);
-assert.equal(el('rows').children.length,480);
+assert.equal(parts.length,137);
+assert.equal(chosen,560);
+assert.equal(el('rows').children.length,1120);
 el('newOnly').checked=true;filter();assert.equal(el('rows').children.length,32);
 el('q').value="Terminus";filter();assert.equal(el('rows').children.length,0);
 el('newOnly').checked=false;filter();assert.equal(el('rows').children.length,1);
@@ -19,17 +19,18 @@ for(const g of new Set(guns.map(g=>g.cls))){
  el("cls").value=g;filter();assert(el("rows").children.length);
 }
 el("cls").value='';el("tier").value=10;
-for(let k=0;k<6;k++){el("sort").selectedIndex=k;filter();assert(el("rows").children.length===480)}
-assert.equal(new Set(guns.map(g=>g.cls)).size,41);
-for(let m=0;m<57;m++){
+for(let k=0;k<6;k++){el("sort").selectedIndex=k;filter();assert(el("rows").children.length===1120)}
+assert.equal(new Set(guns.map(g=>g.cls)).size,118);
+for(let m=0;m<134;m++){
  let item=guns.find(g=>g.m===m);show(item);
  let count=0;
  for(let i=3;i<pixels.length;i+=4)count+=pixels[i]>0;
  assert(count>9000&&count<360000);
  assert(!el("conditions").textContent.includes('NaN'));
  if(m>=22){
-  assert.equal(guns.filter(g=>g.m===m).length,m<26?6:m<35?8:m<39?12:m<47?16:8);
-  assert.equal(item.level,m<26?(m-21)*2:m<30?3+(m-26)*2:m<35?2+(m-30)*2:m<39?2+(m-35)*3:m<43?4+(m-39)*4:m<47?2+(m-43)*2:[2,3,5,7,9,12,2,4,8,6][m-47]);
+  assert.equal(guns.filter(g=>g.m===m).length,m<26?6:m<35?8:m<39?12:m<47?16:m>=67&&m<=90?9:8);
+  if(m>=67)assert.equal(item.level,1+((m-67)*31+[0,5,10,15,20][['Bellworks','Orchard','Cinder Hall','Undersound','Star Court'].indexOf(item.house)])%73);
+  else assert.equal(item.level,m<26?(m-21)*2:m<30?3+(m-26)*2:m<35?2+(m-30)*2:m<39?2+(m-35)*3:m<43?4+(m-39)*4:m<47?2+(m-43)*2:[2,3,5,7,9,12,2,4,8,6,1,3,5,8,2,4,6,9,12,16][m-47]);
   assert(el("behavior").textContent.length>10);
  }else assert.equal(el("behavior").textContent,'');
 }
@@ -42,14 +43,14 @@ show(guns[131]);assert(el("conditions").textContent.includes("+16% stunned insid
 el('level').value='297';show(guns[151]);assert(el('forecast').textContent.includes('Level 298 adds Black Tide'));
 assert.equal(distribution(guns[151],298,false)[7],100);
 el('level').value='1';el('eligible').checked=true;filter();
-assert.equal(el('rows').children.length,4);
+assert.equal(el('rows').children.length,6);
 show(guns[0]);assert(el('forecast').textContent.includes('duplicate odds'));
 assert(el('forecast').textContent.includes('Atlas LMG')&&el('forecast').textContent.includes('Viper PDW'));
 show(guns[127]);assert(el('forecast').textContent.includes('unlocks at level 300')&&el('forecast').textContent.includes('Spur .44'));
 el('newOnly').checked=true;filter();
 assert(!el('reset').hidden&&document.querySelector('article').hidden);
 el('reset').onclick();
-assert.equal(el('rows').children.length,480);
+assert.equal(el('rows').children.length,1120);
 assert(!document.querySelector('article').hidden);
 const base=guns[0];
 assert.deepEqual(distribution(base,1,false),[30,32,26,12,0,0,0,0,0,0,0,0]);
@@ -61,7 +62,7 @@ assert.equal(distribution(base,180,false)[7],1);
 assert.equal(distribution(base,180,true)[7],18);
 assert.equal(distribution(guns[127],299,true)[7],0);
 assert.equal(distribution(guns[127],300,false)[7],100);
-for(let lv=1;lv<=975;lv++)for(let g of guns)for(let elite of [false,true]){
+for(let lv=1;lv<=1200;lv++)for(let g of guns)for(let elite of [false,true]){
  const odds=distribution(g,lv,elite);
  assert.equal(odds.reduce((a,b)=>a+b,0),g.level>lv?0:100);
  if(g.level>=200)assert.equal(odds.slice(0,6).reduce((a,b)=>a+b,0),0);
@@ -88,7 +89,8 @@ el('sort').selectedIndex=4;filter();
 for(let i=1;i<40;i++)assert(sustained(guns[+el('rows').children[i-1].value])>=sustained(guns[+el('rows').children[i].value]));
 for(let g of guns.slice(184)){
  show(g);assert(!el('temper').hidden&&el('method').textContent.length>55);
- assert((g.m===39||g.m===55||(g.m===56&&g.tune!==3)?sustained(g,true)===sustained(g):sustained(g,true)>sustained(g))&&sustained(g,true)<645);
+ if(g.technique)assert(sustained(g,true)===Math.max(g.technique.base,g.technique.woven));
+ else assert((g.m===39||g.m===55||g.m===61||(g.m===56&&g.tune!==3)?sustained(g,true)===sustained(g):sustained(g,true)>sustained(g))&&sustained(g,true)<645);
  el('tier').value=1;signature();assert(el('temperEffect').textContent.includes('MK 3'));
  el('tier').value=2;signature();
  for(const [n,step] of thresholds.entries()){
@@ -102,9 +104,18 @@ for(let g of guns.slice(184)){
 show(guns[0]);assert(el('temper').hidden);
 el('newOnly').checked=true;el('newOnly').oninput();assert.equal(el('rows').children.length,32);assert(!el('kilnOnly').checked);
 el('level').value='599';show(guns[223]);assert(el('forecast').textContent.includes('Level 600 adds End of Summer'));
-el('level').value='600';plan();assert(el('forecast').textContent.includes('Level 620 adds Razor Pines'));
-el('level').value='968';plan();assert(el('forecast').textContent.includes('Level 974 adds Curtain Call'));
-el('level').value='974';plan();assert(el('forecast').textContent.includes('Full catalog unlocked'));
+el('level').value='600';plan();assert(el('forecast').textContent.includes('Level 601 adds Cold Trench'));
+el('level').value='968';plan();assert(el('forecast').textContent.includes('Level 969 adds Great Soarer'));
+el('level').value='972';plan();assert(el('forecast').textContent.includes('Level 974 adds Curtain Call'));
+el('level').value='974';plan();assert(el('forecast').textContent.includes('Level 975 adds Red Canyon'));
+el('level').value='1007';plan();assert(el('forecast').textContent.includes('Level 1009 adds Sky Temple'));
+el('level').value='1200';plan();assert(el('forecast').textContent.includes('Full catalog unlocked'));
+for(let [gate,legacy] of [[620,'Razor Pines'],[972,'Burning Wheel'],[1007,'Frost Barque'],[1080,'Storm Petrel']]){
+ el('level').value=gate-1;plan();
+ assert(el('forecast').textContent.includes('Level '+gate+' adds '+legacy));
+}
+el('level').value=1200;plan();
+
 el('tier').value=14;show(guns[208]);assert(el('conditions').textContent.includes('+94% on triple finish'));
 assert(el('route').textContent.includes('1,039,940 total weapon XP'));
 el('glassOnly').checked=true;el('glassOnly').oninput();
@@ -129,7 +140,7 @@ show(guns[260]);assert(el('compareText').textContent.includes('Against Side by S
 assert(el('conditions').textContent.includes('+94% on a crowned hit'));
 el('clearBench').onclick();assert(el('clearBench').hidden);
 show(guns[184]);assert(el('switchTemper').hidden);
-el('reset').onclick();assert.equal(el('rows').children.length,480);
+el('reset').onclick();assert.equal(el('rows').children.length,1120);
 assert(!/(https?:|fetch\(|localStorage|sessionStorage|indexedDB)/.test(js));
 el('starOnly').checked=true;el('starOnly').oninput();
 assert.equal(el('rows').children.length,64);
@@ -191,8 +202,8 @@ for(const g of guns.slice(400,448)){
 el('afterOnly').checked=true;el('afterOnly').oninput();
 assert.equal(el('rows').children.length,32);
 assert(!el('auroraOnly').checked);
-assert.deepEqual([...new Set(guns.slice(448).map(g=>g.m))],[53,54,55,56]);
-for(const g of guns.slice(448)){
+assert.deepEqual([...new Set(guns.slice(448,480).map(g=>g.m))],[53,54,55,56]);
+for(const g of guns.slice(448,480)){
  show(g);
  assert.equal(g.tune,(g.id-448)%4);
  assert.equal(g.art,g.m);
@@ -250,7 +261,7 @@ assert.equal(el('rows').children.length,3);
 el('expedition').checked=true;el('level').value=1;el('expedition').oninput();
 for(const id of [407,423,439]){
  const g=guns[id];show(g);const z=g.dungeon;
- assert.equal(g.art,57+z);assert(parts[g.art].length>1000);
+ assert.equal(g.art,134+z);assert(parts[g.art].length>1000);
  assert(!available(g,968));assert(available(g,g.level,false)&&!available(g,g.level-1,false));
  assert(el('veteran').disabled&&el('next').textContent.includes(rarity[6+z]));
  assert.equal(distribution(g,968,true).reduce((a,b)=>a+b),0);
@@ -264,8 +275,64 @@ for(const id of [407,423,439]){
 }
 el('eligible').checked=true;filter();assert.equal(el('rows').children.length,0);
 el('reset').onclick();el('level').value='968';el('eligible').checked=true;filter();
-assert.equal(el('rows').children.length,476);
-el('expedition').checked=false;el('expedition').oninput();assert.equal(el('rows').children.length,479);
-el('level').value='974';el('level').oninput();assert.equal(el('rows').children.length,480);
-console.log('Passed 480 guns, 64 Brassline drills, 60 previews, 41 classes, 16 tiers, 936000 distributions, 576 partner affix checks, 3 dungeon ladders and 32 Afterstorm cycles.');
+assert.equal(el('rows').children.length,1029);
+el('expedition').checked=false;el('expedition').oninput();assert.equal(el('rows').children.length,1032);
+el('level').value='974';el('level').oninput();assert.equal(el('rows').children.length,1036);
+el('level').value='1200';el('level').oninput();assert.equal(el('rows').children.length,1120);
+el('reset').onclick();el('highOnly').checked=true;el('highOnly').oninput();el('eligible').checked=true;
+assert.equal(el('rows').children.length,32);
+assert.deepEqual([...new Set(guns.slice(480,512).map(g=>g.m))],[57,58,59,60]);
+for(const g of guns.slice(480,512)){
+ show(g);assert.equal(g.tune,(g.id-480)%4);
+ assert(el('technique').textContent.length>20 && el('method').textContent.length>20);
+ assert(!/NaN|undefined/.test(el('technique').textContent));
+ assert(sustained(g,true)>sustained(g) && Number.isFinite(sustained(g,true)));
+}
+for(const [lvl,total] of [[1,1],[2,1],[3,2],[5,3],[8,4],[12,5],[30,7],[974,28],[1199,31],[1200,32]]){
+ el('level').value=lvl;filter();assert.equal(el('rows').children.length,total);
+}
+el('reset').onclick();assert(!el('highOnly').checked);
+el('isleOnly').checked=true;el('isleOnly').oninput();assert.equal(el('rows').children.length,48);
+assert.deepEqual([...new Set(guns.slice(512,560).map(g=>g.m))],[61,62,63,64,65,66]);
+for(const g of guns.slice(512,560)){
+ show(g);assert.equal(g.tune,(g.id-512)%4);
+ for(const label of ['method','conditions','technique','behavior','route']){
+  const copy=el(label).textContent;
+  assert(copy.length>12&&!/NaN|undefined/.test(copy),g.name+' '+label);
+ }
+ assert.equal(g.art,g.m);assert(parts[g.art].length>15000);
+ assert(!available(g,g.level-1)&&available(g,g.level));
+ assert(Number.isFinite(sustained(g,true))&&sustained(g)>0);
+ assert(g.m===61?sustained(g,true)===sustained(g):sustained(g,true)>sustained(g));
+}
+el('eligible').checked=true;
+for(const [lvl,total] of [[1,0],[2,1],[4,2],[6,3],[9,4],[12,5],[16,6],[30,9],[968,40],[1199,47],[1200,48]]){
+ el('level').value=lvl;filter();assert.equal(el('rows').children.length,total);
+}
+el('reset').onclick();assert(!el('isleOnly').checked);
+el('atelierOnly').checked=true;el('atelierOnly').oninput();
+assert.equal(el('rows').children.length,560);
+const plans=new Set(),reactions=new Set();let shots=0,procs=0,trade=0;
+for(let g of guns.slice(560)){
+ const a=g.technique,seq=g.seq;
+ assert.equal(seq.length,g.mag);assert(/^[01]*1[01]*$/.test(seq));
+ shots+=2*g.mag;procs+=seq.split('1').length-1;
+ assert(a.prime>g.hit*g.pellets && Math.abs(a.power-a.seconds*a.woven)<.01);
+ assert.equal(sustained(g),a.base); assert.equal(sustained(g,true),Math.max(a.base,a.woven));
+ trade+=+(a.woven<a.base);
+ plans.add([g.pulse,g.flight,g.effect].join('/')); reactions.add(g.pulse);
+ show(g);assert(!el('cycle').hidden && el('technique').textContent.includes(g.motion));
+ assert(!/NaN|undefined/.test(el('atHit').textContent+el('conditions').textContent+el('pace').textContent));
+ assert.equal((el('cartridges').innerHTML.match(/class="hot"/g)||[]).length,seq.split('1').length-1);
+ assert(cache.size<=3);
+}
+assert.deepEqual([plans.size,reactions.size,shots,procs,trade],[67,20,19224,5759,119]);
+for(let [name,total] of [['Bellworks',99],['Orchard',99],['Cinder Hall',90],['Undersound',136],['Star Court',136]]){
+ el('house').value=name;el('house').oninput();assert(el('atelierOnly').checked);
+ assert.equal(el('rows').children.length,total);
+ for(const b of el('rows').children)assert.equal(guns[b.value].house,name);
+}
+el('reset').onclick();assert.equal(el('house').value,'');assert.equal(el('rows').children.length,1120);
+show(guns[0]);assert(el('cycle').hidden);
+console.log('Passed 1120 guns, 64 Brassline drills, 137 previews, 118 classes, 16 tiers, drop distributions, partner affixes, 3 dungeon ladders and 112 Afterstorm/Highwater/Archipelago cycles.');
 `);

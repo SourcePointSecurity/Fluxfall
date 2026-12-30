@@ -24,7 +24,7 @@ info=u.AssetRegistryHelpers.create_asset_data(tex)
 authored=str(info.get_tag_value("Dimensions")).replace(' ','')
 u.log('PASSAGE METAL current={} authored={}'.format(dims,authored))
 # Commandlets can still have a temporary mip while the texture compiles.
-assert authored=="512x512" or dims==(512,512),(dims,authored)
+assert authored=="2048x2048" or dims==(2048,2048),(dims,authored)
 mat=TOOLS.create_asset(NAME,DEST,u.Material,u.MaterialFactoryNew())
 assert mat
 def node(cls,x,y,**attrs):

@@ -1,8 +1,10 @@
 #include "CisternCards.h"
+#include "CausewayRules.h"
 #include "Field.h"
 #if !UE_BUILD_SHIPPING
 #include "Galleria.h"
 #include "PolarGallery.h"
+#include "Wildcoast.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -55,10 +57,15 @@ static bool Choose(AField& F,FStudy& Study,const FCapture& Shot)
 {
     if(Study.Loaded!=Shot.District)
     {
-        F.P->Wave=PolarGallery::Sector(757,Shot.District);
+        F.P->Wave=PolarGallery::Sector(757,Shot.District,Shot.District==0);
         if(F.P->Wave<=0)return false;
-        F.P->CacheWave=0; F.P->Equip(0);
+        // The studio, terminal and shop interiors belong to the saved
+        // pre-regional Crossroads. Later districts remain fresh draws.
+        if(Shot.District==0)PolarGallery::RestoreBeforeRegions(*F.P);
+        else F.P->CacheWave=0;
+        F.P->Equip(0);
         F.Sector();
+        if(Shot.District==0&&(F.P->CausewayWave!=F.P->Wave||F.P->WildcoastWave||Wildcoast::Find(F.GetWorld())))return false;
         if(auto* Old=Study.Last.Get())if(Old->IsRegistered())return false;
         Study.Loaded=Shot.District;
         F.GetCharacterMovement()->StopMovementImmediately();
@@ -69,7 +76,7 @@ static bool Choose(AField& F,FStudy& Study,const FCapture& Shot)
     }
     F.ToastTime=0;
     const auto* Sites=Probe(F.GetWorld());
-    if(!Sites||Zephyr::Card(uint32(F.LayoutSeed),F.P->Wave)!=Shot.District)return false;
+    if(!Sites||(Shot.District==0?Causeway::Card:Rainfront::Card)(uint32(F.LayoutSeed),F.P->Wave)!=Shot.District)return false;
     auto* PC=Cast<APlayerController>(F.GetController());
     if(!PC)return false;
     if(auto* HUD=PC->GetHUD())HUD->bShowHUD=false;

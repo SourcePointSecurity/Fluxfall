@@ -1,6 +1,6 @@
 # Kiln • work 621–660
 
-Range and material comparisons · [Firing techniques](../Docs/Handbook/README.md) · [Blender mechanisms](../Art/Kiln.md) · [Previous release](Fathom.md)
+[Range and material comparisons](../Previews/Kiln.md) · [Firing techniques](../README.md) · [Blender mechanisms](../Art/Kiln.md) · [Previous release](Fathom.md)
 
 Pick a favorite technique and take the gun through the campaign. Temper rewards successful execution. On a gun at MK 3 or above you can turn those marks into a small mana return by combining the technique with its second signature condition. This gives a spell build a reason to weave in well-timed shots.
 

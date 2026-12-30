@@ -1,5 +1,7 @@
 #include "RivetAction.h"
 #include "MachinedPose.h"
+#include "Gunplay.h"
+#include "StudioMotion.h"
 #include "Finish.h"
 #include "Misc/Paths.h"
 #include "VectorRig.h"
@@ -85,6 +87,7 @@ bool FRivetAction::Machined(int32 Id)
 void FRivetAction::Reset()
 {
     Cycle={};Quiet=0;HandIndex=0;Reed=false;
+    Shoulder={};Handling={};Released=0;BoundGun=INDEX_NONE;
     for(auto& Item:Casings)
     {
         Item.Body={};
@@ -94,9 +97,12 @@ void FRivetAction::Reset()
 }
 void FRivetAction::Bind(AField& F,int32 Family,UProceduralMeshComponent* Action)
 {
+    const int32 Gun=F.P?F.P->Equipped:INDEX_NONE;
+    const int32 Retain=Ready&&Gun==BoundGun&&Model==Family?Cycle.Held:0;
     for(auto Part:{Track,Slide,Valve,Mist,Jacket,Dial})Rivet::Reveal(Part.Get(),false);
     Fitted=false;JacketInk.Reset();DialInk.Reset();
     Model=INDEX_NONE;Ready=Reed=false;HandIndex=0;Cycle={};Shade=-1;Existing=Action;
+    Shoulder={};Handling={};Released=0;BoundGun=Gun;Cycle.Held=Retain;
     if(Classic()||!Rivet::Valid(Family))return;
     Model=Family;
     auto Attach=[&](FMesh& Weak,TWeakObjectPtr<UMaterialInstanceDynamic>& Ink,const FString& Name)
@@ -146,6 +152,24 @@ void FRivetAction::Press(int32 Family,float Interval,int32 Hand,int32 Units)
 #if !UE_BUILD_SHIPPING
     ++Reports;
 #endif
+}
+void FRivetAction::Carry(AField& F,float Reload,float Dt)
+{
+    static_assert(ReceiverMotion::Count==Rivet::Families);
+    // The shot has already sampled the authoritative muzzle. Field resets
+    // this receiver from its logical pose on the next tick. Apply this
+    // before the lens seats so the support hand and all child rigs follow.
+    if(!Ready||!F.Weapon||!F.Weapon->IsVisible()||F.Menu||F.Clear||F.Dead||F.Swap>0||F.Cast>0||
+       F.Tune[6]<=.5f||Gunplay::Classic()||StudioMotion::Legacy())
+    {
+        Shoulder={};Handling={};return;
+    }
+    const float Age=Cycle.NewShot?0.f:Cycle.Age+Dt;
+    Handling=Shoulder.Sample(Model,Dt,Age,F.Aim,Reload,Cycle.NewShot,F.Kick,Cycle.Heat,HandIndex==1,Sequence);
+    const auto& H=Handling;
+    if(!H.Active())return;
+    F.Weapon->SetRelativeLocationAndRotation(F.Weapon->GetRelativeLocation()+FVector(H.X,H.Y,H.Z),
+        F.Weapon->GetRelativeRotation()+FRotator(H.Pitch,H.Yaw,H.Roll));
 }
 bool FRivetAction::Port(const AField& F,FVector& At,FVector& Direction)const
 {
@@ -212,9 +236,16 @@ void FRivetAction::Eject(AField& F,bool Link,int32 J)
     const uint32 Serial=Sequence*7u+uint32(J);
     const auto Force=Launch(Model,Serial,Link);
     Item->Velocity=F.GetVelocity().GetClampedToMaxSize(690.)*.58+Front*Force.Fore+Side*Force.Side+Up*(Handoff?-34.:Force.Up+23*J);
-    if(Feed==EFeed::Hold)
-        Item->Velocity=F.GetVelocity()*.38+Side*(54+7*J)-Front*(84-11*J)-Up*21;
-    Item->Spin=FRotator(Force.Pitch,Force.Yaw*(HandIndex?-1:1),Force.Roll);
+    if(Feed==EFeed::Hold){
+        const float Speed=.01f*ReceiverMotion::Profile(Model).Throw;
+        Item->Velocity=F.GetVelocity()*.38+Side*((54+7*J)*Speed)-Front*((84-11*J)*Speed)-Up*21;
+    }
+    // A single local angular velocity integrated as a quaternion follows the
+    // same arc at 30 or 144 Hz. Euler increments do not commute.
+    const FVector Rates(-Force.Roll,-Force.Pitch,Force.Yaw*(HandIndex?-1:1));
+    Item->Axis=Rates.GetSafeNormal();
+    Item->AngularSpeed=float(FMath::DegreesToRadians(Rates.Size()));
+    Item->Settling=false;
     Item->Radius=Radius;Item->Size=Scale;
     Item->Body.Start(Serial);
     auto Q=Gun.GetRotation();
@@ -241,8 +272,7 @@ void FRivetAction::Update(AField& F,FSpent& Shell,float Dt)
     if(!Body.Settled)
     {
         const FVector Goal=P+Shell.Velocity*Dt-FVector(0,0,Drop(Dt));
-        R=(R*(Shell.Spin*Dt).Quaternion()).GetNormalized();
-        Shell.Velocity.Z-=Gravity*Dt;
+        R=(R*FQuat(Shell.Axis,Shell.AngularSpeed*Dt)).GetNormalized();
         FHitResult Hit;
         const FCollisionQueryParams Query(NAME_None,false,&F);
         if(F.GetWorld()->SweepSingleByObjectType(Hit,P,Goal,FQuat::Identity,FCollisionObjectQueryParams(ECC_WorldStatic),
@@ -251,6 +281,7 @@ void FRivetAction::Update(AField& F,FSpent& Shell,float Dt)
             if(Hit.bStartPenetrating){Body={};Part->SetVisibility(false);return;}
             const FVector N=Hit.ImpactNormal;
             P=Hit.Location+N*.03;
+            Shell.Velocity.Z-=Gravity*Dt*FMath::Clamp(Hit.Time,0.f,1.f);
             const float Incoming=float(FMath::Max(0.,-(Shell.Velocity|N)));
             const float Rise=Body.Rebound(Incoming,Shell.Die);
             const bool Floor=N.Z>.55;
@@ -259,13 +290,14 @@ void FRivetAction::Update(AField& F,FSpent& Shell,float Dt)
                 if(Body.Impacts>=Taps){Body={};Part->SetVisibility(false);return;}
                 Body.Settled=false;
             }
-            else
+            else if(Body.Settled)
             {
                 const FVector Axis=FVector::VectorPlaneProject(R.GetAxisX(),N);
-                R=FRotationMatrix::MakeFromZX(N,Axis.IsNearlyZero()?FVector::ForwardVector:Axis).ToQuat();
+                Shell.Rest=FRotationMatrix::MakeFromZX(N,Axis.IsNearlyZero()?FVector::ForwardVector:Axis).ToQuat();
+                Shell.Settling=true;
             }
             Shell.Velocity=FVector::VectorPlaneProject(Shell.Velocity,N)*.56+N*Rise;
-            Shell.Spin=Shell.Spin*.43f;
+            Shell.AngularSpeed*=Shell.Die==EDie::Link?.33f:.48f;
             if(Body.Impacts==1&&Incoming>110&&Quiet<=0.f&&FVector::DistSquared(P,F.Eye->GetComponentLocation())<420.*420.)
             {
                 const int32 Id=Shell.Die==EDie::Link?572:Shell.Die==EDie::Hull?571:570;
@@ -276,9 +308,14 @@ void FRivetAction::Update(AField& F,FSpent& Shell,float Dt)
             ++Bounces;
 #endif
         }
-        else P=Goal;
+        else {P=Goal;Shell.Velocity.Z-=Gravity*Dt;}
     }
-    if(!Body.Settled||Body.Fade()<1.f||!Part->GetComponentLocation().Equals(P,.001))
+    const bool Rotate=Shell.Settling;
+    if(Rotate){
+        R=FQuat::Slerp(R,Shell.Rest,1.-FMath::Exp(-28.*Dt));
+        if(R.Equals(Shell.Rest,.001)){R=Shell.Rest;Shell.Settling=false;}
+    }
+    if(Rotate||!Body.Settled||Body.Fade()<1.f||!Part->GetComponentLocation().Equals(P,.001))
         Part->SetWorldTransform(FTransform(R,P,FVector(Shell.Size*Body.Fade())));
     // Never put a returning cosmetic fragment through a player or over an aimed target.
     const auto Relative=F.Eye->GetComponentTransform().InverseTransformPosition(P);
@@ -384,10 +421,12 @@ void FRivetAction::Step(AField& F,float Reload,float Dt)
     if(Kind==EFeed::Hold)
     {
         // The wheel gun retains its brass until the reload hand tips the cylinder.
-        if(Cycle.Held&&Reload>.35f&&Reload<.73f)
-        {
-            for(int32 I=0;I<Cycle.Held;++I)Eject(F,false,I);
-            Cycle.Held=0;
+        if(Reload<=0.f)Released=0;
+        // Release at normalized times, so a long frame queues all newly
+        // crossed chambers. Retain unspent chambers if a reload is aborted.
+        while(Cycle.Held&&Reload>.35f+.025f*Released){
+            Eject(F,false,Released);
+            ++Released;--Cycle.Held;
         }
         Cycle.Pending=false;
     }

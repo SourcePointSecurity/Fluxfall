@@ -32,7 +32,12 @@ struct FFluxRelics : FluxRelic::FClock
  void Sow(AField& F,bool Graft,float Power);
  void Tend(AField& F);
  bool Active=false,Confirm=false;
- int Row=1,TrialType=-1,TrialWave=0;
+ int Row=1,TrialType=-1,TrialWave=0,TrialFace=0;
+ int Dossier=0,Visage=0,Verse=0;
+ double ReadSince=0;
+ void Study(AField& F);
+ void Choose(AField& F,APlayerController& PC,bool Accept);
+ void Roster(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const;
  FString Notice,Receipt,Destination;
  float ReceiptUntil=0, EchoForce=.8f;
  static const TCHAR* Name(int Id);

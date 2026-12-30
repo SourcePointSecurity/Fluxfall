@@ -8,15 +8,81 @@ const body=id=>page.split('id="'+id+'">')[1].split('</script>')[0];
 new Function(body('app'));
 const model=Function(body('model')+';return {crew,snap,utility,open,build,preset,plans,preview,budget,requires,talent,payout,hashes,simulate,tempo,releaseLimit,targetLimit,training,activeBoard,trainBudget,recipe,clean,spent,routeTo,trainingNode,trainingGains,castShield}')();
 const {crew,snap,utility,open,build,preset,plans,preview,budget,requires,talent,payout,hashes,simulate,tempo,releaseLimit,targetLimit,training,activeBoard,trainBudget,recipe,clean,spent,routeTo,trainingNode,trainingGains,castShield}=model;
-assert.deepEqual(Object.keys(hashes).sort(),['CrewPanel.cpp','CrewRules.h','FireflyRules.h','Hero.h','PathRules.h','SunprintRules.h','TalentDeck.cpp','TalentRules.h']);
+assert.deepEqual(Object.keys(hashes).sort(),['CrewPanel.cpp','CrewRules.h','FireflyRules.h','Hero.h','OperatorData.inl','OperatorRules.h','OperatorShapes.h','PathCatalog.h','PathRules.h','PathTree.h','SunprintRules.h','TalentDeck.cpp','TalentRules.h']);
 for(const [name,hash] of Object.entries(hashes))assert.equal(hash,crypto.createHash('sha256').update(gameFile(name)).digest('hex'),'regenerate after changes to '+name);
 assert(!/\b(fetch|localStorage|sessionStorage|XMLHttpRequest)\b|https?:\/\//.test(page));
 const art=JSON.parse(body('portraits'));
-assert.deepEqual(crew.map(c=>c.name),['VEGA','MOSS','LUX','FLINT','NYX','SOL','ROOK','IRIS','TERN','BRIAR','LYRA','BERYL','ECHO','FERRIS','KORA','VALE','JUNO','CAIRN','RILL','ORRIS','SURI','KEST']);
-assert.deepEqual(crew.slice(-4).map(c=>c.power),['Foxfire','Peal','Sunprint','Ramjet']);
-assert.deepEqual(crew.slice(-4).map(c=>c.path.power),['Cinder trail','Overtone','Daymark','Breakout']);
+const movies=JSON.parse(body('pilotFilms'));
+assert.equal(movies.length,48);assert.equal(new Set(movies.map(m=>m[2])).size,48);
+for(const [i,row] of movies.entries()){
+ assert.equal(row[3],'CrewMedia/pilot'+String(i).padStart(2,'0')+'.mp4');
+ const data=fs.readFileSync(path.join(__dirname,staged?'':'../Previews',row[3]));
+ assert.equal(crypto.createHash('sha256').update(data).digest('hex'),row[2]);
+ assert.equal(data.slice(4,8).toString(),'ftyp');
+}
+assert.equal(crew.length,48);
+assert.deepEqual(crew.slice(0,22).map(c=>c.name),['VEGA','MOSS','LUX','FLINT','NYX','SOL','ROOK','IRIS','TERN','BRIAR','LYRA','BERYL','ECHO','FERRIS','KORA','VALE','JUNO','CAIRN','RILL','ORRIS','SURI','KEST']);
+assert.deepEqual(crew.slice(18,22).map(c=>c.power),['Foxfire','Peal','Sunprint','Ramjet']);
+assert.deepEqual(crew.slice(18,22).map(c=>c.path.power),['Cinder trail','Overtone','Daymark','Breakout']);
 assert.equal(new Set(art).size,crew.length);
 assert.equal(plans.length,crew.length);
+// Independent path reference, including the original malformed-code sweep
+// and every write and clear from Flux.Slipstream.Paths.Branches.
+const {pathRules,cleanPath,pathPicks,editPath,suggestedPath}=Function(body('model')+';return {pathRules,cleanPath,pathPicks,editPath,suggestedPath}')();
+const levels=[1,2,7,8,17,18,950],tag=0x2D00;
+assert.deepEqual(pathRules,{tag,weights:[1,3,9],level:[2,8,18,2],order:[0,3,1,2]});
+assert.deepEqual([...page.matchAll(/<label>(Opening|Action|Style|Finish) · LV (\d+)<select id="route(\d)"/g)].map(m=>m.slice(1)),
+ [['Opening','2','0'],['Action','2','3'],['Style','8','1'],['Finish','18','2']]);
+const decoded=(raw,lv)=>{
+ const flagged=raw>=tag&&raw<tag+27,base=flagged?raw-tag:raw;
+ if(lv<2||base<0||base>26||base%3===0)return [0,0,0,0];
+ return [base%3,lv>=8?Math.floor(base/3)%3:0,lv>=18?Math.floor(base/9):0,flagged?2:1];
+};
+const encoded=([a,b,c,d])=>a?a+3*b+9*c+(d===2?tag:0):0;
+let legal=0,writes=0;
+for(let raw=-2048;raw<=tag+2048;raw++){
+ const active=decoded(raw,18)[0]!==0;
+ if(active)legal++;
+ for(const level of levels){
+  const rows=decoded(raw,level);
+  assert.equal(cleanPath(raw,level),encoded(rows));
+  assert.deepEqual(pathPicks(raw,level),rows);
+  if(!active)continue;
+  for(let slot=0;slot<8;slot++)for(const clear of [false,true]){
+   const k=slot>>1,expected=rows.slice();
+   if(level>=[2,8,18,2][k]&&(!k||rows[0])){
+    expected[k]=clear?0:(slot&1)+1;
+    if(k===3&&!expected[3])expected[3]=1;
+   }
+   const value=editPath(raw,level,k,clear?0:(slot&1)+1);
+   assert.equal(value,encoded(expected));
+   assert.equal(cleanPath(value,level),value);
+   writes++;
+  }
+ }
+}
+assert.equal(legal,36);assert.equal(writes,4032);
+const nativeRoutes=[...gameFile('PathTree.h').matchAll(/\{\{(\d),(\d),(\d)\},\{(\d),(\d),(\d)\},TEXT\("([^"]+)"\)/g)];
+const nativeAlternates=[...gameFile('PathCatalog.h').matchAll(/\{TEXT\("([^"]+)"\),TEXT\("([^"]+)"\),TEXT\("([^"]+)"\),TEXT\("([^"]+)"\)\}/g)];
+assert.equal(nativeRoutes.length,crew.length);assert.equal(nativeAlternates.length,crew.length);
+let suggestions=0;
+for(let h=0;h<crew.length;h++){
+ const c=crew[h].path,alt=nativeAlternates[h];
+ assert.deepEqual(c.choices[6],[c.power,c.effect]);
+ assert.deepEqual(c.choices[7],[alt[1],alt[3]+' '+alt[4]]);
+ assert.deepEqual(c.summary,[nativeRoutes[h][7],alt[2]]);
+ for(const side of [0,1]){
+  const i=1+side*3;
+  const raw=encoded([...nativeRoutes[h].slice(i,i+3).map(Number),side+1]);
+  assert.equal(c.suggest[side],raw);
+  for(const level of levels){
+   assert.equal(suggestedPath(h,side,level),encoded(decoded(raw,level)));
+   suggestions++;
+  }
+ }
+}
+assert.equal(suggestions,48*14);
+console.log('Verified '+legal+' legal paths, '+writes+' writes and clears, 48 alternate powers and '+suggestions+' native suggestion boundaries.');
 const near=(a,b,why='')=>assert.ok(Math.abs(a-b)<1e-5,why+' '+a+' vs '+b);
 let builds=0,checks=0,casts=0;
 for(let h=0;h<crew.length;h++){
@@ -49,6 +115,24 @@ for(let h=0;h<crew.length;h++){
   const [z,a,b,c,d,e]=r,s=snap(h,r,[1,2,m],9);
   const choose=(x,y,w)=>[x,y,w][m];
   near(s.Cooldown,22-2*z);
+  if(h>=22){
+   const p=crew[h].drive,mode=p.Modes[m];
+   const xs=(key,obj)=>Object.hasOwn(obj,key)?obj[key]:1;
+   const gap=p.Interval*(1-.09*c)*xs(mode,{Long:1.08,Heavy:1.17,Drive:.77});
+   const strikes=p.Pulses+d+Number(mode==='Long');
+   const hit=(1+.14*b)*xs(mode,{Focus:1.31,Wide:.8,Drive:.86,Long:.89,Heavy:1.22,Aegis:.79,Restore:.81,Capacitor:.83,Point:1.26});
+   near(s.Range,p.Reach*xs(mode,{Point:.8,Reach:1.35}));
+   near(s.Radius,p.Radius*(1+.12*a)*xs(mode,{Focus:.72,Wide:1.37,Reach:.88}));
+   near(s.Hit,hit);near(s.Shots,strikes);near(s.Interval,gap);near(s.Duration,p.Charge+gap*(strikes-1)+.27);
+   assert.equal(s.Targets,p.Targets);assert.equal(s.Capacity,['Eclipse','Glass','Catch'].includes(p.Form)?Math.min(7,Math.max(3,strikes+1)):0);
+   for(const n of [0,1,strikes-1,strikes,100]){
+    const x=simulate(s,200,200,55,n,12,0),landed=Math.min(n,strikes);
+    near(x.hits,p.Targets*landed);near(x.damage,p.Force*11*hit*p.Targets*(landed+(landed===strikes?p.Finish-1:0)));
+    near(x.gain,Math.min(15,landed*200*((p.Effect==='Veil'?.015*(1+e):0)+(mode==='Aegis'?.025:0))));
+    near(x.mana,landed*((p.Effect==='Siphon'?2+e:0)+(mode==='Capacitor'?3:0)));
+    near(x.mend,landed*200*((p.Effect==='Mend'?.026+.01*e:p.Effect==='Repair'?.012+.01*e:0)+(mode==='Restore'?.015:0)));
+   }
+  }
   switch(h){
   case 0: near(s.Duration,choose(6,4,8)+d);near(s.ShotInterval,choose(.78,.66,.9));break;
   case 1: near(s.Duration,7+d);near(s.Shield,choose(0,.32+.02*b,0));near(s.Regen,choose(.085,.035,.11+.005*b));break;
@@ -219,7 +303,14 @@ const signatures=[
  {Pulse:3,Mana:12},{Mend:.05,Pet:3},{Mana:18,Pair:1},{Heal:2,Pulse:3},
  {Load:.35,DashCD:1},{Guard:.09,Pulse:3},{Heal:2,Load:.25},{Guard:.1,Pair:1.5},
  {Mend:.05,DashCD:1.5},{Guard:.09,Pet:2.5},{Mana:12,Load:.3},{Pair:2,Pulse:1.75},
- {Guard:.09,Load:.25},{DashCD:1.2,Pet:3}
+ {Guard:.09,Load:.25},{DashCD:1.2,Pet:3},
+ {Load:.25,DashCD:1.3},{Guard:.09,Pulse:3},{Mana:15,Pet:2.5},{Mana:15,Load:.25},
+ {Guard:.09,Load:.25},{DashCD:1.3,Pet:2.5},{Guard:.09,Mend:.05},{Load:.25,Heal:2},
+ {Mana:15,Pulse:3},{DashCD:1.3,Pulse:3},{Mana:15,Pair:1.6},{Guard:.09,DashCD:1.3},
+ {Guard:.09,Heal:2},{Load:.25,Pet:2.5},{Load:.25,Pair:1.6},{DashCD:1.3,Pair:1.6},
+ {Pet:2.5,Mend:.05},{Heal:2,Mend:.05},{Guard:.09,Mana:15},{Pulse:3,Pet:2.5},
+ {DashCD:1.3,Mend:.05},{Load:.25,Pulse:3},{Pulse:3,Heal:2},{DashCD:1.3,Heal:2},
+ {Heal:2,Pair:1.6},{Mend:.05,Pair:1.6}
 ];
 for(let h=0;h<crew.length;h++){
  assert.deepEqual(trainingNode(h,12),crew[h].signature);
@@ -299,7 +390,7 @@ for(let h=0;h<crew.length;h++){
 handlers.selectHero(0);assert.equal(handlers.read().left,6);
 console.log('Render and edit functions passed '+crew.length+' operator switches, '+4*crew.length+' shard renders, resets, prerequisites, locked choices, undo and checklists.');
 
-handlers.selectHero(-1);assert.equal(byID.name.textContent,'KEST');
+handlers.selectHero(-1);assert.equal(byID.name.textContent,'MYRA');
 handlers.selectHero(12);byID.variant.checked=true;byID.variant.onchange();assert.equal(+byID.amount.max,Math.ceil(snap(12,handlers.read().r,handlers.read().choices,9).Shots/2));
 handlers.selectHero(11);assert.equal(byID.name.textContent,'BERYL');
 byID.amount.value='0';byID.amount.oninput();assert.match(byID.result.textContent,/No bolts caught/);
@@ -332,24 +423,44 @@ for(const cols of [11,6,4,3]){
 delete globalThis.getComputedStyle;
 for(let h=0;h<crew.length;h++){
  handlers.selectHero(h);
- const c=crew[h].path;assert.equal(c.choices.length,6);
+ const c=crew[h].path;assert.equal(c.choices.length,8);
  for(const lv of [1,2,7,8,17,18,600]){
   byID.level.value=String(lv);byID.level.oninput();
-  for(let i=0;i<3;i++){
+  for(const i of [0,3,1,2]){
    const obj=byID['route'+i];
-   assert.equal(obj.disabled,lv<[2,8,18][i]);
+   assert.equal(obj.disabled,lv<[2,8,18,2][i]);
    for(const v of [1,2]){
     obj.onchange({target:{value:String(v)}});
     if(obj.disabled){assert.equal(obj.value,'0');continue;}
-    assert.equal(byID['info'+i].textContent,c.choices[2*i+v-1][1]);
+     assert.equal(obj.value,String(v));
+     if(i===3){
+      assert.equal(byID.info3.textContent,c.summary[v-1]);
+      assert.equal(byID.routeBody.textContent,c.choices[2*i+v-1][1]);
+      assert(byID.routeTitle.textContent.includes(c.choices[2*i+v-1][0]));
+      assert(!obj.innerHTML.includes('value="0"'));
+     }else assert.equal(byID['info'+i].textContent,c.choices[2*i+v-1][1]);
     assert(handlers.checklist().includes(c.choices[2*i+v-1][0]));
    }
   }
  }
- byID.route0.onchange({target:{value:'0'}});assert(byID.route1.disabled&&byID.route2.disabled);
- byID.undo.onclick();assert.equal(byID.route2.value,'2');
+ byID.route0.onchange({target:{value:'0'}});assert(byID.route1.disabled&&byID.route2.disabled&&byID.route3.disabled);
+ assert.match(handlers.checklist(),/No operator path/);
+ byID.undo.onclick();assert.equal(byID.route2.value,'2');assert.equal(byID.route3.value,'2');
+ const original=handlers.read(),bits=handlers.bits();
+ for(const lv of levels){
+  byID.level.value=String(lv);byID.level.oninput();
+  for(const side of [0,1]){
+   const btn=byID['suggest'+side],code=c.suggest[side];
+   assert.equal(btn.disabled,lv<2);btn.onclick();
+   const picks=decoded(code,lv);
+   assert.equal(btn['aria-pressed'],String(lv>=2));
+   assert.deepEqual([0,1,2,3].map(i=>+byID['route'+i].value),picks);
+   assert.deepEqual(handlers.read(),original);assert.equal(handlers.bits(),bits);
+   if(lv>=2)assert(handlers.checklist().includes(pathRules.order.map(k=>picks[k]?c.choices[2*k+picks[k]-1][0]:'None').join(' / ')));
+  }
+ }
 }
-console.log('Verified all '+crew.length*6+' operator path options, opening dependency, seven level boundaries, copy text and undo.');
+console.log('Verified all '+crew.length*8+' operator path options, opening dependency, level boundaries, copy text, suggestions and undo.');
 console.log('Passed Furnace spending, range, contact sliders, zero catches and wrap checks.');
 const control=(id,value)=>{byID[id].value=String(value);byID[id].oninput({target:byID[id]})};
 const click=(name,id)=>{
@@ -379,10 +490,10 @@ for(let h=0;h<crew.length;h++){
   click('presets',k);assert.equal(handlers.bits(),recipe(0,10));
   assert.equal(handlers.read().left,0);assert.equal(handlers.read().choices[2],k+1);
   assert.equal(byID.targetRow.hidden,h<18);assert.equal(byID.tempoRow.hidden,h!==19);
-  assert.equal(byID.spellRow.hidden,h<20);
+  assert.equal(byID.spellRow.hidden,h<20||h>=22);
   if(h<18)continue;
   assert.equal(byID.situation.hidden,true);
-  assert.equal(byID.payloadLabel.textContent,['Attacks diverted','Notes scored','Ray attempts','Wave attempts'][h-18]);
+  assert.equal(byID.payloadLabel.textContent,h>=22?'Pulses landed':['Attacks diverted','Notes scored','Ray attempts','Wave attempts'][h-18]);
   for(const ns of [0,1,2]){
    control('spells',ns);control('targets',0);
    assert.match(byID.result.textContent,/No foe|No visible/);
@@ -408,4 +519,4 @@ handlers.selectHero(21);control('amount',1);control('targets',1);assert.match(by
 control('shield',48);assert.match(byID.utility.textContent,/\+2 shield/);assert.match(byID.result.textContent,/\+0 shield/);
 control('speed',375);assert.match(byID.result.textContent,/\+2 shield/);
 control('targets',0);assert.match(byID.result.textContent,/Charge held/);
-console.log('Verified 22 training plans, refunds, shard changes, preset isolation, four cast panels and UI limits.');
+console.log('Verified 48 training plans, refunds, shard changes, preset isolation, four cast panels and UI limits.');

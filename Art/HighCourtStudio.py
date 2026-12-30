@@ -1,233 +1,390 @@
-"""Blender master and presentation. bpy 5.3, no add-ons or external textures.
-Use -- draft for a single small preview. -- full writes the native motion scene.
+"""Build the 36 portable Blender rigs and their per-character stages.
+
+Run Art/HighcourtArtCheck.py --keys before this script. Build from a
+factory startup with automatic execution disabled. No startup handlers,
+Python drivers, networked resources or external texture links are needed
+to inspect the saved poses. Use --test ID for a small preview scene.
 """
-import sys
+import sys,math
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode=True
-here=Path(__file__).resolve().parent
-sys.path.insert(0,str(here))
 import bpy
-from mathutils import Vector
-from HighCourt import *
-from HighCourtPose import frame,sequence,ease
-args=set(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ())
-draft='draft' in args
+from mathutils import Matrix,Vector,Euler
+from HighcourtTimeline import *
+import HighcourtEnamel as surface
+
+args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+draft='--test' in args
+order=[int(x) for x in args if x.isdigit()] or ([0] if draft else list(range(36)))
+assert all(0<=i<36 for i in order)
+assert draft or order==list(range(36))
+assert len(order)==len(set(order))
+PROOF.mkdir(parents=True,exist_ok=True)
+BOOK=(PROOF/'Study.blend' if draft else ART/'HighcourtArt.blend')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
-S=bpy.context.scene
-S.unit_settings.system='METRIC';S.unit_settings.scale_length=.01
-S.render.engine='CYCLES';S.cycles.device='CPU'
-S.cycles.samples=4 if draft else 8
-S.cycles.max_bounces=2
-S.cycles.use_denoising=True
-S.render.threads_mode='FIXED';S.render.threads=1
-S.render.image_settings.file_format='PNG'
-S.render.image_settings.color_mode='RGB'
-S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast'
-S.render.fps=30
-S.frame_start=1;S.frame_end=91
-S.world=bpy.data.worlds.new('Basilica')
-S.world.use_nodes=True
-bg=S.world.node_tree.nodes.get('Background')
-bg.inputs['Color'].default_value=(.136,.179,.247,1)
-bg.inputs['Strength'].default_value=.75
-def orient(o,t):o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler()
-def light(name,kind,loc,e,size,c):
-    l=bpy.data.lights.new(name,kind)
-    l.energy=e;l.color=c
-    if kind=='AREA':l.size=size
-    else:l.angle=size
-    o=bpy.data.objects.new(name,l)
-    S.collection.objects.link(o)
-    o.location=loc;orient(o,(0,0,175))
-    return o
-light('Key','AREA',(555,-600,860),11600000,586,(1,.8,.61))
-light('Chapel','AREA',(322,954,382),7280000,694,(.57,.76,1))
-light('Rim','AREA',(-463,151,689),15370000,706,(.78,.85,1))
-light('Gallery','AREA',(1352,0,223),3400000,440,(1,.86,.89))
-camdat=bpy.data.cameras.new('Inspection')
-camdat.clip_end=20000
-cam=bpy.data.objects.new('Inspection',camdat)
-S.collection.objects.link(cam);S.camera=cam
-def camera(at,target,angle):
-    cam.location=at;orient(cam,target);camdat.angle=radians(angle)
-def material(title,code,metal,rough,lum):
-    m=bpy.data.materials.new(title);m.use_nodes=True
-    m.diffuse_color=tuple(((u/255+.055)/1.055)**2.4 for u in bytes.fromhex(code))+(1,)
-    n=m.node_tree.nodes.get('Principled BSDF')
-    n.inputs['Base Color'].default_value=m.diffuse_color
-    n.inputs['Metallic'].default_value=metal
-    n.inputs['Roughness'].default_value=rough
-    n.inputs['Emission Color'].default_value=m.diffuse_color
-    n.inputs['Emission Strength'].default_value=lum
-    if title!='Night marble' and lum<1.:
-        # A Blender-only surface study sharing the local tangent tile convention.
-        # Shipping assets use M_Lacquer and M_Galleria directly.
-        nodes=m.node_tree.nodes
-        wire=m.node_tree.links.new
-        def node(kind,x,y):
-            obj=nodes.new(kind);obj.location=(x,y);return obj
-        tex=node('ShaderNodeTexCoord',-1150,470)
-        grain=node('ShaderNodeVectorMath',-940,470)
-        grain.operation='MULTIPLY'
-        grain.inputs[1].default_value=(.21,1.37,1) if metal>.42 else (.9,.9,1)
-        wire(tex.outputs['UV'],grain.inputs[0])
-        noise=node('ShaderNodeTexNoise',-713,446)
-        noise.noise_dimensions='2D';noise.inputs['Scale'].default_value=62
-        noise.inputs['Detail'].default_value=1.35
-        wire(grain.outputs[0],noise.inputs['Vector'])
-        bump=node('ShaderNodeBump',-415,-28)
-        bump.inputs['Strength'].default_value=.17
-        bump.inputs['Distance'].default_value=.044
-        wire(noise.outputs['Fac'],bump.inputs['Height'])
-        wire(bump.outputs['Normal'],n.inputs['Normal'])
-        graded=node('ShaderNodeMapRange',-415,428)
-        graded.inputs['To Min'].default_value=rough-.164
-        graded.inputs['To Max'].default_value=rough+.175
-        wire(noise.outputs['Fac'],graded.inputs['Value'])
-        wire(graded.outputs['Result'],n.inputs['Roughness'])
-    return m
-def tint(i,m,core=False):
-    metal=m in ('brass','gilt','gold','foil','steel','link','edge','leaf','nickel','soot')
-    lamp=m in ('light','dynamic','ember')
-    rgb='ff3b21' if m=='dynamic'and core else hexof(i,m,True)
-    return material(names[i]+' / '+m+(' critical' if core else ''),rgb,.56 if metal else .15,.37 if metal else .52,3.26 if lamp else .11)
-libs=[{m:tint(i,m)for m in base|tones[i]}for i in range(3)]
-for i in range(3):libs[i]['critical']=tint(i,'dynamic',True)
-def group(name,parent):
-    c=bpy.data.collections.new(name)
-    parent.children.link(c)
-    return c
-def put(col,name,parent=None,mesh=None):
-    o=bpy.data.objects.new(name,mesh)
-    col.objects.link(o)
-    if parent:o.parent=parent
-    if not mesh:o.empty_display_size=8
-    return o
-def data(i,p,master):
-    name=filename(i,p)
-    vv=[];ff=[];mm=[]
-    if master:
-        for lab,m,v,f in models[name]:
-            start=len(vv)
-            vv.extend(v)
-            ff.extend(tuple(j+start for j in face)for face in f)
-            mm.extend([m]*len(f))
-    else:
-        lib={hexof(i,m):m for m in base|tones[i]}
-        indices={}
-        for row in (OUT/(name+'.tri')).read_text().splitlines():
-            line=row.split()
-            mm.append(lib[bytes(map(int,line[:3])).hex()])
-            tri=[]
-            for j in (3,9,6):
-                v=tuple(map(float,line[j:j+3]))
-                if v not in indices:indices[v]=len(vv);vv.append(v)
-                tri.append(indices[v])
-            ff.append(tri)
-    obj=bpy.data.meshes.new(name+(' solid' if master else ' game'))
-    obj.from_pydata(vv,[],ff)
-    assert not obj.validate(),name
-    obj.update()
-    palette=list(libs[i])
-    for m in palette:obj.materials.append(libs[i][m])
-    uv=obj.uv_layers.new(name='LocalDetail')
-    for f,m in zip(obj.polygons,mm):
-        f.material_index=palette.index('critical' if p=='core' and m=='dynamic' else m)
-        N=f.normal
-        u=Vector((1,0,0) if abs(N.z)>.97 else (0,0,1)).cross(N).normalized()
-        v=N.cross(u)
-        pitch=25 if m in ('dye',('gold','steel','gilt')[i])else 61
-        for j in f.loop_indices:
-            q=obj.vertices[obj.loops[j].vertex_index].co
-            uv.data[j].uv=(q.dot(u)/pitch,q.dot(v)/pitch)
+bpy.context.preferences.filepaths.file_preview_type='NONE'
+UNITS=.01
+def curves(obj,rows):
+    # Each row represents a relative transform. Match quaternion signs
+    # before interpolation, including roots with a mirrored Y mounting.
+    samples=[]
+    previous=None
+    for p,b in rows:
+        m=Matrix(b.tolist()).to_4x4()
+        _,rot,scale=m.decompose()
+        if previous is not None and previous.dot(rot)<0:rot.negate()
+        previous=rot
+        samples.append([*np.multiply(p,UNITS),*rot,*scale])
+    assert len(samples)==FRAMES
+    data=np.array(samples,'f')
+    assert np.isfinite(data).all() and np.abs(data[:,7:]).min()>.001
+    obj.rotation_mode='QUATERNION'
+    obj.location=tuple(data[0,:3])
+    obj.rotation_quaternion=tuple(data[0,3:7])
+    obj.scale=tuple(data[0,7:10])
+    channels=[]
+    for field,start,end in [('location',0,3),('rotation_quaternion',3,7),('scale',7,10)]:
+        for axis,column in enumerate(data[:,start:end].T):
+            if np.ptp(column)>1.e-7:channels.append((field,axis,column))
+    if not channels:return
+    action=bpy.data.actions.new(obj.name+'  •  Five seconds')
+    slot=action.slots.new('OBJECT',obj.name)
+    track=action.layers.new('Actuator')
+    strip=track.strips.new(type='KEYFRAME')
+    curves=strip.channelbag(slot,ensure=True).fcurves
+    motion=obj.animation_data_create()
+    motion.action=action
+    motion.action_slot=slot
+    frames=np.arange(FRAMES,dtype='f')+1
+    for field,axis,column in channels:
+        mask=np.ones(len(data),bool)
+        mask[1:-1]=(column[:-2]!=column[1:-1])|(column[1:-1]!=column[2:])
+        f=curves.new(data_path=field,index=axis)
+        f.keyframe_points.add(int(mask.sum()))
+        f.keyframe_points.foreach_set('co',np.stack((frames[mask],column[mask]),axis=1).ravel())
+        for key in f.keyframe_points:key.interpolation='LINEAR'
+        f.update()
+def collection(c,name):
+    q=bpy.data.collections.new(name)
+    c.children.link(q)
+    return q
+def add(c,name,data=None,parent=None):
+    obj=bpy.data.objects.new(name,data)
+    c.objects.link(obj)
+    if parent is not None:obj.parent=parent
     return obj
-build()
-rigs=[]
-def place(o,t,yaw=0,trans=(0,0,0),key=False):
-    v,(pitch,roll),scale=t
-    o.location=add(v,trans)
-    o.rotation_mode='XYZ';o.rotation_euler=(-radians(roll),-radians(pitch),radians(yaw))
-    o.scale=(scale,)*3
-    if key:
-        for path in ('location','rotation_euler','scale'):o.keyframe_insert(data_path=path)
-for i in range(3):
-    v=(0,(489,0,-453)[i],0);yaw=(-11,0,11)[i]
-    col=group(titles[i],S.collection)
-    geo=group(titles[i]+' animated export',col)
-    solids=group(titles[i]+' editable',col)
-    solids.hide_render=solids.hide_viewport=True
-    entries=[put(geo,titles[i]+' rig')]
-    refs=[put(solids,titles[i]+' bind')]
-    loaded=[{p:data(i,p,k)for p in roles}for k in (False,True)]
-    for j,p in enumerate(parts):
-        entries.append(put(geo,filename(i,p)+' '+str(j),entries[0],loaded[0][p]))
-        refs.append(put(solids,filename(i,p)+' master '+str(j),refs[0],loaded[1][p]))
-    for j,o in enumerate(refs):
-        if j:o.location=joints[j-1]
-        else:o.location=add(v,(0,0,85*scales[i]+(78 if i==2 else 0)));o.scale=(scales[i],)*3
-    rigs.append((v,yaw,col,entries))
-def apply(i,kw,key=False,yaw0=None,shift=None):
-    v,yaw,col,items=rigs[i]
-    if yaw0!=None:yaw=yaw0
-    if shift!=None:v=shift
-    poses=frame(i,**kw)
-    for j,o in enumerate(items):
-        if j:place(o,poses[j],key=key)
-        else:place(o,poses[j],yaw,v,key)
-    for lamp in ('critical','dynamic'):
-        node=libs[i][lamp].node_tree.nodes.get('Principled BSDF')
-        socket=node.inputs['Emission Strength']
-        W=ease(kw.get('wind',0));H=ease(kw.get('hit',0)/.34)
-        rgb=node.inputs['Emission Color']
-        if lamp=='critical':
-            socket.default_value=2.77+.81*W+.51*H
-            rgb.default_value=(1,.054+.073*W+.23*kw.get('flash',0),.031+.047*W+.097*kw.get('flash',0),1)
-        else:
-            socket.default_value=.55+3.39*(W*.54 if W<=.38 else .2052+(W-.38)*1.28)+1.74*H
-            t=max(0,W-.87)*3.13
-            r,g,b=((.095,.79,.98),(1,.172,.032),(.572,.242,1))[i]
-            rgb.default_value=(r+t,g+t*.88,b+t*.55,1)
-        if key:
-            socket.keyframe_insert(data_path='default_value')
-            rgb.keyframe_insert(data_path='default_value')
-bpy.ops.mesh.primitive_plane_add(size=55000,location=(0,0,-.35))
-pavement=bpy.context.object
-pavement.name='Pavilion'
-pavement.data.materials.append(material('Night marble','343e52',.12,.49,.04))
-for marker,t in [('Approach',1),('Attention',34),('Cage / Quake / Fan',58),('Release',59),('Hit',74),('Recover',91)]:S.timeline_markers.new(marker,frame=t)
-def shot(label,x,y):
-    S.render.resolution_x=x;S.render.resolution_y=y
-    S.render.filepath=str(here/('HighCourt'+label+'.png'))
-    bpy.ops.render.render(write_still=True)
-if 'full' in args:
-    for n in range(91):
-        S.frame_set(n+1)
-        for i in range(3):apply(i,sequence(n),True)
-    S.frame_set(58)
-    camera((1570,0,173),(0,0,204),55)
-    S.render.resolution_x=1920;S.render.resolution_y=840
-    S.render.filepath='//HighCourtStrike.png'
-    for a in bpy.context.screen.areas if bpy.context.screen else ():
-        if a.type=='VIEW_3D':
-            a.spaces.active.region_3d.view_perspective='CAMERA'
-            a.spaces.active.clip_end=20000
-            a.spaces.active.overlay.show_overlays=False
-            a.spaces.active.shading.color_type='MATERIAL'
-    bpy.ops.wm.save_as_mainfile(filepath=str(here/'HighCourt.blend'))
-    if 'norender' not in args:
-        shot('Strike',1920,840)
-        S.frame_set(34)
-        shot('Idle',1920,840)
-elif 'solo' in args:
-    for i in range(3):
-        for j in range(3):rigs[j][2].hide_render=i!=j
-        apply(i,dict(wind=.38),False,0,(0,0,0))
-        camera((714,242 if i!=2 else -255,191),(0,0,(146 if i==2 else 141)*scales[i]+(70 if i==2 else 0)),29 if i!=2 else 34)
-        shot(names[i].title(),1280,1080)
-else:
-    camera((1520,0,178),(0,0,206),55)
-    for i in range(3):apply(i,dict(wind=1 if 'armed'in args else 0))
-    shot('Wind'if 'armed'in args else 'Draft',1160,524)
-print('PASS',len(rigs),'families',len(bpy.data.objects),'objects')
-
+def assemble(scene,i):
+    t=KINDS[i]
+    num=f'{i:02}  '
+    card=look(i)
+    skin=collection(scene.collection,num+NAMES[i])
+    body=collection(skin,num+'Foundation')
+    outer=collection(skin,num+'Highcourt')
+    actor=add(skin,num+NAMES[i]+'  •  Stage root')
+    actor.empty_display_type='CIRCLE'
+    actor.empty_display_size=.31
+    actor['Chassis']=t
+    actor['Edition']=i
+    actor['Design']=DESIGN[i][3]
+    actor['Element']=card['element']
+    actor['Patterns']=' / '.join(DESIGN[i][4:7])
+    actor['Guard']=DESIGN[i][7]
+    keys=timeline(t)
+    size=SIZES[t]
+    curves(actor,[(pose.p*size,pose.rot*size) for pose in keys])
+    mounts={0:actor}
+    clouds=[]
+    for k,h in enumerate(keys[0].parts):
+        part=surface.base(t,k,h)
+        ob=add(body,num+f'{k:02}  '+h.model,part,actor)
+        ob['Host joint']=k
+        ob['Socket']=h.socket
+        if h.socket>=0:
+            assert h.socket not in mounts
+            mounts[h.socket]=ob
+        curves(ob,[(pose.parts[k].p,pose.parts[k].rot) for pose in keys])
+        clouds.append(hostcloud(h.model))
+    items=[]
+    source=tracks()[i]
+    armor=[]
+    for j,p in enumerate(card['parts']):
+        m=surface.overlay(i,j)
+        dad=p['parent']
+        parent=items[dad] if dad>=0 else mounts[p['socket']]
+        link=add(outer,num+f'A{j:02}  '+p['name'],m,parent)
+        link['Armor joint']=j
+        link['Socket']=p['socket']
+        link['Clearance bits']=p['guard']
+        link['Source TRI']=file(i,j)
+        rows=[(v[3:],M(*v[:3])) for v in source[:,j]]
+        curves(link,rows)
+        items.append(link)
+        vs=np.empty((len(m.vertices),3),'f')
+        m.vertices.foreach_get('co',vs.ravel())
+        armor.append(vs/UNITS)
+    assert len(items)==len(card['parts'])
+    # Include actual surface samples, avoiding the exaggerated negative
+    # space that can be introduced by projecting rotated bounding boxes.
+    poses=[]
+    for n in sorted(set(range(0,FRAMES,4))|{23,40,43,47,62,93,98,100,123,150}):
+        body=keys[n]
+        host=[]
+        for h,v in zip(body.parts,clouds):
+            host.append(v@(body.rot@h.rot).T+body.p+body.rot@h.p)
+        world=attached(i,n,card['parts'])
+        layers=[v@b.T+p for (p,b),v in zip(world,armor)]
+        poses.append(np.vstack(host+layers)*(UNITS*size))
+    return skin,poses
+@lru_cache(None)
+def hostcloud(name):
+    return np.unique(mesh(name)[1].reshape(-1,3),axis=0)
+def title(i):return f'{i+1:02}   {NAMES[i]}   /   {DESIGN[i][2]}'
+def stages(scene):
+    scene.unit_settings.system='METRIC'
+    scene.unit_settings.scale_length=1.
+    scene.frame_start=1
+    scene.frame_end=FRAMES
+    scene.frame_preview_start=1
+    scene.frame_preview_end=FRAMES
+    scene.render.fps=RATE
+    scene.render.resolution_percentage=100
+    scene.render.image_settings.file_format='PNG'
+    scene.render.image_settings.color_mode='RGB'
+    scene.render.image_settings.color_depth='8'
+    for name,f in [('Watch',1),('Gather',12),('Danger',41),('Impact',48),
+        ('Counter',63),('Fury',78),('Overload',96),('Break',100),('Open',124),('Settle',149)]:
+        scene.timeline_markers.new(name,frame=f)
+    scene.display.shading.light='STUDIO'
+    scene.display.shading.studio_light='paint.sl'
+    scene.display.shading.color_type='MATERIAL'
+    scene.display.shading.show_cavity=True
+    scene.display.shading.cavity_type='BOTH'
+    scene.display.shading.show_shadows=True
+    scene.display.shading.show_object_outline=False
+    scene.display.shading.show_specular_highlight=True
+    scene.display.shading.background_type='WORLD'
+    scene.display.render_aa='16'
+def camera(c,name,focus,position,span):
+    cam=bpy.data.cameras.new(name)
+    cam.type='ORTHO'
+    cam.ortho_scale=span
+    cam.clip_start=.02
+    cam.clip_end=302.
+    cam.passepartout_alpha=1.
+    cam.lens=78.
+    ob=add(c,name,cam)
+    ob.location=Vector(position)
+    ob.rotation_euler=(Vector(focus)-ob.location).to_track_quat('-Z','Y').to_euler()
+    return ob
+def bounds(clouds,tilt,angle):
+    basis=M(tilt,angle)
+    low=np.full(3,1.e6)
+    high=-low
+    for v in clouds:
+        points=v@basis
+        low=np.minimum(low,points.min(0))
+        high=np.maximum(high,points.max(0))
+    center=(low+high)*.5
+    focus=basis@center
+    return high-low,focus,basis[:,0]
+TINT={
+ 'Cinder':(1.,.27,.093),'Brine':(.041,.91,.75),'Arc':(.08,.79,.95),
+ 'Sun':(1.,.62,.21),'Rime':(.28,.59,1.),'Void':(.72,.24,1.)}
+def area(c,name,where,direction,energy,size,color,bar=1.):
+    lamp=bpy.data.lights.new(name,'AREA')
+    lamp.shape='DISK' if bar==1 else 'RECTANGLE'
+    lamp.size=size
+    if bar!=1:lamp.size_y=size*bar
+    lamp.energy=energy
+    lamp.color=color
+    ob=add(c,name,lamp)
+    ob.location=Vector(where)
+    ob.rotation_euler=(Vector(direction)-ob.location).to_track_quat('-Z','Y').to_euler()
+    return ob
+@lru_cache(None)
+def metal(name,base,reflection,rough,shine=0.):
+    m=bpy.data.materials.new(name)
+    m.diffuse_color=(*base,1.)
+    m.roughness=rough
+    m.metallic=reflection
+    if not m.node_tree:m.use_nodes=True
+    p=m.node_tree.nodes.get('Principled BSDF')
+    p.inputs['Base Color'].default_value=m.diffuse_color
+    p.inputs['Metallic'].default_value=reflection
+    p.inputs['Roughness'].default_value=rough
+    if shine:
+        p.inputs['Emission Color'].default_value=m.diffuse_color
+        p.inputs['Emission Strength'].default_value=shine
+    return m
+def floor(c,scale,element):
+    # A coved stage is independent of the boss. Contact shadows, metal
+    # reflections and the scale of the measuring ring are physical.
+    def part(name,pts,fs,material):
+        m=bpy.data.meshes.new(name)
+        m.from_pydata(pts,[],fs)
+        m.materials.append(material)
+        m.polygons.foreach_set('use_smooth',np.ones(len(fs),dtype='?'))
+        m.update()
+        ob=add(c,name,m)
+        ob.scale=(scale,)*3
+        return ob
+    profile=[(2.1,-.004),(-.71,-.004)]
+    for a in np.linspace(0.,pi*.5,44)[1:]:
+        profile.append((-.71-.64*sin(a),-.004+.64*(1.-cos(a))))
+    profile.append((-1.35,3.71))
+    v=[(x,y,z) for x,z in profile for y in (-3.2,3.2)]
+    fs=[(k,k+1,k+3,k+2) for k in range(0,len(v)-2,2)]
+    part('Cove',v,fs,metal('Slate',(.008,.016,.031),.24,.56))
+    def arc(r,width,z,lo,hi,n,points,faces):
+        start=len(points)
+        for a in np.linspace(lo,hi,n+1):
+            s,h=sin(a),cos(a)
+            points.extend([(r*h,r*s,z),((r+width)*h,(r+width)*s,z)])
+        for k in range(start,start+n*2,2):faces.append((k,k+1,k+3,k+2))
+    v=[];fs=[]
+    for r,w in ((.303,.004),(.345,.0018),(.352,.0026)):
+        arc(r,w,-.0031,0.,2*pi,128,v,fs)
+    for k in range(96):
+        r=.335-(.011 if k%8==0 else 0.)
+        a=k*pi/48
+        arc(r,.341-r,-.0027,a-.002,a+.002,1,v,fs)
+    part('Escapement',v,fs,metal('Antique pewter',(.126,.155,.192),.82,.29))
+    v=[];fs=[]
+    for k in range(8):
+        a=2*pi*k/8
+        arc(.359,.003,-.0026,a-.13,a+.13,11,v,fs)
+    part('Tell ring',v,fs,metal('Ring / '+element,TINT[element],.44,.28,.43))
+def studio(s,i,poses):
+    stages(s)
+    s['Identity']=i
+    s['Chassis']=KINDS[i]
+    s['Authoring']='Highcourt'
+    s.render.engine='CYCLES'
+    s.cycles.device='CPU'
+    s.cycles.use_adaptive_sampling=True
+    s.cycles.adaptive_threshold=.031
+    s.cycles.samples=36
+    s.cycles.max_bounces=5
+    s.cycles.diffuse_bounces=2
+    s.cycles.glossy_bounces=2
+    s.cycles.use_denoising=True
+    s.view_settings.view_transform='AgX'
+    s.view_settings.look='AgX - Medium High Contrast'
+    s.view_settings.exposure=.0
+    s.render.resolution_x=s.render.resolution_y=1920
+    s.render.film_transparent=False
+    s.render.filepath=f'//../Saved/Release13/HighcourtArtProof/Studio{i:02d}.png'
+    group=collection(s.collection,f'{i:02}  Studio')
+    element=DESIGN[i][2]
+    ink=np.array(TINT[element])
+    s.world=bpy.data.worlds.new('Blue nickel '+str(i))
+    s.world.color=(.041,.079,.132)
+    # Two camera views are fitted against the entire rehearsal. A closer
+    # inspection camera stays fixed at the upper third of the cast.
+    side=(-1.,1.)[(i//3+i)%2]
+    angle=side*(25,20,22,22,25,23,17,23,16,25,27,25,20,22,14,26,17,23,
+                19,27,22,16,22,18,24,26,22,19,17,16,20,26,20,19,26,28)[i]
+    height=7. if i in (13,28) else 10. if i in (0,3,4,11,15,25,26,31,34) else 8.
+    span,center,direction=bounds(poses,height,angle)
+    size=max(span[1:])*1.145
+    s.camera=camera(group,'Portrait  /  '+NAMES[i],center,center+direction*size*2,size)
+    s.camera['Lens']='Full action'
+    size2,world,normal=bounds(poses,9.,180.+side*24.)
+    rear=camera(group,'Reverse  /  '+NAMES[i],world,world+normal*size*2,max(size2[1:])*1.145)
+    rear['Lens']='Armor back'
+    crop=center+np.array((size*.07,0.,span[2]*.17))
+    close=camera(group,'Engraving  /  '+NAMES[i],crop,crop+M(4.,-side*22.)[:,0]*size*2,size*.54)
+    close['Lens']='Detail'
+    floor(group,size,element)
+    for name,where,target,power,color,width,h in [
+       ('Silk',(.63,-.76,.97),(.03,0.,.19),20.3,(1.,.87,.73),.555,.73),
+       ('Sky',(.69,.84,.41),(0.,0.,-.11),6.,(.32,.67,1.),.82,1.2),
+       ('Blade',(-.62,.44,.68),(0.,0.,0.),36.,(.37,.86,1.),.23,2.9),
+       ('Foil',(-.69,-.56,.31),(0.,0.,.04),22.6,tuple(.21+ink*.79),.19,3.45),
+       ('Strip',(.57,.083,-.08),(0.,0.,-.13),.65,(.86,.89,1.),.43,.11),
+       ('Cyclorama',(-.68,.1,.23),(-1.35,0.,.21),4.6,tuple(.19+ink*.61),.83,1.)]:
+        area(group,name,center+np.array(where)*size,center+np.array(target)*size,
+           power*size*size,width*size,color,h)
+    s.frame_set(30)
+    return angle
+def gallery(s,sources):
+    stages(s)
+    s.name='00   Highcourt   /   Collection'
+    s['Authoring']='Highcourt overview'
+    s.world=bpy.data.worlds.new('Gallery')
+    s.world.color=(.012,.019,.035)
+    s.render.engine='BLENDER_WORKBENCH'
+    s.render.filepath='//../Saved/Release13/HighcourtArtProof/Cast.png'
+    s.render.resolution_x=3840
+    s.render.resolution_y=4224
+    s.view_settings.view_transform='Standard'
+    s.view_settings.exposure=.62
+    cols=min(6,len(sources))
+    rows=math.ceil(len(sources)/cols)
+    stage=collection(s.collection,'Names and shared models')
+    for j,(i,skin,span,focus,angle) in enumerate(sources):
+        x,y=j%cols,j//cols
+        pos=Vector((0.,float(x)-(cols-1)*.5,(rows*.5-y-.5)*1.1))
+        instance=add(stage,f'{i:02}  '+NAMES[i]+'  Instance')
+        instance.instance_type='COLLECTION'
+        instance.instance_collection=skin
+        size=.835/max(span[1:])
+        instance.scale=(size,)*3
+        instance.rotation_euler.z=radians(-angle)
+        offset=instance.rotation_euler.to_matrix()@Vector(focus)
+        instance.location=pos-offset*size+Vector((0.,0.,.045))
+        label=bpy.data.curves.new(f'Name   {i:02}','FONT')
+        label.body=f'{i+1:02}   /   '+NAMES[i].upper()
+        label.align_x='CENTER';label.align_y='CENTER'
+        label.size=.049
+        label.space_character=1.09
+        label.materials.append(metal('Lettering',(.75,.81,.89),.03,.9))
+        line=add(stage,'Title  /  '+NAMES[i],label)
+        line.location=pos+Vector((1.,0.,-.415))
+        line.rotation_euler=(pi/2,0.,pi/2)
+    s.camera=camera(stage,'Cast',(0.,0.,0.),(11.,0.,0.),max(cols*1.1,rows*1.1)*1.023)
+    s.frame_set(30)
+def write_notes():
+    info=bpy.data.texts.new('Start here')
+    info.write('Highcourt    |    Fluxfall\n\n')
+    info.write('Choose a scene by name in the scene selector. The opening scene is an index of linked models. ')
+    info.write('Each character scene has an editable host, fitted armor, a stage, and three cameras.\n\n')
+    info.write('Play frames 1 through 151 at 30 fps. The two attacks crest near frames 48 and 100. ')
+    info.write('The duel shows a charge, recoil, opening, second charge, and recovery. ')
+    info.write('Armor curves use the game sampler. The five Mael and Summit stages use native host solves. ')
+    info.write('Other stage poses are representative socket rehearsals. No damage or navigation logic runs here.\n\n')
+    info.write('All seven source maps are packed. Each material records the pigment in sRGB hex. ')
+    info.write('Press and Die are local projected UVs. Use Cycles in the individual scenes to inspect the finish.\n\n')
+    for i in order:info.write(f'{i+1:02}   {NAMES[i]}    /    {DESIGN[i][2]}    /    {DESIGN[i][3]}\n')
+def build():
+    board=bpy.context.scene
+    sources=[]
+    for i in order:
+        s=bpy.data.scenes.new(title(i))
+        s.use_fake_user=True
+        skin,poses=assemble(s,i)
+        angle=studio(s,i,poses)
+        span,focus,_=bounds(poses,0.,angle)
+        sources.append((i,skin,span,focus,angle))
+        print('Highcourt scene',title(i),len(skin.all_objects),'objects',flush=True)
+        del poses
+    gallery(board,sources)
+    write_notes()
+    if not draft:surface.pack_stock()
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type=='VIEW_3D':
+                view=area.spaces.active
+                view.clip_end=520
+                view.region_3d.view_perspective='CAMERA'
+                view.shading.type='SOLID'
+                view.shading.color_type='MATERIAL'
+                view.shading.light='STUDIO'
+                view.shading.studio_light='paint.sl'
+                view.overlay.show_overlays=False
+    bpy.context.view_layer.update()
+    bpy.ops.wm.save_as_mainfile(filepath=str(BOOK),compress=True,relative_remap=False)
+    print('Highcourt studio PASS',BOOK,len(order),'stages',len(bpy.data.actions),'actions',flush=True)
+if __name__=='__main__':build()
