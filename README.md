@@ -16,6 +16,8 @@ Pick a scene to open its matching guide entry. **Back to film** returns you to t
 | **[Combat and enemies](https://sourcepointsecurity.github.io/Fluxfall/#gameplay)** | **[Skills and leveling](https://sourcepointsecurity.github.io/Fluxfall/#skills)** | **[Operators and gear](https://sourcepointsecurity.github.io/Fluxfall/#gear)** |
 | [Full-quality MP4](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.1/Fluxfall-1.2.1-01-Gameplay-and-Enemies.mp4) | [Full-quality MP4](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.1/Fluxfall-1.2.1-02-Skills-and-Leveling.mp4) | [Full-quality MP4](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.1/Fluxfall-1.2.1-03-Armor-Weapons-and-Operators.mp4) |
 
+[Browse all 157 scenes, linked builds and controls](Docs/FILMS.md) · [Offline player](https://sourcepointsecurity.github.io/Fluxfall/video/Fluxfall-1.2.1-Trailers.html)
+
 ## Play on Windows
 
 Use Windows x64, a DirectX 12 graphics card with Shader Model 6, and an Xbox-style controller or a keyboard and mouse. Allow 30 GB of free space. The download is **7.66 GB** and the game works offline.
@@ -87,6 +89,8 @@ Open `Flux.uproject` in Unreal Engine 5.9 with the Visual Studio C++ game develo
 The final Unreal Editor run passed 438 checks. In 288 scripted opening runs, 287 cleared on the first sweep. Swarmwright cleared the remaining encounter on a same-seed replay. Successful runs took a median of 6 minutes 22 seconds.
 
 [Review the runs](Docs/Verification.md) or [explore a class and mode in the guide](https://sourcepointsecurity.github.io/Fluxfall/guide/#runs). The Windows package was checked by installation and file comparison. The gameplay tests used simulated input in the editor. Physical controller feel and a playthrough of the standalone executable remain unverified.
+
+[See the clean checkout, Blender and resolution checks](Docs/RESTORE.md).
 
 ## Development gallery
 
