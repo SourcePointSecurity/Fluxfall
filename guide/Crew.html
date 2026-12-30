@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' file:">
+<script>
+function guidePick(name,length,otherwise){
+ const raw=new URLSearchParams(location.search).get(name);
+ return /^\d{1,4}$/.test(raw)&&+raw<length?Number(raw):otherwise;
+}
+</script><title>Fluxfall · Operator workshop</title>
+<style>
+:root{color-scheme:dark;--ice:#83efda;--accent:#72daff;--muted:#a2b8c8;--ink:#081018;--line:#2a3a48;--panel:#101d29;--pad:clamp(12px,1.3vw,24px)}
+*{box-sizing:border-box}
+body{margin:auto;padding:18px 2vw;max-width:1660px;font:clamp(14px,1vw,17px)/1.35 "Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 25% 30%,#102a38,transparent 60%),#060d14;color:#f2f7fb}
+button,input,select{font:inherit;accent-color:var(--accent)}
+button,input,select,summary{cursor:pointer}
+button,input[type=number],select{color:inherit;background:#142331;border:1px solid #314455;border-radius:5px;padding:.42em .75em}
+button:hover:not(:disabled),summary:hover{border-color:var(--accent);color:white;background:#213747}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #ffe49a;outline-offset:3px;z-index:2}
+button:disabled{cursor:default;opacity:.48}
+h1,h2,p{margin:0}
+h1,h2,.portrait strong{font-family:"Arial Narrow","Segoe UI",sans-serif;letter-spacing:-.035em;line-height:1.1}
+h1{font-size:1.6em} h2{font-size:1.34em}
+.row,header,.tools,.actions,.bar,.status{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+.brand,.tag,small,dt,.role,.unlock{font-weight:700;font-size:.79em;letter-spacing:.095em;text-transform:uppercase}
+.brand{color:var(--ice);letter-spacing:.19em}
+.mark{width:26px;height:26px;background:var(--ice);clip-path:polygon(24% 0,100% 0,83% 24%,40% 24%,34% 39%,72% 39%,56% 63%,26% 63%,14% 100%,0 100%)}
+.tag{color:var(--muted)}
+#roster{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin:18px 0 14px}
+#roster button{min-width:0;display:flex;justify-content:center;align-items:center;gap:7px;padding:0 6px 0 0;overflow:hidden;color:#c6d4df;font-size:.88em;font-weight:800;letter-spacing:.04em}
+#roster img{width:40%;height:55px;object-fit:cover;object-position:center 22%;margin-right:auto}
+#roster button[aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+#roster button span{margin:auto}
+.tools{justify-content:space-between;background:#0c1823;border:1px solid var(--line);padding:10px var(--pad);border-radius:8px}
+input[type=range]{width:clamp(100px,14vw,245px);margin:0}
+input[type=number]{width:5em;padding:.3em}
+#count{color:var(--accent);font-size:1.16em;font-weight:800}
+#shardInfo{color:var(--muted);font-size:.88em}
+main{margin-top:14px;display:grid;grid-template-columns:.83fr 1.08fr 1.09fr;gap:14px;align-items:stretch}
+.panel{border:1px solid var(--line);border-radius:9px;padding:var(--pad);background:linear-gradient(160deg,#132433 0%,#0d1925 56%);min-width:0}
+.portrait{margin:calc(-1 * var(--pad));margin-bottom:var(--pad);height:clamp(148px,13vw,215px);position:relative;overflow:hidden;border-radius:8px 8px 0 0;background:linear-gradient(100deg,#06121e,#0d252f)}
+.portrait img{position:absolute;right:0;width:77%;height:100%;object-fit:cover;object-position:center 28%;mask-image:linear-gradient(90deg,transparent,black 48%)}
+.portrait>div{position:absolute;bottom:0;padding:var(--pad);background:linear-gradient(0deg,#06121ef7,transparent);width:100%;text-shadow:0 1px 10px black}
+.portrait strong{display:block;font-size:clamp(30px,3vw,50px);font-weight:900}
+.role,.accent,.unlock,.pair b{color:var(--accent)}
+#power{font-weight:700;font-size:1.15em}
+#cool{color:var(--accent);font-weight:700}
+#summary,.muted,.node span,.pair span,.assist,dt{color:var(--muted)}
+#summary{margin-top:6px;min-height:2.7em}
+dl{display:grid;grid-template-columns:1fr 1fr;margin:12px 0;gap:10px}
+dl div{border-top:1px solid var(--line);padding-top:7px}
+dd{margin:0;font-size:1.22em;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.node,.pair{min-width:0;position:relative;text-align:left;padding:.7em .78em;display:flex;flex-direction:column;gap:5px}
+.node{min-height:7.2em}
+.node b,.pair b{font-size:1.02em}
+.node span,.pair span{font-size:.94em;line-height:1.28}
+.node[aria-disabled=true],.pair[aria-disabled=true]{background:#0c1822;border-color:#243344}
+.node[aria-disabled=true] b,.pair[aria-disabled=true] b{color:#a0adba}
+.node[data-on=true],.pair[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,#0b1922)}
+.node footer{display:flex;gap:6px;align-items:center;margin-top:auto;align-self:stretch;color:var(--accent);font-weight:700;font-size:.87em}
+.node i{height:5px;width:19%;display:block;background:#405361}
+.node i.on{background:var(--accent)}
+.node footer em{margin-left:auto;font-style:normal}
+.node:nth-child(-n+4):after{content:"";height:10px;bottom:-11px;width:2px;background:#395365;position:absolute;left:50%}
+.node[data-on=true]:after{background:var(--accent)}
+.pair[aria-pressed=true] b:before{content:"✓ ";font-weight:700}
+.choiceHead{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:.91em}
+.unlock{font-size:.84em}
+.choiceHead button,.link{color:var(--accent);background:transparent;border-color:transparent;padding:.18em .3em;font-size:.92em}
+#pairs .grid{margin-top:4px;gap:7px}
+.pair{font-size:.96em;min-height:6.3em}
+.assist{margin:10px 0;font-size:.92em}
+#presets{display:flex;gap:6px;margin:12px 0 8px}
+#presets button{flex:1;padding:.43em .35em;font-weight:700;font-size:.93em}
+#presets button[aria-pressed=true]{color:var(--ink);background:var(--accent)}
+#purpose{font-size:.92em;line-height:1.34}
+#remaining{color:var(--accent)}
+#result{font-weight:600;color:var(--ice)}
+#scenario{border-top:1px solid var(--line);margin:.7em 0;padding-top:.6em}
+#scenario label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:.45em 0;font-size:.95em}
+#scenario #situation{justify-content:start}
+#scenario input[type=range]{order:3;flex-basis:100%;width:100%;height:18px}
+#scenario output{font-weight:750;color:var(--accent)}
+#scenario select{padding:.2em .55em}
+#scenario small,#trainingTitle,#trainingCount{color:var(--accent)}
+#roster button,#presets button,.node,.pair,#board button{touch-action:manipulation}
+.boardGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+#board button{position:relative;font-size:.95em}
+#board .pair{min-height:4.8em}
+#board .pair:nth-last-child(-n+3){border-top:3px solid #eeb978}
+#board .pair[aria-pressed=true]{border-color:var(--accent)}
+#board .pair span{font-size:.97em}
+#board .pair[data-preview=learn]{outline:2px dashed var(--ice);outline-offset:-4px}
+#board .pair[data-preview=refund]{outline:2px dashed #ff958f;outline-offset:-4px}
+#board .pair:focus-visible{outline:3px solid #ffe49a;outline-offset:2px}
+#board .pair[data-preview=learn] b:before{content:"+ "}
+#board .pair[data-preview=refund] b:before{content:"− ";color:#ff958f}
+#training .bar{margin:10px 0}
+#lanes button{font-weight:700;padding:.6em .35em}
+#lanes button[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+#trainingEffect{font-weight:600;color:var(--ice)}
+#trainingNotice{min-height:1.4em;color:#ffdb99}
+#trainingNotice:empty:before{content:"Hover or focus a node to see which skills change."}
+.status{margin:12px 0;padding:12px var(--pad);border:1px solid var(--line);border-radius:7px;background:#0c1822;justify-content:space-between}
+.status label{display:flex;align-items:center;gap:6px}
+#feedback{min-height:1.3em;margin-top:10px;color:#ffdb99;font-size:.92em}
+details{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:7px}
+summary{font-weight:600;color:var(--ice)}
+details p{margin-top:10px;color:#c6d6e1}
+#guide{width:100%;font-family:monospace;margin:.65em 0;padding:.5em}
+@media(min-width:1060px) and (max-height:850px){
+body{font-size:14px;padding:10px 1.5vw;--pad:12px}
+#roster{margin:10px 0}#roster img{height:41px}.tools{padding:6px 12px}
+main{gap:10px;margin-top:10px}.portrait{height:134px}.node{min-height:6em}.pair{min-height:5.55em}.node,.pair{padding:.5em .61em;gap:3px}
+#pairs .choiceHead{margin-top:5px}.assist{margin:6px 0}#summary{margin-top:4px}dl{gap:6px;margin:7px 0}.status{padding:7px 12px;margin:8px 0}
+#scenario{margin:.4em 0;padding-top:.3em}
+#scenario label{margin:.27em 0}
+#scenario #payload,#scenario #targetRow{display:grid;grid-template-columns:1.32fr 1fr 3.35em}
+#scenario input[type=range]{order:0;min-width:0}
+#scenario output{text-align:right}
+}
+@media(max-width:1059px){#roster img{height:48px}main{grid-template-columns:1fr 1fr}.profile{grid-column:1/-1;display:grid;grid-template-columns:34% 1fr;gap:20px}.portrait{height:auto;margin:calc(-1 * var(--pad)) 0 calc(-1 * var(--pad)) calc(-1 * var(--pad));border-radius:8px 0 0 8px}.portrait img{width:100%}#scenario{display:grid;grid-template-columns:1fr 1fr;column-gap:15px}#scenario small{grid-column:1/-1}}
+@media(min-width:1031px) and (max-width:1599px){#roster img{height:38px}}
+@media(min-width:1031px) and (max-width:1600px){#roster button{gap:3px;letter-spacing:0;padding-right:3px;font-size:12px}#roster img{width:34%}}
+[hidden]{display:none!important}
+@media(max-width:1030px){#roster{grid-template-columns:repeat(6,1fr)}#roster button{font-size:12px;gap:4px}#roster img{width:34%;height:38px}}
+@media(max-width:670px){#roster{grid-template-columns:repeat(4,minmax(0,1fr))}body{padding:14px}main,.profile,#scenario{display:block}.panel{margin-bottom:12px}.portrait{height:205px;margin:calc(-1 * var(--pad));margin-bottom:12px}#roster button{display:block;padding:0 0 4px;font-size:.78em}#roster img{width:100%;height:46px}.actions,.tools{gap:5px}.tag{font-size:.69em}.grid{gap:6px}.node,.pair{padding:.55em}.status label{justify-content:space-between;width:100%}.boardGrid{gap:5px}#board .pair{overflow-wrap:anywhere;padding:.45em;font-size:.91em}#lanes button{padding:.6em .18em;font-size:.86em}.tools button{padding:.55em .45em}}
+@media(max-width:370px){#roster{grid-template-columns:repeat(3,minmax(0,1fr))}#lanes button{font-size:.78em}.node,.pair{overflow-wrap:anywhere}}
+#pathGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px 0}
+#pathGrid select{width:100%;margin:.4rem 0;min-width:0}
+#pathGrid select:disabled{cursor:default;color:var(--muted)}
+#pathGrid label{display:block;color:var(--muted)}
+#pathGrid p{color:var(--accent);margin:.15rem 0}
+#routeBody{margin:.5rem 0}
+#pathBuilds{margin-top:.6rem}
+#pathBuilds .pair{min-height:4.5em}
+#pathBuilds button:disabled{opacity:.7}
+#pathBuilds span{color:var(--muted)}
+@media(max-width:960px){#pathGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:570px){#pathGrid,#pathBuilds{grid-template-columns:1fr}}
+@media(min-width:1600px){#roster button{font-size:12px;letter-spacing:0;gap:4px;padding-right:3px}#roster img{width:44px;height:44px}}
+#roster button{font-weight:700}#roster img{height:40px}
+@media(min-width:1059px) and (max-width:1450px){#roster{grid-template-columns:repeat(8,minmax(0,1fr));max-height:150px;overflow-y:auto;scrollbar-width:thin}}
+@media(max-width:1058px){#roster{max-height:155px;overflow-y:auto;scrollbar-width:thin}}
+#watchPower{position:absolute;right:10px;bottom:13px;display:inline-flex;align-items:center;gap:6px;font-weight:650;background:#aafbec;color:#072936;border:1px solid #eafff9;padding:7px 10px;box-shadow:0 0 0 3px #091b28c0}
+#watchPower:hover{background:#e9fffb}
+#pilotMovie{color:var(--ink);border:1px solid #38566e;border-radius:12px;background:#0b1722;color:#e2faf6;padding:16px;width:min(980px,96vw);max-height:96vh;overscroll-behavior:contain}
+#pilotMovie::backdrop{background:#010712dd}
+#pilotMovie .movieBar{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+#pilotMovie video{width:100%;height:auto;max-height:59vh;display:block;background:#05111d;margin:12px auto;border-radius:5px}
+#pilotMovie #filmName{color:var(--accent);font-weight:800;letter-spacing:.07em;white-space:pre-wrap}
+#pilotPlay{background:#aafbea;color:#072936;min-width:72px}
+#pilotMovie p{margin:10px 0 0}#pilotMovie .assist{font-size:.91em}#filmTitle{font-size:1.4em;margin-left:10px}
+@media(min-width:1059px) and (max-width:1220px){#watchPower{right:6px;font-size:12px;padding:5px;bottom:9px}.portrait strong{font-size:26px}}
+@media(max-width:390px){#watchPower{font-size:11px}.portrait strong{font-size:26px}#roster button{font-size:10px}}
+</style></head>
+<body><header><div class="row"><div class="mark"></div><span class="brand">Fluxfall</span><h1>Operator planner</h1></div>
+<div class="row"><span class="tag">Offline preview · No save access</span><button id="help">Controls &amp; rules</button></div></header>
+<nav id="roster" aria-label="Operators"></nav>
+<section class="tools" aria-label="Build controls"><div class="row"><label for="shards">Earned shards</label><input id="shards" type="range" min="0" max="20" value="9" step="1"><output id="count" for="shards">9</output><span id="shardInfo"></span></div><div class="actions"><button id="goTrain">Training</button><button id="undo">Undo</button><button id="reset">Reset operator</button><button id="share">Copy build</button></div></section>
+<main>
+<section class="panel profile" aria-label="Power preview"><div class="portrait"><img alt="" id="portrait"><div><span class="role" id="role"></span><strong id="name"></strong></div><button id="watchPower" aria-haspopup="dialog" title="See the operator in action · Y on controller">&#9654; Watch power</button></div>
+<div><div class="bar"><h2 id="power"></h2><span id="cool"></span></div><p id="summary"></p>
+<dl id="stats"></dl>
+<div id="scenario" hidden>
+<small>Try a cast</small>
+<label id="payload"><span id="payloadLabel"></span><input id="amount" type="range" min="0" max="12" value="12" step="1"><output id="reading" for="amount"></output></label>
+<label id="targetRow" hidden>Foes in reach<input id="targets" type="range" min="0" max="6" value="1" step="1"><output id="targetCount" for="targets"></output></label>
+<label id="spellRow" hidden>Spells cast<select id="spells"><option value="0">None</option><option value="1" selected>One</option><option value="2">Two</option></select></label>
+<label id="tempoRow" hidden>Gun interval (s)<input id="interval" type="number" min="0.01" max="4" step="0.01" value="0.5"></label>
+<label id="situation" hidden><input type="checkbox" id="variant"><span id="situationLabel"></span></label>
+</div><p id="result" aria-live="polite"></p><p class="assist" id="driveHint" hidden></p></div></section>
+<section class="panel"><div class="bar"><h2>Talents</h2><strong id="remaining"></strong></div>
+<p class="assist">Select twice to max a talent. One rank opens the talent below. Effects shown per rank.</p>
+<div class="grid" id="talents"></div>
+<div class="bar"><small>Suggested builds</small><button class="link" id="clear">Clear talents</button></div>
+<div id="presets"></div><p id="purpose"></p></section>
+<section class="panel"><div class="bar"><h2>Advanced choices</h2><span class="tag">Free swaps</span></div>
+<p class="assist">Choose one per row. Leave the last row empty to keep the original power.</p>
+<div id="pairs"></div><p role="status" id="feedback"></p></section>
+</main>
+<section class="status" aria-label="Cast conditions"><strong>On cast</strong>
+<label>Movement <select id="speed"><option value="0">Still</option><option value="150">Walk · 1.5 m/s</option><option value="375">Run · 3.75 m/s</option></select></label>
+<label>Max HP <input id="hp" type="number" min="1" max="99999" value="200"></label>
+<label>Shield <input id="shield" type="number" min="0" max="99999" value="0"></label>
+<label>Level <input id="level" type="number" min="1" max="100000" value="20"></label>
+<span id="utility" aria-live="polite"></span></section>
+<input readonly hidden id="guide" aria-label="Select and copy build text">
+<details id="paths"><summary id="routeTitle">Operator paths</summary>
+<p id="routeBody" aria-live="polite"></p>
+<div id="pathGrid">
+<div><label>Opening · LV 2<select id="route0"></select></label><p id="info0"></p></div>
+<div><label>Action · LV 2<select id="route3"></select></label><p id="info3"></p></div>
+<div><label>Style · LV 8<select id="route1"></select></label><p id="info1"></p></div>
+<div><label>Finish · LV 18<select id="route2"></select></label><p id="info2"></p></div>
+</div>
+<small>Suggested paths</small>
+<div id="pathBuilds" class="grid" role="group" aria-label="Apply a suggested operator path">
+<button id="suggest0" class="pair"></button><button id="suggest1" class="pair"></button>
+</div>
+<p>Choose a suggestion to change only the unlocked path rows. In Crew, press RT / P for Paths. Y / G compares suggestions and A / Enter equips one. Clear the opening to reset the path.</p>
+<p>Cast your power and complete the opening within 8s. <span id="pathCommand"></span> Complete a selected finish in the next 5s. Style and finish are optional.</p>
+</details>
+<details id="training"><summary id="trainingTitle">Operator training</summary>
+<p>In the armory, use LT / U to enter the Build room. Open Operator. This board has a separate point pool. Try a path below or pick any node to add its shortest affordable route. Selecting a learned node refunds it and its dependents. Only one final node can be active.</p>
+<p>In game, use Y / C to try a path and RT / P to apply. Here, every change stays in this tab.</p>
+<div class="bar"><strong id="trainingCount"></strong><div class="actions"><button id="trainUndo">Undo edit</button><button id="trainClear">Clear training</button></div></div>
+<div class="boardGrid" id="lanes" role="group" aria-label="Try a training path"></div>
+<p id="trainingEffect"></p><p role="status" id="trainingNotice"></p>
+<div class="boardGrid" id="board" role="group" aria-label="Training nodes"></div>
+</details>
+<details id="rules"><summary>Game controls, planner shortcuts and calculation notes</summary>
+<p><b>In combat</b> &nbsp; D-pad left / J opens the operator screen. If D-pad left is melee, use R3. D-pad down / Z casts your power. In the armory, press R3 / H for operators.</p>
+<p><b>Operator screen</b> &nbsp; LB / V and Y / C cycle operators. LT / J previews a power. RT / P opens Paths. RB / K changes page. Use D-pad / arrows to move and A / Enter to learn. X / R clears all talents on the base page or one row on the advanced page. L3 / O opens armor. View / Backspace opens loadouts. Press B / Tab to return. Swapping ends active powers and preserves the remaining cooldown fraction.</p>
+<p><b>Suri</b> &nbsp; While the lens is out, land direct gun hits on visible foes in range. Each trigger pull can release one ray, even with a shotgun. Each paid spell primes a batch of bright rays, up to two batches in reserve. A split finds another visible foe within 6 m of the original hit. Burning glass always stays on one target.</p>
+<p><b>Kest</b> &nbsp; Start with one wave ready. Face an enemy to fire. Travel on the horizontal plane to recharge, or cast a spell for a charge. Travel fills the first charge and spells can bank a second. Rescue grants shield once per successful wave, up to 25% HP.</p>
+<p><b>Rill</b> &nbsp; Send the fox along a clear route away from you. Ordinary shooters can turn new attacks toward it. D-pad down / Z recalls after 0.55 s. Press again for a ready Cinder trail or Foxglow. Hearthbound gives its shield once on return, even with no lures, and restores mana for each attack diverted.</p>
+<p><b>Orris</b> &nbsp; Set your gun’s time between shots. Land direct gun hits released near the middle of each beat. A beat scores once, even with multiple pellets. Choir lets body hits use the full crit window. Aim the final 70° cone at visible foes. The base strike still lands with zero notes.</p>
+<p><b>Juno</b> &nbsp; Choose Slipcut and strafe after the throw to steer its return. Every direct gun hit before recall charges the disc once per trigger. It waits 1.6 seconds at the far end. Cover blocks both passes. Crosscut strikes a separate line of up to four enemies.</p>
+<p><b>Cairn</b> &nbsp; Place Tremor on open ground. The cart leads a moving pack, then fixes the landing ring. A target can dodge for 0.68 seconds. A clear arc is required. Repeated armor breaks refresh their charge limit. Barrage stuns ordinary enemies only. Skyfall adds an aimed shell.</p>
+<p><b>Kora</b> &nbsp; Face bolts within 62° to either side. The first catch can be perfect. Aim the slash during its 0.22 s tell. First light deals 25% extra damage to a foe below 35% health. The preview shows one target before defenses.</p>
+<p><b>Vale</b> &nbsp; A free lane spans 10.8 m. A cramped lane can shorten to 6.4 m. One crossing gives shield up to 25% total, or mana up to capacity. Regular foes stumble on pulses 1, 4 and 7. Use the slider to estimate damage to a foe that leaves early.</p>
+<p><b>Echo and Ferris</b> &nbsp; Without recent targets Echo fires up to half the shots, rounded up, at 45% damage and stun. The first hit grants shield once. Ferris needs a hit and a clear catch to earn Catch guard. Each shield grant stops at 25% of max HP and keeps a higher existing barrier. The damage preview assumes visible targets and excludes enemy defenses.</p>
+<p><b>Offline planner</b> &nbsp; Tab between controls. Use arrows inside panels, Space or Enter to select, [ and ] to switch operators, and Ctrl + Z to undo. A preset replaces the current build using your shard limit. Lowering shards keeps the earliest purchases. Raising the slider restores the original plan unless you edit it first. Plans stay in this tab until reloaded. Copy build gives you a text checklist for the game.</p>
+<p>Earn shards from newly rewarded bosses. Each operator has one starting talent point plus one per shard, up to nine points. Free choices open at 3, 6 and 9 shards. The separate training budget reaches ten at 20 shards. Core presets keep your training intact. Each operator remembers its own plan.</p>
+<p>For Suri and Kest, maximum counts model a first hit at cast time and perfect spacing thereafter. Set fewer hits for time spent shooting, moving or waiting for targets. Choose spells you can cast during the power and spend charges between casts. The same number of visible foes is available on every hit. Gun and spell damage are separate.</p>
+<p>Lyra needs sight when painting and at impact. If cover blocks a mark, regain sight within 1.5 seconds. The slider counts visible surviving targets. Beryl catches hostile bolts until the guard expires or fills up. Count only actual catches. With no catches there is no wave. Shelter chime adds shield up to 40% of max HP and keeps any stronger existing shield. Both operators stun bosses for 20% of the ordinary duration.</p>
+<p>Numbers preview a successful cast before enemy defenses. Stuns are shown for ordinary targets. Movement checks use horizontal speed. Values are rounded, and mana, healing, shields, magazines and timer reductions obey game caps. Second pulse trims Heal and Nova, never the operator power or a Nova already firing. Active casts keep their original choices. Terrain, visibility and target availability still matter.</p>
+</details>
+<dialog id="pilotMovie" aria-labelledby="filmTitle">
+ <div class="movieBar"><div><span id="filmName"></span><strong id="filmTitle"></strong></div><button id="filmExit" autofocus>Close · B</button></div>
+ <video id="pilotVideo" muted playsinline controls preload="none"></video>
+ <div class="movieBar"><div class="row"><button id="pilotPrev">LB · Previous</button><button id="pilotNext">Next · RB</button></div><div class="row">
+ <button id="backFrame" aria-label="Previous frame">−1</button><button id="pilotPlay">Play</button><button id="forwardFrame" aria-label="Next frame">+1</button>
+ <select aria-label="Playback speed" id="pilotSpeed"><option value="1">1× speed</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select></div></div>
+ <p id="filmGuide"></p><p class="assist" id="pilotMessage"></p>
+ <p class="assist">A plays or pauses. Step through frames with the D-pad or arrow keys. Switch operators with the bumpers or [ and ].</p>
+</dialog>
+<script id="model">
+'use strict';
+const crew=[{"name": "VEGA", "power": "Quickdraw", "talents": [["Fast cycle", "2s faster Quickdraw"], ["Trail runner", "+6% running speed"], ["Hail of lead", "+12% active damage"], ["Eagle eye", "+8% headshot damage"], ["Long fuse", "+1s Quickdraw duration"], ["Fleet feet", "Evade recharges 12% faster"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Fast draw", "66% shot interval instead of 78%. Lasts 2s less."], ["Long draw", "90% shot interval instead of 78%. Lasts 2s longer."]], "path": {"power": "Crossfire", "effect": "Fan shots into up to 3 enemies ahead. 26 m cone. Aim between targets.", "choices": [["Four count", "Land gun hits \u00d74"], ["Off hand", "Hit with a different gun"], ["Speed loader", "Load 30% of your magazine"], ["Clear lane", "Stun nearby foes within 5 m"], ["Dead center", "Land a gun crit \u2192 Refresh dash"], ["Cover sprint", "Dash \u2192 Gain 8% max HP as shield"], ["Crossfire", "Fan shots into up to 3 enemies ahead. 26 m cone. Aim between targets."], ["Needle burst", "Converge three shots on one foe. Aim within 28 m. Sights boost the burst."]], "suggest": [13, 11546], "summary": ["Fan shots at three foes", "Focus one target"]}, "signature": ["Fast hands", "Quickdraw returns 1.2s to Dash and 3s to Nova."], "special": [["DashCD", 1.2], ["Pulse", 3.0]]}, {"name": "MOSS", "power": "Sanctuary", "talents": [["Triage", "2s faster Sanctuary"], ["Field armor", "Take 5% less damage"], ["First response", "+15 barrier on cast"], ["Siphon", "Heal 1.5% HP per kill"], ["Stabilize", "+1s Sanctuary duration"], ["Last refuge", "Heal +10 shield (50% HP cap)"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Hard shell", "32% HP barrier. Regen drops to 3.5% HP/s."], ["Open air", "No barrier. Regen rises to 11% HP/s."]], "path": {"power": "Canopy", "effect": "Heal 10% HP and stun a 5 m circle. Break close pressure before regrouping.", "choices": [["Thick bark", "Hit while shielded \u00d72"], ["New growth", "Cast a spell"], ["Safe haven", "Clear 3 hostile bolts within 6 m"], ["Rainwater", "Recover 16 mana"], ["Fresh leaves", "Finish a reload \u2192 Gain 8% max HP as shield"], ["Transplant", "Dash \u2192 Cut heal recovery by 4s"], ["Canopy", "Heal 10% HP and stun a 5 m circle. Break close pressure before regrouping."], ["Orchard", "Plant a healing circle for 3 seconds. Stay within 4 m for four pulses of 4% HP."]], "suggest": [22, 11537], "summary": ["Heal and stun immediately", "Plant a healing field"]}, "signature": ["Nursery", "Sanctuary restores 16 mana and 2.5s of pet recovery."], "special": [["Mana", 16.0], ["Pet", 2.5]]}, {"name": "LUX", "power": "Singularity", "talents": [["Resonance", "2s faster Singularity"], ["Wide orbit", "+12% pull radius"], ["Crush", "+25% gravity damage"], ["Null field", "+0.6s stun duration"], ["Black star", "Kills restore 0.6s to power"], ["Shatter", "+12% versus stunned foes"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Pinpoint", "30% more impact damage. 25% smaller radius."], ["Wide orbit", "28% larger radius. 35% less impact damage."]], "path": {"power": "Gravity lens", "effect": "Detonate a 5 m field on an aimed foe. Hits up to 5 visible targets within 24 m.", "choices": [["Suspension", "Shoot a stunned foe"], ["Fine focus", "Land a gun crit"], ["Solar flare", "Burn nearby foes within 6 m"], ["Refraction", "Cut longest spell timer by 2s"], ["Close orbit", "Hit within 8 m \u2192 Evade for 0.4s"], ["Redshift", "Hit beyond 8 m \u2192 Recover 16 mana"], ["Gravity lens", "Detonate a 5 m field on an aimed foe. Hits up to 5 visible targets within 24 m."], ["Twin snare", "Pin two foes and expose them to fire. Aim within 22 m. Deal +18% for 3 seconds."]], "suggest": [13, 11546], "summary": ["Blast a group", "Expose a pair"]}, "signature": ["Accretion", "Singularity returns 2.5s to Nova and restores 20% of a magazine."], "special": [["Pulse", 2.5], ["Load", 0.2]]}, {"name": "FLINT", "power": "Firestorm", "talents": [["Pilot light", "2s faster Firestorm"], ["Searing touch", "+15% damage vs burning"], ["Afterburn", "+1s burn duration"], ["Incinerate", "+20% burn damage"], ["Hot streak", "+1s incendiary rounds"], ["Furnace", "Kills restore 1s to power"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Flash fire", "25% stronger burns. Lose 2s of incendiary rounds."], ["Slow burn", "2s more incendiary rounds. 20% weaker burns."]], "path": {"power": "Kiln door", "effect": "Set a 9 m cone alight for 2.1 seconds. Scorch up to 6 foes. Bosses take one hit.", "choices": [["Fire walker", "Shoot a burning foe \u00d72"], ["Bellows", "Finish a reload"], ["Back blast", "Stun nearby foes within 5 m"], ["Stoke", "Cut Nova recovery by 3s"], ["Hot hands", "Shoot a burning foe \u2192 Load 30% of your magazine"], ["Quench", "Use your heal \u2192 Refresh dash"], ["Kiln door", "Set a 9 m cone alight for 2.1 seconds. Scorch up to 6 foes. Bosses take one hit."], ["Firebreak", "Burn enemies crossing a line for 3s. Aim within 15 m. Hits up to 6 foes."]], "suggest": [13, 11546], "summary": ["Ignite a cone", "Trap a crossing"]}, "signature": ["Hot reload", "Firestorm returns 1.5s to both spells and restores 25% of a magazine."], "special": [["Pair", 1.5], ["Load", 0.25]]}, {"name": "NYX", "power": "Phase step", "talents": [["Displace", "2s faster Phase step"], ["Echo", "+1s mark duration"], ["Assassinate", "+12% vs marked foes"], ["Afterimage", "+0.2s protection"], ["Heartseeker", "Mark targets 2m farther"], ["Slipstream", "+1s stun on phase step"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Stand ground", "Mark for 3s longer. No dash on cast."], ["Long stride", "25% faster dash. Marks last 2s less."]], "path": {"power": "Slip veil", "effect": "Break binds and evade hits for 0.6s. Time the second step through a hazard.", "choices": [["Shadow tag", "Shoot a phase mark"], ["Double step", "Dash"], ["Smokescreen", "Clear 3 hostile bolts within 6 m"], ["Escape route", "Gain sprint speed for 3s"], ["Nightfall", "Hit within 8 m \u2192 Cut longest spell timer by 2s"], ["Ghost shot", "Hit from the air \u2192 Load 30% of your magazine"], ["Slip veil", "Break binds and evade hits for 0.6s. Time the second step through a hazard."], ["Mirror", "Leave a decoy to draw two attacks. Move 4 m away. The decoy lasts 4 seconds."]], "suggest": [13, 11546], "summary": ["Break binds and evade", "Leave a decoy"]}, "signature": ["Slipstream", "Phase step grants a 10% shield and restores 15 mana."], "special": [["Guard", 0.1], ["Mana", 15.0]]}, {"name": "SOL", "power": "Sun swarm", "talents": [["Radiance", "2s faster Sun swarm"], ["Accelerator", "12% faster swarm attacks"], ["Flare", "+20% swarm damage"], ["Coronal loop", "+1s swarm duration"], ["Reflector", "+8 shield per swarm hit"], ["Horizon", "+4m target acquisition"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Close escort", "20% shorter shot interval. Lose 6m of range."], ["High orbit", "Gain 8m of range. 20% longer shot interval."]], "path": {"power": "Binary star", "effect": "Sear the 2 nearest enemies within 18 m. Strike and briefly stun both flanks.", "choices": [["Dawn", "Hit within 8 m \u00d72"], ["Dusk", "Hit beyond 8 m \u00d72"], ["Photosphere", "Gain 8% max HP as shield"], ["Fusion", "Recover 16 mana"], ["Zenith", "Land a gun crit \u2192 Cut Nova recovery by 3s"], ["Low sun", "Cast a spell \u2192 Restore 7% max HP"], ["Binary star", "Sear the 2 nearest enemies within 18 m. Strike and briefly stun both flanks."], ["Sun cross", "Cross two beams at the aimed enemy. Aim within 22 m. Hits up to 5 foes once."]], "suggest": [13, 11546], "summary": ["Stun both flanks", "Strike two lanes"]}, "signature": ["Sundial", "Sun swarm returns 2s to both spells and 1s to Dash."], "special": [["Pair", 2.0], ["DashCD", 1.0]]}, {"name": "ROOK", "power": "Aegis net", "talents": [["Cold boot", "2s faster Aegis net"], ["Broadband", "+1m intercept radius"], ["Capacitor", "+12 barrier on cast"], ["Refraction", "+25% returned bolt damage"], ["Long watch", "+1s defense duration"], ["Recovery", "+4 shield per interception"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Hard return", "50% more reflected damage. 25% smaller net."], ["Wide net", "30% larger net. 35% less reflected damage."]], "path": {"power": "Breakwater", "effect": "Clear 4 bolts at 8 m and gain a shield. Gain 7% of max HP. Cannot erase beams.", "choices": [["Catch", "Net catches a bolt"], ["Steady hand", "Hit while aiming \u00d73"], ["Quick repair", "Cut heal recovery by 4s"], ["Hold ground", "Stun nearby foes within 5 m"], ["Turnabout", "Hit while shielded \u2192 Load 30% of your magazine"], ["Break ranks", "Dash \u2192 Evade for 0.4s"], ["Breakwater", "Clear 4 bolts at 8 m and gain a shield. Gain 7% of max HP. Cannot erase beams."], ["Return fire", "Reflect one bolt or fire a net charge. Catch within 10 m. Aim after a net catch."]], "suggest": [14, 11545], "summary": ["Clear bolts and raise shield", "Reflect a shot"]}, "signature": ["Interlock", "Aegis net restores 6% health and 20% of a magazine."], "special": [["Mend", 0.06], ["Load", 0.2]]}, {"name": "IRIS", "power": "Tidal well", "talents": [["Afterglow", "2s faster Tidal well"], ["Event tide", "+2m capture radius"], ["Compression", "+20% pulse damage"], ["Redshift", "+12% gun damage in well"], ["Time bend", "+1s field duration"], ["Aftershock", "Final pulse stuns for +0.5s"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Deep well", "40% more pulse damage. 30% smaller radius."], ["Undertow", "25% larger radius. 30% less pulse damage."]], "path": {"power": "Undertow", "effect": "Strike up to 5 foes near your last well. 7 m from the well. Keep it in sight.", "choices": [["Rip current", "Hit a foe in the well"], ["Flow state", "Cast while moving"], ["Whitewater", "Break bind and evade for 0.35s"], ["Heat vent", "Burn nearby foes within 6 m"], ["Spring tide", "Hit while aiming \u2192 Recover 16 mana"], ["Riptide", "Finish a reload \u2192 Refresh dash"], ["Undertow", "Strike up to 5 foes near your last well. 7 m from the well. Keep it in sight."], ["Sluice", "Pull nearby foes toward the well. Keep the well in view. Hits up to 4 foes."]], "suggest": [13, 11546], "summary": ["Detonate the well", "Sweep from the well"]}, "signature": ["Backwash", "Tidal well returns 2s to pet recovery and 1.8s to both spells."], "special": [["Pet", 2.0], ["Pair", 1.8]]}, {"name": "TERN", "power": "Updraft", "talents": [["Turnaround", "2s faster Updraft"], ["Lift fins", "+55 cm/s vertical launch speed"], ["Runway", "+95 cm/s base forward speed"], ["Air rudder", "+9 points of air control"], ["Landing zone", "+0.7m base landing radius"], ["Aftershock", "+0.15s base landing stun"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Resupply", "Trade landing stun for 30% of a mag and 10 mana."], ["Thunderhead", "2x stun, 25% wider ring. 25% less forward speed."]], "path": {"power": "Downwash", "effect": "Stun and hit up to 5 enemies within 9 m. An airborne burst without a second launch.", "choices": [["Strafing run", "Hit from the air"], ["Cloudburst", "Cast in the air"], ["Wing shield", "Gain 8% max HP as shield"], ["Lift reserve", "Refresh dash"], ["Skim", "Hit within 8 m \u2192 Cut longest spell timer by 2s"], ["High wind", "Hit beyond 8 m \u2192 Gain sprint speed for 3s"], ["Downwash", "Stun and hit up to 5 enemies within 9 m. An airborne burst without a second launch."], ["Tailwind", "Launch forward and ride the air. Steer with movement. Glide for 1.6 seconds."]], "suggest": [14, 11545], "summary": ["Stun foes below", "Extend a glide"]}, "signature": ["Cloudburst", "Updraft returns 3s to Nova and restores 12 mana."], "special": [["Pulse", 3.0], ["Mana", 12.0]]}, {"name": "BRIAR", "power": "Field Kite", "talents": [["Rewire", "2s faster Field Kite"], ["Long tether", "+2m deployment range"], ["Canopy", "+0.8m support radius"], ["Bulwark", "+1% max HP shield per pulse"], ["Reserve cell", "+1s duration. Pulse 5 at rank 2."], ["Conduit", "+2 mana per pulse"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Shelter", "Double shield pulses. No mana pulses."], ["Shock line", "Trade shield for a 0.45s stun on non-bosses."]], "path": {"power": "Root signal", "effect": "Kite site stuns foes. Recover 14 mana. 7 m around the deployment. Keep line of sight.", "choices": [["Graft", "Receive a kite pulse"], ["Cross-pollinate", "Hit while linked \u00d72"], ["Sapling", "Restore 7% max HP"], ["Thorn wall", "Clear 3 hostile bolts within 6 m"], ["Nourish", "Cast a spell \u2192 Gain 8% max HP as shield"], ["Trail seed", "Hit from the air \u2192 Recover 16 mana"], ["Root signal", "Kite site stuns foes. Recover 14 mana. 7 m around the deployment. Keep line of sight."], ["Tripwire", "Kite line intercepts up to 5 bolts. Stay in sight of the kite for 3 seconds."]], "suggest": [13, 11546], "summary": ["Stun around the kite", "Guard a crossing"]}, "signature": ["Homing call", "Field Kite restores 5% health and returns 3s to pet recovery."], "special": [["Mend", 0.05], ["Pet", 3.0]]}, {"name": "LYRA", "power": "Star Loom", "talents": [["Spin up", "2s faster Star Loom"], ["Long lens", "+5m marking range"], ["Star core", "+18% base damage per strike"], ["Extra thread", "+1 distinct target"], ["Open shutter", "+0.5s to mark targets"], ["Dazzle", "+0.15s stun per target"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Needlepoint", "One target. 3 strikes at 90% each. Extra thread adds hits."], ["Constellation", "Mark 3 more foes. Double stun. Each hit deals 60%."]], "path": {"power": "Star needle", "effect": "Strike one visible foe, favoring a mark. 30 m. Favors a painted foe near your aim.", "choices": [["Stitch", "Hit a painted foe \u00d72"], ["Pinpoint", "Land a gun crit"], ["Tailwind", "Refresh dash"], ["Bright thread", "Cut longest spell timer by 2s"], ["Knot", "Hit while aiming \u2192 Load 30% of your magazine"], ["Unravel", "Dash \u2192 Recover 16 mana"], ["Star needle", "Strike one visible foe, favoring a mark. 30 m. Favors a painted foe near your aim."], ["Filament", "Mark a target and two nearby foes. Your shots deal +22% for 3 seconds."]], "suggest": [17, 11542], "summary": ["Focus a painted target", "Spread a mark"]}, "signature": ["Star chart", "Star Loom restores 18 mana and returns 1s to both spells."], "special": [["Mana", 18.0], ["Pair", 1.0]]}, {"name": "BERYL", "power": "Ward Bell", "talents": [["Retune", "2s faster Ward Bell"], ["Wide bell", "+0.45m guard and +1m wave radius"], ["Amplifier", "+18% base damage per bolt"], ["Deep chamber", "+2 hostile bolts held"], ["Sustain", "+1s until the bell releases"], ["Echo shock", "+0.2s stun on release"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Shelter chime", "Trade damage for 3.5% HP as shield per bolt. Cap 40%."], ["Thunderclap", "Hold 3 more bolts. Deal 40% more damage per bolt."]], "path": {"power": "Carom", "effect": "Ring a 6 m shockwave at the bell site. Up to 5 visible foes. Does not spend stored bolts.", "choices": [["Strike plate", "Bell catches a bolt"], ["Hold fast", "Hit while stationary \u00d73"], ["Shelter", "Gain 8% max HP as shield"], ["Alarm", "Cut Nova recovery by 3s"], ["Steady beat", "Finish a reload \u2192 Restore 7% max HP"], ["Overtone", "Cast Nova \u2192 Cut longest spell timer by 2s"], ["Carom", "Ring a 6 m shockwave at the bell site. Up to 5 visible foes. Does not spend stored bolts."], ["Bell lance", "Strike one target with a focused bolt. A stored charge powers up the shot."]], "suggest": [26, 11533], "summary": ["Echo a shockwave", "Spend a stored bolt"]}, "signature": ["Tolling", "Ward Bell returns 2s to Heal and 3s to Nova."], "special": [["Heal", 2.0], ["Pulse", 3.0]]}, {"name": "ECHO", "power": "Backtrace", "talents": [["Wind back", "2s faster Backtrace"], ["Long exposure", "+4m replay reach"], ["Overprint", "+15% base damage per shot"], ["Extra frame", "+1 replay shot"], ["Slow motion", "+0.08s base stun per shot"], ["Safety film", "+2% HP shield on first hit"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Fast cut", "2 fewer shots. Hit 45% harder in 2.6 seconds."], ["Slow reel", "2 extra shots in 5.4s. Double stun. Deal 65% each."]], "path": {"power": "Return address", "effect": "Strike up to 4 foes near your cast point. 7 m around your departure. Keep it in sight.", "choices": [["Express", "Dash"], ["Hand off", "Hit with a different gun"], ["Overnight", "Gain sprint speed for 3s"], ["Fresh start", "Load 30% of your magazine"], ["Postmark", "Hit beyond 8 m \u2192 Recover 16 mana"], ["Forwarding", "Cast while moving \u2192 Evade for 0.4s"], ["Return address", "Strike up to 4 foes near your cast point. 7 m around your departure. Keep it in sight."], ["Safe return", "Leave a shelter where you now stand. Block 4 bolts and earn shield for each."]], "suggest": [22, 11537], "summary": ["Strike at departure", "Shelter in place"]}, "signature": ["Retrace", "Backtrace restores 35% of a magazine and returns 1s to Dash."], "special": [["Load", 0.35], ["DashCD", 1.0]]}, {"name": "FERRIS", "power": "Lodestone", "talents": [["Rewind", "2s faster Lodestone"], ["Long throw", "+3.5m first throw reach"], ["Carbide", "+17% base damage per hit"], ["Extra tooth", "+1 distinct target"], ["Magnet", "+2m reach between targets"], ["Static arc", "+0.11s base stun per hit"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Catch guard", "2 fewer targets. +40% damage. Catch for 13% shield."], ["Chain drive", "2 extra foes. 70% longer stun. Deal 75% each."]], "path": {"power": "Magnetic brake", "effect": "Erase 2 bolts and shock 2 nearby foes. 8 m around you. Prioritizes stunned enemies.", "choices": [["Spare tooth", "Shoot a stunned foe"], ["Wind up", "Finish a reload"], ["Tempered", "Gain 8% max HP as shield"], ["Sparking", "Burn nearby foes within 6 m"], ["Close fit", "Hit within 8 m \u2192 Cut heal recovery by 4s"], ["Flywheel", "Dash \u2192 Cut longest spell timer by 2s"], ["Magnetic brake", "Erase 2 bolts and shock 2 nearby foes. 8 m around you. Prioritizes stunned enemies."], ["Draw iron", "Draw 4 nearby enemies into a knot. Aim within 18 m. Bosses resist the pull."]], "suggest": [14, 11545], "summary": ["Block bolts and shock foes", "Gather a pack"]}, "signature": ["Field winding", "Lodestone grants a 9% shield and returns 3s to Nova."], "special": [["Guard", 0.09], ["Pulse", 3.0]]}, {"name": "KORA", "power": "Sunsteel", "talents": [["Draw speed", "2s faster Sunsteel"], ["Long edge", "+1.8m slash reach"], ["Tempering", "+15% base strike damage"], ["Sixth sense", "+0.09s perfect parry window"], ["Guard time", "+0.12s guard before slash"], ["Concussion", "+0.12s stun on regular foes"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["First light", "Short guard. One bolt, one foe. +70% on catch."], ["Halo sweep", "Wide slash. 5 bolts, 8 foes. 68% damage each."]], "path": {"power": "Dawn cut", "effect": "Slash one target. Double damage below 35% HP. Aim within 16 m. The strike favors wounded foes.", "choices": [["Catch fire", "Parry a bolt"], ["Close in", "Hit within 8 m \u00d72"], ["Break step", "Refresh dash"], ["Coals", "Burn nearby foes within 6 m"], ["Sword dance", "Hit with a different gun \u2192 Load 30% of your magazine"], ["Sun flare", "Cast a spell \u2192 Gain 8% max HP as shield"], ["Dawn cut", "Slash one target. Double damage below 35% HP. Aim within 16 m. The strike favors wounded foes."], ["Dayguard", "Clear bolts in front and gain shield. Face a volley within 10 m. Stops up to 5."]], "suggest": [17, 11542], "summary": ["Execute a wounded foe", "Sweep a frontal arc"]}, "signature": ["Steel spring", "Sunsteel returns 2s to Heal and restores 25% of a magazine."], "special": [["Heal", 2.0], ["Load", 0.25]]}, {"name": "VALE", "power": "Waystones", "talents": [["Quick set", "2s faster Waystones"], ["Survey", "+2m placement reach"], ["Resonator", "+15% base pulse damage"], ["Broad base", "+0.6m total lane width"], ["Parallel", "+1 target per pulse"], ["Keystone", "+2.5% max HP shield on crossing"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Courtyard", "Wide lane. 9 pulses over 7.2s at 70% damage."], ["Conduit", "Narrow. 8 hits at 105%. Mana replaces shield."]], "path": {"power": "Fault line", "effect": "Stun 4 foes. Clear 3 bolts near the lane center. Keep the site in view. Reach 6 m from center.", "choices": [["Threshold", "Cross the lane"], ["Plumb line", "Hit while stationary \u00d73"], ["Reservoir", "Recover 16 mana"], ["Vaulted", "Gain 8% max HP as shield"], ["Stonework", "Shoot a stunned foe \u2192 Cut longest spell timer by 2s"], ["Keel", "Dash \u2192 Restore 7% max HP"], ["Fault line", "Stun 4 foes. Clear 3 bolts near the lane center. Keep the site in view. Reach 6 m from center."], ["Lockgate", "Protect the middle of the stone lane. Block up to 6 bolts there for 3 seconds."]], "suggest": [13, 11546], "summary": ["Stun at lane center", "Seal the lane"]}, "signature": ["Wayfarer", "Waystones grant a 10% shield and return 1.5s to both spells."], "special": [["Guard", 0.1], ["Pair", 1.5]]}, {"name": "JUNO", "power": "Slipcut", "talents": [["Fast wind", "2s faster Slipcut"], ["Long cast", "+3m disc range"], ["Honed rim", "+14% base disc damage"], ["Wide axle", "+22cm cut radius"], ["Flywheel", "+1 maximum charge"], ["Backspin", "+4% return damage per charge"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Duelist", "Narrow disc. One foe per pass at 140% damage."], ["Wake", "Wide disc. Up to 6 foes per pass at 70% damage."]], "path": {"power": "Crosscut", "effect": "Slice across a line of up to 4 enemies. Aim within 16 m. Cut 5 m to either side.", "choices": [["Hot edge", "Charge the disc \u00d72"], ["Carve", "Dash"], ["Kickturn", "Gain sprint speed for 3s"], ["Slipstream", "Load 30% of your magazine"], ["Scrap rush", "Hit within 8 m \u2192 Restore 7% max HP"], ["Cut away", "Hit with a different gun \u2192 Cut longest spell timer by 2s"], ["Crosscut", "Slice across a line of up to 4 enemies. Aim within 16 m. Cut 5 m to either side."], ["Throwback", "Cut ahead and catch the returning blade. Aim down a 17 m lane. Four targets per pass."]], "suggest": [14, 11545], "summary": ["Cut across enemy lines", "Cast a returning blade"]}, "signature": ["Outrun", "Slipcut restores 5% health and returns 1.5s to Dash."], "special": [["Mend", 0.05], ["DashCD", 1.5]]}, {"name": "CAIRN", "power": "Tremor", "talents": [["Quick hitch", "2s faster Tremor"], ["Long bore", "+3m firing range"], ["Hot charge", "+13% base shell damage"], ["Blast cap", "+40cm blast radius"], ["Shell rack", "+1 shell and 1.6s deployment"], ["Aftershock", "+0.45s armor break"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Punch", "Tight +15% blast. Next 2 gun hits get +24%."], ["Barrage", "Wide 70% blast. Stun replaces armor break."]], "path": {"power": "Skyfall", "effect": "Lob a shell at a visible target. Aim within 24 m. Blast lands after 0.68s.", "choices": [["Spotter", "Land a mortar hit"], ["Rangefinder", "Hit while aiming \u00d72"], ["Earthwork", "Gain 8% max HP as shield"], ["Supply", "Recover 16 mana"], ["Counterfire", "Land a gun crit \u2192 Cut heal recovery by 4s"], ["Fire step", "Cast while moving \u2192 Refresh dash"], ["Skyfall", "Lob a shell at a visible target. Aim within 24 m. Blast lands after 0.68s."], ["Aftershock", "A ring stuns up to 6 foes near impact. Before impact, aim at open ground."]], "suggest": [14, 11545], "summary": ["Launch another shell", "Echo a mortar impact"]}, "signature": ["Earthsong", "Tremor grants a 9% shield and returns 2.5s to pet recovery."], "special": [["Guard", 0.09], ["Pet", 2.5]]}, {"name": "RILL", "power": "Foxfire", "talents": [["Kindle", "2s faster Foxfire"], ["Pathfinder", "+3m scout range"], ["Wildfire", "+16% base burst damage"], ["Chorus", "Divert 1 extra attack"], ["Long tail", "+0.6s before automatic return"], ["Cinders", "+0.6m burst radius"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Brushfire", "35% more damage. Returns 1 second earlier."], ["Hearthbound", "Half damage. +14% shield, 3 mana per lure."]], "path": {"power": "Cinder trail", "effect": "Burn up to 4 foes along the fox's return. Recall first. Keep the fox's last position in sight.", "choices": [["Decoy", "Divert a shot with Foxfire"], ["Wild sprint", "Dash"], ["Banked heat", "Recover 16 mana"], ["Hot heels", "Gain sprint speed for 3s"], ["Kindling", "Shoot a burning foe \u2192 Restore 7% max HP"], ["Torch relay", "Hit with a different gun \u2192 Gain 8% max HP as shield"], ["Cinder trail", "Burn up to 4 foes along the fox's return. Recall first. Keep the fox's last position in sight."], ["Foxglow", "Place a second lure after recalling Foxfire. Draw 2 attacks. A burst stuns foes nearby."]], "suggest": [13, 11546], "summary": ["Burn the return lane", "Move the distraction"]}, "signature": ["Kindle", "Foxfire restores 12 mana and 30% of a magazine."], "special": [["Mana", 12.0], ["Load", 0.3]]}, {"name": "ORRIS", "power": "Peal", "talents": [["Refrain", "2s faster Peal"], ["Overtones", "+2m finale range"], ["Brass", "+15% base chord damage"], ["Grace", "+45ms either side of a beat"], ["Round", "+1 beat before the finale"], ["Echo", "+1 finale target"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Solo", "One target at 160%. Tighter scoring window."], ["Choir", "Body hits on the full beat. +2 foes at 65%."]], "path": {"power": "Overtone", "effect": "Stun 3 in a cone and clear 2 bolts. Aim within 18 m. Each scored note adds damage.", "choices": [["Resonance", "Score a Peal note \u00d72"], ["Sight read", "Hit while aiming \u00d73"], ["Encore", "Load 30% of your magazine"], ["Interlude", "Gain 8% max HP as shield"], ["Crescendo", "Shoot a stunned foe \u2192 Cut Nova recovery by 3s"], ["Downbeat", "Land a gun crit \u2192 Cut longest spell timer by 2s"], ["Overtone", "Stun 3 in a cone and clear 2 bolts. Aim within 18 m. Each scored note adds damage."], ["Soundproof", "Turn scored notes into shield and mana. Gain 4% and 8 mana. +3% and 4 per note."]], "suggest": [17, 11542], "summary": ["Stun a cone and block bolts", "Guard with notes"]}, "signature": ["Refrain", "Peal returns 2s to both spells and 1.75s to Nova."], "special": [["Pair", 2.0], ["Pulse", 1.75]]}, {"name": "SURI", "power": "Sunprint", "talents": [["Quick exposure", "2s faster Sunprint"], ["Far sight", "+3m lens range"], ["Concentrator", "+14% base ray damage"], ["Shutter", "0.08s faster between rays"], ["Long day", "+0.8s lens duration"], ["Solar reserve", "+1 bright ray per spell"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Burning glass", "All rays deal 20% more damage to one target. No split."], ["Kaleidoscope", "One more target per ray. Each takes 70% damage."]], "path": {"power": "Daymark", "effect": "Hit up to 2 near your aim. Gain 6 mana per foe. Look within 25 m. The lens keeps firing.", "choices": [["Bearing", "Fire Sunprint rays \u00d72"], ["Charge", "Cast a spell"], ["Film advance", "Load 30% of your magazine"], ["Day watch", "Gain 8% max HP as shield"], ["Sunspot", "Land a gun crit \u2192 Cut longest spell timer by 2s"], ["Parhelion", "Cast a spell \u2192 Cut Nova recovery by 3s"], ["Daymark", "Hit up to 2 near your aim. Gain 6 mana per foe. Look within 25 m. The lens keeps firing."], ["Prism fork", "Split one beam between up to 3 foes. Aim within 26 m. Marks favor the next hit."]], "suggest": [26, 11533], "summary": ["Hit a pair and refill mana", "Chain through a mark"]}, "signature": ["Film speed", "Sunprint grants a 9% shield and restores 25% of a magazine."], "special": [["Guard", 0.09], ["Load", 0.25]]}, {"name": "KEST", "power": "Ramjet", "talents": [["Hot start", "2s faster Ramjet"], ["Long throw", "+1.5m wave range"], ["Compressor", "+14% base wave damage"], ["Tailwind", "Travel 1m less per wave"], ["Second wind", "+0.9s turbine duration"], ["Wide vanes", "+4 degrees on each side of the wave"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Overdrive", "35% more damage. Hit 2 foes and lose 3m of range."], ["Rescue", "70% damage. Gain 3% HP as shield per wave, up to 25%."]], "path": {"power": "Breakout", "effect": "Blast nearby foes. Sprint for 2.5s. Hit up to 4 foes all around you within 7 m.", "choices": [["Full power", "Hit with Ramjet waves \u00d72"], ["Takeoff", "Dash"], ["Fresh air", "Recover 16 mana"], ["Flyby", "Refresh dash"], ["Evacuation", "Hit within 8 m \u2192 Restore 7% max HP"], ["Afterburner", "Dash \u2192 Gain 8% max HP as shield"], ["Breakout", "Blast nearby foes. Sprint for 2.5s. Hit up to 4 foes all around you within 7 m."], ["Airbrake", "Brake and blast up to 5 enemies ahead. Use before a turn. Reach 12 m in a cone."]], "suggest": [25, 11534], "summary": ["Blast foes in every direction", "Stop and push ahead"]}, "signature": ["Crosswind", "Ramjet returns 1.2s to Dash and 3s to pet recovery."], "special": [["DashCD", 1.2], ["Pet", 3.0]]}, {"name": "ZIVA", "power": "Crosswind", "talents": [["Tailwind", "2s faster Crosswind"], ["Spar tips", "+12% base effect width"], ["Cutting edge", "+14% base pulse damage"], ["Wing beat", "9% less base time between pulses"], ["Second gust", "+1 pulse"], ["Sight line", "+0.5s to the mark on each target"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Sun thread", "31% more damage. Narrow the effect by 28%."], ["Trade wind", "37% wider effect. Deal 80% damage."]], "path": {"power": "Crosscut", "effect": "Cross two rays through 5 foes. Aim within 24 m. Mark for 3s.", "choices": [["Power hit", "Land power pulses"], ["Clean hit", "Land a gun crit"], ["Guard plate", "Gain 8% max HP as shield"], ["Light step", "Refresh dash"], ["Fresh mag", "Finish a reload \u2192 Refresh dash"], ["Quick step", "Dash \u2192 Gain 8% max HP as shield"], ["Crosscut", "Cross two rays through 5 foes. Aim within 24 m. Mark for 3s."], ["Backdraft", "Fan three lines through 5 foes. Aim within 24 m. Sprint for 2s."]], "suggest": [13, 11546], "summary": ["Cross two rays", "Spread three rays"]}, "signature": ["Slip air", "Crosswind grants 25% of a magazine and 1.3s off Dash."], "special": [["Load", 0.25], ["DashCD", 1.3]], "drive": {"Pulses": 3.0, "Targets": 4.0, "Interval": 0.54, "Charge": 0.17, "Reach": 1410.0, "Radius": 292.0, "Force": 44.0, "Hue": 1.0, "Form": "Shears", "Effect": "Expose", "Modes": ["Normal", "Focus", "Wide"], "Finish": 1.38}, "kits": ["Duelist", "#66ecff", "Sweep crossing fans. The last cut strikes down the middle.", ["Sun thread", "022441305", "121", "Keep the center of the pattern on one elite. 31% more damage. Narrow the effect by 28%."], ["Trade wind", "133550224", "212", "Catch a full pack before it fans out. 37% wider effect. Deal 80% damage."]]}, {"name": "GARR", "power": "Pile driver", "talents": [["Cold start", "2s faster Pile driver"], ["Broad die", "+12% base effect width"], ["Power stroke", "+14% base pulse damage"], ["Piston rate", "9% less base time between pulses"], ["Second anvil", "+1 pulse"], ["Deep dent", "+0.12s stun on ordinary targets"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Slag punch", "22% more damage with 17% more time between hits."], ["Fast forge", "23% faster pulses at 86% damage."]], "path": {"power": "Anvil fall", "effect": "Blast 5 foes within 5 m of impact. Aim within 24 m. Stun for 0.8s.", "choices": [["Power hit", "Land power pulses"], ["Fresh mag", "Finish a reload"], ["Wound care", "Restore 7% max HP"], ["Quick nova", "Cut Nova recovery by 3s"], ["Clean hit", "Land a gun crit \u2192 Cut Nova recovery by 3s"], ["Spell spark", "Cast a spell \u2192 Restore 7% max HP"], ["Anvil fall", "Blast 5 foes within 5 m of impact. Aim within 24 m. Stun for 0.8s."], ["Coal seam", "Pierce up to 4 foes in one line. Aim within 24 m. Burn for 2s."]], "suggest": [13, 11546], "summary": ["Detonate a field", "Pierce a lane"]}, "signature": ["Forge kick", "Pile driver grants a 9% shield and 3s off Nova."], "special": [["Guard", 0.09], ["Pulse", 3.0]], "drive": {"Pulses": 3.0, "Targets": 5.0, "Interval": 0.62, "Charge": 0.34, "Reach": 1380.0, "Radius": 546.0, "Force": 51.0, "Hue": 0.0, "Form": "Piston", "Effect": "Stagger", "Modes": ["Normal", "Heavy", "Drive"], "Finish": 1.0}, "kits": ["Breaker", "#ffad74", "Hammer an aimed site with widening shockwaves.", ["Slag punch", "022413530", "211", "Take a clear shot before committing to the slower rhythm. 22% more damage with 17% more time between hits."], ["Fast forge", "133022445", "112", "Spend the short interval firing into a moving group. 23% faster pulses at 86% damage."]]}, {"name": "IONE", "power": "Blue mercy", "talents": [["Clear water", "2s faster Blue mercy"], ["Wide pool", "+12% base effect width"], ["Undercut", "+14% base pulse damage"], ["Fast current", "9% less base time between pulses"], ["High tide", "+1 pulse"], ["Life spring", "+1% HP per pulse inside the field"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Lagoon", "37% wider effect. Deal 80% damage."], ["Safe water", "Gain 2.5% shield per pulse, up to 35%. Deal 79%."]], "path": {"power": "Rain song", "effect": "Blast 5 foes within 5 m of impact. Aim within 24 m. Heal 5% HP.", "choices": [["Power hit", "Land power pulses \u00d72"], ["Spell spark", "Cast a spell"], ["Reservoir", "Recover 16 mana"], ["Clear mind", "Break bind and evade for 0.35s"], ["Quick step", "Dash \u2192 Break bind and evade for 0.35s"], ["New grip", "Hit with a different gun \u2192 Recover 16 mana"], ["Rain song", "Blast 5 foes within 5 m of impact. Aim within 24 m. Heal 5% HP."], ["Cool front", "Fan three lines through 5 foes. Aim within 24 m. Chill for 2s."]], "suggest": [13, 11546], "summary": ["Detonate a field", "Spread three rays"]}, "signature": ["Rain check", "Blue mercy grants 15 mana and 2.5s off pet recovery."], "special": [["Mana", 15.0], ["Pet", 2.5]], "drive": {"Pulses": 4.0, "Targets": 4.0, "Interval": 0.77, "Charge": 0.21, "Reach": 910.0, "Radius": 438.0, "Force": 29.0, "Hue": 4.0, "Form": "Spring", "Effect": "Mend", "Modes": ["Normal", "Wide", "Aegis"], "Finish": 1.0}, "kits": ["Life medic", "#ceadff", "Grow a healing pool. Its pulses hit nearby foes.", ["Lagoon", "133550224", "211", "Catch a full pack before it fans out. 37% wider effect. Deal 80% damage."], ["Safe water", "135502244", "122", "Hold your ground to stack protection as the pulses land. Gain 2.5% shield per pulse, up to 35%. Deal 79%."]]}, {"name": "HEXA", "power": "Hexcast", "talents": [["Warm cell", "2s faster Hexcast"], ["Long link", "+12% base effect width"], ["Stinger", "+14% base pulse damage"], ["Buzz", "9% less base time between pulses"], ["Sixth cell", "+1 pulse"], ["Stored charge", "+1 mana per successful pulse"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Worker", "23% faster pulses at 86% damage."], ["Royal brood", "One extra pulse. 8% slower at 89% damage."]], "path": {"power": "Wax seal", "effect": "Chain a hit across 3 foes. Aim within 24 m. Mark for 3s.", "choices": [["Power hit", "Land power pulses \u00d72"], ["Steady sights", "Hit while aiming \u00d72"], ["Fresh clip", "Load 30% of your magazine"], ["Quick weave", "Cut longest spell timer by 2s"], ["First burst", "Land gun hits \u2192 Cut longest spell timer by 2s"], ["Steady sights", "Hit while aiming \u2192 Load 30% of your magazine"], ["Wax seal", "Chain a hit across 3 foes. Aim within 24 m. Mark for 3s."], ["Sting shot", "Focus a heavy shot on one foe. Aim within 24 m. Burn for 2s."]], "suggest": [13, 11546], "summary": ["Arc to neighbors", "Pick one target"]}, "signature": ["Amber resin", "Hexcast grants 15 mana and 25% of a magazine."], "special": [["Mana", 15.0], ["Load", 0.25]], "drive": {"Pulses": 5.0, "Targets": 1.0, "Interval": 0.32, "Charge": 0.17, "Reach": 1880.0, "Radius": 710.0, "Force": 39.0, "Hue": 0.0, "Form": "Comb", "Effect": "Siphon", "Modes": ["Normal", "Drive", "Long"], "Finish": 1.0}, "kits": ["Arc diver", "#ffad74", "Jump between nearby targets. A lone foe takes repeat hits.", ["Worker", "133022445", "111", "Spend the short interval firing into a moving group. 23% faster pulses at 86% damage."], ["Royal brood", "024241335", "222", "Open early to make room for the last pulse. One extra pulse. 8% slower at 89% damage."]]}, {"name": "OMAR", "power": "Brinehook", "talents": [["Fast spool", "2s faster Brinehook"], ["Open barb", "+12% base effect width"], ["Deep barb", "+14% base pulse damage"], ["Winch", "9% less base time between pulses"], ["Extra knot", "+1 pulse"], ["Heavy tackle", "+55cm pull on ordinary targets"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Long cast", "35% more range with a 12% narrower effect."], ["Short rope", "26% more damage. Lose 20% of your range."]], "path": {"power": "Dry dock", "effect": "Pull 4 foes toward impact. Aim within 24 m. Stun for 0.8s.", "choices": [["Power hit", "Land power pulses"], ["Close ranks", "Hit within 8 m \u00d72"], ["Stun wave", "Stun nearby foes within 5 m"], ["Fresh clip", "Load 30% of your magazine"], ["Spell spark", "Cast a spell \u2192 Load 30% of your magazine"], ["Close ranks", "Hit within 8 m \u2192 Stun nearby foes within 5 m"], ["Dry dock", "Pull 4 foes toward impact. Aim within 24 m. Stun for 0.8s."], ["Mooring", "Pierce up to 4 foes in one line. Aim within 24 m. Gain 8% shield."]], "suggest": [13, 11546], "summary": ["Draw foes together", "Pierce a lane"]}, "signature": ["Salvage", "Brinehook grants a 9% shield and 25% of a magazine."], "special": [["Guard", 0.09], ["Load", 0.25]], "drive": {"Pulses": 3.0, "Targets": 1.0, "Interval": 0.48, "Charge": 0.25, "Reach": 2060.0, "Radius": 195.0, "Force": 58.0, "Hue": 4.0, "Form": "Hook", "Effect": "Reel", "Modes": ["Normal", "Reach", "Point"], "Finish": 1.0}, "kits": ["Dock hunter", "#ceadff", "Latch on and drag one ordinary foe toward you.", ["Long cast", "022413530", "221", "Open the fight from the far side of the lane. 35% more range with a 12% narrower effect."], ["Short rope", "102233045", "112", "Step into close range, commit, then move out. 26% more damage. Lose 20% of your range."]]}, {"name": "SEYA", "power": "Gale crown", "talents": [["First lift", "2s faster Gale crown"], ["Wingspan", "+12% base effect width"], ["Quill edge", "+14% base pulse damage"], ["Wing speed", "9% less base time between pulses"], ["Thermal", "+1 pulse"], ["High glide", "+0.4s sprint on contact"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Soft plume", "Restore 1.5% HP per pulse. Deal 81% damage."], ["Broad wing", "37% wider effect. Deal 80% damage."]], "path": {"power": "Snap turn", "effect": "Push 4 foes away from impact. Aim within 24 m. Sprint for 2s.", "choices": [["Power hit", "Land power pulses"], ["Quick step", "Dash"], ["Light step", "Refresh dash"], ["First aid", "Cut heal recovery by 4s"], ["Fresh mag", "Finish a reload \u2192 Cut heal recovery by 4s"], ["Quick step", "Dash \u2192 Refresh dash"], ["Snap turn", "Push 4 foes away from impact. Aim within 24 m. Sprint for 2s."], ["Sea breeze", "Cross two rays through 5 foes. Aim within 24 m. Heal 5% HP."]], "suggest": [13, 11546], "summary": ["Clear the lane", "Cross two rays"]}, "signature": ["Sky draft", "Gale crown grants 1.3s off Dash and 2.5s off pet recovery."], "special": [["DashCD", 1.3], ["Pet", 2.5]], "drive": {"Pulses": 5.0, "Targets": 4.0, "Interval": 0.48, "Charge": 0.18, "Reach": 795.0, "Radius": 238.0, "Force": 33.0, "Hue": 1.0, "Form": "Orbit", "Effect": "Haste", "Modes": ["Normal", "Restore", "Wide"], "Finish": 1.0}, "kits": ["Bladedancer", "#66ecff", "Circle a moving blade around you while you run.", ["Soft plume", "135502244", "221", "Spend the first pulses moving back into cover to recover. Restore 1.5% HP per pulse. Deal 81% damage."], ["Broad wing", "133550224", "212", "Catch a full pack before it fans out. 37% wider effect. Deal 80% damage."]]}, {"name": "NOX", "power": "Blackout", "talents": [["Night air", "2s faster Blackout"], ["Black arc", "+12% base effect width"], ["Iron fangs", "+14% base pulse damage"], ["Snap", "9% less base time between pulses"], ["Long night", "+1 pulse"], ["Dark cover", "+1.5% shield per pulse, up to 35%"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Full shadow", "37% wider effect. Deal 80% damage."], ["Last claw", "22% more damage with 17% more time between hits."]], "path": {"power": "Night teeth", "effect": "Fan three lines through 5 foes. Aim within 24 m. Burn for 2s.", "choices": [["Power hit", "Land power pulses"], ["First burst", "Land gun hits \u00d72"], ["Safe circle", "Clear 3 hostile bolts within 6 m"], ["Quick dodge", "Evade for 0.4s"], ["Clean hit", "Land a gun crit \u2192 Evade for 0.4s"], ["Spell spark", "Cast a spell \u2192 Clear 3 hostile bolts within 6 m"], ["Night teeth", "Fan three lines through 5 foes. Aim within 24 m. Burn for 2s."], ["Shroud", "Blast 5 foes within 5 m of impact. Aim within 24 m. Gain 8% shield."]], "suggest": [13, 11546], "summary": ["Spread three rays", "Detonate a field"]}, "signature": ["Dusk hunt", "Blackout grants a 9% shield and 5% HP."], "special": [["Guard", 0.09], ["Mend", 0.05]], "drive": {"Pulses": 3.0, "Targets": 4.0, "Interval": 0.54, "Charge": 0.12, "Reach": 1090.0, "Radius": 320.0, "Force": 50.0, "Hue": 3.0, "Form": "Eclipse", "Effect": "Veil", "Modes": ["Normal", "Wide", "Heavy"], "Finish": 1.0}, "kits": ["Night guard", "#7dfff5", "Slash ahead and erase incoming bolts around you.", ["Full shadow", "133550224", "211", "Catch a full pack before it fans out. 37% wider effect. Deal 80% damage."], ["Last claw", "022413530", "212", "Take a clear shot before committing to the slower rhythm. 22% more damage with 17% more time between hits."]]}, {"name": "TYCHO", "power": "Rivet gun", "talents": [["First nail", "2s faster Rivet gun"], ["Wide sight", "+12% base effect width"], ["Steel core", "+14% base pulse damage"], ["Feed pawl", "9% less base time between pulses"], ["Spare stud", "+1 pulse"], ["Loose rounds", "+4% magazine per successful pulse"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Rifle rivet", "35% more range with a 12% narrower effect."], ["Ratchet", "23% faster pulses at 86% damage."]], "path": {"power": "Hot rivet", "effect": "Focus a heavy shot on one foe. Aim within 24 m. Mark for 3s.", "choices": [["Power hit", "Land power pulses \u00d72"], ["Fresh mag", "Finish a reload"], ["Hot spark", "Burn nearby foes within 6 m"], ["Reservoir", "Recover 16 mana"], ["Quick step", "Dash \u2192 Recover 16 mana"], ["New grip", "Hit with a different gun \u2192 Burn nearby foes within 6 m"], ["Hot rivet", "Focus a heavy shot on one foe. Aim within 24 m. Mark for 3s."], ["Scatter pins", "Cross two rays through 5 foes. Aim within 24 m. Refill 20% of a mag."]], "suggest": [13, 11546], "summary": ["Pick one target", "Cross two rays"]}, "signature": ["Strip feed", "Rivet gun grants 25% of a magazine and 2s off Heal."], "special": [["Load", 0.25], ["Heal", 2.0]], "drive": {"Pulses": 6.0, "Targets": 1.0, "Interval": 0.29, "Charge": 0.16, "Reach": 2470.0, "Radius": 315.0, "Force": 34.0, "Hue": 0.0, "Form": "Rivet", "Effect": "Rack", "Modes": ["Normal", "Reach", "Drive"], "Finish": 1.0}, "kits": ["Rivet ace", "#ffad74", "Lock a rivet onto the foe nearest your sights.", ["Rifle rivet", "022413530", "221", "Open the fight from the far side of the lane. 35% more range with a 12% narrower effect."], ["Ratchet", "133022445", "112", "Spend the short interval firing into a moving group. 23% faster pulses at 86% damage."]]}, {"name": "OONA", "power": "Stillwater", "talents": [["Low tide", "2s faster Stillwater"], ["Deep pool", "+12% base effect width"], ["Still heart", "+14% base pulse damage"], ["Clock shell", "9% less base time between pulses"], ["One more turn", "+1 pulse"], ["Cold brine", "+0.35s chill on ordinary targets"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Backwater", "37% wider effect. Deal 80% damage."], ["Becalmed", "One extra pulse. 8% slower at 89% damage."]], "path": {"power": "Ice shelf", "effect": "Strike 6 foes in a 7 m circle. Aim within 24 m. Chill for 2s.", "choices": [["Power hit", "Land power pulses \u00d72"], ["Running cast", "Cast while moving"], ["Quick weave", "Cut longest spell timer by 2s"], ["Guard plate", "Gain 8% max HP as shield"], ["First burst", "Land gun hits \u2192 Gain 8% max HP as shield"], ["Steady sights", "Hit while aiming \u2192 Cut longest spell timer by 2s"], ["Ice shelf", "Strike 6 foes in a 7 m circle. Aim within 24 m. Chill for 2s."], ["Soft landing", "Pull 4 foes toward impact. Aim within 24 m. Heal 5% HP."]], "suggest": [13, 11546], "summary": ["Cover a large area", "Draw foes together"]}, "signature": ["Slack water", "Stillwater grants 15 mana and 3s off Nova."], "special": [["Mana", 15.0], ["Pulse", 3.0]], "drive": {"Pulses": 4.0, "Targets": 5.0, "Interval": 0.59, "Charge": 0.31, "Reach": 1720.0, "Radius": 546.0, "Force": 38.0, "Hue": 3.0, "Form": "Still", "Effect": "Chill", "Modes": ["Normal", "Wide", "Long"], "Finish": 1.51}, "kits": ["Tide keeper", "#7dfff5", "Chill a fixed pool and collapse its center on the last hit.", ["Backwater", "133550224", "211", "Catch a full pack before it fans out. 37% wider effect. Deal 80% damage."], ["Becalmed", "024241335", "222", "Open early to make room for the last pulse. One extra pulse. 8% slower at 89% damage."]]}, {"name": "BRAX", "power": "Crash rail", "talents": [["Kickoff", "2s faster Crash rail"], ["Wide gauge", "+12% base effect width"], ["Hard horn", "+14% base pulse damage"], ["Top speed", "9% less base time between pulses"], ["Rear axle", "+1 pulse"], ["Overrun", "+55cm push on ordinary targets"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Full charge", "22% more damage with 17% more time between hits."], ["High rail", "35% more range with a 12% narrower effect."]], "path": {"power": "Cattle gate", "effect": "Push 4 foes away from impact. Aim within 24 m. Stun for 0.8s.", "choices": [["Power hit", "Land power pulses"], ["Close ranks", "Hit within 8 m \u00d72"], ["Fresh clip", "Load 30% of your magazine"], ["Break away", "Gain sprint speed for 3s"], ["Spell spark", "Cast a spell \u2192 Gain sprint speed for 3s"], ["Close ranks", "Hit within 8 m \u2192 Load 30% of your magazine"], ["Cattle gate", "Push 4 foes away from impact. Aim within 24 m. Stun for 0.8s."], ["Full bore", "Pierce up to 4 foes in one line. Aim within 24 m. Refill 20% of a mag."]], "suggest": [13, 11546], "summary": ["Clear the lane", "Pierce a lane"]}, "signature": ["Momentum", "Crash rail grants 1.3s off Dash and 3s off Nova."], "special": [["DashCD", 1.3], ["Pulse", 3.0]], "drive": {"Pulses": 4.0, "Targets": 4.0, "Interval": 0.25, "Charge": 0.16, "Reach": 1670.0, "Radius": 355.0, "Force": 56.0, "Hue": 0.0, "Form": "Rail", "Effect": "Shove", "Modes": ["Normal", "Heavy", "Reach"], "Finish": 1.0}, "kits": ["Shock driver", "#ffad74", "Drive a rolling shock front along a straight lane.", ["Full charge", "022413530", "211", "Take a clear shot before committing to the slower rhythm. 22% more damage with 17% more time between hits."], ["High rail", "022413530", "222", "Open the fight from the far side of the lane. 35% more range with a 12% narrower effect."]]}, {"name": "TALA", "power": "Frostwire", "talents": [["First spark", "2s faster Frostwire"], ["Long branch", "+12% base effect width"], ["Ice bite", "+14% base pulse damage"], ["Arc rate", "9% less base time between pulses"], ["Overcharge", "+1 pulse"], ["Permafrost", "+0.35s chill on ordinary targets"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Live wire", "Gain 3 mana per pulse. Deal 83% damage."], ["Clear ice", "31% more damage. Narrow the effect by 28%."]], "path": {"power": "Forked wire", "effect": "Chain a hit across 3 foes. Aim within 24 m. Chill for 2s.", "choices": [["Power hit", "Land power pulses"], ["Spell spark", "Cast a spell"], ["Guard plate", "Gain 8% max HP as shield"], ["Light step", "Refresh dash"], ["Fresh mag", "Finish a reload \u2192 Refresh dash"], ["Quick step", "Dash \u2192 Gain 8% max HP as shield"], ["Forked wire", "Chain a hit across 3 foes. Aim within 24 m. Chill for 2s."], ["Stored arc", "Focus a heavy shot on one foe. Aim within 24 m. Gain 14 mana."]], "suggest": [13, 11546], "summary": ["Arc to neighbors", "Pick one target"]}, "signature": ["Ice bank", "Frostwire grants 15 mana and 1.6s off both spells."], "special": [["Mana", 15.0], ["Pair", 1.6]], "drive": {"Pulses": 3.0, "Targets": 4.0, "Interval": 0.63, "Charge": 0.22, "Reach": 2060.0, "Radius": 605.0, "Force": 50.0, "Hue": 1.0, "Form": "Wire", "Effect": "Chill", "Modes": ["Normal", "Capacitor", "Focus"], "Finish": 1.0}, "kits": ["Wire runner", "#66ecff", "Chain a freezing arc from your aim into nearby foes.", ["Live wire", "024411335", "111", "Weave a spell between volleys to avoid wasting mana. Gain 3 mana per pulse. Deal 83% damage."], ["Clear ice", "022441305", "122", "Keep the center of the pattern on one elite. 31% more damage. Narrow the effect by 28%."]]}, {"name": "ORIN", "power": "Moon twins", "talents": [["Draw speed", "2s faster Moon twins"], ["Blade arc", "+12% base effect width"], ["Sharp light", "+14% base pulse damage"], ["Footwork", "9% less base time between pulses"], ["Side cut", "+1 pulse"], ["Moonlight", "+0.5s to the mark on each target"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Full moon", "22% more damage with 17% more time between hits."], ["Crescent", "23% faster pulses at 86% damage."]], "path": {"power": "Paired cut", "effect": "Cross two rays through 5 foes. Aim within 24 m. Stun for 0.8s.", "choices": [["Power hit", "Land power pulses \u00d72"], ["Clean hit", "Land a gun crit"], ["Clear mind", "Break bind and evade for 0.35s"], ["First aid", "Cut heal recovery by 4s"], ["Clean hit", "Land a gun crit \u2192 Cut heal recovery by 4s"], ["Spell spark", "Cast a spell \u2192 Break bind and evade for 0.35s"], ["Paired cut", "Cross two rays through 5 foes. Aim within 24 m. Stun for 0.8s."], ["Night light", "Strike 6 foes in a 7 m circle. Aim within 24 m. Mark for 3s."]], "suggest": [13, 11546], "summary": ["Cross two rays", "Cover a large area"]}, "signature": ["Moonrise", "Moon twins grants a 9% shield and 1.3s off Dash."], "special": [["Guard", 0.09], ["DashCD", 1.3]], "drive": {"Pulses": 4.0, "Targets": 3.0, "Interval": 0.36, "Charge": 0.17, "Reach": 1640.0, "Radius": 218.0, "Force": 48.0, "Hue": 4.0, "Form": "Twins", "Effect": "Expose", "Modes": ["Normal", "Heavy", "Drive"], "Finish": 1.0}, "kits": ["Twin marshal", "#ceadff", "Cut alternating diagonals through your point of aim.", ["Full moon", "022413530", "211", "Take a clear shot before committing to the slower rhythm. 22% more damage with 17% more time between hits."], ["Crescent", "133022445", "112", "Spend the short interval firing into a moving group. 23% faster pulses at 86% damage."]]}, {"name": "VEXA", "power": "Glasshouse", "talents": [["Anneal", "2s faster Glasshouse"], ["Tall pane", "+12% base effect width"], ["Edge chip", "+14% base pulse damage"], ["Quick set", "9% less base time between pulses"], ["Last pane", "+1 pulse"], ["Silver lining", "+2% shield on a catch, up to 35%"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Rose glass", "Gain 2.5% shield per pulse, up to 35%. Deal 79%."], ["Glass spear", "31% more damage. Narrow the effect by 28%."]], "path": {"power": "Glass rain", "effect": "Fan three lines through 5 foes. Aim within 24 m. Stun for 0.8s.", "choices": [["Power hit", "Land power pulses \u00d72"], ["Brace shot", "Hit while shielded"], ["Guard plate", "Gain 8% max HP as shield"], ["Stun wave", "Stun nearby foes within 5 m"], ["Quick step", "Dash \u2192 Stun nearby foes within 5 m"], ["New grip", "Hit with a different gun \u2192 Gain 8% max HP as shield"], ["Glass rain", "Fan three lines through 5 foes. Aim within 24 m. Stun for 0.8s."], ["Halo shield", "Strike 6 foes in a 7 m circle. Aim within 24 m. Gain 8% shield."]], "suggest": [13, 11546], "summary": ["Spread three rays", "Cover a large area"]}, "signature": ["Cut glass", "Glasshouse grants a 9% shield and 2s off Heal."], "special": [["Guard", 0.09], ["Heal", 2.0]], "drive": {"Pulses": 4.0, "Targets": 2.0, "Interval": 0.68, "Charge": 0.23, "Reach": 2120.0, "Radius": 535.0, "Force": 36.0, "Hue": 3.0, "Form": "Glass", "Effect": "Guard", "Modes": ["Normal", "Aegis", "Focus"], "Finish": 1.0}, "kits": ["Glass guard", "#7dfff5", "Catch hostile bolts and send glass shards back.", ["Rose glass", "135502244", "121", "Hold your ground to stack protection as the pulses land. Gain 2.5% shield per pulse, up to 35%. Deal 79%."], ["Glass spear", "022441305", "122", "Keep the center of the pattern on one elite. 31% more damage. Narrow the effect by 28%."]]}, {"name": "ULIX", "power": "Needler", "talents": [["Launch rail", "2s faster Needler"], ["Search cone", "+12% base effect width"], ["Long needle", "+14% base pulse damage"], ["Rotor speed", "9% less base time between pulses"], ["Aux cell", "+1 pulse"], ["Reclaim", "+1 mana per successful pulse"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Swarm cloud", "One extra pulse. 8% slower at 89% damage."], ["Close buzz", "26% more damage. Lose 20% of your range."]], "path": {"power": "Pinwheel", "effect": "Chain a hit across 3 foes. Aim within 24 m. Sprint for 2s.", "choices": [["Power hit", "Land power pulses \u00d72"], ["New grip", "Hit with a different gun"], ["Light step", "Refresh dash"], ["Reservoir", "Recover 16 mana"], ["First burst", "Land gun hits \u2192 Recover 16 mana"], ["Steady sights", "Hit while aiming \u2192 Refresh dash"], ["Pinwheel", "Chain a hit across 3 foes. Aim within 24 m. Sprint for 2s."], ["Nectar", "Focus a heavy shot on one foe. Aim within 24 m. Heal 5% HP."]], "suggest": [13, 11546], "summary": ["Arc to neighbors", "Pick one target"]}, "signature": ["Flight cell", "Needler grants 25% of a magazine and 2.5s off pet recovery."], "special": [["Load", 0.25], ["Pet", 2.5]], "drive": {"Pulses": 6.0, "Targets": 1.0, "Interval": 0.39, "Charge": 0.22, "Reach": 2180.0, "Radius": 480.0, "Force": 34.0, "Hue": 4.0, "Form": "Drone", "Effect": "Siphon", "Modes": ["Normal", "Long", "Point"], "Finish": 1.0}, "kits": ["Drone chief", "#ceadff", "Launch a hovering drone to needle exposed enemies.", ["Swarm cloud", "024241335", "221", "Open early to make room for the last pulse. One extra pulse. 8% slower at 89% damage."], ["Close buzz", "102233045", "112", "Step into close range, commit, then move out. 26% more damage. Lose 20% of your range."]]}, {"name": "ZENO", "power": "Dead reckon", "talents": [["Quick check", "2s faster Dead reckon"], ["Line width", "+12% base effect width"], ["Dead center", "+14% base pulse damage"], ["Cycle bolt", "9% less base time between pulses"], ["Spare round", "+1 pulse"], ["Paint target", "+0.5s to the mark on each target"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Keyhole", "31% more damage. Narrow the effect by 28%."], ["Sandbags", "Gain 2.5% shield per pulse, up to 35%. Deal 79%."]], "path": {"power": "Bore sight", "effect": "Focus a heavy shot on one foe. Aim within 24 m. Stun for 0.8s.", "choices": [["Power hit", "Land power pulses"], ["Far shot", "Hit beyond 8 m"], ["Fresh clip", "Load 30% of your magazine"], ["Guard plate", "Gain 8% max HP as shield"], ["Spell spark", "Cast a spell \u2192 Gain 8% max HP as shield"], ["Close ranks", "Hit within 8 m \u2192 Load 30% of your magazine"], ["Bore sight", "Focus a heavy shot on one foe. Aim within 24 m. Stun for 0.8s."], ["Recoil step", "Pierce up to 4 foes in one line. Aim within 24 m. Sprint for 2s."]], "suggest": [13, 11546], "summary": ["Pick one target", "Pierce a lane"]}, "signature": ["Range book", "Dead reckon grants 25% of a magazine and 1.6s off both spells."], "special": [["Load", 0.25], ["Pair", 1.6]], "drive": {"Pulses": 2.0, "Targets": 3.0, "Interval": 0.83, "Charge": 0.58, "Reach": 3020.0, "Radius": 114.0, "Force": 96.0, "Hue": 0.0, "Form": "Scope", "Effect": "Expose", "Modes": ["Normal", "Focus", "Aegis"], "Finish": 1.0}, "kits": ["Observer", "#ffad74", "Charge and fire piercing shots down your sights.", ["Keyhole", "022441305", "121", "Keep the center of the pattern on one elite. 31% more damage. Narrow the effect by 28%."], ["Sandbags", "135502244", "122", "Hold your ground to stack protection as the pulses land. Gain 2.5% shield per pulse, up to 35%. Deal 79%."]]}, {"name": "AMRA", "power": "Flashfall", "talents": [["Bright start", "2s faster Flashfall"], ["Flare spread", "+12% base effect width"], ["Hot core", "+14% base pulse damage"], ["Drop rate", "9% less base time between pulses"], ["Flare rack", "+1 pulse"], ["Hot ash", "+0.4s burn on ordinary targets"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Flash point", "23% faster pulses at 86% damage."], ["Fire rain", "37% wider effect. Deal 80% damage."]], "path": {"power": "Red sky", "effect": "Blast 5 foes within 5 m of impact. Aim within 24 m. Burn for 2s.", "choices": [["Power hit", "Land power pulses \u00d72"], ["Running cast", "Cast while moving"], ["Hot spark", "Burn nearby foes within 6 m"], ["Break away", "Gain sprint speed for 3s"], ["Fresh mag", "Finish a reload \u2192 Gain sprint speed for 3s"], ["Quick step", "Dash \u2192 Burn nearby foes within 6 m"], ["Red sky", "Blast 5 foes within 5 m of impact. Aim within 24 m. Burn for 2s."], ["Smoke trail", "Cross two rays through 5 foes. Aim within 24 m. Gain 8% shield."]], "suggest": [13, 11546], "summary": ["Detonate a field", "Cross two rays"]}, "signature": ["Afterburner", "Flashfall grants 1.3s off Dash and 1.6s off both spells."], "special": [["DashCD", 1.3], ["Pair", 1.6]], "drive": {"Pulses": 4.0, "Targets": 4.0, "Interval": 0.44, "Charge": 0.42, "Reach": 2170.0, "Radius": 344.0, "Force": 43.0, "Hue": 0.0, "Form": "Flare", "Effect": "Fire", "Modes": ["Normal", "Drive", "Wide"], "Finish": 1.0}, "kits": ["Flare caller", "#ffad74", "Call down a volley of burning flares around a site.", ["Flash point", "133022445", "111", "Spend the short interval firing into a moving group. 23% faster pulses at 86% damage."], ["Fire rain", "133550224", "212", "Catch a full pack before it fans out. 37% wider effect. Deal 80% damage."]]}, {"name": "IVO", "power": "Wake mines", "talents": [["Prime", "2s faster Wake mines"], ["Blast ring", "+12% base effect width"], ["Casing", "+14% base pulse damage"], ["Quick fuse", "9% less base time between pulses"], ["Spare mine", "+1 pulse"], ["Stun cap", "+0.12s stun on ordinary targets"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Depth charge", "22% more damage with 17% more time between hits."], ["Rescue kit", "Restore 1.5% HP per pulse. Deal 81% damage."]], "path": {"power": "Countermine", "effect": "Push 4 foes away from impact. Aim within 24 m. Burn for 2s.", "choices": [["Power hit", "Land power pulses"], ["Quick step", "Dash"], ["Wound care", "Restore 7% max HP"], ["Quick weave", "Cut longest spell timer by 2s"], ["Clean hit", "Land a gun crit \u2192 Cut longest spell timer by 2s"], ["Spell spark", "Cast a spell \u2192 Restore 7% max HP"], ["Countermine", "Push 4 foes away from impact. Aim within 24 m. Burn for 2s."], ["Deep net", "Pull 4 foes toward impact. Aim within 24 m. Chill for 2s."]], "suggest": [13, 11546], "summary": ["Clear the lane", "Draw foes together"]}, "signature": ["Field kit", "Wake mines grants 2.5s off pet recovery and 5% HP."], "special": [["Pet", 2.5], ["Mend", 0.05]], "drive": {"Pulses": 4.0, "Targets": 4.0, "Interval": 0.52, "Charge": 0.46, "Reach": 750.0, "Radius": 388.0, "Force": 48.0, "Hue": 4.0, "Form": "Mines", "Effect": "Stagger", "Modes": ["Normal", "Heavy", "Restore"], "Finish": 1.0}, "kits": ["Mine layer", "#ceadff", "Drop mines along your trail and blast pursuing enemies.", ["Depth charge", "022413530", "211", "Take a clear shot before committing to the slower rhythm. 22% more damage with 17% more time between hits."], ["Rescue kit", "135502244", "222", "Spend the first pulses moving back into cover to recover. Restore 1.5% HP per pulse. Deal 81% damage."]]}, {"name": "REKO", "power": "Fang mist", "talents": [["First breath", "2s faster Fang mist"], ["Spray width", "+12% base effect width"], ["Venom sac", "+14% base pulse damage"], ["Fast spray", "9% less base time between pulses"], ["Deep lung", "+1 pulse"], ["Caustic", "+0.4s burn on ordinary targets"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Long breath", "One extra pulse. 8% slower at 89% damage."], ["Fang jet", "31% more damage. Narrow the effect by 28%."]], "path": {"power": "Bitter bite", "effect": "Fan three lines through 5 foes. Aim within 24 m. Mark for 3s.", "choices": [["Power hit", "Land power pulses \u00d72"], ["First burst", "Land gun hits \u00d72"], ["Quick nova", "Cut Nova recovery by 3s"], ["First aid", "Cut heal recovery by 4s"], ["Quick step", "Dash \u2192 Cut heal recovery by 4s"], ["New grip", "Hit with a different gun \u2192 Cut Nova recovery by 3s"], ["Bitter bite", "Fan three lines through 5 foes. Aim within 24 m. Mark for 3s."], ["Fume trail", "Chain a hit across 3 foes. Aim within 24 m. Burn for 2s."]], "suggest": [13, 11546], "summary": ["Spread three rays", "Arc to neighbors"]}, "signature": ["Molting", "Fang mist grants 2s off Heal and 5% HP."], "special": [["Heal", 2.0], ["Mend", 0.05]], "drive": {"Pulses": 5.0, "Targets": 5.0, "Interval": 0.33, "Charge": 0.15, "Reach": 1110.0, "Radius": 465.0, "Force": 29.0, "Hue": 4.0, "Form": "Venom", "Effect": "Fire", "Modes": ["Normal", "Long", "Focus"], "Finish": 1.0}, "kits": ["Hive tender", "#ceadff", "Spray a growing arc of corrosive fire ahead.", ["Long breath", "024241335", "221", "Open early to make room for the last pulse. One extra pulse. 8% slower at 89% damage."], ["Fang jet", "022441305", "122", "Keep the center of the pattern on one elite. 31% more damage. Narrow the effect by 28%."]]}, {"name": "OPIA", "power": "Suncatch", "talents": [["Dawn", "2s faster Suncatch"], ["Wide dome", "+12% base effect width"], ["Sunstroke", "+14% base pulse damage"], ["Bright beat", "9% less base time between pulses"], ["Last ray", "+1 pulse"], ["Gold leaf", "+2% shield on a catch, up to 35%"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Open hand", "37% wider effect. Deal 80% damage."], ["Stored sun", "Gain 3 mana per pulse. Deal 83% damage."]], "path": {"power": "Sun dome", "effect": "Strike 6 foes in a 7 m circle. Aim within 24 m. Heal 5% HP.", "choices": [["Power hit", "Land power pulses \u00d72"], ["Brace shot", "Hit while shielded"], ["Reservoir", "Recover 16 mana"], ["Fresh clip", "Load 30% of your magazine"], ["First burst", "Land gun hits \u2192 Load 30% of your magazine"], ["Steady sights", "Hit while aiming \u2192 Recover 16 mana"], ["Sun dome", "Strike 6 foes in a 7 m circle. Aim within 24 m. Heal 5% HP."], ["Amber lance", "Pierce up to 4 foes in one line. Aim within 24 m. Gain 14 mana."]], "suggest": [13, 11546], "summary": ["Cover a large area", "Pierce a lane"]}, "signature": ["Warm cover", "Suncatch grants a 9% shield and 15 mana."], "special": [["Guard", 0.09], ["Mana", 15.0]], "drive": {"Pulses": 4.0, "Targets": 4.0, "Interval": 0.65, "Charge": 0.14, "Reach": 1260.0, "Radius": 530.0, "Force": 34.0, "Hue": 0.0, "Form": "Catch", "Effect": "Guard", "Modes": ["Normal", "Wide", "Capacitor"], "Finish": 1.0}, "kits": ["Shield hand", "#ffad74", "Capture bolts into a shield and flash nearby foes.", ["Open hand", "133550224", "211", "Catch a full pack before it fans out. 37% wider effect. Deal 80% damage."], ["Stored sun", "024411335", "112", "Weave a spell between volleys to avoid wasting mana. Gain 3 mana per pulse. Deal 83% damage."]]}, {"name": "WREN", "power": "Pierce sky", "talents": [["Skyward", "2s faster Pierce sky"], ["Broad point", "+12% base effect width"], ["Steel quill", "+14% base pulse damage"], ["Thrust rate", "9% less base time between pulses"], ["Back rank", "+1 pulse"], ["Heavy point", "+0.4s to the stun on the final hit"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Quick wing", "23% faster pulses at 86% damage."], ["Wide prongs", "37% wider effect. Deal 80% damage."]], "path": {"power": "Far wing", "effect": "Pierce up to 4 foes in one line. Aim within 24 m. Mark for 3s.", "choices": [["Power hit", "Land power pulses"], ["Steady sights", "Hit while aiming \u00d72"], ["Quick weave", "Cut longest spell timer by 2s"], ["Break away", "Gain sprint speed for 3s"], ["Spell spark", "Cast a spell \u2192 Gain sprint speed for 3s"], ["Close ranks", "Hit within 8 m \u2192 Cut longest spell timer by 2s"], ["Far wing", "Pierce up to 4 foes in one line. Aim within 24 m. Mark for 3s."], ["Fold feathers", "Pull 4 foes toward impact. Aim within 24 m. Gain 8% shield."]], "suggest": [13, 11546], "summary": ["Pierce a lane", "Draw foes together"]}, "signature": ["Wing guard", "Pierce sky grants 3s off Nova and 2.5s off pet recovery."], "special": [["Pulse", 3.0], ["Pet", 2.5]], "drive": {"Pulses": 3.0, "Targets": 4.0, "Interval": 0.36, "Charge": 0.28, "Reach": 2540.0, "Radius": 195.0, "Force": 77.0, "Hue": 1.0, "Form": "Lances", "Effect": "Break", "Modes": ["Normal", "Drive", "Wide"], "Finish": 1.0}, "kits": ["Lancer", "#66ecff", "Fire a lance to the left, center and right in turn.", ["Quick wing", "133022445", "111", "Spend the short interval firing into a moving group. 23% faster pulses at 86% damage."], ["Wide prongs", "133550224", "212", "Catch a full pack before it fans out. 37% wider effect. Deal 80% damage."]]}, {"name": "NEVE", "power": "Frost wheel", "talents": [["Free spin", "2s faster Frost wheel"], ["Blade width", "+12% base effect width"], ["Serration", "+14% base pulse damage"], ["Bearing", "9% less base time between pulses"], ["One more cut", "+1 pulse"], ["Whiteout", "+0.35s chill on ordinary targets"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Far edge", "35% more range with a 12% narrower effect."], ["Ice teeth", "22% more damage with 17% more time between hits."]], "path": {"power": "Cold return", "effect": "Cross two rays through 5 foes. Aim within 24 m. Chill for 2s.", "choices": [["Power hit", "Land power pulses \u00d72"], ["Quick step", "Dash"], ["Quick dodge", "Evade for 0.4s"], ["Guard plate", "Gain 8% max HP as shield"], ["Fresh mag", "Finish a reload \u2192 Gain 8% max HP as shield"], ["Quick step", "Dash \u2192 Evade for 0.4s"], ["Cold return", "Cross two rays through 5 foes. Aim within 24 m. Chill for 2s."], ["Skate edge", "Push 4 foes away from impact. Aim within 24 m. Refill 20% of a mag."]], "suggest": [13, 11546], "summary": ["Cross two rays", "Clear the lane"]}, "signature": ["Skate step", "Frost wheel grants 1.3s off Dash and 5% HP."], "special": [["DashCD", 1.3], ["Mend", 0.05]], "drive": {"Pulses": 4.0, "Targets": 4.0, "Interval": 0.41, "Charge": 0.21, "Reach": 1640.0, "Radius": 209.0, "Force": 54.0, "Hue": 1.0, "Form": "Saw", "Effect": "Chill", "Modes": ["Normal", "Reach", "Heavy"], "Finish": 1.0}, "kits": ["Saw pilot", "#66ecff", "Roll a freezing wheel out and back to your hand.", ["Far edge", "022413530", "221", "Open the fight from the far side of the lane. 35% more range with a 12% narrower effect."], ["Ice teeth", "022413530", "212", "Take a clear shot before committing to the slower rhythm. 22% more damage with 17% more time between hits."]]}, {"name": "DORO", "power": "Bore line", "talents": [["Wind up", "2s faster Bore line"], ["Bit size", "+12% base effect width"], ["Carbide", "+14% base pulse damage"], ["Drive belt", "9% less base time between pulses"], ["Cutting pass", "+1 pulse"], ["Bedrock", "+0.4s to the stun on the final hit"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Corkscrew", "23% faster pulses at 86% damage."], ["Hard rock", "22% more damage with 17% more time between hits."]], "path": {"power": "Slag vent", "effect": "Pierce up to 4 foes in one line. Aim within 24 m. Stun for 0.8s.", "choices": [["Power hit", "Land power pulses"], ["Fresh mag", "Finish a reload"], ["Hot spark", "Burn nearby foes within 6 m"], ["Wound care", "Restore 7% max HP"], ["Clean hit", "Land a gun crit \u2192 Restore 7% max HP"], ["Spell spark", "Cast a spell \u2192 Burn nearby foes within 6 m"], ["Slag vent", "Pierce up to 4 foes in one line. Aim within 24 m. Stun for 0.8s."], ["Stone shard", "Focus a heavy shot on one foe. Aim within 24 m. Gain 8% shield."]], "suggest": [13, 11546], "summary": ["Pierce a lane", "Pick one target"]}, "signature": ["Ore cart", "Bore line grants 25% of a magazine and 3s off Nova."], "special": [["Load", 0.25], ["Pulse", 3.0]], "drive": {"Pulses": 4.0, "Targets": 3.0, "Interval": 0.34, "Charge": 0.2, "Reach": 1510.0, "Radius": 242.0, "Force": 65.0, "Hue": 0.0, "Form": "Drill", "Effect": "Break", "Modes": ["Normal", "Drive", "Heavy"], "Finish": 1.41}, "kits": ["Bore chief", "#ffad74", "Burrow forward and burst under the far end of a lane.", ["Corkscrew", "133022445", "111", "Spend the short interval firing into a moving group. 23% faster pulses at 86% damage."], ["Hard rock", "022413530", "212", "Take a clear shot before committing to the slower rhythm. 22% more damage with 17% more time between hits."]]}, {"name": "SUKO", "power": "Red tide", "talents": [["First swell", "2s faster Red tide"], ["Wide basin", "+12% base effect width"], ["Current", "+14% base pulse damage"], ["High surf", "9% less base time between pulses"], ["Undercurrent", "+1 pulse"], ["Tidal force", "+55cm pull on ordinary targets"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Rip tide", "37% wider effect. Deal 80% damage."], ["Deep pull", "One extra pulse. 8% slower at 89% damage."]], "path": {"power": "Spring tides", "effect": "Pull 4 foes toward impact. Aim within 24 m. Gain 14 mana.", "choices": [["Power hit", "Land power pulses \u00d72"], ["Spell spark", "Cast a spell"], ["Stun wave", "Stun nearby foes within 5 m"], ["Quick nova", "Cut Nova recovery by 3s"], ["Quick step", "Dash \u2192 Cut Nova recovery by 3s"], ["New grip", "Hit with a different gun \u2192 Stun nearby foes within 5 m"], ["Spring tides", "Pull 4 foes toward impact. Aim within 24 m. Gain 14 mana."], ["Tidal fan", "Push 4 foes away from impact. Aim within 24 m. Chill for 2s."]], "suggest": [13, 11546], "summary": ["Draw foes together", "Clear the lane"]}, "signature": ["Foam crest", "Red tide grants 3s off Nova and 2s off Heal."], "special": [["Pulse", 3.0], ["Heal", 2.0]], "drive": {"Pulses": 4.0, "Targets": 5.0, "Interval": 0.49, "Charge": 0.25, "Reach": 1640.0, "Radius": 574.0, "Force": 38.0, "Hue": 3.0, "Form": "Tide", "Effect": "Reel", "Modes": ["Normal", "Wide", "Long"], "Finish": 1.31}, "kits": ["Tide anchor", "#7dfff5", "Draw enemies into a pool, then push them away.", ["Rip tide", "133550224", "211", "Catch a full pack before it fans out. 37% wider effect. Deal 80% damage."], ["Deep pull", "024241335", "222", "Open early to make room for the last pulse. One extra pulse. 8% slower at 89% damage."]]}, {"name": "JADA", "power": "Wind relay", "talents": [["Start line", "2s faster Wind relay"], ["Two lanes", "+12% base effect width"], ["Relay charge", "+14% base pulse damage"], ["Splits", "9% less base time between pulses"], ["Spare leg", "+1 pulse"], ["Second wind", "+0.4s sprint on contact"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Handoff", "26% more damage. Lose 20% of your range."], ["Mercy run", "Restore 1.5% HP per pulse. Deal 81% damage."]], "path": {"power": "Race flags", "effect": "Fan three lines through 5 foes. Aim within 24 m. Refill 20% of a mag.", "choices": [["Power hit", "Land power pulses \u00d72"], ["New grip", "Hit with a different gun"], ["Break away", "Gain sprint speed for 3s"], ["Quick weave", "Cut longest spell timer by 2s"], ["First burst", "Land gun hits \u2192 Cut longest spell timer by 2s"], ["Steady sights", "Hit while aiming \u2192 Gain sprint speed for 3s"], ["Race flags", "Fan three lines through 5 foes. Aim within 24 m. Refill 20% of a mag."], ["Short track", "Cross two rays through 5 foes. Aim within 24 m. Sprint for 2s."]], "suggest": [13, 11546], "summary": ["Spread three rays", "Cross two rays"]}, "signature": ["Tail draft", "Wind relay grants 1.3s off Dash and 2s off Heal."], "special": [["DashCD", 1.3], ["Heal", 2.0]], "drive": {"Pulses": 4.0, "Targets": 4.0, "Interval": 0.39, "Charge": 0.18, "Reach": 1920.0, "Radius": 216.0, "Force": 47.0, "Hue": 1.0, "Form": "Relay", "Effect": "Haste", "Modes": ["Normal", "Point", "Restore"], "Finish": 1.0}, "kits": ["Pathfinder", "#66ecff", "Alternate two parallel lanes. Finish across both.", ["Handoff", "102233045", "111", "Step into close range, commit, then move out. 26% more damage. Lose 20% of your range."], ["Mercy run", "135502244", "222", "Spend the first pulses moving back into cover to recover. Restore 1.5% HP per pulse. Deal 81% damage."]]}, {"name": "VOSS", "power": "Hot mirror", "talents": [["Polish", "2s faster Hot mirror"], ["Bounce reach", "+12% base effect width"], ["Mirror heat", "+14% base pulse damage"], ["Quick flash", "9% less base time between pulses"], ["Extra glint", "+1 pulse"], ["Feed tray", "+4% magazine per successful pulse"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Silver ray", "35% more range with a 12% narrower effect."], ["Needle beam", "31% more damage. Narrow the effect by 28%."]], "path": {"power": "Hot spot", "effect": "Focus a heavy shot on one foe. Aim within 24 m. Sprint for 2s.", "choices": [["Power hit", "Land power pulses"], ["Steady sights", "Hit while aiming \u00d72"], ["Fresh clip", "Load 30% of your magazine"], ["Wound care", "Restore 7% max HP"], ["Spell spark", "Cast a spell \u2192 Restore 7% max HP"], ["Close ranks", "Hit within 8 m \u2192 Load 30% of your magazine"], ["Hot spot", "Focus a heavy shot on one foe. Aim within 24 m. Sprint for 2s."], ["Keen eye", "Chain a hit across 3 foes. Aim within 24 m. Gain 14 mana."]], "suggest": [13, 11546], "summary": ["Pick one target", "Arc to neighbors"]}, "signature": ["Chrome link", "Hot mirror grants 2s off Heal and 1.6s off both spells."], "special": [["Heal", 2.0], ["Pair", 1.6]], "drive": {"Pulses": 3.0, "Targets": 3.0, "Interval": 0.58, "Charge": 0.27, "Reach": 2570.0, "Radius": 710.0, "Force": 58.0, "Hue": 0.0, "Form": "Mirror", "Effect": "Rack", "Modes": ["Normal", "Reach", "Focus"], "Finish": 1.0}, "kits": ["Mirror scout", "#ffad74", "Strike a visible foe and bank the ray off its armor.", ["Silver ray", "022413530", "221", "Open the fight from the far side of the lane. 35% more range with a 12% narrower effect."], ["Needle beam", "022441305", "122", "Keep the center of the pattern on one elite. 31% more damage. Narrow the effect by 28%."]]}, {"name": "MYRA", "power": "Crownflare", "talents": [["Bud break", "2s faster Crownflare"], ["Petal width", "+12% base effect width"], ["Bright thorn", "+14% base pulse damage"], ["Blossom rate", "9% less base time between pulses"], ["Seventh petal", "+1 pulse"], ["Sweet sap", "+1% HP on a successful pulse"]], "options": [["Tap the well", "Gain 15 mana on a successful cast."], ["Second pulse", "Heal and Nova recover 1.5s on cast."], ["Running start", "Cast at 3 m/s or faster to trim 2s off evade."], ["Brace", "Cast at rest for 7% HP as shield, up to 25%."], ["Late bloom", "One extra pulse. 8% slower at 89% damage."], ["Seed bank", "Gain 3 mana per pulse. Deal 83% damage."]], "path": {"power": "Thorn veil", "effect": "Strike 6 foes in a 7 m circle. Aim within 24 m. Burn for 2s.", "choices": [["Power hit", "Land power pulses \u00d72"], ["Clean hit", "Land a gun crit"], ["Reservoir", "Recover 16 mana"], ["Light step", "Refresh dash"], ["Fresh mag", "Finish a reload \u2192 Refresh dash"], ["Quick step", "Dash \u2192 Recover 16 mana"], ["Thorn veil", "Strike 6 foes in a 7 m circle. Aim within 24 m. Burn for 2s."], ["Royal seed", "Blast 5 foes within 5 m of impact. Aim within 24 m. Gain 14 mana."]], "suggest": [13, 11546], "summary": ["Cover a large area", "Detonate a field"]}, "signature": ["Flower bed", "Crownflare grants 5% HP and 1.6s off both spells."], "special": [["Mend", 0.05], ["Pair", 1.6]], "drive": {"Pulses": 6.0, "Targets": 4.0, "Interval": 0.39, "Charge": 0.29, "Reach": 1860.0, "Radius": 352.0, "Force": 39.0, "Hue": 3.0, "Form": "Bloom", "Effect": "Repair", "Modes": ["Normal", "Long", "Capacitor"], "Finish": 1.45}, "kits": ["Repair pilot", "#7dfff5", "Sweep petals around a site and detonate the center.", ["Late bloom", "024241335", "221", "Open early to make room for the last pulse. One extra pulse. 8% slower at 89% damage."], ["Seed bank", "024411335", "112", "Weave a spell between volleys to avoid wasting mana. Gain 3 mana per pulse. Deal 83% damage."]]}], hashes={"Hero.h": "6f7d91a345076695b30404b8d20d1f92ac31c688e4c6b243b948d66bb4ccc353", "CrewPanel.cpp": "77c5c5f249d282053480da0a4d86c1a9e8fafae44a98355880ee5d67207f1983", "CrewRules.h": "c59761533cb2f5ed100c42f05a33a38bbfc1d1e01f7e4f9dc6f1895dce08a085", "PathRules.h": "aa9d2eae898fd46bb4f1f6d6ed07c0b8800df924b8d8f16537709cf0a047f094", "PathCatalog.h": "f5b04a75d533e2df47fcdc7b1a06e2d806ca334a3dfbd2a1ccd2dfc174377300", "PathTree.h": "ddc547db62050700f0c8f039a4ce79482f305c881b9f06629cc7e0c4f15173e4", "TalentRules.h": "486b320e9c96b85f4d490c2c56180d13bc14e431906f2fad9c774938ae9cc28b", "TalentDeck.cpp": "b61e32ab300da37b6f2627325c5f72b926ea52779ec5fdaa482f7e58678232fe", "OperatorRules.h": "983f7ff7810fe0c175d44c7d4f00a5a5101838c2f7e2eb418bef7650a4609a13", "OperatorShapes.h": "f45bf5d52c244c27caa12eb51d0d199a9fd87c51ddb61536bb3ab5c8f06949c8", "OperatorData.inl": "ade5d5a26b026d0f94c133a1e7663c41faff4370170c08ae3a673f10f07a7149", "FireflyRules.h": "700f0633cdafd0b752810e6f4ff6568eeeba55dacac3c415c51a50a6421568c5", "SunprintRules.h": "37ce697b2f7ea896a5f45fd0815df8bc205db903a651ce7ba991354984fd84c5"}, sourceHash=hashes['CrewRules.h'],training={"gates": [0, 1, 2, 3, 4, 6, 8, 10, 14, 20], "routes": [[0, 3, 1, 6, 9, 4, 7, 12, 2, 10], [1, 4, 0, 7, 10, 3, 6, 13, 2, 9], [2, 5, 1, 8, 11, 4, 7, 14, 0, 10]], "lanes": ["Signature", "Safety", "Momentum"], "nodes": [["Fresh start", "Operator power restores 5 mana."], ["First aid", "Operator power heals 3% max HP."], ["Lift off", "Operator power returns 0.6s to Dash."], ["Line up", "+4% gun damage beyond 16 m."], ["Hard case", "Take 2% less damage."], ["Second wind", "Operator power takes 1s off Heal."], ["Escalation", "+5% gun damage against bosses."], ["Safeguard", "Operator power grants at least a 6% shield."], ["Wingman", "Operator power returns 1.5s to your active pet."], ["Second volley", "Operator power returns 1.75s to Nova."], ["Reserves", "+9% damage below 40% health."], ["Top off", "Operator power restores 15% of the current magazine."], ["Signature", "Your own two-part operator bonus."], ["Refuge", "Operator power grants at least a 15% shield and heals 4% max HP."], ["Aftercast", "Operator power returns 2.25s to both equipped spells."]], "cast": {"0": [["Mana", 5.0]], "1": [["Mend", 0.03]], "2": [["DashCD", 0.6]], "5": [["Heal", 1.0]], "7": [["Guard", 0.06]], "8": [["Pet", 1.5]], "9": [["Pulse", 1.75]], "11": [["Load", 0.15]], "13": [["Guard", 0.15], ["Mend", 0.04]], "14": [["Pair", 2.25]]}},pathRules={"tag": 11520, "level": [2, 8, 18, 2], "weights": [1, 3, 9], "order": [0, 3, 1, 2]};
+const Rows=3,Bound=(v,a,b)=>Math.max(a,Math.min(b,v)),budget=Shards=>1+Bound(Shards,0,8),requires=Row=>Row>=0 && Row<Rows?3*(Row+1):2147483647,cooldown=R=>22.-2.*Bound(R,0,2);
+function snap(H,r,c,shards){
+ const rank=i=>Bound(r[i]||0,0,2),pick=i=>shards>=requires(i)&&[1,2].includes(c[i])?c[i]:0;
+ const S={...{"Duration": 0.0, "ShotInterval": 0.78, "Radius": 1.0, "Hit": 1.0, "Regen": 0.085, "Dash": 0.0, "Mark": 0.0, "Range": 0.0, "Interval": 0.0, "Lift": 0.0, "Control": 0.0, "Stun": 0.0, "Mag": 0.0, "Shield": 0.0, "Mana": 0.0, "Targets": 0.0, "Shots": 0.0, "Capacity": 0.0},Cooldown:cooldown(rank(0)),Hero:H,Resource:pick(0),Stance:pick(1),Mode:pick(2)};
+ const A=S.Mode===1,B=S.Mode===2;
+ if(crew[H]?.drive){
+  const P=crew[H].drive,Mode=P.Modes[S.Mode];
+  
+    S.Range=P.Reach*(Mode=='Reach'?1.35:Mode=='Point'?.8:1.);
+    S.Radius=P.Radius*(1.+.12*rank(1))*(Mode=='Focus'?.72:Mode=='Wide'?1.37:Mode=='Reach'?.88:1.);
+    S.Hit=(1.+.14*rank(2))*(Mode=='Focus'?1.31:Mode=='Wide'?.8:Mode=='Drive'?.86:
+        Mode=='Long'?.89:Mode=='Heavy'?1.22:Mode=='Aegis'?.79:Mode=='Restore'?.81:
+        Mode=='Capacitor'?.83:Mode=='Point'?1.26:1.);
+    S.Shots=P.Pulses+rank(4)+Number(Mode=='Long');
+    S.Interval=P.Interval*(1.-.09*rank(3))*(Mode=='Drive'?.77:Mode=='Long'?1.08:Mode=='Heavy'?1.17:1.);
+    S.Duration=P.Charge+S.Interval*(S.Shots-1)+.27;
+    S.Targets=P.Targets;
+    S.Capacity=['Eclipse','Glass','Catch'].includes(P.Form)?Bound(S.Shots+1,3,7):0;
+    S.Stun=P.Effect=='Stagger'?.32+.12*rank(5):P.Effect=='Break'?.6+.4*rank(5):0.;
+    S.Mark=P.Effect=='Expose'?1.4+.5*rank(5):0.;
+    S.Control=P.Effect=='Chill'?1.25+.35*rank(5):P.Effect=='Fire'?1.4+.4*rank(5):0.;
+    S.Dash=P.Effect=='Reel'||P.Effect=='Shove'?130.+55.*rank(5):0.;
+    S.Regen=P.Effect=='Mend'?.026+.01*rank(5):P.Effect=='Repair'?.012+.01*rank(5):0.;
+    S.Shield=P.Effect=='Guard'?.035+.02*rank(5):P.Effect=='Veil'?.015*(1+rank(5)):0.;
+    S.Mana=P.Effect=='Siphon'?2.+rank(5):0.;
+    S.Mag=P.Effect=='Rack'?.05+.04*rank(5):0.;
+    S.Lift=P.Effect=='Haste'?.75+.4*rank(5):0.;
+  return S;
+ }
+ switch(H){
+            case 0:
+                S.Duration=6.+rank(4)+(A?-2.:B?2.:0.);
+                S.ShotInterval=A?.66:B?.90:.78;
+                break;
+            case 1:
+                S.Duration=7.+rank(4);
+                S.Shield=A?.32+.02*rank(2):0.;
+                S.Regen=A?.035:B?.11+.005*rank(2):.085;
+                break;
+            case 2:
+                S.Radius=A?.75:B?1.28:1.;
+                S.Hit=A?1.30:B?.65:1.;
+                break;
+            case 3:
+                S.Duration=7.+rank(4)+(A?-2.:B?2.:0.);
+                S.Hit=A?1.25:B?.80:1.;
+                break;
+            case 4:
+                S.Dash=A?0.:B?3550.:2840.;
+                S.Mark=(A?8.:B?3.:5.)+rank(1);
+                break;
+            case 5:
+                S.Duration=8.+rank(3);
+                S.Range=2200.+400.*rank(5)+(A?-600.:B?800.:0.);
+                S.Interval=.56*(1-.12*rank(1))*(A?.8:B?1.2:1.);
+                break;
+            case 6:
+                S.Duration=7.+rank(4);
+                S.Radius=A?.75:B?1.30:1.;
+                S.Hit=A?1.50:B?.65:1.;
+                break;
+            case 7:
+                S.Duration=5.+rank(4);
+                S.Radius=A?.70:B?1.25:1.;
+                S.Hit=A?1.40:B?.70:1.;
+                break;
+            case 8:
+                S.Lift=740.+55.*rank(1);
+                S.Dash=(880.+95.*rank(2))*(B?.75:1.);
+                S.Control=.62+.09*rank(3);
+                S.Radius=(440.+70.*rank(4))*(B?1.25:1.);
+                S.Stun=(.55+.15*rank(5))*(A?0.:B?2.:1.);
+                S.Mag=A?.30+.05*rank(4):0.;
+                S.Mana=A?10.+2.*rank(5):0.;
+                break;
+            case 9:
+                S.Range=1000.+200.*rank(1);
+                S.Radius=540.+80.*rank(2);
+                S.Duration=8.+rank(4);
+                S.Interval=2.;
+                S.Shield=A?.09+.02*rank(3)+.005*rank(5):B?0.:.045+.01*rank(3);
+                S.Mana=A?0.:6.+2.*rank(5);
+                S.Stun=B?.45+.05*rank(3):0.;
+                break;
+            case 10:
+                S.Range=3400.+500.*rank(1);
+                S.Hit=(1.+.18*rank(2))*(A?.90:B?.60:1.);
+                S.Targets=A?1:(B?7:4)+rank(3);
+                S.Shots=A?3+rank(3):1;
+                S.Duration=6.+.5*rank(4);
+                S.Stun=(.35+.15*rank(5))*(B?2.:1.);
+                break;
+            case 12:
+                S.Range=2600.+400.*rank(1);
+                S.Hit=(1.+.15*rank(2))*(A?1.45:B?.65:1.);
+                S.Shots=(A?3:B?7:5)+rank(3);
+                S.Duration=A?2.6:B?5.4:4.;
+                S.Interval=A?.44:.47;
+                S.Stun=(.15+.08*rank(4))*(B?2.:1.);
+                S.Shield=.03+.02*rank(5);
+                break;
+            case 13:
+                S.Range=2300.+350.*rank(1);
+                S.Hit=(1.+.17*rank(2))*(A?1.4:B?.75:1.);
+                S.Targets=(A?2:B?6:4)+rank(3);
+                S.Radius=1100.+200.*rank(4);
+                S.Stun=(.32+.11*rank(5))*(B?1.7:1.);
+                S.Shield=A?.13:0.;
+                S.Duration=5.6;
+                break;
+            case 14:
+                S.Range=1080.+180.*rank(1);
+                S.Hit=1.+.15*rank(2);
+                S.Mark=.31+.09*rank(3);
+                S.Duration=(A?.82:B?2.4:1.8)+.12*rank(4);
+                S.Stun=.32+.12*rank(5);
+                S.Targets=A?1:B?8:5;
+                S.Capacity=A?1:B?5:3;
+                S.Radius=A?30.:B?81.:56.;
+                break;
+            case 15:
+                S.Range=1350.+200.*rank(1);
+                S.Hit=(1.+.15*rank(2))*(A?.7:B?1.05:1.);
+                S.Radius=(A?275.:B?145.:190.)+30.*rank(3);
+                S.Duration=A?7.2:B?3.6:5.6;
+                S.Interval=B?.45:.8;
+                S.Shots=A?9:B?8:7;
+                S.Targets=3+rank(4);
+                S.Shield=B?0.:.10+.025*rank(5);
+                S.Mana=B?20.+5.*rank(5):0.;
+                S.Stun=.12;
+                break;
+            case 16:
+                S.Range=1800.+300.*rank(1);
+                S.Hit=(1.+.14*rank(2))*(A?1.40:B?.70:1.);
+                S.Radius=(A?90.:B?235.:135.)+22.*rank(3);
+                S.Capacity=3+rank(4);
+                S.Mark=.12+.04*rank(5);
+                S.Duration=1.60;
+                S.Targets=A?1:B?6:3;
+                break;
+            case 20:
+                S.Range=2300.+300.*rank(1);
+                S.Hit=(1.+.14*rank(2))*(A?1.20:B?.70:1.);
+                S.Interval=.88-.08*rank(3);
+                S.Duration=6.+.8*rank(4);
+                S.Capacity=2+rank(5); // Bright rays per spell
+                S.Radius=600.;
+                S.Targets=B?2:1;
+                break;
+            case 21:
+                S.Range=(A?800.:1100.)+150.*rank(1);
+                S.Hit=(1.+.14*rank(2))*(A?1.35:B?.70:1.);
+                S.Dash=800.-100.*rank(3); // Planar distance for one pressure charge
+                S.Duration=6.2+.9*rank(4);
+                S.Radius=38.+4.*rank(5);
+                S.Interval=.80;
+                S.Targets=A?2:3;
+                S.Shield=B?.03:0.;
+                break;
+            case 18:
+                S.Range=1600.+300.*rank(1);
+                S.Hit=(1.+.16*rank(2))*(A?1.35:B?.5:1.);
+                S.Capacity=4+rank(3);
+                S.Duration=5.4+.6*rank(4)-(A?1.:0.);
+                S.Radius=500.+60.*rank(5);
+                S.Targets=6;
+                S.Shield=B?.14:0.;
+                S.Mana=B?3.:0.;
+                break;
+            case 19:
+                S.Range=2100.+200.*rank(1);
+                S.Hit=(1.+.15*rank(2))*(A?1.6+.10*rank(5):B?.65:1.);
+                S.Mark=(A?.18:.26)+.045*rank(3);
+                S.Shots=4+rank(4);
+                S.Targets=A?1:(B?4:2)+rank(5);
+                S.Interval=1.4;
+                S.Duration=S.Shots*S.Interval+.9;
+                S.Radius=35.;
+                break;
+            case 17:
+                S.Range=2350.+300.*rank(1);
+                S.Hit=(1.+.13*rank(2))*(A?1.15:B?.70:1.);
+                S.Radius=(A?225.:B?410.:300.)+40.*rank(3);
+                S.Shots=3+rank(4);
+                S.Interval=1.55;
+                S.Duration=1.6*(S.Shots+1);
+                S.Targets=A?3:B?6:4;
+                S.Mark=B?0.:2.+.45*rank(5);
+                S.Control=A?.24:B?0.:.12;
+                S.Capacity=A?2:B?0:1;
+                S.Stun=B?.8+.15*rank(5):0.;
+                break;
+            case 11:
+                S.Radius=260.+45.*rank(1);
+                S.Range=950.+100.*rank(1);
+                S.Hit=A?0.:(1.+.18*rank(2))*(B?1.4:1.);
+                S.Shield=A?.035+.0075*rank(2):0.;
+                S.Capacity=5+2*rank(3)+(B?3:0);
+                S.Duration=6.+rank(4);
+                S.Stun=.6+.2*rank(5);
+                break;
+        }
+ return S;
+}
+function utility(S,Speed,ExistingShield,MaxHP){
+ const U={Mana:0,Recovery:0,DashReduction:0,Shield:0};
+ if(S.Resource==1)U.Mana=15.;
+        if(S.Resource==2)U.Recovery=1.5;
+        if(S.Stance==1 && Speed>=300)U.DashReduction=2.;
+        if(S.Stance==2 && Speed<40 && MaxHP>0)
+        {
+            const Space=.25*MaxHP-ExistingShield;
+            U.Shield=Space<=0?0:Space<.07*MaxHP?Space:.07*MaxHP;
+        }
+ return U;
+}
+// Mirror the operator page of TalentRules.h. A refund can disconnect later nodes.
+const point=i=>1<<i,has=(bits,i)=>Boolean(bits&point(i)),baseMask=4095,lastMask=28672;
+function spent(bits){
+ let total=0;
+ while(bits){bits&=bits-1;total++}
+ return total;
+}
+function ready(bits,i){
+ const c=i%3,adj=c===1?5:2;
+ if(i<0||i>=15)return false;
+ if(i<3)return true;
+ if(i<6)return Boolean(bits&(adj|point(c)));
+ if(i<9)return Boolean(has(bits,3+c)&&(bits&adj)||has(bits,c)&&(bits&(adj<<3)));
+ if(i<12)return Boolean(has(bits,3+c)&&(bits&((adj|point(c))<<6)));
+ return has(bits,c+6)&&has(bits,c+9)&&spent(bits&baseMask)>=7&&!(bits&lastMask&~point(i));
+}
+function clean(bits,allowance){
+ if(bits<0||bits>32767)return 0;
+ let out=0;
+ for(let i=0;i<15&&allowance>0;i++)if(has(bits,i)&&ready(out,i)){out|=point(i);allowance--}
+ return out;
+}
+const trainBudget=n=>training.gates.filter(k=>n>=k).length;
+const recipe=(k,points)=>training.routes[k].slice(0,points).reduce((bits,i)=>bits|point(i),0);
+function activeBoard(plan,n){
+ const limit=trainBudget(n);
+ return plan.lane>=0?recipe(plan.lane,limit):clean(plan.bits,limit);
+}
+function routeTo(current,i,allowance){
+ if(i<0||i>=15||allowance<0||allowance>10||clean(current,allowance)!==current)return null;
+ if(has(current,i)){
+  const bits=clean(current&~point(i),10);
+  return {bits,added:0,removed:spent(current^bits),fits:true};
+ }
+ // Enumerate the missing base nodes in game order to preserve ties.
+ const must=(i>=12?current&baseMask:current)|point(i),free=baseMask&~must,preferred=recipe(i%3,10);
+ let bits=0,need=16,score=-1;
+ for(let add=0;;add=(add-free)&free){
+  const trial=must|add,n=spent(trial),rank=spent(trial&preferred);
+  if((n<need||n===need&&rank>score)&&clean(trial,15)===trial){
+   bits=trial;need=n;score=rank;
+   if(!add)break;
+  }
+  if(add===free)break;
+ }
+ return {bits,added:spent(bits&~current),removed:spent(current&~bits),fits:Boolean(bits&&need<=allowance)};
+}
+const trainingNode=(h,i)=>i===12?crew[h].signature:training.nodes[i];
+function trainingGains(h,bits){
+ const out={};
+ for(let i=0;i<15;i++)if(has(bits,i)){
+  for(const [kind,v] of (i===12?crew[h].special:training.cast[i]||[])){
+   out[kind]=kind==='Guard'?Math.max(v,out[kind]||0):v+(out[kind]||0);
+  }
+ }
+ return out;
+}
+function castShield(h,s,r,hp,shield,u,g){
+ const base=h===1?(s.Mode?s.Shield*hp:55+15*r[2]):h===6?44+12*r[2]:0;
+ return Math.max(shield+u.Shield,base,(g.Guard||0)*hp);
+}
+// Each purchase order is a legal build at every prefix, starting with one shard-free point.
+const plans=[
+ ['Assault','#ffba71','Reload instantly and accelerate fire. Start with an empty magazine.',
+  ['Flash volley','020241334','111','Refill a slow weapon and spend the short window on a marked elite.'],
+  ['Long pursuit','113505242','212','Sprint between packs. The longer power favors repeated target changes.']],
+ ['Medic','#8de8a6','Restore HP over time. A starting barrier can cover the first incoming hit.',
+  ['Hold the door','022441305','221','Brace in place and take the opening hit behind a barrier.'],
+  ['Field medic','102243415','112','Move between cover while healing. Your barrier talent becomes stronger regeneration.']],
+ ['Gravity','#cab3ff','Pull visible targets into a cluster. Bosses resist displacement and stun.',
+  ['Crush elites','022413350','121','Group tightly packed targets for maximum impact and follow with a shotgun.'],
+  ['Crowd control','113350524','212','Cover more ground. Stun a broad front and exploit Shatter with automatic fire.']],
+ ['Incendiary','#ff966c','Ignite nearby enemies and fire incendiary rounds. Burn ticks every 0.42 seconds.',
+  ['Hot opening','133022551','121','Raise burn damage first. Cast near a wave and follow up with fireballs.'],
+  ['Long burn','024413552','212','Extend the incendiary window and reclaim power time on kills.']],
+ ['Flanker','#77cdff','Refill the magazine and mark visible targets. Dash unless you choose Stand ground.',
+  ['Overwatch','102214430','121','Hold a sightline. Mark more distant enemies for longer and spend the refill.'],
+  ['Slip past','133550224','212','Use the longer dash to escape. Prioritize protection and interrupt time.']],
+ ['Drone gunner','#ffe178','Orbiting drones attack the nearest visible target. Three beams deal one hit together.',
+  ['Close escort','110224433','211','Keep targets close to land frequent hits and rebuild shield.'],
+  ['Long patrol','135502231','122','Take a distant position. Extend reach and duration to keep targets in range.']],
+ ['Interceptor','#72efd8','Absorb incoming bolts. Return fire when a visible threat is available.',
+  ['Counterfire','133502245','121','Stand near a firing lane and turn each intercepted bolt into heavier damage.'],
+  ['Wide screen','110243554','212','Advance behind a broad net. Recover shield from intercepted bolts.']],
+ ['Controller','#ffa1d6','Place a gravity well ahead. Shoot captured enemies before its final triple pulse.',
+  ['Deep impact','022441335','121','Center the field on a choke point. Stack pulse damage with follow-up shots.'],
+  ['Crowd sweep','113350524','212','Catch a wider front and exploit the final stun to relocate.']],
+ ['Aerial scout','#88daff','Launch from solid ground. Air control helps place the landing effect.',
+  ['Quick supply','024413552','111','Land to refill ammunition and mana. Landing talents become supply upgrades.'],
+  ['Shock landing','135502244','212','Steer above an advancing group and land in its center. Boss stun is reduced.']],
+ ['Support pilot','#b6e486','Deploy a support kite. Stay linked for pulses every 2 seconds. Shield caps at 25% HP.',
+  ['Safe haven','024413355','221','Place the kite near cover. Shield pulses replace mana. Reserve cell rank 2 adds a pulse.'],
+  ['Tripwire','024413352','112','Place the kite at a choke. Stun ordinary enemies and stay linked for mana.']],
+ ['Sky spotter','#ff8dcd','Paint foes with gun hits. Keep marks visible when the volley falls. You have 1.5s to regain sight.',
+  ['Boss thread','102332045','211','Paint a tough target first. Keep a clear angle for the concentrated volley.'],
+  ['Crowd weave','133550244','122','Sweep a group, then use the longer stun to relocate. Each extra thread adds a mark.']],
+ ['Shield keeper','#ffc166','Place a guard ahead. A full bell or the end of its lifetime releases a wave if it caught any bolts.',
+  ['Shelter','102233145','121','Stand still at cast to brace. Catch bolts to rebuild shield after incoming fire.'],
+  ['Counterstrike','102332550','212','Face a firing lane. Extra capacity and stronger bolts reward a dense incoming volley.']],
+ ['Temporal courier','#35f2e1','Record gun contacts as you move. Backtrace replays the preceding four seconds against visible foes.',
+  ['Burst replay','022410355','211','Track an elite, cast, then flank as your short replay opens fire.'],
+  ['Crossfire','133024450','122','Tag a group before casting for a longer stun window. Use the time to set up a spell.']],
+ ['Magnetic mechanic','#79f7c8','Cast at a visible target. The saw jumps between distinct foes. Stay near its return path to catch it.',
+  ['Catch guard','102240355','121','Trade two contacts for hard hits and a shield. Keep a clear return lane.'],
+  ['Crowd sweep','133550244','212','Reach a distant pack and chain longer stuns through it. Dash to follow up.']],
+ ['Sunsteel duelist','#ffcf55','Face incoming bolts. Parry early for a perfect catch, then aim the returning slash. No catch still gives a basic slash.',
+  ['First light','102233045','211','Track an injured elite. Catch a bolt, slash, then use Dawn cut. Switch guns to refill.'],
+  ['Halo sweep','024413355','122','Hit twice up close to ready Dawn cut, scorch nearby enemies, then cast for shield.']],
+ ['Field architect','#62ffe0','Set two stones across a clear chokepoint. Walk through the link once for a shield, or mana with Conduit.',
+  ['Courtyard','133024450','121','Cross the wide lane. Release Fault line for a stun, then shoot a stunned foe to speed a spell.'],
+  ['Conduit','135502244','212','Hold still for three hits. Collapse the center for shield, then dash to mend.']],
+ ['Salvage skater','#ffaf54','Throw, fire into a pack and strafe. The disc returns to you along a fresh line.',
+  ['Duelist','022413550','211','Put two shots into an elite before recall. Cut across it and finish with a close hit to mend.'],
+  ['Wake','133024450','122','Dash sideways to ready Crosscut. Slice the wave, then switch guns and hit a foe to speed a spell.']],
+ ['Siege engineer','#96ffe0','Deploy on clear ground. Your mortar follows you and predicts where the pack will move.',
+  ['Punch','102240355','121','Hit with Tremor. Fire Skyfall for a guard, then land a gun crit to trim your heal cooldown.'],
+  ['Barrage','133550244','212','Aim for two hits. Fire Skyfall to regain mana, then cast on the move to hasten your next dash.']],
+ ['Decoy runner','#ff9282','Send the fox past a firing lane. Divert shots to fuel a burst at its feet. Recall with Down / Z.',
+  ['Brushfire','102233045','211','Draw fire, recall early near a pack, then cast Cinder trail and shoot a burning foe to mend.'],
+  ['Hearthbound','133550244','122','Brace, send the fox wide and dash. Recall for shield and mana, then sprint through Cinder trail.']],
+ ['Bell keeper','#cdb0ff','Fire on the middle of each beat. Aim the finale through an open lane. Each note adds one base hit.',
+  ['Solo','102241355','121','Land two notes on an elite. Use Overtone, then shoot a stunned guard to recover Nova.'],
+  ['Choir','133550244','212','Track the rhythm with aimed body shots. Follow Overtone with a crit to speed a spell.']],
+ ['Solar surveyor','#65ead9','Gun hits trigger rays. Spells prime bright rays at +40% damage.',
+  ['Burning glass','022413530','211','Fire through an elite. After two rays use Daymark, then land a crit to recover a spell.'],
+  ['Kaleidoscope','135502244','122','Cast a spell into a group. Split bright rays across nearby targets and use Daymark for cover.']],
+ ['Turbine pilot','#ff9964','Start charged. Move or cast spells to recharge.',
+  ['Overdrive','102233045','111','Close in. Land two waves, release Breakout, then shoot a nearby foe to mend.'],
+  ['Rescue','133550244','222','Brace as you start, then dash into a wave. Use Breakout and dash again to raise a shield.']]
+];
+plans.push(...crew.slice(22).map(c=>c.kits));
+// Preserve SlipPaths' original three base-3 choices. The additional action
+// bit is meaningful only when an opening has been selected.
+function cleanPath(code,lv){
+ const {tag,level}=pathRules,alt=code>=tag?tag:0,base=code-alt;
+ if(!Number.isInteger(code)||base<0||base>=27||base%3===0||lv<level[0])return 0;
+ return alt+(lv>=level[2]?base:lv>=level[1]?base%9:base%3);
+}
+function pathPicks(code,lv){
+ const v=cleanPath(code,lv),base=v%pathRules.tag;
+ return [...pathRules.weights.map(w=>Math.floor(base/w)%3),v?(v>=pathRules.tag?2:1):0];
+}
+function editPath(code,lv,k,value){
+ const v=cleanPath(code,lv);
+ if(!pathRules.order.includes(k)||![0,1,2].includes(value)||lv<pathRules.level[k]||(k&&!v))return v;
+ if(k===3)return v%pathRules.tag+(value===2?pathRules.tag:0);
+ return cleanPath(v+(value-pathPicks(v,lv)[k])*pathRules.weights[k],lv);
+}
+function suggestedPath(h,side,lv){return cleanPath(crew[h].path.suggest[side],lv)}
+function blank(){return {order:[],choices:[0,0,0],route:0,preset:-1,lane:-1,bits:0}}
+// Existing core builds describe the standard action. Native path suggestions
+// are separate edits that preserve talents, advanced choices and training.
+function preset(h,i,prior=blank()){const p=plans[h][i+3];return {...prior,order:[...p[1]].map(Number),choices:[...p[2]].map(Number),route:i?26:13,preset:i}}
+function build(plan,n){
+ const order=plan.order.slice(0,budget(n)),r=Array(6).fill(0);
+ for(const i of order)r[i]++;
+ const choices=plan.choices.map((v,i)=>n>=requires(i)?v:0);
+ return {order,r,choices,left:budget(n)-order.length};
+}
+function open(r,i){return i<2||r[i-2]>0}
+function talent(h,i,m){
+ if(h===19&&m===1&&i===5)return '+10% base Solo damage';
+ if(h===17&&m===2&&i===5)return '+0.15s stun on ordinary enemies';
+ if(h===15&&m===2&&i===5)return '+5 mana on crossing';
+ if(h===10&&m===1&&i===3)return '+1 strike on the same foe';
+ if(h===10&&m===2&&i===5)return '+0.3s stun per target';
+ if(h===11&&m===1&&i===2)return '+0.75% max HP as shield per bolt';
+ if(h===8&&m===1&&i>=4)return i===4?'+5% magazine on landing':'+2 mana on landing';
+ if(h===9&&m===1&&i===3)return '+2% max HP shield per pulse';
+ if(h===9&&m===1&&i===5)return '+0.5% max HP shield per pulse';
+ if(h===9&&m===2&&i===3)return '+0.05s stun per pulse';
+ if(h===1&&m&&i===2)return m===1?'+2% max HP barrier on cast':'+0.5% HP restored per second';
+ return crew[h].talents[i][1];
+}
+const fmt=x=>String(Math.round(x*100)/100),pct=x=>fmt(100*x)+'%',sec=x=>fmt(x)+' s',meters=x=>fmt(x)+' m';
+const fox=(s,Level,Diversions)=>(90.+4.5*Bound(Level,1,100000000))*s.Hit*(1.+.08*Bound(Diversions,0,s.Capacity)),peal=(s,Level,Scores)=>(45.+2.25*Bound(Level,1,100000000))*s.Hit*(1+Bound(Scores,0,s.Shots));
+const ray=(s,Level,Charged)=>(27.+1.35*Bound(Level,1,100000000))*s.Hit*(Charged?1.4:1.),jet=(s,Level)=>(36.+1.8*Bound(Level,1,100000000))*s.Hit;
+const period=Interval=>!(Interval>1.16)?1.4:Interval>2.16?2.4:Interval+.24,grace=.90,maxTargets=3;
+function tempo(s,interval){
+ if(s.Hero!==19)return s;
+ const beat=period(interval);
+ return {...s,Interval:beat,Duration:s.Shots*beat+grace};
+}
+// Maximum successful releases. Both newer gauges start ready and expire strictly
+// before a hit at Duration. Actual hits depend on range, timing and line of sight.
+function releaseLimit(s){
+ if(s.Hero>=22)return s.Shots;
+ if(s.Hero===18)return s.Capacity;
+ if(s.Hero===19)return s.Shots;
+ return Math.ceil((s.Duration-1e-6)/s.Interval);
+}
+function targetLimit(s,spells){
+ if(s.Hero!==20)return s.Targets;
+ return Math.min(maxTargets,s.Targets+Number(spells>0&&s.Mode!==1));
+}
+function simulate(s,level,hp,shield,amount,targets,spells){
+ const n=Bound(Math.floor(amount),0,releaseLimit(s)),charges=Bound(Math.floor(spells),0,2);
+ const foes=Bound(Math.floor(targets),0,targetLimit(s,charges));
+ if(s.Hero>=22){
+  const p=crew[s.Hero].drive,style=p.Modes[s.Mode],base=p.Force*(1+.05*Bound(level,1,1e8))*s.Hit;
+  const landed=n>0&&foes>0,full=landed&&n===s.Shots;
+  const single=landed?base*(n+(full?p.Finish-1:0)):0;
+  const guard=(style==='Aegis'?.025:0)+(p.Effect==='Veil'?s.Shield:0);
+  const gain=Math.min(Math.max(.35*hp-shield,0),n*hp*guard);
+  const mana=n*((style==='Capacitor'?3:0)+(landed?s.Mana:0));
+  const mend=n*hp*((style==='Restore'?.015:0)+(landed||p.Effect==='Mend'?s.Regen:0));
+  return {n,foes,base,full,single,damage:foes*single,hits:n*foes,gain,mana,mend};
+ }
+ const guard=portion=>Math.max(0,Math.min(.25*hp-shield,hp*portion));
+ if(s.Hero===18||s.Hero===19){
+  const lure=s.Hero===18,impact=lure?fox:peal,single=impact(s,level,n);
+  return {n,foes,base:impact(s,level,0),single,damage:foes*single,gain:lure?guard(s.Shield):0,mana:lure?n*s.Mana:0};
+ }
+ const shots=foes?n:0;
+ if(s.Hero===20){
+  const bright=Math.min(shots,charges*s.Capacity),plain=shots-bright;
+  const a=ray(s,level,false),b=ray(s,level,true),normalTargets=Math.min(foes,s.Targets);
+  return {n:shots,foes,bright,plain,base:a,lit:b,hits:normalTargets*plain+foes*bright,
+   single:a*plain+b*bright,damage:a*plain*normalTargets+b*bright*foes};
+ }
+ const base=jet(s,level),travel=Math.max(0,shots-1-charges)*s.Dash;
+ return {n:shots,foes,base,travel,single:shots*base,damage:shots*base*foes,gain:guard(s.Shield*shots)};
+}
+function payout(s,level,hp,shield,amount,variant=false){
+ if(s.Hero===16){
+  const n=Bound(Math.floor(amount),0,s.Capacity),single=(74+3.7*level)*s.Hit,back=single*(1+s.Mark*n);
+  return {n,single,back,damage:variant?single+back:back};
+ }
+ if(s.Hero===17){
+  const n=Bound(Math.floor(amount),0,s.Shots),single=(53+2.65*level)*s.Hit;
+  return {n,single,damage:n*single};
+ }
+ if(s.Hero===14){
+  const n=Bound(Math.floor(amount),0,s.Capacity),p=n&&variant?.42:0;
+  const damage=(75+3.75*level)*s.Hit*(1+.48*n+p)*(s.Mode===2?.68:s.Mode===1&&n?1.7:1);
+  return {n,damage,execute:s.Mode===1?damage*1.25:damage,stun:s.Stun};
+ }
+ if(s.Hero===15){
+  const n=Bound(Math.floor(amount),0,s.Shots),single=(31+1.55*level)*s.Hit;
+  return {n,single,damage:n*single,gain:variant?Math.max(0,Math.min(.25*hp-shield,hp*s.Shield)):0,mana:variant?s.Mana:0};
+ }
+ if(s.Hero===12||s.Hero===13){
+  const echo=s.Hero===12,fallback=echo&&variant;
+  const n=Bound(Math.floor(amount),0,echo?(fallback?Math.ceil(s.Shots/2):s.Shots):s.Targets);
+  const single=(echo?56+2.8*level:80+4*level)*s.Hit*(fallback?.45:1);
+  const gain=n&&(echo||variant)?Math.max(0,Math.min(.25*hp-shield,hp*s.Shield)):0;
+  return {damage:single*n,gain,single,n,stun:n?s.Stun*(fallback?.45:1):0};
+ }
+ const n=Bound(Math.floor(amount),0,s.Hero===10?s.Targets:s.Capacity);
+ const single=s.Hero===10?(90+4.3*level)*s.Hit:(36+1.75*level)*s.Hit;
+ const damage=single*(s.Hero===10?s.Shots:1)*n;
+ const gain=s.Hero===11&&s.Mode===1?Math.max(0,Math.min(.4*hp-shield,hp*s.Shield*n)):0;
+ return {damage,gain,single,n,stun:n?s.Stun:0};
+}
+function preview(h,s,r,l,hp){
+ if(h>=22){
+  const p=crew[h].drive;
+  return [['Pulses',s.Shots+' × '+sec(s.Interval)],['First hit',sec(p.Charge)],['Reach',meters(s.Range/100)],['Per contact',fmt(p.Force*(1+.05*l)*s.Hit)]];
+ }
+ const time=['Duration',sec(s.Duration)],pulse=Math.floor(s.Duration/(s.Interval||1));
+ switch(h){
+ case 0:return [time,['Shot interval',pct(s.ShotInterval)],['Rate boost','+'+pct(1/s.ShotInterval-1)],['Active damage','+'+pct(.12*r[2])]];
+ case 1:return [time,['HP per second',fmt(hp*s.Regen)],['Barrier floor',fmt(s.Mode?s.Shield*hp:55+15*r[2])],['Total healing',pct(s.Regen*s.Duration)]];
+ case 2:return [['Pull radius',meters(12.4*s.Radius*(1+.12*r[1]))],['Impact',fmt((112+l*5)*s.Hit*(1+.25*r[2]))],['Stun',sec(2+.6*r[3])],['Boss stun',sec((2+.6*r[3])*.2)]];
+ case 3:return [time,['Burn tick',fmt((11+.8*l)*s.Hit*(1+.2*r[3]))],['Burn duration',sec(2+r[2])],['Ignition range','12.5 m']];
+ case 4:return [['Mark time',sec(s.Mark)],['Mark radius',meters(15+2*r[4])],['Dash speed',s.Dash?meters(s.Dash/100)+'/s':'Stationary'],['Protection',sec(.55+.2*r[3])]];
+ case 5:return [time,['Range',meters(s.Range/100)],['Shot interval',sec(s.Interval)],['Drone hit',fmt((43+l*1.65)*(1+.2*r[2]))]];
+ case 6:return [time,['Net radius',meters((4.25+r[1])*s.Radius)],['Barrier floor',44+12*r[2]],['Return hit',fmt((45+2*l)*s.Hit*(1+.25*r[3]))]];
+ case 7:return [time,['Well radius',meters((7.3+2*r[1])*s.Radius)],['Pulse',fmt((19+.98*l)*s.Hit*(1+.2*r[2]))],['Final pulse',fmt((19+.98*l)*s.Hit*(1+.2*r[2])*3)]];
+ case 8:return [['Vertical speed',meters(s.Lift/100)+'/s'],['Forward',meters(s.Dash/100)+'/s'],...(s.Mode===1?[['Ammo refill',pct(s.Mag)],['Mana gain',s.Mana]]:[['Landing ring',meters(s.Radius/100)],['Stun',sec(s.Stun)]])];
+ case 9:return [['Pulses',pulse+' in '+sec(s.Duration)],['Radius',meters(s.Radius/100)],['Mana total',pulse*s.Mana],s.Stun?['Stun per pulse',sec(s.Stun)]:['Shield / pulse',fmt(s.Shield*hp)]];
+ case 10:return [['Window',sec(s.Duration)],['Reach',meters(s.Range/100)],['Max marks',s.Targets],['Hits per mark',s.Shots]];
+ case 12:return [time,['Range',meters(s.Range/100)],['Replay shots',s.Shots],['Shot gap',sec(s.Interval)]];
+ case 14:return [['Guard',sec(s.Duration)],['Perfect window',sec(s.Mark)],['Slash reach',meters(s.Range/100)],['Arc',2*s.Radius+'° · '+s.Targets+' max']];
+ case 16:return [['Reach',meters(s.Range/100)],['Cut radius',meters(s.Radius/100)],['Per pass',s.Targets+' max'],['Per charge','+'+pct(s.Mark)]];
+ case 17:return [['Range',meters(s.Range/100)],['Blast',meters(s.Radius/100)],['Per shell',s.Targets+' max'],['Shell gap',sec(s.Interval)]];
+ case 18:return [time,['Travel',meters(s.Range/100)],['Burst radius',meters(s.Radius/100)],['Per lure','+8% damage']];
+ case 19:return [['Beat gap',sec(s.Interval)],['Finale',sec(s.Duration)],['Reach',meters(s.Range/100)],['Body / crit ±',fmt(1000*s.Mark*(s.Mode===2?1:.5))+' / '+fmt(1000*s.Mark)+' ms']];
+ case 20:return [time,['Lens range',meters(s.Range/100)],['Ray gap',sec(s.Interval)],['Per spell',s.Capacity+' bright rays']];
+ case 21:return [time,['Wave reach',meters(s.Range/100)],['Wave gap',sec(s.Interval)],['Recharge',meters(s.Dash/100)+' or spell']];
+ case 15:return [['Reach',meters(s.Range/100)],['Width',meters(s.Radius/50)],['Pulse interval',sec(s.Interval)],['Per pulse',s.Targets+' max']];
+ case 13:return [['First throw',meters(s.Range/100)],['Bounce reach',meters(s.Radius/100)],['Targets',s.Targets],['Return window',sec(s.Duration)]];
+ case 11:return [time,['Bolt capacity',s.Capacity],['Guard radius',meters(s.Radius/100)],['Wave radius',meters(s.Range/100)]];
+ }
+}
+function describe(s,x){
+ if(s.Hero>=22){
+  const p=crew[s.Hero].drive;
+  const main=!x.foes?'No visible foe.':x.n?fmt(x.damage)+' damage from '+x.hits+' contacts.':'No pulses landed.';
+  const effect=[
+   x.gain?'+'+fmt(x.gain)+' shield':'',x.mana?'+'+fmt(x.mana)+' mana':'',
+   x.mend?'up to '+fmt(x.mend)+' HP':'',x.hits&&s.Dash?meters(s.Dash/100)+' displacement':'',
+   x.hits&&s.Lift?sec(s.Lift)+' haste':'',x.hits&&s.Mag?pct(s.Mag)+' magazine per pulse':'',
+   x.hits&&s.Stun&&(p.Effect!=='Break'||x.full)?sec(s.Stun)+' stun':'',
+   x.hits&&s.Mark?sec(s.Mark)+' mark':'',x.hits&&s.Control?sec(s.Control)+' '+(p.Effect==='Fire'?'burn':'chill'):'',
+   s.Capacity?'up to '+s.Capacity+' catches':'',x.full&&p.Finish>1?'×'+p.Finish+' finisher':''
+  ].filter(Boolean);
+  return main+' '+effect.join(' · ');
+ }
+ if(s.Hero===18||s.Hero===19){
+  const effect=s.Hero===19?' Each note adds '+fmt(x.base)+'.':s.Mode===2?' +'+fmt(x.gain)+' shield, up to '+x.mana+' mana.':' Base burst '+fmt(x.base)+'.';
+  return (x.foes?fmt(x.damage)+' damage'+(x.foes>1?' · '+fmt(x.single)+' per target.':'.'):'No foe in reach.')+effect;
+ }
+ if(!x.n)return !x.foes?'No visible target. Charge held.':s.Hero===20?'No rays fired. Land a direct gun hit.':'No waves fired. Face a visible target.';
+ if(s.Hero===20){
+  const rays=[x.bright?x.bright+' bright at '+fmt(x.lit):'',x.plain?x.plain+' regular at '+fmt(x.base):''].filter(Boolean);
+  const extra=x.hits-x.n;
+  return fmt(x.damage)+' damage'+(extra?' · '+fmt(x.single)+' to the main target.':'.')+' '+rays.join(', ')+' per ray.'+
+   (extra?' '+extra+' extra hit'+(extra===1?'':'s')+'.':'');
+ }
+ return fmt(x.damage)+' damage · '+fmt(x.base)+' per wave per foe. '+(x.travel?'Move at least '+meters(x.travel/100)+' in total.':'Ready without moving.')+(s.Mode===2?' +'+fmt(x.gain)+' shield.':'');
+}
+</script>
+<script type="application/json" id="portraits">["pilots/0.webp","pilots/1.webp","pilots/2.webp","pilots/3.webp","pilots/4.webp","pilots/5.webp","pilots/6.webp","pilots/7.webp","pilots/8.webp","pilots/9.webp","pilots/10.webp","pilots/11.webp","pilots/12.webp","pilots/13.webp","pilots/14.webp","pilots/15.webp","pilots/16.webp","pilots/17.webp","pilots/18.webp","pilots/19.webp","pilots/20.webp","pilots/21.webp","pilots/22.webp","pilots/23.webp","pilots/24.webp","pilots/25.webp","pilots/26.webp","pilots/27.webp","pilots/28.webp","pilots/29.webp","pilots/30.webp","pilots/31.webp","pilots/32.webp","pilots/33.webp","pilots/34.webp","pilots/35.webp","pilots/36.webp","pilots/37.webp","pilots/38.webp","pilots/39.webp","pilots/40.webp","pilots/41.webp","pilots/42.webp","pilots/43.webp","pilots/44.webp","pilots/45.webp","pilots/46.webp","pilots/47.webp"]</script>
+<script type="application/json" id="pilotFilms">[[2, "08208a7b19fb6e34f80a23ba757d860ad4a3fa032c960ea41d21c48dc9a0e3ac", "d358e81963c1699672095724885b91186976104d43494a19a1a156ad9ade264c", "CrewMedia/pilot00.mp4"], [2, "3d776c8f1982781f4e6856b5ac22d2c2cb7588fdfc8b8cd54741dbb6a405dc0c", "aa815a09290962f5a0f14a5b5e35370db68f1e0a9717c325ac88a178fcc1d144", "CrewMedia/pilot01.mp4"], [2, "09f039fa823aa78a175ebeb732c36e19bf18b7671082bf0b652f2f5b68c510c7", "eac1386a0b989049dabc8e140b273bd39501268e0d3619cd1050f8607270b7e9", "CrewMedia/pilot02.mp4"], [2, "5f3befbbea4b556a6e59fcd69c9fa765a060dc09feb26ad0168e1d10c7163aae", "2c9416b5bde033d73c7e6cd89e3c27da735678b2001c1467e54e1b0263e690af", "CrewMedia/pilot03.mp4"], [2, "a891f6b170060c29f482716b01ce3dcb29ca2371f1e49a6d2029b9b4dfc73f9d", "48d019dcfc1afeee4024be24f522f35dd143b424a177a7de0e459c0acc61a8dc", "CrewMedia/pilot04.mp4"], [2, "ae14cb40a8a8fc71e6fbd78e91cfdbf4ff317774546dc2959287f33a8b921a71", "3fc5cbbeb6ca59db5152f8cd6fe06733c876279505ce8654b5e1edd5a3cf01d6", "CrewMedia/pilot05.mp4"], [2, "9c6ec8317ca1e748777832b5a1b63837f2d80bc03bad3de39d347500055c2cbb", "c25c568804cc48cb7921d5b0bdf87b717db565e5c29997ed38538f487ea19d27", "CrewMedia/pilot06.mp4"], [2, "22ad1745ab10e4989bfe123b3f3ba91b053b0724c033d3dc1cf26b245f8bd2d3", "84072fbfcde118257f2f0d96dfa1572c94e18ee8289527e68aa81f04093842a7", "CrewMedia/pilot07.mp4"], [2, "08c35ac665832139c76511946f6218e93d81be7b7293cd9c8f29d7b43ea6d7e1", "1e841b47166283b2b753f33ac533111624e6299435e935b2f1b5035464ed79a7", "CrewMedia/pilot08.mp4"], [2, "26ade5689c92a1615d2947bcf3b43d9227a95ba98aed3a38ff3a3f3b240c442c", "4a72aa7dc7a5b768f12901c5f03c9b99c7a095baee50a9a328a1887a18160c4a", "CrewMedia/pilot09.mp4"], [2, "9deb11fad57a109089a97eee1a9404b379faf1f475fd8606088d9293ae325759", "a520d2607e8988c54f4cb3fa81ae724c810610daf9f8e1e2c626459d73147074", "CrewMedia/pilot10.mp4"], [2, "3117b61cfed5d81da4e27c71248df00e4235b2cf95820326e0d6fc82d87f0f25", "8a314d065193299a0923af9af5b4cafb18f2849dccf0f72c1436e31f1e22ce4e", "CrewMedia/pilot11.mp4"], [2, "7c524cd98f67747fa54de2946c49abc33ea4623a3b75cf3004d5e27d631bf24a", "ba32b7c0ed44a37aee66f1ab4d123463585b220180c0fc909d76aa26c306a3f6", "CrewMedia/pilot12.mp4"], [2, "820941177a7668d21cd11dfddbab49371640f76a2c83c332c096f915064886be", "17971b42d8551025d7db927005e1878c7a0f1346cce8e82cae649074942e4e18", "CrewMedia/pilot13.mp4"], [2, "55810be7d5066a7392d16b01675b015008ab0007005a8de23f707a4e823cf57d", "a47f35326aa6625565f446b6ea82142ec444cbde78aa7f6da9c832550556ad63", "CrewMedia/pilot14.mp4"], [2, "7cd92c535d81940a7d896180a338a82b5fe504e3cdcf54f8ae4f7602320e7a9e", "8429453cf6e34c7ec1c7dfa19643134fa26a9b1fb2bb2cab59bc996b6bf97503", "CrewMedia/pilot15.mp4"], [2, "7e12bdd440ad454c6247485689c9eb3df795adf3604dcbfb7767e33a0a9c48ba", "77aa710d8ee7db26dc834affbd45291d5558c498bf9efdd417d4544edfd7bcea", "CrewMedia/pilot16.mp4"], [2, "933067838307b65659cdb259374fc4d1ab9cb7934e4e47e22a9fe61b15ca4e23", "0088ccc29a9682d24b8c70fceb36cc25d93634d18944b5965ac68f1bb7f3cdc0", "CrewMedia/pilot17.mp4"], [2, "3ce82431df18fbbd7c1a68677652411788a7844f53ad99e7c1ebd3af2dd48754", "e203238f0494d64d5cb1255f09c6bf90113b6bcc135228c83b0c8ca4222f3226", "CrewMedia/pilot18.mp4"], [2, "0f1d2960f0f07da88f2375e317603d170250f42ed198e605c8e439f594aba36e", "663858d0e9878e9ab2a3c21bf4550ad574daa1c9d9a1f2a14e1e34c62cf233ed", "CrewMedia/pilot19.mp4"], [2, "022215e841ae1f66bba87c5e03100051853f8150444e0b86f026ab627b19773b", "1d08acf80497de0d57ad8f687f4610a2a14aa9a423c4f73acaad5906153b0db3", "CrewMedia/pilot20.mp4"], [2, "500b6f5757b217c99eb5cf6c5dc527a642b4eeecca75788f29d58368976403d1", "1b88d0e74f545277f4b3d6779c95d76d4adc171014f0c3a4142ed714325cf9f4", "CrewMedia/pilot21.mp4"], [2, "aa4288bbafc3ee272190b19844eff0b36368350ac0e1a0603c7d6d02bf55f5f3", "b7fbb7635b64c50142ae9c05008e1c6d3ddabdeb1561a44d1e3f734175671170", "CrewMedia/pilot22.mp4"], [2, "f5dc203e0eda47b6904c5c121499bd9f10f9ed5093ae1d7d4fec1588b4582de3", "386aadf285404705254a60489d8977bf3fc4221ef48f50cf09b5ea39d7e16511", "CrewMedia/pilot23.mp4"], [2, "b97bd3809a62cce283037a56c736cacce81fd7ba255562c5ec0f67ca35103a4b", "8c678e706b4b92cdc143b9a9ac8f8234792adbb84338d81b06acf7f4378a64f4", "CrewMedia/pilot24.mp4"], [2, "33cc4bb1237a17fb4e01b66022c0120efc594213aba03f198be856d56e6dd5cd", "cbb74b65b73d481256aa55a6832fe5cac70026f2f898ec4fd155ad496662646f", "CrewMedia/pilot25.mp4"], [2, "953a2a30efdf438fda9fd6839bc2171e5c3cf14527ae966f214df7ebc5904d1f", "1ce2d1ebcaf1e51a45e3cc5fb79f8d080ec4b3939b523226ea44efad8ac8f986", "CrewMedia/pilot26.mp4"], [2, "002a63f6df2a667b7f8aa3cad585907b25d80699cc57a65c3852ddd904958429", "7370321d7f5b55d67d83a7b57b1d60a73b2ed8ba1413cb1b2f19b06bf54b1859", "CrewMedia/pilot27.mp4"], [2, "96c205d6a58d6e59f189ef646c8477b0422a7cf3da38e3295b3dae1d816bb53b", "1a91d8407d4592c2485bbe62f127306c9ec89aedd0a5d90ba9ccb6f1da5352d0", "CrewMedia/pilot28.mp4"], [2, "2acd85099868d4370f2705e479fe69d5109d10b3b4b4b64b57ade00bc46eb280", "782bc28a4c69d9e6b58edc94d7de958180a9012e36a1efa2e302a8a04fd570da", "CrewMedia/pilot29.mp4"], [2, "3c3d230ad6c8ecf139744dff04d074fd91242b2b1c5d7e4bba6d1be3a4a49bd3", "6ca15ec1e55ff1b51265c3d9421bc85818e3d7a36ebe9451ac0cc84385e5ba03", "CrewMedia/pilot30.mp4"], [2, "ff3845268a4f519623d4a12b73333d61ee0d6f162c7df9d6da614950e5cc806e", "de0aba1f6b641e6fd9e03988674ef8cff9877261d1c5055e8353bdf7a482a617", "CrewMedia/pilot31.mp4"], [2, "480fffb28bc3fe94eec143daeaa4b4c78b334c7aa9d9e817024b64c2b72f8f57", "3e12555e6b137c192cc33885a02ff233419d2aa6f59a9c07bcf25cbe7d4e6ca6", "CrewMedia/pilot32.mp4"], [2, "e31a9f22506b37112918a2a4ef19b7d48fcd108f49e6ac23da3df1cf09ef369c", "76756ad9484f57224c64530475e56fb313c8a1e63e02e274f612be50ae53b106", "CrewMedia/pilot33.mp4"], [2, "cd2e6f1d43b84b2abf4b0979743776ad7ea03481ccec56e201690a04893854c3", "cb0f2e1546f8208879efa767cc36e2cec3aaabc501aa3e60ba3ddb9cac117055", "CrewMedia/pilot34.mp4"], [2, "1caf27040ea4813cfccd8f3280ecf0e54ce58bfd87217bc7a51d022cc5093b43", "fd88b77e6c2ec5c17c2509f3285f62d6a9981a2d72920636597289fca071a496", "CrewMedia/pilot35.mp4"], [2, "7fa2adf9c306084ed0727d1f39b1c6829c921737e3f198b0518165284feb7e71", "43675fa3c236abb9559aa4ec415a02159ce0687d2dfe14356d8b912d8f7c4b29", "CrewMedia/pilot36.mp4"], [2, "85feb7448fda5d337b8caa5ec69aacae5709b6c790dfd5d809184c522a69deae", "27b75213b02814d04a6d7d46afce060d35581b3b79695a5a9237417f4d6a9193", "CrewMedia/pilot37.mp4"], [2, "2bab15cec348df30235a68f238313c1efe88dbbad2b0c0338182c9dd93aa2c28", "d68018f3433aec8657fd919191365018121a1bf7d89682d0f160852be5bb446e", "CrewMedia/pilot38.mp4"], [2, "cc6622834664298ea52066b0f94f677b66311fd9df93432eba0e3bfdfd01ac2e", "831e0a2ff744e0bf42f09c58752cbb05c392d83df4c8a31b13c884ed8e502163", "CrewMedia/pilot39.mp4"], [2, "1fc95bba836ce8ec51c070a1b67cfc23bda393504aec616c4a4fa4ac3cc2e2df", "3e22f948c7321904fa1582cc04bd2ae023514a28015a6cf870a630c10f76d88a", "CrewMedia/pilot40.mp4"], [2, "324205ae211b76a53ac2d131f231414937abc88597a4365f9a6dc973ea2d9b60", "f58763561ca1644295c181607d0850d2162f827a1daefddc951f0f62ef76c09a", "CrewMedia/pilot41.mp4"], [2, "4178ccca934cbb3a3bae6cae46a8e52605d5f563ce0ad025cd642b172214571d", "2f415b759305ad754e26a922f6e1ce1b0a8ff3c9cd6253007e7e9cd7d99eca09", "CrewMedia/pilot42.mp4"], [2, "1266d29516520b95210833984fb536c508d1e75c0f022dcb31378c9949178b43", "182a504d43a87710dcd703d1d66650135803778f9889cce4ceec8addb19d3074", "CrewMedia/pilot43.mp4"], [2, "14c3689798c3bc56b1a665a75ef84860909918ca61687bbb548c2bfc0085cc37", "e9dd052e0bc86bb51ee496e3b15e4f2e5898e3d1cb9d94b701ccdbc8227e42e0", "CrewMedia/pilot44.mp4"], [2, "11a9ae16c30abae4fe54a39bd6a63180e727bba75f16e6ccc19046dc0242b462", "3ace6e658a461d8837f9ee8377f3488a90261d64ad92ec66e9399d7b62d90c11", "CrewMedia/pilot45.mp4"], [2, "95d9abcb44b35c5930f6e3ad124bf903ed3361bde51b963d21fd3988c91f8fc9", "a70549fedeca7a22a9c74592f1e293349524c0993b100a16274565a36c66f4b2", "CrewMedia/pilot46.mp4"], [2, "f712eaf8324935e3c32e83be19bae24b6f010e8a8963957620bf7be0717e17b1", "a595ba858930347bc77088a60e4bc9f65dace3aeaeba38e43e256c8d805f6feb", "CrewMedia/pilot47.mp4"]]</script>
+<script id="app">
+'use strict';
+const $=id=>document.getElementById(id),images=JSON.parse($('portraits').textContent);
+let h=guidePick('pick',48,20),n=9,plansByHero=crew.map((_,i)=>preset(i,0)),historyByHero=crew.map(()=>[]);
+function notice(text){
+ const trainingFocus=document.activeElement?.closest?.('#training');
+ if(trainingFocus)for(const button of $('board').children)delete button.dataset.preview;
+ $('feedback').textContent=trainingFocus?'':text;
+ $('trainingNotice').textContent=trainingFocus?text:'';
+}
+function apply(next,msg){const a=historyByHero[h];a.push(plansByHero[h]);if(a.length>40)a.shift();plansByHero[h]=next;render();notice(msg)}
+function edit(){
+ const b=build(plansByHero[h],n);
+ return {...plansByHero[h],order:b.order,choices:b.choices,preset:-1};
+}
+function learn(i){
+ const q=edit(),b=build(q,n);
+ if(!open(b.r,i))return notice('First learn '+crew[h].talents[i-2][0]+'.');
+ if(b.r[i]>=2)return notice('Both ranks learned. Undo or clear talents to change your path.');
+ if(!b.left)return notice('No points left. Undo, clear talents or raise your shard count.');
+ q.order.push(i);apply(q,crew[h].talents[i][0]+' increased to rank '+(b.r[i]+1)+'.');
+}
+function pick(i,v){
+ if(n<requires(i))return notice('Earn '+requires(i)+' shards to unlock this row.');
+ const q=edit();q.choices[i]=v;apply(q,v?crew[h].options[i*2+v-1][0]+' selected.':'Original effect restored.');
+}
+function selectHero(i){
+ h=(i+crew.length)%crew.length;$('variant').checked=false;notice('');render();
+}
+function grid(id,action){
+ const el=$(id);
+ el.onclick=e=>{const b=e.target.closest('button[data-id]');if(b)action(+b.dataset.id)};
+ el.onkeydown=e=>{
+  const dir={ArrowUp:-2,ArrowDown:2,ArrowLeft:-1,ArrowRight:1}[e.key];
+  if(!dir||!e.target.hasAttribute('data-id'))return;
+  e.preventDefault();
+  const buttons=el.querySelectorAll('button[data-id]'),i=+e.target.dataset.id;
+  const columns=id==='roster'?getComputedStyle(el).gridTemplateColumns.split(' ').length:id==='board'?3:2;
+  // In a partial last row, vertical navigation stays in the same column.
+  const col=i%columns,end=col+columns*Math.floor((buttons.length-1-col)/columns);
+  const j=Math.abs(dir)===1?(id==='roster'?(i+dir+buttons.length)%buttons.length:
+    i-col+(col+dir+columns)%columns):dir<0?(i===col?end:i-columns):(i===end?col:i+columns);
+  buttons[j].focus();if(id==='roster')selectHero(j);
+ };
+}
+$('roster').innerHTML=crew.map((c,i)=>'<button data-id="'+i+'"><img alt="" src="'+images[i]+'"><span>'+c.name+'</span></button>').join('');
+grid('roster',selectHero);
+grid('talents',learn);
+grid('pairs',i=>pick(i>>1,1+i%2));
+$('pairs').addEventListener('click',e=>{if(e.target.hasAttribute('data-clear'))pick(+e.target.dataset.clear,0)});
+$('presets').onclick=e=>{if(e.target.hasAttribute('data-id'))apply(preset(h,+e.target.dataset.id,plansByHero[h]),'Loaded in unlock order. Training kept.')};
+$('variant').onchange=()=>render();
+$('shards').oninput=e=>{n=+e.target.value;notice('');render()};
+for(const id of ['hp','level','shield','speed','amount','targets','interval','spells']){
+ // A number field's change event fires on blur, between mouse down and
+ // mouse up on the next button. Keep that button alive through the click.
+ const el=$(id);
+ let shown;
+ el.oninput=()=>{shown=el.value;render()};
+ el.onchange=()=>{
+  const redraw=shown!==el.value;
+  shown=undefined;
+  if(id!=='speed'&&id!=='spells')el.value=number(id);
+  if(redraw)render();
+ };
+}
+function number(id){const el=$(id),factor=id==='interval'?100:1;return Bound(Math.round(+el.value*factor)/factor,+el.min,+el.max)}
+$('reset').onclick=()=>apply(blank(),'Cleared this operator’s talents, choices, path and training.');
+$('clear').onclick=()=>{const q=edit();q.order=[];apply(q,'Talent budget restored. Advanced choices kept.')};
+$('undo').onclick=()=>{
+ const old=historyByHero[h].pop();if(old){plansByHero[h]=old;render();notice('Last edit undone.')}
+};
+$('help').onclick=()=>{$('rules').open=true;$('rules').querySelector('summary').focus();$('rules').scrollIntoView({block:'nearest'})};
+$('goTrain').onclick=()=>{$('training').open=true;$('trainingTitle').focus();$('training').scrollIntoView({block:'start'})};
+$('trainUndo').onclick=()=>$('undo').onclick();
+$('trainClear').onclick=()=>apply({...plansByHero[h],bits:0,lane:-1},'Cleared training for '+crew[h].name+'.');
+$('lanes').onclick=e=>{
+ if(!e.target.hasAttribute('data-id'))return;
+ const lane=+e.target.dataset.id;
+ apply({...plansByHero[h],bits:0,lane},training.lanes[lane]+' path loaded for '+crew[h].name+'.');
+};
+function trainingHint(i,r){
+ if(!r)return 'Choose a different node.';
+ const name=trainingNode(h,i)[0],total=spent(r.bits),unlock=training.gates[total-1];
+ if(!r.fits)return unlock?name+' needs '+total+' points with this plan. Reach '+unlock+' shards or refund nodes.':'Refund nodes before adding '+name+'.';
+ const costs=[];
+ if(r.added)costs.push('learn '+r.added+' node'+(r.added===1?'':'s'));
+ if(r.removed)costs.push('refund '+r.removed+' node'+(r.removed===1?'':'s'));
+ const left=trainBudget(n)-total;
+ return name+' · '+costs.join(' and ')+'. '+left+' point'+(left===1?'':'s')+' left after this change.';
+}
+function traceRoute(cell){
+ const bits=activeBoard(plansByHero[h],n);
+ const i=cell?+cell.dataset.id:-1;
+ const proposed=i>=0?routeTo(bits,i,trainBudget(n)):null;
+ for(const button of $('board').children){
+  const k=+button.dataset.id;
+  if(proposed?.fits&&has(bits^proposed.bits,k))button.dataset.preview=has(bits,k)?'refund':'learn';
+  else delete button.dataset.preview;
+ }
+ $('trainingNotice').textContent=proposed?trainingHint(i,proposed):'Hover or focus a node to see the route before choosing.';
+}
+// Keyboard focus may scroll another row beneath a stationary pointer.
+// Change the preview only when that pointer actually moves.
+let hovered=null;
+$('board').addEventListener('mousemove',e=>{
+ if(!e.movementX&&!e.movementY)return;
+ const cell=e.target.closest('button[data-id]');
+ if(cell!==hovered){hovered=cell;traceRoute(cell)}
+});
+$('board').addEventListener('focusin',e=>{hovered=null;traceRoute(e.target.closest('button[data-id]'))});
+$('board').addEventListener('mouseleave',()=>{
+ if(hovered)traceRoute($('board').contains(document.activeElement)?document.activeElement:null);
+ hovered=null;
+});
+$('board').addEventListener('focusout',()=>{hovered=null;traceRoute()});
+grid('board',i=>{
+ const plan=plansByHero[h],bits=activeBoard(plan,n),r=routeTo(bits,i,trainBudget(n)),name=trainingNode(h,i)[0];
+ if(!r?.fits)return notice(trainingHint(i,r));
+ const msg=r.added?'Learned '+name+' with '+r.added+' point'+(r.added===1?'':'s')+(r.removed?' and swapped the final node.':'.'):
+  'Refunded '+name+(r.removed>1?' and '+(r.removed-1)+' dependent node'+(r.removed>2?'s':''):'')+'.';
+ apply({...plan,lane:-1,bits:r.bits},msg);
+});
+function trainingList(plan,n){
+ const bits=activeBoard(plan,n),order=plan.lane>=0?training.routes[plan.lane]:training.nodes.map((_,i)=>i);
+ return order.filter(i=>has(bits,i)).map(i=>trainingNode(h,i)[0]);
+}
+function drawBoard(plan,bits,g,hp){
+ const count=trainBudget(n),free=count-spent(bits),last=[12,13,14].find(i=>has(bits,i));
+ const next=training.gates[count],finalNode=last?trainingNode(h,last)[0]:crew[h].signature[0];
+ $('trainingTitle').textContent='Operator training · '+crew[h].name+' · '+free+' / '+count+' left · '+(last?'Active · ':'Signature preview · ')+finalNode;
+ $('goTrain').textContent='Training · '+free+' left';
+ $('trainingCount').textContent=free+' / '+count+' points left · '+(next?'Next at '+next+' shard'+(next===1?'':'s'):'All points open');
+ $('trainClear').disabled=!bits;$('trainUndo').disabled=!historyByHero[h].length;
+ $('lanes').innerHTML=training.lanes.map((title,i)=>'<button aria-pressed="'+(plan.lane===i)+'" data-id="'+i+'">'+title+'</button>').join('');
+ $('board').innerHTML=training.nodes.map((_,i)=>{
+  const [title,effect]=trainingNode(h,i);
+  return '<button class="pair" aria-pressed="'+has(bits,i)+'" data-id="'+i+'"><b>'+title+'</b><span>'+effect+'</span></button>';
+ }).join('');
+ const perks=rewardText(g,hp);
+ if(g.Guard)perks.push('shield floor '+fmt(hp*g.Guard));
+ $('trainingEffect').textContent=perks.length?'Training on cast · '+perks.join(' · '):
+  'Try Signature for '+crew[h].signature[0]+'. '+crew[h].signature[1];
+}
+function rewardText(g,hp){
+ const perks=[];
+ if(g.Mana)perks.push('+'+g.Mana+' mana');
+ if(g.Mend)perks.push('+'+fmt(hp*g.Mend)+' HP');
+ if(g.Load)perks.push('+'+pct(g.Load)+' magazine');
+ for(const [key,what] of [['DashCD','evade'],['Heal','Heal'],['Pulse','Nova'],['Pet','pet'],['Pair','both spells']])
+  if(g[key])perks.push('−'+sec(g[key])+' '+what);
+ return perks;
+}
+document.onkeydown=e=>{
+ if(e.ctrlKey&&e.key.toLowerCase()==='z'&&!e.target.matches('input')){e.preventDefault();$('undo').click()}
+ if(e.target.matches('input,select'))return;
+ if(e.key==='['||e.key===']'){e.preventDefault();selectHero(h+(e.key==='['?-1:1));$('roster').children[h].focus()}
+};
+function currentPath(){
+ return pathPicks(plansByHero[h].route,number('level'));
+}
+function drawPath(){
+ const path=crew[h].path,route=currentPath(),lv=number('level');
+ const active=route[3]?path.choices[5+route[3]]:null;
+ $('routeTitle').textContent='Operator path · '+(active?active[0]+' · '+path.choices[route[0]-1][0]:'Optional');
+ $('routeBody').textContent=active?active[1]:lv<pathRules.level[0]?'Reach level 2 to unlock follow-up actions.':'Pick an opening to unlock both actions.';
+ $('pathCommand').textContent=h===18?'Recall the fox first. Press D-pad down or Z again within 4s of recall to release.':'Press D-pad down or Z again within 4s to release.';
+ for(const k of pathRules.order){
+  const node=$('route'+k),options=path.choices.slice(k*2,k*2+2);
+  const hint=lv<pathRules.level[k]?'Unlock at level '+pathRules.level[k]:k&&!route[0]?'Select an opening first':'Optional';
+  const required=k===3&&!!route[0],key=h+'/'+required;
+  if(node.dataset.pathKey!==key){
+   node.innerHTML=(required?'':'<option value="0">None</option>')+options.map((p,j)=>'<option value="'+(j+1)+'">'+p[0]+'</option>').join('');
+   node.dataset.pathKey=key;
+  }
+  node.disabled=lv<pathRules.level[k]||Boolean(k&&!route[0]);node.value=String(route[k]);
+  $('info'+k).textContent=required?path.summary[route[k]-1]:route[k]?options[route[k]-1][1]:hint;
+ }
+ for(let side=0;side<2;side++){
+  const btn=$('suggest'+side),next=suggestedPath(h,side,lv);
+  btn.disabled=!next;
+  btn.setAttribute('aria-pressed',String(!!next&&next===cleanPath(plansByHero[h].route,lv)));
+  if(btn.dataset.hero!==String(h)){
+   btn.innerHTML='<b>'+(side?'Alternate':'Standard')+' · '+path.choices[6+side][0]+'</b><span>'+path.summary[side]+'</span>';
+   btn.dataset.hero=String(h);
+  }
+ }
+}
+for(const k of pathRules.order)$('route'+k).onchange=e=>{
+ if($('route'+k).disabled)return;
+ const plan=plansByHero[h],lv=number('level'),route=editPath(plan.route,lv,k,+e.target.value);
+ if(route!==cleanPath(plan.route,lv))apply({...plan,preset:-1,route},'Path updated for '+crew[h].name+'.');
+};
+for(let side=0;side<2;side++)$('suggest'+side).onclick=()=>{
+ const plan=plansByHero[h],lv=number('level'),route=suggestedPath(h,side,lv);
+ if(route&&route!==cleanPath(plan.route,lv))apply({...plan,preset:-1,route},'Suggested path applied for '+crew[h].name+'.');
+};
+function checklist(){
+ const b=build(plansByHero[h],n),c=crew[h],route=currentPath();
+ return 'Fluxfall · '+c.name+' · '+c.power+' · '+n+' shards | '+(b.order.map(i=>c.talents[i][0]).join(' → ')||'No ranks')+' | '+b.choices.map((v,i)=>v?c.options[i*2+v-1][0]:'Default').join(' / ')+
+  ' | LV '+number('level')+' · '+(route[0]?pathRules.order.map(i=>route[i]?c.path.choices[i*2+route[i]-1][0]:'None').join(' / '):'No operator path')+
+  ' | Training · '+(trainingList(plansByHero[h],n).join(' → ')||'None');
+}
+$('share').onclick=async()=>{
+ const copy=checklist();
+ try{await navigator.clipboard.writeText(copy);notice('Build copied in purchase order.')}
+ catch{const t=$('guide');t.value=copy;t.hidden=false;t.focus();t.select();notice('Press Ctrl + C to copy the selected checklist.')}
+};
+function render(){
+ drawPath();
+ const active=document.activeElement,focus=active.parentElement?.closest('#talents,#pairs,#presets,#board,#lanes');
+ const attr=active.hasAttribute('data-clear')?'data-clear':'data-id',idx=active.getAttribute(attr);
+ const plan=plansByHero[h],c=crew[h],a=plans[h],b=build(plan,n),r=b.r;
+ const hp=number('hp'),shield=number('shield'),s=tempo(snap(h,r,b.choices,n),number('interval')),u=utility(s,+$('speed').value,shield,hp);
+ const bits=activeBoard(plan,n),trainingBuff=trainingGains(h,bits),protectedHP=castShield(h,s,r,hp,shield,u,trainingBuff);
+ drawBoard(plan,bits,trainingBuff,hp);
+ document.documentElement.style.setProperty('--accent',a[1]);
+ $('guide').hidden=true;
+ [...$('roster').children].forEach((el,i)=>el.setAttribute('aria-pressed',i===h));
+ if($('name').textContent!==c.name)$('portrait').src=images[h];
+ $('name').textContent=c.name;$('role').textContent=a[0];$('power').textContent=c.power;
+ $('cool').textContent=sec(s.Cooldown)+' cooldown';
+ $('summary').textContent=h===20?a[2]+' '+
+  ['Bright rays split to a foe within 6 m.','All light stays on one target.','Up to 2 foes per ray, 3 when bright.'][s.Mode]:
+  h===21?a[2]+' Face a pack within a '+2*s.Radius+'° arc.':a[2];
+ $('stats').innerHTML=preview(h,s,r,number('level'),hp).map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('');
+ const extra=[
+  'Base magazine refilled on cast. Headshot bonus +'+pct(.08*r[3])+'.',
+  'Damage taken −'+pct(.05*r[1])+'. Heal '+pct(.015*r[3])+' HP per kill.',
+  'Kill recovery '+sec(.6*r[4])+'. Damage vs stunned +'+pct(.12*r[5])+'.',
+  'Damage vs burning +'+pct(.15*r[1])+'. Kill recovery '+sec(r[5])+'.',
+  'Marked damage +'+pct(.3+.12*r[2])+'. Stun '+sec(.8+r[5])+'.',
+  'Gain '+(8*r[4])+' shield per hit, up to 100.',
+  'Gain '+(4*r[5])+' shield per interception.',
+  'Gun damage against captured targets +'+pct(.12*r[3])+'.',
+  'Air control '+pct(s.Control)+'. '+(s.Mode===1?'No landing stun.':'Launch again after landing and cooldown.'),
+  'Deploy up to '+meters(s.Range/100)+'. '+(s.Mode===2?'No shield pulses.':'Shield after all pulses '+fmt(Math.max(protectedHP,Math.min(.25*hp,protectedHP+Math.floor(s.Duration/2)*s.Shield*hp)))+'.')
+ ];
+ $('situation').hidden=h>=17||h<14&&h!==12&&!(h===13&&s.Mode===1);
+ $('situationLabel').textContent=h===16?'Also hit on the way out':h===14?'Perfect first catch':h===15?'Crossed the lane':h===12?'No usable history':'Caught within 88 cm';
+ $('scenario').hidden=$('payload').hidden=h<10;
+ $('driveHint').hidden=h<22;
+ if(h>=22)$('driveHint').textContent='Against ordinary, visible foes in the center of each pulse. Boss damage per pulse is capped at '+fmt(3.8/s.Shots)+'% of boss HP.'+
+    (h===24?' Stay inside the pool for healing.':h===34?' A caught bolt empowers a return by 46%. The estimate assumes no catches.':'');
+ $('targetRow').hidden=h<18;
+ $('tempoRow').hidden=h!==19;
+ $('spellRow').hidden=h!==20&&h!==21;
+ if(h>=10){
+  const variant=$('variant').checked;
+  const limit=h>=18?releaseLimit(s):h===16?s.Capacity:h===17||h===15?s.Shots:h===14?s.Capacity:h===12?(variant?Math.ceil(s.Shots/2):s.Shots):h===11?s.Capacity:s.Targets,range=$('amount');
+  if(range.dataset.owner!==h+':'+limit){
+   range.max=limit;range.value=limit;range.dataset.owner=h+':'+limit;
+  }
+  $('payloadLabel').textContent=h>=22?'Pulses landed':h>=18?['Attacks diverted','Notes scored','Ray attempts','Wave attempts'][h-18]:h===16?'Gun charges':h===17?'Shells landed':h===15?'Pulses taken':h===12?'Replay hits':h===13?'Distinct hits':h===10?'Visible marks':'Caught bolts';
+  $('reading').textContent=range.value+' / '+limit;
+  const x=h<18?payout(s,number('level'),hp,protectedHP,number('amount'),variant):null;
+  if(h>=18){
+   const count=$('targets'),spells=+$('spells').value,cap=targetLimit(s,spells);
+   if(count.dataset.owner!==String(h)){
+    count.dataset.owner=String(h);count.value=1;
+   }
+   count.max=cap;
+   count.value=number('targets');
+   $('targetCount').textContent=count.value+' / '+cap;
+   $('result').textContent=describe(s,simulate(s,number('level'),hp,protectedHP,number('amount'),number('targets'),spells));
+  }else if(h===16){
+   $('result').textContent=fmt(x.damage)+' damage to one foe. '+fmt(x.back)+' returning'+(variant?' + '+fmt(x.single)+' outbound.':'.')+' Catch the same foe twice by strafing.';
+  }else if(h===17){
+   const effect=s.Stun?'Stun ordinary foes for '+sec(s.Stun)+'.':'+'+pct(s.Control)+' on '+s.Capacity+' gun hit'+(s.Capacity===1?'':'s')+' within '+sec(s.Mark)+'. One hit per trigger.';
+   $('result').textContent=fmt(x.damage)+' damage to one foe. '+fmt(x.single)+' per shell. '+(x.n?effect:'Missed shots have no effect.');
+  }else if(h===14){
+   $('result').textContent=fmt(x.damage)+' per target'+(s.Mode===1?' or '+fmt(x.execute)+' below 35% HP':'')+'. Stun '+sec(x.stun)+' on regular foes.'+(x.n?'':' No parry bonus.');
+  }else if(h===15){
+   $('result').textContent=fmt(x.damage)+' per target at '+fmt(x.single)+' per hit. '+(variant?(s.Mode===2?'Up to '+x.mana+' mana.':'+'+fmt(x.gain)+' shield.'):'Cross the link to recover once.');
+  }else{
+  const result=h>=12?fmt(x.damage)+' total damage · '+fmt(x.single)+' per hit · +'+fmt(x.gain)+' shield.':h===10?fmt(x.damage)+' total damage · '+fmt(x.single)+' per strike.':
+    s.Mode===1?'+'+fmt(x.gain)+' shield after catches · '+fmt(protectedHP+x.gain)+' final.':
+      fmt(x.damage)+' damage per enemy · '+fmt(x.single)+' per bolt.';
+  $('result').textContent=x.n?result+' Stun '+sec(x.stun)+(h>=12?' (no boss stun).':' ('+sec(x.stun*.2)+' vs boss).'):
+    h>=12?'No hit. No shield.':h===10?'No visible marks. No impact.':'No bolts caught. No wave.';
+  }
+ }else $('result').textContent=extra[h];
+ // Combine additive timer reductions and mana. Show only the net shield increase.
+ const gains=rewardText({...trainingBuff,Mana:(trainingBuff.Mana||0)+u.Mana,
+   Heal:(trainingBuff.Heal||0)+u.Recovery,Pulse:(trainingBuff.Pulse||0)+u.Recovery,
+   DashCD:(trainingBuff.DashCD||0)+u.DashReduction,Load:h===0||h===4?0:trainingBuff.Load},hp);
+ if(protectedHP>shield)gains.push('+'+fmt(protectedHP-shield)+' shield on cast');
+ if(s.Stance===2&&!u.Shield)gains.push(+$('speed').value>=40?'Brace needs stillness':'Brace at cap');
+ if(s.Stance===1&&!u.DashReduction)gains.push('Run to shorten evade');
+ $('utility').textContent=gains.join(' · ')||'No extra cast bonus';
+ $('undo').disabled=!historyByHero[h].length;
+ $('count').textContent=n===20?'20+':n;
+ $('shardInfo').textContent=n>=9?'All choices open':'Next choice at '+(Math.floor(n/3)+1)*3;
+ $('remaining').textContent=b.left+' / '+budget(n)+' left';
+ $('talents').innerHTML=c.talents.map(([name],i)=>{
+  const locked=!open(r,i);
+  return '<button class="node" data-id="'+i+'" data-on="'+!!r[i]+'" aria-disabled="'+(locked||!b.left||r[i]===2)+'"><b>'+name+'</b><span>'+talent(h,i,s.Mode)+'</span><footer><i class="'+(r[i]?'on':'')+'"></i><i class="'+(r[i]===2?'on':'')+'"></i><em>'+(locked?'Locked':r[i]+' / 2')+'</em></footer></button>';
+ }).join('');
+ $('presets').innerHTML=[0,1].map(i=>'<button data-id="'+i+'" aria-pressed="'+(plan.preset===i)+'">'+a[i+3][0]+'</button>').join('');
+ $('purpose').textContent=plan.preset<0?'Custom plan. Choose a preset to see a suggested purchase order. Undo restores this plan.':a[plan.preset+3][3];
+ $('pairs').innerHTML=['Resource','Movement','Power style'].map((label,i)=>{
+  const locked=n<requires(i);
+  return '<div class="choiceHead"><span class="unlock">'+label+' · '+requires(i)+' shards</span><button data-clear="'+i+'" '+(!b.choices[i]?'disabled':'')+'>'+(locked?'Locked':'Clear')+'</button></div><div class="grid">'+[0,1].map(j=>{
+   const k=2*i+j,v=c.options[k];
+   return '<button class="pair" data-id="'+k+'" aria-disabled="'+locked+'" aria-pressed="'+(b.choices[i]===j+1)+'"><b>'+v[0]+'</b><span>'+v[1]+'</span></button>';
+  }).join('')+'</div>';
+ }).join('');
+ if(focus&&idx!==null){
+  const next=focus.querySelector('['+attr+'="'+idx+'"]');
+  (next?.disabled?focus.querySelector('[data-id="'+(+idx*2)+'"]'):next)?.focus({preventScroll:true});
+ }
+}
+render();
+// Optional local recording player. The planner and the gameplay clip never exchange save data.
+if (typeof window!=='undefined' && document.getElementById('pilotMovie')){
+ const panel=$('pilotMovie'),film=$('pilotVideo'),watch=$('watchPower'),list=JSON.parse($('pilotFilms').textContent);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const repaint=()=>{ $('pilotPlay').textContent=film.ended?'Replay':film.paused?'Play':'Pause'; };
+ let pending=0;
+ function playNow(){
+  const serial=pending;
+  film.play().catch(()=>{if(serial===pending&&panel.open)$('pilotMessage').textContent='Press Play to start this clip.';});
+ }
+ function showClip(){
+  const name=crew[h].name;
+  $('filmTitle').textContent=crew[h].power;
+  $('filmName').textContent=(h+1).toString().padStart(2,'0')+' / '+list.length+'     '+name;
+  $('filmGuide').textContent=plans[h][2];
+  $('pilotMessage').textContent='Original in-game capture  ·  Standard loadout';
+  film.pause();film.src=list[h][3];film.setAttribute('aria-label',name+' demonstrating '+crew[h].power);
+  const id=++pending;
+  film.onloadedmetadata=()=>{
+   if(id!==pending)return;
+   film.playbackRate=+$('pilotSpeed').value;
+   if(reduced.matches){film.currentTime=Math.min(1.68,film.duration*.5);repaint();}
+   else playNow();
+  };
+  film.onerror=()=>{if(id===pending&&panel.open)$('pilotMessage').textContent='Clip unavailable. Keep CrewMedia next to Crew.html.'};
+  film.load();
+ }
+ const switchTo=d=>{selectHero(h+d);showClip()};
+ const toggle=()=>{if(film.paused){if(film.ended)film.currentTime=0;playNow();}else film.pause()};
+ const step=d=>{if(!Number.isFinite(film.duration))return;film.pause();film.currentTime=Bound(film.currentTime+d/18,0,film.duration-.005)};
+ watch.onclick=()=>{panel.showModal();showClip()};
+ $('filmExit').onclick=()=>panel.close();
+ panel.onclose=()=>{++pending;film.pause();film.removeAttribute('src');film.removeAttribute('aria-label');film.load();watch.focus({preventScroll:true});};
+ $('pilotPrev').onclick=()=>switchTo(-1);$('pilotNext').onclick=()=>switchTo(1);
+ $('pilotPlay').onclick=toggle;
+ $('pilotSpeed').onchange=()=>film.playbackRate=+$('pilotSpeed').value;
+ $('backFrame').onclick=()=>step(-1);$('forwardFrame').onclick=()=>step(1);
+ for(let e of ['play','pause','ended'])film.addEventListener(e,repaint);
+ panel.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();step(e.key==='ArrowRight'?1:-1);}
+  if(e.key==='['||e.key===']'){e.preventDefault();e.stopPropagation();switchTo(e.key==='['?-1:1);}
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();e.stopPropagation();toggle();}
+ });
+ // Never interpret a held button during focus changes or hot-plug as a click.
+ let active='',previous=[],armed=false;
+ function poll(){
+  if(document.hidden||!document.hasFocus()||typeof navigator.getGamepads!=='function'){armed=false;return;}
+  const pad=Array.from(navigator.getGamepads()).find(p=>p&&p.connected&&p.mapping==='standard');
+  if(!pad){armed=false;active='';return;}
+  const key=pad.index+'/'+pad.id;
+  if(active!==key){armed=false;active=key;}
+  const buttons=pad.buttons.map(b=>b.pressed);
+  if(!armed){armed=!buttons.some(Boolean);previous=buttons;return;}
+  const prior=previous;previous=buttons;
+  const hit=n=>buttons[n]&&!prior[n];
+  if(!panel.open){
+   if(hit(3))watch.click();
+   return;
+  }
+  if(hit(1))panel.close();
+  else if(hit(0))toggle();
+  else if(hit(4)||hit(5))switchTo(hit(5)?1:-1);
+  else if(hit(14)||hit(15))step(hit(15)?1:-1);
+ }
+ if(navigator.getGamepads){
+  const clear=()=>{armed=false;active=''};
+  for(let ev of ['blur','gamepaddisconnected','gamepadconnected'])window.addEventListener(ev,clear);
+  window.setInterval(poll,24);
+ }
+}
+
+</script></body></html>
