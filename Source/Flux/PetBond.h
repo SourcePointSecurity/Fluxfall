@@ -9,7 +9,8 @@ namespace FieldPet
 constexpr int Starter(int Mode)
 {
  return Mode==FluxJourney::Campaign?Nori:Mode==FluxJourney::Expedition?Cirrus:
-        Mode==FluxJourney::Swarm?Tock:Alone;
+        Mode==FluxJourney::Swarm?Tock:
+        Mode==FluxJourney::Lifeline?Gasket:Mode==FluxJourney::Outlands?Faro:Alone;
 }
 template<class T> bool Enroll(T& P)
 {
@@ -43,7 +44,17 @@ inline constexpr FMatch Affinities[]={
  {1,7,EStat::Rounds,12.f,"Refill 12% of your magazine"},
  {0,4,EStat::Mana,9.f,"Restore 9 mana"},
  {3,6,EStat::Guard,9.f,"Set a 9% shield floor"},
- {5,7,EStat::Screen,3.f,"Erase 3 incoming bolts"}
+ {5,7,EStat::Screen,3.f,"Erase 3 incoming bolts"},
+ {0,2,EStat::Mana,10.f,"Restore 10 mana"},
+ {4,6,EStat::Rounds,12.f,"Refill 12% of your magazine"},
+ {1,4,EStat::Guard,9.f,"Set a 9% shield floor"},
+ {1,5,EStat::Nova,1.5f,"Recover Nova 1.5s sooner"},
+ {2,6,EStat::Rounds,10.f,"Refill 10% of your magazine"},
+ {3,5,EStat::Mana,9.f,"Restore 9 mana"},
+ {0,1,EStat::Screen,3.f,"Erase 3 incoming bolts"},
+ {0,7,EStat::Guard,10.f,"Set a 10% shield floor"},
+ {1,6,EStat::Evade,1.2f,"Recover Evade 1.2s sooner"},
+ {3,7,EStat::Nova,1.3f,"Recover Nova 1.3s sooner"}
 };
 static_assert(sizeof(Affinities)/sizeof(*Affinities)==Count-Tock);
 constexpr const FMatch& Match(int Id){return Affinities[Newcomer(Id)?Id-Rime:0];}
@@ -90,6 +101,16 @@ struct FSpellLink
    case Fin: A.Add(EStat::Soak,1.5f);A.Add(EStat::Stun,.45f);break;
    case Mica: A.Add(EStat::Breach,8);A.Add(EStat::Duration,1.5f);break;
    case Lux: A.Add(EStat::Drain,3);A.Add(EStat::Daze,.5f);break;
+   case Nacre: A.Add(EStat::Guard,5.f);A.Add(EStat::Stun,.4f);break;
+   case Ora: A.Add(EStat::Chain,1.f);A.Add(EStat::Soak,1.5f);break;
+   case Skip: A.Add(EStat::Rounds,16.f);A.Add(EStat::Chill,1.f);break;
+   case Rasp: A.Add(EStat::Mark,6.f);A.Add(EStat::Drain,4.f);break;
+   case Chit: A.Add(EStat::Chain,1.f);A.Add(EStat::Stun,.45f);break;
+   case Flit: A.Add(EStat::Mark,8.f);A.Add(EStat::Evade,.7f);break;
+   case Pogo: A.Add(EStat::Breach,8.f);A.Add(EStat::Stun,.5f);break;
+   case Coil: A.Add(EStat::Drain,4.f);A.Add(EStat::Daze,.5f);break;
+   case Burr: A.Add(EStat::Cinders,2.f);A.Add(EStat::Power,.25f);break;
+   case Silt: A.Add(EStat::Chain,1.f);A.Add(EStat::Stun,.35f);break;
    default:return false;
   }
   if(Suits(Id,School))A.Add(Match(Id).Bonus,Match(Id).Value);
@@ -110,6 +131,16 @@ constexpr const char* Reply(int Id)
   case Fin: return "High tide";
   case Mica: return "Deep cut";
   case Lux: return "Dusk sip";
+  case Nacre: return "Pearl wall";
+  case Ora: return "Moon bloom";
+  case Skip: return "Cold haul";
+  case Rasp: return "Blood scent";
+  case Chit: return "Second claw";
+  case Flit: return "Shining line";
+  case Pogo: return "Sonic shell";
+  case Coil: return "Chamber song";
+  case Burr: return "Scorch line";
+  case Silt: return "Storm thread";
   default:return "";
  }
 }
@@ -126,6 +157,16 @@ constexpr const char* ReplyHelp(int Id)
   case Fin: return "+1.5s soak and 0.45s stun";
   case Mica: return "+8% vs armor, +1.5s mark";
   case Lux: return "+3% drain and +0.5s blind";
+  case Nacre: return "+5% shield and +0.4s stun";
+  case Ora: return "+1 target and +1.5s soak";
+  case Skip: return "+16% ammo and +1s chill";
+  case Rasp: return "+6% mark and +4% drain";
+  case Chit: return "+1 target and +0.45s stun";
+  case Flit: return "+8% mark and +0.7s Evade";
+  case Pogo: return "+8% vs armor and +0.5s stun";
+  case Coil: return "+4% drain and +0.5s blind";
+  case Burr: return "+2 fire pulses and +25% power";
+  case Silt: return "+1 target and +0.35s stun";
   default:return "";
  }
 }

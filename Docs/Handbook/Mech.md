@@ -12,7 +12,7 @@ Watch the center lens as the body changes shape. A critical hit during the warni
 
 The five machines enter ordinary reinforcement slots in Campaign, signed Expedition rooms and Swarm. They leave the opening formation, reserved specialists, named encounters and final boss seat intact. Their health follows the district, variant and challenge rules of the original slot. Their warning colors, silhouettes, timing and hit locations remain available with reduced effects.
 
-## Rebuild and inspect
+## Development
 
 - Run `python -B Art/MechCheck.py --pose` to compile the standalone C++20 rules study and export 120 frames of production motion for each family.
 - Run `python -B Art/MechPlate.py --verify` to inspect the 4096 by 4096 packed surface. Omit the flag to regenerate the source. The Unreal PythonScript commandlet `Art/MechBake.py` imports it into the Finish folder and creates M_MechPlate in a clean project.

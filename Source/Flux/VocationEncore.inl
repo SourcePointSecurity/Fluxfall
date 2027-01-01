@@ -9,7 +9,8 @@
    if(!Live)Seal(Col,890,130,100);
    Box(844,217,204,27,Base);
    Text(TEXT("L3 / J   See second cast"),854,221,15,Mint);
-   Text(TEXT("CAST TWICE"),1072,128,17,Gold);
+   const bool WithReply=FluxSeas::Active(Id);
+   Text(WithReply?TEXT("PRESS 2 OF 3"):TEXT("CAST TWICE"),1072,128,17,Gold);
    Text(FString::Printf(TEXT("Y + %s   /   %d"),KeyName,Col+4),1072,153,17,White);
    Text(FString::Printf(TEXT("%.1fs window"),Cast.Span),1072,179,16,Hot);
    Text(FString::Printf(TEXT("%.1fs cooldown"),Cast.CD),1072,203,15,Soft);
@@ -20,6 +21,7 @@
    Wrap(Name(Extra.Guide),847,297,16,Soft,43);
    const bool Recall=Cast.Form==VA::EForm::Recall;
    Text(Seen!=SelectedStep?TEXT("COMPARING EQUIPPED"):Recall?TEXT("ACTIVATES ON A SUCCESSFUL RETURN"):
+     WithReply?(On?TEXT("ACTIVE     /     FIRES WITH YOUR REPLY"):TEXT("FIRES WITH YOUR REPLY     /     LT TO COMPARE")):
      On?TEXT("ACTIVE     /     PRESS AGAIN DURING THE CAST"):TEXT("PRESS AGAIN WHILE ACTIVE     /     LT TO COMPARE"),
      847,345,14,Seen!=SelectedStep?Gold:Hot);
    // Both applied events are shown with their actual live quantities and

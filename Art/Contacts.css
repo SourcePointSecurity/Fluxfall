@@ -26,11 +26,16 @@ kbd{display:inline-block;background:#06121d9e;padding:1px 5px;color:var(--ink);f
 :focus-visible{outline:3px solid var(--mint);outline-offset:3px;position:relative;z-index:5}
 .intro{margin:24px auto}.intro p,.key,.movieLine,.access p,article p,#pattern{color:var(--sub)}
 .intro p{margin-top:7px}
-#gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#shelves{display:flex;align-items:center;gap:4px;margin:0 0 12px;border-bottom:1px solid var(--rule)}
+#shelves button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--sub);font-size:16px;min-width:0}
+#shelves button:hover{color:var(--ink)}
+#shelves button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#number{margin-left:auto;color:var(--sub);font-size:15px}
+#gallery{display:grid;grid-template-columns:repeat(var(--cards,5),minmax(0,1fr));gap:10px}
 #gallery button{display:flex;align-items:center;gap:12px;background:var(--panel);padding:7px 12px 7px 7px;text-align:left;min-width:0;min-height:78px}
 #gallery button[aria-current=true]{background:#253235;border-color:var(--gold);color:var(--gold)}
 #gallery button:not([aria-current=true]):hover{background:var(--well)}
-#gallery img{width:43%;max-width:99px;aspect-ratio:8/5;border-radius:3px}
+#gallery img{width:43%;max-width:99px;aspect-ratio:8/5;border-radius:3px;object-fit:cover}
 #gallery span{overflow-wrap:anywhere;line-height:1.2}
 #gallery span:before{content:attr(data-number);display:block;font:600 13px var(--mono);margin-bottom:4px;color:var(--sub)}
 .desk,.troops{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(355px,1fr);gap:18px;margin:18px auto 0}
@@ -38,6 +43,9 @@ kbd{display:inline-block;background:#06121d9e;padding:1px 5px;color:var(--ink);f
 .viewer{display:flex;flex-direction:column;align-self:start}
 #scene{position:relative;width:100%;display:block;background:#081420;border:0;border-radius:6px 6px 0 0;padding:0;aspect-ratio:8/5;overflow:hidden}
 #frame,article img{display:block;width:100%;height:auto}
+#scene.live{aspect-ratio:16/9}
+#scene.live #frame{object-fit:contain;aspect-ratio:16/9}
+#gamepad{font-weight:600;color:var(--mint)}
 #phase,#counter{position:absolute;font:600 12px var(--mono);letter-spacing:.09em;background:#071321e8;color:var(--sub);padding:6px 10px;border-radius:3px}
 #counter{right:13px;bottom:12px}#phase{left:13px;top:13px;color:var(--gold);text-transform:uppercase}
 .playhead{display:none;position:absolute;bottom:12px;left:13px;width:36px;aspect-ratio:1;background:#071321dd;color:var(--gold);border-radius:100%}
@@ -112,6 +120,11 @@ article p,.access p{margin-top:6px}
  article div{padding:14px 16px 17px}
 }
 @media(max-width:610px){
+ #number{display:none}
+ #shelves{gap:1px;margin-bottom:8px}
+ #shelves button{flex:1;padding:6px 3px;font-size:13px}
+ #gallery[data-group="2"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #gallery[data-group="2"] button{grid-template-columns:38% 1fr;align-items:center;min-height:47px}
  .troops{grid-template-columns:100%}
  .intro{display:grid;grid-template-columns:auto auto;gap:9px;margin:12px auto;align-items:center}
  .intro div{display:contents}
@@ -133,8 +146,10 @@ article p,.access p{margin-top:6px}
 }
 @media(max-width:409px){
  #gallery button{font-size:11px;min-height:64px}
- #gallery button:first-child span{font-size:0}
- #gallery button:first-child span:after{content:"Needle\A wing";white-space:pre;font-size:11px}
+ #gallery button:first-child span{font-size:10px}
+ #gallery[data-group="2"] button{grid-template-columns:1fr;min-height:42px}
+ #gallery[data-group="2"] button img{display:none}
+ #shelves button{font-size:12px}
  nav{gap:4px 12px}a{font-size:13px}
  .controls{gap:3px;margin:0 6px}.controls button{font-size:13px;padding:5px}
  .brand svg{width:31px}
@@ -157,4 +172,163 @@ article p,.access p{margin-top:6px}
  .note,.rotations,.weak{margin-top:11px;padding-top:10px}
  .note p{font-size:16px}
  .key{margin-top:8px}
+}
+.intro .lessons{display:flex;gap:9px;flex:none;align-items:stretch}
+#readSignals{white-space:nowrap}
+#readSignals kbd{margin-left:.25em}
+#trainer{color:var(--ink);background:#0d2030;width:min(748px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 24px);padding:clamp(14px,2.3vw,27px);border:1px solid #44657b;box-shadow:0 22px 68px #020811ac;border-radius:18px;overscroll-behavior:contain}
+#trainer::backdrop{background:#01080ec9}
+body:has(#trainer[open]){overflow:hidden}
+.trainerHead,.markline,.timing,.studyMark{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.trainerHead h2{font-size:clamp(22px,3vw,32px)}
+.explain,.markHelp,#sample{color:var(--sub)}
+.explain{margin:10px 0 17px;max-width:65ch}
+#marks{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+#marks button{display:grid;justify-items:center;gap:4px;font-size:15px;padding:9px 2px;min-width:0}
+#marks button[aria-pressed=true]{background:#18404c;border-color:var(--mint);color:var(--mint);box-shadow:inset 0 -3px var(--mint)}
+#marks svg{width:49px;height:49px}
+.studyMark{margin:16px 0 9px;justify-content:flex-start;gap:24px;min-height:152px;padding:16px 19px;background:linear-gradient(115deg,#1c4254,#132c3c 64%);border-radius:12px}
+#bigMark{width:114px;flex:none}
+#bigMark svg{display:block;width:100%}
+#markName{font-size:22px;line-height:1.18;color:var(--gold);margin-bottom:6px}
+#markAction{font-size:17px}
+#sample{font-size:14px;margin-top:9px}
+.timing{padding:9px 0;gap:21px}
+.timetrack{flex:1;min-width:0}
+.markline{gap:6px;font:600 14px var(--mono);color:var(--gold)}
+#markTime{color:var(--sub);font-weight:400}
+#runMark{font-weight:700;min-width:115px;min-height:48px;background:var(--mint);color:#0b202e;border-color:var(--mint)}
+#runMark:hover{background:#b8fff1}
+#markPosition{margin:0;padding:0;width:100%;height:36px;display:block;accent-color:var(--mint);cursor:ew-resize}
+.markHelp{font-size:14px;border-top:1px solid var(--rule);padding-top:13px}
+@media(max-width:740px){
+ .intro .lessons{justify-self:end}
+ #readSignals kbd{display:none}
+ .intro .lessons button{padding:6px 9px;font-size:14px}
+ #trainer{padding:16px}
+ #marks{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #marks button{display:flex;align-items:center;justify-content:center;gap:6px}
+ #marks svg{width:30px;height:30px}
+ .studyMark{gap:14px}
+ #bigMark{width:88px}
+}
+@media(max-width:520px){
+ .intro{grid-template-columns:minmax(0,1fr)}
+ .intro h1{font-size:27px}
+ .intro p{display:none}
+ .intro .lessons{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .intro .lessons button{min-height:40px;width:100%;padding:6px 3px}
+ .intro .test span{display:none}
+ #trainer{width:calc(100vw - 14px);max-height:calc(100dvh - 14px);border-radius:11px;padding:13px}
+ #trainer .trainerHead{gap:6px}
+ #trainer button{min-height:40px}
+ #leaveSignals{font-size:14px;padding:7px 9px}
+ #marks{gap:6px}
+ #marks button{gap:4px;font-size:14px;padding:7px 1px}
+ #marks svg{width:clamp(23px,7.5vw,30px);height:auto}
+ .studyMark{gap:12px;padding:12px 10px;margin:12px 0 8px;min-height:144px}
+ #bigMark{width:clamp(56px,18vw,88px)}
+ #markName{font-size:18px}
+ #markAction,.explain{font-size:15px}
+ .explain{margin:9px 0 11px}
+ #sample,.markHelp,.markline{font-size:13px}
+ .timing{gap:11px;padding:6px 0}
+ #runMark{min-width:79px;padding:8px 4px;font-size:15px}
+ #gallery[data-group="0"]{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #gallery[data-group="0"] button{grid-column:span 2}
+ #gallery[data-group="0"] button:nth-child(-n+2){grid-column:span 3}
+ #gallery[data-group="1"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gallery[data-group="0"] button,#gallery[data-group="1"] button{
+  min-height:47px;grid-template-columns:32% minmax(0,1fr);text-align:left;gap:6px;padding:3px 4px
+ }
+ #gallery[data-group] button span{font-size:13px;overflow-wrap:normal}
+ #gallery[data-group="0"] button:nth-child(n+3) span{font-size:12px}
+ #gallery[data-group="0"] button:nth-child(n+3){grid-template-columns:30% minmax(0,1fr);gap:4px}
+ #gallery[data-group="0"] img,#gallery[data-group="1"] img{aspect-ratio:1/1;max-height:40px;object-fit:cover}
+}
+@media(max-height:500px) and (min-width:521px){
+ #trainer{padding:10px 16px}
+ .explain{font-size:14px;margin:6px 0 8px;max-width:none}
+ #marks button{display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px}
+ #marks svg{width:27px;height:27px}
+ .studyMark{margin:8px 0 0;padding:7px 12px;min-height:92px}
+ #bigMark{width:72px}
+ #markName{font-size:17px;margin-bottom:2px}
+ #markAction{font-size:15px}
+ #sample{margin-top:2px}
+ .timing{padding:8px 0}
+ .markHelp{font-size:13px;padding-top:6px}
+}
+/* The two movement drills are diagrams with the same time and range scale
+   as an open lane in the game. They can be played from a narrow phone. */
+#openDrills{color:var(--mint)}
+#drills{color:var(--ink);background:#0d2030;width:min(928px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 24px);padding:clamp(14px,2.1vw,26px);border:1px solid #44657b;box-shadow:0 22px 68px #020811ac;border-radius:18px;overscroll-behavior:contain}
+#drills::backdrop{background:#01080ed4}
+body:has(#drills[open]){overflow:hidden}
+.drillGrid{display:grid;grid-template-columns:minmax(0,1.19fr) minmax(0,1fr);align-items:center;gap:clamp(12px,2.1vw,24px);margin-top:15px}
+.drillMap{align-self:start;min-width:0}
+#plan{display:block;width:min(100%,calc(100dvh - 182px));min-width:224px;margin:auto;aspect-ratio:1;border:1px solid var(--rule);border-radius:12px;background:#06121d;touch-action:none;cursor:crosshair}
+#drillLegend,.drillMetrics{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#drillLegend{justify-content:center;gap:8%;font-size:14px;color:var(--sub);padding-top:5px}
+#drillLegend b{color:var(--mint);font:800 19px/1 var(--mono)}
+#drillLegend span:nth-child(2) b{color:var(--gold)}
+#drillLegend span:nth-child(3) b{color:white}
+.drillSide{min-width:0}
+#drillModes,.drillButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#drills .drillSide button{min-width:0;padding:7px 4px;min-height:44px;justify-content:center}
+#drills button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#17404b;box-shadow:inset 0 -3px var(--mint)}
+#drillTask{font-size:clamp(15px,1.45vw,18px);line-height:1.38;margin-top:16px}
+.drillMetrics{font:700 16px/1.35 var(--mono);color:var(--gold);margin-top:16px}
+.drillMeter{width:100%;background:#203a4d;border-radius:4px;height:7px;margin:6px 0 12px;overflow:hidden}
+.drillMeter i{background:var(--gold);display:block;height:100%;width:100%;transform-origin:left}
+#drillResult{display:flex;align-items:center;padding:8px 12px;min-height:70px;background:#112e40;color:var(--ink);line-height:1.35;border-left:4px solid var(--sub);margin-bottom:13px}
+#drillResult[data-outcome="ok"]{border-color:var(--mint);color:var(--mint)}
+#drillResult[data-outcome="hit"]{border-color:var(--gold);color:var(--gold)}
+#drillHelp,.drillNote{font-size:14px;color:var(--sub);line-height:1.37;margin-top:12px}
+#drillHelp{color:var(--ink)}
+@media(max-width:1040px){
+ .intro .lessons{gap:6px}
+ .intro .lessons button{font-size:14px;padding:7px 10px;min-width:0}
+ .intro .lessons kbd{display:none}
+}
+@media(max-width:782px){
+ .intro{align-items:flex-start;flex-direction:column;display:flex;gap:11px}
+ .intro div:first-child{display:block}
+ .intro p{max-width:none}
+ .intro .lessons{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .intro .lessons button{min-height:44px;justify-content:center;width:100%;margin:0;padding:5px 3px;line-height:1.22;white-space:normal!important}
+ #drillTask,#drillHelp,.drillNote,.drillMetrics{margin-top:9px}
+ #drillTask,#drillResult{font-size:15px}
+ #drillHelp,.drillNote{font-size:13px}
+ #drillResult{padding:7px 9px;min-height:62px}
+ .drillGrid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+ #drills{width:calc(100vw - 10px);max-height:calc(100dvh - 10px);padding:11px;border-radius:11px}
+ #drills button{min-height:39px;padding:5px 9px}
+ .drillGrid{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:9px}
+ .drillMap{width:100%}
+ #plan{width:min(100%,max(210px,calc(100dvh - 420px)));min-width:0}
+ #drillLegend{display:none}
+ .drillMetrics{font-size:14px;margin-top:7px}
+ .drillMeter{margin:5px 0 7px;height:5px}
+ #drillTask,#drillResult{font-size:14px;line-height:1.31}
+ #drillResult{min-height:46px;margin-bottom:8px}
+ #drillModes,.drillButtons{gap:6px}
+ #drills .drillSide button{padding:5px 3px;min-height:40px;font-size:14px}
+}
+@media(max-height:540px) and (min-width:561px){
+ #drills{padding:8px 13px;max-height:calc(100dvh - 8px)}
+ #drills .trainerHead h2{font-size:20px}
+ #drills button,#drills .drillSide button{font-size:14px;padding:5px 3px;min-height:36px}
+ #drills .trainerHead button{padding:4px 14px}
+ .drillGrid{grid-template-columns:minmax(214px,.86fr) minmax(0,1.14fr);gap:12px;margin-top:6px}
+ #plan{width:min(100%,max(209px,calc(100dvh - 95px)));min-width:0}
+ #drillLegend{display:none}
+ #drillTask,#drillHelp,.drillNote,.drillMetrics{margin-top:6px}
+ #drillTask,#drillResult,.drillMetrics{font-size:14px}
+ #drillHelp,.drillNote{font-size:13px}
+ #drillResult{padding:5px 8px;min-height:43px;margin-bottom:6px}
+ .drillMeter{margin:4px 0 6px}
+ #drillModes,.drillButtons{gap:5px}
 }

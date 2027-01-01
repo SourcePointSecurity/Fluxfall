@@ -1,10 +1,20 @@
-[All albums](README.md) · [Current player guide](https://sourcepointsecurity.github.io/Fluxfall/guide/) · **Earlier build**
+[All albums](README.md) · [Current field guide](https://sourcepointsecurity.github.io/Fluxfall/guide/)
 
-# Fluxfall 1.2.1
+# Fluxfall 1.3.0
 
 [First steps](../Handbook/Production.md) · [Release checks](../../Rounds/Production.md)
 
 These are real-time Unreal renders captured offscreen with repeatable inputs. Some scenes use preset loadouts and controlled encounters to show particular equipment or fight phases.
+
+## Far Shore
+
+[Choose a mode](frames/4/FarShoreTitle130.webp) · [Choose a slot](frames/d/Slots130.webp) · [Check before deleting](frames/5/Erase130.webp)
+
+[Plan an Outlands crossing](https://sourcepointsecurity.github.io/Fluxfall/guide/#outlands) · [Catch the patrol signal](frames/d/PicketCaller130.webp) · [Stand behind cover](frames/5/Outlands04Cover.webp) · [Take the ferry](frames/4/OutlandsLine05Ferry.webp)
+
+[Brief your squad](https://sourcepointsecurity.github.io/Fluxfall/guide/#lifeline) · [Call Sky Lances](frames/c/LanceOrder130.webp) · [Protect the tender](frames/4/LifelineTender.webp) · [Check your haul](frames/5/LifelineReceipt.webp)
+
+[Practice a three-part skill](HighSeas.md) · [See the new partners](https://sourcepointsecurity.github.io/Fluxfall/guide/#pets) · [Explore Far Shore](https://sourcepointsecurity.github.io/Fluxfall/guide/#farshore)
 
 ## Highwater
 

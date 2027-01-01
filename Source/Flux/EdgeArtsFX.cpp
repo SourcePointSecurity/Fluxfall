@@ -20,7 +20,6 @@ void FFluxEdgeArts::Impact(AField& F,const FVector& At,const FVector& Prior,bool
     if(!Index)
     {
         FluxWorldSound(F.GetWorld(),EdgeLaw::Sound(Kind,true)+1,At,.51f,2320.f);
-        F.LineOps.Feedback(F,Flow.Swing.Counter()?.29f:.37f,.063f,Kind==EdgeLaw::Hammer);
     }
     // A counter should still be legible with motion and flashes turned off.
     // Its text receipt and unique audio survive these visual guards.

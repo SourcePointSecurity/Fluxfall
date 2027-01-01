@@ -21,7 +21,7 @@ void FluxPathTrial(AField& F,APlayerController& PC,float Before)
   FVector Home=FVector::ZeroVector;
   FRotator Sight=FRotator::ZeroRotator;
   int Index=-1,Casts=0,Closed=0,Primaries=0,Focus=0,Shots=0,Contacts=0,Checks=0,Hits=0,Counters=0,Missed=0;
-  int Start=0,Total=0,Serial=0,Gun=0,Size=0,Keys=0;
+  int Start=0,Total=0,Serial=0,Gun=0,Size=0,Keys=0,Chains=0;
   int64 Variants=0,Actions=0;
   bool ClosedOut=false,Started=false;
   float Base=0,Limit=0;
@@ -40,8 +40,8 @@ void FluxPathTrial(AField& F,APlayerController& PC,float Before)
  auto Save=[](UFluxSave* P){TArray<uint8> Data;UGameplayStatics::SaveGameToMemory(P,Data);return Data;};
  auto Stop=[&](bool OK){
   Run.ClosedOut=true;F.TrialFail|=!OK;
-  UE_LOG(LogTemp,Display,TEXT("PathCasts complete %s casts=%d natural=%d main=%d focus=%d impacts=%d contacts=%d counter=%d missed=%d keys=%d views=%d checks=%d all=%d"),
-   OK?TEXT("PASS"):TEXT("FAIL"),Run.Casts,Run.Closed,Run.Primaries,Run.Focus,Run.Hits,Run.Contacts,Run.Counters,Run.Missed,Run.Keys,Run.Shots,Run.Checks,int(Full));
+  UE_LOG(LogTemp,Display,TEXT("PathCasts complete %s casts=%d natural=%d main=%d focus=%d impacts=%d contacts=%d counter=%d missed=%d keys=%d views=%d checks=%d all=%d chains=%d"),
+   OK?TEXT("PASS"):TEXT("FAIL"),Run.Casts,Run.Closed,Run.Primaries,Run.Focus,Run.Hits,Run.Contacts,Run.Counters,Run.Missed,Run.Keys,Run.Shots,Run.Checks,int(Full),Run.Chains);
   FPlatformMisc::RequestExit(false);
  };
  auto Check=[&](bool Good,const TCHAR* Label){
@@ -88,6 +88,9 @@ void FluxPathTrial(AField& F,APlayerController& PC,float Before)
   if(Run.Index>=Run.Total){
    if(!Check(Run.Casts==Run.Total&&Run.Closed==Run.Total&&Run.Primaries==Run.Total&&Run.Focus==Run.Total,
      TEXT("activation and effect accounting")))return;
+   const int PerClass=Extras?3*C::Steps:Full?C::Nodes:Forms?6:3;
+   const int Chained=Run.Start+Run.Total-FMath::Max(Run.Start,FluxSeas::First*PerClass);
+   if(!Film&&!Check(Run.Chains==FMath::Max(Chained,0),TEXT("all High Seas chains spent once")))return;
    if(Run.Total>=(Forms?2:1)*VA::Count&&!Full&&!Extras&&!Check(Run.Variants==((1LL<<int(Form::Count))-1),TEXT("all cast forms")))return;
    if(Run.Total==C::Count*C::Nodes&&
       !Check(Run.Actions==((1LL<<int(VA::EAction::Count))-2),TEXT("every follow-up action")))return;
@@ -104,6 +107,7 @@ void FluxPathTrial(AField& F,APlayerController& PC,float Before)
  const int Col=Forms?(Number/2)%3:Number%3;
  const int Node=Extras?Col+3*Step:Full?Number%C::Nodes:Forms?C::Root(Col,Mode):Col+(Film?0:(Id%6)*3);
  const auto& D=FluxEvolution::Read(Id,Col,Mode);
+ const bool ChainedPath=!Film&&FluxSeas::Active(Id);
  auto& Slot=Bank.Slots[Col];
  auto& P=*F.P;
  const float Now=F.Clock-Run.Base;
@@ -164,7 +168,11 @@ void FluxPathTrial(AField& F,APlayerController& PC,float Before)
  if(Hit(.776f)){
   if(!Check(P.Equipped==Run.Gun&&F.Reload<=0&&!Bank.Grip.Open()&&F.Blades.Serial==Run.Serial&&Slot.Up,TEXT("clean chord release")))return;
   if(!Check(!FApp::CanEverRender()||Slot.Plate.Visible()||D.Form==Form::Orbit,TEXT("rendered plate")))return;
-  if(!Extras&&!Film&&D.Form!=Form::Recall&&!Check(!Bank.Launch(F,Col)&&Slot.Starts==1,TEXT("no repeat before cooldown")))return;
+  if(!Extras&&ChainedPath){
+   if(!Check(Slot.FollowReady()&&Slot.Sea.Done==0&&Bank.Launch(F,Col)&&Slot.Sea.Done==1&&
+      !Bank.Launch(F,Col)&&Slot.Starts==1&&!Slot.Recasts,TEXT("one reply, no repeat before the finisher window")))return;
+  }
+  else if(!Extras&&!Film&&D.Form!=Form::Recall&&!Check(!Bank.Launch(F,Col)&&Slot.Starts==1,TEXT("no repeat before cooldown")))return;
   if(!Extras&&!Film&&D.Form==Form::Recall){
    if(!Check(!Bank.Launch(F,Col)&&!Slot.Dismiss,TEXT("reject same-position return")))return;
    F.SetActorLocation(Run.Home-Run.Sight.Vector().GetSafeNormal2D()*132.,false,nullptr,ETeleportType::TeleportPhysics);
@@ -188,6 +196,22 @@ void FluxPathTrial(AField& F,APlayerController& PC,float Before)
      Slot.CD<Slot.Period-.4f&&P.Equipped==Run.Gun&&F.Reload<=0&&!Bank.Grip.Open()&&
      F.Blades.Serial==Run.Serial&&(Film||!Bank.Launch(F,Col)),TEXT("second press consumed once without cooldown reset")))return;
  }
+ // The second press is a legal High Seas reply, never a fresh primary.
+ // Require its finisher on every available path, pin, echo and alternate form.
+ // The echo test feeds an input through the controller. Wait for the
+ // input frame and for the .28 second seal after the reply. Validate
+ // any learned cooldown refund independently of the launch code.
+ if(ChainedPath&&Hit(Extras?1.408f:1.112f)){
+  if(!Check(Slot.Sea.Done==1&&Slot.FollowReady(),TEXT("one reply reached its finisher window")))return;
+  const float Remaining=Slot.CD;
+  auto Expected=F.Calling.Tree;
+  const auto Reward=Expected.Signal(FluxTalents::EWhen::Finisher,F.Calling.Active());
+  if(!Check(Bank.Launch(F,Col)&&Slot.Sea.Done==2&&!Slot.FollowReady()&&
+     !Bank.Launch(F,Col)&&Slot.Starts==1&&Slot.Recasts==int(Extras),TEXT("one finisher and no fourth press")))return;
+  if(!Check(Remaining>0&&FMath::IsNearlyEqual(Slot.CD,FMath::Max(0.f,Remaining-Reward.Art),.0001f),
+     TEXT("one primary timer minus the learned finisher refund")))return;
+  ++Run.Chains;
+ }
  auto Shot=[&](FString Prefix){
   FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("Screenshots")/(Prefix+FString::Printf(TEXT("%03d.png"),Number)),false,false);
   ++Run.Shots;
@@ -199,7 +223,7 @@ void FluxPathTrial(AField& F,APlayerController& PC,float Before)
  if(Shots&&Hit(.348f)&&Run.Index==0)Shot(TEXT("Hold"));
  if(Shots&&Hit(.938f)&&(!Full||Number%18==0))Shot(TEXT("Path"));
  if(Shots&&Extras&&Hit(1.15f)&&Run.Index<8)Shot(TEXT("Echo"));
- if(!Native&&(!Film||Extras)&&Hit(Extras?(Film?2.7f:1.31f):1.14f)&&Slot.Up)Slot.Elapsed=D.Span-.08f;
+ if(!Native&&(!Film||Extras)&&Hit(Extras?(Film?2.7f:ChainedPath?1.46f:1.31f):1.14f)&&Slot.Up)Slot.Elapsed=D.Span-.08f;
  if(Film){
   // Show the actual opening and the selected follow-up, splicing time
   // between the two only when the effect occurs near the end of a long cast.

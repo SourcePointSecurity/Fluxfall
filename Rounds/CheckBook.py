@@ -15,7 +15,7 @@ a=opt.parse_args()
 base=a.file.resolve().parent
 assert a.file.exists()
 bindings=sum(len(rows) for _,rows in CONTROLS)
-assert len(CONTROLS)>=12 and bindings>=98, 'Incomplete 1.2.1 controls catalog'
+assert len(CONTROLS)>=12 and bindings>=98, 'Incomplete 1.3.0 controls catalog'
 assert len({name for name,_ in CONTROLS})==len(CONTROLS), 'Duplicate controls group'
 for name,rows in CONTROLS:
     assert rows and len({action for action,_,_ in rows})==len(rows),name
@@ -26,8 +26,12 @@ with sync_playwright() as engine:
     exe=next((q for q in browsers if q.is_file()),None)
     errors=[]
     b=engine.chromium.launch(headless=True,args=['--disable-gpu','--no-first-run','--disable-background-networking'],**({'executable_path':str(exe)} if exe else {}))
-    page=b.new_page(viewport={'width':1440,'height':970},device_scale_factor=1)
+    page=b.new_page(viewport={'width':1440,'height':970},device_scale_factor=1,has_touch=True,offline=True)
     page.set_default_timeout(5500)
+    # Install before the first page script. The reader needs no controller
+    # access to preview bindings, and a real device must never reach this test.
+    page.add_init_script("""window.bookPadReads=0;
+        Object.defineProperty(navigator,'getGamepads',{configurable:true,value(){bookPadReads++;return []}})""")
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('console',lambda m:errors.append(m.text[:180]) if m.type=='error' else None)
     page.on('request',lambda r:errors.append('Unrequested network load '+r.url[:120]) if r.url.startswith('http') else None)
@@ -66,6 +70,170 @@ with sync_playwright() as engine:
         for key in refs:
             target=(base/unquote(key.split('#',1)[0])).resolve()
             assert target.is_relative_to(base) and target.is_file(),target
+    def verify_journeys():
+        playbook=page.locator('#expedition a').filter(has_text='Expedition playbook').get_attribute('href')
+        folder='Handbook/' if playbook=='PvE/Playbook.html' else 'Previews/'
+        # Expected routes, action IDs and captured frame keys are independent
+        # of the HTML. Resolve the actual button text from the live catalog.
+        plans=[
+            ('campaign','Campaign','Launch/start-with-a-short-run',folder+'Crew.html','Hangar130',
+             ['Choose an operator','Deploy or resume','Aim','Fire','Operator power'],['Vega','magazine','Quickdraw']),
+            ('expedition','PvE Expedition','Outrider/pve-expedition',playbook,'FieldContract',
+             ['Map'],['Discovery','optional','Warden']),
+            ('swarm','Endless Swarm','Outrider/endless-swarm',folder+'Partners.html','PetPairField5',
+             ['Fire','Nova'],['posts','Nova','Field Dressing']),
+            ('lifeline','Lifeline','Lifeline',folder+'LifelineBriefing.html','LifelineTender',
+             ['Ping for everyone and clear personal orders'],['clears individual orders','tender','bank freight']),
+            ('outlands','Outlands','Outlands/your-first-crossing',folder+'ShoreChart.html','Outlands04Cover',
+             ['Map','Switch region and district views','Take or leave cover by a wall','Aim'],['lamps','peek','guardian'])
+        ]
+        shots={key:title for key,title,_ in HIGHLIGHTS}
+        directions={'↑':'D-pad up','↓':'D-pad down','←':'D-pad left','→':'D-pad right'}
+        def labels(keyboard):
+            verify_controls(keyboard)
+            for key,pressed in [('modePad',not keyboard),('modeKeys',keyboard)]:
+                assert page.get_attribute('#'+key,'aria-pressed')==str(pressed).lower(),key
+            caps=page.eval_on_selector_all('[data-bind]','els=>els.map(e=>[e.dataset.bind,e.textContent])')
+            assert [name for name,_ in caps]==['Select mode, then slot','Deploy or resume',
+                'Practice Range at mode select','Armory']+[action for plan in plans for action in plan[5]]
+            for name,text in caps:
+                rows=[(pad,key) for _,group in CONTROLS for action,pad,key in group if action==name]
+                assert len(rows)==1,(name,rows)
+                pad,key=rows[0]
+                assert text==(key if keyboard else directions.get(pad,pad)),(name,text)
+            assert page.locator('#goal-expedition kbd').first.text_content()==('Enter' if keyboard else 'A')
+            assert ('both mouse buttons' if keyboard else 'both triggers') in page.text_content('#goal-outlands')
+        def selected(slug,focused=False):
+            assert page.locator('#modeTabs [aria-selected=true]').count()==1,slug
+            assert page.locator('#modeTabs [tabindex="0"]').count()==1,slug
+            assert page.locator('#modeTabs [tabindex="-1"][aria-selected=false]').count()==4,slug
+            assert page.locator('#journeys [role=tabpanel]:visible').count()==1,slug
+            assert page.locator('#mode-'+slug+'[aria-selected=true][tabindex="0"]').count()==1,slug
+            assert page.locator('#goal-'+slug).is_visible(),slug
+            if focused:assert page.evaluate('document.activeElement.id')=='mode-'+slug,slug
+        link=page.locator('.lead a[href="#journeys"]')
+        assert link.is_visible()
+        link.click()
+        page.locator('#mode-campaign:focus').wait_for()
+        selected('campaign',True);labels(False)
+        assert page.locator('#modeTabs[role=tablist] [role=tab]').count()==5
+        assert page.locator('#journeys [role=tabpanel]').count()==5
+        assert page.locator('#photos button').count()==0
+        assert page.locator('#journeys .routePhoto').count()==1
+        for i,(slug,name,chapter,tool,shot,actions,moves) in enumerate(plans):
+            tab=page.locator('#modeTabs [role=tab]').nth(i)
+            pane=page.locator('#goal-'+slug)
+            assert tab.get_attribute('aria-controls')=='goal-'+slug and name in tab.text_content()
+            assert pane.get_attribute('aria-labelledby')=='mode-'+slug and pane.get_attribute('tabindex')=='0'
+            tab.click()
+            selected(slug)
+            assert page.url.endswith('#journeys/'+slug)
+            assert pane.locator('h4').inner_text().strip()
+            steps=pane.locator('ol li').all_text_contents()
+            assert len(steps)==3 and all(word in step for word,step in zip(moves,steps)),(slug,steps)
+            assert pane.locator('li').first.locator('kbd').first.inner_text().strip(),slug
+            assert pane.locator('[data-bind]').evaluate_all('els=>els.map(e=>e.dataset.bind)')==actions
+            assert pane.locator('a').evaluate_all('els=>els.map(e=>e.getAttribute("href"))')==['#read/'+chapter,tool]
+            assert (base/tool).is_file(),tool
+            photo=pane.get_by_role('button',name='Enlarge '+shots[shot],exact=True)
+            assert photo.get_attribute('aria-controls')=='lightbox'
+            page.wait_for_function("""slug=>{
+                const pane=document.getElementById('goal-'+slug),img=pane.querySelector('img');
+                return img?.naturalWidth>=1280&&img.src===gallery.find(f=>f.title===pane.dataset.shot)?.frame
+            }""",arg=slug)
+            screen('journey-'+slug)
+            photo.click()
+            assert page.locator('#lightbox').is_visible() and page.inner_text('#caption')==shots[shot]
+            page.keyboard.press('Escape')
+            assert photo.evaluate('el=>document.activeElement===el')
+            pane.locator('a').first.click()
+            title('read')
+            assert page.url.endswith('#read/'+chapter)
+            book,_,anchor=chapter.partition('/')
+            assert page.inner_text('#title')==page.evaluate('name=>docs.find(doc=>doc.name===name).title',book)
+            if anchor:assert page.locator('#read-'+anchor).is_visible(),chapter
+            page.evaluate('history.back()')
+            page.locator('#mode-'+slug+':focus').wait_for()
+            selected(slug,True)
+        assert page.locator('#photos button').count()==0 and page.evaluate('bookPadReads')==0
+        # Tab navigation is scoped to the tab buttons and adds no history
+        # entries. The global search and standard Back shortcuts remain free.
+        entries=page.evaluate('history.length')
+        for key,slug in [('ArrowRight','campaign'),('ArrowLeft','outlands'),('Home','campaign'),
+                         ('ArrowRight','expedition'),('End','outlands'),('Shift+ArrowLeft','outlands')]:
+            page.keyboard.press(key)
+            selected(slug,True)
+        assert page.evaluate('history.length')==entries
+        page.keyboard.press('Tab')
+        assert page.evaluate('document.activeElement.id')=='goal-outlands'
+        page.keyboard.press('ArrowLeft')
+        selected('outlands')
+        page.keyboard.press('Tab')
+        assert page.evaluate('document.activeElement.getAttribute("href")')=='#read/Outlands/your-first-crossing'
+        page.keyboard.press('Tab')
+        assert page.evaluate('document.activeElement.getAttribute("href")')==folder+'ShoreChart.html'
+        page.keyboard.press('/')
+        page.fill('#query','first goal')
+        hits=page.locator('#results a[href^="#journeys/"]')
+        assert hits.count()==5
+        page.locator('#results a[href="#journeys/lifeline"]').click()
+        page.locator('#mode-lifeline:focus').wait_for()
+        selected('lifeline',True)
+        assert not page.locator('#search').is_visible()
+        page.tap('#modeKeys');labels(True)
+        page.click('#pad');labels(False)
+        page.click('#kb');labels(True)
+        page.tap('#modePad');labels(False)
+        assert page.evaluate('bookPadReads')==0
+        page.click('#pickButton')
+        page.wait_for_function('()=>bookPadReads>0')
+        page.tap('#mode-swarm')
+        assert page.get_attribute('#pickButton','aria-pressed')=='false'
+        reads=page.evaluate('bookPadReads')
+        for w,h in ((1280,720),(1024,768),(820,700),(768,1024),(560,740),(390,844),(320,568)):
+            page.set_viewport_size({'width':w,'height':h})
+            page.locator('#journeys').evaluate('e=>e.scrollIntoView()')
+            assert page.evaluate("""()=>{
+                const top=document.querySelector('header').getBoundingClientRect().bottom;
+                const title=document.getElementById('modeTitle').getBoundingClientRect();
+                const tabs=document.getElementById('modeTabs').getBoundingClientRect();
+                return title.top>=top && tabs.bottom<=innerHeight
+            }"""),('sticky header covers chooser',w)
+            for mode in ('modeKeys','modePad'):
+                page.tap('#'+mode)
+                for slug,*_ in plans:
+                    tab=page.locator('#mode-'+slug)
+                    tab.tap()
+                    selected(slug)
+                    issues=page.locator('#journeys').evaluate("""box=>{
+                        const fields=[box,...box.querySelectorAll('section,button,a,kbd,ol,li,h4,.choice,[role=tablist]')];
+                        return fields.filter(el=>el.getClientRects().length&&(el.scrollWidth>el.clientWidth+1||
+                            (el.matches('button,a')&&el.getBoundingClientRect().height<44)||
+                            getComputedStyle(el).animationName!=='none')).map(el=>el.id||el.outerHTML.slice(0,80));
+                    }""")
+                    assert not issues,(slug,w,mode,issues)
+            bounds(('journeys',w))
+            if w==390:
+                page.locator('#journeys').evaluate('e=>e.scrollIntoView()')
+                screen('journey-mobile')
+        # With color and shadows suppressed, keep a visible underline on
+        # the current goal and a separate keyboard focus indicator.
+        page.emulate_media(forced_colors='active',reduced_motion='reduce')
+        page.locator('#mode-outlands').focus()
+        page.keyboard.press('ArrowLeft')
+        selected('lifeline',True)
+        assert page.evaluate("""()=>{
+            const current=getComputedStyle(document.activeElement);
+            const other=getComputedStyle(document.getElementById('mode-outlands'));
+            return parseFloat(current.borderBottomWidth)>parseFloat(other.borderBottomWidth)&&
+                   current.outlineStyle!=='none' && parseFloat(current.outlineWidth)>=2;
+        }""")
+        bounds('journey contrast')
+        page.emulate_media(forced_colors='none',reduced_motion='no-preference')
+        assert page.evaluate('bookPadReads')==reads
+        page.set_viewport_size({'width':1440,'height':970})
+        go('journeys/unknown');selected('campaign')
+        go('start')
     title('start');bounds('first');screen('intro')
     tip=page.locator('p.tip').inner_text()
     assert 'Back up the entire' in tip and 'SaveGames' in tip
@@ -73,6 +241,7 @@ with sync_playwright() as engine:
     verify_controls(False)
     note=page.locator('.lead a').filter(has_text='What’s new in '+VERSION)
     assert note.is_visible() and (base/unquote(note.get_attribute('href'))).is_file()
+    verify_journeys()
     page.locator('.lead a[href="#expedition"]').click()
     assert page.url.endswith('#expedition')
     link=page.locator('#expedition a').filter(has_text='Expedition playbook')
@@ -197,7 +366,7 @@ with sync_playwright() as engine:
     page.evaluate("Object.defineProperty(navigator,'getGamepads',{configurable:true,value(){throw Error('unavailable')}})")
     page.click('#pickButton')
     hint("unavailable")
-    page.evaluate("delete navigator.getGamepads")
+    page.evaluate("Object.defineProperty(navigator,'getGamepads',{configurable:true,value(){bookPadReads++;return []}})")
     page.click('#kb')
     lookup.fill('x')
     assert calls()=={'Melee (default)'}
@@ -241,11 +410,13 @@ with sync_playwright() as engine:
     page.locator('header .nav a[href="#tools"]').click()
     title('tools')
     planners=page.eval_on_selector_all('.cards a','links=>links.map(a=>a.getAttribute("href").split("/").pop())')
-    assert planners==['Arsenal.html','Crew.html','Spellbook.html','Atlas.html','Workshop.html','Partners.html','Gunsmith.html','Classes.html','Contacts.html','Armorer.html','EdgeArts.html','Wardens.html']
+    assert planners==['Arsenal.html','Crew.html','Spellbook.html','Atlas.html','Workshop.html','Partners.html','Gunsmith.html','Classes.html','Contacts.html','Armorer.html','EdgeArts.html','Wardens.html','LifelineBriefing.html','ShoreChart.html']
     utility=page.eval_on_selector_all('.fieldKit a','items=>items.map(a=>a.getAttribute("href"))')
     prefix='Handbook/' if path.startswith('PvE/') else 'Previews/'
     assert utility==[prefix+'FirstSector.html',prefix+'Bearings.html',
                      prefix+('Highlights/' if prefix=='Handbook/' else '')+'Skystep.html',prefix+'Checkpoint.html']
+    drill = prefix + ('Highlights/' if prefix=='Handbook/' else '') + 'DeckDrill.html'
+    assert page.locator(f'#controls a[href="{drill}"]').count()==1 and (base/drill).is_file(), drill
     for url in utility:
         assert page.locator(f'[data-view="start"] a[href="{url}"]').count()==1, url
         assert (base/url).is_file() and page.locator(f'.fieldKit a[href="{url}"]').is_visible(), url
@@ -263,24 +434,25 @@ with sync_playwright() as engine:
     screen('saves')
     if 'Production' in sections:
         go('read/Production')
-        assert page.inner_text('#title')=='First steps in Fluxfall 1.2.1'
+        assert page.inner_text('#title')=='First steps in Fluxfall 1.3.0'
         assert all(s in page.inner_text('#article') for s in ('PvE Expedition','Endless Swarm','Moss'))
         bounds('first expedition')
         screen('expedition')
         go('read/README/save-quit-and-update')
         assert 0<=page.locator('#read-save-quit-and-update').bounding_box()['y']<200
         body=page.inner_text('body')
-        for journey in ('','Expedition_','Swarm_'):
+        for journey in ('','Expedition_','Swarm_','Lifeline_','Outlands_'):
             for side in ('A','B'):
                 assert 'Flux_'+journey+side+'.sav' in body
         bounds('profile table')
         screen('transfer')
     page.locator('header .nav a[href="#gallery"]').click()
     title('gallery')
-    assert len(HIGHLIGHTS)==44 and len({row[0] for row in HIGHLIGHTS})==44
+    assert len(HIGHLIGHTS)==60 and len({row[0] for row in HIGHLIGHTS})==60
     assert {'WardensDesk121','GlassHarrier121','StudioMYRA','Corsair121','AzureBaths121','MapNeedleInspect'}<={row[0] for row in HIGHLIGHTS}
     assert {'ClassAllSkills121','ClassPrecision121','Action_path11121','GuideFreeze121'} <= {row[0] for row in HIGHLIGHTS}
-    assert {"HighwaterTitle121","Slots121","Erase121","ScopeBoldEast121","SkystepMap121","ImpactGuard121"} <= {row[0] for row in HIGHLIGHTS}
+    assert set(["Hangar130","Outlands04Cover","Outlands03District","Outlands14Chase","OutlandsLine05Ferry","OutlandsLine06Storm","Outlands23CapeCast","LifelineMedic","LifelineTender","LifelineReceipt","SailmakerStrand130","SpindleDelta130","SurfWildlife130","Deckhands12Stand","StationBonus130","NacreGuard130"]) <= {row[0] for row in HIGHLIGHTS}
+    assert {"FarShoreTitle130","Slots130","Erase130","ScopeBoldEast130","SkystepMap121","ImpactGuard130"} <= {row[0] for row in HIGHLIGHTS}
     total_photos=len(HIGHLIGHTS)+6
     assert page.locator('#photos button').count()==total_photos
     assert str(total_photos)+' views from Unreal' in page.locator('[data-view="gallery"] .intro').inner_text()
@@ -316,5 +488,5 @@ with sync_playwright() as engine:
                 assert page.inner_text('#article').strip(),key
     assert not errors,errors
     b.close()
-    print(f'PASS offline reader with {len(sections)} chapters, {OPERATORS} operator views, {len(CONTROLS)} groups and {bindings} bindings on both input layouts, 16 simulated buttons, reconnect, search, keyboard navigation, {total_photos} images, local links and 6 viewport sizes.')
+    print(f'PASS offline reader with {len(sections)} chapters, {OPERATORS} operator views, {len(CONTROLS)} groups and {bindings} bindings on both input layouts, 5 journey previews across 7 touch sizes, 16 simulated buttons, reconnect, search, keyboard navigation, {total_photos} images, local links and 6 viewport sizes.')
 

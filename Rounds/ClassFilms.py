@@ -16,9 +16,12 @@ def rehearsal_check(page,project):
     if (studio['original'],studio['frames'],studio['hz'],studio['cue'])!=(StageReels.LAYOUT['power'],84,18,45):
         raise ValueError('Incorrect rehearsal timing')
     raw=(project/'Source/Flux/SignatureMoments.h').read_text(encoding='utf-8-sig')
+    stamp='#include "VocationSeasMoments.inl"'
+    if raw.count(stamp)!=1:raise ValueError('Missing High Seas signature index')
+    raw=raw.replace(stamp,(project/'Source/Flux/VocationSeasMoments.inl').read_text(encoding='utf-8-sig'))
     entries=re.findall(r'[{]FluxClasses::(\w+),(\d+),("[^"]+")\}',raw)
     roles=data['roles']
-    if len(entries)!=96 or len(roles)!=len(entries):raise ValueError('Incomplete signature library')
+    if len(entries)!=120 or len(set(r[0] for r in entries))!=120 or len(roles)!=len(entries):raise ValueError('Incomplete signature library')
     keys=0
     for i,(role,(name,frame,label)) in enumerate(zip(roles,entries)):
         if name!=role['name'] or role['highlight']!=dict(frame=int(frame),caption=json.loads(label)):
@@ -31,8 +34,11 @@ def rehearsal_check(page,project):
         for j,lane in enumerate(role['lanes']):
             if lane['cast']['id']!=3*i+j or len(lane['forms'])!=2 or len(lane['echoes'])!=5:
                 raise ValueError('Incomplete branch '+name)
+            follow=lane.get('sequence',[])
+            if len(follow)!=(2 if i>=96 else 0) or any(not move['name'] or not move['effect'] for move in follow):
+                raise ValueError('Missing follow-up or finisher '+name)
             keys+=1+len(lane['forms'])+len(lane['echoes'])
-    if keys!=3139:raise ValueError('Incomplete class rehearsals')
+    if keys!=4171:raise ValueError('Incomplete class rehearsals')
     payload=re.findall(r"const payload='([A-Za-z0-9+/=]+)';",body)
     if len(payload)!=1:raise ValueError('Missing WebAssembly class viewer')
     wasm=base64.b64decode(payload[0],validate=True)
@@ -147,7 +153,7 @@ def run(args):
         stage.replace(filename)
     if not args.partial and set(args.only)==set(kinds):
         delivery_files(media,root if args.check else None)
-        if args.check:print('Classes rehearsals PASS 3139 embedded actions')
+        if args.check:print('Classes rehearsals PASS 4171 embedded actions')
     print('Classes media PASS',len(cues),'clips',frames,'frames',round(total/1048576,2),'MiB')
 if __name__=='__main__':
     a=argparse.ArgumentParser(description=__doc__)

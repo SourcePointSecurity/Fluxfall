@@ -1,23 +1,21 @@
 """Build the offline First Sector class finder from verified opening runs.
 
     python -B Rounds/OpeningGuide.py
-    python -B Rounds/OpeningGuide.py --data Saved/Release13/StudyLab/Draft.json --out Saved/Release13/StudyUI/FirstSector.html
+    python -B Rounds/OpeningGuide.py --data Saved/HighSeas/StudyLab/Draft.json --out Saved/HighSeas/StudyUI/FirstSector.html
 
 Use the same page beside Classes.html and CrewMedia/ in either installation.
 Draft results stay inside Saved. No editor, web server or network is required.
 """
 import argparse
-import base64
-import io
 import json
 import os
 from pathlib import Path
 import re
 import tempfile
 
-from PIL import Image
-
+from OperatorPortraits import portrait, roster_art
 from OpeningStudy import planner, validate
+from CrewTours import CLASSES, OPERATORS, PATHS
 from ReleaseChecks import check
 
 
@@ -28,27 +26,19 @@ DATA = Path(__file__).with_name("OpeningStudy.json")
 TEMPLATE = Path(__file__).with_name("OpeningGuide.html.in")
 
 
-def portrait(name):
-    """Pack the original operator art at native resolution, preserving alpha."""
-    check(re.fullmatch(r"[A-Z]+", name), "invalid pilot name")
-    path = ROOT / "Content" / "Portraits" / (name.title() + ".png")
-    encoded = io.BytesIO()
-    with Image.open(path) as image:
-        check(image.format == "PNG" and min(image.size) >= 600, f"missing portrait detail for {name}")
-        image.save(encoded, format="WEBP", quality=88, method=3)
-    return "data:image/webp;base64," + base64.b64encode(encoded.getvalue()).decode("ascii")
-
-
 def symbols():
     """Reuse the planner's class crests and exact path icons, without scripts or links."""
     source = (PREVIEWS / "Classes.html").read_text(encoding="utf-8")
     found = re.findall(r'<symbol id="((?:crest|power)\d+)" viewBox="0 0 128 128">(.*?)</symbol>', source, re.S)
-    expected = {f"crest{i}" for i in range(96)} | {f"power{i}" for i in range(288)}
+    expected = {f"crest{i}" for i in range(CLASSES)} | {f"power{i}" for i in range(PATHS)}
     check(len(found) == len(expected) and {key for key, _ in found} == expected, "missing class art")
     # The native exporter emits only closed, filled polygons.
-    polygons = re.compile(r'(?:\s*<polygon fill="#[\dA-Fa-f]{6}" stroke="#[\dA-Fa-f]{6}" '
-                          r'stroke-width="[\d.]+" stroke-linejoin="round" paint-order="stroke" '
-                          r'points="[-\d., ]+"/>)+\s*')
+    fill = r'fill="#[\dA-Fa-f]{6}"'
+    points = r'points="[-\d., ]+"'
+    stroke = r'stroke="#[\dA-Fa-f]{6}" stroke-width="[\d.]+" stroke-linejoin="round" paint-order="stroke"'
+    # The High Seas exporter puts points before the outline. Keep the same
+    # allowlist and require all attributes exactly once in either order.
+    polygons = re.compile(fr'(?:\s*<polygon {fill} (?:{stroke} {points}|{points} {stroke})/>)+\s*')
     result = []
     for key, shape in found:
         check(polygons.fullmatch(shape), "unsupported class art " + key)
@@ -60,7 +50,7 @@ def load_catalog():
     """Only ship the fields needed for a first skill and one compatible gear example."""
     crew = planner("Crew.html", "const crew=")
     data = planner("Classes.html", "const data=")
-    check(len(crew) == 48 and len(data["roles"]) == 96, "incomplete build catalog")
+    check(len(crew) == OPERATORS and len(data["roles"]) == CLASSES, "incomplete build catalog")
     check(data["levels"][0]["paths"] == ["0"*i + "1" + "0"*(17-i) for i in range(3)],
           "first skill order changed")
     for i in range(len(crew)):
@@ -73,10 +63,12 @@ def load_catalog():
         classes.append(dict(
             style=role["style"], summary=role["summary"], color=role["color"],
             gear=[kit["guns"][0], kit["melee"][0], kit["plate"], kit["spells"][0]],
-            lanes=[dict(name=lane["name"], first=role["nodes"][k]["name"], tone=lane["cast"]["tone"])
+            lanes=[dict(name=lane["name"], first=role["nodes"][k]["name"], tone=lane["cast"]["tone"],
+                        cooldown=lane["cast"]["cd"], span=lane["cast"]["span"], chain=lane.get("sequence", []))
                    for k, lane in enumerate(role["lanes"])],
         ))
-    return dict(classes=classes, powers=[c["power"] for c in crew]), [portrait(c["name"]) for c in crew]
+    images = roster_art(ROOT, [c["name"] for c in crew])
+    return dict(classes=classes, powers=[c["power"] for c in crew]), [portrait(path) for path in images.values()]
 
 
 def embed(value):
@@ -87,7 +79,7 @@ def embed(value):
 def render(payload):
     validate(payload)
     rows = payload["rows"]
-    check(len(rows) == 288 and (payload["draft"] or all(r["metrics"] for r in rows)),
+    check(len(rows) == PATHS and (payload["draft"] or all(r["metrics"] for r in rows)),
           "publish only complete opening runs")
     catalog, portraits = load_catalog()
     html = TEMPLATE.read_text(encoding="utf-8")
@@ -96,7 +88,7 @@ def render(payload):
         marker = "@@" + key + "@@"
         check(html.count(marker) == 1, "missing template marker " + key)
         html = html.replace(marker, replacement)
-    check(len(set(portraits)) == 48 and html.rstrip().endswith("</html>"), "incomplete opening guide")
+    check(len(set(portraits)) == OPERATORS and html.rstrip().endswith("</html>"), "incomplete opening guide")
     return html
 
 
@@ -131,7 +123,7 @@ def main():
     except (ValueError, OSError, LookupError, TypeError) as error:
         parser.error(str(error))
     count = sum(row["metrics"] is not None for row in payload["rows"])
-    print("DRAFT" if payload["draft"] else "PASS", f"First Sector | {count}/288 results | {args.out}")
+    print("DRAFT" if payload["draft"] else "PASS", f"First Sector | {count}/{PATHS} results | {args.out}")
 
 
 if __name__ == "__main__":

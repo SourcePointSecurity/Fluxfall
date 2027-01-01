@@ -61,7 +61,8 @@ namespace FluxMastery
   Launcher,SMG,Rifle,Sidearm,Marksman,Shotgun,Bow,Heavy,Energy,SMG,Sidearm,
   Oddity,Rifle,Shotgun,Launcher,Marksman,Bow,Energy,Sidearm,Rifle,Shotgun,Marksman,
   Heavy,Bow,Oddity,Launcher,SMG,Energy,Sidearm,Shotgun,Rifle,Heavy,Launcher,
-  Marksman
+  Marksman,
+  Rifle,Sidearm,Heavy,Marksman,SMG,Bow,Shotgun,Energy,Launcher,Oddity,Sidearm,Shotgun,Marksman,SMG,Heavy,Rifle,Bow,Rifle,Sidearm,Energy,Heavy,SMG,Launcher,Marksman,Bow,Shotgun,Oddity,Energy,Launcher,Sidearm,Heavy,Shotgun,SMG,Marksman
  };
  constexpr int Models=sizeof(Line)/sizeof(*Line);
  struct FKit {EArm Main,Alt;int Edge,Plate,Spell,Second;const char* Mark;};
@@ -162,9 +163,10 @@ namespace FluxMastery
   {Launcher,Energy,1,2,0,7,"Cluster crest"},
   {Heavy,Energy,6,6,0,7,"Switchboard crest"},
   {Oddity,Energy,2,3,2,7,"Pendulum crest"},
-  {Heavy,Rifle,1,4,4,7,"Shipyard crest"}
+  {Heavy,Rifle,1,4,4,7,"Shipyard crest"},
+#include "VocationSeasKits.inl"
  };
- static_assert(sizeof(Kits)/sizeof(*Kits)==FluxClasses::Count&&Models==134);
+ static_assert(sizeof(Kits)/sizeof(*Kits)==FluxClasses::Count&&Models==168);
  constexpr bool Gun(int Id,int Model){
   return FluxClasses::Valid(Id)&&Model>=0&&Model<Models&&(Line[Model]==Kits[Id].Main||Line[Model]==Kits[Id].Alt);
  }
@@ -180,7 +182,8 @@ namespace FluxMastery
    11,10,10,10,11,11,8,8,11,10,10,8,11,10,
    10,8,11,10,9,8,8,11,11,11,9,8,11,11,
    9,9,11,9,8,9,10,8,8,9,11,9,10,10,
-   10,8,10
+   10,8,10,
+#include "VocationSeasCompanions.inl"
   };
   static_assert(sizeof(Additional)/sizeof(*Additional)==Count-Original);
   if(Extended(Id))return Additional[Id-Original];
@@ -196,6 +199,7 @@ namespace FluxMastery
  // never stack because only one hand weapon can be worn at a time.
  constexpr int Armature(int Id){
   using namespace FluxClasses;
+  if(Id>=Helmsman&&Id<Count)return EdgeLaw::Gale+(Id-Helmsman)%12;
   switch(Id){
    case Sorcerer:case Druid:case Rainsinger:case Mistwalker:case Harrier:case Stormwing:case Tailwind:case Veilkeeper:
     return EdgeLaw::Gale;
@@ -224,8 +228,20 @@ namespace FluxMastery
    default:return -1;
   }
  }
+ // Shared handling skills pair the original machines with the new tools.
+ constexpr int TideBlade(int Id){
+  switch(Armature(Id)){
+   case EdgeLaw::Starpick:case EdgeLaw::Tonfa:return EdgeLaw::Shunt;
+   case EdgeLaw::Coral:case EdgeLaw::Trident:return EdgeLaw::Harrow;
+   case EdgeLaw::Claw:case EdgeLaw::Shears:return EdgeLaw::Gaff;
+   case EdgeLaw::Chime:case EdgeLaw::Foil:return EdgeLaw::Orrery;
+   case EdgeLaw::Auger:case EdgeLaw::Gale:return EdgeLaw::Rotor;
+   case EdgeLaw::Vise:case EdgeLaw::Flail:return EdgeLaw::Reaper;
+   default:return -1;
+  }
+ }
  constexpr bool Edge(int Id,int Family){
-  return FluxClasses::Valid(Id)&&Family>=0&&Family<EdgeLaw::Families&&(Kits[Id].Edge==Family||Companion(Id)==Family||Armature(Id)==Family);
+  return FluxClasses::Valid(Id)&&Family>=0&&Family<EdgeLaw::Families&&(Kits[Id].Edge==Family||Companion(Id)==Family||Armature(Id)==Family||TideBlade(Id)==Family);
  }
  constexpr bool Armor(int Id,int Plate){return FluxClasses::Valid(Id)&&Kits[Id].Plate==Plate;}
  constexpr int Affinity(int Rank){return Rank<2?0:Rank<8?3:Rank<16?5:Rank<25?7:9;}

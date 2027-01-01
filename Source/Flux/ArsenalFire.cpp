@@ -1,5 +1,8 @@
 #include "ArsenalFire.h"
+#include "SurfContact.h"
 #include "ArsenalArc.h"
+#include "ArsenalBudget.h"
+#include "FarSound.h"
 #include "Field.h"
 #include "ShotSweep.h"
 #include "ShotCredit.h"
@@ -213,7 +216,8 @@ struct FAtelierShot
             }
             if(Touch.Kind==EKind::Supply)F.Trigger(Touch.Index,Plan.Id);
             if(Touch.Kind==EKind::Surface){
-                if(Path.Draw&&F.Sparks.Num()<211&&AtelierTrace::Shine(F)>0)F.Burst(Path.At,2,false);
+                const bool Wet=!Touch.Inside&&Breakshore::Spray(F,Path.At-Touch.Normal*Arsenal::Radius(D.Flight),Touch.Normal);
+                if(!Wet&&Path.Draw&&F.Sparks.Num()<211&&AtelierTrace::Shine(F)>0)F.Burst(Path.At,2,false);
                 if(!Path.Skip&&Touch.Normal.IsNormalized()&&Arsenal::Reflect(D.Flight,Touch.Inside,Touch.Normal.Z,Forward|Touch.Normal)){
                     Path.Skip=true;Normal=Touch.Normal;
 #if !UE_BUILD_SHIPPING
@@ -344,6 +348,7 @@ void FAtelierTransit::Launch(AField& F)
     const auto& D=Arsenal::Rule(Id);
     const bool Delayed=Arsenal::Flying(D.Flight);
     if(Delayed&&Live.Num()>=Arsenal::Capacity)return;
+    const int Report=FarSound::Rattle(M,F.Ammo,F.P->Magazine(),Arsenal::Audio(M,0));
     auto Shot=MakeShared<FAtelierShot>();
     auto& S=*Shot;
     S.Owner=F.P.Get();S.Practice=F.Practice;S.Proof=F.Proof.Active;S.Wave=F.P->Wave;
@@ -366,8 +371,10 @@ void FAtelierTransit::Launch(AField& F)
     F.RivetFX.Press(M,Delay);
     F.Kick=F.Rebound=S.Plan.Impulse;
     F.BankSpeed+=S.Plan.Impulse*((Control.Phase&1)?-13.7f:13.7f);
-    F.LineOps.Feedback(F,S.Plan.Impulse*.676f,D.Port==56?.078f:.047f,S.Plan.Boost&&D.Period>=401);
+    F.LineOps.Recoil(F,S.Plan.Impulse*.676f,D.Port==56?.078f:.047f,S.Plan.Boost&&D.Period>=401);
 #if !UE_BUILD_SHIPPING
+    if(!Control.Shots&&ArsenalBudget::Measure())
+        ArsenalBudget::Trigger.Shot(M,int32(D.Pump),F.Clock,Delay,S.Plan.Boost);
     ++Control.Shots;++Launched;
 #endif
     const auto Aim=F.GetControlRotation().Quaternion();
@@ -387,7 +394,7 @@ void FAtelierTransit::Launch(AField& F)
     if(Delayed&&S.Live(F))Live.Add(Shot);
     else S.Finish(F);
     if(S.Current(F))F.AfterstormView.Shot(F,Delay,S.Plan.Boost||S.Special,S.Muzzle);
-    F.BenchFX.Report(F,Arsenal::Audio(M,0));
+    F.BenchFX.Report(F,Report);
 }
 
 void FAtelierTransit::Tick(AField& F,float Dt)

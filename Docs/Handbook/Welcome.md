@@ -1,6 +1,6 @@
 # Learn the first route
 
-Use the short field guide to find your next action. At the three-mode title, press **L3 or L**. On the operator screen, press **D-pad down or L**. While the tip option is visible, press **X or R** to silence or restore tips for this session. Each journey remembers its own introductory steps when you switch between modes.
+Use the short field guide to find your next action. At the title screen, press **L3 or L**. On the operator screen, press **D-pad down or L**. While the tip option is visible, press **X or R** to silence or restore tips for this session. Each journey remembers its own introductory steps when you switch between modes.
 
 ## Your first few minutes
 

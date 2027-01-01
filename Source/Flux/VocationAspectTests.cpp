@@ -35,7 +35,7 @@ namespace FluxAspects::Audit
   using Answer=EAnswer;
   constexpr double Bad=std::numeric_limits<double>::quiet_NaN();
   constexpr double Inf=std::numeric_limits<double>::infinity();
-  ASPECT_REQUIRE(Catalogue()&&C::Original==23&&C::Count==96);
+  ASPECT_REQUIRE(Catalogue()&&C::Original==23&&C::Count==120);
   ASPECT_REQUIRE(!Band(P::Count,0,0,0,0)&&!Band(P(-1),0,0,0,0));
   int MaxCue=1803;
   unsigned Patterns=0,Tones=0,Seals=0;
@@ -61,6 +61,7 @@ namespace FluxAspects::Audit
    auto& Used=Unique[D.Drive][int(D.Tone)][int(D.Shape)];
    ASPECT_REQUIRE(!Used);
    Used=true;
+   if(I==C::Helmsman){ASPECT_REQUIRE(MaxCue==2095);MaxCue=2999;}
    for(int Event=0;Event<4;++Event)ASPECT_REQUIRE(Cue(I,Event)==++MaxCue);
    ASPECT_REQUIRE(std::strstr(D.Prompt," > ")!=nullptr);
    ASPECT_REQUIRE(Eligible({D.Gift,D.Amount})&&!FluxTalents::GiftText({D.Gift,D.Amount}).empty());
@@ -118,7 +119,7 @@ namespace FluxAspects::Audit
     ++R.Timelines;
    }
   }
-  ASPECT_REQUIRE(MaxCue==2095&&R.Roles==C::Count-C::Original);
+  ASPECT_REQUIRE(MaxCue==3095&&R.Roles==C::Count-C::Original);
   ASPECT_REQUIRE(Patterns==((1u<<int(P::Count))-1u)&&Tones==((1u<<int(T::Count))-1u));
   ASPECT_REQUIRE(Seals==((1u<<int(FluxArts::ESeal::Count))-2u));
   for(int Kind=0;Kind<int(P::Count);++Kind){

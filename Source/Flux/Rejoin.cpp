@@ -1,4 +1,5 @@
 #include "Rejoin.h"
+#include "ArsenalDraw.h"
 #include "Field.h"
 #include "GameFramework/PlayerController.h"
 #if FLUX_REJOIN_DESKTOP
@@ -54,7 +55,10 @@ void FFireRejoin::Watch(AField& F,UGameViewportClient* Client)
  Device=IPlatformInputDeviceMapper::Get().GetOnInputDeviceConnectionChange().AddWeakLambda(&F,
   [this,&F](EInputDeviceConnectionState State,FPlatformUserId,FInputDeviceId Id){
    F.PadLink.Discovery.Changed(State==EInputDeviceConnectionState::Disconnected);
-   if(State==EInputDeviceConnectionState::Disconnected)F.PadLink.OnDisconnect(Id.GetId());
+   if(State==EInputDeviceConnectionState::Disconnected){
+    if(F.PadLink.ActiveDevice==Id.GetId())F.LineOps.StopFeedback();
+    F.PadLink.OnDisconnect(Id.GetId());
+   }
    if(State==EInputDeviceConnectionState::Disconnected&&(LensDevice<0||Id.GetId()==LensDevice)){
     LensEdge=true;LensDevice=INDEX_NONE;
    }
@@ -64,7 +68,7 @@ void FFireRejoin::Watch(AField& F,UGameViewportClient* Client)
  if(FSlateApplication::IsInitialized()){
   Activation=FSlateApplication::Get().OnApplicationActivationStateChanged().AddWeakLambda(&F,[this,&F](bool Active){
    F.PadLink.Discovery.Changed(!Active);
-   if(!Active)Gate.Blur();
+   if(!Active){Gate.Blur();F.LineOps.StopFeedback();}
   });
  }
 #endif
@@ -108,12 +112,16 @@ void FFireRejoin::End()
 
 void AField::EndPlay(const EEndPlayReason::Type Reason)
 {
+ ArsenalDraw::Close(*this);
+ Outlands.Reset(*this);
+ Lifeline.Reset(*this);
  PetEscort.Reset(*this);
  Redoubt.Clear();
  Motes.Clear();
  Pyro.Reset();
  Mint.Reset();
  Summit.Pair.Close();
+ LineOps.StopFeedback();
  Rejoin.End();
  Super::EndPlay(Reason);
 }
@@ -180,6 +188,7 @@ void FFireRejoin::Read(AField& F,APlayerController& PC)
 
 void FFireRejoin::CancelActions(AField& F)
 {
+ F.LineOps.StopFeedback();
  F.Arts.Grip.Cancel();
  // Cancel a pending release before any weapon sees the synthetic zero.
  // Cancel retains already launched projectiles. A clean neutral sample

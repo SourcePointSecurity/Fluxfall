@@ -56,7 +56,8 @@ void FProofRoom::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas) const
    D.Box(X,286,440,172,Chosen?Mint:Panel);
    const FLinearColor Color=Chosen?Ink:White;
    D.Text(I?TEXT("My kit"):TEXT("Loan kit"),X+23,306,31,Color);
-   D.Text(I?TEXT("A copy of your campaign loadout."):TEXT("All 1,120 guns at MK 3. Level 100."),X+23,366,19,Color);
+   D.Text(I?FString(TEXT("A copy of your current loadout.")):
+    FString::Printf(TEXT("All %s guns at MK 3. Level 100."),*FString::FormatAsNumber(UFluxSave::GunCount())),X+23,366,19,Color);
    D.Text(I?TEXT("Keep your gear, spells and talents."):TEXT("MK 12 spells, all foci and catalysts."),X+23,398,18,Color);
   }
   if(F.P&&F.P->JourneyId==1)D.Text(TEXT("Y / R     THE REHEARSAL      35s combat drills with your Expedition kit"),184,472,19,Gold);

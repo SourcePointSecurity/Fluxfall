@@ -43,13 +43,18 @@ bool FFluxRunes::RunTest(const FString&)
  TestEqual(TEXT("All paid routes for 48 new items at four ranks"),Shapes,49152);
  TSet<int> Keys;
  for(int Family=0;Family<EdgeLaw::Families;++Family){
+  if(Family==EdgeLaw::Shunt&&!TestEqual(TEXT("Legacy attack cues preserved"),Keys.Num(),120))return false;
   for(int I=0;I<4;++I)Keys.Add(EdgeLaw::Sound(Family,false)+I);
   if(EdgeLaw::Mechanical(Family)){
    if(!TestTrue(TEXT("Heavy technique reuses the matching attack and contact pair"),
      EdgeLaw::Sound(Family,true)==EdgeLaw::Sound(Family,false)+1))return false;
   }else for(int I=0;I<2;++I)Keys.Add(EdgeLaw::Sound(Family,true)+I);
  }
- TestEqual(TEXT("Attack cue isolation"),Keys.Num(),120);
+ // Four physical sounds per family and two additional technique sounds
+ // on each classic family. Mechanical arts share the heavy contact pair.
+ TestEqual(TEXT("Attack cue isolation"),Keys.Num(),EdgeLaw::Families*4+EdgeLaw::Classic*2);
+ for(int I=2814;I<=2837;++I)
+  if(!TestTrue(TEXT("Dedicated coastal cue"),Keys.Contains(I)))return false;
  for(int I:Keys)if(I<0||I>=FluxAcoustic::Total)return TestTrue(TEXT("Every cue is admitted"),false);
  TestTrue(TEXT("No extra armor bypass"),R::After(-1.f,.6f,true)==-1.f&&
   FMath::IsNearlyEqual(R::After(100.f,.60f,true),76.f)&&FMath::IsNearlyEqual(R::After(100.f,.35f,false),65.f)&&

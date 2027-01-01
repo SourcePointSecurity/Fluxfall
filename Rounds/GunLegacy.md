@@ -27,6 +27,10 @@ GunLegacyDesk.h, GunLegacyInput.cpp and GunLegacyView.cpp isolate look, stage, c
 
 ## Validation
 
+- The expanded catalog passes 596,885 checks in the isolated rules probe. All 168 model rules cover 2,016 builds, 12,096 timing simulations at six frame rates, 156 routes and 13,968 diagram frames.
+
+### Earlier runs
+
 - The isolated MSVC C++17 probe of GunLegacyTests.cpp passed 165,112 checks. It covers 67 model rules, 804 builds, 4,824 timing simulations at six frame rates, 156 draft routes, damaged words, ability costs, caps, recovery, expiry and 6,984 diagram frames. Observed maxima were 69 world strokes and 153 diagram strokes within budgets of 112 and 360.
 - The audio generator and its --verify mode both passed all 12 cues. Total size is 623,040 bytes. Verification regenerates every file, rejects repeated cues and checks edge samples, peak, mean, RMS, and the transient near the payoff.
 - The native automation names are Flux.Guns.LegacyLogic and Flux.Guns.LegacyProfile. The latter writes a transient earlier tagged archive omitting both new properties, round-trips a complete modern SaveGame in memory, iterates every live gun and build, and verifies protected profiles, malformed choices, old loadout semantics, preview isolation, training and restoration.

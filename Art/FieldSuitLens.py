@@ -203,7 +203,7 @@ def read_points(path):
 def check_fit():
     bank = sorted(MODELS.glob('suit_gear_*.tri'))
     coats = sorted(MODELS.glob('victor_??_[0-9][0-9].tri'))
-    assert len(bank)==256 and len(coats)==70
+    assert len(bank)==320 and len(coats)==70
     # The spring lattice clamps X in [-11,.35] and Y in [-10,10].
     # Z rises quadratically. The 16 unit allowance fits every node at
     # every substep, including a 180 degree reversal or a long frame.
@@ -216,7 +216,11 @@ def check_fit():
         pts = read_points(item)
         center = tuple((min(axis)+max(axis))*.5 for axis in zip(*pts))
         radius = max(dist(pt,center) for pt in pts)
-        slot = min(int(item.stem[-3:])%128//8,14) if item in bank else int(item.stem[-2:])
+        if item in bank:
+            item_id = int(item.stem[-3:])
+            slot = min((item_id-256)//4 if item_id>=256 else item_id%128//8,14)
+        else:
+            slot = int(item.stem[-2:])
         moving = slot==12 and item in bank
         factor = 73/(radius+(16 if moving else 0))
         span = factor*(radius+(travel if moving else 0))
@@ -233,8 +237,9 @@ def check_fit():
 
 def check_hands(apertures):
     rings=set()
-    for i in range(32):
-        rings.update(read_points(MODELS/f'suit_gear_{112+(i//16)*128+i%16:03d}.tri'))
+    for i in range(40):
+        item_id = 312+i-32 if i>=32 else 112+(i//16)*128+i%16
+        rings.update(read_points(MODELS/f'suit_gear_{item_id:03d}.tri'))
     tests=0
     minimum=1e9
     for k in range(10):
@@ -379,7 +384,7 @@ def check():
     samples,apertures = check_projection()
     cuts,variants,vertices = check_fit()
     hands,pixels = check_hands(apertures)
-    print(f'SuitLoupe orbit PASS hands=2 fingers=10 rings=32 vertices={hands} clearance={pixels:.1f}px')
+    print(f'SuitLoupe orbit PASS hands=2 fingers=10 rings=40 vertices={hands} clearance={pixels:.1f}px')
     print(f'SuitLoupe clearance PASS cuts={cuts} mantle={variants} unique_points={vertices} projections={samples}')
 
 

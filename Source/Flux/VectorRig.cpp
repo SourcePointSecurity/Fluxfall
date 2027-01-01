@@ -82,10 +82,7 @@ float FFluxVectorRig::Zoom(int32 Id,float LegacyZoom)
 }
 void FFluxVectorRig::Preview(AField& F,int32 Id,int32 Finish,int32 Item)
 {
-    const FString Name(Asset(Id));
     BenchTilt=Handles(Id)?VectorKinetics::DisplayRoll[Id-26]:12.f;
-    const TCHAR* Prize=F.P?FAuroraRig::InstrumentPreview(*F.P,Item):nullptr;
-    if(!Prize)Prize=FAuroraRig::Unique(Item);
     if(AuroraBook::Handles(Id))
     {
         constexpr float Angle[]={32.f,19.f,23.f,21.f,29.f,20.f};
@@ -96,14 +93,24 @@ void FFluxVectorRig::Preview(AField& F,int32 Id,int32 Finish,int32 Item)
         constexpr float Angle[]={22.f,19.f,28.f,26.f};
         BenchTilt=Angle[Highwater::Socket(Id)-AfterstormBook::Mainspring];
     }
-    if(Prize)Load(F.DisplayGun.Get(),Prize,Finish);
+    Receiver(F.DisplayGun.Get(),F.P.Get(),Id,Finish,Item);
+}
+// Same high-detail, one-piece receiver for the workshop and the shoulder
+// camera. Do not borrow the live weapon or the menu's display component.
+void FFluxVectorRig::Receiver(UProceduralMeshComponent* Mesh,const UFluxSave* Profile,int32 Id,int32 Finish,int32 Item)
+{
+    if(!Mesh)return;
+    const FString Name(Asset(Id));
+    const TCHAR* Prize=Profile?FAuroraRig::InstrumentPreview(*Profile,Item):nullptr;
+    if(!Prize)Prize=FAuroraRig::Unique(Item);
+    if(Prize)Load(Mesh,Prize,Finish);
     const bool Machined=!Prize&&FRivetAction::Machined(Id);
-    if(Machined)Load(F.DisplayGun.Get(),Name+TEXT("_machined_preview"),Finish);
-    if((!Prize&&!Machined)||!F.DisplayGun->GetNumSections())Load(F.DisplayGun.Get(),Name+TEXT("_preview"),Finish);
-    if(!F.DisplayGun->GetNumSections())
+    if(Machined)Load(Mesh,Name+TEXT("_machined_preview"),Finish);
+    if((!Prize&&!Machined)||!Mesh->GetNumSections())Load(Mesh,Name+TEXT("_preview"),Finish);
+    if(!Mesh->GetNumSections())
     {
         // A partial art deployment should still show the correct receiver.
-        Load(F.DisplayGun.Get(),Name+TEXT("_frame"),Finish);
+        Load(Mesh,Name+TEXT("_frame"),Finish);
     }
 }
 

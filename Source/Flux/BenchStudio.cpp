@@ -8,6 +8,7 @@
 #include "Type.h"
 #include "OpticMount.h"
 #include "OutputRules.h"
+#include "StudioProjection.h"
 #include "Camera/CameraComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -22,6 +23,9 @@ namespace BenchShelf {FString SharedPerk(int64 Fit,int Here);}
 
 namespace BenchInspect
 {
+ static double Slope(AField& F){
+  return StudioProjection::Slope(F.Eye.Get(),Cast<APlayerController>(F.GetController()),80.);
+ }
  static bool Mechanism(int Slot){return Slot>=BenchRules::Legacy&&Slot<BenchRules::Functional;}
  static float Facing(int Slot){return Mechanism(Slot)?-82.f:77.f;}
  struct FMarker {
@@ -31,16 +35,16 @@ namespace BenchInspect
  // DisplayGun is parented to the eye, with its own 80-degree inspection
  // lens. Project the fitted mesh's eight corners using the live pivot,
  // pitch, scale and aspect. Never draw a marker across the reverse face.
- static FMarker Locate(const FTransform& Placement,const FBox& Local,double ViewWidth){
+ static FMarker Locate(const FTransform& Placement,const FBox& Local,double Step){
   FMarker Result;
-  if(!Local.IsValid||ViewWidth<=0.||Placement.ContainsNaN())return Result;
+  if(!Local.IsValid||!FMath::IsFinite(Step)||Step<=0.||Placement.ContainsNaN())return Result;
   const auto Mid=Local.GetCenter(),Extent=Local.GetExtent();
   const auto Ray=Placement.TransformPosition(Mid).GetSafeNormal();
   if((Placement.GetUnitAxis(EAxis::Y)|Ray)<.14){
    Result.Reverse=true;return Result;
   }
   double Left=1.e6,Right=-1.e6,Top=1.e6,Bottom=-1.e6;
-  const double Focal=.5*ViewWidth/FMath::Tan(FMath::DegreesToRadians(40.));
+  const double Focal=1./Step;
   for(int J=0;J<8;++J){
    const auto P=Placement.TransformPosition(Mid+Extent*FVector(J&1?1:-1,J&2?1:-1,J&4?1:-1));
    if(P.X<2.||P.ContainsNaN())return Result;
@@ -170,13 +174,9 @@ void FBenchStudio::Pose(AField& F,float Dt)
  const bool Motion=F.Tune[6]>.5f;
  Pivot=Motion?FMath::VInterpTo(Pivot,Target,Dt,10):Target;
  Zoom=Motion?FMath::FInterpTo(Zoom,Focus?1.f:0.f,Dt,9):Focus?1.f:0.f;
- int W=0,H=0;
- if(auto* PC=Cast<APlayerController>(F.GetController()))PC->GetViewportSize(W,H);
- const double Aspect=H?double(W)/H:16./9.;
  constexpr double Depth=21.;
- const double U=FMath::Min(1.,(16./9.)/Aspect);
- const double X=.822*U*FMath::Tan(FMath::DegreesToRadians(40.));
- const double Y=.525*U*FMath::Tan(FMath::DegreesToRadians(40.))*9./16.;
+ const double Step=BenchInspect::Slope(F);
+ const double X=.822*640.*Step,Y=.525*360.*Step;
  const double Offset=Depth*Y*.10;
  const FRotator Rotation(0,Yaw,Roll);
  // Fit the complete assembly, including fitted extensions. When focused,
@@ -337,7 +337,7 @@ void FBenchStudio::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)
   const auto* Mesh=Parts[8+D.Slot-BenchRules::Legacy].Get();
   if(Mesh&&Mesh->IsVisible()&&Mesh->GetNumSections()){
    Mark=BenchInspect::Locate(Mesh->GetRelativeTransform()*F.DisplayGun->GetRelativeTransform(),
-      Mesh->CalcBounds(FTransform::Identity).GetBox(),Canvas.SizeX/double(U));
+      Mesh->CalcBounds(FTransform::Identity).GetBox(),BenchInspect::Slope(F));
    if(Mark.Visible){
     // Small two-tone ticks leave the actual finish and moving parts clear.
     const float Arm=FMath::Clamp(FMath::Min(Mark.R-Mark.L,Mark.B-Mark.T)*.26f,5.f,9.f);
@@ -396,17 +396,23 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGunPartVisibility,"Flux.Gunsmith.PartVisibilit
 bool FGunPartVisibility::RunTest(const FString&)
 {
  const auto Bounds=FBox::BuildAABB(FVector::ZeroVector,FVector(1.32,.51,.93));
- for(const float Width:{1280.f,1680.f,2560.f})for(const int Angle:{-82,-105,-57,77,115,65})
+ const double Spread=2.*FMath::Tan(FMath::DegreesToRadians(40.));
+ for(const double Step:{Spread/1280.,Spread/1680.,Spread/2560.})for(const int Angle:{-82,-105,-57,77,115,65})
   for(const int Bank:{-11,23})for(const double Scale:{.25,.45,.8}){
    const FTransform Pose(FRotator(0,Angle,Bank),FVector(21,0,0),FVector(Scale));
-   const auto V=BenchInspect::Locate(Pose,Bounds,Width);
+   const auto V=BenchInspect::Locate(Pose,Bounds,Step);
    if(Angle<0){
     if(!V.Visible||V.Reverse||V.L>=640||V.R<=640||V.T>=360||V.B<=360)
      return TestTrue(TEXT("Visible mechanism bracketed on both axes"),false);
+    // An incorrect lens can still bracket the exact centre of the screen.
+    const FTransform Shifted(FRotator(0,Angle,Bank),FVector(21,21*Step*310,-21*Step*75),FVector(Scale));
+    const auto Mark=BenchInspect::Locate(Shifted,Bounds,Step);
+    if(!Mark.Visible||Mark.L>=950||Mark.R<=950||Mark.T>=435||Mark.B<=435)
+     return TestTrue(TEXT("Offset mechanism follows the projected socket"),false);
    }else if(V.Visible||!V.Reverse)return TestTrue(TEXT("No mark through a receiver"),false);
   }
  const FTransform Offscreen(FRotator(0,-82,-11),FVector(21,42,0));
- TestFalse(TEXT("No marker on a HUD control"),BenchInspect::Locate(Offscreen,Bounds,1280.).Visible);
+ TestFalse(TEXT("No marker on a HUD control"),BenchInspect::Locate(Offscreen,Bounds,Spread/1280.).Visible);
  namespace R=BenchRules;
  int Checked=0;
  for(int A=0;A<R::Functional;++A)for(int B=A+1;B<R::Functional;++B)

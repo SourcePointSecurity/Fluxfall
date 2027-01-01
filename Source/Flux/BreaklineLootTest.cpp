@@ -24,8 +24,8 @@ bool FFluxBreaklineLootTest::RunTest(const FString& Parameters)
     Restored->Normalize();
     TestEqual(TEXT("Invalid future stamp cannot block an unclaimed sector"),Restored->EliteRewardWave,16);
     auto* P=NewObject<UFluxSave>();
-    if (!TestEqual(TEXT("Permanent catalog"),P->GunCount(),1120)) return false;
-    TestEqual(TEXT("Including unfiltered view"),LootGroupCount(),137);
+    if (!TestEqual(TEXT("Permanent catalog"),P->GunCount(),1400)) return false;
+    TestEqual(TEXT("Including unfiltered view"),LootGroupCount(),173);
     TestTrue(TEXT("Old gun and style preserved"),FString(P->Gun(127).Name)==TEXT("Terminus") &&
         FString(Enamel::Model(21))==TEXT("cyclone") && !*P->WeaponBehavior(127));
     const TCHAR* Models[]={TEXT("bullpup"),TEXT("breach"),TEXT("ion"),TEXT("harpoon")};
@@ -110,8 +110,8 @@ bool FFluxBreaklineLootTest::RunTest(const FString& Parameters)
     auto* Q=Cast<UFluxSave>(UGameplayStatics::LoadGameFromMemory(Bytes));
     if(!TestNotNull(TEXT("Decode old lengths"),Q)) return false;
     Q->Normalize();
-    if(!TestTrue(TEXT("Parallel arrays grow"),Q->GunXP.Num()==1120 && Q->Rolls.Num()==1120 &&
-        Q->Skins.Num()==1120 && Q->WeaponRanks.Num()==1120*15)) return false;
+    if(!TestTrue(TEXT("Parallel arrays grow"),Q->GunXP.Num()==1400 && Q->Rolls.Num()==1400 &&
+        Q->Skins.Num()==1400 && Q->WeaponRanks.Num()==1400*15)) return false;
     TestTrue(TEXT("No legacy progress lost"),Q->Equipped==127 && Q->GunXP[127]==1980 && Q->Rank(45)==1 &&
         Q->Rarity(127)==7 && Q->Skins[127]==2 && Q->SpellSlot(1)==3 && Q->SpellMK(3)==P->SpellMK(3));
     TestTrue(TEXT("No unearned rewards"),Q->Owned.Num()==3 && !Q->GunXP[151] && !Q->ArtRank(151,0) &&

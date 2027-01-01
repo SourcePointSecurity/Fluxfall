@@ -98,8 +98,8 @@ void FluxSignalTrial(AField& F,float Previous)
  if(Tap(2.6f))Check(!F.Menu&&!F.Ready,TEXT("save and close controls"));
  Click(2.67f,388,150);
  if(Tap(2.77f))Check(F.Journey.Screen.Open&&!F.Ready,TEXT("modes pointer"));
- Click(2.79f,630,323);
- if(Tap(2.85f))Check(F.Journey.Screen.Selected==1&&F.P->JourneyId==0,TEXT("preview mode does not switch saves"));
+ Click(2.79f,JourneyArt::X(FluxJourney::Expedition)+.5f*JourneyArt::Width,323);
+ if(Tap(2.85f))Check(F.Journey.Screen.Selected==FluxJourney::Expedition&&F.P->JourneyId==FluxJourney::Campaign,TEXT("preview mode does not switch saves"));
  Click(2.87f,1090,681);
  Click(2.96f,382,185);
  if(Tap(3.06f))Check(F.Lighthouse.Book.Active()&&!F.Ready,TEXT("guide pointer"));

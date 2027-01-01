@@ -1,5 +1,5 @@
 #pragma once
-#include "RainfrontRules.h"
+#include "BreakshoreRules.h"
 #include "Progress.h"
 #include "Campaign.h"
 
@@ -15,7 +15,7 @@ inline void Restore44(UFluxSave& P)
     P.UndertowWave=P.LongreachWave=P.WhitecapWave=P.RailheadWave=P.SkyvaultWave=P.CisternWave=P.CanopyWave=P.ZephyrWave=P.CausewayWave=0;
     // A trial may already have opened the same wave on the current deck.
     // An old profile has no stamp for the replacement regional scenery.
-    P.RainfrontWave=P.WildcoastWave=0;
+    P.BreakshoreWave=P.RainfrontWave=P.WildcoastWave=0;
 }
 // The last 192-card save before regional variants still has the old studios.
 inline void RestoreBeforeRegions(UFluxSave& P)
@@ -33,9 +33,9 @@ inline int Sector(int Seed,int Plan,bool Prior=false)
 {
     // An end-of-chapter warden owns a separate court. The district at
     // that deck index only exists as scenery on a later regular visit.
-    if(Plan<0||Plan>=(Prior?Causeway::Count:Rainfront::Count))return 0;
-    for(int Wave=1;Wave<=Rainfront::Count*12;++Wave)
-        if((Prior?Causeway::Card:Rainfront::Card)(uint32(Seed)+uint32(Wave)*7919u,Wave)==Plan&&
+    if(Plan<0||Plan>=(Prior?Causeway::Count:Breakshore::Count))return 0;
+    for(int Wave=1;Wave<=Breakshore::Count*12;++Wave)
+        if((Prior?Causeway::Card:Breakshore::Card)(uint32(Seed)+uint32(Wave)*7919u,Wave)==Plan&&
            FluxRun::SummitSlot(Seed,Wave)==INDEX_NONE)return Wave;
     return 0;
 }

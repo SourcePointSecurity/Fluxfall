@@ -21,7 +21,7 @@ int32 UFluxSave::IsleTome(int32 School,int32 Grade,int32 Gain)
 
 namespace BrassIsles
 {
- static_assert(FluxAttire::Cuts==16&&UFluxSave::SchoolCount==8&&EdgeLaw::Families==24);
+ static_assert(FluxAttire::Cuts==20&&UFluxSave::SchoolCount==8&&EdgeLaw::Families==30);
  bool Ready(const UFluxSave& P,int Track,int Target)
  {
   if(Target<0||Track<Gun||Track>Book)return false;

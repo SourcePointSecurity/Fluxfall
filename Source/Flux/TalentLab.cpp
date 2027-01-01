@@ -23,7 +23,7 @@ bool FFluxBoardProfile::RunTest(const FString&)
  };
  auto* P=NewObject<UFluxSave>();
  const int OldCount=AfterstormBook::First,Total=Arsenal::End;
- if(!TestTrue(TEXT("training dimensions and first points"),OldCount==448&&Total==1120&&P->WeaponTraining.Num()==Total&&
+ if(!TestTrue(TEXT("training dimensions and first points"),OldCount==448&&Total==1400&&P->WeaponTraining.Num()==Total&&
   P->PlateRank(0)==1&&Points(*P,Plate,0)==2&&Free(*P,Specialization,0)==0&&Free(*P,Weapon,0)==1&&
   Free(*P,Operator,0)==1&&Free(*P,Spell,0)==1&&Points(*P,Weapon,559)==0&&Points(*P,Weapon,1119)==0))return false;
  // Simulate the 1.0 save shape including a malformed tail and repeated IDs.

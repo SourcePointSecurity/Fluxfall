@@ -1,4 +1,4 @@
-param([switch]$SkipCompile,[string]$Output='Releases/Production121')
+param([switch]$SkipCompile,[string]$Output='Releases/Production130',[switch]$KeepExtraction)
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $ue="$HOME\Epic Games\UE_5.9\Engine"
@@ -15,10 +15,14 @@ if(!$SkipCompile){
         if ($LASTEXITCODE) {throw "$target compile failed"}
     }
 }
-if(Test-Path "$folder\Windows\Flux.exe"){throw "Choose a fresh Output directory to avoid mixing builds."}
+& "$PSScriptRoot\Rounds\CheckIdentity.ps1"
+# UAT cleans its staging directory. Never hand it an existing release.
+foreach ($platform in 'Windows','WindowsDebug') {
+    if(Test-Path -LiteralPath (Join-Path $folder $platform)){throw 'Choose a fresh Output directory to avoid mixing builds.'}
+}
 New-Item -ItemType Directory -Force Saved/Verification | Out-Null
 $log="$PSScriptRoot\Saved\Verification\WindowsShipping.log"
-& "$ue\Build\BatchFiles\RunUAT.bat" BuildCookRun $project -noP4 -platform=Win64 -clientconfig=Shipping -cook -map=/Engine/Maps/Entry -unattended -skipbuildeditor -NoCompileEditor -skipbuild -stage -pak -compressed -archive "-archivedirectory=$folder" -prereqs -nodebuginfo -utf8output *> $log
+& "$ue\Build\BatchFiles\RunUAT.bat" BuildCookRun $project -noP4 -platform=Win64 -clientconfig=Shipping -cook -map=/Engine/Maps/Entry -unattended -skipbuildeditor -NoCompileEditor -skipbuild -stage -pak -compressed "-stagingdirectory=$folder" -prereqs -nodebuginfo -utf8output *> $log
 if ($LASTEXITCODE) {Get-Content $log -Tail 22;throw 'Windows packaging failed'}
 if(Select-String -Path $log -Pattern 'Failed to compile Material|doesn.t have a valid ShaderMap|Fatal error:'){throw 'Shader or runtime errors in cook log'}
-& "$PSScriptRoot\VerifyPackage.ps1" -Folder "$folder\Windows"
+& "$PSScriptRoot\VerifyPackage.ps1" -Folder "$folder\Windows" -TemporaryExtraction:(!$KeepExtraction)

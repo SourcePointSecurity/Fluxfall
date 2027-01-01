@@ -41,11 +41,12 @@ namespace FluxTitle
   // The finish studio owns its clicks while the shelf beneath it stays inactive.
   const bool FinishPage=F.Ready&&F.Menu&&F.StyleView>=0&&F.ForgeRow<0&&!F.Tree&&!F.HeroPage&&!F.Chart&&
    !F.Dead&&!F.Clear&&!F.Settings&&!F.Proof.Console&&!F.Proof.Leaving&&F.P&&F.P->Owned.IsValidIndex(F.Cursor);
-  const bool SkillPage=FinishPage||F.AfterAction.Visible(F)||IslandPage||CrewPage||F.Reel.Active||F.Classes.Active||BookPage||PlatePage||FPetDesk::Enabled(F)||F.AirGate.Open||ForgePage||
+  const bool JourneyChart=F.Chart&&F.Menu&&F.P&&(F.P->JourneyId==FluxJourney::Outlands||F.P->JourneyId==FluxJourney::Lifeline)&&!F.Practice&&!F.Proof.Active;
+  const bool SkillPage=JourneyChart||FinishPage||F.AfterAction.Visible(F)||IslandPage||CrewPage||F.Reel.Active||F.Classes.Active||BookPage||PlatePage||FPetDesk::Enabled(F)||F.AirGate.Open||ForgePage||
    FluxShelf::Active(F)||F.ArmoryDesk.Active||F.Blades.Open||F.GearStudio.Active||F.BenchDesk.Active||F.KitBag.Active;
   const bool RangeDesk=F.Proof.Active&&F.Proof.Console&&!F.Proof.Exercise.Enabled;
   const bool Active=(!F.Ready||F.Settings||SkillPage||RangeDesk)&&(!F.Deck.Fitting||PlatePage)&&!F.Quick.Active;
-  const bool Modal=RangeDesk||SkillPage||F.Lighthouse.Book.Active()||F.Journey.Screen.Open||F.Proof.Picker||F.Proof.TitleLatch||
+  const bool Modal=RangeDesk||SkillPage||F.Deck.Roster.Open||F.Lighthouse.Book.Active()||F.Journey.Screen.Open||F.Proof.Picker||F.Proof.TitleLatch||
    F.OutputCab.Active||F.PadFeel.Page;
   auto Read=[&](float A,float B,int32 WidthPx,int32 HeightPx,bool Press){
    Locate(A,B,WidthPx,HeightPx,Press,F.ConfirmQuit,F.SaveFail,F.Settings);

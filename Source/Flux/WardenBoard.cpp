@@ -3,15 +3,17 @@
 #include "Campaign.h"
 #include "Type.h"
 #include "Highcourt.h"
+#include "BreakshoreCounter.h"
 #include "Engine/Canvas.h"
 #include "GameFramework/PlayerController.h"
 
 namespace WardenDesk
 {
-    constexpr int Ranks=18,Variants=3,Page=6;
+    constexpr int Ranks=Highcourt::OriginalCount,Variants=Highcourt::Variants,Page=6;
     static_assert(Highcourt::Count==Ranks*(Variants-1));
     static FName Film(int Family,int Face){
-        return FName(*FString::Printf(TEXT("warden%02d"),Family*Variants+Face));
+        const int Number=Face<3?Family*3+Face:54+Family;
+        return FName(*FString::Printf(TEXT("warden%02d"),Number));
     }
     static FString Caption(int Family,int Face){
         const int Type=Highcourt::Original[Family];
@@ -112,7 +114,7 @@ void FFluxRelics::Choose(AField& F,APlayerController& PC,bool Accept)
     for(int I=0;I<Page;++I)if(Mouse.Hit(36,147+I*74,396,68)){
         Dossier=Dossier/Page*Page+I;Verse=0;ReadSince=F.Clock;return;
     }
-    for(int J=0;J<3;++J)if(Mouse.Hit(456+262*J,97,256,49)){
+    for(int J=0;J<Variants;++J)if(Mouse.Hit(456+196*J,97,190,49)){
         Visage=J;Verse=0;ReadSince=F.Clock;return;
     }
     const int Host=Highcourt::Original[Dossier],Id=Highcourt::Ticket(Host,Visage);
@@ -135,7 +137,7 @@ void FFluxRelics::Roster(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
 {
     using namespace WardenDesk;
     namespace H=Highcourt;
-    if(!F.Story||Dossier<0||Dossier>=Ranks||Visage<0||Visage>2||Verse<0||Verse>2)return;
+    if(!F.Story||Dossier<0||Dossier>=Ranks||Visage<0||Visage>=Variants||Verse<0||Verse>2)return;
     const float S=FMath::Min(Canvas->SizeX/1280.f,Canvas->SizeY/720.f);
     const float X0=(Canvas->SizeX-1280*S)*.5f,Y0=(Canvas->SizeY-720*S)*.5f;
     const int Host=H::Original[Dossier],Id=H::Ticket(Host,Visage),Start=Dossier/Page*Page;
@@ -156,8 +158,8 @@ void FFluxRelics::Roster(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
     Box(36,29,5,44,Ice);
     Text(TEXT("Warden Gauntlet"),58,26,36,White,353);
     Text(TEXT("LOAN KIT    /    NO REWARDS"),455,40,17,Ice,333);
-    Text(FString::Printf(TEXT("COUNTER MEDALS    %02d / 36"),H::Medals(*F.Story)),815,40,17,Gold,282);
-    Text(FString::Printf(TEXT("%02d / 54"),Dossier*3+Visage+1),1121,32,25,White,112);
+    Text(FString::Printf(TEXT("COUNTER MEDALS    %02d / %d"),H::Medals(*F.Story),H::Count),815,40,17,Gold,282);
+    Text(FString::Printf(TEXT("%02d / %d"),Dossier*Variants+Visage+1,H::Encounters),1121,32,25,White,112);
     Box(36,81,1208,1,Rule);
     for(int J=0;J<2;++J){
         const float Left=J?366:36;
@@ -172,12 +174,12 @@ void FFluxRelics::Roster(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
         Box(36,Y,396,68,Current?Rule:Over(36,Y,396,68)?FLinearColor(.02f,.054f,.08f):Slate);
         if(Current)Box(36,Y,4,68,Ice);
         Text(FString::Printf(TEXT("%02d"),K+1),56,Y+20,20,Current?Ice:Fog,42);
-        Text(FluxRun::Name(Type),105,Y+9,20,White,242);
+        Text(FluxRun::Name(Type),105,Y+9,20,White,228);
         const int Core=FluxRelic::Core(Type);
         Text(Core?Name(Core):TEXT("Summit"),105,Y+35,17,Core?Fog:Gold,233);
-        for(int Face=1;Face<=2;++Face){
+        for(int Face=1;Face<Variants;++Face){
             int Card=H::Ticket(Type,Face);
-            const float X=337+32*Face,M=Y+34;
+            const float X=325+27*Face,M=Y+34;
             FLinearColor Mark=Medalled(Card)?Gold:Cleared(Card)?Ice:Current?Fog:Rule;
             Line(X-8,M,X,M-9,Mark,2);Line(X,M-9,X+8,M,Mark,2);
             Line(X+8,M,X,M+9,Mark,2);Line(X,M+9,X-8,M,Mark,2);
@@ -185,18 +187,52 @@ void FFluxRelics::Roster(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
         }
     }
     for(int J=0;J<Variants;++J){
-        const float X=456+262*J;
+        const float X=456+196*J;
         const bool Chosen=J==Visage;
-        Box(X,97,256,49,Chosen?Hue:Over(X,97,256,49)?Rule:Slate);
-        Text(Caption(Dossier,J),X+128,108,20,Chosen?Ink:White,224,true);
+        Box(X,97,190,49,Chosen?Hue:Over(X,97,190,49)?Rule:Slate);
+        Text(Caption(Dossier,J),X+95,110,18,Chosen?Ink:White,174,true);
     }
     Box(456,156,780,218,Slate);
-    if(!F.Reel.Draw(*HUD,*Canvas,F,Film(Dossier,Visage),X0+467*S,Y0+166*S,352*S)){
+    const bool Motion=F.Tune[6]>.5f&&F.OutputCab.Applied.Flash>25;
+    const double T=Motion&&Special?FMath::Max(0.,double(F.Clock)-ReadSince)/H::Tell(Id,Verse):0.;
+    const int Event=int(T)%6,Next=H::Index(Id,Verse,Event);
+    const float Fraction=Motion?float(T-int(T)):1.f;
+    if(H::Rival(Id)){
+        Box(467,166,352,198,Ink);
+        const int Turn=Event+1;
+        const auto Word=H::Cards[Id].Song[Next];
+        const auto Attack=H::Draw(Word,Verse,(Id+Turn)%2?-1:1);
+        const auto Shape=H::Sweep(Id,Verse,Turn,Fraction).Move(Attack);
+        const auto Center=FVector2D(X0+564*S,Y0+271*S);
+        constexpr float Scale=.065f;
+        for(int I=-2;I<=2;++I){
+            Box(564+I*32,193,1,154,Rule);
+            Box(484,271+I*32,161,1,Rule);
+        }
+        Chart(Canvas,Shape,Center,Scale*S,Hue*.67f);
+        for(int I=0;I<20;++I){
+            const auto Step=Breakshore::Demonstrate(Id,Verse,Turn,I*.05,Attack);
+            Box(563+float(Step.Y)*Scale,270-float(Step.X)*Scale,2,2,Gold);
+        }
+        const auto Hero=Breakshore::Demonstrate(Id,Verse,Turn,Fraction,Attack);
+        const float HX=564+float(Hero.Y)*Scale,HY=271-float(Hero.X)*Scale;
+        if(Hero.Shoot)Line(HX,HY,564,347,Gold,3.f);
+        Box(HX-6,HY-6,12,12,Ink);Box(HX-4,HY-4,8,8,White);
+        Line(557,351,564,342,Gold,2);Line(564,342,571,351,Gold,2);
+        Text(H::Call(Word),659,176,18,White,147);
+        if(!F.Reel.Draw(*HUD,*Canvas,F,Film(Dossier,Visage),X0+650*S,Y0+202*S,162*S)){
+            Text(TEXT("LIVE DRILL"),659,236,17,Hue,148);
+        }
+        Text(TEXT("White   You"),657,299,15,White,145);
+        Text(TEXT("Gold   Counter"),657,317,15,Gold,146);
+        Text(Fraction<.6f?TEXT("Turning"):TEXT("Locked"),657,335,15,Fog,138);
+        Box(468,359,350*Fraction,3,Hue);
+    }else if(!F.Reel.Draw(*HUD,*Canvas,F,Film(Dossier,Visage),X0+467*S,Y0+166*S,352*S)){
         Box(467,166,352,198,Ink);
         Text(Caption(Dossier,Visage),643,244,25,Hue,312,true);
     }
-    Box(475,173,111,27,FLinearColor(.001f,.004f,.01f,.87f));
-    Text(TEXT("R3 / H   Film"),482,177,15,Over(467,166,352,198)?Gold:White,102);
+    Box(475,173,139,27,FLinearColor(.001f,.004f,.01f,.87f));
+    Text(TEXT("R3 / H   Film"),482,177,15,Over(467,166,352,198)?Gold:White,128);
     Text(Peak?TEXT("SUMMIT"):TEXT("FIELD WARDEN"),839,175,16,Gold,219);
     Text(Special?FString::Printf(TEXT("FORM   %d"),Visage):FString(TEXT("ORIGINAL")),1090,175,16,Fog,128);
     Text(Caption(Dossier,Visage),839,204,28,White,378);
@@ -209,10 +245,6 @@ void FFluxRelics::Roster(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
         FString(TEXT("Change forms with Left and Right")),839,335,16,Fog,370);
 
     if(Special){
-        const bool Motion=F.Tune[6]>.5f&&F.OutputCab.Applied.Flash>25;
-        const double T=Motion?FMath::Max(0.,double(F.Clock)-ReadSince)/H::Tell(Id,Verse):0.;
-        const int Event=int(T)%6,Next=H::Index(Id,Verse,Event);
-        const float Fraction=Motion?float(T-int(T)):1.f;
         for(int K=0;K<3;++K){
             const float X=456+K*262;
             const auto Word=H::Cards[Id].Song[K];
@@ -223,7 +255,8 @@ void FFluxRelics::Roster(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
                 Box(X+68+30*D,394,1,117,Rule);
                 Box(X+64,393+30*D,128,1,Rule);
             }
-            Chart(Canvas,H::Draw(Word,Verse,(Id+Event+1)%2?-1:1),Center,.053f*S,
+            const auto Figure=H::Draw(Word,Verse,(Id+Event+1)%2?-1:1);
+            Chart(Canvas,H::Sweep(Id,Verse,Event+1,Live?Fraction:1.).Move(Figure),Center,(H::Rival(Id)?.043f:.053f)*S,
                 Live?Hue:FLinearColor(.22f,.4f,.55f));
             Box(X+125,449,6,6,White);
             Text(H::Call(Word),X+128,519,19,Live?White:Fog,234,true);
@@ -240,7 +273,7 @@ void FFluxRelics::Roster(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
         Box(479,478,731,1,Rule);
         Text(Peak?FString(TEXT("Summit forms use higher threat ranks.")):FString::Printf(TEXT("Relic    /    %s"),Name(FluxRelic::Core(Host))),
             479,493,20,Gold,733);
-        Text(TEXT("Choose either alternate form to learn its three attacks."),479,522,17,Fog,731);
+        Text(TEXT("Pick another form to study its attacks and counter."),479,522,17,Fog,731);
         Text(TEXT("Earn a medal with one counter or two clean escapes in a winning fight."),456,568,18,Fog,772);
     }
     Text(TEXT("Blue   Clear       Gold   Medal"),40,595,15,Fog,390);

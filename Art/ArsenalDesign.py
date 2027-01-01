@@ -1,4 +1,4 @@
-"""Permanent identities, handling and mechanical assemblies for the five ateliers.
+"""Permanent identities, handling and mechanical assemblies for the seven ateliers.
 
 One row per 9-piece rig. A row explicitly specifies the operator affinity,
 service socket, trigger action and cost, flight law, charged consequence, moving
@@ -6,13 +6,15 @@ mechanism, interval (ms), capacity, contacts per pull and three sRGB enamels.
 The index is the save key offset. Keep the order when retuning a row.
 """
 from collections import namedtuple
+import ArsenalTide
 
-HOUSES=('Bellworks','Orchard','Cinder Hall','Undersound','Star Court')
-HALLS=(0,11,22,33,50,67)
+HOUSES=('Bellworks','Orchard','Cinder Hall','Undersound','Star Court','Ropewalk','Icehouse')
+HALLS=(0,11,22,33,50,67,84,101)
 POWER=('Rifle','Sidearm','Shotgun','Heavy','SMG','Marksman','Launcher','Energy','Bow','Oddity')
 CYCLES=('Beat','Run','Focus','Rest','Repeat','Change','Rise','Fade','Burst','Low','Opening',
-        'Hit','Crit','Volley','Vent','Forward','Back','Brace','Land','Reverse')
-FLIGHTS=('Line','Bore','Bank','Skip','Seed','Meteor','Spiral','Sine','Hook','Vault','Braid')
+        'Hit','Crit','Volley','Vent','Forward','Back','Brace','Land','Reverse',
+        'Hitch','Tack','Haul','Reef','Glide','Thaw','Scull','Crack')
+FLIGHTS=('Line','Bore','Bank','Skip','Seed','Meteor','Spiral','Sine','Hook','Vault','Braid','Weft','Facet')
 GIFTS=('Pierce','Chain','Blast','Freeze','Scorch','Quick','Needle','Return','Stagger','Execute','Surge')
 MOTIONS=('Lyre','Gong','Crook','Piston','Wreath','Talon','Cage','Palm','Fin','Iris','Spire','Globe')
 DATA="""
@@ -91,7 +93,7 @@ Celestine   Marksman 2 Low      2 Spiral  Pierce  Globe  786  6 1 2e3765 f1e5c9 
 """
 Family=namedtuple('Family','name arm port cycle cost flight gift motion rate mag pellets body trim glow')
 def records():
-    for line in DATA.splitlines():
+    for line in (DATA+ArsenalTide.DATA).splitlines():
         if not line.strip() or line.startswith('#'): continue
         a=line.split()
         for i in (2,4,8,9,10):a[i]=int(a[i])
@@ -102,15 +104,15 @@ SOCKETS=[a.port+53 for a in FAMILIES]
 def house(i):
     return next(h for h in range(len(HOUSES)) if HALLS[h]<=i<HALLS[h+1])
 def first(i):
-    return 560+i*8+min(i,24)
+    return 560+i*8+min(i,24)+min(8,max(0,i-67))
 def variants(i):
     return first(i+1)-first(i)
 def audit():
-    assert len(FAMILIES)==67 and first(67)==1120
+    assert len(FAMILIES)==101 and first(67)==1120 and first(101)==1400
     for bank,field in ((CYCLES,'cycle'),(FLIGHTS,'flight'),(GIFTS,'gift'),(MOTIONS,'motion'),(POWER,'arm')):
         assert set(bank)=={getattr(v,field) for v in FAMILIES}
-    assert len({(v.cycle,v.flight,v.gift) for v in FAMILIES})==67
-    assert len(set(NAMES))==67 and len({v.glow for v in FAMILIES})==67
+    assert len({(v.cycle,v.flight,v.gift) for v in FAMILIES})==101
+    assert len(set(NAMES))==101 and len({v.glow for v in FAMILIES})==101
     for v in FAMILIES:
         assert v.port in range(4) and v.pellets in (1,3,5,7,9)
         assert v.rate>=62 and v.mag>=5
@@ -118,4 +120,4 @@ def audit():
         for color in (v.trim,v.body,v.glow):assert len(bytes.fromhex(color))==3
 if __name__=='__main__':
     audit()
-    print('Verified',len(FAMILIES),'designs and',first(67)-first(0),'permanent IDs.')
+    print('Verified',len(FAMILIES),'designs and',first(len(FAMILIES))-first(0),'permanent IDs.')

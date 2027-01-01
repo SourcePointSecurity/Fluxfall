@@ -40,6 +40,8 @@ template<class V> inline V Rebound(V Speed,V Normal,double Retain,double Elastic
 }
 constexpr int Samples(EFlight K)
 {
+    if(K==EFlight::Weft)return 14;
+    if(K==EFlight::Facet)return 9;
     return K==EFlight::Spiral||K==EFlight::Braid?12:K==EFlight::Sine?10:K==EFlight::Hook||K==EFlight::Vault?7:1;
 }
 struct FKnot{double Run,Side,Up;};
@@ -58,6 +60,13 @@ inline FKnot Knot(const FPlan& Plan,int Ray,int N)
     const double Envelope=Halo*std::sin(A);
     const double Run=T*Span;
     const double Phase=A*3.+Plan.Phase*.7853981634;
+    if(K==EFlight::Weft)return {Run,Sign*29.*Envelope*std::sin(5.*A),12.*Envelope*std::sin(2.*A)};
+    if(K==EFlight::Facet){
+        // Straight segments between alternating faces meet on the sight line.
+        constexpr double Side[]={0.,1.,0.,-1.,0.,1.,0.,-1.,0.};
+        constexpr double Up[]={0.,.3,1.,.36,0.,-.36,-1.,-.3,0.};
+        return {Run,Sign*31.*Side[N]*Envelope,23.*Up[N]*Envelope};
+    }
     if(K==EFlight::Spiral)return {Run,Sign*17.*Envelope*std::cos(Phase),Sign*17.*Envelope*std::sin(Phase)};
     if(K==EFlight::Sine)return {Run,Sign*23.*Envelope*std::sin(4.*A),-3.1*Envelope};
     if(K==EFlight::Hook)return {Run,Sign*36.*Envelope*(1.-.5*T),5.*Envelope};

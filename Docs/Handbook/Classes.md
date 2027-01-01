@@ -1,6 +1,6 @@
 # Classes
 
-All 48 operators can play every one of the 96 classes from the start. Each class has a signature power, a separate XP track and a tree with three branches. Switch classes to try another play style. Returning to a class restores its training in that save slot.
+All 60 operators can play all 120 classes from the start. Each class has a signature power, a separate XP track and a tree with three branches. Switch classes to try another play style. Returning to a class restores its training in that save slot.
 
 ## Choose your class
 
@@ -11,19 +11,19 @@ Try the [First Sector guide](https://sourcepointsecurity.github.io/Fluxfall/guid
 3. Highlight the branch you want to try. **Y** or **T** suggests a route using your current points. Try this on a loan kit in the Practice Range to see a full 20-point tree.
 4. Press **Start** or **F** to equip the class and apply your changes. **B** or **Esc** backs out. Check for a discard prompt if you changed the draft.
 5. In combat, hold **LT** and tap **Y**, or press **3**, to use the class signature. Your operator power stays on **D-pad down** or **Z**.
-6. Release **LT** before a path action. Hold **Y** and tap **LB**, **X** or **RB** for the left, middle or right path. The matching keys are **4**, **5** and **6**. Once you have trained a follow-up, press the same combination again while that power is active.
+6. Release **LT** before a path action. Hold **Y** and tap **LB**, **X** or **RB** for the left, middle or right path. The matching keys are **4**, **5** and **6**. On the first four sheets a trained follow-up adds a second press. On the fifth sheet, [High Seas](HighSeas.md), repeat the same button for a second move and again for a finisher. Each of the 72 paths has its own sequence.
 
 The [offline class planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#skills) lets you inspect every skill by name, trigger or effect. Try searching for **burn**, **pet assist** or **reload**. Pick an operator level and a class rank, then compare routes. Click any of the three action buttons above the tree or press **4**, **5** or **6** to preview the selected power. Select a skill to see its effect, even if it is locked. Pause or jump to the marked moment to see what changes. The page keeps drafts for each class until you close or refresh it. **Share or load** copies a plan between planners. To play it, match the ranks and pins on the in-game Classes screen.
 
 ### Find a build in the offline planner
 
-Press **/** to search all 96 classes. Try a skill name, a melee family or a spell. Type **form Zero hour** to find an alternate form directly. The four sheet buttons jump to the first matching class in that group. **Page Up / Page Down** or **View + up / down** keeps your place when possible. **View + left / right** moves one class at a time.
+Press **/** to search all 120 classes. Try a skill name, a melee family or a spell. Type **form Zero hour** to find an alternate form directly. Try **reply Wash line** or **finish Hard port** to find a High Seas move. The five sheet buttons jump to the first matching class in that group. **Page Up / Page Down** or **View + up / down** keeps your place when possible. **View + left / right** moves one class at a time.
 
 Use **Gear matches**, **G** or **View + X** to test equipment. Toggle any two matching categories to preview your crest from rank 5. The equipment switches stay separate from the training code. Press **B / Esc** to return.
 
 ## Try a two-action signature
 
-The **Corsair** and the classes on the last three sheets can change a signature once per cast. Aim at a visible target and use **LT + Y** or **3**. Watch the two actions beside the timer. Perform the first, then the second while the power is active. A critical gun hit also counts as a hit. The second action releases the extra attack and pays the bonus shown on the class card. Cover blocks the opening strike and the follow-up.
+The **Corsair** and the classes on the last four sheets can change a signature once per cast. Aim at a visible target and use **LT + Y** or **3**. Watch the two actions beside the timer. Perform the first, then the second while the power is active. A critical gun hit also counts as a hit. The second action releases the extra attack and pays the bonus shown on the class card. Cover blocks the opening strike and the follow-up.
 
 - For a water build, choose **Hydromancer** at the top left of **Elements**. Cast a spell, then land a gun hit. A wave travels down the lane and soaks enemies. Try **High tide** to add a second area attack.
 - For fire, activate **Volcanist**, evade and cast a spell. The impacts fall around the point you aimed at. Try **Lava vein** if you prefer fighting up close.
@@ -33,7 +33,7 @@ The **Corsair** and the classes on the last three sheets can change a signature 
 
 ## Preview a class before you spend points
 
-To compare powers from the title screen, click **Field Guide**, press the left stick **L3** or press **L**. Find **Class powers** with the left and right arrows or the shoulder buttons. Use **LT / RT** or **Q / E** to change class, then choose a power with up or down. Flick the right stick left or right, use **Page Up / Page Down**, or click **−24 / +24** to jump a sheet without changing the selected power. Press **A / Enter** for the full clip. You can see all 96 signatures, 288 branch powers, 576 alternate forms and 3,168 skill effects before starting a run. Click the control on the right side of a power row or press **3** for the signature and **4 / 5 / 6** for a branch. The same branch buttons work with **Y + LB / X / RB**. Press **B / Esc** to return to your original class and row.
+To compare powers from the title screen, click **Field Guide**, press the left stick **L3** or press **L**. Find **Class powers** with the left and right arrows or the shoulder buttons. Use **LT / RT** or **Q / E** to change class, then choose a power with up or down. Flick the right stick left or right, use **Page Up / Page Down**, or click **−24 / +24** to jump a sheet without changing the selected power. Press **A / Enter** for the full clip. You can see all 120 signatures, 360 branch powers, 720 alternate forms and 3,960 skill effects before starting a run. Click the control on the right side of a power row or press **3** for the signature and **4 / 5 / 6** for a branch. The same branch buttons work with **Y + LB / X / RB**. Press **B / Esc** to return to your original class and row.
 
 The next page, **Enemy tactics**, shows when each enemy commits to an attack. To study those movements outside the game, open the [illustrated enemy guide](https://sourcepointsecurity.github.io/Fluxfall/guide/#enemies).
 
@@ -83,7 +83,13 @@ Hold **Y** to check all three branch powers. Each column names the cast and its 
 
 Try **Beastmaster** on **Cluster** with a pet. In the left branch, pin **Trail sight**. Cast **Copperhead call** with **Y + LB / 4**. Your pet fires an extra piercing beam immediately. Next, pin **Follow through**. The same cast now refills part of your magazine on first contact. Use the two Class Lab samples to see which is more useful with your weapon.
 
-## Change the cast or add a second press
+### Chain three moves in High Seas
+
+Choose **Helmsman** on the fifth sheet and train **Lee shore**. Hold **Y** and tap **LB** for **Tacking turn**. Aim past a target while you move, then tap **LB** again when the strip shows **2 / 3**. **Wash line** fires back along your trail. Center the target and tap **LB** a third time for **Hard port**, two crossing strikes. Use **4** three times on a keyboard.
+
+Each press needs a release. The second move is available after 0.18 seconds and the finisher 0.28 seconds after the second. Finish before the first power expires. The branch starts its cooldown on the first press. A trained follow-up fires with the second move. Landing that move strengthens the finisher. See [High Seas](HighSeas.md) for all 72 sequences and their base timing.
+
+## Change the cast or train a follow-up
 
 A branch has **11 skills**. Six change the first cast. Five more let you trigger a separate action while it is active. With three paths, each class has 33 skills to choose from.
 
@@ -94,7 +100,7 @@ A branch has **11 skills**. Six change the first cast. Five more let you trigger
 
 ## Compare builds in the Class Lab
 
-Open the **Practice Range** and press **Start / C** at its desk. The Class Lab has two independent samples. **A** starts with a rank 30 loan, all 20 class points and all ten pets at bond 12. **B** starts with the selected slot's gear, class rank, pet bonds and training. Starting at the three-mode home screen gives you a starter kit in B. Enter the range from your operator screen to bring a particular save slot.
+Open the **Practice Range** and press **Start / C** at its desk. The Class Lab has two independent samples. **A** starts with a rank 30 loan, all 20 class points and all 20 pets at bond 12. **B** starts with the selected slot's gear, class rank, pet bonds and training. Starting at the home screen gives you a starter kit in B. Enter the range from your operator screen to bring a particular save slot.
 
 1. Use **up / down** to pick a row and **left / right** to change it. Either sample can use a loan or the original kit. Each keeps its own edits.
 2. Choose an operator, class, training route and target layout. **My tree** uses your saved or hand-edited training for this kit. Press **Y / R** for the full class editor.
@@ -237,6 +243,37 @@ Corsair occupies the last slot on **Origins**. In the tables below, each branch 
 
 Each class also has a **foundation**. Gunner, Medic and Arcanist still provide the shared specialization skills. For example, Paladin uses the Medic foundation and has its own Oathkeeper, Beacon guard and Sun hammer branches.
 
+### High Seas
+
+The [High Seas field guide](HighSeas.md) lists the opening actions, replies, finishers and timing of all 72 paths. Use the [gear list](ClassGear.md) to find equipment matches.
+
+| Class | Signature | Action order | Left branch | Middle branch | Right branch |
+| --- | --- | --- | --- | --- | --- |
+| Helmsman | Wheel over | Reload → Hit | Lee shore · Tacking turn | Pilot boat · Leadboat escort | Strait run · Channel lock |
+| Diver | Deep descent | Take hit → Evade | Dive bell · Pressure pod | Mudlark · Scour bottom | Rebreather · Air supply line |
+| Kitewing | Open current | Evade → Crit | Lift sail · Windward vault | Skysail · Kitewing strike | Wind chime · Skybell wires |
+| Netter | Drawstring | Cast → Strike | Gill net · Widening catch | Cast net · Twisted cord | Drift net · Shoal of hooks |
+| Reefsmith | Break line | Reload → Nova | Live reef · Atoll bulwark | Wave shelf · Rocky outcrop | Keyhole · Reefwork engine |
+| Ferryhand | Night service | Cast → Evade | Fare gate · Shadow ferry | River light · Quayside spark | Toll guard · Fare collector |
+| Lanternist | Safe return | Heal → Hit | Night lamp · Watch lantern | Torch mast · Signal tower | Lightship · Lifeboat flare |
+| Swashbuckler | Boarding call | Strike → Hit | Red sash · Saber whirlwind | Pistolero · Black powder | Prize crew · Prize boarding |
+| Gullkeeper | Homing call | Assist → Crit | White wing · Gull formation | Tern nest · Rookery patrol | Cliff hunt · Cliff colony |
+| Lockmaster | Sluice gate | Cast → Nova | Headwater · Upper floodgate | Spillway · Open spillway | Wheel gate · Turnstile gate |
+| Keelrunner | Low approach | Evade → Strike | Keel edge · Hull splitter | Bow sprint · Cutwater run | Hull guard · Braced keelplate |
+| Geyser | Red vent | Cast → Reload | Red rock · Thermal fissure | Steam bank · Steam column | Boiler · Valve ignition |
+| Pearler | Hidden luster | Crit → Reload | Oyster bed · Oyster snare | Luster · Facet scatter | Pearl string · Necklace swirl |
+| Bellkeeper | Long toll | Heal → Strike | Bell rope · Pull the rope | Vesper · Dusk warning | Peal · Clapper strike |
+| Cannoneer | Three salutes | Reload → Crit | Round shot · Broadside shell | Chain shot · Spinning bar | Grape shot · Hail of iron |
+| Lookout | Far horizon | Crit → Hit | Spyglass · Focus reticle | Crow nest · High lookout | Sky watch · Sightline ray |
+| Eelcaller | River current | Cast → Crit | Live wire · Eelgrass snare | Shock pool · Current channel | River bend · Forking charge |
+| Darkwater | Black swell | Evade → Hit | Ink trail · Inkwater step | Deep arms · Squid embrace | Black fin · Blade shadow |
+| Lenswright | Focal point | Cast → Hit | Prism · Post-mounted lens | Aperture · Brilliant iris | Reflector · Glass rampart |
+| Icepilot | Drift chart | Take hit → Hit | Floebreak · Icebreaker ram | Ice guide · Snow distress | Snow drift · Glacial barrier |
+| Dockhand | Heavy lift | Reload → Strike | Hoist · Block and tackle | Derrick · Yard crane lift | Dry berth · Scaffold gun |
+| Surgeon | Trauma call | Heal → Evade | Triage · Aid platform | Saw blade · Quick incision | First boat · Swift rescue |
+| Moonwatch | Lunar pull | Cast → Hit | Waxing · Moonrise edge | High moon · Full moon disc | Waning · Moondown shadow |
+| Stormpilot | Squall line | Evade → Cast | Storm eye · Squall shelter | Headwind · Gale propulsion | Storm cell · Bolt rookery |
+
 ## Earn points
 
 Operator levels **1, 2, 3, 5, 7, 10, 14, 18, 23, 29, 36, 44, 53, 63, 75, 90, 110, 140, 180 and 225** each unlock a point. This part of the budget applies to every class.
@@ -244,6 +281,8 @@ Operator levels **1, 2, 3, 5, 7, 10, 14, 18, 23, 29, 36, 44, 53, 63, 75, 90, 110
 Your equipped class earns **5 XP** for a regular takedown, **10 XP** for an elite and **55 XP** for a boss. A takedown during its signature power adds **2 XP**. Each class advances independently up to **rank 30**.
 
 Class ranks **3, 6, 10, 15 and 21** each add a point, up to **20 total points**. An operator at level 14 has seven points on a fresh class and twelve on a rank 21 class. Both can keep gaining class XP up to rank 30. A loan kit gives you the full point budget temporarily.
+
+Every third class rank also earns an **echo point**, up to ten at rank 30. You can save these before you unlock the extra rows. To spend the first one, train the row 5 bridge in your chosen branch and take one apex in any branch. Select row 7 in the branch with that bridge. Later echo points can extend the chain through row 11.
 
 ## Train a branch
 

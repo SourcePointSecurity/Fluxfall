@@ -21,7 +21,10 @@
   };
   auto Seal=[&](int Col,float X,float Y,float Size){
    const int K=VA::Icon(Id,Col);
-   if(Glyphs.IsValid())H.DrawTexture(Glyphs.Get(),X0+X*U,Y0+Y*U,Size*U,Size*U,(K%18)/18.f,(K/18)/16.f,1/18.f,1/16.f);
+   const bool Sea=FluxSeas::Path(K);
+   const int Cell=Sea?K-FluxSeas::FirstPath:K,Rows=Sea?4:16;
+   auto* Atlas=Sea?SeaGlyphs.Get():Glyphs.Get();
+   if(Atlas)H.DrawTexture(Atlas,X0+X*U,Y0+Y*U,Size*U,Size*U,(Cell%18)/18.f,(Cell/18)/float(Rows),1/18.f,1.f/Rows);
    else Icon(Id,X,Y,Size);
   };
   const auto Badge=[&](int N,float X,float Y,float Size,bool Muted=false){
@@ -151,7 +154,9 @@
    Box(129,46,1022,3,Accent);
    Seal(Col,161,68,59);
    Text(Name(T::Branch(Id,Col)).ToUpper()+TEXT("    /    CAST FORMS"),239,64,29,White);
-   Text(FString::Printf(TEXT("%s    /    Y + %s or %d    /    Changing form keeps your pinned skill."),*ActiveName,KeyName,Col+4),239,104,17,Accent);
+   const bool ThreePress=FluxSeas::Active(Id);
+   Text(FString::Printf(TEXT("%s    /    Y + %s or %d    /    %s"),*ActiveName,KeyName,Col+4,
+    ThreePress?TEXT("Press again twice during the active time. Your pin stays."):TEXT("Changing form keeps your pinned skill.")),239,104,17,Accent);
    for(int N=0;N<3;++N){
     const auto& V=Evo::Read(Id,Col,N);
     const auto A=ToneColor(Col,N);
@@ -181,7 +186,13 @@
    Text(TEXT("L3 / J   Full preview"),501,462,18,Mint);
    Text(FString::Printf(TEXT("%.1fs active   /   %.1fs cooldown"),Chosen.Span,Chosen.CD),478,516,19,Hue);
    Text(FString::Printf(TEXT("%d pulses    /    %.1f m"),Chosen.Count,Chosen.Reach*.01f),933,516,17,White);
-   Wrap(Name(Chosen.Guide),478,549,17,White,72);
+   if(ThreePress){
+    const auto& Chain=FluxSeas::Read(Id*3+Col);
+    const auto FirstLine=FString::Printf(TEXT("1    %s"),ANSI_TO_TCHAR(Chosen.Guide));
+    Text(FirstLine,478,539,FMath::Min(16.f,623.f*16.f/FMath::Max(1.f,FluxTextWidth(FirstLine,16.f))),White);
+    Text(FString::Printf(TEXT("2    %s     /     %s"),ANSI_TO_TCHAR(Chain.Second),ANSI_TO_TCHAR(FluxSeas::Effect(Chain.Action))),478,560,16,White);
+    Text(FString::Printf(TEXT("3    %s     /     %s"),ANSI_TO_TCHAR(Chain.Third),ANSI_TO_TCHAR(FluxSeas::Effect(Chain.End))),478,581,16,Hot);
+   }else Wrap(Name(Chosen.Guide),478,549,17,White,72);
    Text(TEXT("D-PAD    /    Browse forms"),168,526,17,Soft);
    Text(FString::Printf(TEXT("Draft    /    %s"),*Name(Cast.Label)),168,557,17,Hot);
    Text(TEXT("Focus"),169,605,14,Soft);
@@ -192,7 +203,7 @@
   }
   const bool PageHover=F.Pointer.Over(48,607,754,24);
   Box(48,608,754,22,PageHover?Wash(Accent,.2f):Sheet);
-  Text(Extended?FString::Printf(TEXT("VIEW / H     ^     Skills  1 - 6       /       %d base points free"),Points-Spent):
+  Text(Extended?FString::Printf(TEXT("VIEW / H     ^     Skills  1 - 6       /       %d base point%s free"),Points-Spent,Points-Spent==1?TEXT(""):TEXT("s")):
    FString::Printf(TEXT("VIEW / H     v     Skills  7 - 11       /       %d mastery free"),C::EchoPoints(Grade)-C::Used(Draft)),425,609,15,Extended?Accent:Gold,true);
   if(Extended){
 #include "VocationEncore.inl"
@@ -211,7 +222,7 @@
   Text(FString::Printf(TEXT("Y + %s    /    %d"),KeyName,Col+4),1072,173,17,Hot);
   Text(FString::Printf(TEXT("%.1fs active"),Cast.Span),1072,198,15,Soft);
   Text(FString::Printf(TEXT("%.1fs cooldown"),Cast.CD),1072,217,15,Soft);
-  Text(TEXT("R3 / P   See path"),1072,236,15,Mint);
+  Text(FluxSeas::Active(Id)?TEXT("R3 / P   All 3 steps"):TEXT("R3 / P   See path"),1072,236,15,Mint);
   Box(846,259,368,1,Line);
   Text(Word,847,269,Word.Len()>14?21:23,White);
   Text(FString::Printf(TEXT("%d / %d"),Owned,Max),1163,274,16,Gold);

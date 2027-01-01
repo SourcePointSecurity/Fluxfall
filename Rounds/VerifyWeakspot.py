@@ -1,8 +1,10 @@
-"""Check the production creature pose sockets, sample map, and ballistic math.
-Run from a Visual Studio x64 developer shell. No Unreal process or save I/O.
+"""Check five original production creature rigs, sample maps and ballistic math.
+MechCheck and FaunaCheck cover the UE component-backed rigs separately.
+Uses a Visual Studio x64 toolchain. No Unreal process or save I/O.
 """
 from pathlib import Path
-import re, subprocess, tempfile
+import re, shutil, subprocess, tempfile
+from VerifyMotion import environment
 home=Path(__file__).resolve().parents[1]
 src=home/'Source'/'Flux'
 def read(name):
@@ -44,12 +46,12 @@ struct FRotator {
  }
 };
 namespace FMath{
-FVector Lerp(FVector A,FVector B,double Frac){return A+(B-A)*Frac;}
+inline FVector Lerp(FVector A,FVector B,double Frac){return A+(B-A)*Frac;}
 }
-bool IsValid(bool Active){return Active;}
+inline bool IsValid(bool Active){return Active;}
 struct AField {bool Panel=false;FVector Center,Normal;};
 namespace Nightglass::Projectile {
-bool Reach(AField& F,FVector A,FVector B){
+inline bool Reach(AField& F,FVector A,FVector B){
  return !F.Panel||((A-F.Center)|F.Normal)<0.||((B-F.Center)|F.Normal)>0.;
 }
 }
@@ -57,9 +59,13 @@ namespace Wildhunt{struct FBodySample {FVector Center;float Radius;bool Critical
 """
 program+=between('FieldLife.h','namespace FluxLife\n{','class AField;')
 program+=r"""
+namespace Mech {struct FRig;}
+namespace BreakshoreFauna {struct FRig;}
 namespace FluxLife {
 constexpr bool Winged(EKind K){return K==EKind::Dart||K==EKind::Kite;}
 struct FUnit {
+ Mech::FRig* MachineRig=nullptr;
+ BreakshoreFauna::FRig* Coastal=nullptr;
  EKind Kind=EKind::Regular;
  float Fold=0;
  bool Custom()const{return Kind!=EKind::Regular;}
@@ -74,6 +80,32 @@ struct FHostile {
  WildsignalPose::FSample Wildlife;
  Ironfold::Drive::FAssembly Machine;
 };
+// These five rigs have no component-space collision bodies. Do not invent
+// results for engine-only component requests. Any accidental call is fatal.
+"""
+program+=between('BreakshoreFauna.h','namespace BreakshoreFauna\n{','struct FRig\n{')
+program+=r"""
+FVector Lens(const FHostile&){std::abort();}
+FVector Port(const FHostile&,int){std::abort();}
+FVector Body(const FHostile&){std::abort();}
+Wildhunt::FBodySample Sample(const FHostile&,int){std::abort();}
+}
+namespace Mech {
+FVector Lens(const FHostile&){std::abort();}
+FVector Muzzle(const FHostile&){std::abort();}
+FVector Body(const FHostile&){std::abort();}
+int Samples(const FHostile&){std::abort();}
+Wildhunt::FBodySample Sample(const FHostile&,int){std::abort();}
+bool Confirm(const FHostile&,int,const FVector&,const FVector&,float){std::abort();}
+}
+"""
+# Link component-only calls separately. This keeps the shipping trace code
+# intact even under MSVC /W4 /WX (an inlined abort would warn on its return).
+reject=program
+if reject.count('{std::abort();}')!=10:
+    raise RuntimeError('Review UE-only rig declarations')
+program=program.replace('{std::abort();}',';')
+program+=r"""
 namespace Ironfold {
 FVector Transform(const FHostile& B,Drive::FPoint P){
  return B.At(85)+FRotator(0,B.Turn,0).RotateVector(FVector(P.X,P.Y,P.Z-85.)*B.Scale);
@@ -115,7 +147,8 @@ int main(){
  using namespace FluxWeakspot;
  AField F{};
  int Samples=0,Targets=0,Wings=0,Panels=0,RearBlocks=0,Clips=0;
- for(int K=1;K<=5;++K){
+ static_assert(int(FluxLife::EKind::Dart)==1&&int(FluxLife::EKind::Roller)==5);
+ for(int K=int(FluxLife::EKind::Dart);K<=int(FluxLife::EKind::Roller);++K){
   int Faces=0,Frame=0,Air=0;
   FHostile B{};
   B.Walker=K>=4;B.Maneuver.Kind=static_cast<FluxLife::EKind>(K);
@@ -178,9 +211,15 @@ int main(){
  std::printf("Weakspot native PASS samples=%d rays=%d wing=%d plate=%d rear=%d clips=%d\n",Targets,Samples,Wings,Panels,RearBlocks,Clips);
 }
 """
-with tempfile.TemporaryDirectory(prefix='Weakspot',dir=home/'Saved'/'Release13') as temp:
+env=environment()
+compiler=shutil.which('cl.exe',path=env.get('Path',env.get('PATH')))
+if not compiler:
+    raise SystemExit('Use a Visual Studio x64 developer shell with C++ tools installed.')
+with tempfile.TemporaryDirectory(prefix='flux-weakspot-') as temp:
     test=Path(temp)/'Sweep.cpp'
     test.write_text(program,encoding='utf-8')
-    subprocess.run(['cl.exe','/nologo','/EHsc','/std:c++20','/O2','/W4','/WX','/I'+str(src),str(test)],cwd=temp,check=True)
+    rig=Path(temp)/'Rig.cpp'
+    rig.write_text(reject,encoding='utf-8')
+    subprocess.run([compiler,'/nologo','/utf-8','/EHsc','/std:c++20','/O2','/W4','/WX','/I'+str(src),str(test),str(rig)],cwd=temp,env=dict(env,TMP=temp,TEMP=temp),check=True)
     subprocess.run([str(Path(temp)/'Sweep.exe')],cwd=temp,check=True)
 

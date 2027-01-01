@@ -2,6 +2,8 @@
 #include "FieldMotion.h"
 #include "Standard.h"
 #include "FieldContacts.h"
+#include "Breakshore.h"
+#include "BreakshoreFauna.h"
 #include "Mech.h"
 #include "IronfoldRig.h"
 #include "WildsignalRig.h"
@@ -129,6 +131,41 @@ void Begin(AField& F)
  F.EnemyMotion.Active=F.Opening.Siege.Enabled&&!F.Practice&&!F.Proof.Active&&
   !FParse::Param(FCommandLine::Get(),TEXT("ClassicMovement"));
 }
+static bool MountSpecies(AField& F,FHostile& B,float OldHealth,EKind K,int Round)
+{
+ auto& G=F.EnemyMotion;
+ const int Stage=F.P->Wave;
+ auto& U=B.Maneuver;
+ const auto Ticket=LineMotion::Ticket(F.Seed,Stage,Round,G.Spawned,B.Type);
+ const int Paint=int((Ticket>>6)%4u);
+ const bool Far=(F.OutputCab.Applied.Compact!=0&&FVector::DistSquared2D(B.Pos,F.GetActorLocation())>2450.*2450.)||
+    FVector::DistSquared2D(B.Pos,F.GetActorLocation())>3150.*3150.;
+ const bool Coast=BreakshoreFauna::Valid(Number(K));
+ const bool Mounted=Coast?BreakshoreFauna::Bind(B,Number(K),Paint,Far):
+    Machine(K)?Ironfold::Bind(F,B,Number(K),Paint,Far):Wildsignal::Bind(F,B,Number(K),Paint,Far);
+ if(!Mounted)return false;
+ U.Kind=K;U.Far=Far;U.Enabled=true;U.Paint=Paint;U.Ticket=Ticket;
+ ++G.Released;G.Last=Number(K);G.Variety|=1<<Number(K);
+ B.Pack.Natural=false;
+ B.Scale=(B.Variant?1.09f:1.f)*(K==EKind::Skitter?1.13f:K==EKind::Crawler?.92f:1.f);
+ B.HP=B.Max=B.Max*Health(K)/OldHealth;
+ U.Altitude=Coast?BreakshoreFauna::Altitude(Number(K)):Winged(K)?(K==EKind::Kite?158.f:104.f):0.f;
+ B.Lift=U.Altitude;
+ B.Attack=FMath::Max(1.36f,B.Attack);
+ return true;
+}
+bool RecruitGuest(AField& F,FHostile& B,float StockHP,int32 Kind)
+{
+ // A mode that owns its spawn order can request an ordinary species without
+ // re-rolling another ticket or taking the next scheduled encounter seat.
+ if(!F.P||!IsValid(B.Actor)||!Host(B.Type)||StockHP<=0||B.Maneuver.Custom()||
+    Lanes::Special(B)||Kind<1||(Kind>5&&!BreakshoreFauna::Valid(Kind)))return false;
+ if(!MountSpecies(F,B,StockHP,static_cast<EKind>(Kind),F.Opening.Siege.Round))return false;
+ B.Actor->SetActorScale3D(FVector(B.Scale));
+ B.Actor->SetActorLocationAndRotation(B.At(85),FRotator(0,B.Turn,0));
+ Flight(F,B,0,0);
+ return true;
+}
 bool Recruit(AField& F,FHostile& B,int Override,float OldHealth)
 {
  auto& G=F.EnemyMotion;
@@ -147,6 +184,9 @@ bool Recruit(AField& F,FHostile& B,int Override,float OldHealth)
  if(F.Test&&F.TrialMode&&G.Pending>=1&&G.Pending<=5&&FParse::Param(FCommandLine::Get(),TEXT("FluxSpecies"))){
   K=static_cast<EKind>(G.Pending);G.Pending=0;Forced=true;
  }
+ if(F.Test&&F.TrialMode&&BreakshoreFauna::Valid(G.Pending)&&FParse::Param(FCommandLine::Get(),TEXT("FluxBreakshoreFauna"))){
+  K=static_cast<EKind>(G.Pending);G.Pending=0;Forced=true;
+ }
 #endif
  if(!Forced){
   if(Override>=0&&!Formation)return false;
@@ -154,6 +194,11 @@ bool Recruit(AField& F,FHostile& B,int Override,float OldHealth)
   if(!Formation&&!B.Pack.Natural)return false;
   const int Ordinal=G.Eligible++;
   K=Pick(F.Seed,Stage,Round,Ordinal,G.Released,B.Type,Swarm,Formation,G.Last);
+  if(!Formation&&F.P->BreakshoreWave==Stage)if(auto* Shore=Breakshore::Find(F.GetWorld())){
+   const bool Sea=Breakshore::Coast(Shore->Sites.District)>0;
+   const int Id=BreakshoreFauna::Invite(F.Seed,Stage,Round,Ordinal,G.Released,G.Last,Sea);
+   if(Id)K=static_cast<EKind>(Id);
+  }
   if(K==EKind::Regular)return false;
   int Count=0,Twins=0;
   for(const auto& Other:F.Bots){
@@ -162,22 +207,7 @@ bool Recruit(AField& F,FHostile& B,int Override,float OldHealth)
   }
   if(Count>=Seats||Twins>=(K==EKind::Skitter||K==EKind::Dart?2:1))return false;
  }
- auto& U=B.Maneuver;
- const auto Ticket=LineMotion::Ticket(F.Seed,Stage,Round,G.Spawned,B.Type);
- const int Paint=int((Ticket>>6)%4u);
- const bool Far=(F.OutputCab.Applied.Compact!=0&&FVector::DistSquared2D(B.Pos,F.GetActorLocation())>2450.*2450.)||
-    FVector::DistSquared2D(B.Pos,F.GetActorLocation())>3150.*3150.;
- const bool Mounted=Machine(K)?Ironfold::Bind(F,B,Number(K),Paint,Far):Wildsignal::Bind(F,B,Number(K),Paint,Far);
- if(!Mounted)return false;
- U.Kind=K;U.Far=Far;U.Enabled=true;U.Paint=Paint;U.Ticket=Ticket;
- ++G.Released;G.Last=Number(K);G.Variety|=1<<Number(K);
- B.Pack.Natural=false;
- B.Scale=(B.Variant?1.09f:1.f)*(K==EKind::Skitter?1.13f:K==EKind::Crawler?.92f:1.f);
- B.HP=B.Max=B.Max*Health(K)/OldHealth;
- U.Altitude=Winged(K)?(K==EKind::Kite?158.f:104.f):0.f;
- B.Lift=U.Altitude;
- B.Attack=FMath::Max(1.36f,B.Attack);
- return true;
+ return MountSpecies(F,B,OldHealth,K,Round);
 }
 void Arrive(AField& F,FHostile& B,int Override)
 {

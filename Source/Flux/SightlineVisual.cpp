@@ -13,6 +13,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "PursuitMotion.h"
+#include "BreakshoreCrest.h"
 
 namespace RivetGuard
 {
@@ -216,6 +217,7 @@ static void Apply(FHostile& B,float Age,float Look)
         B.Sight.Part[Slot]->SetRelativeTransform(FTransform(FRotator(J.Pitch,J.Yaw,J.Roll),
             FVector(J.X,J.Y,J.Z),FVector(1,1,J.Stretch)));
     }
+    if(IsValid(B.Sight.Crest[0]))BreakshoreCrest::Turn(B,Input);
     const int32 Level=FMath::RoundToInt(Power*5);
     if(B.Sight.LightCode!=Level)
     {
@@ -225,7 +227,7 @@ static void Apply(FHostile& B,float Age,float Look)
             const FColor Lamps[]={FColor(255,32,57),FColor(49,238,255),FColor(255,57,13)};
             const int32 Tint=Ground?BattalionMotion::Lamp(B.Type):SlipstreamMotion::Lamp(B.Type);
             const FColor Signal=(Ground||Wing)?FColor(uint8((Tint>>16)&255),uint8((Tint>>8)&255),uint8(Tint&255)):Lamps[B.Type];
-            const float Gain=B.Sight.Detail.Fitted||B.Sight.Mount.Armed?B.Sight.Detail.Gain:1.f;
+            const float Gain=B.Sight.Detail.Fitted||B.Sight.Mount.Armed||IsValid(B.Sight.Crest[0])?B.Sight.Detail.Gain:1.f;
             Material->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(Signal)*(Level*.2f*Gain));
         }
     }
@@ -234,6 +236,7 @@ static void Apply(FHostile& B,float Age,float Look)
 static void Populate(FHostile& B,int32 Tier)
 {
     auto& Rig=B.Sight;
+    BreakshoreCrest::Strip(B);
     const int32 Before=Count(Rig.Tier);
     const int32 After=Count(Tier);
     static const bool Classic=FParse::Param(FCommandLine::Get(),TEXT("ClassicPursuit"))||
@@ -322,6 +325,7 @@ static void Populate(FHostile& B,int32 Tier)
     // Damage uses the tier-independent Wildhunt eye, never the shell pivot.
     if(B.Type==8||B.Type==20||BattalionMotion::Supports(B.Type))B.Core=Rig.Part[Tier==0?5:4];
     Lamp(B);
+    if(Tier==0&&Modern&&!Stock)BreakshoreCrest::Fit(B);
     if(Rig.Mount.Armed)
     {
         // A stock body has its own dynamic signal. The weapon and both

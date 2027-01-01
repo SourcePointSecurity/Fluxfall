@@ -1,5 +1,6 @@
 #include "Breadcrumbs.h"
 #include "Field.h"
+#include "Highcourt.h"
 #include "Type.h"
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
@@ -37,6 +38,8 @@ static const TCHAR* Name(G Goal)
         case G::Survey:return TEXT("SURVEY");
         case G::Chest:return TEXT("BOX");
         case G::Valve:return TEXT("VALVE");
+        case G::PostA:return TEXT("POST A");
+        case G::PostB:return TEXT("POST B");
         default:return TEXT("");
     }
 }
@@ -57,6 +60,11 @@ static G Select(AField& F,M Mode,FVector& Place,bool Hidden,G Last)
         Place=Run.Stops[Slot];
         return !Fork(F)?G::Finish:SideB?G::GateB:G::GateA;
     }
+    const int32 Post=F.Guideway.PostPin(F);
+    if(Post>=0){
+        Place=F.FieldPosts.Site[Post].Approach();
+        return Post?G::PostB:G::PostA;
+    }
     if(Mode==M::Ascent)
     {
         if(const auto* R=Flight(F,F.Guideway.Climb))
@@ -65,6 +73,7 @@ static G Select(AField& F,M Mode,FVector& Place,bool Hidden,G Last)
             return G::Ascent;
         }
     }
+    if(F.Lifeline.Active()){Place=F.Lifeline.Target(F);return G::Survey;}
     if(F.Sluice.Destination(F,Place))return G::Valve;
     if(Mode==M::Strongbox&&Case(F))
     {
@@ -94,7 +103,50 @@ void FBreadcrumbs::Reset()
     const bool Off=Mode==EFocus::Off;
     Classic=FParse::Param(FCommandLine::Get(),TEXT("ClassicGuidance"));
     Mode=Off?EFocus::Off:EFocus::Auto;Goal=EGoal::None;Climb=-1;
+    PostKey=0;LinkedLeg=false;
     Hidden=Refresh=Steady=0;Obstructed=false;Path.Reset();Other.Reset();
+}
+
+bool FBreadcrumbs::CanPinPost(const AField& F)const
+{
+    const auto& Pair=F.FieldPosts;
+    return !Classic&&F.P&&F.Ready&&!F.Practice&&!F.Proof.Active&&!F.Dead&&!F.Clear&&
+        Pair.Live&&Pair.Decision.State!=BreakshorePosts::EStep::Spent&&!F.Courier.Running()&&
+        !F.Swarm.Resting(F)&&Pair.Site[0].Body.IsValid()&&Pair.Site[1].Body.IsValid();
+}
+
+int32 FBreadcrumbs::PostPin(const AField& F)const
+{
+    if(!TrackingPost()||PostKey!=F.FieldPosts.Order.Key||!CanPinPost(F))return INDEX_NONE;
+    const auto& Pick=F.FieldPosts.Decision;
+    if(Pick.State==BreakshorePosts::EStep::Carrying)
+        return Pick.Start==0?1:Pick.Start==1?0:INDEX_NONE;
+    if(LinkedLeg)return INDEX_NONE;
+    return Mode==EFocus::PostB?1:0;
+}
+
+int32 FBreadcrumbs::NextPost(const AField& F)const
+{
+    if(!CanPinPost(F))return INDEX_NONE;
+    const auto& Pick=F.FieldPosts.Decision;
+    const int32 Current=PostPin(F);
+    if(Pick.State==BreakshorePosts::EStep::Carrying)
+        return Current<0&&Pick.Start>=0&&Pick.Start<=1?1-Pick.Start:INDEX_NONE;
+    return Current<1?Current+1:INDEX_NONE;
+}
+
+bool FBreadcrumbs::CyclePost(AField& F)
+{
+    if(!F.Chart||!F.Menu||F.Dossier.Active||F.TrailHunt.Details||F.Foundry.Panel||F.Soundings.Panel||
+       (F.Sluice.District>=0&&!F.Sluice.Ground(F))||!CanPinPost(F))return false;
+    const int32 Post=NextPost(F);
+    Climb=-1;
+    Mode=Post<0?EFocus::Auto:Post?EFocus::PostB:EFocus::PostA;
+    PostKey=Post<0?0:F.FieldPosts.Order.Key;
+    LinkedLeg=Post>=0&&F.FieldPosts.Decision.State==BreakshorePosts::EStep::Carrying;
+    if(Post>=0){F.Soundings.Track=false;F.Sluice.Pin=-1;}
+    Tick(F,0,true);
+    return true;
 }
 
 bool FBreadcrumbs::CycleClimb(AField& F)
@@ -122,7 +174,7 @@ void FBreadcrumbs::Cycle(AField& F)
     if(Classic||F.Proof.Active||F.Practice)return;
     using namespace HeadingHints;
     Climb=-1;
-    if(Mode==EFocus::Off||Mode==EFocus::Ascent)Mode=EFocus::Auto;
+    if(Mode==EFocus::Off||Mode==EFocus::Ascent||TrackingPost())Mode=EFocus::Auto;
     else if(Mode==EFocus::Auto&&Two(F))Mode=EFocus::First;
     else if(Mode==EFocus::First&&Two(F))Mode=EFocus::Second;
     else if(Mode==EFocus::Auto&&Case(F))Mode=EFocus::Strongbox;
@@ -142,6 +194,16 @@ void FBreadcrumbs::Tick(AField& F,float Dt,bool Force)
     if(Mode==EFocus::Ascent&&!Flight(F,Climb))
     {
         Mode=EFocus::Auto;Climb=-1;Force=true;
+    }
+
+    // A timed handoff follows only an explicit map pin. On expiry, spend,
+    // a new surge or a courier race, abandon the pin before the next draw.
+    if(TrackingPost()){
+        const int32 Post=PostPin(F);
+        if(Post<0){Mode=EFocus::Auto;PostKey=0;LinkedLeg=false;Force=true;}
+        else if(!LinkedLeg&&F.FieldPosts.Decision.State==BreakshorePosts::EStep::Carrying){
+            LinkedLeg=true;Mode=Post?EFocus::PostB:EFocus::PostA;Force=true;
+        }
     }
 
     // Only reveal an existing radar contact once the fight has stalled.
@@ -198,20 +260,23 @@ bool FBreadcrumbs::Visible(const AField& F)const
 {
     const bool Jump=Goal==EGoal::Ascent;
     if(Jump&&(F.SkySteps.Active>=0||F.SkySteps.Held>0||!HeadingHints::Flight(F,Climb)))return false;
-    const bool Pinned=Goal==EGoal::Valve||Jump;
+    const bool Post=Goal==EGoal::PostA||Goal==EGoal::PostB;
+    if(Post&&(PostPin(F)<0||F.SkySteps.Active>=0||F.FieldPosts.Decision.Dwell>0||
+        F.FieldPosts.Decision.State==BreakshorePosts::EStep::Charged))return false;
+    const bool Pinned=Goal==EGoal::Valve||Jump||Post;
     if((!Pinned&&!Obstructed)||Path.Legs.Num()<(Pinned?2:3)||StageHidden(F)||F.Sluice.Near>=0)return false;
     if(Goal==EGoal::Enemy&&(!F.Bots.Num()||F.Bots.Num()>1||F.Bots[0].Cloaked))return false;
     const auto Here=F.GetActorLocation();
     const auto Ahead=Destination-Here;
     const bool OtherFloor=F.Sluice.District>=0&&FMath::Abs(Destination.Z-(Here.Z-98.))>210.;
-    if((!OtherFloor&&Ahead.Size2D()<385.)||(Path.Legs[1]-Here).Size2D()<90.||!FBreadcrumbPath::Straight(F.Nav,Here,Path.Legs[1]))return false;
+    if((!OtherFloor&&Ahead.Size2D()<(Post?108.:385.))||(Path.Legs[1]-Here).Size2D()<90.||!FBreadcrumbPath::Straight(F.Nav,Here,Path.Legs[1]))return false;
     if(Goal==EGoal::Relay||Goal==EGoal::Start)
     {
         // No automatic nag while exploring or looking away from an optional objective.
         if(Steady<.75f||FMath::Abs(FRotator::NormalizeAxis(Ahead.Rotation().Yaw-F.GetControlRotation().Yaw))>53.)return false;
     }
     for(const auto& Z:F.Zones)if(!Z.Wave&&FVector::DistSquared2D(Here,Z.Pos)<FMath::Square(Z.Radius+95.f))return false;
-    for(const auto& B:F.Bots)if(B.Wind>0||B.Dash>0)return false;
+    for(const auto& B:F.Bots)if(B.Wind>0||B.Dash>0||(B.Diadem&&B.Diadem->Run.Live()))return false;
     return true;
 }
 
@@ -231,7 +296,9 @@ void FBreadcrumbs::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas,bool Chart)const
         FluxText(&Canvas,S,X*U,At*U,Size*U,Color,Centered);
     };
     const auto* Selected=Goal==EGoal::Ascent?Flight(F,Climb):nullptr;
-    const auto RouteInk=Selected?Skystep::FTrail::Color(Selected->Prize):Glow;
+    auto GuideName=[&](){return Goal==EGoal::Survey&&F.Lifeline.Active()?F.Lifeline.GuideTag(F):Name(Goal);};
+    const bool Post=(Goal==EGoal::PostA||Goal==EGoal::PostB)&&PostPin(F)>=0;
+    const auto RouteInk=Selected?Skystep::FTrail::Color(Selected->Prize):Post?FLinearColor(1.f,.72f,.25f):Glow;
     if(Chart)
     {
         if(F.Foundry.Panel||F.TrailHunt.Details||F.Soundings.Panel||F.Dossier.Active)return;
@@ -270,7 +337,7 @@ void FBreadcrumbs::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas,bool Chart)const
                 if(R==Selected)Line(Low-Side*6.,Low+Side*6.,W,Tone);
             }
         }
-        const auto Status=Selected?FString(TEXT("L3 / T   Clear pin")):
+        const auto Status=Selected||Post?FString(TEXT("L3 / T   Clear pin")):
             Options?FString::Printf(TEXT("L3 / T   %s > %s"),Focus,Next):FString::Printf(TEXT("L3 / T    Route    %s   >   %s"),Focus,Next);
         Label(Status,C-48,Y-301,Options?15:16,Glow,false);
         if(Options)
@@ -282,7 +349,7 @@ void FBreadcrumbs::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas,bool Chart)const
         if(Path.Legs.Num()<2||Goal==EGoal::None)return;
         const int32 Meters=FMath::CeilToInt32(Path.Length/100.);
         const FString Info=Selected?FString::Printf(TEXT("%d steps  %s  %dm"),Selected->Steps,Selected->Bridge?TEXT("DECK"):TEXT(""),Meters):
-            FString::Printf(TEXT("%s    %dm"),Name(Goal),Meters);
+            FString::Printf(TEXT("%s    %dm"),GuideName(),Meters);
         Label(Info,C+(Options?411:385),Y-301,Options?15:16,Paper,true);
         // All pins are painted by the original map after the path.
         if(Two(F))for(int Pass=0;Pass<2;++Pass)
@@ -318,7 +385,7 @@ void FBreadcrumbs::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas,bool Chart)const
     for(int I:{-1,1})Line(Hub+D*9.,Hub+R*(7.*I),3.7f,RouteInk);
     const int Metres=FMath::Max(1,FMath::CeilToInt32(Turn.Size2D()*.01));
     const double Rise=Path.Legs[1].Z-(F.GetActorLocation().Z-98.);
-    const auto* Verb=F.Sluice.District>=0&&Rise>115.?TEXT("RAMP UP"):F.Sluice.District>=0&&Rise< -115.?TEXT("RAMP DOWN"):Name(Goal);
+    const auto* Verb=F.Sluice.District>=0&&Rise>115.?TEXT("RAMP UP"):F.Sluice.District>=0&&Rise< -115.?TEXT("RAMP DOWN"):GuideName();
     Label(Selected?Cargo(Selected):Verb,C+15,Y+102,13,Selected?RouteInk:Paper,true);
-    Label(FString::Printf(TEXT("%s in %dm"),Selected&&Path.Legs.Num()==2?TEXT("Arrive"):TEXT("Turn"),Metres),C+15,Y+117,14,Paper,true);
+    Label(FString::Printf(TEXT("%s in %dm"),(Selected||Post)&&Path.Legs.Num()==2?TEXT("Arrive"):TEXT("Turn"),Metres),C+15,Y+117,14,Paper,true);
 }

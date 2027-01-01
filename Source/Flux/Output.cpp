@@ -1,4 +1,8 @@
 #include "OutputRules.h"
+#include "AdaptiveLens.h"
+#include "Engine/Engine.h"
+#include "GameFramework/PlayerController.h"
+#include "DynamicResolutionState.h"
 #include "Aperture.h"
 #include "OutputSettings.h"
 #include "Field.h"
@@ -33,7 +37,7 @@ namespace FluxOutput
    !FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"))&&
    !FParse::Param(FCommandLine::Get(),TEXT("NullRHI"));
  }
- static void SetOption(const TCHAR* Key,FOverride& O,bool Requested,int Value)
+ static void SetOption(const TCHAR* Key,FOverride& O,bool Requested,int Value,int Units=1)
  {
   if(!Requested&&!O.Active)return;
   auto* CVar=IConsoleManager::Get().FindConsoleVariable(Key);
@@ -47,17 +51,57 @@ namespace FluxOutput
    return;
   }
   // t.MaxFPS and r.ScreenPercentage use float storage, r.VSync is an int.
-  const bool Ours=Reason==uint32(Priority)&&CVar->GetFloat()==float(O.Last);
+  const bool Ours=Reason==uint32(Priority)&&CVar->GetFloat()==float(O.Last)/Units;
   switch(O.Next(Requested,Value,Reason<uint32(Priority),Ours)){
-   case FOverride::EAction::Set:CVar->Set(Value,Priority);break;
+   case FOverride::EAction::Set:
+    if(Units==1)CVar->Set(Value,Priority);
+    else CVar->Set(float(Value)/Units,Priority);
+    break;
    case FOverride::EAction::Restore:CVar->Unset(Priority);break;
    default:break;
   }
  }
+ static bool MayAdjust(const TCHAR* Name,const FOverride& Item)
+ {
+  const auto* CV=IConsoleManager::Get().FindConsoleVariable(Name);
+  if(!CV||CV->GetFlags()&ECVF_ReadOnly)return false;
+  const uint32 Flags=uint32(CV->GetFlags())&uint32(ECVF_SetByMask);
+  return (Flags<uint32(ECVF_SetByGameOverride)&&Flags!=uint32(ECVF_SetByDeviceProfile))||
+   (Flags==uint32(ECVF_SetByGameOverride)&&Item.Active);
+ }
+ static void Resolution(AField& F,const FOutputSettings& S)
+ {
+  // Let Unreal use GPU timestamps. Never infer GPU cost from a loading
+  // hitch, force the game to wait for a query, or resize the HUD.
+  static FOverride Mode,Minimum,Maximum,TimeBudget,Scale;
+  const bool Requested=FluxLens::Automatic(S.Scale);
+  int32 Width=0,Height=0;
+  if(Requested)if(auto* PC=Cast<APlayerController>(F.GetController()))PC->GetViewportSize(Width,Height);
+  F.OutputCab.Viewport.Track(Width,Height,S.Scale);
+  bool Supported=false;
+  if(GEngine&&Requested)
+  {
+   FDynamicResolutionStateInfos Info;
+   GEngine->GetDynamicResolutionCurrentStateInfos(Info);
+   Supported=Info.Status!=EDynamicResolutionStatus::Unsupported&&Info.Status!=EDynamicResolutionStatus::DebugForceEnabled;
+  }
+  const bool Free=Requested&&MayAdjust(TEXT("r.DynamicRes.OperationMode"),Mode)&&
+    MayAdjust(TEXT("r.ScreenPercentage"),Scale)&&MayAdjust(TEXT("r.DynamicRes.FrameTimeBudget"),TimeBudget)&&
+    MayAdjust(TEXT("r.DynamicRes.MinScreenPercentage"),Minimum)&&MayAdjust(TEXT("r.DynamicRes.MaxScreenPercentage"),Maximum);
+  const bool Adaptive=Free&&Supported;
+  if(!Adaptive)SetOption(TEXT("r.DynamicRes.OperationMode"),Mode,false,0);
+  const int Manual=Free&&!Supported?FluxLens::Fallback(Width,Height,S.Scale):S.Scale;
+  SetOption(TEXT("r.ScreenPercentage"),Scale,ScaleSupported(Manual),Manual);
+  SetOption(TEXT("r.DynamicRes.FrameTimeBudget"),TimeBudget,Adaptive,FluxLens::BudgetMicros(S.Scale,S.Cap),1000);
+  SetOption(TEXT("r.DynamicRes.MinScreenPercentage"),Minimum,Adaptive,FluxLens::Floor(Width,Height,S.Scale));
+  SetOption(TEXT("r.DynamicRes.MaxScreenPercentage"),Maximum,Adaptive,100);
+  if(Adaptive)SetOption(TEXT("r.DynamicRes.OperationMode"),Mode,true,2);
+ }
  static void Picture(AField& F,const FOutputSettings& Settings)
  {
   static FOverride AA;
-  const int32 Policy=FluxAperture::Edges(Settings.Edges);
+  const int32 Policy=FluxAperture::Edges(FluxLens::EdgeChoice(Settings.Edges,Settings.Scale));
+  Resolution(F,Settings);
   SetOption(TEXT("r.AntiAliasingMethod"),AA,Policy>=0,Policy);
   FluxAperture::Apply(F.GetWorld(),Settings.Lighting);
  }
@@ -92,6 +136,16 @@ namespace FluxOutput
  }
 }
 
+void FOutputCabinet::ResizeIfNeeded(AField& F,APlayerController& PC)
+{
+ // Armed only by the live renderer or an isolated optical test in Picture.
+ // Never go through Init here, which would reset a pending menu draft.
+ if(!Viewport.Applied)return;
+ int32 X=0,Y=0;
+ PC.GetViewportSize(X,Y);
+ if(Viewport.Changed(X,Y,Applied.Scale))FluxOutput::Resolution(F,Applied);
+}
+
 void FluxApplyOutput(AField& F,const FOutputSettings& Settings)
 {
  if(!FluxOutput::Live(F)){
@@ -105,13 +159,22 @@ void FluxApplyOutput(AField& F,const FOutputSettings& Settings)
   return;
  }
  FluxOutput::Picture(F,Settings);
- static FluxOutput::FOverride Frame,Sync,Scale;
+ static FluxOutput::FOverride Frame,Sync;
  FluxOutput::SetOption(TEXT("t.MaxFPS"),Frame,FluxOutput::CapSupported(Settings.Cap),FMath::Max(0,Settings.Cap));
  FluxOutput::SetOption(TEXT("r.VSync"),Sync,Settings.Sync==1||Settings.Sync==2,Settings.Sync==2?1:0);
- FluxOutput::SetOption(TEXT("r.ScreenPercentage"),Scale,FluxOutput::ScaleSupported(Settings.Scale),Settings.Scale);
  FluxOutput::Mix(F.GetWorld(),Settings.Master,Settings.Effects);
  FluxOutput::Comfort(F,Settings.Flash);
 }
+int32 FluxRenderEstimate()
+{
+ if(!GEngine)return 0;
+ FDynamicResolutionStateInfos Status;
+ GEngine->GetDynamicResolutionCurrentStateInfos(Status);
+ if(Status.Status!=EDynamicResolutionStatus::Enabled)return 0;
+ const float Amount=Status.ResolutionFractionApproximations[GDynamicPrimaryResolutionFraction];
+ return Amount>0&&Amount<=1.01f?FMath::RoundToInt(Amount*100.f):0;
+}
+
 void FluxPreviewSound(AField& F,const FOutputSettings& Settings)
 {
  if(FluxOutput::Live(F))FluxOutput::Sample(F.GetWorld(),Settings.Master,Settings.Effects);

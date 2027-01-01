@@ -1,4 +1,4 @@
-"""Permanent visual ledger for the second bank of hand weapons.
+"""Permanent visual ledger for the second and third banks of hand weapons.
 
 Each row is a family. All twelve blueprints have their own silhouette,
 including a different edge, span or part count within a finish group.
@@ -13,7 +13,7 @@ MODELS=ROOT/'Content'/'Models'
 CARDS=ROOT/'Content'/'Portraits'
 CHECK=ROOT/'Saved'/'ArmatureChecks' if ROOT==LIVE else ROOT/'QA'/'Study'
 FIRST=144
-COUNT=144
+COUNT=216
 FAMILIES=(
     ('Gale','Gale fan','Fan','Crosswind   /   +25% damage after the first foe in a swing.'),
     ('Shears','Seam shears','Shears','Pinch   /   +29% to the first foe on the second swing.'),
@@ -26,7 +26,13 @@ FAMILIES=(
     ('Chime','Bell staff','Bell','Overtone   /   Each extra foe restores 4 mana, up to 16.'),
     ('Starpick','Star pick','Pick','Flint   /   Heavy hits on armor or bosses gain 23 crit points.'),
     ('Vise','Pearl vise','Vise','Press   /   Hit a single foe to advance pet recovery by 1 s.'),
-    ('Foil','Compass rapier','Rapier','Measure   /   Critical hits hasten reload by 0.8 s.'))
+    ('Foil','Compass rapier','Rapier','Measure   /   Critical hits hasten reload by 0.8 s.'),
+    ('Shunt', 'Impact shunt', 'Shunt', 'Full bore   /   First heavy hits deal +32% within 1.9 m.'),
+    ('Harrow', 'Tide harrow', 'Harrow', 'Bycatch   /   Hitting three foes cuts Nova recovery by 1.8 s.'),
+    ('Gaff', 'Signal gaff', 'Gaff', 'Landfall   /   First hit of a combo deals +28% beyond 2.7 m.'),
+    ('Orrery', 'Tether orrery', 'Orrery', 'Gravity   /   A critical hit cuts both spell timers by 0.65 s.'),
+    ('Rotor', 'Skate rotor', 'Rotor', 'Runout   /   Each foe past the first grants 0.45 s off dash.'),
+    ('Reaper', 'Pocket scythe', 'Scythe', 'First frost   /   +23% damage to foes above 75% health.'))
 # Power, attack interval (ms), reach (cm), half arc (degrees), targets, stagger (ms).
 RATINGS=(
     (90,347,246,77,5,193), (129,437,281,38,2,276),
@@ -34,7 +40,13 @@ RATINGS=(
     (78,304,217,43,2,384), (122,461,243,61,3,307),
     (154,548,386,32,3,249), (86,291,209,47,2,198),
     (147,574,293,64,5,468), (197,661,278,42,2,573),
-    (146,478,226,35,1,478), (102,354,324,19,2,204))
+    (146,478,226,35,1,478), (102,354,324,19,2,204),
+(207,672,223,32,2,530),
+(141,553,301,73,5,285),
+(126,438,378,26,2,244),
+(152,577,272,58,4,326),
+(83,316,205,62,3,187),
+(171,624,317,76,4,332))
 NAMES=(
     ('Paper Kestrel','Rice Wind','Willow Screen','Open Court','Feather Ink','Mica Breeze',
      'Noonday Veil','Seven Rivers','Cobalt Cyclone','Crown of Plumes','The Storm Unfolds','A Sky of Knives'),
@@ -59,8 +71,14 @@ NAMES=(
     ('Tide Tongs','Oyster Tong','Clamp Shell','Dockside Grip','Pressure Test','Deep Pliers',
      'Bright Mandible','Giant Oyster','Tectonic Kiss','Crystal Custody','Bite the Moon','Sea Under Glass'),
     ('Map Needle','Sight Line','Cardinal Pin','Wander Light','East Passage','Compass Rose',
-     'North by Silver','Longitude','Duel at Dusk','The Morning Star','Cut the Meridian','A Point Beyond'))
-assert len(NAMES)==len(RATINGS)==len(FAMILIES)==12
+     'North by Silver','Longitude','Duel at Dusk','The Morning Star','Cut the Meridian','A Point Beyond'),
+    ('Valve Seat', 'Primer Iron', 'Pressure Mate', 'Back Boiler', 'Iron Artery', 'Kettle Fist', 'Red Compressor', 'Driving Wheel', 'Fifty Bar', 'Column of Steam', 'Under the Hammer', 'Pulse of the Earth'),
+    ('Oar Comb', 'Gravel Rasp', 'Old Furrow', 'Runnel Fork', 'Gull Collector', 'Three Men Adrift', 'Reef Planter', 'Silver Furrow', 'Empress of Kelp', 'Wheat of the Deep', 'Six Rows of Salt', 'A Field of Stars'),
+    ('Lamp Lifter', 'Crooked Quay', 'Mail Catcher', 'String of Pearls', 'A Tall Order', 'Pick the Flag', 'Rescue Pole', 'Lighthouse Key', 'Royal Derrick', 'The Last Ferry', 'Lost and Landed', 'Heave the Horizon'),
+    ('Paper Moon', 'Apogee Tin', 'Axial Tilt', 'Almanac Day', 'Copper Equinox', 'Dance of Two', 'Small Satellite', 'Venus at Dawn', 'Blue Perihelion', 'Eclipse Machine', 'Music of Spheres', 'Celestial Prison'),
+    ('Skate Key', 'Slip Bearing', 'Low Turbine', 'Whisker Kite', 'Pinwheel Dance', 'Ice Dancer', 'Mercury Wings', 'Tiger Spinner', 'Wind Rose Red', 'Lacquer Hurricane', 'Rolling Paradise', 'Tempest in Amber'),
+    ('Reed Keeper', 'Corn Moon', 'Cane Crook', 'Haymaker Green', 'Folded Solstice', 'Cut the Reeds', 'Barley Halo', 'Reaping Season', 'October Crown', 'Scarf of Winter', 'Midnight Harvest', 'The Longest Night'))
+assert len(NAMES)==len(RATINGS)==len(FAMILIES)==18
 assert all(len(row)==12 for row in NAMES)
 assert len({name for row in NAMES for name in row})==COUNT
 assert max(len(name) for row in NAMES for name in row)<=22

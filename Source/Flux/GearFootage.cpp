@@ -19,7 +19,7 @@ void FluxGearFootage(AField& F,APlayerController& PC,float Before)
  struct FRun {
   bool Done=false,Heavy=false,Visible=false;
   int Index=-1,First=0,Take=0,Completed=0,Guns=0,Blades=0,Contacts=0;
-  int Weapon=INDEX_NONE,Shots=0,PriorAmmo=0,MaxTargets=0;
+  int Weapon=INDEX_NONE,Shots=0,PriorAmmo=0,InitialLaunches=0,MaxTargets=0;
   float Step=0;
   TWeakObjectPtr<UFluxSave> Original;
   TArray<uint8> Image;
@@ -113,6 +113,7 @@ void FluxGearFootage(AField& F,APlayerController& PC,float Before)
   F.Equip();F.FillMag();
   F.Swap=F.Reload=F.Fire=F.Kick=F.Aim=0;F.BlockTrigger=false;
   R.Step=P.IntervalFor(R.Weapon);R.PriorAmmo=F.Ammo;
+  R.InitialLaunches=F.Atelier.Launched;
   F.Spawn=999;F.Left=3;F.HP=P.MaxHP();F.Shield=0;F.Anomaly=0;
   if(F.Bots.Num()<3||R.Step<=0||R.PriorAmmo<=0){End(false,TEXT("no live encounter"));return;}
   for(int J=0;J<F.Bots.Num();++J){
@@ -152,6 +153,25 @@ void FluxGearFootage(AField& F,APlayerController& PC,float Before)
   const auto& D=Arsenal::Design(N);
   if(D.Pump==Arsenal::EPump::Crit)Point=B.At(128);
   if(D.Pump==Arsenal::EPump::Land)Button(EKeys::Gamepad_FaceButton_Bottom,.26f,.49f);
+  if(N>=Arsenal::TideModel){
+   using K=Arsenal::EPump;
+   const float Loop=T>1.68f?T-1.52f:T;
+   const bool First=Plan::During(Loop,.17f,1.f);
+   const bool Second=Plan::During(Loop,1.f,1.59f);
+   const float Sign=T>1.68f?-1.f:1.f;
+   if(D.Pump==K::Glide){
+    Button(EKeys::Gamepad_FaceButton_Bottom,.34f,.58f);
+    Button(EKeys::Gamepad_FaceButton_Bottom,1.84f,2.08f);
+   }
+   if(D.Pump==K::Hitch&&First)F.AddMovementInput(FVector::ForwardVector,.92f);
+   if(D.Pump==K::Haul&&(First||Second))F.AddMovementInput(FVector::ForwardVector,First?-.73f:.88f);
+   if(D.Pump==K::Crack&&Second)F.AddMovementInput(FVector::ForwardVector,-.78f);
+   if(D.Pump==K::Tack&&(First||Second))F.AddMovementInput(FVector::ForwardVector,.51f);
+   if((D.Pump==K::Reef||D.Pump==K::Glide||D.Pump==K::Tack)&&(First||Second))
+    F.AddMovementInput(FVector::RightVector,.62f*Sign);
+   if(D.Pump==K::Scull&&(First||Second))
+    F.AddMovementInput(FVector::RightVector,Plan::During(Loop,.48f,.94f)?-.91f:.91f);
+  }
   if(Plan::During(T,.37f,.94f)){
    const float Forward=D.Pump==Arsenal::EPump::Forward?.68f:D.Pump==Arsenal::EPump::Back?-.68f:0.f;
    if(Forward)F.AddMovementInput(FVector::ForwardVector,Forward);
@@ -170,7 +190,12 @@ void FluxGearFootage(AField& F,APlayerController& PC,float Before)
   R.Heavy|=F.Blades.Active()&&F.Blades.Heavy&&F.Blades.Contacted;
  }else{
   Button(EKeys::Gamepad_FaceButton_Left,3.43f,3.53f);
-  R.Shots+=FMath::Max(0,R.PriorAmmo-F.Ammo);R.PriorAmmo=F.Ammo;
+  // A hit can return ammunition in the very same frame (e.g. Carrick).
+  // Count confirmed trigger launches independently of net magazine loss.
+  // The hostile damage check below is still mandatory for every clip.
+  if(Arsenal::Handles(N))R.Shots=F.Atelier.Launched-R.InitialLaunches;
+  else R.Shots+=FMath::Max(0,R.PriorAmmo-F.Ammo);
+  R.PriorAmmo=F.Ammo;
  }
  int Landed=0;
  for(int I=0;I<3;++I)if(F.Bots[I].HP<F.Bots[I].Max)++Landed;

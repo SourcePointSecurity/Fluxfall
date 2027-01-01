@@ -12,7 +12,10 @@ struct TGround : TScene
     using TScene::TScene;
     using TScene::Nav;
     using TScene::Id;
-    int Budget=15;
+    // Shore walkers with six feet need extra floor probes on sharp turns.
+    // Spend fewer probes considering alternate lanes. Every accepted lane
+    // must still pass the complete clearance, hull and support checks.
+    int Budget=ShoreRig::Known(Id)&&Legs(Id)==6?14:15;
     bool Supported(FVector P)const
     {
         return Nav.Walkable(P)&&FMath::Abs(Nav.OnFloor(P).Z-P.Z)<28.;

@@ -33,10 +33,10 @@ void FAttireCombat::Trigger(AField& F,ETrigger Act)
    }
    case 1:Restore(F.HP,Max*.02f*Bonus,Max);break;
    case 2:case 6:Restore(F.Magic.Mana,3.f*Bonus,F.Magic.MaxMana);break;
-   case 3:{
+   case 3:case 16:{
     const int Mag=P.Magazine();
     if(F.Ammo>=Mag||F.Reload>0||F.Swap>0)break;
-    F.Ammo=FMath::Min(Mag,F.Ammo+FMath::Max(1,FMath::RoundToInt(Mag*.05f*Bonus)));
+    F.Ammo=FMath::Min(Mag,F.Ammo+FMath::Max(1,FMath::RoundToInt(Mag*(I==16?.06f:.05f)*Bonus)));
     F.Mags.Add(P.Equipped,F.Ammo);Paid=true;break;
    }
    case 4:Reduce(F.DashCD,.45f*Bonus);break;
@@ -68,6 +68,13 @@ void FAttireCombat::Trigger(AField& F,ETrigger Act)
     }
     break;
    }
+   case 17:{
+    const float Span=1.25f*Bonus;
+    if(F.Turbo<Span){F.Turbo=Span;Paid=true;}
+    break;
+   }
+   case 18:Restore(F.HP,Max*.015f*Bonus,Max);break;
+   case 19:Reduce(F.DashCD,.50f*Bonus);break;
    default:break;
   }
   if(!Paid)continue;
@@ -78,7 +85,7 @@ void FAttireCombat::Trigger(AField& F,ETrigger Act)
   if(F.Age>=Until){
    Until=F.Age+1.17f;
    Notice=FString::Printf(TEXT("%s    /    %d-PC EFFECT"),ANSI_TO_TCHAR(A::Sets[I]),Bonus*3);
-   FluxSoundAtGain(F.GetWorld(),90,.27f);
+   FluxSoundAtGain(F.GetWorld(),I>=A::PriorCuts?A::Sound(I,0):90,.27f);
   }
  }
  Relay.Trigger(F,int32(Act));
@@ -101,7 +108,8 @@ void FAttireCombat::Credit(AField& F,bool Major)
   Notice=FString::Printf(TEXT("%s   /   %s %s"),Award.First?TEXT("NEW"):Award.Improved?TEXT("UP"):TEXT("XP"),
      ANSI_TO_TCHAR(Grade),*FluxDressing::Name(Award.Id));
   Until=F.Age+(Major?4.f:2.4f);
-  FluxSoundAtGain(F.GetWorld(),1127+Award.Tier+1,Major?.39f:.27f);
+  const int Effect=Award.Id>=FluxAttire::Prior&&Award.First?FluxAttire::Sound(FluxAttire::Set(Award.Id),2):1127+Award.Tier+1;
+  FluxSoundAtGain(F.GetWorld(),Effect,Major?.39f:.27f);
  }else if(Award.Ranks&&Until<=F.Age){
   Until=F.Age+2.15f;
   Notice=FString::Printf(TEXT("ARMOR   /   %d %s leveled up"),Award.Ranks,Award.Ranks==1?TEXT("piece"):TEXT("pieces"));

@@ -1,4 +1,4 @@
-"""Emit native catalog rows directly from the 67 mechanical plans.
+"""Emit native catalog rows directly from the 101 mechanical plans.
 
 python -B Art/ArsenalLedger.py --write
 python -B Art/ArsenalLedger.py
@@ -15,34 +15,37 @@ EARN=(
     'Tap to the beat','Strafe','Hold aim','Rest trigger','Hit same foe twice','Change targets',
     'Hit hip, then aim','Hit aimed, then hip','Hold for burst','At mag end','Open on full mag',
     'Chain hits','Score a crit','Land a fan','Fire, then rest','Move forward','Backpedal','Stand still',
-    'Jump and land','Reverse strafe')
+    'Jump and land','Reverse strafe','Run then stop','Move diagonally','Back then advance',
+    'Aim and strafe','Strafe airborne','Aim then hip','Reverse twice','Brace then move')
 PAY={'Pierce':'pierce','Chain':'fork','Blast':'blast','Freeze':'freeze','Scorch':'burn','Quick':'haste',
      'Needle':'pinpoint','Return':'reclaim','Stagger':'stagger','Execute':'finish','Surge':'surge'}
 READY={'Pierce':'DRILL','Chain':'FORK','Blast':'NOVA','Freeze':'RIME','Scorch':'CINDER','Quick':'QUICKDRAW',
        'Needle':'PINPOINT','Return':'RECLAIM','Stagger':'STAGGER','Execute':'EXECUTE','Surge':'SURGE'}
 IDLE=('TAP ON BEAT','STRAFE','HOLD AIM','REST TRIGGER','TAG A FOE','TAG A FOE','HIP FIRST','AIM FIRST',
       'HOLD BURST','MAG END','FIRST SHOT','STACK HITS','LAND A CRIT','LAND A FAN','BUILD HEAT',
-      'MOVE IN','BACKPEDAL','BRACE','JUMP & LAND','SWAP STRAFE')
+      'MOVE IN','BACKPEDAL','BRACE','JUMP & LAND','SWAP STRAFE','RUN THEN STOP','DIAGONAL',
+      'BACK THEN IN','AIM + STRAFE','AIR STRAFE','STEADY AIM','SWAP TWICE','BRACE FIRST')
 TARGETS=('on timed shot','after strafing','on steady aim','after resting','on repeat hit','on target swap',
          'after hip hit','after aimed hit','on burst end','at mag end','on full mag','on hit chain',
          'after a crit','after pellet fan','on vent','on advance','on retreat','when braced',
-         'after landing','after reversing')
+         'after landing','after reversing','after braking','on diagonal','on return',
+         'on aimed strafe','on air strafe','after unscoping','on double swap','leaving brace')
 TUNES=('','fast cycle','heavy hit','crit boost','tight spread','deep mag','stagger','quick return','twin fork')
 FLIGHT_LABELS=('line','wide bolt','rebound','ground skip','seed arc','falling orb','corkscrew','wave',
-               'side hook','high arch','braid')
+               'side hook','high arch','braid','rope weave','ice facet')
 RELOAD=(1.455,1.252,1.672,2.029,1.325,1.718,1.81,1.49,1.43,1.44)
 CONE=(.85,.91,4.11,1.21,1.48,1.18,1.41,.94,1.28,1.57)
 ZOOM=(24,29,22,20,19,48,26,29,36,23)
 REACH=(10200,9300,7350,9100,7800,17600,10300,11700,14500,9900)
 ART=(0,2,1,0,0,2,1,0,2,1)
 LEGACY=(0,1,2,0,0,3,4,5,3,4)
-GROUPS=[house(i) for i in range(67)]
+GROUPS=[house(i) for i in range(len(FAMILIES))]
 def signature(spec,k,i,used):
     # Every pair can occur together. A full magazine cannot itself be the
     # last slot. Distance and aim conditions also follow the release rule.
     opts=['Precision','Warden','Fresh','Wounded','Execute','Middle']
-    if spec.cycle!='Fade':opts.append('Scoped')
-    if spec.cycle not in ('Rise','Focus'):opts.append('Hip')
+    if spec.cycle not in ('Fade','Thaw'):opts.append('Scoped')
+    if spec.cycle not in ('Rise','Focus','Reef'):opts.append('Hip')
     opts+=['Close','PointBlank','Airburst','Far','Distant','Shock','Snared']
     if spec.cycle=='Opening':
         opts+=['Opener','Edge','Upper','OpeningThird']
@@ -51,7 +54,7 @@ def signature(spec,k,i,used):
     else:
         mag=row(i,k)[4]
         warmup={'Burst':spec.cost-1,'Hit':spec.cost,'Vent':spec.cost}.get(spec.cycle,1)
-        if spec.cycle in ('Brace','Run','Forward','Back','Focus','Land','Rest','Reverse'):warmup=0
+        if spec.cycle in ('Brace','Run','Forward','Back','Focus','Land','Rest','Reverse') or i>=67:warmup=0
         good=set()
         for spent in range(warmup+1,mag+1,spec.cost if spec.cycle=='Burst' else 1):
             ammo=mag-spent
@@ -71,10 +74,10 @@ def signature(spec,k,i,used):
                 return pair
     raise ValueError((i,spec,k))
 def unlock(i,k):
-    # First examples from all five houses appear before level 15.
+    # First examples from all seven houses appear before level 15.
     # An 8-arm house also gets a late-game recess, without a ninth row.
     if not k:return 1+((i*31+5*house(i))%73)
-    if k==8:return 1148+(i*52//23)
+    if k==8:return 1148+(i*52//23 if i<67 else (i-67)*52//7)
     lo,hi=((0,0),(81,123),(131,209),(222,318),(333,488),(510,673),(700,890),(920,1132))[k]
     return lo+(i*23+k*31)%(hi-lo+1)
 def row(i,k):
@@ -100,8 +103,12 @@ def short(i,k):
     term=EARN[CYCLES.index(spec.cycle)]
     if spec.cycle in ('Low','Burst','Vent','Volley','Hit'):
         term={'Low':'Last %d rounds','Burst':'Round %d','Vent':'Fire %d, then lift','Volley':'Land %d pellets','Hit':'Chain %d hits'}[spec.cycle]%spec.cost
-    if spec.cycle in ('Focus','Rest','Brace','Beat'):term+=f' {spec.cost*.01:.2f}s'
+    if spec.cycle in ('Focus','Rest','Brace','Beat','Reef','Glide','Tack'):term+=f' {spec.cost*.01:.2f}s'
     if spec.cycle in ('Run','Forward','Back'):term+=f' {spec.cost*.01:.2f}m'
+    if spec.cycle=='Hitch':term=f'Run {spec.cost*.01:.2f}m then stop'
+    if spec.cycle=='Haul':term=f'Back {spec.cost*.01:.2f}m then advance'
+    if spec.cycle=='Thaw':term=f'Aim {spec.cost*.01:.2f}s then hip'
+    if spec.cycle=='Crack':term=f'Brace {spec.cost*.01:.2f}s then move'
     if spec.cycle=='Fade':term='ADS hit, hip '+dict(Bank='bank',Braid='braid',Hook='hook')[spec.flight]
     if spec.cycle=='Opening':term='Full mag '+dict(Meteor='orb',Seed='seed',Bore='bolt',Skip='skip')[spec.flight]
     tune=('wide blast' if spec.gift=='Blast' else 'long relay' if spec.gift=='Chain' else 'arc relay') if k==8 else TUNES[k]
@@ -125,7 +132,7 @@ def native():
             'EMotion::'+spec.motion,str(spec.rate),str(spec.pellets),str(view),str(span),
             '0x'+spec.glow+'u'])+'}, // '+str(m)+' '+spec.name)
         labels.append(' {TEXT("%s"),TEXT("%s"),TEXT("%s"),TEXT("%s"),TEXT("%s")},'%(
-            spec.name,spec.name.lower()+'_',IDLE[CYCLES.index(spec.cycle)],READY[spec.gift],
+            items[0][0],spec.name.lower()+'_',IDLE[CYCLES.index(spec.cycle)],READY[spec.gift],
             FLIGHT_LABELS[FLIGHTS.index(spec.flight)]))
         for k,(name,mark) in enumerate(items):
             for item in (name,mark):
@@ -144,8 +151,8 @@ def native():
             line=short(i,k)
             assert len(line)<=51,(i,k,line)
             effects.append(' TEXT("'+line+'"),')
-    assert len(catalog)==len(signs)==len(effects)==len(pairs)==560
-    assert len(set(effects))==560
+    assert len(catalog)==len(signs)==len(effects)==len(pairs)==840
+    assert len(set(effects))==840
     return {'Catalog':catalog,'Signs':signs,'Register':register,'Hints':effects,'Labels':labels}
 
 def main():
@@ -155,5 +162,5 @@ def main():
         body='\n'.join(lines)+'\n'
         if '--write' in sys.argv:path.write_text(body,encoding='utf-8',newline='\n')
         assert path.read_text(encoding='utf-8')==body
-    print('PASS 560 names, 560 signatures, 67 unique mechanisms, 5 ateliers, no legacy name collisions.')
+    print('PASS 840 names, 840 signatures, 101 unique mechanisms, 7 ateliers, no legacy name collisions.')
 if __name__=='__main__':main()

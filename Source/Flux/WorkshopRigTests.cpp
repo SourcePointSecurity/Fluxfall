@@ -12,7 +12,7 @@ bool FFluxWorkshopRigCoverage::RunTest(const FString&)
  using Rig=FWorkshopRig;
  const auto Files=FPaths::ProjectContentDir()/TEXT("Models");
  TSet<FString> Assets;
- int32 Fits=0,Slanted=0,Sleeved=0;
+ int32 Fits=0,Slanted=0,Sleeved=0,LegacyFits=0;
  for(int Part=0;Part<Rig::Count;++Part){
   if(!TestTrue(TEXT("Factory requires no model"),!*Rig::Asset(Part,0)&&!*Rig::Asset(Part,9)))return false;
   for(int Item=1;Item<=Rig::Variants;++Item){
@@ -33,11 +33,13 @@ bool FFluxWorkshopRigCoverage::RunTest(const FString&)
     if(Part==Rig::Laser)Good&=P.Y<0&&P.X>10&&P.Z<5;
     if(!Good){AddError(FString::Printf(TEXT("Bad attachment seat model=%d slot=%d item=%d"),Model,Part,Item));return false;}
     ++Fits;
+    LegacyFits+=int(Model<Arsenal::TideModel);
    }
   }
  }
  TestEqual(TEXT("Custom accessory meshes"),Assets.Num(),48);
- TestEqual(TEXT("Model and part combinations"),Fits,6432);
+ TestEqual(TEXT("Existing attachment compatibility"),LegacyFits,6432);
+ TestEqual(TEXT("Model and part combinations"),Fits,Arsenal::ModelCount*Rig::Count*Rig::Variants);
  TestEqual(TEXT("Canted magazine heels"),Slanted,8);
  TestEqual(TEXT("Vertical grip over integral support"),Sleeved,13);
  TestTrue(TEXT("Grip adapter"),IFileManager::Get().FileSize(*(Files/TEXT("fit_grip_sleeve.tri")))>12000);

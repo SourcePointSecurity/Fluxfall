@@ -1,4 +1,4 @@
-"""Render 268 compact mechanical effects for the five ateliers.
+"""Render 404 compact mechanical effects for seven ateliers.
 
 Cue order per receiver is report, magazine release, ready and technique hit.
 Use --write for production and --preview for a short local listening strip.
@@ -9,6 +9,7 @@ from AtelierSound import Foley,Bank
 import sys
 
 FIRST=2096
+TIDE=2600
 # Chamber pressure, body resonance, high-frequency hiss, cold exit time.
 AIR=((179,680,6410,.103),(258,1180,8620,.091),(127,498,5340,.118),
      (148,548,4230,.152),(241,980,7230,.087),(189,962,10100,.176),
@@ -36,6 +37,16 @@ def seal(i,a,v,z,t):
     if type==4:
         a.zip(t,.07,hz*.71,hz*1.417,.235*z,246.,.072,.00078)
         a.strike(t+.004,.067,hz,.54*z,.53,.71)
+    if type==5:
+        # Friction under a short hauling stroke and a hard belaying stop.
+        a.ratchet(t,travel*.74,teeth+1,hz*.64,.47*z,-1)
+        a.hiss(t+.002,.061,346,3200,.31*z,.0038,.45,86+form.teeth)
+        a.strike(t+.035,.044,hz*.43,1.24*z,.87,.65)
+    if type==6:
+        # Brittle flakes shear away before the heavier shutter engages.
+        a.grit(t,.043,teeth+3,hz*1.63,.29*z)
+        a.strike(t+.005,.056,hz*1.18,.72*z,.61,.81)
+        a.hiss(t+.013,.046,4010,14700,.14*z,.0021,.27)
 def report(i,a,v):
     pitch,chamber,cut,length=AIR[POWER.index(v.arm)]
     f=FORMS[i]
@@ -60,6 +71,12 @@ def report(i,a,v):
     if v.flight=='Braid':
         a.zip(.005,.119,1381*k,324,.27,119,.151)
         a.zip(.006,.104,521,1271*k,.218,163,.064)
+    if v.flight=='Weft':
+        a.zip(.004,.087,234*k,735*k,.29,41,.37)
+        a.hiss(.01,.096,660,4720,.38,.003,.37,148)
+    if v.flight=='Facet':
+        a.grit(.011,.054,5,3120*k,.24)
+        a.hiss(.018,.088,2170,12710,.29,.0013,.23,327)
     seal(i,a,v,.64,.021+min(.059,v.rate*.000069))
 def reload(i,a,v):
     form=FORMS[i];hz,teeth,tooth=PIN[v.motion]
@@ -113,14 +130,18 @@ def contact(i,a,v):
     if g=='Execute':a.hiss(.008,.162,284,7140,.59,.009,.31,152.)
     if g=='Surge':a.zip(.005,.17,1182,191,.71,274,.148,.003,.415)
     seal(i,a,v,.59,.073)
-def main():
+def render(start,stop,base,preview,name):
     bank=Bank('--write' in sys.argv,'--preview' in sys.argv)
-    for i,v in enumerate(FAMILIES):
+    for i in range(start,stop):
+        v=FAMILIES[i]
         lengths=(.158+min(.131,v.rate*.00022),.394+FORMS[i].lift*.0037+.006*FORMS[i].teeth,
                  .113+.00011*FORMS[i].stroke,.176+.0017*FORMS[i].lift)
         for k,fn in enumerate((report,reload,ready,contact)):
-            a=Foley(FIRST+4*i+k,lengths[k])
+            a=Foley(base+4*(i-start)+k,lengths[k])
             fn(i,a,v)
             bank.record(a,(.081 if v.rate>106 else .071,.055,.044,.058)[k])
-    bank.finish(FIRST,268,(0,13,29,36,58,66),'ArsenalVoices')
+    bank.finish(base,4*(stop-start),preview,name)
+def main():
+    if '--tide' not in sys.argv:render(0,67,FIRST,(0,13,29,36,58,66),'ArsenalVoices')
+    render(67,len(FAMILIES),TIDE,(0,5,10,17,21,33),'ArsenalTide')
 if __name__=='__main__':main()

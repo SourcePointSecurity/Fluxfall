@@ -1,0 +1,5381 @@
+{
+  "schema": 1,
+  "route": "Aurora Post",
+  "sites": [
+    12,
+    17,
+    22,
+    27,
+    32
+  ],
+  "editorBuild": "++UE5+Release-5.9-CL-61469031",
+  "editorSha256": "87973c806fb0ebdad3fd5e531d8bfa83af24810ca5e7854927be0e4337b5db88",
+  "editorExeSha256": "54813a1029d6cf72e4dbb5306511001a095297ad9ba9ed5a088969ec0320cd60",
+  "runnerSha256": "ce2bf585d390ce13819eb2e2dcd2e5a7ad5bae4f656da3c308c77591ededaa42",
+  "method": "Scripted Xbox buttons and movement with assisted camera turns at 30 Hz. No graphics or physical controller.",
+  "units": "Seconds start after title selection. Metres start after the guardian. Cover is time in seconds. Totals use final runs except earlier attempts and defeats.",
+  "totals": {
+    "operators": 60,
+    "earlierAttempts": 0,
+    "earlierLosses": 0,
+    "interruptions": 0,
+    "earlierDefeats": 0,
+    "finalDefeats": 0,
+    "firstAttemptClears": 60,
+    "medianSeconds": 196.985,
+    "fastestSeconds": 182.91,
+    "slowestSeconds": 211.19,
+    "usedCover": 52,
+    "seconds": 11808.7,
+    "metres": 45128.3,
+    "kills": 1588,
+    "shots": 3243,
+    "cover": 124.65,
+    "stamps": 300,
+    "crossings": 240,
+    "ferries": 60,
+    "writes": 0
+  },
+  "runs": [
+    {
+      "hero": 0,
+      "mode": 4,
+      "id": 60,
+      "role": "Shieldbearer",
+      "branch": 0,
+      "world": 75000,
+      "operator": "VEGA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 69.87,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 74.83,
+          "stampMetres": 7.0
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 91.17,
+          "arrivalMetres": 110.6,
+          "stampSeconds": 108.83,
+          "stampMetres": 218.0
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 124.07,
+          "arrivalMetres": 314.9,
+          "stampSeconds": 142.5,
+          "stampMetres": 383.9
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 158.17,
+          "arrivalMetres": 483.6,
+          "stampSeconds": 173.68,
+          "stampMetres": 563.6
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 190.42,
+          "arrivalMetres": 670.1,
+          "stampSeconds": 202.85,
+          "stampMetres": 746.7
+        }
+      ],
+      "metres": 746.7,
+      "seconds": 202.85,
+      "kills": 24,
+      "deaths": 0,
+      "shots": 44,
+      "cover": 2.33,
+      "sha256": "40bb4f76ef9bc535afbde9edfba93d9b02845f68070b0b0381cbdb179e5d517f",
+      "earlier": []
+    },
+    {
+      "hero": 1,
+      "mode": 4,
+      "id": 61,
+      "role": "Pitfighter",
+      "branch": 1,
+      "world": 75001,
+      "operator": "MOSS",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 62.3,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 67.77,
+          "stampMetres": 7.8
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 83.0,
+          "arrivalMetres": 107.0,
+          "stampSeconds": 101.7,
+          "stampMetres": 222.9
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 117.47,
+          "arrivalMetres": 326.9,
+          "stampSeconds": 136.17,
+          "stampMetres": 406.3
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 151.84,
+          "arrivalMetres": 505.5,
+          "stampSeconds": 166.81,
+          "stampMetres": 583.1
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 182.81,
+          "arrivalMetres": 684.5,
+          "stampSeconds": 196.48,
+          "stampMetres": 763.8
+        }
+      ],
+      "metres": 763.8,
+      "seconds": 196.48,
+      "kills": 25,
+      "deaths": 0,
+      "shots": 57,
+      "cover": 2.93,
+      "sha256": "1c276005b04a9708a00b6299afafd5bd41d103959097eaa482a2c262da88579a",
+      "earlier": []
+    },
+    {
+      "hero": 2,
+      "mode": 4,
+      "id": 62,
+      "role": "Executioner",
+      "branch": 2,
+      "world": 75002,
+      "operator": "LUX",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 62.33,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 66.0,
+          "stampMetres": 3.5
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 81.07,
+          "arrivalMetres": 99.2,
+          "stampSeconds": 99.57,
+          "stampMetres": 215.2
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 115.63,
+          "arrivalMetres": 317.6,
+          "stampSeconds": 133.77,
+          "stampMetres": 384.7
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 150.07,
+          "arrivalMetres": 487.6,
+          "stampSeconds": 164.91,
+          "stampMetres": 563.2
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 180.55,
+          "arrivalMetres": 662.1,
+          "stampSeconds": 192.78,
+          "stampMetres": 734.1
+        }
+      ],
+      "metres": 734.1,
+      "seconds": 192.78,
+      "kills": 28,
+      "deaths": 0,
+      "shots": 58,
+      "cover": 2.97,
+      "sha256": "27f771b2fbc7791e65b5628bb682583b8d8149ff774b2ccc41a009901e093795",
+      "earlier": []
+    },
+    {
+      "hero": 3,
+      "mode": 4,
+      "id": 63,
+      "role": "Whipmaster",
+      "branch": 0,
+      "world": 75003,
+      "operator": "FLINT",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 72.17,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 75.83,
+          "stampMetres": 3.8
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 90.83,
+          "arrivalMetres": 102.3,
+          "stampSeconds": 109.53,
+          "stampMetres": 219.7
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 124.53,
+          "arrivalMetres": 317.5,
+          "stampSeconds": 143.34,
+          "stampMetres": 391.0
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 158.78,
+          "arrivalMetres": 491.2,
+          "stampSeconds": 172.28,
+          "stampMetres": 561.1
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 189.55,
+          "arrivalMetres": 672.5,
+          "stampSeconds": 201.52,
+          "stampMetres": 744.1
+        }
+      ],
+      "metres": 744.1,
+      "seconds": 201.52,
+      "kills": 28,
+      "deaths": 0,
+      "shots": 65,
+      "cover": 6.1,
+      "sha256": "ce547a66324dbc895189195df0b924e16b8914ed9793a4e78a4fadd462e20a36",
+      "earlier": []
+    },
+    {
+      "hero": 4,
+      "mode": 4,
+      "id": 64,
+      "role": "Pikewarden",
+      "branch": 1,
+      "world": 75004,
+      "operator": "NYX",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 66.5,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 70.17,
+          "stampMetres": 5.2
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 86.83,
+          "arrivalMetres": 112.4,
+          "stampSeconds": 105.33,
+          "stampMetres": 225.1
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 120.5,
+          "arrivalMetres": 324.4,
+          "stampSeconds": 138.87,
+          "stampMetres": 403.9
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 154.14,
+          "arrivalMetres": 501.0,
+          "stampSeconds": 169.48,
+          "stampMetres": 579.9
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 184.58,
+          "arrivalMetres": 680.5,
+          "stampSeconds": 197.75,
+          "stampMetres": 760.6
+        }
+      ],
+      "metres": 760.6,
+      "seconds": 197.75,
+      "kills": 25,
+      "deaths": 0,
+      "shots": 50,
+      "cover": 2.4,
+      "sha256": "24af145e70eef1d051b4dc751695e34cc2a8c5beb77796cfef761a2e5008f0ae",
+      "earlier": []
+    },
+    {
+      "hero": 5,
+      "mode": 4,
+      "id": 65,
+      "role": "Hammerhand",
+      "branch": 2,
+      "world": 75005,
+      "operator": "SOL",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 64.57,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 69.37,
+          "stampMetres": 6.3
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 84.73,
+          "arrivalMetres": 104.1,
+          "stampSeconds": 103.4,
+          "stampMetres": 217.9
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 119.73,
+          "arrivalMetres": 321.8,
+          "stampSeconds": 138.47,
+          "stampMetres": 392.9
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 154.51,
+          "arrivalMetres": 494.6,
+          "stampSeconds": 169.61,
+          "stampMetres": 571.9
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 184.98,
+          "arrivalMetres": 674.3,
+          "stampSeconds": 197.05,
+          "stampMetres": 745.1
+        }
+      ],
+      "metres": 745.1,
+      "seconds": 197.05,
+      "kills": 27,
+      "deaths": 0,
+      "shots": 50,
+      "cover": 2.6,
+      "sha256": "1e14074455456ab740743a6d43f6e135cec3987ddd23c134c6ff56d3d2e4baa5",
+      "earlier": []
+    },
+    {
+      "hero": 6,
+      "mode": 4,
+      "id": 66,
+      "role": "Bladesinger",
+      "branch": 0,
+      "world": 75006,
+      "operator": "ROOK",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 60.57,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 65.5,
+          "stampMetres": 7.0
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 80.8,
+          "arrivalMetres": 106.7,
+          "stampSeconds": 98.37,
+          "stampMetres": 216.5
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 115.1,
+          "arrivalMetres": 324.0,
+          "stampSeconds": 132.97,
+          "stampMetres": 391.3
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 148.91,
+          "arrivalMetres": 495.8,
+          "stampSeconds": 163.91,
+          "stampMetres": 574.3
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 179.25,
+          "arrivalMetres": 674.3,
+          "stampSeconds": 191.48,
+          "stampMetres": 748.6
+        }
+      ],
+      "metres": 748.6,
+      "seconds": 191.48,
+      "kills": 27,
+      "deaths": 0,
+      "shots": 45,
+      "cover": 3.1,
+      "sha256": "a26f502698895166ebea46091311eb4b6ae288bfa9d14784bf5ed42af65c7c24",
+      "earlier": []
+    },
+    {
+      "hero": 7,
+      "mode": 4,
+      "id": 67,
+      "role": "Nightblade",
+      "branch": 1,
+      "world": 75007,
+      "operator": "IRIS",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 66.43,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 70.1,
+          "stampMetres": 2.3
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 85.23,
+          "arrivalMetres": 104.6,
+          "stampSeconds": 104.07,
+          "stampMetres": 222.3
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 120.73,
+          "arrivalMetres": 327.7,
+          "stampSeconds": 139.37,
+          "stampMetres": 398.0
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 155.34,
+          "arrivalMetres": 499.5,
+          "stampSeconds": 169.91,
+          "stampMetres": 573.4
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 185.15,
+          "arrivalMetres": 674.9,
+          "stampSeconds": 196.92,
+          "stampMetres": 743.4
+        }
+      ],
+      "metres": 743.4,
+      "seconds": 196.92,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 51,
+      "cover": 4.9,
+      "sha256": "4a06e8e990e552e0ab69ddc9da973fcb7328f12d03d23e7e86607d87fc64083a",
+      "earlier": []
+    },
+    {
+      "hero": 8,
+      "mode": 4,
+      "id": 68,
+      "role": "Tactician",
+      "branch": 2,
+      "world": 75008,
+      "operator": "TERN",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 64.57,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 69.5,
+          "stampMetres": 7.5
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 84.33,
+          "arrivalMetres": 103.9,
+          "stampSeconds": 103.0,
+          "stampMetres": 221.2
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 117.9,
+          "arrivalMetres": 318.5,
+          "stampSeconds": 137.37,
+          "stampMetres": 398.0
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 154.14,
+          "arrivalMetres": 507.1,
+          "stampSeconds": 169.54,
+          "stampMetres": 588.6
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 184.71,
+          "arrivalMetres": 690.1,
+          "stampSeconds": 197.35,
+          "stampMetres": 764.5
+        }
+      ],
+      "metres": 764.5,
+      "seconds": 197.35,
+      "kills": 29,
+      "deaths": 0,
+      "shots": 54,
+      "cover": 2.63,
+      "sha256": "41ae68e11df3cfed6c47e1588fb354c1180f31ffa52c8f5a1a8bf6c49908aa69",
+      "earlier": []
+    },
+    {
+      "hero": 9,
+      "mode": 4,
+      "id": 69,
+      "role": "Valkyrie",
+      "branch": 0,
+      "world": 75009,
+      "operator": "BRIAR",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 60.9,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 64.57,
+          "stampMetres": 2.0
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 79.9,
+          "arrivalMetres": 100.2,
+          "stampSeconds": 100.23,
+          "stampMetres": 225.4
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 115.43,
+          "arrivalMetres": 322.1,
+          "stampSeconds": 133.94,
+          "stampMetres": 391.6
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 149.41,
+          "arrivalMetres": 490.0,
+          "stampSeconds": 164.41,
+          "stampMetres": 566.7
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 184.68,
+          "arrivalMetres": 699.0,
+          "stampSeconds": 197.22,
+          "stampMetres": 775.4
+        }
+      ],
+      "metres": 775.4,
+      "seconds": 197.22,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 57,
+      "cover": 1.17,
+      "sha256": "9d89e70bd260b5b8b7f2e4a6a2fb897b16d4cc6626543fa1ee3586807f1b5bd7",
+      "earlier": []
+    },
+    {
+      "hero": 10,
+      "mode": 4,
+      "id": 70,
+      "role": "Harrier",
+      "branch": 1,
+      "world": 75010,
+      "operator": "LYRA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 60.7,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 65.47,
+          "stampMetres": 6.4
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 81.37,
+          "arrivalMetres": 107.7,
+          "stampSeconds": 99.67,
+          "stampMetres": 218.5
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 115.27,
+          "arrivalMetres": 316.1,
+          "stampSeconds": 133.94,
+          "stampMetres": 387.8
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 149.77,
+          "arrivalMetres": 487.4,
+          "stampSeconds": 164.81,
+          "stampMetres": 564.3
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 180.05,
+          "arrivalMetres": 665.8,
+          "stampSeconds": 194.02,
+          "stampMetres": 748.5
+        }
+      ],
+      "metres": 748.5,
+      "seconds": 194.02,
+      "kills": 27,
+      "deaths": 0,
+      "shots": 52,
+      "cover": 0.0,
+      "sha256": "4e86b506d5f385259414242007ed1df9b1b833b4ee8b6e81f0d35be36d843550",
+      "earlier": []
+    },
+    {
+      "hero": 11,
+      "mode": 4,
+      "id": 71,
+      "role": "Warden",
+      "branch": 2,
+      "world": 75011,
+      "operator": "BERYL",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 61.9,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 68.37,
+          "stampMetres": 15.7
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 84.23,
+          "arrivalMetres": 115.5,
+          "stampSeconds": 101.93,
+          "stampMetres": 222.8
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 118.2,
+          "arrivalMetres": 326.5,
+          "stampSeconds": 137.37,
+          "stampMetres": 400.2
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 152.94,
+          "arrivalMetres": 499.3,
+          "stampSeconds": 168.61,
+          "stampMetres": 580.2
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 187.28,
+          "arrivalMetres": 699.2,
+          "stampSeconds": 199.32,
+          "stampMetres": 769.4
+        }
+      ],
+      "metres": 769.4,
+      "seconds": 199.32,
+      "kills": 27,
+      "deaths": 0,
+      "shots": 59,
+      "cover": 2.43,
+      "sha256": "8f3efcd7c3a7f4b4d18655098b4a7006161e74e5966cc935d173ba3e648be3ab",
+      "earlier": []
+    },
+    {
+      "hero": 12,
+      "mode": 4,
+      "id": 72,
+      "role": "Falconer",
+      "branch": 0,
+      "world": 75012,
+      "operator": "ECHO",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 62.63,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 66.3,
+          "stampMetres": 3.9
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 82.07,
+          "arrivalMetres": 104.4,
+          "stampSeconds": 100.87,
+          "stampMetres": 218.9
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 116.3,
+          "arrivalMetres": 316.3,
+          "stampSeconds": 135.47,
+          "stampMetres": 390.1
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 151.54,
+          "arrivalMetres": 492.5,
+          "stampSeconds": 166.18,
+          "stampMetres": 566.7
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 181.98,
+          "arrivalMetres": 667.0,
+          "stampSeconds": 195.38,
+          "stampMetres": 744.0
+        }
+      ],
+      "metres": 744.0,
+      "seconds": 195.38,
+      "kills": 27,
+      "deaths": 0,
+      "shots": 55,
+      "cover": 2.9,
+      "sha256": "6e30b0cd79fec4ddff433e0d29ba0500d2530e016ca3c2fcc317209b7868c289",
+      "earlier": []
+    },
+    {
+      "hero": 13,
+      "mode": 4,
+      "id": 73,
+      "role": "Kennelmaster",
+      "branch": 1,
+      "world": 75013,
+      "operator": "FERRIS",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 66.4,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 70.23,
+          "stampMetres": 5.2
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 85.8,
+          "arrivalMetres": 104.3,
+          "stampSeconds": 103.63,
+          "stampMetres": 214.9
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 118.8,
+          "arrivalMetres": 311.3,
+          "stampSeconds": 137.67,
+          "stampMetres": 383.2
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 154.41,
+          "arrivalMetres": 487.4,
+          "stampSeconds": 169.71,
+          "stampMetres": 566.1
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 184.75,
+          "arrivalMetres": 666.3,
+          "stampSeconds": 197.35,
+          "stampMetres": 740.1
+        }
+      ],
+      "metres": 740.1,
+      "seconds": 197.35,
+      "kills": 25,
+      "deaths": 0,
+      "shots": 63,
+      "cover": 0.57,
+      "sha256": "2829d91e0175dcdfd75a8edcb2f982845476b0caedc2eb3d7fa2bcf6a29ed0ef",
+      "earlier": []
+    },
+    {
+      "hero": 14,
+      "mode": 4,
+      "id": 74,
+      "role": "Reefcaller",
+      "branch": 2,
+      "world": 75014,
+      "operator": "KORA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 67.0,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 70.67,
+          "stampMetres": 5.0
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 88.87,
+          "arrivalMetres": 121.6,
+          "stampSeconds": 106.43,
+          "stampMetres": 228.3
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 122.47,
+          "arrivalMetres": 328.9,
+          "stampSeconds": 141.44,
+          "stampMetres": 401.3
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 157.17,
+          "arrivalMetres": 501.5,
+          "stampSeconds": 171.71,
+          "stampMetres": 576.1
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 188.21,
+          "arrivalMetres": 680.7,
+          "stampSeconds": 201.58,
+          "stampMetres": 758.1
+        }
+      ],
+      "metres": 758.1,
+      "seconds": 201.58,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 53,
+      "cover": 3.03,
+      "sha256": "e692766909c091a1c79e15372ba31b36e38a3a73e7aa7150db31bcc804b25cef",
+      "earlier": []
+    },
+    {
+      "hero": 15,
+      "mode": 4,
+      "id": 75,
+      "role": "Nestwarden",
+      "branch": 0,
+      "world": 75015,
+      "operator": "VALE",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 71.67,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 76.97,
+          "stampMetres": 8.2
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 92.57,
+          "arrivalMetres": 107.5,
+          "stampSeconds": 113.67,
+          "stampMetres": 237.5
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 130.0,
+          "arrivalMetres": 341.6,
+          "stampSeconds": 148.21,
+          "stampMetres": 409.2
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 164.78,
+          "arrivalMetres": 512.2,
+          "stampSeconds": 180.45,
+          "stampMetres": 593.1
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 195.85,
+          "arrivalMetres": 695.6,
+          "stampSeconds": 208.75,
+          "stampMetres": 771.5
+        }
+      ],
+      "metres": 771.5,
+      "seconds": 208.75,
+      "kills": 31,
+      "deaths": 0,
+      "shots": 63,
+      "cover": 3.63,
+      "sha256": "36593e0da97ce18ac975a6bbb34d8f46a93b703f31bc1c5158a31b506c0d921a",
+      "earlier": []
+    },
+    {
+      "hero": 16,
+      "mode": 4,
+      "id": 76,
+      "role": "Swarmwright",
+      "branch": 1,
+      "world": 75016,
+      "operator": "JUNO",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 68.97,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 73.4,
+          "stampMetres": 5.5
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 90.2,
+          "arrivalMetres": 113.0,
+          "stampSeconds": 110.53,
+          "stampMetres": 241.8
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 125.3,
+          "arrivalMetres": 338.4,
+          "stampSeconds": 143.61,
+          "stampMetres": 408.5
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 159.08,
+          "arrivalMetres": 509.9,
+          "stampSeconds": 173.01,
+          "stampMetres": 582.6
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 188.61,
+          "arrivalMetres": 684.3,
+          "stampSeconds": 201.12,
+          "stampMetres": 759.2
+        }
+      ],
+      "metres": 759.2,
+      "seconds": 201.12,
+      "kills": 30,
+      "deaths": 0,
+      "shots": 42,
+      "cover": 3.87,
+      "sha256": "6fcbba4f60ff1c4c7bf91feaf05dabc59ac928a7298190977cceeb75b68c6e28",
+      "earlier": []
+    },
+    {
+      "hero": 17,
+      "mode": 4,
+      "id": 77,
+      "role": "Beastbinder",
+      "branch": 2,
+      "world": 75017,
+      "operator": "CAIRN",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 66.5,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 71.3,
+          "stampMetres": 7.6
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 86.4,
+          "arrivalMetres": 103.6,
+          "stampSeconds": 104.8,
+          "stampMetres": 215.6
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 120.63,
+          "arrivalMetres": 316.5,
+          "stampSeconds": 139.57,
+          "stampMetres": 388.6
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 155.71,
+          "arrivalMetres": 491.4,
+          "stampSeconds": 170.54,
+          "stampMetres": 566.8
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 185.71,
+          "arrivalMetres": 667.7,
+          "stampSeconds": 198.08,
+          "stampMetres": 745.6
+        }
+      ],
+      "metres": 745.6,
+      "seconds": 198.08,
+      "kills": 24,
+      "deaths": 0,
+      "shots": 60,
+      "cover": 0.7,
+      "sha256": "f2942d9a0db1ccc2611add3d5d21f2e622f491319bae47bfbdf90207b6f74c05",
+      "earlier": []
+    },
+    {
+      "hero": 18,
+      "mode": 4,
+      "id": 78,
+      "role": "Sailmaker",
+      "branch": 0,
+      "world": 75018,
+      "operator": "RILL",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 66.0,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 71.47,
+          "stampMetres": 7.8
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 87.6,
+          "arrivalMetres": 113.6,
+          "stampSeconds": 106.13,
+          "stampMetres": 226.8
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 121.37,
+          "arrivalMetres": 323.7,
+          "stampSeconds": 140.14,
+          "stampMetres": 396.1
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 156.91,
+          "arrivalMetres": 501.4,
+          "stampSeconds": 171.51,
+          "stampMetres": 575.4
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 186.35,
+          "arrivalMetres": 674.1,
+          "stampSeconds": 202.48,
+          "stampMetres": 770.0
+        }
+      ],
+      "metres": 770.0,
+      "seconds": 202.48,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 50,
+      "cover": 0.43,
+      "sha256": "82cacabd5df413490bfde1d599e9b2adda452398c149a1d110b84202cca29a13",
+      "earlier": []
+    },
+    {
+      "hero": 19,
+      "mode": 4,
+      "id": 79,
+      "role": "Stormwing",
+      "branch": 1,
+      "world": 75019,
+      "operator": "ORRIS",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 62.3,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 67.47,
+          "stampMetres": 10.0
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 82.2,
+          "arrivalMetres": 108.8,
+          "stampSeconds": 100.1,
+          "stampMetres": 220.2
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 115.5,
+          "arrivalMetres": 318.2,
+          "stampSeconds": 134.04,
+          "stampMetres": 387.9
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 149.77,
+          "arrivalMetres": 488.1,
+          "stampSeconds": 164.08,
+          "stampMetres": 561.3
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 181.11,
+          "arrivalMetres": 668.0,
+          "stampSeconds": 194.45,
+          "stampMetres": 745.5
+        }
+      ],
+      "metres": 745.5,
+      "seconds": 194.45,
+      "kills": 23,
+      "deaths": 0,
+      "shots": 53,
+      "cover": 3.53,
+      "sha256": "47756c1ba974c757d1ac16887eef5d28c540a11280386835598b13b62278f994",
+      "earlier": []
+    },
+    {
+      "hero": 20,
+      "mode": 4,
+      "id": 80,
+      "role": "Firetail",
+      "branch": 2,
+      "world": 75020,
+      "operator": "SURI",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 66.13,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 70.53,
+          "stampMetres": 5.6
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 87.53,
+          "arrivalMetres": 113.0,
+          "stampSeconds": 106.43,
+          "stampMetres": 228.7
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 123.23,
+          "arrivalMetres": 334.7,
+          "stampSeconds": 141.47,
+          "stampMetres": 402.2
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 158.07,
+          "arrivalMetres": 507.1,
+          "stampSeconds": 173.01,
+          "stampMetres": 583.4
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 189.25,
+          "arrivalMetres": 686.6,
+          "stampSeconds": 201.68,
+          "stampMetres": 759.9
+        }
+      ],
+      "metres": 759.9,
+      "seconds": 201.68,
+      "kills": 25,
+      "deaths": 0,
+      "shots": 51,
+      "cover": 2.47,
+      "sha256": "f1a1b63e7951bc8299e2cd5ab89bb319e51e82d3eccb85603388bec132b4ab4f",
+      "earlier": []
+    },
+    {
+      "hero": 21,
+      "mode": 4,
+      "id": 81,
+      "role": "Veilkeeper",
+      "branch": 0,
+      "world": 75021,
+      "operator": "KEST",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 66.6,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 71.23,
+          "stampMetres": 6.1
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 85.27,
+          "arrivalMetres": 102.2,
+          "stampSeconds": 105.8,
+          "stampMetres": 228.6
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 121.9,
+          "arrivalMetres": 331.2,
+          "stampSeconds": 140.14,
+          "stampMetres": 399.0
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 156.84,
+          "arrivalMetres": 503.3,
+          "stampSeconds": 171.41,
+          "stampMetres": 577.1
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 186.71,
+          "arrivalMetres": 674.1,
+          "stampSeconds": 199.42,
+          "stampMetres": 749.9
+        }
+      ],
+      "metres": 749.9,
+      "seconds": 199.42,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 50,
+      "cover": 2.93,
+      "sha256": "0d2c9ec4a96ab7025e12257968bb1de2901ade2e97743ad8024c251904b2b4cf",
+      "earlier": []
+    },
+    {
+      "hero": 22,
+      "mode": 4,
+      "id": 82,
+      "role": "Sunweaver",
+      "branch": 1,
+      "world": 75022,
+      "operator": "ZIVA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 60.73,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 64.4,
+          "stampMetres": 4.4
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 83.63,
+          "arrivalMetres": 128.0,
+          "stampSeconds": 101.7,
+          "stampMetres": 238.2
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 117.73,
+          "arrivalMetres": 340.0,
+          "stampSeconds": 136.5,
+          "stampMetres": 411.2
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 153.04,
+          "arrivalMetres": 515.8,
+          "stampSeconds": 166.91,
+          "stampMetres": 586.2
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 182.38,
+          "arrivalMetres": 688.1,
+          "stampSeconds": 197.35,
+          "stampMetres": 775.8
+        }
+      ],
+      "metres": 775.8,
+      "seconds": 197.35,
+      "kills": 25,
+      "deaths": 0,
+      "shots": 52,
+      "cover": 1.2,
+      "sha256": "9cd0c809f2dce4620be865763bc9e6f03c1c3c61e38e1b8a1ce45c713c245db3",
+      "earlier": []
+    },
+    {
+      "hero": 23,
+      "mode": 4,
+      "id": 83,
+      "role": "Tailwind",
+      "branch": 2,
+      "world": 75023,
+      "operator": "GARR",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 61.03,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 66.3,
+          "stampMetres": 9.6
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 82.37,
+          "arrivalMetres": 111.9,
+          "stampSeconds": 102.3,
+          "stampMetres": 233.1
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 117.97,
+          "arrivalMetres": 332.0,
+          "stampSeconds": 136.14,
+          "stampMetres": 399.3
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 152.67,
+          "arrivalMetres": 502.7,
+          "stampSeconds": 167.68,
+          "stampMetres": 579.4
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 183.78,
+          "arrivalMetres": 681.6,
+          "stampSeconds": 196.08,
+          "stampMetres": 753.7
+        }
+      ],
+      "metres": 753.7,
+      "seconds": 196.08,
+      "kills": 24,
+      "deaths": 0,
+      "shots": 53,
+      "cover": 0.4,
+      "sha256": "0b009680ad9a1fb04e3ce5746cf3797d090fd61b8cdd614a784ed79dc325274d",
+      "earlier": []
+    },
+    {
+      "hero": 24,
+      "mode": 4,
+      "id": 84,
+      "role": "Apothecary",
+      "branch": 0,
+      "world": 75024,
+      "operator": "IONE",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 63.6,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 69.03,
+          "stampMetres": 11.0
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 87.9,
+          "arrivalMetres": 131.9,
+          "stampSeconds": 105.47,
+          "stampMetres": 241.0
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 123.77,
+          "arrivalMetres": 356.8,
+          "stampSeconds": 142.14,
+          "stampMetres": 425.4
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 158.07,
+          "arrivalMetres": 526.9,
+          "stampSeconds": 172.74,
+          "stampMetres": 601.4
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 190.72,
+          "arrivalMetres": 716.0,
+          "stampSeconds": 203.72,
+          "stampMetres": 794.9
+        }
+      ],
+      "metres": 794.9,
+      "seconds": 203.72,
+      "kills": 27,
+      "deaths": 0,
+      "shots": 53,
+      "cover": 2.7,
+      "sha256": "5267a08a047332e33f5fad9236ef5e32e9468bc5366b5c0ace22dad1b6e589cf",
+      "earlier": []
+    },
+    {
+      "hero": 25,
+      "mode": 4,
+      "id": 85,
+      "role": "Chaplain",
+      "branch": 1,
+      "world": 75025,
+      "operator": "HEXA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 56.93,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 62.63,
+          "stampMetres": 13.4
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 77.7,
+          "arrivalMetres": 114.6,
+          "stampSeconds": 96.17,
+          "stampMetres": 230.2
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 110.93,
+          "arrivalMetres": 326.8,
+          "stampSeconds": 128.8,
+          "stampMetres": 394.0
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 143.57,
+          "arrivalMetres": 490.6,
+          "stampSeconds": 158.51,
+          "stampMetres": 569.0
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 173.11,
+          "arrivalMetres": 669.0,
+          "stampSeconds": 185.11,
+          "stampMetres": 741.5
+        }
+      ],
+      "metres": 741.5,
+      "seconds": 185.11,
+      "kills": 25,
+      "deaths": 0,
+      "shots": 58,
+      "cover": 0.57,
+      "sha256": "26c716bb6d844e393f5358c81bf40dc44c24f727eb1e35f503ab7d79c143e4b0",
+      "earlier": []
+    },
+    {
+      "hero": 26,
+      "mode": 4,
+      "id": 86,
+      "role": "Alchemist",
+      "branch": 2,
+      "world": 75026,
+      "operator": "OMAR",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 62.4,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 67.8,
+          "stampMetres": 8.6
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 83.93,
+          "arrivalMetres": 111.5,
+          "stampSeconds": 102.4,
+          "stampMetres": 224.2
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 118.1,
+          "arrivalMetres": 324.1,
+          "stampSeconds": 136.6,
+          "stampMetres": 393.6
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 152.41,
+          "arrivalMetres": 494.3,
+          "stampSeconds": 166.98,
+          "stampMetres": 568.1
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 182.21,
+          "arrivalMetres": 669.6,
+          "stampSeconds": 196.08,
+          "stampMetres": 750.3
+        }
+      ],
+      "metres": 750.3,
+      "seconds": 196.08,
+      "kills": 25,
+      "deaths": 0,
+      "shots": 56,
+      "cover": 3.1,
+      "sha256": "a18927ecc94adaf89fc3c6ac458012b42727107275c21439b943612dd5a28b9a",
+      "earlier": []
+    },
+    {
+      "hero": 27,
+      "mode": 4,
+      "id": 87,
+      "role": "Oracle",
+      "branch": 0,
+      "world": 75027,
+      "operator": "SEYA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 61.0,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 64.67,
+          "stampMetres": 5.2
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 79.73,
+          "arrivalMetres": 102.2,
+          "stampSeconds": 98.3,
+          "stampMetres": 215.8
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 114.6,
+          "arrivalMetres": 319.7,
+          "stampSeconds": 132.74,
+          "stampMetres": 386.6
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 148.34,
+          "arrivalMetres": 484.8,
+          "stampSeconds": 163.74,
+          "stampMetres": 563.9
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 179.48,
+          "arrivalMetres": 668.6,
+          "stampSeconds": 193.45,
+          "stampMetres": 749.8
+        }
+      ],
+      "metres": 749.8,
+      "seconds": 193.45,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 57,
+      "cover": 0.0,
+      "sha256": "fdabaeecd26950576f3103cb5b4f2b28ec35cc2e9a9c5ab318e81b879caf30a2",
+      "earlier": []
+    },
+    {
+      "hero": 28,
+      "mode": 4,
+      "id": 88,
+      "role": "Runesmith",
+      "branch": 1,
+      "world": 75028,
+      "operator": "NOX",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 64.93,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 68.77,
+          "stampMetres": 5.9
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 83.5,
+          "arrivalMetres": 106.0,
+          "stampSeconds": 102.53,
+          "stampMetres": 221.5
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 118.67,
+          "arrivalMetres": 323.0,
+          "stampSeconds": 137.1,
+          "stampMetres": 392.0
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 153.41,
+          "arrivalMetres": 495.9,
+          "stampSeconds": 168.21,
+          "stampMetres": 571.3
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 183.98,
+          "arrivalMetres": 671.3,
+          "stampSeconds": 196.52,
+          "stampMetres": 745.0
+        }
+      ],
+      "metres": 745.0,
+      "seconds": 196.52,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 57,
+      "cover": 2.43,
+      "sha256": "ae079cf0b18f44e9dd6b2ad7e2625e4edc19b775058930dcd5132c117c30b263",
+      "earlier": []
+    },
+    {
+      "hero": 29,
+      "mode": 4,
+      "id": 89,
+      "role": "Dreamcaller",
+      "branch": 2,
+      "world": 75029,
+      "operator": "TYCHO",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 62.13,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 65.8,
+          "stampMetres": 1.4
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 81.9,
+          "arrivalMetres": 101.9,
+          "stampSeconds": 100.2,
+          "stampMetres": 213.5
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 115.73,
+          "arrivalMetres": 312.3,
+          "stampSeconds": 133.94,
+          "stampMetres": 379.9
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 150.51,
+          "arrivalMetres": 483.0,
+          "stampSeconds": 165.54,
+          "stampMetres": 559.9
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 181.95,
+          "arrivalMetres": 664.2,
+          "stampSeconds": 196.22,
+          "stampMetres": 750.1
+        }
+      ],
+      "metres": 750.1,
+      "seconds": 196.22,
+      "kills": 27,
+      "deaths": 0,
+      "shots": 62,
+      "cover": 0.43,
+      "sha256": "5c14d67d353f9760004ad7598b424f880d4b628e32eb270789d4022318903d30",
+      "earlier": []
+    },
+    {
+      "hero": 30,
+      "mode": 4,
+      "id": 90,
+      "role": "Cartographer",
+      "branch": 0,
+      "world": 75030,
+      "operator": "OONA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 63.97,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 68.43,
+          "stampMetres": 5.1
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 85.7,
+          "arrivalMetres": 117.3,
+          "stampSeconds": 107.8,
+          "stampMetres": 253.5
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 123.93,
+          "arrivalMetres": 355.8,
+          "stampSeconds": 143.07,
+          "stampMetres": 429.4
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 158.51,
+          "arrivalMetres": 527.7,
+          "stampSeconds": 173.21,
+          "stampMetres": 603.5
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 188.71,
+          "arrivalMetres": 706.5,
+          "stampSeconds": 200.28,
+          "stampMetres": 773.4
+        }
+      ],
+      "metres": 773.4,
+      "seconds": 200.28,
+      "kills": 24,
+      "deaths": 0,
+      "shots": 51,
+      "cover": 2.6,
+      "sha256": "c272bc292ee040061bace194e900aaafc7bb647fd16ece094737c2cd0de7262b",
+      "earlier": []
+    },
+    {
+      "hero": 31,
+      "mode": 4,
+      "id": 91,
+      "role": "Machinist",
+      "branch": 1,
+      "world": 75031,
+      "operator": "BRAX",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 65.17,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 69.73,
+          "stampMetres": 5.6
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 85.73,
+          "arrivalMetres": 107.6,
+          "stampSeconds": 104.13,
+          "stampMetres": 219.8
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 120.1,
+          "arrivalMetres": 321.5,
+          "stampSeconds": 138.54,
+          "stampMetres": 390.5
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 153.97,
+          "arrivalMetres": 488.7,
+          "stampSeconds": 169.18,
+          "stampMetres": 566.7
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 184.35,
+          "arrivalMetres": 667.8,
+          "stampSeconds": 198.62,
+          "stampMetres": 750.9
+        }
+      ],
+      "metres": 750.9,
+      "seconds": 198.62,
+      "kills": 29,
+      "deaths": 0,
+      "shots": 53,
+      "cover": 2.83,
+      "sha256": "7004d276cf300612ee1c5435989df1a5cf31173efa0c2ceb29807b10116e95e7",
+      "earlier": []
+    },
+    {
+      "hero": 32,
+      "mode": 4,
+      "id": 92,
+      "role": "Bombsmith",
+      "branch": 2,
+      "world": 75032,
+      "operator": "TALA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 68.6,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 73.6,
+          "stampMetres": 7.4
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 89.4,
+          "arrivalMetres": 107.1,
+          "stampSeconds": 108.27,
+          "stampMetres": 222.2
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 123.93,
+          "arrivalMetres": 320.7,
+          "stampSeconds": 142.07,
+          "stampMetres": 387.6
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 158.51,
+          "arrivalMetres": 491.3,
+          "stampSeconds": 172.38,
+          "stampMetres": 561.5
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 187.61,
+          "arrivalMetres": 662.7,
+          "stampSeconds": 200.25,
+          "stampMetres": 736.6
+        }
+      ],
+      "metres": 736.6,
+      "seconds": 200.25,
+      "kills": 27,
+      "deaths": 0,
+      "shots": 50,
+      "cover": 2.6,
+      "sha256": "54a3e506efb193a38dd70f66779ac51527e143ddbc88697529c7e092509bf2a5",
+      "earlier": []
+    },
+    {
+      "hero": 33,
+      "mode": 4,
+      "id": 93,
+      "role": "Automaton",
+      "branch": 0,
+      "world": 75033,
+      "operator": "ORIN",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 61.37,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 67.27,
+          "stampMetres": 14.4
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 82.9,
+          "arrivalMetres": 113.9,
+          "stampSeconds": 101.23,
+          "stampMetres": 225.4
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 116.67,
+          "arrivalMetres": 323.6,
+          "stampSeconds": 135.0,
+          "stampMetres": 392.0
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 150.57,
+          "arrivalMetres": 491.1,
+          "stampSeconds": 165.31,
+          "stampMetres": 566.0
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 180.48,
+          "arrivalMetres": 667.1,
+          "stampSeconds": 192.88,
+          "stampMetres": 740.1
+        }
+      ],
+      "metres": 740.1,
+      "seconds": 192.88,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 46,
+      "cover": 0.0,
+      "sha256": "d8de57073817b306a7f5e502af7539487249da7165411eee3747b2a932a4edf8",
+      "earlier": []
+    },
+    {
+      "hero": 34,
+      "mode": 4,
+      "id": 94,
+      "role": "Clockmaker",
+      "branch": 1,
+      "world": 75034,
+      "operator": "VEXA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 60.8,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 65.47,
+          "stampMetres": 5.7
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 81.5,
+          "arrivalMetres": 107.9,
+          "stampSeconds": 99.37,
+          "stampMetres": 216.1
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 114.93,
+          "arrivalMetres": 315.2,
+          "stampSeconds": 133.44,
+          "stampMetres": 384.7
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 150.11,
+          "arrivalMetres": 491.1,
+          "stampSeconds": 164.81,
+          "stampMetres": 565.8
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 180.31,
+          "arrivalMetres": 666.5,
+          "stampSeconds": 192.18,
+          "stampMetres": 738.1
+        }
+      ],
+      "metres": 738.1,
+      "seconds": 192.18,
+      "kills": 25,
+      "deaths": 0,
+      "shots": 53,
+      "cover": 0.0,
+      "sha256": "573eb45a63db2f2f506bc6c114475e1bfb9fff3d1a3eee668e5f6b370d111289",
+      "earlier": []
+    },
+    {
+      "hero": 35,
+      "mode": 4,
+      "id": 95,
+      "role": "Shipwright",
+      "branch": 2,
+      "world": 75035,
+      "operator": "ULIX",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 65.1,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 69.2,
+          "stampMetres": 4.9
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 83.43,
+          "arrivalMetres": 105.3,
+          "stampSeconds": 100.9,
+          "stampMetres": 213.9
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 117.07,
+          "arrivalMetres": 318.3,
+          "stampSeconds": 135.6,
+          "stampMetres": 390.1
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 150.94,
+          "arrivalMetres": 490.5,
+          "stampSeconds": 164.51,
+          "stampMetres": 560.8
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 179.15,
+          "arrivalMetres": 660.8,
+          "stampSeconds": 191.88,
+          "stampMetres": 738.3
+        }
+      ],
+      "metres": 738.3,
+      "seconds": 191.88,
+      "kills": 24,
+      "deaths": 0,
+      "shots": 49,
+      "cover": 0.43,
+      "sha256": "7c2e59552ffb198dc2f1fe9fbfc466ada653692eb6646aa982eef8e0519bd376",
+      "earlier": []
+    },
+    {
+      "hero": 36,
+      "mode": 4,
+      "id": 96,
+      "role": "Helmsman",
+      "branch": 0,
+      "world": 75036,
+      "operator": "ZENO",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 67.03,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 70.7,
+          "stampMetres": 4.9
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 84.8,
+          "arrivalMetres": 101.8,
+          "stampSeconds": 103.2,
+          "stampMetres": 213.8
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 120.2,
+          "arrivalMetres": 320.6,
+          "stampSeconds": 139.1,
+          "stampMetres": 399.8
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 154.94,
+          "arrivalMetres": 499.5,
+          "stampSeconds": 170.14,
+          "stampMetres": 577.5
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 186.81,
+          "arrivalMetres": 683.6,
+          "stampSeconds": 200.52,
+          "stampMetres": 769.3
+        }
+      ],
+      "metres": 769.3,
+      "seconds": 200.52,
+      "kills": 27,
+      "deaths": 0,
+      "shots": 46,
+      "cover": 0.0,
+      "sha256": "0e504c1787c1b61a2e938b413945ba1532d9766e2ce7aba45274eb593989dbf8",
+      "earlier": []
+    },
+    {
+      "hero": 37,
+      "mode": 4,
+      "id": 97,
+      "role": "Diver",
+      "branch": 1,
+      "world": 75037,
+      "operator": "AMRA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 64.8,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 68.47,
+          "stampMetres": 2.6
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 84.4,
+          "arrivalMetres": 108.5,
+          "stampSeconds": 102.3,
+          "stampMetres": 221.2
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 117.17,
+          "arrivalMetres": 319.4,
+          "stampSeconds": 135.07,
+          "stampMetres": 387.5
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 150.47,
+          "arrivalMetres": 489.4,
+          "stampSeconds": 164.14,
+          "stampMetres": 561.0
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 178.81,
+          "arrivalMetres": 662.2,
+          "stampSeconds": 190.98,
+          "stampMetres": 735.7
+        }
+      ],
+      "metres": 735.7,
+      "seconds": 190.98,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 58,
+      "cover": 1.73,
+      "sha256": "0a2d697d289b294043371cb8a3d75198758eeb8c4bbe6e18d845e30f631440b9",
+      "earlier": []
+    },
+    {
+      "hero": 38,
+      "mode": 4,
+      "id": 98,
+      "role": "Kitewing",
+      "branch": 2,
+      "world": 75038,
+      "operator": "IVO",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 73.67,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 77.33,
+          "stampMetres": 1.9
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 93.27,
+          "arrivalMetres": 103.4,
+          "stampSeconds": 111.27,
+          "stampMetres": 213.2
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 129.17,
+          "arrivalMetres": 322.3,
+          "stampSeconds": 148.14,
+          "stampMetres": 394.8
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 164.01,
+          "arrivalMetres": 495.9,
+          "stampSeconds": 178.98,
+          "stampMetres": 572.4
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 195.72,
+          "arrivalMetres": 678.9,
+          "stampSeconds": 208.75,
+          "stampMetres": 755.9
+        }
+      ],
+      "metres": 755.9,
+      "seconds": 208.75,
+      "kills": 28,
+      "deaths": 0,
+      "shots": 51,
+      "cover": 2.43,
+      "sha256": "ef544cb35e996ba993b63369544e57d88e0679c68e2611b5469680e99bc96920",
+      "earlier": []
+    },
+    {
+      "hero": 39,
+      "mode": 4,
+      "id": 99,
+      "role": "Netter",
+      "branch": 0,
+      "world": 75039,
+      "operator": "REKO",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 60.77,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 65.7,
+          "stampMetres": 7.9
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 81.9,
+          "arrivalMetres": 108.5,
+          "stampSeconds": 99.7,
+          "stampMetres": 220.0
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 114.4,
+          "arrivalMetres": 316.2,
+          "stampSeconds": 133.07,
+          "stampMetres": 386.8
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 149.27,
+          "arrivalMetres": 489.6,
+          "stampSeconds": 163.84,
+          "stampMetres": 563.4
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 179.45,
+          "arrivalMetres": 667.4,
+          "stampSeconds": 193.35,
+          "stampMetres": 747.5
+        }
+      ],
+      "metres": 747.5,
+      "seconds": 193.35,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 53,
+      "cover": 2.03,
+      "sha256": "7667bfa33ff289e4b53cf0509146be9b3d8199b23986860dbd297d0421a23091",
+      "earlier": []
+    },
+    {
+      "hero": 40,
+      "mode": 4,
+      "id": 100,
+      "role": "Reefsmith",
+      "branch": 1,
+      "world": 75040,
+      "operator": "OPIA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 61.37,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 66.53,
+          "stampMetres": 10.2
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 83.13,
+          "arrivalMetres": 125.9,
+          "stampSeconds": 100.7,
+          "stampMetres": 237.0
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 116.83,
+          "arrivalMetres": 342.3,
+          "stampSeconds": 135.54,
+          "stampMetres": 415.9
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 150.91,
+          "arrivalMetres": 515.5,
+          "stampSeconds": 164.84,
+          "stampMetres": 588.9
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 179.75,
+          "arrivalMetres": 690.6,
+          "stampSeconds": 193.02,
+          "stampMetres": 769.7
+        }
+      ],
+      "metres": 769.7,
+      "seconds": 193.02,
+      "kills": 25,
+      "deaths": 0,
+      "shots": 51,
+      "cover": 2.63,
+      "sha256": "16643c6ce65b72c58c8029e676236e78adbf754f1167bee25c1d1e522a9015da",
+      "earlier": []
+    },
+    {
+      "hero": 41,
+      "mode": 4,
+      "id": 101,
+      "role": "Ferryhand",
+      "branch": 2,
+      "world": 75041,
+      "operator": "WREN",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 62.53,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 68.93,
+          "stampMetres": 17.8
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 87.0,
+          "arrivalMetres": 132.3,
+          "stampSeconds": 104.83,
+          "stampMetres": 240.0
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 119.9,
+          "arrivalMetres": 336.6,
+          "stampSeconds": 138.04,
+          "stampMetres": 403.7
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 154.11,
+          "arrivalMetres": 504.6,
+          "stampSeconds": 167.94,
+          "stampMetres": 574.6
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 185.48,
+          "arrivalMetres": 684.6,
+          "stampSeconds": 198.78,
+          "stampMetres": 763.2
+        }
+      ],
+      "metres": 763.2,
+      "seconds": 198.78,
+      "kills": 25,
+      "deaths": 0,
+      "shots": 60,
+      "cover": 2.47,
+      "sha256": "b8b33d441292eabdea9f0ecb613c762ff19d21b0f226925ccb76ffa1fe2e98e5",
+      "earlier": []
+    },
+    {
+      "hero": 42,
+      "mode": 4,
+      "id": 102,
+      "role": "Lanternist",
+      "branch": 0,
+      "world": 75042,
+      "operator": "NEVE",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 66.23,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 69.9,
+          "stampMetres": 2.9
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 85.4,
+          "arrivalMetres": 101.5,
+          "stampSeconds": 103.57,
+          "stampMetres": 212.0
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 120.2,
+          "arrivalMetres": 317.3,
+          "stampSeconds": 138.84,
+          "stampMetres": 387.7
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 154.91,
+          "arrivalMetres": 489.9,
+          "stampSeconds": 169.91,
+          "stampMetres": 566.6
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 185.25,
+          "arrivalMetres": 668.7,
+          "stampSeconds": 197.22,
+          "stampMetres": 738.5
+        }
+      ],
+      "metres": 738.5,
+      "seconds": 197.22,
+      "kills": 28,
+      "deaths": 0,
+      "shots": 60,
+      "cover": 2.5,
+      "sha256": "9a2c694ad692fb5703c6be4b8cf103e5186272439909a0f1d093d89be2b31c86",
+      "earlier": []
+    },
+    {
+      "hero": 43,
+      "mode": 4,
+      "id": 103,
+      "role": "Swashbuckler",
+      "branch": 1,
+      "world": 75043,
+      "operator": "DORO",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 62.07,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 65.73,
+          "stampMetres": 3.5
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 80.3,
+          "arrivalMetres": 99.6,
+          "stampSeconds": 97.77,
+          "stampMetres": 209.1
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 113.93,
+          "arrivalMetres": 315.4,
+          "stampSeconds": 132.24,
+          "stampMetres": 386.3
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 147.11,
+          "arrivalMetres": 484.5,
+          "stampSeconds": 161.84,
+          "stampMetres": 561.9
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 176.38,
+          "arrivalMetres": 662.5,
+          "stampSeconds": 188.51,
+          "stampMetres": 737.0
+        }
+      ],
+      "metres": 737.0,
+      "seconds": 188.51,
+      "kills": 29,
+      "deaths": 0,
+      "shots": 58,
+      "cover": 3.57,
+      "sha256": "0afcfa9c2ec3846f77811b2329f16d09f23415013b9138a1ce9742d68aedfdd8",
+      "earlier": []
+    },
+    {
+      "hero": 44,
+      "mode": 4,
+      "id": 104,
+      "role": "Gullkeeper",
+      "branch": 2,
+      "world": 75044,
+      "operator": "SUKO",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 64.73,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 68.4,
+          "stampMetres": 3.2
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 83.4,
+          "arrivalMetres": 99.5,
+          "stampSeconds": 101.1,
+          "stampMetres": 207.1
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 117.57,
+          "arrivalMetres": 312.1,
+          "stampSeconds": 136.7,
+          "stampMetres": 385.7
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 152.81,
+          "arrivalMetres": 488.3,
+          "stampSeconds": 167.64,
+          "stampMetres": 565.0
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 183.21,
+          "arrivalMetres": 663.0,
+          "stampSeconds": 196.75,
+          "stampMetres": 740.9
+        }
+      ],
+      "metres": 740.9,
+      "seconds": 196.75,
+      "kills": 24,
+      "deaths": 0,
+      "shots": 51,
+      "cover": 2.5,
+      "sha256": "80379d9babe9074bdc4bf475b9c49d7a7e5fab02ac389e7a15a8a0084e6576c1",
+      "earlier": []
+    },
+    {
+      "hero": 45,
+      "mode": 4,
+      "id": 105,
+      "role": "Lockmaster",
+      "branch": 0,
+      "world": 75045,
+      "operator": "JADA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 60.33,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 64.0,
+          "stampMetres": 1.5
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 81.2,
+          "arrivalMetres": 110.6,
+          "stampSeconds": 100.23,
+          "stampMetres": 227.0
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 115.1,
+          "arrivalMetres": 324.3,
+          "stampSeconds": 133.24,
+          "stampMetres": 391.3
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 149.14,
+          "arrivalMetres": 491.5,
+          "stampSeconds": 164.88,
+          "stampMetres": 573.0
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 179.91,
+          "arrivalMetres": 673.2,
+          "stampSeconds": 192.38,
+          "stampMetres": 744.7
+        }
+      ],
+      "metres": 744.7,
+      "seconds": 192.38,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 52,
+      "cover": 2.5,
+      "sha256": "072dab2f078a648633a6f0794fb981e3751438ec90c248c85bd5112547dc6bfe",
+      "earlier": []
+    },
+    {
+      "hero": 46,
+      "mode": 4,
+      "id": 106,
+      "role": "Keelrunner",
+      "branch": 1,
+      "world": 75046,
+      "operator": "VOSS",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 65.0,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 69.57,
+          "stampMetres": 5.5
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 83.27,
+          "arrivalMetres": 101.9,
+          "stampSeconds": 100.63,
+          "stampMetres": 211.2
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 117.4,
+          "arrivalMetres": 319.5,
+          "stampSeconds": 135.4,
+          "stampMetres": 396.6
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 150.17,
+          "arrivalMetres": 493.8,
+          "stampSeconds": 165.31,
+          "stampMetres": 574.2
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 179.98,
+          "arrivalMetres": 675.8,
+          "stampSeconds": 194.48,
+          "stampMetres": 767.3
+        }
+      ],
+      "metres": 767.3,
+      "seconds": 194.48,
+      "kills": 28,
+      "deaths": 0,
+      "shots": 58,
+      "cover": 2.67,
+      "sha256": "851fb46e8a80d7b3455b99cafb1f23fe224e0f49af19a7b790268a30a3f35f0e",
+      "earlier": []
+    },
+    {
+      "hero": 47,
+      "mode": 4,
+      "id": 107,
+      "role": "Geyser",
+      "branch": 2,
+      "world": 75047,
+      "operator": "MYRA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 62.6,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 67.0,
+          "stampMetres": 5.5
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 83.17,
+          "arrivalMetres": 107.5,
+          "stampSeconds": 101.47,
+          "stampMetres": 218.8
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 116.9,
+          "arrivalMetres": 317.0,
+          "stampSeconds": 135.84,
+          "stampMetres": 389.4
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 151.51,
+          "arrivalMetres": 489.2,
+          "stampSeconds": 165.94,
+          "stampMetres": 563.3
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 183.18,
+          "arrivalMetres": 671.4,
+          "stampSeconds": 195.98,
+          "stampMetres": 746.8
+        }
+      ],
+      "metres": 746.8,
+      "seconds": 195.98,
+      "kills": 29,
+      "deaths": 0,
+      "shots": 68,
+      "cover": 2.97,
+      "sha256": "69a79027a6426b7113bb61b284f6a514a142ea1103b21c9d8f850d453287a89a",
+      "earlier": []
+    },
+    {
+      "hero": 48,
+      "mode": 4,
+      "id": 108,
+      "role": "Pearler",
+      "branch": 0,
+      "world": 75048,
+      "operator": "ARIS",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 66.43,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 72.17,
+          "stampMetres": 12.5
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 88.57,
+          "arrivalMetres": 114.3,
+          "stampSeconds": 106.9,
+          "stampMetres": 225.9
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 121.87,
+          "arrivalMetres": 322.1,
+          "stampSeconds": 141.14,
+          "stampMetres": 396.7
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 157.41,
+          "arrivalMetres": 500.3,
+          "stampSeconds": 172.88,
+          "stampMetres": 580.1
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 189.08,
+          "arrivalMetres": 683.0,
+          "stampSeconds": 201.58,
+          "stampMetres": 756.4
+        }
+      ],
+      "metres": 756.4,
+      "seconds": 201.58,
+      "kills": 29,
+      "deaths": 0,
+      "shots": 39,
+      "cover": 2.73,
+      "sha256": "7c59e68ca6beffa1b3600fff49eb5e8584b53a4136e2d441aaee30f624172ab9",
+      "earlier": []
+    },
+    {
+      "hero": 49,
+      "mode": 4,
+      "id": 109,
+      "role": "Bellkeeper",
+      "branch": 1,
+      "world": 75049,
+      "operator": "BECK",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 59.97,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 63.63,
+          "stampMetres": 3.6
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 77.63,
+          "arrivalMetres": 102.7,
+          "stampSeconds": 95.2,
+          "stampMetres": 216.1
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 111.5,
+          "arrivalMetres": 322.7,
+          "stampSeconds": 129.27,
+          "stampMetres": 390.0
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 144.57,
+          "arrivalMetres": 491.1,
+          "stampSeconds": 159.11,
+          "stampMetres": 567.2
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 173.88,
+          "arrivalMetres": 669.4,
+          "stampSeconds": 185.45,
+          "stampMetres": 739.2
+        }
+      ],
+      "metres": 739.2,
+      "seconds": 185.45,
+      "kills": 25,
+      "deaths": 0,
+      "shots": 54,
+      "cover": 0.0,
+      "sha256": "a8ace4efd98fcb0b9b59c401125e70d43245b0ecbb00cdf18bb9e896f7323cbd",
+      "earlier": []
+    },
+    {
+      "hero": 50,
+      "mode": 4,
+      "id": 110,
+      "role": "Cannoneer",
+      "branch": 2,
+      "world": 75050,
+      "operator": "CETO",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 65.3,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 70.3,
+          "stampMetres": 8.2
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 86.07,
+          "arrivalMetres": 113.9,
+          "stampSeconds": 106.57,
+          "stampMetres": 240.1
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 121.7,
+          "arrivalMetres": 336.4,
+          "stampSeconds": 140.2,
+          "stampMetres": 405.8
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 156.11,
+          "arrivalMetres": 507.1,
+          "stampSeconds": 170.71,
+          "stampMetres": 581.2
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 185.71,
+          "arrivalMetres": 681.2,
+          "stampSeconds": 198.68,
+          "stampMetres": 756.7
+        }
+      ],
+      "metres": 756.7,
+      "seconds": 198.68,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 44,
+      "cover": 0.57,
+      "sha256": "80549b5b11d84ec71a8923c5869eb27b89f8436dda83294c498fe185e66ce59b",
+      "earlier": []
+    },
+    {
+      "hero": 51,
+      "mode": 4,
+      "id": 111,
+      "role": "Lookout",
+      "branch": 0,
+      "world": 75051,
+      "operator": "DIAN",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 59.03,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 62.7,
+          "stampMetres": 5.2
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 77.4,
+          "arrivalMetres": 107.3,
+          "stampSeconds": 96.33,
+          "stampMetres": 223.2
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 112.8,
+          "arrivalMetres": 327.0,
+          "stampSeconds": 130.94,
+          "stampMetres": 394.1
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 147.17,
+          "arrivalMetres": 496.1,
+          "stampSeconds": 162.61,
+          "stampMetres": 575.4
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 178.01,
+          "arrivalMetres": 677.9,
+          "stampSeconds": 190.15,
+          "stampMetres": 748.9
+        }
+      ],
+      "metres": 748.9,
+      "seconds": 190.15,
+      "kills": 27,
+      "deaths": 0,
+      "shots": 47,
+      "cover": 0.0,
+      "sha256": "cee522a06400b19efb8527460c23d1a659306ff074e05114a3f5171bc2bb56dc",
+      "earlier": []
+    },
+    {
+      "hero": 52,
+      "mode": 4,
+      "id": 112,
+      "role": "Eelcaller",
+      "branch": 1,
+      "world": 75052,
+      "operator": "ENZO",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 61.0,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 66.17,
+          "stampMetres": 8.6
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 81.2,
+          "arrivalMetres": 109.3,
+          "stampSeconds": 98.0,
+          "stampMetres": 218.1
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 114.23,
+          "arrivalMetres": 324.7,
+          "stampSeconds": 132.9,
+          "stampMetres": 397.8
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 148.47,
+          "arrivalMetres": 500.4,
+          "stampSeconds": 162.74,
+          "stampMetres": 576.1
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 177.81,
+          "arrivalMetres": 678.9,
+          "stampSeconds": 189.95,
+          "stampMetres": 752.3
+        }
+      ],
+      "metres": 752.3,
+      "seconds": 189.95,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 58,
+      "cover": 0.43,
+      "sha256": "2f5e20d476fa5e996f2991cf07cc2bcf52576c6a1ce9bbb66cdc0ad91f9290e5",
+      "earlier": []
+    },
+    {
+      "hero": 53,
+      "mode": 4,
+      "id": 113,
+      "role": "Darkwater",
+      "branch": 2,
+      "world": 75053,
+      "operator": "FAYE",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 68.63,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 74.33,
+          "stampMetres": 13.8
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 90.1,
+          "arrivalMetres": 113.4,
+          "stampSeconds": 108.53,
+          "stampMetres": 225.5
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 124.03,
+          "arrivalMetres": 324.2,
+          "stampSeconds": 142.34,
+          "stampMetres": 392.3
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 157.77,
+          "arrivalMetres": 490.6,
+          "stampSeconds": 171.68,
+          "stampMetres": 561.0
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 187.38,
+          "arrivalMetres": 660.4,
+          "stampSeconds": 199.15,
+          "stampMetres": 729.2
+        }
+      ],
+      "metres": 729.2,
+      "seconds": 199.15,
+      "kills": 27,
+      "deaths": 0,
+      "shots": 54,
+      "cover": 2.43,
+      "sha256": "8b606bfc3d12b7b54e8b642fe981bca62b079ce113f19ae11900f865f527d704",
+      "earlier": []
+    },
+    {
+      "hero": 54,
+      "mode": 4,
+      "id": 114,
+      "role": "Lenswright",
+      "branch": 0,
+      "world": 75054,
+      "operator": "GORO",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 73.97,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 79.1,
+          "stampMetres": 6.5
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 95.13,
+          "arrivalMetres": 107.8,
+          "stampSeconds": 114.03,
+          "stampMetres": 223.4
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 130.34,
+          "arrivalMetres": 326.0,
+          "stampSeconds": 149.11,
+          "stampMetres": 397.3
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 165.64,
+          "arrivalMetres": 502.0,
+          "stampSeconds": 181.31,
+          "stampMetres": 583.0
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 198.82,
+          "arrivalMetres": 694.5,
+          "stampSeconds": 211.19,
+          "stampMetres": 765.1
+        }
+      ],
+      "metres": 765.1,
+      "seconds": 211.19,
+      "kills": 31,
+      "deaths": 0,
+      "shots": 62,
+      "cover": 2.57,
+      "sha256": "ef9cf8c4304908d4aa5d70e8c60e64bef07f5f45ffbf6e842cf1d700df2ce285",
+      "earlier": []
+    },
+    {
+      "hero": 55,
+      "mode": 4,
+      "id": 115,
+      "role": "Icepilot",
+      "branch": 1,
+      "world": 75055,
+      "operator": "HALI",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 69.83,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 73.5,
+          "stampMetres": 1.6
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 86.9,
+          "arrivalMetres": 96.2,
+          "stampSeconds": 104.7,
+          "stampMetres": 211.2
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 119.27,
+          "arrivalMetres": 307.3,
+          "stampSeconds": 137.77,
+          "stampMetres": 379.5
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 152.87,
+          "arrivalMetres": 479.3,
+          "stampSeconds": 166.38,
+          "stampMetres": 549.6
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 181.35,
+          "arrivalMetres": 647.8,
+          "stampSeconds": 194.25,
+          "stampMetres": 726.9
+        }
+      ],
+      "metres": 726.9,
+      "seconds": 194.25,
+      "kills": 29,
+      "deaths": 0,
+      "shots": 62,
+      "cover": 1.27,
+      "sha256": "101f312cacc19b7a54d2ee730e9e5342369ca326e926a95b24dff64d42f4a06e",
+      "earlier": []
+    },
+    {
+      "hero": 56,
+      "mode": 4,
+      "id": 116,
+      "role": "Dockhand",
+      "branch": 2,
+      "world": 75056,
+      "operator": "IVAR",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 69.13,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 74.53,
+          "stampMetres": 11.8
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 89.87,
+          "arrivalMetres": 113.7,
+          "stampSeconds": 108.33,
+          "stampMetres": 226.4
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 124.57,
+          "arrivalMetres": 329.9,
+          "stampSeconds": 143.41,
+          "stampMetres": 401.6
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 158.98,
+          "arrivalMetres": 499.5,
+          "stampSeconds": 173.81,
+          "stampMetres": 575.1
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 190.82,
+          "arrivalMetres": 683.2,
+          "stampSeconds": 203.78,
+          "stampMetres": 758.7
+        }
+      ],
+      "metres": 758.7,
+      "seconds": 203.78,
+      "kills": 25,
+      "deaths": 0,
+      "shots": 44,
+      "cover": 2.47,
+      "sha256": "45dc1476a1ebd08b8c7c368b8ab60c5f85cdff1b641028e7f28160b8a886bb2c",
+      "earlier": []
+    },
+    {
+      "hero": 57,
+      "mode": 4,
+      "id": 117,
+      "role": "Surgeon",
+      "branch": 0,
+      "world": 75057,
+      "operator": "LUMI",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 72.33,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 77.13,
+          "stampMetres": 7.0
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 93.93,
+          "arrivalMetres": 114.2,
+          "stampSeconds": 112.63,
+          "stampMetres": 228.1
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 128.47,
+          "arrivalMetres": 328.6,
+          "stampSeconds": 147.24,
+          "stampMetres": 399.9
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 163.31,
+          "arrivalMetres": 501.5,
+          "stampSeconds": 178.85,
+          "stampMetres": 581.7
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 194.72,
+          "arrivalMetres": 682.4,
+          "stampSeconds": 207.49,
+          "stampMetres": 757.8
+        }
+      ],
+      "metres": 757.8,
+      "seconds": 207.49,
+      "kills": 30,
+      "deaths": 0,
+      "shots": 67,
+      "cover": 4.87,
+      "sha256": "9ca564090d5be6439c69e8e3e02ff49650b3f626f43d44ea7f157777bd001cd8",
+      "earlier": []
+    },
+    {
+      "hero": 58,
+      "mode": 4,
+      "id": 118,
+      "role": "Moonwatch",
+      "branch": 1,
+      "world": 75058,
+      "operator": "PAX",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 59.23,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 62.9,
+          "stampMetres": 1.6
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 77.73,
+          "arrivalMetres": 99.7,
+          "stampSeconds": 95.3,
+          "stampMetres": 210.6
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 110.8,
+          "arrivalMetres": 311.7,
+          "stampSeconds": 129.34,
+          "stampMetres": 383.9
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 144.94,
+          "arrivalMetres": 487.1,
+          "stampSeconds": 159.94,
+          "stampMetres": 566.6
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 175.05,
+          "arrivalMetres": 668.5,
+          "stampSeconds": 187.75,
+          "stampMetres": 746.0
+        }
+      ],
+      "metres": 746.0,
+      "seconds": 187.75,
+      "kills": 26,
+      "deaths": 0,
+      "shots": 60,
+      "cover": 2.4,
+      "sha256": "974f1f273e58105f709456fbf250150e6720722bd7721a5873d9cc31ccd33bd0",
+      "earlier": []
+    },
+    {
+      "hero": 59,
+      "mode": 4,
+      "id": 119,
+      "role": "Stormpilot",
+      "branch": 2,
+      "world": 75059,
+      "operator": "YARA",
+      "status": "pass",
+      "defeats": [],
+      "stamps": 5,
+      "crossings": 4,
+      "ferries": 1,
+      "writes": 0,
+      "stops": [
+        {
+          "site": 12,
+          "objective": "collect",
+          "phases": [
+            0,
+            1,
+            2
+          ],
+          "arrivalSeconds": 50.93,
+          "arrivalMetres": 0.0,
+          "stampSeconds": 55.5,
+          "stampMetres": 5.3
+        },
+        {
+          "site": 17,
+          "objective": "signal core",
+          "phases": [
+            3,
+            7,
+            2
+          ],
+          "arrivalSeconds": 68.93,
+          "arrivalMetres": 100.0,
+          "stampSeconds": 87.77,
+          "stampMetres": 215.3
+        },
+        {
+          "site": 22,
+          "objective": "relay",
+          "phases": [
+            4,
+            2
+          ],
+          "arrivalSeconds": 102.97,
+          "arrivalMetres": 313.8,
+          "stampSeconds": 121.83,
+          "stampMetres": 385.8
+        },
+        {
+          "site": 27,
+          "objective": "storm light",
+          "phases": [
+            5,
+            7,
+            2
+          ],
+          "arrivalSeconds": 137.8,
+          "arrivalMetres": 486.4,
+          "stampSeconds": 152.67,
+          "stampMetres": 563.3
+        },
+        {
+          "site": 32,
+          "objective": "quartermaster",
+          "phases": [
+            6,
+            7,
+            0
+          ],
+          "arrivalSeconds": 169.44,
+          "arrivalMetres": 668.4,
+          "stampSeconds": 182.91,
+          "stampMetres": 748.1
+        }
+      ],
+      "metres": 748.1,
+      "seconds": 182.91,
+      "kills": 24,
+      "deaths": 0,
+      "shots": 54,
+      "cover": 0.0,
+      "sha256": "3af9333d1cb674e91184c0336dcefc2e263fd271cd1b4a8f767ae54cd36e525e",
+      "earlier": []
+    }
+  ]
+}

@@ -23,11 +23,15 @@ namespace FluxCheck
             if(Profile!=0)
             {
                 const TCHAR* Prefix=Mode==FluxJourney::Expedition?TEXT("Flux_Expedition"):
-                    Mode==FluxJourney::Swarm?TEXT("Flux_Swarm"):TEXT("Flux");
+                    Mode==FluxJourney::Swarm?TEXT("Flux_Swarm"):
+                    Mode==FluxJourney::Lifeline?TEXT("Flux_Lifeline"):
+                    Mode==FluxJourney::Outlands?TEXT("Flux_Outlands"):TEXT("Flux");
                 return FString::Printf(TEXT("%s_%02d_%s"),Prefix,Profile+1,(Index&1)?TEXT("A"):TEXT("B"));
             }
             if(Mode==FluxJourney::Expedition)return (Index&1)?TEXT("Flux_Expedition_A"):TEXT("Flux_Expedition_B");
             if(Mode==FluxJourney::Swarm)return (Index&1)?TEXT("Flux_Swarm_A"):TEXT("Flux_Swarm_B");
+            if(Mode==FluxJourney::Lifeline)return (Index&1)?TEXT("Flux_Lifeline_A"):TEXT("Flux_Lifeline_B");
+            if(Mode==FluxJourney::Outlands)return (Index&1)?TEXT("Flux_Outlands_A"):TEXT("Flux_Outlands_B");
             return FluxProgress::Slot(Index);
         }
         EFluxRead Read(int32 Index,TArray<uint8>& Bytes) override
@@ -254,10 +258,10 @@ bool UFluxSave::Store()
 
 #if WITH_DEV_AUTOMATION_TESTS && !UE_BUILD_SHIPPING
 #include "Misc/AutomationTest.h"
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxThirtySlots,"Flux.Journey.ThirtySlots",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxFiftySlots,"Flux.Journey.FiftySlots",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::ClientContext|
     EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter)
-bool FFluxThirtySlots::RunTest(const FString&)
+bool FFluxFiftySlots::RunTest(const FString&)
 {
     using namespace FluxJourney;
     struct FMemoryPair final : FFluxStorage
@@ -289,12 +293,14 @@ bool FFluxThirtySlots::RunTest(const FString&)
             return true;
         }
     };
-    static_assert(ProfilesPerMode==10&&Count==3);
+    static_assert(ProfilesPerMode==10&&Count==5);
     static_assert(!ValidProfile(-1)&&ValidProfile(0)&&ValidProfile(9)&&!ValidProfile(10));
-    const TCHAR* Original[3][2]={
+    const TCHAR* Original[Count][2]={
         {TEXT("Flux_B"),TEXT("Flux_A")},
         {TEXT("Flux_Expedition_B"),TEXT("Flux_Expedition_A")},
-        {TEXT("Flux_Swarm_B"),TEXT("Flux_Swarm_A")}};
+        {TEXT("Flux_Swarm_B"),TEXT("Flux_Swarm_A")},
+        {TEXT("Flux_Lifeline_B"),TEXT("Flux_Lifeline_A")},
+        {TEXT("Flux_Outlands_B"),TEXT("Flux_Outlands_A")}};
     TSet<FString> Paths;
     FMemoryPair Pairs[Count*ProfilesPerMode];
     for(int32 I=0;I<Count*ProfilesPerMode;++I)
@@ -317,7 +323,7 @@ bool FFluxThirtySlots::RunTest(const FString&)
         A->Alloy+=50;
         if(!FFluxContinuity::Store(*A,Pair))return TestTrue(TEXT("Rotate each profile"),false);
     }
-    TestEqual(TEXT("Independent Windows file names"),Paths.Num(),60);
+    TestEqual(TEXT("Independent Windows file names"),Paths.Num(),2*Count*ProfilesPerMode);
     for(int32 I=Count*ProfilesPerMode-1;I>=0;--I)
     {
         auto& Pair=Pairs[I];

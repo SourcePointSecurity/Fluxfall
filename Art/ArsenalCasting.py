@@ -113,6 +113,19 @@ def plaque(frame,m,b,c,i):
             for a in range(3):
                 rr=r*(.743-.228*a)
                 arc(c if a==1 else b,add(q,(0,s*.041*a,0)),rr,rr-.132,.189,13,1,a*31+12,a*31+264)
+        elif h==5:
+            for d in sides:
+                center=add(q,(d*r*.298,s*.19,0))
+                arc(c if d==1 else b,center,.413*r,.273*r,.178,14,1,label='Carrick link')
+                beam('Splice',b,polar(q,r*.631,90*d-19,0,1),
+                     polar(q,r*.651,90*d+171,0,1),.116,.073,6)
+        elif h==6:
+            for a in range(6):
+                t=60*a+f.twist
+                u=polar(q,r*.694,t,0,1)
+                beam('Snow blade',b,q,u,.165,.068,4)
+                beam('Branch',c,polar(q,r*.422,t,0,1),polar(q,r*.63,t+19,0,1),.089,.058,4)
+            tube(c,q,.216,.462,1,6)
         else:
             for a in range(j):
                 t=360*a/j
@@ -254,7 +267,8 @@ def particulars(frame,m,b,c,i):
                 anchor=(-5.912+.721*j,2.391*s,-12.61)
                 tube(c,anchor,.147,.109,1,8,'Charge window')
             else:
-                anchor=(10.971+.217*j,2.339*s,-5.987-j*1.77)
+                step=1.77 if house(i)<5 else 7.08/house(i)
+                anchor=(10.971+.217*j*step/1.77,2.339*s,-5.987-j*step)
                 box('black',*anchor,1.254,.29,.729,.067,rot=(7,0,0),label='Feed channel')
                 box(c,*add(anchor,(0,s*.167,0)),.919,.129,.34,.048,rot=(7,0,0),label='Charge window')
     rig.resume_part(p,'action')

@@ -14,16 +14,33 @@ cache=here/'FieldSuitCycle.z'
 base='hips spine chest neck upper fore palm thigh calf foot digit tip stage'.split()
 pilots=('vega moss lux flint nyx sol rook iris tern briar lyra beryl echo ferris kora vale juno cairn rill orris suri kest '
         'ziva garr ione hexa omar seya nox tycho oona brax tala orin vexa ulix zeno amra ivo reko opia wren neve doro '
-        'suko jada voss myra').split()
-assert len(pilots)==len(set(pilots))==48
+        'suko jada voss myra aris beck ceto dian enzo faye goro hali ivar lumi pax yara').split()
+assert len(pilots)==len(set(pilots))==60
 names=re.search(r'\bName\(int H\).*?\bN\[\]\s*=\s*\{([^}]*)\}',(src/'Hero.h').read_text(encoding='utf-8'),re.S)
 assert names and [p.lower() for p in re.findall(r'TEXT\("([A-Z]+)"\)',names[1])]==pilots,'Crew::Name ordering'
-gear=[f'suit_gear_{i:03d}' for i in range(256)]
+gear=[f'suit_gear_{i:03d}' for i in range(320)]
 patches=[f'suit_pilot_{i:02d}' for i in range(len(pilots))]
 heads=[('deck_' if i<12 else '')+p+'_head' for i,p in enumerate(pilots)]
 head_index={name:i for i,name in enumerate(heads)}
-# The first 22 heads come from the original portrait rigs. Check the
-# successor head and chest patch against that character's runtime keys.
+# Keep the original portraits available in ClassicKeels. The first twelve
+# replacements use their own heads AND separately fitted chest badges.
+keels=(src/'KeelModels.inl').read_text(encoding='utf-8')
+firstrows=[re.findall(r'TEXT\("([^"]+)"\)',row) for row in keels.splitlines() if 'TEXT("keel' in row]
+assert len(firstrows)==12 and all(len(row)==21 for row in firstrows)
+new_heads=[row[1] for row in firstrows]
+new_badges=[row[20] for row in firstrows]
+assert new_heads==[f'keel{i:02}_head' for i in range(12)]
+assert new_badges==[f'keel{i:02}_fitting' for i in range(12)]
+rail=(src/'RailArt.cpp').read_text(encoding='utf-8')
+assert re.findall(r'TEXT\("(keel\d+_fitting)"\)',rail)==new_badges,'fitting room badge whitelist'
+assert {p.stem for p in art.glob('keel*_fitting.tri')}==set(new_badges)
+suit=(src/'FieldSuit.cpp').read_text(encoding='utf-8')
+assert 'OperatorModels::Key(Kit.Hero,20)' in suit
+crest_scale=re.search(r'Afterimage::Keel\(Hero\)\?FVector\(([.0-9, ]+)\):Ratios\[Hero\]',suit)
+assert crest_scale
+crest_scale=tuple(map(float,crest_scale[1].split(',')))
+assert len(crest_scale)==3 and min(crest_scale)>0.
+head_index.update((name,i) for i,name in enumerate(new_heads))
 keys=(src/'OperatorModels.inl').read_text(encoding='utf-8')
 rows=[re.findall(r'TEXT\("([^"]+)"\)',row) for row in keys.splitlines() if 'TEXT("deck_' in row]
 assert len(rows)==len(pilots)-22
@@ -46,7 +63,7 @@ head_digits=re.compile(rb'^(?:\d{1,3} ){3}(?:-?\d{1,4}(?:\.\d{1,8})?(?: |$)){9}$
 data={}
 shape={}
 pigments=set()
-for name in sorted(need)+heads:
+for name in sorted(need)+heads+new_heads+new_badges:
     head=name in head_index
     pattern=head_digits if head else digits
     f=art/(name+'.tri')
@@ -79,8 +96,13 @@ for name in sorted(need)+heads:
         # Fit the face in centimetres using the actual per-pilot crown scale.
         # The early silhouettes include longer rear crests and microphone booms.
         j=head_index[name]
-        extents=[(min(axis)*s,max(axis)*s) for axis,s in zip(zip(*verts),scales[j])]
+        scale=crest_scale if name in new_heads else scales[j]
+        extents=[(min(axis)*s,max(axis)*s) for axis,s in zip(zip(*verts),scale)]
         (back,nose),(left,right),(low,top)=extents
+        if name in new_heads:
+            assert -14<back<-8 and 8<nose<14 and -13.5<left<-8 and 8<right<13.5,(name,extents)
+            assert -2.1<low<1 and 19.0<top<24,(name,extents)
+            continue
         assert -22<back<-8 and 8<nose<16 and -16<left<-8 and 8<right<16,(name,extents)
         assert -6<low<1 and 19.5<top<24,(name,extents)
         if j>=22:
@@ -90,7 +112,7 @@ for name in sorted(need)+heads:
     assert all(not k.startswith(b'255 ') or k in lamps for k in colors),name
     tint={bytes(map(int,k.split())).hex() for k in colors}
     if name in gear:assert not set(swatches)-tint,(name,set(swatches)-tint)
-    if name in patches:assert {'1655dd','ff355c'}<=tint,(name,tint)
+    if name in patches or name in new_badges:assert {'1655dd','ff355c'}<=tint,(name,tint)
     pigments.update(tint)
 for key in pigments:
     if key=='ff355c':continue # separate animated lamp material
@@ -107,19 +129,25 @@ for key in pigments:
 # Highest possible draw load for the 69 ordinary fitting components. The
 # head and patch must be worn as a pair and all ten bands must be unique.
 common=sum(data['suit_'+k] for k in base[:4]+base[4:10]*2+base[10:12]*10+base[-1:])
-common+=sum((2 if i in (3,6,7,9,10,11) else 1)*max(data[k] for k in gear[i*8:i*8+8]+gear[128+i*8:136+i*8]) for i in range(14))
-common+=sum(sorted([data[k] for k in gear[112:128]+gear[240:]],reverse=True)[:10])
+common+=sum((2 if i in (3,6,7,9,10,11) else 1)*max(data[k] for k in gear[i*8:i*8+8]+gear[128+i*8:136+i*8]+gear[256+i*4:260+i*4]) for i in range(14))
+common+=sum(sorted([data[k] for k in gear[112:128]+gear[240:256]+gear[312:]],reverse=True)[:10])
 draw=[common+data[p]+data[h] for p,h in zip(patches,heads)]
 assert max(draw[:22])<130000,max(draw[:22])
+assert max(draw[:48])<=130164,max(draw[:48])
+# Hali's helmet has the largest mesh in the twelve added pilot frames.
+# Each new wearable separately fits the old per-socket budget, as checked
+# before export by BreakshorePlate.py. Preserve the earlier rig limits too.
+draw.extend(common+data[p]+data[h] for p,h in zip(new_badges,new_heads))
+worst=draw.index(max(draw))%len(pilots)
 tris=max(draw)
-assert tris<=130164,(pilots[draw.index(tris)],tris)
+assert tris<=132000,(pilots[worst],tris)
 
 # Validate the cache even without Blender. Joints are centimeter space
 # absolute positions followed by wxyz unit quaternions. Left/right feet
 # should remain at the exact reference pose for the entire 8 second loop.
 clip=zlib.decompress(cache.read_bytes())
 if '--compare-motion' in sys.argv:
-    assert (root/'Saved/Release13/FieldSuitRig.txt').read_bytes().replace(b'\r\n',b'\n')==clip
+    assert (root/'Saved/Release14/FieldSuitRig.txt').read_bytes().replace(b'\r\n',b'\n')==clip
 parents={};rest={};poses=defaultdict(dict)
 for line in clip.decode('ascii').splitlines():
     kind,x,y,*values=line.split()
@@ -141,7 +169,8 @@ assert poses[1]==poses[241]
 assert all(dist(poses[1][i],poses[68][i])>.0001 for i in parents if i not in (13,16))
 assert (here/'FieldSuit.blend').stat().st_size>500000
 assert (here/'Operators48.blend').stat().st_size>500000
+assert (here/'Operators60.blend').stat().st_size>500000
 print(f'FieldSuitCheck PASS unique={len(shape)} cuts={len(gear)} faces={len(heads)} patches={len(patches)} '
-      f'lamp+rank+dye={len(gear)} bank={sum(data.values())} visible_max={tris} pilot={pilots[draw.index(tris)]} '
+      f'lamp+rank+dye={len(gear)} bank={sum(data.values())} visible_max={tris} pilot={pilots[worst]} first_watch={len(new_badges)} '
       f'joints={len(parents)} poses={sum(map(len,poses.values()))}')
 

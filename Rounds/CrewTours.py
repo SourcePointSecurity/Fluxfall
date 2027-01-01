@@ -25,6 +25,10 @@ from ReleaseChecks import check, opening_report, decode, ERROR
 
 ROOT=Path(__file__).resolve().parents[1]
 SRC=ROOT/'Source'/'Flux'
+CLASSES=120
+OPERATORS=60
+PATHS=CLASSES*3
+ROTATIONS=3
 DLL=ROOT/'Binaries'/'Win64'/'UnrealEditor-Flux.dll'
 EDITOR=Path.home()/'Epic Games'/'UE_5.9'/'Engine'/'Binaries'/'Win64'/'UnrealEditor-Cmd.exe'
 
@@ -51,8 +55,11 @@ def roster(rotation=0):
     check(len(names)==192, 'district roster')
     check([names[opener(i)] for i in (757,758,759)]==['Noon Chapel','Brine Mill','Aureate Cut'], 'baseline layouts')
     header=(SRC/'VocationRules.h').read_text('utf-8-sig')
-    classes=[x.strip() for x in header.split('enum EKind:int {')[1].split(',Count')[0].split(',')]
-    check(len(classes)==len(set(classes))==96, 'class roster')
+    declared=header.split('enum EKind:int {',1)[1].split('Count };',1)[0]
+    entries=(SRC/'VocationSeasClasses.inl').read_text('utf-8-sig')
+    declared=declared.replace('#include "VocationSeasClasses.inl"',entries)
+    classes=re.findall(r'\b([A-Za-z]+)\s*,',re.sub(r'//[^\n]*','',declared))
+    check(len(classes)==len(set(classes))==CLASSES, 'class roster')
     rows=[]
     for i,name in enumerate(classes):
         # Rotate sites and modes independently of the branch key.
@@ -60,10 +67,17 @@ def roster(rotation=0):
         card=162+(i*7+5*rotation)%18
         base=1800+300*i+10000*rotation
         seed=next(n for n in range(base,base+300) if opener(n)==card)
-        rows.append(dict(id=i,role=name,hero=(i+7*rotation)%48,branch=(i+rotation)%3,
+        # A nine-seat shift gives each operator two turns with each button
+        # and in each mode, across six classes and six distinct districts.
+        slot=i%OPERATORS
+        column=slot%9
+        size=1+(OPERATORS-1-column)//9
+        hero=column+9*((slot//9+rotation)%size)
+        rows.append(dict(id=i,role=name,hero=hero,branch=(i+rotation)%3,
                          mode=route,world=seed,district=names[card]))
     check(len(set(row['district'] for row in rows))==18, 'missing a starting district')
-    check(len(set(row['hero'] for row in rows))==48, 'missing an operator')
+    check(len(set(row['hero'] for row in rows))==OPERATORS, 'missing an operator')
+    check(all(sum(row['hero']==pilot for row in rows)==2 for pilot in range(OPERATORS)),'uneven operator pairing')
     check(len(set((row['branch'],row['mode']) for row in rows))==9, 'missing a mode and button pair')
     return rows
 
@@ -102,6 +116,59 @@ def proof_file(folder, name):
     return path
 
 
+def loss(row, log):
+    """Distinguish an exhausted three-life run from a stopped editor or a failed check."""
+    raw=log.read_bytes()
+    text=decode(raw)
+    tag='LogTemp: Display: HarborRun '
+    if tag+'complete FAIL retries ' not in text:
+        return None
+    check(log.stat().st_mtime>=DLL.stat().st_mtime and 'Log file closed' in text and
+          not ERROR.search(text), 'stale or incomplete attempt '+log.name)
+    shift=(row['branch']-row['id'])%ROTATIONS
+    fields={'FluxHarborClass':row['id'],'FluxHarborWorld':row['world'],'FluxRoute':row['mode']}
+    if shift:
+        fields['FluxHarborShift']=shift
+    for key,value in fields.items():
+        check(re.search(fr'-{key}={value}(?!\d)',text), 'different attempt '+key)
+    check(text.count(tag+'complete ')==1 and
+          re.search(fr'HarborRun complete FAIL retries route={row["mode"]} .*?deaths=3\b',text),
+          'wrong loss result')
+    start=tag+f'enter route={row["mode"]} layout={row["world"]+7919} district={row["district"]} pet={3+row["mode"]} wave=1'
+    check(text.count(start)==text.count(tag+'enter ')==3,'wrong loss schedule')
+    downs=[float(t) for t in re.findall(r'HarborRun down ([0-9.]+)s kills=',text)]
+    check(len(downs)==3 and min(downs)>0, 'wrong loss timeline')
+    return dict(sha256=hashlib.sha256(raw).hexdigest(),defeats=downs)
+
+
+def earlier(row,folder):
+    """Use only original, re-readable gameplay losses for the same build and seed."""
+    prefix=label(row)+'.previous.'
+    logs=sorted(folder.glob(prefix+'*.log'))
+    history=[]
+    for i,path in enumerate(logs):
+        log=proof_file(folder,prefix+f'{i:04}.log')
+        record=loss(row,log)
+        check(path==log and record is not None,'invalid loss file')
+        history.append((log,record))
+    check(len({record['sha256'] for _,record in history})==len(history),'duplicate earlier run')
+    return history
+
+
+def carry(row,source,out,passed):
+    history=earlier(row,source)
+    name=label(row)
+    if not passed and (source/(name+'.log')).exists():
+        latest=proof_file(source,name+'.log')
+        proof=loss(row,latest)
+        if proof:
+            history.append((latest,proof))
+    for i,(log,proof) in enumerate(history):
+        target=out/(name+f'.previous.{i:04}.log')
+        shutil.copy2(log,target)
+        check(loss(row,target)==proof,'loss copy changed')
+
+
 def reuse(row, source, out, spec):
     name=label(row)
     if not (source/(name+'.pass.json')).exists():
@@ -122,15 +189,18 @@ def reuse(row, source, out, spec):
     return report
 
 
-def execute(row, out):
+def execute(row, out, *, tide_play=False):
     name=label(row)
     private=(out/name)
     private.mkdir(exist_ok=False)
-    args=[str(EDITOR),str(ROOT/'Flux.uproject'),'-game','-Multiprocess','-NoGamepad','-DisablePlugins=XInputDevice',
+    args=[str(EDITOR),str(ROOT/'Flux.uproject'),'-game','-Multiprocess','-NoGamepad','-DisablePlugins=XInputDevice','-ini:EditorPerProjectUserSettings:[/Script/ModelContextProtocol.ModelContextProtocolSettings]:bAutoStartServer=False',
           '-NoSound','-NoP4','-NoLiveCoding','-unattended','-NoSplash','-NoVSync','-NullRHI','-RenderOffscreen',
           '-UseFixedTimeStep','-FPS=30','-FluxTrial','-FluxSiege','-FluxHarborRun',f"-FluxRoute={row['mode']}",
           f"-FluxHarborClass={row['id']}",f"-FluxHarborWorld={row['world']}",
           f"-UserDir={private.as_posix()}/",f"-abslog={out/(name+'.log')}"]
+    if tide_play:
+        check(row['mode']==4, 'the two-shore pilot requires Outlands')
+        args.append('-FluxTidePlay')
     rotation=(row["branch"]-row["id"])%3
     if rotation:args.append(f'-FluxHarborShift={rotation}')
     with (out/(name+'.txt')).open('xb') as console:
@@ -163,7 +233,11 @@ def verify(row, out):
     hero,role,branch,seed,xp,signatures,casts=map(int,records[0])
     check((hero,role,branch,seed)==(row['hero'],row['id'],row['branch'],row['world']), 'wrong build')
     check(min(xp,signatures,casts)>0, 'no class progression or action')
-    return dict(**row,earned=xp,signatures=signatures,casts=casts,sha256=hashlib.sha256(raw).hexdigest(),**report)
+    deaths=len(re.findall(r'LogTemp: Display: HarborRun down [\d.]+s kills=',data))
+    check(deaths==report['clear']['deaths'] and len(entries)==1+deaths,'attempt count disagrees with replay')
+    check(0<=deaths<=2,'invalid cleared attempt number')
+    return dict(**row,earned=xp,signatures=signatures,casts=casts,sha256=hashlib.sha256(raw).hexdigest(),
+                earlier=[item for _,item in earlier(row,out)],**report)
 
 
 def main():
@@ -214,6 +288,8 @@ def main():
         begin=time.monotonic()
         try:
             prior=reuse(row,source,out,spec) if source else None
+            if source:
+                carry(row,source,out,prior is not None)
             if args.run and prior is None:
                 execute(row,out)
             report=verify(row,out)
@@ -230,20 +306,24 @@ def main():
             print('PASS',label(row),row['role'],row['district'],report['clear']['time'],'seconds',
                   report['signatures'],'signatures',report['casts'],'casts',report['earned'],'class XP',
                   'wall',round(time.monotonic()-begin,1),flush=True)
-        except (ValueError,FileNotFoundError,KeyError,subprocess.TimeoutExpired) as error:
+        except (ValueError,OSError,LookupError,TypeError,subprocess.TimeoutExpired) as error:
             failed.append(label(row))
             print('FAIL',label(row),row['role'],error,flush=True)
             if args.stop:break
     check(digest(DLL)==build,'editor changed mid-run')
     if failed:
+        if args.run:
+            publish(out/'CrewUnfinished.json',document(dict(completed=[r['id'] for r in passed],failed=failed)))
         print('Failed',*failed)
         return 1
     check(len(passed)==len(rows),'missing class')
     print('PASS',len(rows),'class runs,',len(set(r['hero'] for r in passed)),'operators,',
           len(set(r['district'] for r in passed)),'starting districts,',
           sum(r['clear']['kills'] for r in passed),'kills,',sum(r['casts'] for r in passed),'branch actions,',
-          sum(r['signatures'] for r in passed),'signatures')
-    if len(passed)==96:
+          sum(r['signatures'] for r in passed),'signatures,',
+          sum(r['clear']['deaths'] for r in passed),'defeats on clear runs,',
+          sum(len(r['earlier']) for r in passed),'earlier failed runs')
+    if len(passed)==CLASSES:
         proof=dict(editorSha256=build,runs=passed)
         dest=out/'CrewTours.json'
         if args.run:publish(dest,document(proof))

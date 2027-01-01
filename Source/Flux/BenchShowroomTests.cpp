@@ -1,4 +1,5 @@
 #include "BenchShowroom.h"
+#include "StudioProjection.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
 #include "Kismet/GameplayStatics.h"
@@ -18,11 +19,12 @@ bool FFluxShowroomTest::RunTest(const FString&)
  int Inspected=0;
  for(const auto& Screen:Screens){
   const double Unit=FMath::Min(Screen.X/1280.,Screen.Y/720.);
-  const double Focal=Screen.X/(2.*FMath::Tan(FMath::DegreesToRadians(40.))*Unit);
+  const double Focal=Screen.Y*(16./9.)/(2.*FMath::Tan(FMath::DegreesToRadians(40.))*Unit);
+  const double Step=StudioProjection::At(Screen.X,Screen.Y,80.,16./9.,AspectRatio_MaintainYFOV,false);
   for(const auto& Size:Extents){
    const auto Box=FBox::BuildAABB(FVector(37,-9,3),Size);
    for(int A=0;A<360;A+=23)for(int B=0;B<360;B+=37)for(bool Skins:{false,true})for(float Zoom:{0.f,1.f}){
-    const auto Pose=L::Frame(Box,FRotator(0,A,B),Screen.X,Screen.Y,Skins,Zoom);
+    const auto Pose=L::Frame(Box,FRotator(0,A,B),Step,Skins,Zoom);
     const auto& Area=Skins?L::Full:L::Front;
     for(int I=0;I<8;++I){
      const auto Local=Box.GetCenter()+Size*FVector(I&1?1:-1,I&2?1:-1,I&4?1:-1);

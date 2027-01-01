@@ -12,7 +12,28 @@ import math
 import re
 from pathlib import Path
 from statistics import median
-from Editions import WEAPONS
+from Editions import OPERATORS, WEAPONS
+
+
+PARTNERS = 20  # FieldPet::Faro through FieldPet::Silt, see PetLaw.h
+BOND_XP = tuple(8 * i * (i + 5) for i in range(12))  # FieldPet::Threshold(1..12)
+# Match TraverseTrial.cpp receipts. In particular, a missing route field must
+# not silently turn a truncated summary into the default controller route.
+RECORDS = {
+    'start': 'wave seed attempt area stance warden tier training loadout',
+    'timings': 'wave frames mean p50 p95 p99 peak over50 over100',
+    'clear': 'wave area boss level mk guns kills alloy pet hunt age elapsed memory_mb slots',
+    'rest': 'wave kills',
+    'defeat': 'wave deaths age left hp',
+    'retained': 'wave rolls books equipped weapons alloy sparks',
+    'paired': 'wave medals assists',
+    'warden': 'wave hp player_low duration ammo spells calls dodged broken stamps duel cracks',
+    'complete PASS': ('districts layouts regions keeps kills level mk weapons warden hunts forms masks deaths '
+                      'skills bond shots spells travel species peak buttons axes time saves invert medals paired '
+                      'crests partner operator setback reverse'),
+}
+DECIMALS = {'age', 'hp', 'player_low', 'mean', 'p50', 'p95', 'p99', 'duel', 'duration',
+            'elapsed', 'memory_mb', 'travel', 'time'}
 
 
 def require(ok, detail):
@@ -20,29 +41,38 @@ def require(ok, detail):
         raise ValueError(detail)
 
 
-def fields(text):
+def fields(text, kind):
     row = {}
-    for name, value in re.findall(r'([a-z][a-z0-9_]*)=(.+?)(?= [a-z][a-z0-9_]*=|$)', text):
-        require(name not in row and value.strip(), 'duplicate or empty key ' + name)
+    parts = re.split(r'(?<!\S)([a-z][a-z0-9_]*)=', text.strip())
+    require(not parts[0], 'malformed ' + kind)
+    for name, raw in zip(parts[1::2], parts[2::2]):
+        value = raw.strip()
+        require(name not in row and value, 'duplicate or empty key ' + name)
         if name == 'area':
-            row[name] = value.strip()
+            row[name] = value
         elif name == 'masks':
+            require(re.fullmatch(r'[0-9a-fA-F]+', value), name)
             row[name] = int(value, 16)
         elif '.' in value:
+            require(name in DECIMALS or (kind == 'timings' and name == 'peak'), 'fractional ' + name)
+            require(re.fullmatch(r'-?[0-9]+\.[0-9]+', value), 'bad measurement ' + name)
             row[name] = float(value)
             require(math.isfinite(row[name]), name)
         else:
+            require(re.fullmatch(r'-?[0-9]+', value), name)
             row[name] = int(value)
+    require(row.keys() == set(RECORDS[kind].split()), 'unexpected or missing fields in ' + kind)
     return row
 
 
 def report(data, expected=None, paired=False, inverted=False):
     require('Traverse complete FAIL' not in data, 'pilot failed')
-    require('Log file closed' in data, 'run not closed')
-    events = re.findall(r'LogTemp: Display: Traverse (start|timings|clear|rest|defeat|retained|paired|warden|complete PASS) ([^\r\n]+)', data)
-    groups = {k: [] for k in ('start', 'timings', 'clear', 'rest', 'defeat', 'retained', 'paired', 'warden', 'complete PASS')}
-    for name, line in events:
-        groups[name].append(fields(line))
+    require(data.rfind('Log file closed') > data.rfind('Traverse complete PASS'), 'run not closed')
+    records = re.findall(r'LogTemp: Display: Traverse (' + '|'.join(RECORDS) + r')\b([^\r\n]*)', data)
+    events = [(name, fields(line, name)) for name, line in records]
+    groups = {k: [] for k in RECORDS}
+    for name, row in events:
+        groups[name].append(row)
     require(len(groups['complete PASS']) == 1 and events[-1][0] == 'complete PASS', 'no unique final summary')
     last = groups['complete PASS'][0]
     n = last['districts']
@@ -57,11 +87,9 @@ def report(data, expected=None, paired=False, inverted=False):
     require([e['deaths'] for e in groups['defeat']] == list(range(1, last['deaths']+1)), 'retry count')
     require(last['paired'] == len(groups['paired']) <= 1 and (not paired or last['paired'] == 1), 'missing pet assist')
     require(last['invert'] in (0, 1) and (not inverted or last['invert'] == 1), 'aim preference')
-    pet = last.get('partner', 1)
-    operator = last.get('operator', 1)
-    rest = last.get('setback', 0)
-    reverse = last.get('reverse', 0)
-    require(1 <= pet <= 5 and 0 <= operator < 22 and reverse in (0,1), 'crew selection')
+    pet, operator = last['partner'], last['operator']
+    rest, reverse = last['setback'], last['reverse']
+    require(1 <= pet <= PARTNERS and 0 <= operator < OPERATORS and reverse in (0,1), 'crew selection')
     require(0 <= rest <= n and (not rest or rest % 4 != 0), 'bad setback')
     require([v['wave'] for v in groups['rest']] == ([rest] if rest else []), 'missing neutral input')
     if last['paired']:
@@ -72,36 +100,42 @@ def report(data, expected=None, paired=False, inverted=False):
     for kept in groups['retained']:
         require(kept['rolls']==WEAPONS and kept['books']==8 and 2 <= kept['weapons'] <= kept['rolls'] and
                 kept['equipped']==0 and kept['alloy']>=0 and kept['sparks']>=0, 'incomplete inventory recovery')
-    active, waiting, sector = False, False, 1
-    for name, line in events[:-1]:
-        if name == 'paired':
-            continue
-        row = fields(line)
+    state, sector = 'start', 1
+    for name, row in events[:-1]:
         w = row['wave']
         if name == 'timings' and not w:
-            require(not active and not waiting and sector == n+1, 'incomplete run')
+            require(state == 'start' and sector == n+1, 'incomplete run')
+            state = 'complete'
             continue
-        require(w == sector, 'event in wrong district')
-        if name == 'retained':
-            require(not active and not waiting, 'misplaced inventory recovery')
+        require(1 <= w <= n and w == sector, 'event in wrong district')
+        if name == 'paired':
+            # Assists are sampled before the same tick's start/recovery log.
+            require(state not in ('warden', 'clear', 'complete'), 'late partner assist')
             continue
-        if name == 'start':
-            require(not active, 'second start without defeat')
-            active = True
+        if state == 'combat':
+            require(name in ('rest', 'defeat', 'timings'), 'unexpected ' + name + ' during combat')
         else:
-            require(active, 'no active encounter')
-            if name == 'rest':
-                require(row['kills'] > (groups['clear'][w-2]['kills'] if w>1 else 0), 'no earned kill before setback')
-                waiting = True
-            elif name == 'defeat':
-                if waiting:
-                    require(w == rest, 'wrong setback')
-                    waiting = False
-                active = False
-            elif name == 'clear':
-                require(not waiting, 'no defeat during setback')
-                active = False
-                sector += 1
+            require(name == state, f'expected {state} at district {w}, got {name}')
+        if name == 'start':
+            state = 'combat'
+        elif name == 'rest':
+            prior = groups['clear'][w-2]['kills'] if w > 1 else 0
+            require(prior < row['kills'] <= groups['clear'][w-1]['kills'], 'no earned kill before setback')
+            state = 'defeat'
+        elif name == 'defeat':
+            state = 'retained'
+        elif name == 'retained':
+            prior = groups['clear'][w-2]['guns'] if w > 1 else 2
+            require(prior <= row['weapons'] <= groups['clear'][w-1]['guns'], 'weapon count drift on retry')
+            state = 'start'
+        elif name == 'timings':
+            state = 'warden' if w % 4 == 0 else 'clear'
+        elif name == 'warden':
+            state = 'clear'
+        elif name == 'clear':
+            state = 'start'
+            sector += 1
+    require(state == 'complete', 'missing final timing coverage')
     starts = {}
     for start in groups['start']:
         w = start['wave']
@@ -112,39 +146,46 @@ def report(data, expected=None, paired=False, inverted=False):
                     start['attempt'] == prev['attempt']+1, 'changed retry ' + str(w))
         else:
             require(w == len(starts)+1 and start['attempt'] == 1, 'skipped start')
+        require(start['attempt'] <= 8 and start['warden'] > 0, 'invalid attempt or boss')
         require(start['loadout'] == pet and start['training'] > 0, 'missing partner or training')
         intended = 2 if (((w-1)//4 % 3 == 1) != bool(reverse)) else 1
         require(start['stance'] == intended, 'unexpected contract')
         starts[w] = start
     require(n == len(set(s['seed'] for s in starts.values())) == last['layouts'], 'repeated seed')
-    require(len({s['area'] for s in starts.values()}) == last['regions'], 'area count')
+    require(len({s['area'] for s in starts.values()}) == last['regions'] >= n // 2, 'area count')
     prev = dict(level=1, mk=1, guns=2, kills=0, pet=0)
     for c in groups['clear']:
         start = starts[c['wave']]
         require(c['area'] == start['area'] and c['boss'] == start['warden'], 'changed arena')
         require(all(c[k] >= prev[k] for k in ('level', 'mk', 'guns', 'pet')) and c['kills'] > prev['kills'], 'progress lost')
-        require(c['elapsed'] > 0 and c['memory_mb'] > 0 and c['slots'] > 0, 'incomplete district telemetry')
+        require(2 < c['guns'] <= WEAPONS and c['elapsed'] > 0 and c['memory_mb'] > 0 and c['slots'] > 0,
+                'incomplete district telemetry')
         prev = c
+    require(prev['level'] > 1 and prev['mk'] > 1 and prev['pet'] > 0, 'missing progression')
+    require(prev['pet'] <= BOND_XP[-1] and sum(prev['pet'] >= xp for xp in BOND_XP) == last['bond'],
+            'partner XP or bond mismatch')
     for a, b in [('guns','weapons'),('level','level'),('mk','mk'),('kills','kills')]:
         require(prev[a] == last[b], 'summary drift ' + b)
     for t in groups['timings']:
-        require(t['frames'] >= 1 and 0 <= t['over100'] <= t['over50'] <= t['frames'] and
+        require(t['frames'] >= 1 and 0 < t['mean'] <= t['peak'] and 0 <= t['over100'] <= t['over50'] <= t['frames'] and
                 0 < t['p50'] <= t['p95'] <= t['p99'] <= t['peak'], 'timing sample error')
     for w in groups['warden']:
-        require(0 < w['duel'] <= w['duration'] and w['hp'] > 0 and
+        require(0 < w['duel'] <= w['duration'] and w['hp'] > 0 and w['broken'] >= 0 and w['dodged'] >= 0 and
                 0 <= w['cracks'] <= w['broken']+w['dodged'] <= w['calls'] <= 2 and
                 0 <= w['stamps'] <= w['calls'], 'duel counts')
     all_frames = groups['timings'][-1]
-    require(sum(t['frames'] for t in groups['timings'][:-1]) == all_frames['frames'], 'timing coverage')
-    require(last['buttons'] >= 30 and last['axes'] >= 600 and last['shots'] >= n*12 and
+    require(sum(t['frames'] for t in groups['timings'][:-1]) == all_frames['frames'] >= 200, 'timing coverage')
+    require(last['buttons'] >= 30 and last['axes'] > 600 and last['shots'] >= n*12 and
             last['spells'] >= n and last['peak'] >= 4 and last['species'] >= 1, 'insufficient combat coverage')
     for key in ('over50', 'over100'):
         require(sum(t[key] for t in groups['timings'][:-1]) == all_frames[key], 'stall count mismatch')
     require(max(t['peak'] for t in groups['timings'][:-1]) == all_frames['peak'], 'timing peak mismatch')
-    require(0 < last['hunts'] <= n and 0 <= last['forms'] <= last['hunts'] and
-            last['travel'] > 2000 and last['skills'] == starts[n]['training'], 'incomplete run summary')
+    require(n // 4 <= last['hunts'] <= n and 0 <= last['forms'] <= last['hunts'] and
+            last['travel'] > 2000 and last['time'] > 0 and last['skills'] == starts[n]['training'],
+            'incomplete run summary')
     clashes=[current['wave'] for prior,current in zip(groups['clear'],groups['clear'][1:])
              if prior['boss']==current['boss']]
+    require(not clashes, 'back-to-back boss at ' + str(clashes))
     return dict(summary=last, combatIntervalsMs=all_frames, assaults=groups['warden'], adjacentRepeats=clashes,
                 perDistrictIntervalsMs=groups['timings'][:-1], neutralInputs=groups['rest'], retained=groups['retained'],
                 medianWardenSeconds=median(r['duel'] for r in groups['warden']),

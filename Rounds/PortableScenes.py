@@ -104,11 +104,37 @@ def _packed_image_paths(raw, pos, end, source):
     image = pos - _BLOCK.size - 1776
     _require(image >= _BLOCK.size and end + _BLOCK.size <= len(raw), 'truncated packed image')
     code, sdna, _, size, count, _ = _BLOCK.unpack_from(raw, image - _BLOCK.size)
+    # Appending the woven flight suit from Operators48 adds one
+    # LibraryWeakReference between the Image and its single packed file.
+    # Validate pointers, sibling ownership, image ID and the embedded sheet
+    # before normalizing either the scene or the texture reference.
+    extra = []
+    if code != b'IM\0\0' and name == b'T_OpWeave.tga':
+        ref = pos - _BLOCK.size - 1284
+        image = ref - _BLOCK.size - 1776
+        _require(image >= _BLOCK.size, 'short weave metadata')
+        tag, kind, link, span, many, _ = _BLOCK.unpack_from(raw, ref - _BLOCK.size)
+        _require((tag, kind, span, many)==(b'DATA',16,1284,1) and link and
+                 Struct('<Q').unpack_from(raw, image + 392)[0]==link,
+                 'unexpected library reference for weave')
+        code, sdna, _, size, count, _ = _BLOCK.unpack_from(raw, image - _BLOCK.size)
+        origin = raw[ref:ref+1024].split(b'\0',1)[0].replace(b'\\',b'/')
+        owner = raw[image+416:image+1440].split(b'\0',1)[0].replace(b'\\',b'/')
+        identifier = raw[ref+1024:ref+1284].split(b'\0',1)[0]
+        _require(_HOME.match(owner) and owner.endswith(b'/Art/T_OpWeave.tga') and
+                 source.replace(b'\\',b'/').endswith(b'/Art/T_OpWeave.tga') and
+                 origin == owner.rsplit(b'/',1)[0]+b'/Operators48.blend' and
+                 len(origin)<1024 and len(owner)<1024 and identifier==b'IM'+name,
+                 'woven sheet must belong to the adjacent operator library')
+        ptr = _BLOCK.unpack_from(raw,pos-_BLOCK.size)[2]
+        _require(ptr and Struct('<QQ').unpack_from(raw,image+1512)==(ptr,ptr),
+                 'unexpected packed weave list')
+        extra.append((ref,b'//Operators48.blend'.ljust(1024,b'\0')))
     _require((code, sdna, size, count) == (b'IM\0\0', 242, 1776, 1), 'missing packed image owner')
     # DNA 242 Image.name[1024]. A few scenes were first saved in a staging
     # tree. Both file names must already refer to the same embedded sheet.
     current = raw[image + 416:image + 1440].split(b'\0', 1)[0].replace(b'\\', b'/')
-    _require(current in (b'//' + name, b'//../../../../Art/' + name), 'packed texture name mismatch')
+    _require((extra and current==owner) or current in (b'//' + name, b'//../../../../Art/' + name), 'packed texture name mismatch')
     code, sdna, pixels, size, count, _ = _BLOCK.unpack_from(raw, end)
     record = end + _BLOCK.size + size
     _require((code, sdna, count) == (b'DATA', 0, 1) and size > 18 and pixels and
@@ -120,7 +146,11 @@ def _packed_image_paths(raw, pos, end, source):
              handle == Struct('<Q').unpack_from(raw, pos + 16)[0] and
              stored == size and data == pixels, 'unverified packed texture links')
     path = (b'//' + name).ljust(1024, b'\0')
-    return [(image + 416, path), (pos + 32, path)]
+    if extra:
+        _require(size==67108882 and sha256(memoryview(raw)[end+_BLOCK.size:record]).hexdigest()==
+                 '7c3f479bbc9ce48750d502e71fd565c2f2cce2fc4bf11f8e5012092bf9a52504',
+                 'weave differs from the 4096-pixel cloth embedded in Operators48')
+    return [*extra,(image + 416, path), (pos + 32, path)]
 
 
 def _edits(raw):

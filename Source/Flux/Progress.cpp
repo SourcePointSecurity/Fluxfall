@@ -1,5 +1,6 @@
 #include "Progress.h"
 #include "TrainingMap.h"
+#include "OutlandsLines.h"
 #include "LootLens.h"
 #include "GunLegacyRules.h"
 #include "WaymarkRules.h"
@@ -683,7 +684,7 @@ void UFluxSave::Normalize()
     DryKills = FMath::Clamp(DryKills, 0, 12);
     TArray<int32> Valid = {0, 1};
     const int32 PriorCapacity=Rolls.Num()==GunXP.Num()&&
-        (Rolls.Num()==AuroraBook::First||Rolls.Num()==AfterstormBook::First||Rolls.Num()==Highwater::First||Rolls.Num()==Archipelago::First||Rolls.Num()==Arsenal::First)?Rolls.Num():GunCount();
+        (Rolls.Num()==AuroraBook::First||Rolls.Num()==AfterstormBook::First||Rolls.Num()==Highwater::First||Rolls.Num()==Archipelago::First||Rolls.Num()==Arsenal::First||Rolls.Num()==Arsenal::Tide)?Rolls.Num():GunCount();
     for (const int32 Id : Owned)
     {
         if (Id >= 0 && Id < PriorCapacity) Valid.AddUnique(Id);
@@ -762,6 +763,31 @@ void UFluxSave::Normalize()
     if(CausewayWave<0||CausewayWave>Wave||ZephyrWave!=CausewayWave)CausewayWave=0;
     if(WildcoastWave<0||WildcoastWave>Wave||CausewayWave!=WildcoastWave)WildcoastWave=0;
     if(RainfrontWave<0||RainfrontWave>Wave||WildcoastWave!=RainfrontWave)RainfrontWave=0;
+    if(BreakshoreWave<0||BreakshoreWave>Wave||RainfrontWave!=BreakshoreWave)BreakshoreWave=0;
+    LifelineFreight=FMath::Clamp(LifelineFreight,0,1000000000);
+    LifelineLosses=FMath::Clamp(LifelineLosses,0,1000000000);
+    if(OutlandsSite<0||OutlandsSite>=50)OutlandsSite=12;
+    OutlandsTaken&=0x0003FFFFFFFFFFFFLL;
+    OutlandsRivals&=OutlandsTaken;
+    OutlandsLines=Outland::Lines::Normalize(OutlandsLines,OutlandsTaken);
+    OutlandsSeen=(OutlandsSeen|OutlandsTaken)&0x0003FFFFFFFFFFFFLL;
+    OutlandsSalvage&=0x0003FFFFFFFFFFFFLL;
+    OutlandsCycle=FMath::Clamp(OutlandsCycle,0,9999);
+    if(OutlandsJobs.Num()>50)OutlandsJobs.SetNum(50);
+    for(int32& Job:OutlandsJobs)Job=FMath::Clamp(Job,0,7);
+    if(OutlandsReach!=1)OutlandsReach=0;
+    if(!Outland::Valid(OutlandsOtherSite))OutlandsOtherSite=Outland::Home;
+    OutlandsOtherCycle=Outland::Region(OutlandsOtherCycle);
+    OutlandsOtherTaken=Outland::Bits(OutlandsOtherTaken);
+    OutlandsOtherSeen=Outland::Bits(OutlandsOtherSeen)|OutlandsOtherTaken;
+    OutlandsOtherRivals&=OutlandsOtherTaken;
+    OutlandsOtherLines=Outland::Lines::Normalize(OutlandsOtherLines,OutlandsOtherTaken);
+    OutlandsOtherSalvage=Outland::Bits(OutlandsOtherSalvage);
+    if(OutlandsOtherJobs.Num()>Outland::Sites)OutlandsOtherJobs.SetNum(Outland::Sites);
+    for(int32& Job:OutlandsOtherJobs)Job=FMath::Clamp(Job,0,7);
+    if(DockPath<0||DockPath>2)DockPath=0;
+    if(DockXP.Num()>3)DockXP.SetNum(3);
+    for(int32& Value:DockXP)Value=FMath::Clamp(Value,0,9000);
  if(CisternWave<0||CisternWave>Wave)CisternWave=0;
     if(GyreSector<=0||GyreSector!=Wave||GyreMask<=0||GyreMask>15)GyreSector=GyreMask=0;
     BeaconWave=FMath::Clamp(BeaconWave,0,Wave);
@@ -1084,7 +1110,8 @@ int32 UFluxSave::ArtFamily(int32 Id)
     constexpr int32 Groups[]={0,2,1,0,1,2,0,2,1,2,0,1,0,2,1,1,0,0,0,1,2,0,0,1,0,2,2,1,2,0,2,0,1,0,1,1,2,1,0,0,1,2,0,2,1,0,2,2,1,1,2,0,0,0,2,2,1,0,2,2,1,0,2,2,1,0,2,
         0,2,1,2,0,0,1,0,2,1,2,0,2,2,0,1,1,2,0,0,1,2,0,2,1,0,1,0,0,2,1,2,1,
         1,0,0,2,2,1,2,0,0,0,2,1,0,1,1,2,2,0,2,0,1,2,0,2,1,1,0,0,2,1,0,0,1,
-        2};
+        2,
+        0,2,0,2,0,2,1,0,1,1,2,1,2,0,0,0,2,0,2,0,0,0,1,2,2,1,1,0,1,2,0,1,0,2};
     static_assert(UE_ARRAY_COUNT(Groups)==Highwater::ModelCount);
     return Groups[Gun(Id).Model];
 }
@@ -1317,17 +1344,21 @@ bool UFluxSave::Equip(int32 Id)
 
 void UFluxSave::Cycle(int32 Delta)
 {
+    Equipped=CycleId(Delta);
+}
+
+int32 UFluxSave::CycleId(int32 Delta) const
+{
     const int32 Count = Owned.Num();
-    if (Count == 0) return;
+    if (Count == 0) return Equipped;
     TArray<int32,TInlineAllocator<Arsenal::End>> Pinned;
     for (int32 Id:Owned) if (Roll(Id).Favorite) Pinned.Add(Id);
     if (Pinned.Num()>=2)
     {
         const int32 At=Pinned.IndexOfByKey(Equipped);
-        Equipped=At<0?Pinned[0]:Pinned[(At+Pinned.Num()+Delta%Pinned.Num())%Pinned.Num()];
-        return;
+        return At<0?Pinned[0]:Pinned[(At+Pinned.Num()+Delta%Pinned.Num())%Pinned.Num()];
     }
-    Equipped = Owned[(Owned.IndexOfByKey(Equipped) + Count + Delta % Count) % Count];
+    return Owned[(Owned.IndexOfByKey(Equipped) + Count + Delta % Count) % Count];
 }
 
 int32 UFluxSave::NextXP() const { return FluxWaymark::Cost(Level); }
@@ -1407,7 +1438,8 @@ namespace FluxProgress
                             AtelierBeat,AtelierRun,AtelierFocus,AtelierRest,AtelierRepeat,
                             AtelierChange,AtelierRise,AtelierFade,AtelierBurst,AtelierLow,
                             AtelierOpening,AtelierHit,AtelierCrit,AtelierVolley,AtelierVent,
-                            AtelierForward,AtelierBack,AtelierBrace,AtelierLand,AtelierReverse };
+                            AtelierForward,AtelierBack,AtelierBrace,AtelierLand,AtelierReverse,
+                            AtelierHitch,AtelierTack,AtelierHaul,AtelierReef,AtelierGlide,AtelierThaw,AtelierScull,AtelierCrack };
     struct FSignature { const TCHAR* Name; ETrigger First, Second; };
     constexpr FSignature Signs[] = {
         {TEXT("Fire Control"),Scoped,Precision}, {TEXT("Quick Draw"),Hip,Opener},
@@ -1909,8 +1941,10 @@ namespace FluxProgress
         TEXT("on repeat hit"),TEXT("on target swap"),TEXT("after hip hit"),TEXT("after aimed hit"),
         TEXT("on burst end"),TEXT("at mag end"),TEXT("on full mag"),TEXT("on hit chain"),
         TEXT("after a crit"),TEXT("after pellet fan"),TEXT("on vent"),TEXT("on advance"),
-        TEXT("on retreat"),TEXT("when braced"),TEXT("after landing"),TEXT("after reversing")};
-    static_assert(UE_ARRAY_COUNT(Targets)==AtelierReverse+1);
+        TEXT("on retreat"),TEXT("when braced"),TEXT("after landing"),TEXT("after reversing"),
+        TEXT("after braking"),TEXT("on diagonal"),TEXT("on return"),TEXT("on aimed strafe"),
+        TEXT("on air strafe"),TEXT("after unscoping"),TEXT("on double swap"),TEXT("leaving brace")};
+    static_assert(UE_ARRAY_COUNT(Targets)==AtelierCrack+1);
     int32 Percent(ETrigger Trigger,int32 Tier,bool Secondary)
     {
         if (Secondary && Tier<2) return 0;
@@ -2065,28 +2099,18 @@ float FFluxOffense::HitBonus(bool Crit,bool Boss,bool Stunned,float TargetHP,flo
                      Ammo==Mag-1,Ammo*4<Mag,Ammo*2<Mag,Range>=900&&Range<=1600,Ammo*2>=Mag,
                      TargetHP<.6f,Ammo==0||Ammo==Mag-1,Range>2500,Range<600,
                      Ammo*3>=2*Mag,Ammo*3<2*Mag && Ammo*3>=Mag,
-                     Ammo<Mag && (Mag-Ammo)%3==0,Range>=600 && Range<=1500,Ammo*3<Mag,Stunned && Range<1000,
-                     // The firing path confirms an actual technique per contact. A signature can
-                     // reference only its own weapon's condition. A generic hit never qualifies.
-                     Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique,Technique,
-                     Technique,Technique,Technique,Technique,Technique};
-    static_assert(UE_ARRAY_COUNT(On)==UE_ARRAY_COUNT(FluxProgress::Targets));
-    const bool Linked=Tier>=2 && On[Sign.First] && On[Sign.Second];
+                     Ammo<Mag && (Mag-Ammo)%3==0,Range>=600 && Range<=1500,Ammo*3<Mag,Stunned && Range<1000};
+    // Each technique trigger after the common conditions uses the actual
+    // firing path's per-contact result. Only inspect this gun's two triggers.
+    static_assert(UE_ARRAY_COUNT(On)==FluxProgress::Pierced);
+    const auto Active=[&](FluxProgress::ETrigger Trigger)
+    {
+        return Trigger<FluxProgress::Pierced?On[Trigger]:Technique;
+    };
+    const bool FirstOn=Active(Sign.First),SecondOn=Active(Sign.Second);
+    const bool Linked=Tier>=2 && FirstOn && SecondOn;
     if(LinkedOut)*LinkedOut=Linked;
-    const int32 Percent=(On[Sign.First]?First:0)+
-                        (On[Sign.Second]?Second:0)+
-                        (Linked && LinkTuned?18:0);
+    const int32 Percent=(FirstOn?First:0)+(SecondOn?Second:0)+(Linked && LinkTuned?18:0);
     const float Chip=(ChipB==1 && Crit?.08f:ChipB==2 && Boss?.10f:ChipB==3 && Stunned?.12f:0.f)*RankB;
     float Advanced=(Boss?S.BossBonus:0)+(Range<900?S.NearBonus:Range>1600?S.FarBonus:0)+
                    (TargetHP>.8f?S.FreshBonus:0)+(Aim>=.5f?S.AimBonus:S.HipBonus);
@@ -2427,7 +2451,10 @@ int32 UFluxSave::RollLoot(bool Elite,VaultTrail::ESource Source,int32 BossFloor)
         if(Missing==INDEX_NONE)Missing=FirstMissing(Archipelago::First,Archipelago::End,Archipelago::Variants);
         constexpr int32 BreakAt=Arsenal::First+Arsenal::Wide;
         if(Missing==INDEX_NONE)Missing=FirstMissing(Arsenal::First,BreakAt,9);
-        if(Missing==INDEX_NONE)Missing=FirstMissing(BreakAt,Arsenal::End,8);
+        if(Missing==INDEX_NONE)Missing=FirstMissing(BreakAt,Arsenal::Tide,8);
+        constexpr int32 TideBreak=Arsenal::Tide+Arsenal::TideRows*9;
+        if(Missing==INDEX_NONE)Missing=FirstMissing(Arsenal::Tide,TideBreak,9);
+        if(Missing==INDEX_NONE)Missing=FirstMissing(TideBreak,Arsenal::End,8);
         if(Missing!=INDEX_NONE)Pick=Missing;
     }
     // Prefer a new mechanism from the drawn atelier. The older family

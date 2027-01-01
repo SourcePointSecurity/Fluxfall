@@ -50,5 +50,5 @@ int main(){
    VERIFY(Captures==Plan::Frames&&Confirmations>0);
   }
  }
- std::printf("GearRehearsal PASS %d checks. 75 clips at 24, 30, 36, 60 and 120 Hz.\n",Count);
+ std::printf("GearRehearsal PASS %d checks. %d clips at 24, 30, 36, 60 and 120 Hz.\n",Count,Plan::Count);
 }

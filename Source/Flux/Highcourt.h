@@ -15,6 +15,7 @@ struct FFight
     FStencil Mark;
     FVector Aim=FVector::ZeroVector,Origin=FVector::ZeroVector;
     FVector Forward=FVector::ForwardVector,Side=FVector::RightVector;
+    FTransform Plane=FTransform::Identity;
     TWeakObjectPtr<UProceduralMeshComponent> Paint;
     TWeakObjectPtr<UMaterialInstanceDynamic> Ink;
     TWeakObjectPtr<UMaterialInstanceDynamic> Bed;
@@ -22,14 +23,18 @@ struct FFight
     float Flash=0,Trail=0,TurnTime=0,Engaged=0;
     int Obstructed=0,Missed=0,Opened=0,Impacts=0,Draws=0,Parts=0;
     bool Inside(FVector Here)const;
+    void Frame();
 };
 int Select(const AField& F);
+int SelectFor(const AField& F,int Host);
 FString Title(int Id);
 FString Name(const AField& F);
 FString Name(const FHostile& B);
 FString Counter(int Id);
 const TCHAR* Call(EStrike Strike);
 FString Instruction(const FHostile& B);
+FString LiveReply(const FClock& S,double Radial,double Along,double Across,bool Inside,float DashCD,float Evade);
+FString Coach(const FHostile& B,const AField& F);
 bool Exclusive(const FHostile& B);
 float Meter(const FHostile& B);
 FLinearColor Tone(int Id);

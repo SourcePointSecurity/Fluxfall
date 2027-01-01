@@ -7,9 +7,9 @@ const spent=v=>rank(v,0)+rank(v,1)+rank(v,2);
 const dots=(count,filled)=>Array.from({length:count},(_,i)=>'<i'+(i<filled?' class="on"':'')+'></i>').join('');
 const pct=n=>(n/10).toFixed(1)+'%';
 const cycle=(v,add,n)=>(v+add+n)%n;
-const band=id=>id%128>=112;
-const label=id=>band(id)?D.bands[(id>=128?16:0)+id%128-112]:D.series[D.items[id][0]];
-const cape=id=>id>=224&&id<232? id-224:-1;
+const band=id=>D.list[14].includes(id);
+const label=id=>band(id)?D.bands[D.list[14].indexOf(id)]:D.series[D.items[id][0]];
+const cape=id=>Math.max(-1,D.list[12].indexOf(id)-8);
 const piece=(id,tier=0,level=0,tree=0,paint=0)=>({id,paint,tier,tree,level});
 const copy=bag=>({hero:bag.hero,slots:bag.slots.map(q=>q?{...q}:null),mantle:bag.mantle||0,move:bag.move||0});
 const message=(s,alert=false)=>{$('message').textContent=s;$('message').classList.toggle('alert',alert)};
@@ -33,7 +33,7 @@ function benefits(slots){
  return {worn,pieces,bonus:pieces.map(n=>n>=6?2:n>=3?1:0),stats:values.map((n,i)=>Math.min(n,D.cap[i]))};
 }
 // A compact standalone code for the planner. Never passed to the game.
-const packed=p=>p?((p.id%128)+1)|((p.id>=128?1:0)<<25)|(p.paint<<8)|(p.tree<<12)|(p.tier<<18)|(p.level<<21):0;
+const packed=p=>p?((p.id%128)+1)|(Math.floor(p.id/128)<<25)|(p.paint<<8)|(p.tree<<12)|(p.tier<<18)|(p.level<<21):0;
 function encode(bag){
  const values=[bag.hero,...bag.slots.map(packed)],extended=bag.mantle||bag.move;
  if(extended)values.push(bag.mantle||0,bag.move||0);
@@ -41,7 +41,7 @@ function encode(bag){
 }
 function decode(input){
  const raw=input.trim().toLowerCase();
- if(!/^ap1(-[a-z0-9]{1,5}){25}$/.test(raw)&&!/^ap2(-[a-z0-9]{1,5}){27}$/.test(raw))return null;
+ if(!/^ap1(-[a-z0-9]{1,6}){25}$/.test(raw)&&!/^ap2(-[a-z0-9]{1,6}){27}$/.test(raw))return null;
  const [hero,...fields]=raw.slice(4).split('-').map(v=>parseInt(v,36));
  if(hero>=D.heroes.length)return null;
  const [mantle=0,move=0]=fields.splice(24);
@@ -49,7 +49,7 @@ function decode(input){
  const used=new Set(),slots=[];
  for(const [n,v] of fields.entries()){
   if(!v){slots.push(null);continue}
-  const id=(v&255)-1+((v>>25)&1)*128,tier=(v>>18)&7,level=(v>>21)&15,tree=(v>>12)&63,paint=(v>>8)&15;
+  const id=(v&255)-1+((v>>25)&3)*128,tier=(v>>18)&7,level=(v>>21)&15,tree=(v>>12)&63,paint=(v>>8)&15;
   if(!D.list[n].includes(id)||used.has(id)||tier>=6||level>=12||paint>=9||spent(tree)>D.budget[level])return null;
   used.add(id);slots.push(piece(id,tier,level,tree,paint));
  }
@@ -65,12 +65,18 @@ function sample(name,hero=0){
   const [a,b,c,paint,tree]={
    guard:[0,1,4,6,3|(2<<4)],
    caster:[2,5,7,7,2|(3<<2)],
-   rifle:[3,4,0,5,2|(3<<4)]
+   rifle:[3,4,0,5,2|(3<<4)],
+   surf:[16,17,19,3,2|(3<<4)],
+   rescue:[19,18,16,4,3|(2<<2)]
   }[name];
   [a,b,c,a,a,a,b,b,c,b,c,b,a,b].forEach((cut,i)=>{
-   slots[i]=piece(i*8+cut,i%4===0?4:3,9,tree,[1,2,6,8,10].includes(i)?1:paint);
+   slots[i]=piece(D.list[i][cut],i%4===0?4:3,9,tree,[1,2,6,8,10].includes(i)?1:paint);
   });
-  [a,b,c,a+8,b+8,c+8].forEach((cut,i)=>slots[[15,16,17,20,21,22][i]]=piece(112+cut,3,9,tree));
+  [a,b,c].forEach((cut,i)=>{
+   const pair=D.list[14].filter(id=>D.items[id][0]===cut);
+   slots[15+i]=piece(pair[0],3,9,tree);
+   slots[20+i]=piece(pair[1],3,9,tree);
+  });
  }
  return {hero,slots,mantle:0,move:0};
 }
@@ -162,8 +168,7 @@ function adjust(i,step=0){
 function match(set){
  mantleOpen=false;
  if(locationIndex<14)return selectItem(D.list[locationIndex][set]);
- const id=D.list[locationIndex][(set>=8?16:0)+set%8];
- const choice=[id,id+8].find(q=>find(q)<0||find(q)===locationIndex);
+ const choice=D.list[locationIndex].find(q=>D.items[q][0]===set&&(find(q)<0||find(q)===locationIndex));
  if(choice===undefined)return message('Both '+D.series[set]+' bands are worn. Select one by name to move it.',true);
  selectItem(choice);
 }

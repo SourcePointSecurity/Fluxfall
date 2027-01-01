@@ -38,4 +38,3 @@ Once a sequence is full and your ability is ready, your character briefly raises
 ## Development
 
 [See the release effects, specialist gloves and sight pictures](../Albums/Lens.md)
-

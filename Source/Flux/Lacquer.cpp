@@ -18,7 +18,7 @@ static bool Enabled()
 static bool Accept(const FString& Name)
 {
     if(OperatorModels::Has(OperatorModels::ModelId(Name)))return true;
-    if(Name.StartsWith(TEXT("skystep_"))||Name.StartsWith(TEXT("deck_"))||Name.StartsWith(TEXT("plate"))||Name.StartsWith(TEXT("calling"))||
+    if(Name.StartsWith(TEXT("docklight_"))||Name.StartsWith(TEXT("skystep_"))||Name.StartsWith(TEXT("deck_"))||Name.StartsWith(TEXT("plate"))||Name.StartsWith(TEXT("calling"))||
        Name.StartsWith(TEXT("echo_"))||Name.StartsWith(TEXT("ferris_"))||
        Name.StartsWith(TEXT("kora_"))||Name.StartsWith(TEXT("vale_"))||
        Name.StartsWith(TEXT("rill_"))||Name.StartsWith(TEXT("orris_"))||
@@ -29,7 +29,7 @@ static bool Accept(const FString& Name)
     return Name.Contains(TEXT("_near_")) &&
         (Name.StartsWith(TEXT("sight_"))||Name.StartsWith(TEXT("batt_"))||Name.StartsWith(TEXT("slip_")));
 }
-static FVector Coating(FColor Swatch)
+FVector Coating(FColor Swatch)
 {
     // roughness, fraction of bare metal, fraction of elastomer
     int High=FMath::Max3<int>(Swatch.R,Swatch.G,Swatch.B);

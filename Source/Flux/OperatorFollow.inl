@@ -25,3 +25,15 @@
  {{F::Fan,G::Rack},{F::Cross,G::Haste}}, // Jada
  {{F::Needle,G::Haste},{F::Spark,G::Mana}}, // Voss
  {{F::Ring,G::Heat},{F::Burst,G::Mana}}, // Myra
+ {{F::Fan,G::Guard},{F::Line,G::Frost}}, // Aris
+ {{F::Push,G::Guard},{F::Ring,G::Stagger}}, // Beck
+ {{F::Spark,G::Mend},{F::Burst,G::Frost}}, // Ceto
+ {{F::Cross,G::Heat},{F::Needle,G::Frost}}, // Dian
+ {{F::Pull,G::Heat},{F::Push,G::Mana}}, // Enzo
+ {{F::Ring,G::Haste},{F::Spark,G::Guard}}, // Faye
+ {{F::Burst,G::Rack},{F::Fan,G::Mend}}, // Goro
+ {{F::Push,G::Expose},{F::Ring,G::Rack}}, // Hali
+ {{F::Spark,G::Stagger},{F::Needle,G::Rack}}, // Ivar
+ {{F::Pull,G::Haste},{F::Line,G::Mend}}, // Lumi
+ {{F::Burst,G::Haste},{F::Pull,G::Rack}}, // Pax
+ {{F::Cross,G::Mana},{F::Pull,G::Expose}}, // Yara

@@ -24,6 +24,7 @@ namespace FluxAspects
  };
  inline constexpr FRule Book[]={
 #include "VocationAspects.inl"
+#include "VocationSeasAspects.inl"
  };
  inline constexpr FRule Empty{};
  static_assert(sizeof(Book)/sizeof(*Book)==C::Count-C::Original);
@@ -32,6 +33,7 @@ namespace FluxAspects
  constexpr bool NeedsPet(int Id){return Rule(Id).First==W::Assist||Rule(Id).Then==W::Assist;}
  constexpr int Cue(int Id,int Event){
   if(!C::Valid(Id)||Event<0||Event>3)return -1;
+  if(Id>=C::Helmsman)return 3000+(Id-C::Helmsman)*4+Event;
   if(C::Extended(Id))return 1804+(Id-C::Original)*4+Event;
   return Event==0?1223+Id:Event==3?1246+Id:-1;
  }
@@ -69,7 +71,7 @@ namespace FluxAspects
   }
   for(const auto& Item:Layout)if(Item.Beats<1||Item.Beats>5||Item.MaxHits<1||Item.MaxHits>6||
      Item.Power<=0||Item.Power>.8f||Item.Gap<=.1f||Item.Gap*(Item.Beats-1)>=1.f)return false;
-  return Cue(C::Original,0)==1804&&Cue(C::Count-1,3)==2095;
+  return Cue(C::Original,0)==1804&&Cue(C::Shipwright,3)==2095&&Cue(C::Helmsman,0)==3000&&Cue(C::Count-1,3)==3095;
  }
  static_assert(Catalogue());
  enum class EAnswer:int {None,Prime,Release};

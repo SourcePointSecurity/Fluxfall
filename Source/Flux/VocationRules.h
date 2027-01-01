@@ -16,8 +16,10 @@ namespace FluxClasses
    Falconer,Kennelmaster,Reefcaller,Nestwarden,Swarmwright,Beastbinder,Sailmaker,
    Stormwing,Firetail,Veilkeeper,Sunweaver,Tailwind,Apothecary,Chaplain,
    Alchemist,Oracle,Runesmith,Dreamcaller,Cartographer,Machinist,Bombsmith,
-   Automaton,Clockmaker,Shipwright,Count };
- constexpr int Original=Demolitionist+1,PageSize=24,Pages=4;
+   Automaton,Clockmaker,Shipwright,
+#include "VocationSeasClasses.inl"
+   Count };
+ constexpr int Original=Demolitionist+1,PageSize=24,Pages=5;
  static_assert(Original==23&&Count==PageSize*Pages);
  constexpr bool Extended(int Id){return Id>=Original&&Id<Count;}
  constexpr int Bases=3,Cols=3,Rows=6,Nodes=Rows*Cols,Budget=20,MaxRank=2;
@@ -124,7 +126,8 @@ namespace FluxClasses
   {"Bombsmith","Cluster fuse","Blast traps","Scatter mines. Shoot and trigger Nova for an electric barricade.",Gunner,0x91bbff,22,8},
   {"Automaton","Overclock","Arc machines","Reload for a turret salvo. Follow with a spell for a machine beam.",Gunner,0x7fa7ff,22,10},
   {"Clockmaker","Rewind spring","Cooldowns","Store damage in time. Reload and evade to unwind a frost spiral.",Arcanist,0x9bdbff,21,8},
-  {"Shipwright","Moving port","Water guns","Deploy a turret. Reload and strike to launch a soaking skiff.",Gunner,0x5cddcc,24,10}
+  {"Shipwright","Moving port","Water guns","Deploy a turret. Reload and strike to launch a soaking skiff.",Gunner,0x5cddcc,24,10},
+#include "VocationSeasRoster.inl"
  };
  static_assert(sizeof(Roster)/sizeof(*Roster)==Count);
  constexpr bool Valid(int Id){return Id>=0&&Id<Count;}

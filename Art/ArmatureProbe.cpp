@@ -2,6 +2,7 @@
 // Build using ArmatureProbe.cmd. No editor process or player state is required.
 #include "ArmatureMotion.h"
 #include "EdgeArtsBook.h"
+#include "EdgeArtsProof.h"
 #include "EdgeArtsMotion.h"
 #include "EdgeTabs.h"
 #include "VocationMastery.h"
@@ -101,20 +102,21 @@ void Travel(){
  for(int Id=0;Id<FluxClasses::Count;++Id){
   int Assignments=0;
   for(int I=0;I<EdgeLaw::Families;++I)Assignments+=int(FluxMastery::Edge(Id,I));
-  Verify(Assignments==3,"affinity",Id);
+  Verify(Assignments==4,"affinity",Id);
  }
  for(int I=0;I<EdgeLaw::Families;++I){
   for(int J=0;J<EdgeTabs::Columns;++J){
    const int X=EdgeTabs::X+EdgeTabs::Pitch*J+EdgeTabs::Width/2,Y=EdgeTabs::Top+EdgeTabs::Height/2;
    auto Hit=[X,Y](int A,int B,int W,int H){return X>=A&&X<A+W&&Y>=B&&Y<B+H;};
-   Verify(EdgeTabs::Pick(I,0,0,Hit)==EdgeTabs::Page(I)*12+J,"pointer",J);
+   const int J0=EdgeTabs::Page(I)*EdgeTabs::Columns+J;
+   Verify(EdgeTabs::Pick(I,0,0,Hit)==(J0<EdgeLaw::Families?J0:I),"pointer",J);
   }
   Verify(EdgeTabs::Jump(EdgeTabs::Jump(I,0,1),0,-1)==I,"page",I);
   Verify(EdgeTabs::Jump(EdgeTabs::Jump(I,1,0),-1,0)==I,"turn",I);
   if(!EdgeLaw::Mechanical(I))continue;
   int Matches=0;
-  for(int J=0;J<FluxClasses::Count;++J)Matches+=int(FluxMastery::Armature(J)==I);
-  Verify(Matches==8,"class",I);
+  for(int J=0;J<FluxClasses::Count;++J)Matches+=int(FluxMastery::Edge(J,I));
+  Verify(Matches==FluxClasses::Count/(I<EdgeLaw::Shunt?12:6),"class",I);
   const auto Path=Flight(I);
   Verify(Path.Lanes>=1&&Path.Lanes<=3&&Path.Targets<=6&&Path.Radius>0&&Path.Span()<1.1f,"travel",I);
   const int Steps=int(std::ceil(72.f*Path.Duration));
@@ -166,6 +168,11 @@ void Export(const char* Name){
 int main(int Count,char** Args){
  for(Current=First;Current<EdgeLaw::Count;++Current){Mechanics();Choices();}
  Travel();
+ EdgeArts::Audit::FTally T;
+ auto Error=EdgeArts::Audit::Exercise(T);
+ std::printf("Trials %d weapons, %d choices, %d active, %d codes, %d guards, %d angle, %d pose, %d locks.\n",
+  T.Weapons,T.Choices,T.Active,T.Codes,T.Guarded,T.Angles,T.PosesChecked,T.Locks);
+ if(Error)Verify(false,Error);
  if(Count==2)Export(Args[1]);
  std::printf("PASS %llu checks, contact drift %.8f cm, largest 1/240 swing step %.5f cm.\n",Checks,WorstContact,WorstStride);
  return 0;

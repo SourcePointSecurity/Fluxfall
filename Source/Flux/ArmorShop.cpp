@@ -20,8 +20,10 @@ namespace FluxDressing
  }
  FString Name(int Id){
   if(!A::Valid(Id))return TEXT("Empty");
-  if(A::Cape(Id)>=0)return Short(Id)+TEXT(" Cape");
-  return Short(Id)+TEXT(" ")+(A::Ring(Id)?FString(TEXT("Ring")):FString(ANSI_TO_TCHAR(A::Location[A::SlotOf(Id)])));
+  const FString Title=Short(Id);
+  if(A::Cape(Id)>=0)return Title+TEXT(" Cape");
+  if(A::Ring(Id))return Title.EndsWith(TEXT(" ring"))?Title:Title+TEXT(" Ring");
+  return Title+TEXT(" ")+FString(ANSI_TO_TCHAR(A::Location[A::SlotOf(Id)]));
  }
  FFieldSuit::FKit Figure(const UFluxSave& P,int32 Slot,int32 Id,int32 Tint,int32 Code){
   FFieldSuit::FKit Kit;Kit.Hero=P.Hero;
@@ -179,6 +181,7 @@ void FArmorShop::Input(AField& F,APlayerController& PC,bool Accept,float Dt)
      F.HP=FMath::Clamp(Fraction,0.f,1.f)*P.MaxHP();
      if(F.Reload>0)F.Reload*=P.ReloadTime()/Reload;
      Keep(F,FString::Printf(TEXT("%s    /    %d Alloy spent"),ANSI_TO_TCHAR(A::Grade[G.Tier(Item)]),Ask));
+     if(Item>=A::Prior)FluxSoundAtGain(F.GetWorld(),A::Sound(A::Set(Item),3),.31f);
     }
    }
   }
@@ -285,9 +288,9 @@ void FArmorShop::Input(AField& F,APlayerController& PC,bool Accept,float Dt)
   for(int I=0;I<(Hand?A::Fingers:A::Body);++I)
    if(Click(35,141+I*(Hand?43:31),275,Hand?41:30))Next=I+(Hand?A::Body:0);
   int Cut=Choice;
-  const int Page=Count/2,First=Choice/Page*Page;
+  const int Page=A::PageSize(Slot,Choice),First=A::PageStart(Slot,Choice);
   const bool Paging=Click(1100,102,120,30)||Key(EKeys::P);
-  if(Paging)Cut=(Choice+Page)%Count;
+  if(Paging)Cut=A::NextPage(Slot,Choice);
   else if(DX)Cut=(Choice+Count+DX)%Count;
   else if(M.Over(822,184,406,150)){
    const int TurnPage=int(Key(EKeys::MouseScrollDown))-int(Key(EKeys::MouseScrollUp));

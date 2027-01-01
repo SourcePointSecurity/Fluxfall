@@ -2,7 +2,7 @@
 
 **Start with a Catspaw and two targets.** In the [Practice Range](RangeHouse.md), choose the loan kit and **Cluster**. Land a shot on the center plate. Watch for **SWITCH FOE**, then shoot the plate on the right. Swing back to center for another surge. Aim with **LT** or **right mouse** and fire with **RT** or **left mouse**.
 
-![Six Archipelago weapons](../Images/121/Archipelago.png)
+![Six Archipelago weapons](../Images/130/Archipelago.png)
 
 ## Choose a weapon
 

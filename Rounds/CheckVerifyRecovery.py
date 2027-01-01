@@ -95,7 +95,7 @@ class Recovery(unittest.TestCase):
             gpu='-SyntheticGPU' in flags
             mode='-windowed -ResX=1280 -ResY=720 -NoVSync -FluxPace=60' if gpu else '-NullRHI'
             if case!='SoundMixCheck':mode+=' -NoSound'
-            command=f'-Multiprocess -NoGamepad -DisablePlugins=XInputDevice {mode} -NoLiveCoding -unattended -NoSplash -abslog={log} {flags}'
+            command=f'-Multiprocess -NoGamepad -DisablePlugins=XInputDevice -ini:EditorPerProjectUserSettings:[/Script/ModelContextProtocol.ModelContextProtocolSettings]:bAutoStartServer=False {mode} -NoLiveCoding -unattended -NoSplash -abslog={log} {flags}'
             if gpu:command+=' -graphicsadapter=1'
             if isolated:command+=' -UserDir='+self.logs.as_posix()+'/Logic/'+'b'*32+'/ -NoP4'
             if case=='ExitReplayCheck':command+=' -MultiprocessSaveConfig'
@@ -105,7 +105,7 @@ class Recovery(unittest.TestCase):
         return subprocess.CompletedProcess(args,0,token.encode()+base64.b64encode(line.encode())+b'\r\n',b'')
 
     def launch(self):
-        output=io.StringIO()
+        self.output=output=io.StringIO()
         with mock.patch.object(v.subprocess,'run',side_effect=self.fake),contextlib.redirect_stdout(output):
             v.checkpointed(self.root,str(self.ps),self.names,self.groups,self.ledger)
         text=output.getvalue()
@@ -113,6 +113,83 @@ class Recovery(unittest.TestCase):
         self.assertIn(LINE,text)
         self.assertRegex(text,r'Completed 6 checks and 9 fresh reports in [\d.]+ s')
         return text
+
+    def fail_trial(self,proc,name,exit_one=False):
+        log=self.logs/(name+'.log')
+        token=proc.stdout[:32]
+        body=log.read_text(encoding='utf-8').replace('synthetic ready','LogTemp: Error: synthetic FAILED aim')
+        log.write_text(body+'LogExit: Exiting.\n',encoding='utf-8')
+        why='Unreal exited with 1. See ' if exit_one else 'Missing result synthetic ready in '
+        message=name+' failed. '+why+str(log)
+        return subprocess.CompletedProcess(proc.args,23,token+b'!'+base64.b64encode(message.encode())+b'\r\n',b'')
+
+    def test_failed_trials_continue_and_retry_only_missing(self):
+        original=self.fake
+        def worker(*args,**kwargs):
+            proc=original(*args,**kwargs)
+            name=re.search(r"-Only @\('(\w+)'\)",proc.args[-1])[1]
+            if name in ('LiveCheck','TinyCheck'):return self.fail_trial(proc,name,name=='TinyCheck')
+            if name in ('SoundMixCheck','ExitReplayCheck'):
+                previous='LiveCheck' if name=='SoundMixCheck' else 'TinyCheck'
+                self.assertIn(previous+' failed.',self.output.getvalue())
+            return proc
+        with mock.patch.object(self,'fake',side_effect=worker),mock.patch.object(v,'machine_cap',return_value=2):
+            with self.assertRaisesRegex(SystemExit,'LiveCheck, TinyCheck'):self.launch()
+        self.assertCountEqual(self.calls,self.names)
+        text=self.output.getvalue()
+        self.assertEqual(text.count('synthetic FAILED aim'),2)
+        self.assertNotIn('Completed ',text)
+        self.assertNotRegex(text,r'(LiveCheck|TinyCheck) passed')
+        markers={p:p.read_bytes() for p in self.ledger.glob('*.pass.json')}
+        self.assertCountEqual([p.name for p in markers],[n+'.pass.json' for n in self.names if n not in ('LiveCheck','TinyCheck')])
+        self.calls.clear()
+        self.assertIn('Resumed 4 of 6',self.launch())
+        self.assertCountEqual(self.calls,['LiveCheck','TinyCheck'])
+        for p,before in markers.items():self.assertEqual(before,p.read_bytes())
+
+    def test_worker_faults_never_become_trial_verdicts(self):
+        original=self.fake
+        for fault in ('precheck','stderr','ticket','missing','stale','command','fatal','success','script','exit'):
+            with self.subTest(fault=fault):
+                self.calls.clear()
+                def worker(*args,**kwargs):
+                    proc=original(*args,**kwargs)
+                    name=self.calls[-1]
+                    if name=='AutomationCheck' and fault!='precheck':return proc
+                    log=self.logs/(name+'.log')
+                    body=log.read_bytes()
+                    bad=self.fail_trial(proc,name)
+                    if fault=='stderr':bad.stderr=b'unexpected'
+                    if fault=='ticket':bad.stdout=b'bad'+bad.stdout
+                    if fault=='missing':log.unlink()
+                    if fault=='stale':os.utime(log,ns=(1_000_000_000,1_000_000_000))
+                    if fault=='command':log.write_bytes(log.read_bytes().replace(b'QA-CL-321',b'QA-CL-123'))
+                    if fault=='fatal':log.write_bytes(log.read_bytes()+b'Fatal error: invalid state\n')
+                    if fault=='success':log.write_bytes(body)
+                    if fault=='script':bad.stdout=bad.stdout[:33]+base64.b64encode(b'LiveCheck failed. Could not launch.')
+                    if fault=='exit':bad.returncode=1
+                    return bad
+                with mock.patch.object(self,'fake',side_effect=worker):
+                    with self.assertRaises((ValueError,OSError)):self.launch()
+                self.assertNotIn('SoundMixCheck',self.calls)
+                self.assertFalse((self.ledger/'LiveCheck.pass.json').exists())
+
+    def test_failed_trial_does_not_bypass_final_proof(self):
+        original=self.fake
+        for changed in ('log','inputs'):
+            with self.subTest(changed=changed):
+                self.calls.clear()
+                def worker(*args,**kwargs):
+                    proc=original(*args,**kwargs)
+                    if self.calls[-1]=='LiveCheck':
+                        path=self.logs/'AutomationCheck.log' if changed=='log' else self.root/'Source/fixture'
+                        path.write_bytes(path.read_bytes()+b'\n')
+                        return self.fail_trial(proc,'LiveCheck')
+                    return proc
+                with mock.patch.object(self,'fake',side_effect=worker):
+                    with self.assertRaises(ValueError):self.launch()
+                self.assertIn('LiveCheck failed.',self.output.getvalue())
+                self.assertNotIn('Completed ',self.output.getvalue())
 
     def test_restart(self):
         self.stop=2
@@ -266,5 +343,22 @@ class Recovery(unittest.TestCase):
                                 capture_output=True,creationflags=subprocess.CREATE_NO_WINDOW)
             if ok:self.assertEqual(v.original('LiveCheck','salt',proc),'LiveCheck passed')
             else:self.assertNotEqual(proc.returncode,0)
+
+    def test_typed_failure(self):
+        # Simulate the warning and terminal throw in Verify.ps1, without running that script.
+        ps=shutil.which('pwsh') or shutil.which('powershell')
+        for extra,case in [('', 'LiveCheck'),("'unexpected'; ", 'LiveCheck'),('', 'TinyCheck')]:
+            block=extra+"Write-Warning 'LiveCheck failed. Missing result fake'; throw 'Unreal checks failed on "+case+"'"
+            cmd=v.invocation('LiveCheck',False,'salt').replace(r"& .\Verify.ps1 -Only @('LiveCheck')",'& { '+block+' }')
+            self.assertNotIn('Verify.ps1',cmd)
+            proc=subprocess.run([ps,'-NoProfile','-NonInteractive','-Command',cmd],cwd=self.root,
+                                capture_output=True,creationflags=subprocess.CREATE_NO_WINDOW)
+            if extra or case!='LiveCheck':
+                self.assertNotIn(proc.returncode,(0,23))
+            else:
+                self.assertEqual(proc.returncode,23,proc.stderr)
+                self.assertFalse(proc.stderr)
+                self.assertEqual(proc.stdout.strip(),b'salt!'+base64.b64encode(b'LiveCheck failed. Missing result fake'))
+            with self.assertRaises(ValueError):v.original('LiveCheck','salt',proc)
 
 if __name__=='__main__':unittest.main()

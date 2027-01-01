@@ -2,6 +2,9 @@
 #include "BlastCue.h"
 #if !UE_BUILD_SHIPPING
 #include "Wildhunt.h"
+#include "TitanBeam.h"
+#include "Highcourt.h"
+#include "PetBond.h"
 #include "Tactics.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/World.h"
@@ -22,7 +25,7 @@ void FluxHarborRun(AField& F,APlayerController& PC,float Previous)
   float Arrival=0,Contact=0,Seen=0;
   int Crossed=0,Guardians=0,Defences=0,DownAtStart=0;
   int EntryKills=0,EntryShots=0,EntryAlloy=0;
-  int Champions=0;
+  int Champions=0,LensFrames=0,LateDodges=0;
   bool Between=false;
   int ClassId=-1,Leaps=0,Evades=0,Shift=0,Attempts=0,PowerAttempts=0;
   float LastLeap=-5,Blocked=0,Detour=0;
@@ -38,6 +41,7 @@ void FluxHarborRun(AField& F,APlayerController& PC,float Previous)
   Run.Ended=true;
   const auto& C=F.EnemyMotion;
   UE_LOG(LogTemp,Display,TEXT("HarborRun loadout officers=%d signals=%d interrupted=%d defeated=%d armor=%d parts=%d"),C.Officers,C.Signals,C.Broken,C.Defeated,F.Ward.Kit.Rolls,F.BenchFX.Finds);
+  if(Run.ClassId>=0)UE_LOG(LogTemp,Display,TEXT("HarborRun prompts bracketFrames=%d lateDodges=%d"),Run.LensFrames,Run.LateDodges);
   F.TrialFail|=!OK;
   UE_LOG(LogTemp,Display,TEXT("HarborRun complete %s %s route=%d time=%.2f wave=%d rounds=%d boss=%d kills=%d level=%d xp=%d hp=%.1f guns=%d pet=%d contacts=%d answers=%d marks=%d shelter=%d surge=%d shots=%d deaths=%d"),
    OK?TEXT("PASS"):TEXT("FAIL"),Why,Run.Route,T-Run.Start,P.Wave,Run.Wave,int(Run.Boss),P.Kills,P.Level,P.XP,F.HP,P.Owned.Num(),P.PetSlot,F.Pets.Contacts,F.Pets.Answers,Run.Charges,Run.Guard,Run.Strikes,Run.Shots,Run.Deaths);
@@ -68,17 +72,26 @@ void FluxHarborRun(AField& F,APlayerController& PC,float Previous)
   }
  }
  const bool Tour=Run.ClassId>=0,PadActions=Tour&&Run.Shift>0;
- const int Hero=Tour?(Run.ClassId+7*Run.Shift)%Crew::Count:0;
+ const bool Coastal=Run.Route==FluxJourney::Lifeline||Run.Route==FluxJourney::Outlands;
+ if(Coastal&&(!Tour||Run.Shift||Isles)){Stop(false,TEXT("invalid coastal route"));return;}
+ // The route and button repeat every nine classes. Rotate within the
+ // same column even when the last row of operators is incomplete.
+ const int PilotIndex=Tour?Run.ClassId%Crew::Count:0;
+ const int PilotColumn=PilotIndex%9;
+ const int PilotRows=1+(Crew::Count-1-PilotColumn)/9;
+ const int Hero=PilotColumn+9*((PilotIndex/9+Run.Shift)%PilotRows);
  const int Lane=Tour?(Run.ClassId+Run.Shift)%3:0;
  const float Launch=Tour?14.6f:2.47f;
  if(T<Launch+(Isles?2.10f:1.33f)){
-  if(Run.Route>=1)Tap(EKeys::Gamepad_DPad_Right,.43f);
+  if(Coastal)Tap(EKeys::Gamepad_DPad_Left,.43f);
+  else if(Run.Route>=1)Tap(EKeys::Gamepad_DPad_Right,.43f);
+  if(Run.Route==FluxJourney::Lifeline)Tap(EKeys::Gamepad_DPad_Left,.73f);
   if(Run.Route==2)Tap(EKeys::Gamepad_DPad_Right,.73f);
   Tap(EKeys::Gamepad_FaceButton_Bottom,1.f);
   Tap(EKeys::Gamepad_DPad_Right,1.32f);
   Tap(EKeys::Gamepad_FaceButton_Bottom,1.6f);
   if(At(2.16f)){
-   if(F.GateEnabled||F.Ready||P.ProfileSlot!=1||P.JourneyId!=Run.Route||P.PetSlot!=3+Run.Route||
+   if(F.GateEnabled||F.Ready||P.ProfileSlot!=1||P.JourneyId!=Run.Route||P.PetSlot!=FieldPet::Starter(Run.Route)||
       P.Level!=1||P.Kills||P.XP||P.Owned.Num()!=2){Stop(false,TEXT("draft"));return;}
    Shot(TEXT("Deck"));
   }
@@ -87,7 +100,9 @@ void FluxHarborRun(AField& F,APlayerController& PC,float Previous)
    // Timings are independent of class and operator so all taps have time
    // to return to neutral before the next menu samples the controller.
    const int PilotTurn=Hero>Crew::Count/2?Hero-Crew::Count:Hero;
-   for(int I=0;I<FMath::Abs(PilotTurn);++I)Tap(PilotTurn<0?EKeys::Gamepad_DPad_Left:EKeys::Gamepad_DPad_Right,2.3f+.17f*I);
+   // Thirty full taps fit before class selection, including a neutral
+   // sample after every 85 ms hold at the replay's 30 Hz frame rate.
+   for(int I=0;I<FMath::Abs(PilotTurn);++I)Tap(PilotTurn<0?EKeys::Gamepad_DPad_Left:EKeys::Gamepad_DPad_Right,2.3f+.135f*I);
    if(At(6.62f)&&F.Deck.Selected!=Hero){Stop(false,TEXT("operator pick"));return;}
    Tap(EKeys::Gamepad_Special_Right,6.85f);
    // Turn the actual title pages, then take the shorter bumper path.
@@ -116,6 +131,19 @@ void FluxHarborRun(AField& F,APlayerController& PC,float Previous)
    }
   }else if(Run.Route==1)Tap(EKeys::Gamepad_FaceButton_Bottom,Launch+.52f);
   if(At(Launch+.98f))Shot(TEXT("Arrival"));
+  return;
+ }
+ if(Coastal)
+ {
+  if(T<16.f)return;
+  if(F.GateEnabled||P.JourneyId!=Run.Route||P.ProfileSlot!=1||P.Hero!=Hero||P.Calling()!=Run.ClassId||
+     FluxClasses::Rank(P.CallingBuild(),Lane)!=1){Stop(false,TEXT("coastal deployment"));return;}
+  if(Run.Route==FluxJourney::Lifeline)
+  {
+   extern void FluxLifelineTour(AField&,APlayerController&,float);
+   FluxLifelineTour(F,PC,Previous);
+  }
+  else F.Outlands.Trial(F,PC,Previous);
   return;
  }
  if(!F.Ready||F.Menu||F.Trek.Pending||F.GateEnabled||!F.Opening.Siege.Enabled||P.JourneyId!=Run.Route||P.ProfileSlot!=1){
@@ -261,6 +289,15 @@ void FluxHarborRun(AField& F,APlayerController& PC,float Previous)
   Near+=D<900;
   const double Score=D*(Bot.Principal()&&D>600?.73:1.);
   if(Score>=Priority||D>10000)continue;
+  // Use only the bracket an operator can see. Never aim through an
+  // intervening wall, outside sight range or during a Warden cast.
+  if(Tour&&Bot.Principal()&&!Highcourt::Exclusive(Bot)&&TitanBeam::Active(Bot)){
+   const auto Lamp=TitanBeam::Lens(Bot,TitanBeam::Side(Bot.Pattern));
+   if(TitanBeam::Reachable(FVector::DistSquared(Eye,Lamp))&&
+      !F.GetWorld()->LineTraceTestByChannel(Eye,Lamp,ECC_Visibility,FCollisionQueryParams(NAME_None,false,&F))){
+    Priority=Score;Target=I;Range=D;Aim=Lamp;++Run.LensFrames;continue;
+   }
+  }
   for(int Slot:{3,2,1}){
    const auto Point=Slot==3&&Bot.Boss()?Wildhunt::Aim(Bot):Wildhunt::Sample(Bot,Slot).Center;
    if(F.GetWorld()->LineTraceTestByChannel(Eye,Point,ECC_Visibility,FCollisionQueryParams(NAME_None,false,&F)))continue;
@@ -385,6 +422,14 @@ void FluxHarborRun(AField& F,APlayerController& PC,float Previous)
    }
   }
   if(Boss&&(F.Bots[Target].Dash>0&&Range<615))Escape=true;
+  if(Boss&&F.Bots[Target].Diadem){
+   const auto& Cast=F.Bots[Target].Diadem->Run;
+   // React after the DODGE NOW cue, with the normal input and cooldown.
+   if(Cast.Live()&&Highcourt::Valid(Cast.Id)&&Highcourt::Cards[Cast.Id].Answer==Highcourt::EBreak::Veil&&
+      Cast.Left>0.f&&Cast.Left<Highcourt::Reply::Late-.14f&&F.DashCD<=0&&F.Evade<=0&&!Jump){
+    Escape=true;++Run.LateDodges;
+   }
+  }
  }
  if(Tour){
   if(Jump){Run.LastLeap=T;++Run.Leaps;}

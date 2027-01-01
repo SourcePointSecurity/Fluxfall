@@ -12,7 +12,7 @@ DIR=Path(__file__).resolve().parent
 ROOT=DIR.parent
 SOURCE=ROOT/'Source'/'Flux'
 MODELS=ROOT/'Content'/'Models'
-DEFAULT=ROOT/'Saved'/'Release13'/'Insignia'/'ArmorerPlanner.exe'
+DEFAULT=ROOT/'Saved'/'Release14'/'Insignia'/'ArmorerPlanner.exe'
 TARGET=ROOT/'Previews'/'Armorer.html'
 
 def catalog(probe):
@@ -31,16 +31,17 @@ def catalog(probe):
             target.append(list(map(int,parts[1:])))
         else:
             info[key]=list(map(int,parts))
-    assert len(info['items'])==256 and all(len(v)==1+6*12*8 for v in info['items'])
+    assert len(info['items'])==320 and all(len(v)==1+6*12*8 for v in info['items'])
     assert all(len(v)==9 for v in info['gearUpgrade']+info['ringUpgrade'])
     assert len(info['list'])==len(info['slot'])==24 and len(info['budget'])==12
-    assert info['list'][0]==list(range(8))+list(range(128,136)) and info['list'][-1]==list(range(112,128))+list(range(240,256))
-    assert len(info['series'])==16 and len(info['cap'])==len(info['arts'])==8 and len(info['hue'])==6
+    assert info['list'][0]==list(range(8))+list(range(128,136))+list(range(256,260))
+    assert info['list'][-1]==list(range(112,128))+list(range(240,256))+list(range(312,320))
+    assert len(info['series'])==20 and len(info['cap'])==8 and len(info['arts'])==12 and len(info['hue'])==6
     return info
 
 def bones(probe):
     packed=subprocess.check_output([str(probe.resolve()),'--poses'],encoding='ascii')
-    values=np.fromstring(packed,sep=' ',dtype='<i2').reshape(48,32,39,7)
+    values=np.fromstring(packed,sep=' ',dtype='<i2').reshape(60,32,39,7)
     assert np.max(np.abs(np.linalg.norm(values[:,:,:,3:].astype(float)/32000,axis=3)-1))<.00006
     return base64.b64encode(values.tobytes()).decode('ascii')
 
@@ -82,7 +83,7 @@ def rgb(src):
 def art_info():
     heroes=(SOURCE/'Hero.h').read_text(encoding='utf-8-sig')
     labels=re.findall(r'TEXT\("([A-Z]+)"\)',array(heroes,'N'))
-    assert len(labels)==len(set(labels))==48
+    assert len(labels)==len(set(labels))==60
     fill=heroes[heroes.index('FLinearColor Color(int H)'):heroes.index('inline int Rank(')]
     base=[rgb(s) for s in re.findall(r'FLinearColor\(([^()]+)\)',fill)]
     assert len(base)==3
@@ -105,7 +106,7 @@ def art_info():
     mount=[joints.index(name) for name in re.findall('R::(\\w+)',array(suit,'Mounts'))]
     targets=[[float(v) for v in s.split(',')] for s in re.findall(r'\{([^}]+)\}',array(suit,'Aim'))]
     zoom=[float(v.strip().strip('f')) for v in array(suit,'Span').split(',')]
-    assert len(heads)==len(labels) and len(enamel)==len(cooldowns)==16 and len(starter)==len(mount)==len(zoom)==len(targets)==14
+    assert len(heads)==len(labels) and len(enamel)==len(cooldowns)==20 and len(starter)==len(mount)==len(zoom)==len(targets)==14
     return dict(heroes=[name.title() for name in labels],colors=[hues[i] for i in range(len(labels))],
                 heads=heads,enamel=enamel,starter=starter,gap=cooldowns,mount=mount,target=targets,zoom=zoom)
 
@@ -132,11 +133,11 @@ def models(meta):
     names=['suit_'+s for s in 'hips spine chest neck upper fore palm thigh calf foot digit tip stage'.split()]
     names+=['suit_pilot_%02d'%i for i in range(len(meta['heroes']))]
     names+=[('deck_' if i<12 else '')+label.lower()+'_head' for i,label in enumerate(meta['heroes'])]
-    names+=['suit_gear_%03d'%i for i in range(256)]
-    assert len(names)==len(set(names))==365
+    names+=['suit_gear_%03d'%i for i in range(320)]
+    assert len(names)==len(set(names))==453
     parts=['%02d'%i for i in range(14)]+['crown','fin','dial']
     names+=['victor_%02d_%s'%(n,s) for n in range(1,len(meta['mantles'])) for s in parts]
-    assert len(names)==len(set(names))==450
+    assert len(names)==len(set(names))==538
     total=0
     result=[]
     for name in names:
@@ -175,4 +176,4 @@ if __name__=='__main__':
     else:
         args.out.parent.mkdir(parents=True,exist_ok=True)
         args.out.write_bytes(output)
-    print('Armorer · 48 operators, 24 locations, 256 pieces, 9 finishes, 6 tiers, 39 joints, 5 Victory Mantles',len(output),'bytes')
+    print('Armorer · 60 operators, 24 locations, 320 pieces, 9 finishes, 6 tiers, 39 joints, 5 Victory Mantles',len(output),'bytes')

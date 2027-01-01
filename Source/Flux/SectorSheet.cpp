@@ -24,6 +24,39 @@ void FSectorReport::Collect(AField& F)
  Add(TEXT("TARGET"),F.IsleRun.Receipt,Gold);
  Add(TEXT("HEART"),F.IsleRun.Inscription,Sea);
  Add(TEXT("CROWNFALL"),F.Trek.Crown.Receipt,Gold);
+ if(FSwarmRun::Active(F)){
+  const auto& Swarm=F.Swarm;
+  Add(TEXT("SWARM"),FString::Printf(TEXT("+%d alloy    /    Supplies %d of 2    /    Best district %d"),
+   Swarm.Gift,Swarm.Claims,F.P->SwarmBest),Gold);
+ }
+ if(F.P&&F.P->JourneyId>=0&&F.P->JourneyId<3){
+  const auto D=F.P->TempestDraft();
+  const int Level=F.P->Level,Unlocked=Tempest::Highest(Level);
+  if(D.ActiveWave==Room&&D.PaidWave==Room){
+   const int Due=Tempest::Rules(D.Tier).Bounty;
+   if(D.Suspended)Add(TEXT("TEMPEST"),TEXT("Tier reduced    /    Clear bonuses suspended this district"),Gold);
+   else if(Due>F.FinalBounty&&D.Sparks>=Tempest::SparkLimit)
+    Add(TEXT("WALLET"),FString::Printf(TEXT("Wallet full    /    %d of %d bounty Sparks fit"),F.FinalBounty,Due),Gold);
+   if(F.FinalBounty>0)
+    Add(TEXT("BOUNTY"),FString::Printf(TEXT("Tier %d    /    +%d sparks"),F.ChallengeTier,F.FinalBounty),Gold);
+   Add(TEXT("STATION"),F.FieldPosts.MeritReceipt(),F.FieldPosts.Merit.Added?Gold:Sea);
+   if(D.SelectedTier!=D.Tier||D.Suspended){
+    if(D.SelectedTier>0)
+     Add(TEXT("NEXT"),FString::Printf(TEXT("Tier %d    /    Clear for up to %d Sparks"),D.SelectedTier,
+       Tempest::Rules(D.SelectedTier).Bounty),Sea);
+    else Add(TEXT("NEXT"),TEXT("Standard difficulty    /    Choose a tier in the Workshop"),Sea);
+   }
+   if(Unlocked>Tempest::Highest(StartLevel))
+    Add(TEXT("UNLOCKED"),FString::Printf(TEXT("Tier %d    /    Armory > RT / P to schedule"),Unlocked),Gold);
+   else if(D.Tier>0&&D.SelectedTier==D.Tier&&!D.Suspended&&Unlocked>D.Tier&&D.Sparks<Tempest::SparkLimit)
+    Add(TEXT("AVAILABLE"),FString::Printf(TEXT("Tier %d    /    Up to %d Sparks    /    Armory > RT / P"),
+      Unlocked,Tempest::Rules(Unlocked).Bounty),Soft);
+   else if(!D.Suspended&&D.SelectedTier==D.Tier&&Unlocked<Tempest::TierCount&&
+           (D.Tier>0||Level>=Tempest::Rules(Unlocked+1).Level-3))
+    Add(TEXT("TEMPEST"),FString::Printf(TEXT("Tier %d at level %d    /    Armory > RT / P"),Unlocked+1,
+      Tempest::Rules(Unlocked+1).Level),Soft);
+  }
+ }
  if(F.P)Add(TEXT("MANTLES"),F.Ward.Kit.Relay.Earned(VictoryMantles::Ledger(*F.P)),Gold);
  Add(TEXT("PINNED"),PinnedGoal,Gold);
  if(F.Opening.Giants.Settled)Add(TEXT("CONVOY"),ConvoyGiants::Receipt(F.Opening.Giants),Sea);
@@ -83,8 +116,10 @@ bool FSectorReport::Draw(AFluxHUD& Hud,AField& F,UCanvas& C)const
  Box(74,42,1132,636,Background);
  Box(74,42,1132,4,Sea);Box(74,42,335,4,Gold);
  Box(74,46,1132,99,Slate);
- Word(FString::Printf(TEXT("%s     /     %s  %02d"),Trek?TEXT("PVE  EXPEDITION"):TEXT("CAMPAIGN"),Trek?TEXT("DISTRICT"):TEXT("SECTOR"),Room),102,61,16,515,Sea);
- Word(Isle?TEXT("Guardian defeated"):Keep?(F.Trek.Plan.Start==10?TEXT("Chapter complete"):TEXT("Keep secured")):TEXT("Sector secured"),99,81,43,517,Paper);
+ const bool Horde=FSwarmRun::Active(F);
+ Word(FString::Printf(TEXT("%s     /     %s  %02d"),Horde?TEXT("ENDLESS  SWARM"):Trek?TEXT("PVE  EXPEDITION"):TEXT("CAMPAIGN"),
+  Trek||Horde?TEXT("DISTRICT"):TEXT("SECTOR"),Room),102,61,16,515,Sea);
+ Word(Horde?(F.Opening.Siege.Enabled?TEXT("Nine waves cleared"):TEXT("Three surges cleared")):Isle?TEXT("Guardian defeated"):Keep?(F.Trek.Plan.Start==10?TEXT("Chapter complete"):TEXT("Keep secured")):TEXT("Sector secured"),99,81,43,517,Paper);
  const int Kills=FMath::Max(0,P.Kills-StartKills),Alloy=P.Alloy-StartAlloy;
  auto Number=[&](int I,const FString& Value,const FString& Label,FLinearColor Hue){
   const float A=628.f+142*I;
@@ -149,7 +184,7 @@ bool FSectorReport::Draw(AFluxHUD& Hud,AField& F,UCanvas& C)const
  if(Warn)Word(P.ReadOnly()?TEXT("Read only. Progress will be lost on exit."):TEXT("Save failed. Check free space before leaving."),423,528,17,596,Alert);
  else if(Reading)Word(TEXT("LB / RB   Q / E    Tabs       Up / Down    Select       LT / RT    Page"),425,528,16,595,Soft);
  else if(Isle)Word(TEXT("Equip at your next contract    /    Brass Isles   >   R3 / R"),425,527,17,590,Sea);
- else Word(Keep?TEXT("Next    /    Contract board"):Trek?TEXT("Next    /    Expedition continues"):TEXT("Next    /    New sector"),425,527,18,590,Soft);
+ else Word(Horde?TEXT("Next    /    Swarm continues in a new district"):Keep?TEXT("Next    /    Contract board"):Trek?TEXT("Next    /    Expedition continues"):TEXT("Next    /    New sector"),425,527,18,590,Soft);
  if(Reading&&Data.Num()>1){
   const TCHAR* Dir[]={TEXT("Up"),TEXT("Down")};
   for(int I=0;I<2;++I){

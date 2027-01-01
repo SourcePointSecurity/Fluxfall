@@ -1,4 +1,5 @@
 #include "Lodestar.h"
+#include "SurfContact.h"
 #include "Field.h"
 #include "FluxWeakspot.h"
 #include "ShotCredit.h"
@@ -249,7 +250,7 @@ void FLodestar::Shoot(AField& F)
     const float Force=M==Chasm?(Count==2?1.09f:.72f):M==Bellvine?.51f:M==Krait?.34f:.29f;
     F.Kick=FMath::Min(1.f,Force);
     F.Rebound=Force;F.BankSpeed+=Force*(Side<0?-19.f:19.f);
-    F.LineOps.Feedback(F,Force*.61f,Count==2?.117f:.053f,Count==2);
+    F.LineOps.Recoil(F,Force*.61f,Count==2?.117f:.053f,Count==2);
     F.BenchFX.Report(F,M==Chasm?203:M==Bellvine?206:M==Krait?209:199);
     if(File->Arc)FluxSound(F.GetWorld(),212);
     Flash(F,Side);
@@ -296,7 +297,8 @@ void FLodestar::Shoot(AField& F)
         if(C.Kind==EKind::Enemy)Strike(F,*File,C,End,D,C.Travel);
         else if(C.Kind==EKind::Panel){++Blocked;F.PanelImpact(End,File->Power*File->Factor);}
         else if(C.Kind==EKind::Supply)F.Trigger(C.Index,File->Id);
-        else if(C.Kind==EKind::Surface&&J<2)F.Burst(End,2,M!=Sundog);
+        else if(C.Kind==EKind::Surface&&!C.Inside&&
+                !Breakshore::Spray(F,End,C.Normal)&&J<2)F.Burst(End,2,M!=Sundog);
     }
     if(!File->Recorded){Contact(M,false,false);Mark.Reset();}
 }
@@ -356,6 +358,7 @@ bool FLodestar::Move(AField& F,FRound& R,double Dt)
         if(C.Kind==EKind::Panel){++Blocked;F.PanelImpact(R.At,R.File->Power);return false;}
         if(C.Kind==EKind::Supply){F.Trigger(C.Index,R.File->Id);return false;}
         if(C.Kind==EKind::Surface&&C.Inside)return false;
+        if(C.Kind==EKind::Surface)Breakshore::Spray(F,R.At-C.Normal*7.5,C.Normal,1.56f);
         R.Stuck=true;R.Remaining=Fuse;
         FluxWorldSound(F.GetWorld(),207,R.At,.59f,3950.f);
         Dt=FMath::Max(0.,Dt-C.Travel/Speed);

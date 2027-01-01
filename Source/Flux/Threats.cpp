@@ -5,6 +5,7 @@
 #include "Components/StaticMeshComponent.h"
 
 void AField::AttackExtra(FHostile& B){
+ if(B.Ambush&&BreakshoreSignals::Release(*this,B))return;
  const FVector Here=GetActorLocation(),At=B.At(114),Direction=(B.Lock-At).GetSafeNormal();
  const bool Exposed=!GetWorld()->LineTraceTestByChannel(At,Here,ECC_Visibility,FCollisionQueryParams(NAME_None,false,this));
  switch(B.Type){

@@ -31,7 +31,7 @@ bool FFluxAttireLedger::RunTest(const FString&)
    ++Tested;
   }
  }
- if(!TestEqual(TEXT("All 256 items in one profile"),G.Count(),A::Count))return false;
+ if(!TestEqual(TEXT("All 320 items in one profile"),G.Count(),A::Count))return false;
  G.Range();
  for(int N=0;N<A::Places;++N){
   const int Id=A::Item(N,N<A::Body?N%8:N-A::Body);

@@ -90,7 +90,7 @@ def guns():
     text=(ROOT/'Previews'/'Arsenal.html').read_text(encoding='utf8')
     guns=json.JSONDecoder().raw_decode(text.split('const guns=',1)[1])[0]
     meta=('name','cls','level','hit','pellets','mag','period','spread','reload','m','art','sig','behavior')
-    assert len(guns)==1120 and len(set(x['m'] for x in guns))==134
+    assert len(guns)==1400 and len(set(x['m'] for x in guns))==168
     assert [g['id'] for g in guns]==list(range(len(guns)))
     return [{k:g[k] for k in meta} for g in guns]
 
@@ -129,22 +129,22 @@ def catalog():
     sights=rows('OpticFits.inl')
     pendants=rows('TrinketSeats.inl')
     moving=rows('FiringSeats.inl')
-    assert len(moving)==134 and all(k==frames[i][0] and len(v)==20 for i,(k,v) in enumerate(moving))
+    assert len(moving)==168 and all(k==frames[i][0] and len(v)==20 for i,(k,v) in enumerate(moving))
     result['moving']=[v for _,v in moving]
-    assert len(frames)==len(pendants)==134 and len(sights)==62
+    assert len(frames)==len(pendants)==168 and len(sights)==62
     assert all(len(v)==30 for _,v in frames)
     assert all(len(v)==25 for _,v in sights) and all(len(v)==4 for _,v in pendants)
     result['seats']=[v for _,v in frames]
     from ArsenalDesign import SOCKETS
     socket=(58,59,60,61,58,60)+tuple(i+5 for i in SOCKETS)
-    result['rail']=[sights[m if m<39 else m+5 if m<57 else m+1 if m<61 else socket[m-61]][1][:9] for m in range(134)]
-    for m in range(61,134):
+    result['rail']=[sights[m if m<39 else m+5 if m<57 else m+1 if m<61 else socket[m-61]][1][:9] for m in range(168)]
+    for m in range(61,168):
         assert frames[m][0]+'_preview' in masks(),frames[m][0]
         assert result['rail'][m]==result['rail'][socket[m-61]-5]
     result['hooks']=[v for _,v in pendants]
     plates={row.split('"')[1]:numbers(row.split('"),')[1]) for row in cpp('TideplateFit.inl').splitlines() if '{TEXT(' in row}
     result['plates']=[plates[key] for key,_ in frames]
-    assert len(plates)==139 and all(len(x)==10 for x in result['plates'])
+    assert len(plates)==173 and all(len(x)==10 for x in result['plates'])
     for name,(x,y,z,r,d,u,v,w,a,b) in plates.items():
         assert y<0<v and min(r,d,a,b)>0 and np.isfinite(plates[name]).all(),name
     # Match the registration in TideplateMaterial.py. The native coating
@@ -191,7 +191,7 @@ def catalog():
     for i in range(1,9):
         for j in range(1,4):assets[f'c{i}_{j}']=f'trinket_{i}_{j}'
     result['meshes']={k:packet(name,cut) for k,name in assets.items()}
-    assert len(result['meshes'])==267
+    assert len(result['meshes'])==len(frames)+133
     return result
 
 def generate(dest):

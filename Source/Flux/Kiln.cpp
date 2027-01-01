@@ -52,7 +52,7 @@ FVector FKiln::Muzzle(AField& F)const
     constexpr double Forward[]={29.,72.,59.,65.,53.};
     const int32 Slot=F.P->Gun().Model-KilnFire::Cadence;
     const FVector Aim=F.Eye->GetComponentLocation();
-    const FVector Tip=F.Weapon->GetComponentTransform().TransformPosition(FVector(Forward[Slot],0,2.5));
+    const FVector Tip=F.Outlands.FlashSocket(F,F.Weapon->GetComponentTransform().TransformPosition(FVector(Forward[Slot],0,2.5)));
     FHitResult Hit;
     // Don't show a second muzzle flash through the far side of close cover.
     if(F.GetWorld()->LineTraceSingleByChannel(Hit,Aim,Tip,ECC_Visibility,FCollisionQueryParams(NAME_None,false,&F)))
@@ -70,7 +70,7 @@ float FKiln::Begin(AField& F,float Interval)
     const bool Heavy=M==KilnFire::Cleaver||M==KilnFire::Pitch||(M==KilnFire::Cadence&&Technique);
     const float Force=M==KilnFire::Bellows?.54f-.17f*Spin:M==KilnFire::Trident?.29f+.045f*Stage:
         M==KilnFire::Cleaver?1.27f:M==KilnFire::Pitch?.94f:Technique?1.22f:.83f;
-    F.LineOps.Feedback(F,Force*.59f,Heavy?.109f:M==KilnFire::Trident?.037f:.056f,Heavy);
+    F.LineOps.Recoil(F,Force*.59f,Heavy?.109f:M==KilnFire::Trident?.037f:.056f,Heavy,Delay);
     F.BenchFX.Report(F,72+Slot);
     F.Kick=FMath::Min(1.f,Force);
     F.Rebound=Force;

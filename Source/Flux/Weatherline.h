@@ -16,5 +16,6 @@ private:
     TSharedPtr<FTraceCanvas> Canvas;
 #if !UE_BUILD_SHIPPING
     friend void FluxWeatherlineTrial(AField&,float);
+    friend void FluxPetEscortTrial(AField&,float);
 #endif
 };

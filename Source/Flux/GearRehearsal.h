@@ -6,7 +6,7 @@
 // teaches the base action shared by all trims of a firearm or blade family.
 namespace GearRehearsal
 {
- constexpr int Models=134,Count=Models+EdgeLaw::Families;
+ constexpr int Models=168,Count=Models+EdgeLaw::Families;
  constexpr int Frames=72,Rate=18;
  constexpr float Lead=.22f,Length=float(Frames)/Rate,Period=Length+Lead+.24f;
  constexpr bool Valid(int N){return N>=0&&N<Count;}
@@ -15,7 +15,8 @@ namespace GearRehearsal
  constexpr int Family(int N){return !Valid(N)?-1:Edge(N)?N-Models:N;}
  constexpr int Example(int N){
   constexpr int Style[]={9,6,11,5,8,10,7,11,10,8,7,11,
-                         11,8,9,6,10,11,10,8,11,9,8,11};
+                         11,8,9,6,10,11,10,8,11,9,8,11,
+                         10,9,11,8,10,11};
   static_assert(sizeof(Style)/sizeof(Style[0])==EdgeLaw::Families);
   return Edge(N)?Family(N)*EdgeLaw::Variants+Style[Family(N)]:-1;
  }
@@ -37,9 +38,9 @@ namespace GearRehearsal
    if(EdgeLaw::Mechanical(Kind)){
     // Place a high-reach target outside the two-metre auger threshold,
     // and keep the claw and vise inside their short striking envelope.
-    const bool Long=Kind==EdgeLaw::Trident||Kind==EdgeLaw::Auger||Kind==EdgeLaw::Foil;
-    const bool Short=Kind==EdgeLaw::Claw||Kind==EdgeLaw::Tonfa||Kind==EdgeLaw::Vise;
-    const float Ahead=Long?262.f:Short?148.f:203.f;
+    const bool Long=Kind==EdgeLaw::Trident||Kind==EdgeLaw::Auger||Kind==EdgeLaw::Foil||Kind==EdgeLaw::Gaff;
+    const bool Short=Kind==EdgeLaw::Claw||Kind==EdgeLaw::Tonfa||Kind==EdgeLaw::Vise||Kind==EdgeLaw::Rotor||Kind==EdgeLaw::Shunt;
+    const float Ahead=Kind==EdgeLaw::Gaff?308.f:Long?262.f:Short?148.f:203.f;
     return {Ahead-(Slot?12.f:0.f),Sign*(Long?102.f:Short?95.f:121.f)};
    }
    const float Front=Kind==EdgeLaw::Fist?157.f:Kind==EdgeLaw::Spear?279.f:193.f;
@@ -56,7 +57,8 @@ namespace GearRehearsal
   if(Edge(N)){
    const int Kind=Family(N);
    if(Kind==EdgeLaw::Spear||Kind==EdgeLaw::Hammer||Kind==EdgeLaw::Greatsword||
-      Kind==EdgeLaw::Auger||Kind==EdgeLaw::Trident||Kind==EdgeLaw::Foil||Kind==EdgeLaw::Flail)return 0;
+      Kind==EdgeLaw::Auger||Kind==EdgeLaw::Trident||Kind==EdgeLaw::Foil||Kind==EdgeLaw::Flail||
+      Kind==EdgeLaw::Shunt||Kind==EdgeLaw::Gaff)return 0;
    return During(T,1.44f,2.17f)?1:During(T,2.23f,2.84f)?2:0;
   }
   if(!Track(N))return 0;
@@ -81,6 +83,8 @@ namespace GearRehearsal
    if(K==Arsenal::EPump::Fade)return During(T,.21f,1.19f);
    if(K==Arsenal::EPump::Crit)return During(T,.18f,2.89f);
    if(K==Arsenal::EPump::Land)return During(T,1.46f,3.28f);
+   if(K==Arsenal::EPump::Thaw)return During(T,.12f,.98f)||During(T,1.66f,2.51f);
+   if(K==Arsenal::EPump::Reef)return During(T,.13f,3.21f);
   }
   if(N==31||N==43||N==47||N==59)return During(T,.29f,2.87f);
   if(N==53||N==45||N==49)return false;
@@ -115,6 +119,11 @@ namespace GearRehearsal
     return During(T,.92f,1.36f)||During(T,1.65f,2.04f)||During(T,2.44f,3.31f);
    case K::Reverse:
     return During(T,.91f,1.37f)||During(T,2.24f,3.06f);
+   case K::Hitch:case K::Haul:case K::Tack:case K::Reef:case K::Thaw:
+   case K::Scull:case K::Crack:
+    return During(T,1.32f,1.65f)||During(T,2.89f,3.19f);
+   case K::Glide:
+    return During(T,.89f,1.09f)||During(T,2.34f,2.55f);
    default:return During(T,.41f,1.14f)||During(T,1.73f,2.4f)||During(T,2.92f,3.27f);
    }
   }
@@ -155,5 +164,5 @@ namespace GearRehearsal
     return During(T,.4f,1.05f)||During(T,1.59f,2.61f)||During(T,2.99f,3.25f);
   }
  }
- static_assert(Count==158&&Example(Models+23)==287&&Example(Models)==9&&Example(Models+7)==95&&Example(Models+11)==143);
+ static_assert(Models==Arsenal::ModelCount&&Count==198&&Example(Models+29)==359&&Example(Models+23)==287&&Example(Models)==9&&Example(Models+7)==95&&Example(Models+11)==143);
 }

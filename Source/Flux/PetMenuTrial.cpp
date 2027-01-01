@@ -93,7 +93,7 @@ void FluxPetMenuTrial(AField& F,float Previous)
  Key(7.27f,Next);Key(7.51f,Y);
  if(At(7.77f)){Check(M.Pet==2&&P.PetSlot==2,TEXT("called Gasket"));Snap(TEXT("Gasket"));}
  Key(8.01f,EKeys::Gamepad_DPad_Right);Key(8.25f,A);
- Click(8.48f,FieldPet::RosterTab(FieldPet::Nori).X+55,134);Click(8.80f,177,579);
+ Click(8.48f,FieldPet::RosterTab(FieldPet::Nori).X+55,FieldPet::RosterTab(FieldPet::Nori).Y+16);Click(8.80f,177,579);
  if(At(9.03f)){
   Check(M.Pet==3&&P.PetSlot==3&&Spent(2)==1&&!Spent(3),TEXT("mouse switches partner"));
   Snap(TEXT("Nori"));

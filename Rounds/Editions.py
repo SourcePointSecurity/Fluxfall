@@ -1,15 +1,31 @@
 """Player handbook and delivery metadata shared by the offline build checks."""
-EDITION = "Production121"
-VERSION = "1.2.1"
-OPERATORS = 48
+EDITION = "Production130"
+VERSION = "1.3.0"
+OPERATORS = 60
 HIGHLIGHTS = [
-    ["HighwaterTitle121","Choose a mode","Pick Campaign, PvE Expedition or Endless Swarm. Each mode has ten independent slots."],
-    ["Slots121","Choose a slot","Choose slot 01 for an existing 1.1 journey. Use an empty slot for another build."],
-    ["Erase121","Check before deleting","Check the operator, mode and number. Press A or Enter to keep this slot."],
-    ["ScopeBoldEast121","Spot enemies at a glance","Use Bold map in Audio & display for larger markers. A diamond marks an objective."],
+    ["FarShoreTitle130","Choose a mode","Choose among five journeys. Each has ten independent save slots."],
+    ["Slots130","Choose a slot","Use slot 01 to continue a pre-slot journey. Pick an empty slot for a separate build."],
+    ["Erase130","Check before deleting","Check the operator, mode and number. Press A or Enter to keep this slot."],
+    ["Hangar130","Choose an operator","Start with any operator. Use Start or C to pick a class before deploying."],
+    ["Outlands04Cover","Take a low rail","Face the rail and press A or Space. Release both triggers to duck under an incoming shot."],
+    ["Outlands03District","Study a district","Use RB or E to switch from the region map to local orders, docks and exits."],
+    ["Outlands14Chase","Intercept the carrier","Track a Guarded cache from at least 17 m away. Catch the carrier before it escapes."],
+    ["OutlandsLine05Ferry","Ride a ferry","Approach the gate beneath a ship, then press A or Space and confirm the crossing."],
+    ["OutlandsLine06Storm","Carry a Lantern Line","Follow the local order at each stop to stamp your cargo. A fast travel jump pauses delivery."],
+    ["Outlands23CapeCast","Catch the wind","Watch the cloak move as you cast. The equipment panel shows its associated art."],
+    ["LifelineMedic","Give an order","Hold LT and View to open the radio. Press RB for an individual teammate."],
+    ["LifelineTender","Escort the tender","Lead the rescued crew to the windlift. A contested lift needs your help."],
+    ["LifelineReceipt","Check banked freight","A successful departure banks your loose freight and earns squad progress."],
+    ["SailmakerStrand130","Recover your dodge","Sprint across the moving foam while the crest is passing."],
+    ["SpindleDelta130","Look downstream","Take a channel through the tidal district. Keep your next crossing in sight."],
+    ["SurfWildlife130","Visit the tide pools","Check the moving water by the shore between encounters."],
+    ["Deckhands12Stand","Inspect a suit","You can rotate and zoom the full operator rig at the hangar before deployment."],
+    ["StationBonus130","Choose your risk","Read the next tier reward and decide how far to push the station."],
+    ["NacreGuard130","Time your defense","Practice a defensive response in the range before taking a new kit into combat."],
+    ["ScopeBoldEast130","Spot enemies at a glance","Use Bold map in Audio & display for larger markers. A diamond marks an objective."],
     ["SkystepMap121","Plan a climb","Pin a climb with R3 or N. Go to the first marker, then follow the route to the landing."],
-    ["ImpactGuard121","Survive a heavy hit","When Last Stand triggers, get behind cover before its protection expires."],
-    ["WardensDesk121", "Choose a Warden", "Compare three forms, study a counter and start a duel with a loan kit."],
+    ["ImpactGuard130","Survive a heavy hit","When Last Stand triggers, get behind cover before its protection expires."],
+    ["WardensDesk121", "Choose a Warden", "Choose a form, study its counter and start a duel with a loan kit."],
     ["GlassHarrier121", "Glass Harrier", "Move out of the red lanes. Keep firing during Twin rails to break the attack."],
     ["AzureBaths121", "Azure Baths", "Watch the current. Stay on the ground as the pool crests to recover 18 mana."],
     ["Corsair121", "Try the Corsair", "Find the firing rhythm in Cluster before you take this weapon into a Keep."],
@@ -48,8 +64,14 @@ HIGHLIGHTS = [
     ["FiligreeStudy","Armor Atelier","Inspect a piece and pin it for your next reward."],
     ["LoomMix","Spell Loom","Mix one anchor, shot and effect."],
 ]
-WEAPONS = 1120
+WEAPONS = 1400
 PAGES = [
+    ("Start", "Outlands", "Outlands • cross the two shores"),
+    ("Start", "Lifeline", "Lifeline • bring your squad home"),
+    ("Operator", "Operators60", "Signal Crew • operators 49 to 60"),
+    ("Operator", "HighSeas", "High Seas classes and follow-ups"),
+    ("Loadout", "ShorePets", "Shore pets and partner skills"),
+    ("Field", "Breakshore", "Breakshore beaches, shoals and channels"),
     ("Field", "Glasswing", "Hunt the glasswings"),
     ("Field", "CoastRun", "Wildcoast crossings"),
     ("Field", "Mech", "The machine crews"),
@@ -118,5 +140,5 @@ PAGES = [
     ("Expedition", "Zephyr", "Rooftop routes and gyres"),
     ("Expedition", "Welcome", "The first Expedition"),
     ("Expedition", "Parallax", "Spell timing and airships"),
-    ("Start", "Production", "First steps in Fluxfall 1.2.1"),
+    ("Start", "Production", "First steps in Fluxfall 1.3.0"),
 ]

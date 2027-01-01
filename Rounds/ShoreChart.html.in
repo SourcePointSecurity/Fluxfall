@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="description" content="Plan routes across 100 Outlands districts on Lantern Coast and Cinder Sound. Match orders, scout dock waves and keep a separate log of deliveries on each map.">
+<title>Shore Chart · Outlands · Fluxfall</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="i-compass" viewBox="0 0 64 64">
+   <circle cx="32" cy="32" r="26" stroke-width="1.5"/><circle cx="32" cy="32" r="22" stroke-width=".9" stroke-dasharray="1 3.32"/>
+   <path d="M32 0V8M32 56V64M0 32H8M56 32H64M12 12L17 17M47 47L52 52M52 12L47 17M17 47L12 52"/>
+   <path d="M32 15L36 28 49 32 36 36 32 49 28 36 15 32 28 28Z" fill="currentColor" stroke="none"/>
+   <path d="M45 4L39 35 19 60 25 29Z" fill="#fff6dd"/><path d="M45 4L39 35 25 29Z" fill="#c04425" stroke="none"/>
+   <circle cx="32" cy="32" r="3" fill="#fff6dd"/>
+ </symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5V20Q7 17 12 21Q17 17 22 20V5Q17 2 12 6V21"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 14L15 8M8 10L5 13A4.3 4.3 0 0 0 11 19L14 16M10 8L13 5A4.3 4.3 0 0 1 19 11L16 14"/></symbol>
+ <symbol id="i-cross" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></symbol>
+ <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M8 18H16A3 3 0 1 0 16 12H8A3 3 0 1 1 8 6H16"/></symbol>
+ <symbol id="i-case" viewBox="0 0 24 24"><path d="M2 7H22V20H2ZM8 7V4H16V7M2 11L11 14H13L22 11M12 13V16"/></symbol>
+ <symbol id="i-flare" viewBox="0 0 24 24"><path d="M12 1L15 9 22 12 15 15 12 23 9 15 2 12 9 9ZM4 5L6 7M20 5L18 7M4 19L6 17M20 19L18 17"/></symbol>
+ <symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 8H21L17 4M21 16H3L7 20"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M3 13L9 19 21 5" stroke-width="3"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22Q4 13 4 10A8 8 0 0 1 20 10Q20 13 12 22Z"/><circle cx="12" cy="10" r="3"/></symbol>
+ <symbol id="i-tower" viewBox="0 0 24 24"><path d="M3 21V4H7V8H10V4H14V8H17V4H21V21ZM9 21V16A3 3 0 0 1 15 16V21M3 11H21"/></symbol>
+ <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 8Q5 5 8 8T14 8T20 8L22 9M2 13Q5 10 8 13T14 13T20 13L22 14M2 18Q5 15 8 18T14 18T20 18L22 19"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M5 22L8 10H16L19 22M3 22H21M7 10H17M9 10V5H15V10M7 5L12 2L17 5M8 15L17 13M7 20L18 18"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M3 12H21M13 4L21 12L13 20"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2L21 5V11Q21 17 12 22Q3 17 3 11V5Z"/></symbol>
+ <symbol id="i-ferry" viewBox="0 0 52 32">
+   <path d="M24 16V2H36L32 5 36 8H24M17 16V10H33V16M9 16H46L39 23H14L7 17Z" fill="currentColor" stroke="none"/>
+   <path d="M24 16V3M11 14H40" stroke-width="2"/>
+   <path d="M3 26Q8 23 13 26T23 26T33 26T43 26L48 27M8 30H17M26 30H38" stroke-width="1.5"/>
+ </symbol>
+ <symbol id="post-sea" viewBox="0 0 188 104">
+  <path fill="#226868" d="M0 78L20 66 28 71 43 53 64 68 78 72 100 54 119 69 137 61 150 71 176 58 188 70V104H0Z"/>
+  <path fill="#0b4145" d="M0 77H188V104H0Z"/>
+  <g fill="none" stroke="#81c3b6" stroke-width="1.25" stroke-linecap="round">
+   <path d="M5 77H182M8 84H36M42 84H48M76 92H112M120 92H132M21 97H39M151 85H178M160 90H169"/>
+   <path d="M23 17H32M27.5 12.5V21.5M169 36H175M172 33V39M54 28H57M141 11H144"/>
+  </g>
+ </symbol>
+ <symbol id="post-reactor" viewBox="0 0 188 104">
+  <path fill="#ffa55a" opacity=".15" d="M28 70L97 6L163 71Z"/>
+  <path d="M26 77H165L158 84H31Z" fill="#efc08c"/>
+  <path d="M45 71L48 34H68L71 71ZM79 71L82 22H108L111 71ZM119 71L122 34H142L145 71Z" fill="#13363a" stroke="#ffd29c" stroke-width="2"/>
+  <path d="M47 43H69M80 32H110M121 43H143M42 71H148" fill="none" stroke="#ffd29c" stroke-width="3"/>
+  <path d="M58 47L65 55L58 63L51 55ZM95 38L105 51L95 64L85 51ZM132 47L139 55L132 63L125 55Z" fill="#fc8c52" stroke="#ffe5b2" stroke-width="1.8"/>
+  <path d="M52 28V25L57 20V16M91 16V12L96 7V3M127 28V24L133 19V15" fill="none" stroke="#fff4c1" stroke-width="2" stroke-linecap="round"/>
+ </symbol>
+ <symbol id="post-beacon" viewBox="0 0 188 104">
+  <path fill="#fce2a5" opacity=".2" d="M103 28L16 9V42L103 33M104 26L188 7V40L104 32"/>
+  <path fill="#f6dfad" d="M98 32H111L118 75H91ZM92 30V34H117V30M93 22L104 13L116 22Z"/>
+  <path fill="#a7472e" d="M97 39H112L113.5 48H95.5ZM94 56H115L116.5 65H92.5Z"/>
+  <path fill="#ffce63" d="M98 23H111V30H98Z"/>
+  <path fill="#10383a" d="M95 23H99V30H95ZM110 23H114V30H110ZM100 76V69Q104 65 109 69V76Z"/>
+  <path fill="none" stroke="#ffda94" stroke-width="2" d="M104 13V6M40 74H157M50 69V85M78 68V85M131 69V85M149 71V85"/>
+  <path stroke="#f7dea4" stroke-width="4" d="M59 63V70M70 63V70M138 63V70"/>
+ </symbol>
+ <symbol id="post-chart" viewBox="0 0 188 104">
+  <path fill="#103e40" stroke="#f5d798" stroke-linejoin="round" stroke-width="2" d="M23 13H166V82H23Z"/>
+  <path stroke="#39665e" fill="none" d="M23 28H166M23 43H166M23 58H166M23 73H166M43 13V82M62 13V82M81 13V82M100 13V82M119 13V82M138 13V82M157 13V82"/>
+  <path d="M23 55L45 35L78 48L112 21L137 42L166 30V82H23Z" fill="#225f5c" opacity=".7"/>
+  <path d="M75 49H117" stroke="#bce6ca" fill="none" stroke-width="2" stroke-dasharray="4 4"/>
+  <path d="M40 30H75V65H40Z" fill="#103e40" stroke="#ffe4a8" stroke-width="3"/>
+  <path d="M52 38V57H57C70 57 70 38 57 38Z" fill="none" stroke="#ffe4a8" stroke-width="3"/>
+  <path d="M131 34V62M117 48H145" fill="none" stroke="#b9e1d6" stroke-width="4"/>
+ </symbol>
+ <symbol id="post-case" viewBox="0 0 188 104">
+  <g fill="#0c393b" stroke="#f7dfa8" stroke-width="3" stroke-linejoin="round">
+   <path d="M56 32L74 23H137L119 32ZM119 32L137 23V62L119 74ZM56 32H119V74H56Z"/>
+   <path d="M74 31V21L83 16H104V23M56 45H119L137 36M67 33V74M108 33V74"/>
+  </g>
+  <path fill="#eea65f" d="M70 45H105V63H70Z"/>
+  <path fill="none" stroke="#104040" stroke-width="2" d="M70 45L87 56 105 45"/>
+  <path d="M42 78H147M65 83H96M103 83H112" stroke="#a5dacc" stroke-width="2"/>
+ </symbol>
+ <symbol id="post-arch" viewBox="0 0 188 104">
+  <path fill="#0c393b" stroke="#f5dc9d" stroke-width="3" d="M52 77V23H144V77H129V35H68V77ZM46 15H150V23H46Z"/>
+  <path fill="#bd572c" stroke="#f7dfac" d="M54 51H67V66H54ZM130 51H142V66H130Z"/>
+  <path stroke="#ffe2a4" fill="none" stroke-width="4" d="M98 41V64M86 53L98 65 110 53"/>
+  <path stroke="#e2d6a5" stroke-width="2" d="M71 77L46 101M125 77L150 101M68 84H128M60 91H136"/>
+ </symbol>
+ <symbol id="post-boat" viewBox="0 0 188 104">
+  <path fill="#f7d79a" d="M29 56H165L146 76H50ZM64 40H135V54H64ZM80 28H124V40H80Z"/>
+  <path fill="#c75c30" d="M36 63H158L153 69H42ZM96 8H125L118 14 125 20H96Z"/>
+  <path d="M95 29V6M49 54V46H140V55M55 72H143" fill="none" stroke="#fff3cf" stroke-width="2"/>
+  <path d="M84 34H92M96 34H104M108 34H120M72 46H80M87 46H95M102 46H110M117 46H125" stroke="#164848" stroke-width="5"/>
+  <path d="M22 78Q30 72 38 78T54 78T70 78T86 78T102 78T118 78T134 78T150 78T166 78" fill="none" stroke="#a8eee0" stroke-width="2"/>
+ </symbol>
+ <symbol id="post-relay" viewBox="0 0 188 104">
+  <g fill="none" stroke="#f4d39a" stroke-width="3">
+   <path d="M72 77L96 24 120 77M79 64H113L87 43H105L79 64M65 76H128"/>
+   <path d="M77 12Q65 25 77 38M115 12Q127 25 115 38M67 4Q46 25 67 46M125 4Q146 25 125 46"/>
+  </g>
+  <circle cx="96" cy="25" r="7" fill="#ffcb72"/>
+  <ellipse cx="96" cy="77" rx="60" ry="12" stroke="#99f3df" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+ </symbol>
+ <symbol id="post-storm" viewBox="0 0 188 104">
+  <path fill="#4c9d9a" d="M42 32Q24 18 51 16Q56 -3 84 11Q106 -4 122 16Q147 8 147 29Z"/>
+  <path fill="#ffcf7c" d="M58 34H69L58 46H66L43 67 52 50H45ZM133 34H143L135 47H143L120 69 129 51H122Z"/>
+  <circle fill="#69dfef" cx="94" cy="51" r="9"/>
+  <path d="M83 31H74V40M105 31H114V40M74 62V71H83M105 71H114V62" stroke="#ffefbd" fill="none" stroke-width="3"/>
+  <path stroke="#69dfef" stroke-width="2" d="M94 36V66M80 51H108M84 82H104M90 87H98"/>
+ </symbol>
+</defs>
+</svg>
+<a id="skip" href="#inspector">Skip to chart tools</a>
+<header class="masthead wrap">
+ <div class="mast-title">
+  <svg class="icon rose" aria-hidden="true"><use href="#i-compass"/></svg>
+  <div><p class="overline">Fluxfall <span>◆</span> Outlands</p><h1>Shore Chart</h1></div>
+ </div>
+ <nav class="tools" aria-label="Chart tools">
+  <button id="region" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>Region 01</span></button>
+  <button id="controls" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Controls</button>
+  <button id="share" class="primary" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Route link</button>
+ </nav>
+</header>
+<noscript><p class="wrap">Enable JavaScript in your browser to plot a route on this offline chart.</p></noscript>
+<main class="wrap">
+ <section id="chart" aria-labelledby="mapTitle">
+  <div class="maphead">
+   <h2 id="mapTitle"><button id="reach" aria-haspopup="dialog" aria-keyshortcuts="G" title="Switch atlas (G)">
+     <span id="reachName">Lantern Coast</span><span id="reachNumber" aria-hidden="true">1 / 2</span>
+     <span class="switch-tag"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg><span>Switch atlas</span></span>
+   </button></h2>
+   <div class="row"><div class="map-tally" id="tally"></div>
+    <button id="find" class="small-action" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Find</button>
+   </div>
+  </div>
+  <div id="narrowTrip" class="small-only"></div>
+  <div class="seamap">
+   <svg class="contours" viewBox="0 0 800 680" preserveAspectRatio="none" aria-hidden="true" id="contours"></svg>
+   <div class="mapgrid">
+    <div class="spine north"><span id="firstShore"></span></div>
+    <div class="spine south"><span id="lastShore"></span></div>
+    <div class="basin" id="glasswake" role="group" aria-labelledby="firstShore"></div>
+    <div class="basin" id="stormreach" role="group" aria-labelledby="lastShore"></div>
+    <div id="boats" aria-label="Five ferry crossings"></div>
+    <svg id="course" aria-hidden="true"></svg>
+   </div>
+  </div>
+  <div class="legend" aria-label="Chart key">
+   <span><b class="key start"></b>Start</span>
+   <span><b class="key goal"></b>Goal</span>
+   <span><svg class="icon" aria-hidden="true"><use href="#i-tower"/></svg>Citadel</span>
+   <span><svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg>Coast</span>
+   <span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Secure</span>
+   <span><i class="pips"><b></b><b></b><b></b></i>Threat</span>
+  </div>
+  <div id="chartInfo" class="maphint">
+   <div id="hint"></div>
+   <button id="schoolQuick" aria-haspopup="dialog" aria-keyshortcuts="H" title="Dockcraft guide (H)">
+    <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Dockcraft
+   </button>
+  </div>
+ </section>
+ <section id="inspector" tabindex="-1" aria-label="Route tools">
+  <div class="tabs" role="tablist" aria-label="Chart view">
+   <button id="routeTab" aria-controls="routePanel" role="tab" aria-selected="true" data-tab="route"><svg class="icon" aria-hidden="true"><use href="#i-route"/></svg>Route</button>
+   <button id="lineTab" aria-controls="linePanel" role="tab" aria-selected="false" tabindex="-1" data-tab="line"><svg class="icon" aria-hidden="true"><use href="#i-case"/></svg>Lantern Lines</button>
+   <button id="markTab" aria-controls="markPanel" role="tab" aria-selected="false" tabindex="-1" data-tab="mark"><svg class="icon" aria-hidden="true"><use href="#i-flare"/></svg>Waymark</button>
+  </div>
+  <div id="routePanel" role="tabpanel" aria-labelledby="routeTab">
+   <div class="plot">
+    <div class="endpoints">
+     <label><span class="overline">From</span><select id="origin" aria-label="Start district"></select></label>
+     <button id="reverse" title="Swap start and goal" aria-label="Swap start and goal"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg></button>
+     <label><span class="overline">To</span><select id="destination" aria-label="Destination district"></select></label>
+    </div>
+    <div id="summary"></div>
+   </div>
+   <article id="district"></article>
+  </div>
+  <div id="linePanel" role="tabpanel" aria-labelledby="lineTab" hidden></div>
+  <div id="markPanel" role="tabpanel" aria-labelledby="markTab" hidden></div>
+  <button class="small-only return" id="return">Back to chart ↑</button>
+ </section>
+</main>
+<footer class="wrap">
+ <p>Manual log · The chart stays separate from your game saves.</p>
+ <p id="bookmarks"></p>
+</footer>
+<!-- Optional direct link to the postal practice. Regular routes use their chart codes. -->
+<span id="aurora" hidden></span>
+<dialog id="drawer" aria-labelledby="drawerTitle">
+ <div class="drawerhead"><h2 id="drawerTitle"></h2><button id="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button></div>
+ <div id="detail"></div>
+</dialog>
+<div id="announce" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="toast" hidden role="status"></div>
+<script id="atlas" type="application/json">@@RULES@@</script>
+<script>@@APP@@</script>
+</body>
+</html>

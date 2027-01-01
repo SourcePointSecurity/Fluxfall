@@ -36,6 +36,9 @@ struct FOrder
     void Tick(const AField& F,float Dt,double Since);
 };
 bool Piece(const TCHAR* Name);
+// Only the four dedicated binders use this exact set of ShapeList keys.
+// Collect their resolved names on the game thread before dispatching a job.
+void DedicatedParts(int Type,TArray<FString>& Names);
 bool NextHunt(int Kind,int& Cursor);
 bool NextEscort(int Kind,int& Cursor);
 }

@@ -46,7 +46,7 @@ header .hint{flex-wrap:wrap;justify-content:flex-end}
 kbd{font:.83rem/1 var(--numeric);font-weight:600;color:var(--paper);border:1px solid #455866;padding:.32rem .43rem;background:#152432;box-shadow:0 2px 0 #293b47;border-radius:4px;white-space:nowrap}
 .families{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-bottom:18px}
 .families button{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.81rem;padding:7px 2px;min-height:52px}
-.emblem{display:block;flex:0 0 auto;width:39px;height:39px;background-image:url("data:image/png;base64,@@ATLAS@@");background-size:400% 1200%;background-repeat:no-repeat}
+.emblem{display:block;flex:0 0 auto;width:39px;height:39px;background-image:url("data:image/png;base64,@@ATLAS@@");background-size:400% 1500%;background-repeat:no-repeat}
 .families button:not([aria-pressed="true"]) .emblem{filter:saturate(.65);opacity:.87}
 .families button[aria-pressed="true"]{box-shadow:inset 0 -2px var(--cool)}
 .range{display:grid;grid-template-columns:minmax(310px,.82fr) minmax(440px,1.4fr);gap:16px;align-items:stretch}
@@ -231,7 +231,7 @@ header{padding:14px 0}
 .mast{margin:18px 0;gap:12px}
 .mast p{font-size:.94rem}
 .bank{display:flex;align-items:center;gap:10px}
-.bank .tabs{gap:4px;grid-template-columns:repeat(2,minmax(66px,auto));flex-shrink:0}
+.bank .tabs{gap:4px;grid-template-columns:repeat(3,minmax(60px,auto));flex-shrink:0}
 .bank .tabs button{padding:8px 13px;min-height:43px;white-space:nowrap}
 #catalog{max-width:240px;min-width:160px}
 .families button{font-size:.86rem;line-height:1.2}
@@ -326,7 +326,7 @@ header{padding:14px 0}
  .mast{margin:16px 0 10px}
  .mast p{font-size:.88rem}
  .bank .tabs button{padding:6px 10px;font-size:.87rem}
- .bank .tabs{grid-template-columns:repeat(2,minmax(60px,auto))}
+ .bank .tabs{grid-template-columns:repeat(3,minmax(56px,auto))}
  .bank select{font-size:.9rem;padding:.5rem .42rem}
  .families{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:11px}
  .families button{font-size:.75rem;min-height:47px;line-height:1.15}
@@ -351,6 +351,7 @@ header{padding:14px 0}
  #bench .inspectInfo{font-size:.93rem;padding:13px}
 }
 @media(max-width:390px){
+ .bank{display:grid;grid-template-columns:1fr;width:100%}
  .bank .tabs button{padding:5px 7px}
  .brief .tabs button{flex-direction:column;gap:2px;font-size:.82rem}
  .brief .tabs .emblem{height:26px;width:26px}
@@ -376,13 +377,14 @@ header{padding:14px 0}
   <div class="hint"><span id="pad"></span>Equipment school</div>
  </header>
  <div class="mast">
-  <div><h1>Melee techniques</h1><p>288 weapons · 48 techniques · 24 families</p></div>
+  <div><h1>Melee techniques</h1><p>360 weapons · 60 techniques · 30 families</p></div>
   <div class="bank">
    <div class="tabs" role="group" aria-label="Family page">
     <button id="bankA" aria-label="Families 1 to 12">01–12</button>
     <button id="bankB" aria-label="Families 13 to 24">13–24</button>
+    <button id="bankC" aria-label="Families 25 to 30">25–30</button>
    </div>
-   <select id="catalog" aria-label="Jump to any of the 288 weapons"><option value="">Find a weapon</option></select>
+   <select id="catalog" aria-label="Jump to any of the 360 weapons"><option value="">Find a weapon</option></select>
   </div>
  </div>
  <noscript>Use a browser with JavaScript enabled for technique selection. In Fluxfall, hold melee to build Drive and tap again at three charges to use a technique.</noscript>
@@ -508,7 +510,9 @@ const flightNames=[
  ['Spread line','Long column'],['Stay close','Step out'],['Downrange','Break ranks'],
  ['Far landing','Near pack'],['Outer ring','Break away'],['Cut wide','Hold center'],
  ['Three lanes','Between lanes'],['Keep in view','Lose the mark'],['Inner pack','Outside ring'],
- ['Open sky','Low ceiling'],['Stand still','Leave the jaws'],['Both axes','Diagonals']
+ ['Open sky','Low ceiling'],['Stand still','Leave the jaws'],['Both axes','Diagonals'],
+ ['Straight line','Flankers'],['Fan inward','Behind the net'],['Ride the curve','Far side'],
+ ['Near orbit','Outer edge'],['Spread out','Leave the lanes'],['Return arc','Beyond the fold']
 ];
 const integer=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
 const routeAt=(code,tier)=>code&((2<<tier)-1);
@@ -555,7 +559,7 @@ function button(parent,label,fn,cls=''){
 }
 function press(node,value){node.setAttribute('aria-pressed',value?'true':'false')}
 function emblem(node,mode){
- node.style.backgroundPosition=(mode%4)*100/3+'% '+Math.floor(mode/4)*100/11+'%';
+ node.style.backgroundPosition=(mode%4)*100/3+'% '+Math.floor(mode/4)*100/14+'%';
 }
 function crest(parent){
  const span=document.createElement('span');span.className='emblem';span.setAttribute('aria-hidden','true');
@@ -577,7 +581,12 @@ function chooseFamily(index){
  rebuild();
 }
 function pageTo(page){
- chooseFamily(state.family%12+page*12);
+ chooseFamily(Math.min(state.family%12+page*12,families.length-1));
+}
+function flipBank(step){
+ const column=state.family%12,bank=Math.floor(state.family/12);
+ const pages=column<6?3:2;
+ pageTo((bank+step+pages)%pages);
 }
 function cycleWeapon(step){
  current().weapon=(current().weapon+step+12)%12;
@@ -629,7 +638,7 @@ for(const id of ['nextWeapon','nextLarge'])$(id).addEventListener('click',()=>cy
 $('inspect').addEventListener('click',showBench);
 $('closeBench').addEventListener('click',()=>$('bench').close());
 $('bench').addEventListener('cancel',e=>{e.preventDefault();$('bench').close()});
-for(const [i,id] of ['bankA','bankB'].entries())$(id).addEventListener('click',()=>pageTo(i));
+for(const [i,id] of ['bankA','bankB','bankC'].entries())$(id).addEventListener('click',()=>pageTo(i));
 data.families.forEach((name,k)=>{
  const group=document.createElement('optgroup');group.label=name;
  for(let j=0;j<12;j++){
@@ -735,8 +744,8 @@ function rebuild(){
  const family=state.family,f=current();
  load=materialize(f,family);
  const {tier,route,weapon,mode,side,grade,level,perk}=load;
- const page=family>=12?1:0;
- press($('bankA'),!page);press($('bankB'),page);
+ const page=Math.floor(family/12);
+ press($('bankA'),!page);press($('bankB'),page===1);press($('bankC'),page===2);
  families.forEach(({b,icon},i)=>{
   b.hidden=Math.floor(i/12)!==page;
   press(b,family===i);emblem(icon,i*2+(saved[i].route&1));
@@ -1024,6 +1033,36 @@ function exerciseSetup(f,wide){
   targets=wide?[first,p(-185,149),p(151,184),p(139,-146)]:[first,p(0,177),p(-178,0),p(176,0)];
   action='Two cuts';title=wide?'The diagonals stay clear':'Cross two lines';
   text='The first cut runs forward and back. The second runs across it. A foe at their shared center takes only one extra hit.';
+  break;
+ case 49:
+  targets=wide?[first,p(-176,156),p(182,350)]:[first,p(15,182),p(24,402)];
+  action='Pressure wave';title=wide?'Flankers stay clear':'Drive through the center';
+  text='A single piston wave runs 4.54 m ahead of the first impact and can stun three ordinary enemies.';
+  break;
+ case 51:
+  targets=wide?[first,p(-134,172),p(173,143)]:[first,p(-229,-258),p(10,-224),p(203,-213)];
+  action='Draw inward';title=wide?'The net leaves the rear rank alone':'Start behind the group';
+  text='Three lines fan back from the first target. They soak each enemy struck for 2.1 s.';
+  break;
+ case 53:
+  targets=wide?[first,p(-287,148),p(263,220)]:[first,p(139,171),p(-139,103)];
+  action='Hook sweep';title=wide?'Stay inside the curve':'Catch the hook twice';
+  text='The hook sweeps across the target, then comes back to the near side. Each enemy can be staggered once.';
+  break;
+ case 55:
+  targets=wide?[first,p(-323,11),p(296,-108)]:[first,p(-129,0),p(129,0),p(0,185)];
+  action='Twin orbit';title=wide?'Too far for the satellites':'Orbit the primary target';
+  text='Two weights circle the first impact. A charge can spread through a group, with no double hits.';
+  break;
+ case 57:
+  targets=wide?[first,p(-281,199),p(267,108)]:[first,p(-151,329),p(6,281),p(151,329)];
+  action='Fly out';title=wide?'Wide steps avoid the launch':'Three spreading lanes';
+  text='Three teeth skip ahead across a widening lane. Aim at the front of a shallow group.';
+  break;
+ case 59:
+  targets=wide?[first,p(-254,156),p(197,212)]:[first,p(-197,-156),p(197,-156),p(0,-306)];
+  action='Sickle return';title=wide?'Enemies behind the hit escape':'Cut back through the pack';
+  text='A pair of mirrored crescents sweeps 3.12 m toward you, chilling each enemy it catches.';
   break;
  }
  return {targets,from:from.length?from:targets,title,text,action,center:first};
@@ -1509,7 +1548,7 @@ function input(action){
   else if(['left','prevWeapon'].includes(action))cycleWeapon(-1);
   else if(['right','nextWeapon'].includes(action))cycleWeapon(1);
   else if(action==='prevFamily'||action==='nextFamily')chooseFamily(state.family+(action==='prevFamily'?-1:1));
-  else if(action==='bank')pageTo(state.family<12?1:0);
+  else if(action==='bank'||action==='bankBack')flipBank(action==='bank'?1:-1);
   else if(action==='sound')audition();
   else return false;
   return true;
@@ -1522,7 +1561,8 @@ function input(action){
  case 'nextFamily':chooseFamily(state.family+1);break;
  case 'prevWeapon':cycleWeapon(-1);break;
  case 'nextWeapon':cycleWeapon(1);break;
- case 'bank':pageTo(state.family<12?1:0);break;
+ case 'bank':flipBank(1);break;
+ case 'bankBack':flipBank(-1);break;
  case 'sound':audition();break;
  case 'inspect':showBench();break;
  case 'wall':state.cover=!state.cover;rebuild();break;
@@ -1544,7 +1584,7 @@ window.addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||e.target.tagName==='SELECT')return;
  if(e.target.tagName==='INPUT'&&/^(Arrow|Page|Home|End)/.test(e.key))return;
  if(e.key===' '&&e.target.tagName==='BUTTON')return;
- const binding={q:'prevFamily',e:'nextFamily','[':'prevWeapon',']':'nextWeapon',pageup:'bank',pagedown:'bank',
+ const binding={q:'prevFamily',e:'nextFamily','[':'prevWeapon',']':'nextWeapon',pageup:'bankBack',pagedown:'bank',
   arrowleft:'left',arrowright:'right',arrowup:'up',arrowdown:'down',n:'next',v:'compare',' ':'play',escape:'reset',
   i:'inspect',c:'exercise',h:'sound',w:'wall'};
  if(input(binding[e.key.toLowerCase()]))e.preventDefault();

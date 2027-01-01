@@ -1,7 +1,7 @@
 """Build the offline PvE playbook after generating Previews/Classes.html and ClassesMedia.
 
 python -B Rounds/ExpeditionBook.py [--out PATH] [--windows] [--check]
-Uses Pillow only to encode existing screenshots for embedding. No network or save access.
+Uses Pillow to embed existing portraits and screenshots. No network or save access.
 """
 import argparse
 import base64
@@ -14,6 +14,7 @@ from io import BytesIO
 from pathlib import Path
 
 from PIL import Image
+from OperatorPortraits import portrait, roster_art
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = Path(__file__).with_suffix('.html.in')
@@ -81,9 +82,9 @@ KITS = [
          pet='Fin', species='stingray', branch='Conduct',
          spell=['Chain Lightning', 'Undertide'], finish='Twin Tide',
          headline='Pull a shooter into the swell',
-         aim='Bring a rifle. Pick a distant shooter with a clear path back to the pack. Stay in sight of the group so Fin can attack.',
+         aim='Bring a rifle. Pick a distant shooter with a clear path back to the pack. Stay in sight of the group so your partner can attack.',
          play='Stun the pack with Chain Lightning. Reel in the shooter with Brinehook and aim Undertide through the group. Twin Tide sweeps in from both sides.',
-         follow='On the next engagement, start Dolphin pair while Fin is ready. Cast a spell before the pet assist to raise a double geyser. Use Dolphin escort to send a second hunter after stragglers.',
+         follow='On the next engagement, start Dolphin pair while your partner is ready. Cast a spell before the pet assist to raise a double geyser. Use Dolphin escort to send a second hunter after stragglers.',
          assist='Keep targets within six metres of each other for Surf arc. Fin hits wet foes 20% harder. High tide extends the soak by 1.5 seconds. A Chain Lightning opener also gives back 9 mana on the reply.'),
     dict(hero='Doro', role='Railgunner', slot=0, style='Armor break',
          pet='Mica', species='pangolin', branch='Roll',
@@ -103,6 +104,19 @@ KITS = [
          assist='Lamp sip interrupts a regular attacker and restores 5% of max HP on a hit. Dusk sip adds another 3% and half a second of blindness. A Sun Lens opener also lets Lux intercept up to three bolts.'),
 ]
 
+SHORE = {
+    'Vega': ('Pogo', 'Prism claw'),
+    'Moss': ('Skip', 'Scavenge'),
+    'Lux': ('Rasp', 'Jawbreaker'),
+    'Nyx': ('Chit', 'Clamps'),
+    'Rill': ('Ora', 'Lumens'),
+    'Neve': ('Nacre', 'Shell guard'),
+    'Amra': ('Burr', 'Coal seam'),
+    'Omar': ('Coil', 'Siphon'),
+    'Doro': ('Flit', 'Skyline'),
+    'Ione': ('Silt', 'Safe harbor'),
+}
+
 def read(path):
     return path.read_text(encoding='utf-8-sig')
 
@@ -110,9 +124,40 @@ def require(ok, message):
     if not ok:
         raise ValueError('Expedition playbook: ' + message)
 
+def shore_partners(root, originals):
+    planner = read(root / 'Previews/Partners.html')
+    def field(name):
+        return json.JSONDecoder().raw_decode(planner.split('const '+name+'=',1)[1].lstrip())[0]
+    schools, pets = field('schools'), field('pets')
+    cards = {p['name']:p for p in pets}
+    shore = re.findall(r'^\| (\w+) · ([\w ]+) \| ([^|]+) \| ([^|]+) \| [^|]+ \|$',
+                       read(root / 'ShorePets.md'), re.M)
+    notes = {name:(kind, assist, bond) for name,kind,assist,bond in shore}
+    require(len(pets) == len(cards) == 20 and len(schools) == 8 and len(notes) == len(shore) == 10
+            and set(cards) == set(originals) | set(notes), 'update both partner guides and planner')
+    require(set(SHORE) == {kit['hero'] for kit in KITS} and {p for p,_ in SHORE.values()} == set(notes),
+            'each shore companion needs one matching build')
+    result = {}
+    for kit in KITS:
+        name,branch = SHORE[kit['hero']]
+        pet = cards[name]
+        kind,assist,bond = notes[name]
+        require(kind == pet['kind'].lower() and branch in pet['trees']
+                and assist.startswith(pet['move']) and bond.startswith(pet['art'][0]),
+                'stale partner card for '+name)
+        affinity = pet['affinity']
+        choice = next((school for school in kit['spell'] if schools.index(school) in affinity['choices']), None)
+        require(choice and affinity['benefit'], 'no equipped spell matches '+name)
+        line = ('Start the sequence with ' + choice + ' when the link is ready.'
+                if choice == kit['spell'][0] else
+                'For a separate link after this combo, wait for recovery and cast ' + choice + ' first.')
+        result[kit['hero']] = dict(pet=name, species=kind, branch=branch, assist=assist+' '+bond,
+                                    trigger=choice, link=line+' '+affinity['benefit']+' on the next assist.')
+    return result
+
 def screenshot(previews, stem):
     with Image.open(previews / (stem + '.png')) as source, BytesIO() as buf:
-        # Preserve source pixels and framing. The portrait view is a CSS window.
+        # These are the five in-game scenes. Operators use the roster art.
         source.save(buf, 'WEBP', quality=82, method=1)
         return 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
 
@@ -137,7 +182,8 @@ def catalogue(root):
     roles, levels = records['roles'], records['levels']
     names = [role['name'] for role in roles]
     roster = read(src / 'VocationRules.h').split('FRole Roster[]={', 1)[1].split('};', 1)[0]
-    require(len(roles) == len(set(names)) == 96 and names == re.findall(r'\{\s*"([^"]+)"', roster),
+    roster = roster.replace('#include "VocationSeasRoster.inl"', read(src / 'VocationSeasRoster.inl'))
+    require(len(roles) == len(set(names)) == 120 and names == re.findall(r'\{\s*"([^"]+)"', roster),
             'rebuild the Classes planner')
     studio = records['studio']
     require(studio['original'] == 23 and studio['hz'] == 18 and 0 < studio['cue'] < studio['frames'],
@@ -145,19 +191,22 @@ def catalogue(root):
     pages = read(src/'VocationPages.h')
     columns = int(re.search(r'Across=(\d+)', pages)[1])
     require(studio['sheets'] == re.findall(r'"([^"]+)"', pages.split('Names[]={',1)[1].split('};',1)[0])
-            and columns * int(re.search(r'Down=(\d+)', pages)[1]) == studio['size'], 'check class sheet layout')
+            and columns * int(re.search(r'Down=(\d+)', pages)[1]) == studio['size']
+            and len(studio['sheets'])*studio['size'] == len(roles), 'check class sheet layout')
     hero_src = read(src / 'Hero.h')
     def hero_table(key):
         return re.findall(r'TEXT\("([^"]+)"\)', hero_src.split('* '+key+'(int H)', 1)[1].split('};', 1)[0])
     roster, powers = hero_table('Name'), hero_table('Power')
     operators = dict(zip(roster, powers))
-    require(len(operators) == len(roster) == len(powers) == 48, 'verify the current operator roster')
+    require(len(operators) == len(roster) == len(powers) == 60, 'verify the current operator roster')
+    portrait_files = roster_art(root, roster)
     spells, partners = read(root / 'Arcanum.md'), read(root / 'Partners.md')
     trees = {pet:(kind, paths.split(', ')) for pet,kind,paths in
              re.findall(r'^\| (\w+), ([\w ]+) \| [^|]+ \| ([^|]+) \|', partners, re.M)}
     linked = {pet:schools.split(' or ') for pet,schools in
               re.findall(r'^\| (\w+) \| ([\w ]+ or [\w ]+) \|', partners, re.M)}
     require(len(trees) == 10 and len(linked) == 5, 'check partner guide')
+    alternates = shore_partners(root, trees)
     # The guide names both schools. Get the actual displayed bonus for their
     # reaction from the current game and reject an out-of-date guide.
     effects = read(src / 'Resonance.cpp').split('FRule Effects[]={', 1)[1].split('};', 1)[0]
@@ -227,7 +276,8 @@ def catalogue(root):
                          tile=f'{roster.index(hero)+1:02}', sheet=studio['sheets'][page],
                          position=f'row {row+1}, column {column+1}',
                          reaction=reaction, bonus=bonuses[reaction],
-                         color=role['color'], first=role['nodes'][focus]['name'], crest=crest, image=screenshot(previews, 'Studio'+hero)))
+                         color=role['color'], first=role['nodes'][focus]['name'], crest=crest,
+                         image=portrait(portrait_files[hero]), shore=alternates[choice['hero']]))
     return kits, ''.join(icons), studio, painter(root, planner)
 
 def compose(root, windows=False):

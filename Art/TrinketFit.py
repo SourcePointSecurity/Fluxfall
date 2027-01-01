@@ -92,7 +92,7 @@ def validate_art():
 def audit():
     seats=t.rows('TrinketSeats.inl')
     rails=t.rows('WorkshopSeats.inl')
-    assert len(seats)==len(rails)==len(w.N)==134
+    assert len(seats)==len(rails)==len(w.N)==168
     sweep=[]
     for i,g in motion():
         sweep.append((i,tree(g),g.min(axis=0),g.max(axis=0)))
@@ -101,7 +101,7 @@ def audit():
     if '--hands' in sys.argv:
         from ArgentContacts import anchors
         hands={i:pose for i,_,pose in anchors()}
-        assert len(hands)==134
+        assert len(hands)==168
     envelopes=[]
     for kind in (1,2):
         for swing in (-20.,0.,12.):

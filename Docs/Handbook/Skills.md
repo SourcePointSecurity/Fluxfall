@@ -1,6 +1,6 @@
 # Operator field manual
 
-Pair any of **48 operators** with any of **96 classes**. Your operator brings one personal power. Your class adds a signature and up to three branch powers. If you like lining up headshots, start with **Vega and Ranger**. For close-range survival, try **Moss and Medic**. For freezing a crowd in place, try **Lux and Cryomancer**.
+Pair any of **60 operators** with any of **120 classes**. Your operator brings one personal power. Your class adds a signature and up to three branch powers. If you like lining up headshots, start with **Vega and Ranger**. For close-range survival, try **Moss and Medic**. For freezing a crowd in place, try **Lux and Cryomancer**.
 
 ## Preview an operator
 
@@ -56,7 +56,7 @@ Equip two spells from the eight schools. Heal and Nova stay available alongside 
 - **Briar with Pack Bell** can send the wolf after an enemy preparing a shot while the support drone is active. Keep it close enough to reach the Sentry before the sight locks.
 - **Vega with Ember Snare** can cover a doorway before swapping to an aimed weapon. Take a step back to draw enemies into the trap.
 
-Try these combinations in the [Spell Garden](RangeHouse.md#spell-garden). At the title, press **X / T** for the range and **R3 / G** at the loan desk. You get eight MK 12 schools, five full-bond pets and three layouts. Pick **Start fresh** to apply the setup.
+Try these combinations in the [Spell Garden](RangeHouse.md#spell-garden). At the title, press **X / T** for the range and **R3 / G** at the loan desk. You get eight MK 12 schools, all 20 pets at bond 12 and three layouts. Pick **Start fresh** to apply the setup.
 
 Open the [magic guide](Arcanum.md) for unlocks and tradeoffs. In the spellbook, flick the left stick or press **Q / C** to browse schools. You can also click school tabs, skills and binding cards. The game previews how many points a reset or dependent refund will return before you confirm.
 
@@ -122,7 +122,7 @@ Each specialization earns a separate point per operator level up to 24. Gunner g
 
 ## Choose your loot
 
-**Start your collection.** You begin with the Kestrel AR and P9 Courier. Campaign makes the other 1118 guns eligible as you level up. In PvE Expedition, three of the 1120 weapons require a [dungeon clear](Aurora.md) for the first copy. Further drops can improve them. You keep your collection and weapon mastery on death.
+**Start your collection.** You begin with the Kestrel AR and P9 Courier. Campaign makes the other 1398 guns eligible as you level up. In PvE Expedition, three of the 1400 weapons require a [dungeon clear](Aurora.md) for the first copy. Further drops can improve them. You keep your collection and weapon mastery on death.
 
 **Find the new families.** Look for Mainspring at operator level 2, Turnstile at 4, Palisade at 6 and Crosstie at 8. These levels open the drop pool. Each new gun can come from a kill, a sector reward, a boss or a gear cache. Walk up to a purple beacon to claim a cache.
 

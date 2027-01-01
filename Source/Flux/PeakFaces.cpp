@@ -41,11 +41,11 @@ void FluxPeakFaces(AField& F)
         FParse::Param(FCommandLine::Get(),TEXT("NoGamepad")),TEXT("transient sandbox")))return;
     if(F.Clock<.2f||FScreenshotRequest::IsScreenshotRequested())return;
     auto& P=*F.P;auto& S=F.Summit;
-    if(R.Round>=9){
-        Complete(R.Banked==9&&R.Targets==9&&R.Reloads==9&&R.Views==9&&R.Medals==6&&H::Medals(P)==6);
+    if(R.Round>=12){
+        Complete(R.Banked==12&&R.Targets==12&&R.Reloads==12&&R.Views==12&&R.Medals==9&&H::Medals(P)==9);
         return;
     }
-    const int Site=R.Round%3,Threat=R.Round/3,Id=H::Summit(Site,Threat);
+    const int Site=R.Round%3,Face=R.Round/3,Threat=FMath::Min(2,Face),Id=H::Summit(Site,Face);
     ++R.Frame;
     if(!Require(R.Frame<95,TEXT("duel settles promptly")))return;
     if(R.Phase==0){
@@ -76,7 +76,7 @@ void FluxPeakFaces(AField& F)
         PC->SetControlRotation((F.Bots[0].At(175)-F.GetActorLocation()).Rotation());
         if(FParse::Param(FCommandLine::Get(),TEXT("FluxShots")))
             FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("Screenshots")/
-                FString::Printf(TEXT("Peak%02d_%d.png"),Site,Threat),false,false);
+                FString::Printf(TEXT("Peak%02d_%d.png"),Site,Face),false,false);
         ++R.Views;R.Phase=2;R.Frame=0;return;
     }
     if(R.Phase==2){

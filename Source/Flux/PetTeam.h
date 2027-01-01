@@ -21,7 +21,7 @@ struct FPetTeam
  FPetArtState Art;
  PetTraining::FPractice Training;
  void Shot(AField& F,const FHostile& B,bool Critical,unsigned Effects);
- void Strike(AField& F);
+ void Strike(AField& F,AActor* Contact=nullptr,FVector Point=FVector::ZeroVector);
  int32 Answers=0;
  bool Matched=false;
  int32 Affinities=0,ArmoredHits=0,SoakedHits=0,FrostHits=0,Blinded=0,Scorched=0;
@@ -67,7 +67,7 @@ private:
   FVector Point=FVector::ZeroVector;
  };
  FContact TrainingHit[FieldPet::Trees]{};
- void Observe(AField& F,PetTraining::FEvent Event,const FHostile* TargetBot=nullptr);
+ void Observe(AField& F,PetTraining::FEvent Event,AActor* Contact=nullptr,FVector Point=FVector::ZeroVector);
  void TrainingStep(AField& F);
  void Paint(AActor* Actor,float Scale,float Seconds);
  void ArmArt(AField& F,FieldPet::Arts::ECause Cause);

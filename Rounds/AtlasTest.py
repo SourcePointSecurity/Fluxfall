@@ -1,4 +1,4 @@
-"""Isolated offline Chromium regression for all 350 district plans.
+"""Isolated offline Chromium regression for all 450 district plans.
 python -B Rounds/AtlasTest.py [optional-screenshots-directory] [directory-of-raw-native-plans]
 Needs Playwright + Chrome, Edge, Playwright Chromium or BROWSER_BIN.
 """
@@ -11,12 +11,21 @@ out=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else None
 native=Path(sys.argv[2]) if len(sys.argv)>2 else None
 if out:out.mkdir(exist_ok=True,parents=True)
 def validate(plans):
-    assert len(plans)==len({p['name'] for p in plans})==350
-    assert sorted(p['sector'] for p in plans)==list(range(1,351))
-    assert len({p['zone'] for p in plans})==54
+    assert len(plans)==len({p['name'] for p in plans})==450
+    assert sorted(p['sector'] for p in plans)==list(range(1,451))
+    assert len({p['zone'] for p in plans})==64
+    north=[p['g']['north'] for p in plans if 'north' in p['g']]
+    assert len(north)==350 and all(len(rows)==1 and len(rows[0])==6 for rows in north)
+    assert {rows[0][0] for rows in north}==set(range(12))
+    assert len({tuple(rows[0][2:]) for rows in north})==350
     for i,p in enumerate(plans):
         assert i==p['id']
         g=p['g']
+        assert ('north' in g)==(i<350)
+        if i<350:
+            kind,x,y,rise,half,ribs=g['north'][0]
+            assert x==11200 and y==(1 if i>=175 else -1)*(4520+80*(i//25%7))
+            assert rise==794+42*(i%5) and half==1000+60*(i//5%5) and ribs==3+i//25%7
         assert len(g['C'])==8 and len(g['S'])==5 and len(g['Q'])==3
         assert all(math.hypot(*q)>900 for q in g['Q'])
         if i<24:
@@ -26,7 +35,21 @@ def validate(plans):
             assert all(math.hypot(x,y)>=1900 for x,y in g['e'])
             assert all(abs(math.hypot(x-a,y-b)-3520)<.01 and size==1040 for x,y,a,b,size in g['y'])
             assert bool(g.get('w'))==(region<=2)
-        if i>=192:
+        assert len(g['n'])==4 and len(set(map(tuple,g['n'])))==4
+        assert all(math.dist(a,b)>1764 for j,a in enumerate(g['n']) for b in g['n'][j+1:])
+        if i>=350:
+            assert p['route']=='PAIR' and len(g['D'])==3
+            assert all(x%2000==y%2000==0 for x,y in g['n'])
+            assert g['s']==[[[0,1,2,3,0,1,3,2,0,3][(i-350)%10]]]
+            if i%10 in (0,4,8):
+                kind=i%10//4+1
+                assert g['q']==[[kind]] and len(g['o'])>=5
+                assert all(w==[1188,1472,864][kind-1] for x,y,u,v,w in g['o'])
+                assert sum(y==v==0 and x>0 and u-x==2000 for x,y,u,v,w in g['o'])==4
+            else:assert 'o' not in g and 'q' not in g
+        else:
+            assert g['s']==[[i%4]]
+        if 192<=i<350:
             assert p['route']=='FLOW'
             assert len(g['h'])==len(g['m'])==4 and len(g['l'])==2
             assert g['u']==[[[0,1,0,1,2,3,3,2,0,3][(i-192)%10]]]
@@ -79,7 +102,7 @@ def validate(plans):
                 k,*coords=line.split()
                 expected.setdefault(k,[]).append([round(float(v),2) for v in coords])
             assert g==expected,i
-    print('350 plans, 54 regions, 632 pools, 632 towers, 316 new walks, 72 wells, 2,800 cache points, 1,050 possible surveys, 24 tactic pads, 54 bells, 36 gyres, 36 seed beds, 30 water controls, 32 ice lanes, 48 rail pads, 96 sky pads.',flush=True)
+    print('450 plans, 64 regions, 1,800 relays, 632 pools, 632 towers, 316 new walks, 72 wells, 3,600 cache points, 1,350 possible surveys, 24 tactic pads, 54 bells, 36 gyres, 36 seed beds, 30 water controls, 32 ice lanes, 48 rail pads, 96 sky pads.',flush=True)
     if native:print('Every coordinate matched the native verifier dump.',flush=True)
 
 # Deliberately reconstruct SVG coordinates independently from runtime x-forward/y-right data.
@@ -90,6 +113,26 @@ verify=r"""()=>{
   function assert(ok,msg){if(!ok)throw Error(p.name+' '+msg)}
   const chart=document.querySelector('svg.chart'),g=p.g;
   assert(chart.getScreenCTM().a>0,'visible');
+  const crown=chart.querySelector('[data-landmark]'),control=document.querySelector('.northjump');
+  const gates=[...chart.querySelectorAll('[data-gate]')];
+  assert(!!crown===!!g.north&&!!control===!!g.north&&gates.length===(g.north?4:0),'compass');
+  if(crown){
+   const [kind,x,y]=g.north[0],m=crown.transform.baseVal.getItem(0).matrix;
+   assert(m.e===y&&m.f===-x&&+crown.dataset.landmark===kind,'north position');
+   assert(crown.querySelector('path').getAttribute('d')===northOutlines[kind],'landmark glyph');
+   assert(control.querySelector('path').getAttribute('d')===northOutlines[kind],'card glyph');
+   assert(control.getAttribute('aria-label').includes(northNames[kind])&&control.title.includes('View'),'locate button');
+   assert(gates.every((n,i)=>n.dataset.gate==='NESW'[i]&&n.textContent===n.dataset.gate),'gate order');
+   const bounds=chart.viewBox.baseVal;
+   assert(y-575>=bounds.x&&y+575<=bounds.x+bounds.width&&-x-575>=bounds.y,'unclipped north marker');
+   control.click();
+   const close=chart.viewBox.baseVal;
+   assert(control.getAttribute('aria-pressed')==='true'&&Math.abs(close.x+close.width/2-y)<920,'north control');
+   assert(close.x<=-540&&close.x+close.width>=540&&close.x<y-575&&close.x+close.width>y+575,'gate and landmark visible together');
+   assert(-x-575>=close.y&&-x+575<=close.y+close.height,'unclipped zoom');
+   control.click();
+   assert(mag===1&&cx===0&&cy===0&&control.getAttribute('aria-pressed')==='false','north reset');
+  }
   for(const layer of [0,1,2,3]){
    const source=g.R.filter(v=>v[0]===layer);
    const path=chart.querySelector('[data-kind="'+layer+'"]').getAttribute('d');
@@ -101,7 +144,7 @@ verify=r"""()=>{
       rects++;
    })
   }
-  for(const k of 'GCSQDOHPMFBTJKjrephm'){
+  for(const k of 'GCSQDOHPMFBTJKjrephmn'){
    const nodes=chart.querySelectorAll('[data-k="'+k+'"]');
    const expected=k==='Q'&&p.sector<3?[]:(g[k]||[]);
    assert(nodes.length===expected.length,k+' count');
@@ -112,7 +155,7 @@ verify=r"""()=>{
      icons++;
    });
   }
-  for(const k of 'ULWIAl'){
+  for(const k of 'ULWIAlo'){
     const nodes=chart.querySelectorAll('[data-k="'+k+'"]');
     const expected=g[k]||[];assert(nodes.length===expected.length,k+' lane count');
     nodes.forEach((node,i)=>{
@@ -158,7 +201,8 @@ with tempfile.TemporaryDirectory(prefix='atlas-qa-',dir=out or root/'Rounds') as
     os.environ['TEMP']=os.environ['TMP']=os.environ['TMPDIR']=tmp
     with sync_playwright() as e:
         browser=next((Path(p) for p in [os.environ.get('BROWSER_BIN',''),'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'] if Path(p).is_file()),None)
-        instance=e.chromium.launch(headless=True,**({'executable_path':str(browser)} if browser else {}))
+        cpu=['--disable-gpu','--disable-gpu-compositing','--disable-accelerated-2d-canvas','--disable-3d-apis','--disable-background-networking']
+        instance=e.chromium.launch(headless=True,args=cpu,**({'executable_path':str(browser)} if browser else {}))
         p=instance.new_page(offline=True,viewport={'width':1280,'height':720})
         errors=[]
         p.add_init_script(gamepad)
@@ -183,9 +227,27 @@ with tempfile.TemporaryDirectory(prefix='atlas-qa-',dir=out or root/'Rounds') as
         def tick(t):ev("t=>tick(document.querySelector('.clock'),t)",t)
         plans=json.loads(L('#native').text_content())
         validate(plans)
-        assert L('.entry').count()==350
+        assert L('.entry').count()==450
         assert ev('focus>=162&&data[focus].sector===1') and L('.chart [data-k=j]').count()==3
         fit();shot('Atlas1280')
+        start=ev('focus')
+        k('g');assert ev('mag===2.4&&onNorth(data[focus])')
+        assert L('.northjump[aria-pressed=true]').count()==1
+        fit();shot('NorthWall')
+        k('g');assert ev('mag===1&&cx===0&&cy===0')
+        ev('pin=9;focus=350;render()')
+        k('g');assert ev('mag===1&&cx===0&&cy===0')
+        L('.northjump').click();assert ev('onNorth(data[pin])')
+        assert ev("new Set(all('svg.chart').map(c=>c.getAttribute('viewBox'))).size===1")
+        fit();shot('NorthCompare')
+        L('.northjump').click();assert ev('mag===1&&cx===0&&cy===0')
+        ev('focus=249;render()')
+        for button_index,target in [(0,'pin'),(1,'focus')]:
+            L('.northjump').nth(button_index).click()
+            assert ev(f"onNorth(data[{target}])") and L('.northjump[aria-pressed=true]').count()==1
+        k('0')
+        assert ev('mag===1&&cx===0&&cy===0')
+        ev('i=>{pin=null;focus=i;render()}',start)
         assert ev('data.find(v=>v.sector===2).route==="PADS"&&data.find(v=>v.sector===3).id>=192')
         for i in range(24):
             ev('i=>{focus=i;render()}',i)
@@ -205,6 +267,21 @@ with tempfile.TemporaryDirectory(prefix='atlas-qa-',dir=out or root/'Rounds') as
         L('#clear').click()
         L('#q').fill('Rainfront');assert L('.entry').count()==158
         L('#clear').click()
+        L('#q').fill('Breakshore');assert L('.entry').count()==100
+        L('#clear').click()
+        for word in ('sandbar beach','ocean rig','tidal channel'):
+            L('#q').fill(word);assert L('.entry').count()==10
+            L('#clear').click()
+        for i in range(350,450):
+            ev('i=>{focus=i;render()}',i)
+            assert L('.chart [data-k=n]').count()==4 and L('.chart [data-k=D]').count()==3
+            assert '14 s' in L('.tip').inner_text() and '8 s' in L('.tip').inner_text()
+            fit()
+            if i in (350,354,358,399):
+                shot('AtlasBreakshore'+str(i))
+                p.set_viewport_size({'width':375,'height':830});fit()
+                if i==350:shot('AtlasBreakshoreMobile')
+                p.set_viewport_size({'width':1280,'height':720})
         for i in range(192,350):
             ev('i=>{focus=i;render()}',i)
             if i<202:fit()
@@ -312,7 +389,7 @@ with tempfile.TemporaryDirectory(prefix='atlas-qa-',dir=out or root/'Rounds') as
         L('#q').fill('railhead')
         assert L('.entry').count()==25 # 24 new districts + the original Foundation district named Railhead.
         L('#clear').click()
-        for route,n in [('FLOW',158),('U',10),('BELLS',18),('J',24),('A',24),('I',16),('V',4),('W',12),('L',8),('D',4),('N',12),('WELLS',24)]:
+        for route,n in [('PAIR',100),('FLOW',158),('U',10),('BELLS',18),('J',24),('A',24),('I',16),('V',4),('W',12),('L',8),('D',4),('N',12),('WELLS',24)]:
             L('#route').select_option(route)
             assert L('.entry').count()==n
         L('#route').select_option('G')
@@ -390,6 +467,8 @@ with tempfile.TemporaryDirectory(prefix='atlas-qa-',dir=out or root/'Rounds') as
         ev("controller.buttons[1].pressed=false");wait("!(1 in repeat)")
         ev("controller.buttons[0].pressed=false");wait("!(0 in repeat)")
         assert ev("pin===null&&mag===1")
+        button(8);assert ev('mag===2.4&&onNorth(data[focus])')
+        button(8);assert ev('mag===1&&cx===0&&cy===0')
         button(0);assert ev("pin===80&&focus!==pin")
         button(1);button(13);assert L('.entry').count()==158 and ev("focus>=192&&items.every(v=>v.route==='FLOW')")
         current_time=ev("clocks[focus]");button(5);assert ev('clocks[focus]')!=current_time
@@ -419,7 +498,18 @@ with tempfile.TemporaryDirectory(prefix='atlas-qa-',dir=out or root/'Rounds') as
         button(2);assert ev("off.size>0")
         t=ev("clocks[focus]");button(5);assert ev("clocks[focus]")!=t
         button(9);assert ev('guide.open')
-        button(1);button(3);assert ev("!guide.open&&items.length===350")
+        button(1);button(3);assert ev("!guide.open&&items.length===450")
         fit()
-        print('PASS offline, navigation, filtering, 10 viewport pairs, timelines, keyboard, drag, wheel and simulated standard gamepad')
+        mobile=instance.new_page(offline=True,has_touch=True,viewport={'width':320,'height':720})
+        mobile.on('pageerror',lambda error:errors.append(str(error)))
+        mobile.goto(url)
+        jump=mobile.locator('.northjump')
+        jump.tap()
+        assert mobile.evaluate("onNorth(data[focus])&&document.documentElement.scrollWidth<=innerWidth")
+        assert mobile.evaluate("""()=>{const svg=document.querySelector('svg.chart').getBoundingClientRect(),n=document.querySelector('[data-gate=N]').getBoundingClientRect();return n.left>svg.left&&n.right<svg.right&&n.top>svg.top&&n.bottom<svg.bottom}""")
+        if out:mobile.screenshot(path=str(out/'NorthTouch.png'),full_page=True)
+        jump.tap()
+        assert mobile.evaluate('mag===1&&cx===0&&cy===0') and not errors,errors
+        mobile.close()
+        print('PASS offline, 350 north landmarks, 1,400 gate labels, linked scale, navigation, filtering, 10 viewport pairs, timelines, keyboard, drag, wheel and simulated standard gamepad')
         instance.close()

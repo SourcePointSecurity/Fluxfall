@@ -9,6 +9,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "InputKeyEventArgs.h"
+#include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
 #include "Misc/Paths.h"
 #include "UObject/Package.h"
@@ -24,7 +25,8 @@ void FluxExpansionTrial(AField& F,APlayerController& PC,float Previous)
  struct FRun{
   TWeakObjectPtr<AField> Owner;
   TWeakObjectPtr<AActor> Wall;
-  int Checks=0,Views=0,Roles=0,Hits=0,Previews=0,Plans=0,Offset=0;
+  int Checks=0,Views=0,Roles=0,Hits=0,Previews=0,Plans=0,Offset=0,Chains=0;
+  TArray<uint8> Profile;
   bool Finished=false;
  };
  static FRun S;
@@ -32,15 +34,20 @@ void FluxExpansionTrial(AField& F,APlayerController& PC,float Previous)
  if(S.Finished)return;
  const float T=F.Clock;
  const auto* Args=FCommandLine::Get();
+ const bool SequenceViews=FParse::Param(Args,TEXT("FluxSequenceViews"));
  auto& D=F.Calling;
  auto& Sheet=F.Classes;
  auto& Reel=F.Reel;
  auto End=[&](bool Good){
   if(S.Wall.IsValid())S.Wall->Destroy();
   S.Finished=true;F.TrialFail|=!Good;
-  if(F.TrialFail){UE_LOG(LogTemp,Error,TEXT("Classes96 complete FAIL checks=%d t=%.2f"),S.Checks,T);}
-  else{UE_LOG(LogTemp,Display,TEXT("Classes96 complete PASS checks=%d views=%d roles=%d plans=%d previews=%d hits=%d blocked=1 writes=0"),
-   S.Checks,S.Views,S.Roles,S.Plans,S.Previews,S.Hits);}
+  if(SequenceViews){
+   UE_LOG(LogTemp,Display,TEXT("SequenceViews complete %s views=%d beats=%d writes=%d checks=%d t=%.2f"),
+    F.TrialFail?TEXT("FAIL"):TEXT("PASS"),S.Views,S.Chains,int(!F.P||F.P->SaveRevision()!=0),S.Checks,T);
+  }
+  else if(F.TrialFail){UE_LOG(LogTemp,Error,TEXT("Classes96 complete FAIL checks=%d t=%.2f"),S.Checks,T);}
+  else{UE_LOG(LogTemp,Display,TEXT("Classes96 complete PASS checks=%d views=%d roles=%d plans=%d previews=%d hits=%d blocked=1 writes=0 chains=%d"),
+   S.Checks,S.Views,S.Roles,S.Plans,S.Previews,S.Hits,S.Chains);}
   FPlatformMisc::RequestExit(false);
  };
  if(!F.Test||!F.TrialMode||F.Automation||F.Practice||F.Story||F.Showcase||F.Proof.Active||F.TrialFail||
@@ -72,7 +79,7 @@ void FluxExpansionTrial(AField& F,APlayerController& PC,float Previous)
   ++S.Views;
   if(FParse::Param(Args,TEXT("FluxShots"))&&FApp::CanEverRender())
    FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("Screenshots")/
-    (FString(TEXT("Classes96"))+Name+TEXT(".png")),false,false);
+    (FString(SequenceViews?TEXT("Sequence"):TEXT("Classes96"))+Name+TEXT(".png")),false,false);
  };
  const auto A=EKeys::Gamepad_FaceButton_Bottom,B=EKeys::Gamepad_FaceButton_Right,Y=EKeys::Gamepad_FaceButton_Top;
  const auto LT=EKeys::Gamepad_LeftTrigger,RT=EKeys::Gamepad_RightTrigger,LB=EKeys::Gamepad_LeftShoulder;
@@ -84,9 +91,63 @@ void FluxExpansionTrial(AField& F,APlayerController& PC,float Previous)
   for(auto& Bot:F.Bots){Bot.Stun=60;Bot.Attack=90;Bot.HP=Bot.Max=25000;}
  }
  if(At(.43f))Sheet.Open(F);
+ if(SequenceViews){
+  // Walk a new profile through the same Xbox and keyboard controls as
+  // the desk. Compare an untrained alternate without applying anything.
+  if(At(.6f)&&!Check(Sheet.Active&&F.Menu&&!Sheet.Editing&&Sheet.Id==C::Gunner&&
+    UGameplayStatics::SaveGameToMemory(&Save,S.Profile)&&S.Profile.Num()>100,TEXT("unchanged opening profile")))return;
+  Key(.72f,LT);Key(.94f,Y);
+  if(At(1.12f)){
+   if(!Check(Sheet.Id==C::Helmsman&&Sheet.Equipment&&!Sheet.Editing,TEXT("gear matches on High Seas")))return;
+   Shot(TEXT("Equipment"));
+  }
+  Key(1.23f,A);
+  if(At(1.42f)){
+   if(!Check(Sheet.Editing&&!Sheet.Dirty()&&Sheet.Index==0&&Sheet.FormPick<0,TEXT("untrained first row")))return;
+   Shot(TEXT("Tree"));
+  }
+  Key(1.52f,RT);
+  if(At(1.72f)){
+   if(!Check(Sheet.FormPick==0&&!Sheet.Dirty()&&!Reel.Active,TEXT("all three moves at the forms desk")))return;
+   Shot(TEXT("Forms"));
+  }
+  auto Beat=[&](int Step,int Mode,const TCHAR* Name){
+   const int Frame=Render?Reel.Frame:FMath::FloorToInt(Reel.Cursor);
+   const FName Chosen=Mode?FReel::Form(C::Helmsman,0,Mode):FReel::Path(C::Helmsman,0);
+   if(!Check(Reel.Active&&Reel.Chosen==Chosen&&Reel.Playing==Chosen&&Reel.Data.IsEmpty()&&
+      Reel.Count()==84&&Reel.ClipNode==C::Root(0,Mode)&&(!Render||Reel.Surface.IsValid())&&
+      FluxSeas::PreviewStep(C::Helmsman*3,Frame,Reel.Count())==Step&&
+      (Step==0||Reel.Paused)&&Sheet.FormPick==0&&!Sheet.Dirty(),Name))return false;
+   if(!Mode)++S.Chains;
+   Shot(Name);
+   return true;
+  };
+  Key(1.84f,EKeys::Gamepad_LeftThumbstick);
+  if(At(2.34f)&&!Beat(0,0,TEXT("Opener")))return;
+  Key(2.45f,EKeys::V);
+  if(At(2.64f)&&!Beat(1,0,TEXT("Reply")))return;
+  for(int J=0;J<6;++J)Key(2.79f+.125f*J,EKeys::Gamepad_DPad_Right,.061f);
+  if(At(3.58f)&&!Beat(2,0,TEXT("Finish")))return;
+  Key(3.72f,EKeys::E);
+  if(At(4.19f)&&!Beat(0,1,TEXT("Alternate")))return;
+  Key(4.34f,B);Key(4.56f,B);Key(4.79f,EKeys::Gamepad_Special_Left);
+  if(At(5.02f)){
+   if(!Check(!Reel.Active&&Sheet.Index==C::Nodes&&Sheet.Editing&&Sheet.FormPick<0&&
+      Sheet.Id==C::Helmsman&&!Sheet.Dirty(),TEXT("mastery on press two, same draft")))return;
+   Shot(TEXT("Mastery"));
+  }
+  if(At(5.19f)){
+   TArray<uint8> FinalProfile;
+   if(!Check(S.Views==8&&S.Chains==3&&Save.Calling()==C::Gunner&&
+      UGameplayStatics::SaveGameToMemory(&Save,FinalProfile)&&FinalProfile==S.Profile,
+      TEXT("no save edits in preview")))return;
+   End(true);
+  }
+  return;
+ }
  if(At(.64f)){
   if(!Check(Sheet.Active&&F.Menu&&!Sheet.Editing&&Sheet.Id==C::Gunner&&
-    (!Render||(Sheet.Marks.IsValid()&&Sheet.Glyphs.IsValid()&&Sheet.Actions.IsValid())),TEXT("origin roster and atlases")))return;
+    (!Render||(Sheet.Marks.IsValid()&&Sheet.Glyphs.IsValid()&&Sheet.Actions.IsValid()&&Sheet.SeaMarks.IsValid()&&Sheet.SeaGlyphs.IsValid())),TEXT("origin roster and atlases")))return;
   Shot(TEXT("Origins"));
  }
  Key(.78f,RT,.12f);
@@ -96,37 +157,43 @@ void FluxExpansionTrial(AField& F,APlayerController& PC,float Previous)
  }
  Key(1.16f,EKeys::PageDown);
  if(At(1.38f)&&!Check(Sheet.Id==C::Sharpshooter,TEXT("page down to weapons")))return;
- Click(1.54f,723,95);
- if(At(1.74f)&&!Check(Sheet.Id==C::Falconer,TEXT("pointer to allies")))return;
+ Click(1.49f,589,95);
+ if(At(1.61f)&&!Check(Sheet.Id==C::Falconer,TEXT("pointer to allies")))return;
+ Key(1.64f,RT,.095f);
+ if(At(1.81f)&&!Check(Sheet.Id==C::Helmsman,TEXT("right trigger to High Seas")))return;
  Click(1.88f,710,570);
  if(At(2.09f)){
-  if(!Check(Sheet.Id==C::Shipwright&&!Sheet.Editing&&Save.Calling()==C::Gunner,TEXT("last card without equipping")))return;
-  Shot(TEXT("Craft"));
+  if(!Check(Sheet.Id==C::Stormpilot&&!Sheet.Editing&&Save.Calling()==C::Gunner,TEXT("last card without equipping")))return;
+  Shot(TEXT("HighSeas"));
  }
  Key(2.24f,EKeys::Gamepad_LeftThumbstick);
  if(At(2.69f)){
-  if(!Check(Reel.Active&&Reel.Chosen==FReel::Signature(C::Shipwright)&&Reel.Count()==84&&Reel.Cue==44&&Reel.W==1280&&Reel.H==720&&
+  if(!Check(Reel.Active&&Reel.Chosen==FReel::Signature(C::Stormpilot)&&Reel.Count()==84&&Reel.Cue==44&&Reel.W==1280&&Reel.H==720&&
    (!Render||(Reel.Surface.IsValid()&&Reel.Frame>=0)),TEXT("live signature player")))return;
   Shot(TEXT("Rehearsal"));
  }
  Key(2.86f,B);Key(3.08f,A);Key(3.35f,A);
  if(At(3.58f)){
-  if(!Check(!Reel.Active&&Sheet.Editing&&Sheet.Id==C::Shipwright&&C::Rank(Sheet.Draft,0)==1&&
+  if(!Check(!Reel.Active&&Sheet.Editing&&Sheet.Id==C::Stormpilot&&C::Rank(Sheet.Draft,0)==1&&
     Save.ClassPoints(Sheet.Id)==1&&!Save.Vocation.Code(Sheet.Id),TEXT("level one draft")))return;
   Shot(TEXT("Tree"));
  }
  Key(3.72f,EKeys::Gamepad_Special_Right);
- if(At(3.96f)&&!Check(!F.Menu&&!Sheet.Active&&Save.Calling()==C::Shipwright&&C::Rank(Save.CallingBuild(),0)==1&&
+ if(At(3.96f)&&!Check(!F.Menu&&!Sheet.Active&&Save.Calling()==C::Stormpilot&&C::Rank(Save.CallingBuild(),0)==1&&
      !Save.Vocation.Code(C::Gunner)&&D.Valid(F),TEXT("apply once and preserve gunner")))return;
  Key(4.12f,LT,.52f);Key(4.31f,Y,.14f);
  if(At(4.78f)){
-  if(!Check(D.Id()==C::Shipwright&&D.Active()&&D.Starts==1&&D.Sequence.Stage==0,TEXT("starter signature via LT + Y")))return;
-  D.Signal(F,W::Reload);D.Signal(F,W::Melee);
-  if(!Check(D.Sequence.Released()&&D.Transformations==1,TEXT("shipwright sentry")))return;
+  if(!Check(D.Id()==C::Stormpilot&&D.Active()&&D.Starts==1&&D.Sequence.Stage==0,TEXT("starter signature via LT + Y")))return;
+  D.Signal(F,W::Dash);D.Signal(F,W::Cast,0);
+  if(!Check(D.Sequence.Released()&&D.Transformations==1,TEXT("stormpilot sentry")))return;
  }
- Key(4.98f,Y,.51f);Key(5.15f,LB,.12f);
- if(At(5.57f)){
-  if(!Check(F.Arts.Slots[0].Starts==1&&D.Starts==1&&!F.Arts.Grip.Armed,TEXT("starter branch via Y + LB")))return;
+ Key(4.98f,Y,.86f);Key(5.06f,LB,.095f);Key(5.32f,LB,.095f);Key(5.67f,LB,.095f);
+ if(At(5.50f)){
+  if(!Check(F.Arts.Slots[0].Starts==1&&F.Arts.Slots[0].Sea.Done==1&&F.Arts.Grip.Open(),TEXT("first repeat with Y held")))return;
+  Shot(TEXT("Chain"));
+ }
+ if(At(5.92f)){
+  if(!Check(F.Arts.Slots[0].Starts==1&&F.Arts.Slots[0].Sea.Done==2&&D.Starts==1&&!F.Arts.Grip.Armed,TEXT("three stages with Y and LB")))return;
   D.Reset(F);F.Arts.Reset();
   S.Offset=F.Bots.Num();
   for(int N=0;N<3;++N)F.AddBot(0);
@@ -148,7 +215,7 @@ void FluxExpansionTrial(AField& F,APlayerController& PC,float Previous)
   F.Aim=F.Fire=F.Reload=F.Kick=F.Swap=0;
   PC.SetControlRotation((Wildhunt::Body(F.Bots[S.Offset])-F.Eye->GetComponentLocation()).Rotation());
  };
- if(At(5.82f)){
+ if(At(6.14f)){
   if(!Check(F.Bots.Num()==S.Offset+3&&Save.ChooseCalling(C::Hydromancer,0,0),TEXT("water test")))return;
   Place();D.Reset(F);D.Bind(F);
   auto* Wall=F.GetWorld()->SpawnActor<AActor>();
@@ -172,7 +239,7 @@ void FluxExpansionTrial(AField& F,APlayerController& PC,float Previous)
   Save.Level=225;
  }
  constexpr int Added=C::Count-C::Original;
- if(S.Roles<Added&&T>=6.10f+.11f*S.Roles){
+ if(S.Roles<Added&&T>=6.41f+.11f*S.Roles){
   const int Id=C::Original+S.Roles;
   const auto& R=X::Rule(Id);
   if(!Check(F.Bots.Num()==S.Offset+3&&Save.ChooseCalling(Id,0,0),TEXT("isolated role")))return;
@@ -214,6 +281,20 @@ void FluxExpansionTrial(AField& F,APlayerController& PC,float Previous)
      Slot.Form()==Art.Form&&Slot.Tone()==Art.Tone&&Slot.Period==Art.CD&&C::Shape(Save.CallingFocus(),Col)==Mode,
      TEXT("runtime cast matches installed route")))return;
     ++S.Plans;
+    if(FluxSeas::Active(Id)&&Mode==0){
+     const FVector Home=F.GetActorLocation();
+     D.Reset(F);F.Arts.Reset();D.Bind(F);Place();F.Evade=F.Slide=0;
+     if(!Check(F.Arts.Launch(F,Col)&&Slot.Up&&!Slot.FollowReady()&&Slot.Sea.Done==0,TEXT("live path opener")))return;
+     F.Arts.Tick(F,.236f);D.Flush(F);
+     if(!Check(Slot.FollowReady()&&F.Arts.Launch(F,Col)&&Slot.Sea.Done==1&&Slot.SpentExtra&&Slot.Recasts==1&&
+       !F.Arts.Launch(F,Col),TEXT("path reply, echo and re-press gate")))return;
+     F.Arts.Tick(F,.36f);D.Flush(F);
+     if(!Check(Slot.FollowReady()&&F.Arts.Launch(F,Col)&&Slot.Sea.Done==2&&!F.Arts.Launch(F,Col)&&
+       Slot.Recasts==1&&Slot.Starts==1&&Slot.CD<Slot.Period&&D.Work.Num()<=48,TEXT("path finisher, one timer and no fourth cast")))return;
+     D.Flush(F);F.Arts.Reset();D.Reset(F);F.Evade=F.Slide=0;
+     F.SetActorLocation(Home,false,nullptr,ETeleportType::TeleportPhysics);
+     ++S.Chains;
+    }
     if(!Preview(Mode?FReel::Form(Id,Col,Mode):FReel::Path(Id,Col)))return;
    }
    for(int Step=0;Step<C::Steps;++Step)if(!Preview(FReel::Echo(Id,Col,Step)))return;
@@ -221,7 +302,7 @@ void FluxExpansionTrial(AField& F,APlayerController& PC,float Previous)
   for(int Node=0;Node<C::Nodes;++Node)if(!Preview(FReel::Skill(Id,Node)))return;
   ++S.Roles;
   if(S.Roles==Added){
-   if(!Check(S.Plans==9*Added&&S.Previews==43*Added&&S.Hits>=Added&&S.Views==5&&!F.SaveFail&&
+   if(!Check(S.Plans==9*Added&&S.Previews==43*Added&&S.Hits>=Added&&S.Views==6&&S.Chains==FluxSeas::Paths&&!F.SaveFail&&
     !Save.SaveRevision()&&!Save.Vocation.Code(C::Gunner),TEXT("all routes on a transient profile")))return;
    End(true);
   }

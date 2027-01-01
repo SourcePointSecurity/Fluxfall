@@ -1,4 +1,5 @@
 #include "Field.h"
+#include "BreakshoreRules.h"
 #include "CausewayRules.h"
 #include "GyreRules.h"
 #include "ZephyrPlan.h"
@@ -141,7 +142,7 @@ void FluxGyreTrial(AField& F,float Previous)
   for(int D=762;D<1610&&!Seed;++D)
   for(int W=2;W<=119;++W)
   {
-   if(W%4==0||Rainfront::Card(uint32(D)+uint32(W)*7919u,W)!=Zephyr::First+Card)continue;
+   if(W%4==0||Breakshore::Card(uint32(D)+uint32(W)*7919u,W)!=Zephyr::First+Card)continue;
    if(W>2&&FRandomStream(D^W^54321).RandRange(1,W>=17?7:4)==1)continue;
    Seed=D;Wave=W;break;
   }

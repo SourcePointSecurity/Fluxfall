@@ -1,0 +1,3755 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5090 Laptop GPU",
+  "measurements": [
+    {
+      "height": 720,
+      "modes": [
+        {
+          "all": {
+            "calls": 828.0,
+            "dynamic": {
+              "high": 100,
+              "low": 90,
+              "median": 100,
+              "samples": 11315
+            },
+            "gpuMedian": 1.8869,
+            "median": 4.7428,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 16,
+            "over50": 9,
+            "p95": 8.1313,
+            "p99": 12.7577,
+            "peak": 6,
+            "ticks": 11315,
+            "trianglesAndOtherPrimitives": 350574.0
+          },
+          "contact": {
+            "calls": 838.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 6939
+            },
+            "gpuMedian": 1.8919,
+            "median": 4.8707,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 5,
+            "over50": 2,
+            "p95": 8.6637,
+            "p99": 13.3778,
+            "peak": 6,
+            "ticks": 6939,
+            "trianglesAndOtherPrimitives": 351227.0
+          },
+          "crowd": {
+            "calls": 633.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 518
+            },
+            "gpuMedian": 1.8957,
+            "median": 4.6013,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 9.1492,
+            "p99": 14.1589,
+            "peak": 6,
+            "ticks": 518,
+            "trianglesAndOtherPrimitives": 255743.0
+          },
+          "mode": "Campaign",
+          "play": {
+            "calls": 828.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 11209
+            },
+            "gpuMedian": 1.8869,
+            "median": 4.7423,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 8,
+            "over50": 3,
+            "p95": 8.0575,
+            "p99": 12.3527,
+            "peak": 6,
+            "ticks": 11209,
+            "trianglesAndOtherPrimitives": 350436.0
+          },
+          "traceSha256": "a925a549378d58b6a4ba2ffd80bdb42aa0283858d4a07d5d2b0d21e81c2bf713"
+        },
+        {
+          "all": {
+            "calls": 785.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 11319
+            },
+            "gpuMedian": 1.9138,
+            "median": 5.1222,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 23,
+            "over50": 9,
+            "p95": 9.6452,
+            "p99": 15.5022,
+            "peak": 5,
+            "ticks": 11319,
+            "trianglesAndOtherPrimitives": 371059.0
+          },
+          "contact": {
+            "calls": 804.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 6086
+            },
+            "gpuMedian": 1.909,
+            "median": 5.3009,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 12,
+            "over50": 2,
+            "p95": 10.5748,
+            "p99": 15.8747,
+            "peak": 5,
+            "ticks": 6086,
+            "trianglesAndOtherPrimitives": 363216.0
+          },
+          "crowd": {
+            "calls": 739.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 144
+            },
+            "gpuMedian": 1.9008,
+            "median": 5.1941,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 0,
+            "p95": 12.8844,
+            "p99": 34.6132,
+            "peak": 5,
+            "ticks": 144,
+            "trianglesAndOtherPrimitives": 365983.0
+          },
+          "mode": "Expedition",
+          "play": {
+            "calls": 783.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 11213
+            },
+            "gpuMedian": 1.9143,
+            "median": 5.1262,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 16,
+            "over50": 3,
+            "p95": 9.6054,
+            "p99": 14.8159,
+            "peak": 5,
+            "ticks": 11213,
+            "trianglesAndOtherPrimitives": 370628.0
+          },
+          "traceSha256": "1575e1c98f989ee4671015daa3c4498dd0028aa6d1f5eb4b5a8f284d8d230ea9"
+        },
+        {
+          "all": {
+            "calls": 929.0,
+            "dynamic": {
+              "high": 100,
+              "low": 90,
+              "median": 100,
+              "samples": 10079
+            },
+            "gpuMedian": 1.896,
+            "median": 5.3821,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 13,
+            "over50": 10,
+            "p95": 9.3309,
+            "p99": 14.5379,
+            "peak": 5,
+            "ticks": 10079,
+            "trianglesAndOtherPrimitives": 392276.0
+          },
+          "contact": {
+            "calls": 1021.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 4002
+            },
+            "gpuMedian": 1.9252,
+            "median": 5.8783,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 1,
+            "p95": 11.0495,
+            "p99": 17.4262,
+            "peak": 5,
+            "ticks": 4002,
+            "trianglesAndOtherPrimitives": 400744.0
+          },
+          "crowd": {
+            "calls": 936.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 995
+            },
+            "gpuMedian": 1.9485,
+            "median": 6.5855,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 1,
+            "over50": 0,
+            "p95": 14.4607,
+            "p99": 20.3457,
+            "peak": 5,
+            "ticks": 995,
+            "trianglesAndOtherPrimitives": 374548.0
+          },
+          "mode": "Swarm",
+          "play": {
+            "calls": 930.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 9973
+            },
+            "gpuMedian": 1.896,
+            "median": 5.3848,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 5,
+            "over50": 2,
+            "p95": 9.2545,
+            "p99": 14.3213,
+            "peak": 5,
+            "ticks": 9973,
+            "trianglesAndOtherPrimitives": 391728.0
+          },
+          "traceSha256": "9d86efb3b03cbd6eada3f955aad665f37e3040ade6f2c0e1507bfb90c6de789c"
+        },
+        {
+          "all": {
+            "calls": 916.0,
+            "dynamic": {
+              "high": 100,
+              "low": 90,
+              "median": 100,
+              "samples": 6300
+            },
+            "gpuMedian": 1.8759,
+            "median": 7.4587,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 41,
+            "over50": 15,
+            "p95": 11.4551,
+            "p99": 16.0358,
+            "peak": 5,
+            "ticks": 6300,
+            "trianglesAndOtherPrimitives": 477101.0
+          },
+          "contact": {
+            "calls": 886.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 646
+            },
+            "gpuMedian": 1.8688,
+            "median": 7.7749,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 11.4934,
+            "p99": 16.2877,
+            "peak": 5,
+            "ticks": 646,
+            "trianglesAndOtherPrimitives": 491646.0
+          },
+          "crowd": {
+            "calls": 804.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 109
+            },
+            "gpuMedian": 1.8335,
+            "median": 8.1468,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 11.4934,
+            "p99": 14.8056,
+            "peak": 5,
+            "ticks": 109,
+            "trianglesAndOtherPrimitives": 450415.0
+          },
+          "mode": "Outlands",
+          "play": {
+            "calls": 934.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 5572
+            },
+            "gpuMedian": 1.8793,
+            "median": 7.6065,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 2,
+            "p95": 11.3456,
+            "p99": 13.1016,
+            "peak": 5,
+            "ticks": 5572,
+            "trianglesAndOtherPrimitives": 486449.0
+          },
+          "traceSha256": "99ba0de4cef127ebbf0a4e36d4665131b745dd8f64ea68597ae592c81f006217"
+        },
+        {
+          "all": {
+            "calls": 1232.0,
+            "dynamic": {
+              "high": 100,
+              "low": 90,
+              "median": 100,
+              "samples": 2526
+            },
+            "gpuMedian": 1.9785,
+            "median": 6.6717,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 9,
+            "over50": 7,
+            "p95": 9.4075,
+            "p99": 14.158,
+            "peak": 10,
+            "ticks": 2526,
+            "trianglesAndOtherPrimitives": 463446.0
+          },
+          "contact": {
+            "calls": 1218.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2457
+            },
+            "gpuMedian": 1.9768,
+            "median": 6.6764,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 3,
+            "p95": 9.3334,
+            "p99": 12.3866,
+            "peak": 10,
+            "ticks": 2457,
+            "trianglesAndOtherPrimitives": 461113.0
+          },
+          "crowd": {
+            "calls": 1207.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2008
+            },
+            "gpuMedian": 1.9854,
+            "median": 6.8739,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 3,
+            "p95": 9.4277,
+            "p99": 12.5428,
+            "peak": 10,
+            "ticks": 2008,
+            "trianglesAndOtherPrimitives": 460206.0
+          },
+          "mode": "Lifeline",
+          "play": {
+            "calls": 1230.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2495
+            },
+            "gpuMedian": 1.9771,
+            "median": 6.6603,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 3,
+            "p95": 9.311,
+            "p99": 12.3866,
+            "peak": 10,
+            "ticks": 2495,
+            "trianglesAndOtherPrimitives": 462344.0
+          },
+          "traceSha256": "d726721876d5302cbe7f3a4d4175b1206c07956d350e9c7b5d0f2a90b20e2558"
+        }
+      ],
+      "preset": "Auto60",
+      "width": 1280
+    },
+    {
+      "height": 900,
+      "modes": [
+        {
+          "all": {
+            "calls": 848.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 11365
+            },
+            "gpuMedian": 2.4334,
+            "median": 6.2194,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 19,
+            "over50": 13,
+            "p95": 9.889,
+            "p99": 15.4427,
+            "peak": 6,
+            "ticks": 11365,
+            "trianglesAndOtherPrimitives": 374052.0
+          },
+          "contact": {
+            "calls": 832.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 6379
+            },
+            "gpuMedian": 2.4259,
+            "median": 6.3594,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 10,
+            "over50": 6,
+            "p95": 10.8168,
+            "p99": 16.586,
+            "peak": 6,
+            "ticks": 6379,
+            "trianglesAndOtherPrimitives": 361360.0
+          },
+          "crowd": {
+            "calls": 775.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 237
+            },
+            "gpuMedian": 2.4258,
+            "median": 6.0908,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 1,
+            "over50": 0,
+            "p95": 11.7021,
+            "p99": 20.4918,
+            "peak": 6,
+            "ticks": 237,
+            "trianglesAndOtherPrimitives": 352436.0
+          },
+          "mode": "Campaign",
+          "play": {
+            "calls": 848.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 11259
+            },
+            "gpuMedian": 2.434,
+            "median": 6.2251,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 11,
+            "over50": 6,
+            "p95": 9.8372,
+            "p99": 15.2381,
+            "peak": 6,
+            "ticks": 11259,
+            "trianglesAndOtherPrimitives": 373490.0
+          },
+          "traceSha256": "f611765e307883fbb63a4ec1b2000b039155b7c14ab7f61589f8dec4af6d09b1"
+        },
+        {
+          "all": {
+            "calls": 811.0,
+            "dynamic": {
+              "high": 100,
+              "low": 84,
+              "median": 100,
+              "samples": 11267
+            },
+            "gpuMedian": 2.4009,
+            "median": 6.1976,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 19,
+            "over50": 13,
+            "p95": 9.8212,
+            "p99": 16.1939,
+            "peak": 5,
+            "ticks": 11267,
+            "trianglesAndOtherPrimitives": 377533.0
+          },
+          "contact": {
+            "calls": 856.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 6283
+            },
+            "gpuMedian": 2.4061,
+            "median": 6.4191,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 8,
+            "over50": 4,
+            "p95": 11.1718,
+            "p99": 17.5475,
+            "peak": 5,
+            "ticks": 6283,
+            "trianglesAndOtherPrimitives": 376055.0
+          },
+          "crowd": {
+            "calls": 802.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 138
+            },
+            "gpuMedian": 2.377,
+            "median": 6.8704,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 1,
+            "p95": 19.331,
+            "p99": 43.5789,
+            "peak": 5,
+            "ticks": 138,
+            "trianglesAndOtherPrimitives": 382237.0
+          },
+          "mode": "Expedition",
+          "play": {
+            "calls": 809.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 11161
+            },
+            "gpuMedian": 2.4009,
+            "median": 6.1976,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 10,
+            "over50": 6,
+            "p95": 9.7644,
+            "p99": 15.7877,
+            "peak": 5,
+            "ticks": 11161,
+            "trianglesAndOtherPrimitives": 377170.0
+          },
+          "traceSha256": "6a1e77d9aaf416720b1ce3c54463177501fac4e964bda3b8d93124bf70ec9392"
+        },
+        {
+          "all": {
+            "calls": 951.0,
+            "dynamic": {
+              "high": 100,
+              "low": 84,
+              "median": 100,
+              "samples": 19818
+            },
+            "gpuMedian": 2.3966,
+            "median": 6.1932,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 26,
+            "over50": 15,
+            "p95": 9.692,
+            "p99": 15.2135,
+            "peak": 5,
+            "ticks": 19818,
+            "trianglesAndOtherPrimitives": 391183.0
+          },
+          "contact": {
+            "calls": 1019.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 7576
+            },
+            "gpuMedian": 2.4363,
+            "median": 6.6725,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 11,
+            "over50": 4,
+            "p95": 11.9001,
+            "p99": 18.6634,
+            "peak": 5,
+            "ticks": 7576,
+            "trianglesAndOtherPrimitives": 398475.0
+          },
+          "crowd": {
+            "calls": 986.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 1737
+            },
+            "gpuMedian": 2.4384,
+            "median": 6.9156,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 5,
+            "over50": 2,
+            "p95": 14.985,
+            "p99": 22.7207,
+            "peak": 5,
+            "ticks": 1737,
+            "trianglesAndOtherPrimitives": 393561.0
+          },
+          "mode": "Swarm",
+          "play": {
+            "calls": 952.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 19603
+            },
+            "gpuMedian": 2.3967,
+            "median": 6.1944,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 17,
+            "over50": 7,
+            "p95": 9.6526,
+            "p99": 14.9666,
+            "peak": 5,
+            "ticks": 19603,
+            "trianglesAndOtherPrimitives": 391183.0
+          },
+          "traceSha256": "ae2785baee0c53161507b9cb62fb980797a282137a4f5398ea3bad9e7c87aaff"
+        },
+        {
+          "all": {
+            "calls": 913.0,
+            "dynamic": {
+              "high": 100,
+              "low": 88,
+              "median": 100,
+              "samples": 6134
+            },
+            "gpuMedian": 2.2984,
+            "median": 8.1446,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 43,
+            "over50": 17,
+            "p95": 11.4459,
+            "p99": 19.5789,
+            "peak": 5,
+            "ticks": 6134,
+            "trianglesAndOtherPrimitives": 474371.0
+          },
+          "contact": {
+            "calls": 898.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 566
+            },
+            "gpuMedian": 2.2701,
+            "median": 8.028,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 11.5487,
+            "p99": 16.6357,
+            "peak": 5,
+            "ticks": 566,
+            "trianglesAndOtherPrimitives": 496798.0
+          },
+          "crowd": {
+            "calls": 824.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 91
+            },
+            "gpuMedian": 2.2249,
+            "median": 7.8935,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 10.3372,
+            "p99": 14.141,
+            "peak": 5,
+            "ticks": 91,
+            "trianglesAndOtherPrimitives": 457102.0
+          },
+          "mode": "Outlands",
+          "play": {
+            "calls": 930.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 5406
+            },
+            "gpuMedian": 2.3048,
+            "median": 8.2862,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 2,
+            "p95": 11.3289,
+            "p99": 13.0986,
+            "peak": 5,
+            "ticks": 5406,
+            "trianglesAndOtherPrimitives": 480893.0
+          },
+          "traceSha256": "fdaa0ba03f454227c742bd998e4a3c9db3433f222fb852a9b506d74a7eb4c7b1"
+        },
+        {
+          "all": {
+            "calls": 1268.0,
+            "dynamic": {
+              "high": 100,
+              "low": 84,
+              "median": 100,
+              "samples": 2567
+            },
+            "gpuMedian": 2.4304,
+            "median": 7.0364,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 7,
+            "over50": 5,
+            "p95": 9.5002,
+            "p99": 13.1393,
+            "peak": 10,
+            "ticks": 2567,
+            "trianglesAndOtherPrimitives": 461791.0
+          },
+          "contact": {
+            "calls": 1249.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2464
+            },
+            "gpuMedian": 2.4284,
+            "median": 7.0199,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 2,
+            "p95": 9.4021,
+            "p99": 12.14,
+            "peak": 10,
+            "ticks": 2464,
+            "trianglesAndOtherPrimitives": 457284.0
+          },
+          "crowd": {
+            "calls": 1230.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 1957
+            },
+            "gpuMedian": 2.4258,
+            "median": 7.0838,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 2,
+            "p95": 9.5234,
+            "p99": 12.4186,
+            "peak": 10,
+            "ticks": 1957,
+            "trianglesAndOtherPrimitives": 454997.0
+          },
+          "mode": "Lifeline",
+          "play": {
+            "calls": 1265.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2536
+            },
+            "gpuMedian": 2.43,
+            "median": 7.0253,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 2,
+            "p95": 9.3939,
+            "p99": 12.084,
+            "peak": 10,
+            "ticks": 2536,
+            "trianglesAndOtherPrimitives": 460669.0
+          },
+          "traceSha256": "937117e1e4a83c8d8dbd4bc7a67d67da4a7721e6feed44cbcc4ec2c78ece0961"
+        }
+      ],
+      "preset": "Auto60",
+      "width": 1600
+    },
+    {
+      "height": 1080,
+      "modes": [
+        {
+          "all": {
+            "calls": 869.0,
+            "dynamic": {
+              "high": 100,
+              "low": 84,
+              "median": 100,
+              "samples": 11117
+            },
+            "gpuMedian": 3.4248,
+            "median": 4.7931,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 46,
+            "over50": 28,
+            "p95": 8.4712,
+            "p99": 16.5087,
+            "peak": 6,
+            "ticks": 11117,
+            "trianglesAndOtherPrimitives": 366087.0
+          },
+          "contact": {
+            "calls": 889.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 6164
+            },
+            "gpuMedian": 3.4087,
+            "median": 4.8997,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 33,
+            "over50": 17,
+            "p95": 9.8739,
+            "p99": 20.7313,
+            "peak": 6,
+            "ticks": 6164,
+            "trianglesAndOtherPrimitives": 363882.0
+          },
+          "crowd": {
+            "calls": 857.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 162
+            },
+            "gpuMedian": 2.9944,
+            "median": 4.8715,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 8,
+            "over50": 4,
+            "p95": 26.3115,
+            "p99": 99.8908,
+            "peak": 6,
+            "ticks": 162,
+            "trianglesAndOtherPrimitives": 361974.0
+          },
+          "mode": "Campaign",
+          "play": {
+            "calls": 869.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 11011
+            },
+            "gpuMedian": 3.4268,
+            "median": 4.7937,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 34,
+            "over50": 17,
+            "p95": 8.3957,
+            "p99": 15.3348,
+            "peak": 6,
+            "ticks": 11011,
+            "trianglesAndOtherPrimitives": 365504.0
+          },
+          "traceSha256": "377c8bca0bf248ec208604777912884586ff939079a757d7c89b8b7b2a5f56f7"
+        },
+        {
+          "all": {
+            "calls": 844.0,
+            "dynamic": {
+              "high": 100,
+              "low": 84,
+              "median": 100,
+              "samples": 11337
+            },
+            "gpuMedian": 3.3221,
+            "median": 5.2582,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 23,
+            "over50": 13,
+            "p95": 9.2648,
+            "p99": 14.8567,
+            "peak": 6,
+            "ticks": 11337,
+            "trianglesAndOtherPrimitives": 367934.0
+          },
+          "contact": {
+            "calls": 872.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 6459
+            },
+            "gpuMedian": 3.2863,
+            "median": 5.4825,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 11,
+            "over50": 3,
+            "p95": 10.1514,
+            "p99": 15.8109,
+            "peak": 6,
+            "ticks": 6459,
+            "trianglesAndOtherPrimitives": 361561.0
+          },
+          "crowd": {
+            "calls": 869.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 354
+            },
+            "gpuMedian": 3.1562,
+            "median": 5.5782,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 0,
+            "p95": 14.1918,
+            "p99": 34.1521,
+            "peak": 6,
+            "ticks": 354,
+            "trianglesAndOtherPrimitives": 338923.0
+          },
+          "mode": "Expedition",
+          "play": {
+            "calls": 843.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 11231
+            },
+            "gpuMedian": 3.3238,
+            "median": 5.2607,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 14,
+            "over50": 4,
+            "p95": 9.1854,
+            "p99": 14.4143,
+            "peak": 6,
+            "ticks": 11231,
+            "trianglesAndOtherPrimitives": 367878.0
+          },
+          "traceSha256": "d115e62dfbe027c9177c06c3303a85b429b4c3596d2f1c8042c66c95720a7067"
+        },
+        {
+          "all": {
+            "calls": 987.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 10134
+            },
+            "gpuMedian": 3.1802,
+            "median": 5.3762,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 22,
+            "over50": 11,
+            "p95": 9.2065,
+            "p99": 16.2292,
+            "peak": 5,
+            "ticks": 10134,
+            "trianglesAndOtherPrimitives": 382197.0
+          },
+          "contact": {
+            "calls": 1064.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 3878
+            },
+            "gpuMedian": 3.1179,
+            "median": 5.9445,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 13,
+            "over50": 5,
+            "p95": 11.566,
+            "p99": 19.4621,
+            "peak": 5,
+            "ticks": 3878,
+            "trianglesAndOtherPrimitives": 402841.0
+          },
+          "crowd": {
+            "calls": 999.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 941
+            },
+            "gpuMedian": 3.1441,
+            "median": 6.1181,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 8,
+            "over50": 2,
+            "p95": 15.1748,
+            "p99": 23.5074,
+            "peak": 5,
+            "ticks": 941,
+            "trianglesAndOtherPrimitives": 382702.0
+          },
+          "mode": "Swarm",
+          "play": {
+            "calls": 987.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 10028
+            },
+            "gpuMedian": 3.181,
+            "median": 5.3743,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 15,
+            "over50": 5,
+            "p95": 9.1404,
+            "p99": 15.1748,
+            "peak": 5,
+            "ticks": 10028,
+            "trianglesAndOtherPrimitives": 380992.0
+          },
+          "traceSha256": "3d648264064b79e81e4808e874650916ab3a87050e19845dce3189b9e3710445"
+        },
+        {
+          "all": {
+            "calls": 915.0,
+            "dynamic": {
+              "high": 100,
+              "low": 84,
+              "median": 100,
+              "samples": 6290
+            },
+            "gpuMedian": 2.8209,
+            "median": 6.5282,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 42,
+            "over50": 38,
+            "p95": 9.1411,
+            "p99": 18.6954,
+            "peak": 5,
+            "ticks": 6290,
+            "trianglesAndOtherPrimitives": 478934.0
+          },
+          "contact": {
+            "calls": 897.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 606
+            },
+            "gpuMedian": 2.7899,
+            "median": 6.8886,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 11.2068,
+            "p99": 19.2875,
+            "peak": 5,
+            "ticks": 606,
+            "trianglesAndOtherPrimitives": 500122.0
+          },
+          "crowd": {
+            "calls": 834.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 94
+            },
+            "gpuMedian": 2.7941,
+            "median": 7.0118,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 12.6906,
+            "p99": 21.5107,
+            "peak": 5,
+            "ticks": 94,
+            "trianglesAndOtherPrimitives": 455604.0
+          },
+          "mode": "Outlands",
+          "play": {
+            "calls": 930.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 5562
+            },
+            "gpuMedian": 2.814,
+            "median": 6.6319,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 5,
+            "over50": 2,
+            "p95": 8.9677,
+            "p99": 12.3013,
+            "peak": 5,
+            "ticks": 5562,
+            "trianglesAndOtherPrimitives": 488309.0
+          },
+          "traceSha256": "724669c79a896f0e20683aaf9da2041428fa1dbe7599e0edb34e565dccc3ce80"
+        },
+        {
+          "all": {
+            "calls": 1338.0,
+            "dynamic": {
+              "high": 100,
+              "low": 84,
+              "median": 100,
+              "samples": 2705
+            },
+            "gpuMedian": 3.4584,
+            "median": 4.8403,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 10,
+            "over50": 5,
+            "p95": 7.332,
+            "p99": 12.5662,
+            "peak": 8,
+            "ticks": 2705,
+            "trianglesAndOtherPrimitives": 503099.0
+          },
+          "contact": {
+            "calls": 1327.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2579
+            },
+            "gpuMedian": 3.4587,
+            "median": 4.8347,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 1,
+            "p95": 7.2213,
+            "p99": 11.5846,
+            "peak": 8,
+            "ticks": 2579,
+            "trianglesAndOtherPrimitives": 503018.0
+          },
+          "crowd": {
+            "calls": 1289.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 1766
+            },
+            "gpuMedian": 3.4073,
+            "median": 4.891,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 1,
+            "p95": 7.3349,
+            "p99": 12.5729,
+            "peak": 8,
+            "ticks": 1766,
+            "trianglesAndOtherPrimitives": 497749.0
+          },
+          "mode": "Lifeline",
+          "play": {
+            "calls": 1335.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2674
+            },
+            "gpuMedian": 3.4582,
+            "median": 4.8336,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 1,
+            "p95": 7.2298,
+            "p99": 11.5846,
+            "peak": 8,
+            "ticks": 2674,
+            "trianglesAndOtherPrimitives": 502146.0
+          },
+          "traceSha256": "5f1f9de26fe8640c9c78b6d938bffbacb043efb8893d63992300173d15f5dbea"
+        }
+      ],
+      "preset": "Auto60",
+      "width": 1920
+    },
+    {
+      "height": 1440,
+      "modes": [
+        {
+          "all": {
+            "calls": 783.0,
+            "dynamic": {
+              "high": 100,
+              "low": 70,
+              "median": 100,
+              "samples": 11737
+            },
+            "gpuMedian": 5.588,
+            "median": 6.8129,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 18,
+            "over50": 10,
+            "p95": 10.4978,
+            "p99": 14.7242,
+            "peak": 6,
+            "ticks": 11737,
+            "trianglesAndOtherPrimitives": 318778.0
+          },
+          "contact": {
+            "calls": 768.0,
+            "dynamic": {
+              "high": 100,
+              "low": 72,
+              "median": 100,
+              "samples": 6890
+            },
+            "gpuMedian": 5.6109,
+            "median": 6.8911,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 7,
+            "over50": 4,
+            "p95": 10.8709,
+            "p99": 15.2198,
+            "peak": 6,
+            "ticks": 6890,
+            "trianglesAndOtherPrimitives": 303248.0
+          },
+          "crowd": {
+            "calls": 859.0,
+            "dynamic": {
+              "high": 100,
+              "low": 85,
+              "median": 100,
+              "samples": 430
+            },
+            "gpuMedian": 6.1111,
+            "median": 7.4116,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 0,
+            "p95": 11.9592,
+            "p99": 17.1779,
+            "peak": 6,
+            "ticks": 430,
+            "trianglesAndOtherPrimitives": 322487.0
+          },
+          "mode": "Campaign",
+          "play": {
+            "calls": 782.0,
+            "dynamic": {
+              "high": 100,
+              "low": 72,
+              "median": 100,
+              "samples": 11631
+            },
+            "gpuMedian": 5.5908,
+            "median": 6.8203,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 9,
+            "over50": 4,
+            "p95": 10.4743,
+            "p99": 14.3674,
+            "peak": 6,
+            "ticks": 11631,
+            "trianglesAndOtherPrimitives": 318197.0
+          },
+          "traceSha256": "8283e48d27c76a66150422f05e7cbc30b2ef37a85035c8ed4ab7adabcdde7eb4"
+        },
+        {
+          "all": {
+            "calls": 877.0,
+            "dynamic": {
+              "high": 100,
+              "low": 80,
+              "median": 100,
+              "samples": 11261
+            },
+            "gpuMedian": 5.6208,
+            "median": 6.8704,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 17,
+            "over50": 11,
+            "p95": 10.4558,
+            "p99": 15.0606,
+            "peak": 6,
+            "ticks": 11261,
+            "trianglesAndOtherPrimitives": 396995.0
+          },
+          "contact": {
+            "calls": 872.0,
+            "dynamic": {
+              "high": 100,
+              "low": 80,
+              "median": 100,
+              "samples": 5798
+            },
+            "gpuMedian": 5.6413,
+            "median": 6.9723,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 5,
+            "over50": 3,
+            "p95": 10.94,
+            "p99": 16.5675,
+            "peak": 6,
+            "ticks": 5798,
+            "trianglesAndOtherPrimitives": 388724.0
+          },
+          "crowd": {
+            "calls": 894.0,
+            "dynamic": {
+              "high": 100,
+              "low": 80,
+              "median": 100,
+              "samples": 253
+            },
+            "gpuMedian": 5.4109,
+            "median": 6.6391,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 11.9969,
+            "p99": 32.4052,
+            "peak": 6,
+            "ticks": 253,
+            "trianglesAndOtherPrimitives": 358648.0
+          },
+          "mode": "Expedition",
+          "play": {
+            "calls": 877.0,
+            "dynamic": {
+              "high": 100,
+              "low": 80,
+              "median": 100,
+              "samples": 11155
+            },
+            "gpuMedian": 5.6241,
+            "median": 6.8763,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 8,
+            "over50": 4,
+            "p95": 10.408,
+            "p99": 14.6523,
+            "peak": 6,
+            "ticks": 11155,
+            "trianglesAndOtherPrimitives": 396529.0
+          },
+          "traceSha256": "0ca8a2de40f1d76051cc9080e25245cb5b285157171a4c63d13e557f43b2bc7a"
+        },
+        {
+          "all": {
+            "calls": 905.0,
+            "dynamic": {
+              "high": 100,
+              "low": 70,
+              "median": 100,
+              "samples": 10047
+            },
+            "gpuMedian": 5.4698,
+            "median": 7.3776,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 16,
+            "over50": 12,
+            "p95": 11.7198,
+            "p99": 17.5334,
+            "peak": 5,
+            "ticks": 10047,
+            "trianglesAndOtherPrimitives": 375002.0
+          },
+          "contact": {
+            "calls": 959.0,
+            "dynamic": {
+              "high": 100,
+              "low": 75,
+              "median": 100,
+              "samples": 3814
+            },
+            "gpuMedian": 5.3307,
+            "median": 7.8057,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 6,
+            "over50": 3,
+            "p95": 14.019,
+            "p99": 21.8492,
+            "peak": 5,
+            "ticks": 3814,
+            "trianglesAndOtherPrimitives": 382461.0
+          },
+          "crowd": {
+            "calls": 973.0,
+            "dynamic": {
+              "high": 100,
+              "low": 75,
+              "median": 100,
+              "samples": 891
+            },
+            "gpuMedian": 5.2723,
+            "median": 7.5049,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 0,
+            "p95": 16.485,
+            "p99": 24.101,
+            "peak": 5,
+            "ticks": 891,
+            "trianglesAndOtherPrimitives": 390445.0
+          },
+          "mode": "Swarm",
+          "play": {
+            "calls": 905.0,
+            "dynamic": {
+              "high": 100,
+              "low": 73,
+              "median": 100,
+              "samples": 9941
+            },
+            "gpuMedian": 5.4738,
+            "median": 7.3892,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 9,
+            "over50": 5,
+            "p95": 11.7069,
+            "p99": 17.0453,
+            "peak": 5,
+            "ticks": 9941,
+            "trianglesAndOtherPrimitives": 374815.0
+          },
+          "traceSha256": "9fc3750f7d8ddbe0e53bc40a6638753086c42a17c9310e424970aec9b7b75d76"
+        },
+        {
+          "all": {
+            "calls": 922.0,
+            "dynamic": {
+              "high": 100,
+              "low": 70,
+              "median": 100,
+              "samples": 6302
+            },
+            "gpuMedian": 4.8443,
+            "median": 8.5628,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 42,
+            "over50": 23,
+            "p95": 12.2223,
+            "p99": 18.6224,
+            "peak": 5,
+            "ticks": 6302,
+            "trianglesAndOtherPrimitives": 475860.0
+          },
+          "contact": {
+            "calls": 886.0,
+            "dynamic": {
+              "high": 100,
+              "low": 70,
+              "median": 100,
+              "samples": 643
+            },
+            "gpuMedian": 4.7314,
+            "median": 9.0487,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 1,
+            "over50": 0,
+            "p95": 13.0266,
+            "p99": 15.9684,
+            "peak": 5,
+            "ticks": 643,
+            "trianglesAndOtherPrimitives": 489784.0
+          },
+          "crowd": {
+            "calls": 812.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 109
+            },
+            "gpuMedian": 4.3677,
+            "median": 9.0162,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 13.7016,
+            "p99": 14.7559,
+            "peak": 5,
+            "ticks": 109,
+            "trianglesAndOtherPrimitives": 454620.0
+          },
+          "mode": "Outlands",
+          "play": {
+            "calls": 935.0,
+            "dynamic": {
+              "high": 100,
+              "low": 70,
+              "median": 100,
+              "samples": 5574
+            },
+            "gpuMedian": 4.8247,
+            "median": 8.6705,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 3,
+            "p95": 12.0675,
+            "p99": 14.1885,
+            "peak": 5,
+            "ticks": 5574,
+            "trianglesAndOtherPrimitives": 485702.0
+          },
+          "traceSha256": "eaa6ba1537bd94265238d1a620ad39adc50c82b7221f2b1a999e622786504ee4"
+        },
+        {
+          "all": {
+            "calls": 1268.0,
+            "dynamic": {
+              "high": 100,
+              "low": 72,
+              "median": 100,
+              "samples": 2543
+            },
+            "gpuMedian": 5.5944,
+            "median": 7.2573,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 8,
+            "over50": 5,
+            "p95": 10.7051,
+            "p99": 13.5005,
+            "peak": 8,
+            "ticks": 2543,
+            "trianglesAndOtherPrimitives": 477857.0
+          },
+          "contact": {
+            "calls": 1258.0,
+            "dynamic": {
+              "high": 100,
+              "low": 75,
+              "median": 100,
+              "samples": 2471
+            },
+            "gpuMedian": 5.6044,
+            "median": 7.2528,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 10.5824,
+            "p99": 12.9069,
+            "peak": 8,
+            "ticks": 2471,
+            "trianglesAndOtherPrimitives": 477432.0
+          },
+          "crowd": {
+            "calls": 1204.0,
+            "dynamic": {
+              "high": 100,
+              "low": 75,
+              "median": 100,
+              "samples": 1761
+            },
+            "gpuMedian": 5.6539,
+            "median": 7.2223,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 10.4305,
+            "p99": 13.2677,
+            "peak": 8,
+            "ticks": 1761,
+            "trianglesAndOtherPrimitives": 474869.0
+          },
+          "mode": "Lifeline",
+          "play": {
+            "calls": 1266.0,
+            "dynamic": {
+              "high": 100,
+              "low": 75,
+              "median": 100,
+              "samples": 2512
+            },
+            "gpuMedian": 5.5953,
+            "median": 7.2561,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 10.601,
+            "p99": 12.9069,
+            "peak": 8,
+            "ticks": 2512,
+            "trianglesAndOtherPrimitives": 477121.0
+          },
+          "traceSha256": "b39867ecab23fa42c540ddeee9acf341b1caaf1175015b1f95c7095a1f97458b"
+        }
+      ],
+      "preset": "Auto120",
+      "width": 2560
+    },
+    {
+      "height": 1440,
+      "modes": [
+        {
+          "all": {
+            "calls": 861.0,
+            "dynamic": {
+              "high": 100,
+              "low": 76,
+              "median": 100,
+              "samples": 11150
+            },
+            "gpuMedian": 5.6285,
+            "median": 6.515,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 19,
+            "over50": 10,
+            "p95": 9.6083,
+            "p99": 14.1751,
+            "peak": 6,
+            "ticks": 11150,
+            "trianglesAndOtherPrimitives": 367337.0
+          },
+          "contact": {
+            "calls": 848.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 6041
+            },
+            "gpuMedian": 5.6279,
+            "median": 6.5877,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 5,
+            "over50": 2,
+            "p95": 9.9521,
+            "p99": 15.5197,
+            "peak": 6,
+            "ticks": 6041,
+            "trianglesAndOtherPrimitives": 354945.0
+          },
+          "crowd": {
+            "calls": 760.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 212
+            },
+            "gpuMedian": 5.6587,
+            "median": 6.7111,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 1,
+            "p95": 13.8715,
+            "p99": 41.6723,
+            "peak": 6,
+            "ticks": 212,
+            "trianglesAndOtherPrimitives": 366698.0
+          },
+          "mode": "Campaign",
+          "play": {
+            "calls": 861.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 11044
+            },
+            "gpuMedian": 5.6319,
+            "median": 6.5168,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 10,
+            "over50": 3,
+            "p95": 9.5705,
+            "p99": 13.3552,
+            "peak": 6,
+            "ticks": 11044,
+            "trianglesAndOtherPrimitives": 367082.0
+          },
+          "traceSha256": "5edc636fe149f79bcaae5be8c192e6f23f95741adae4830db5305f2a85efe7ad"
+        },
+        {
+          "all": {
+            "calls": 870.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 11430
+            },
+            "gpuMedian": 5.788,
+            "median": 6.6457,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 21,
+            "over50": 8,
+            "p95": 9.9226,
+            "p99": 13.7019,
+            "peak": 6,
+            "ticks": 11430,
+            "trianglesAndOtherPrimitives": 356335.0
+          },
+          "contact": {
+            "calls": 885.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 7233
+            },
+            "gpuMedian": 5.8592,
+            "median": 6.7301,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 10,
+            "over50": 2,
+            "p95": 10.1254,
+            "p99": 14.1055,
+            "peak": 6,
+            "ticks": 7233,
+            "trianglesAndOtherPrimitives": 346520.0
+          },
+          "crowd": {
+            "calls": 702.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 1307
+            },
+            "gpuMedian": 6.0864,
+            "median": 6.9542,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 9.9901,
+            "p99": 15.075,
+            "peak": 6,
+            "ticks": 1307,
+            "trianglesAndOtherPrimitives": 240521.0
+          },
+          "mode": "Expedition",
+          "play": {
+            "calls": 870.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 11324
+            },
+            "gpuMedian": 5.7923,
+            "median": 6.6482,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 13,
+            "over50": 3,
+            "p95": 9.9,
+            "p99": 13.4553,
+            "peak": 6,
+            "ticks": 11324,
+            "trianglesAndOtherPrimitives": 355810.0
+          },
+          "traceSha256": "721a0f26a21a000e343ab825846ad6e25eedb86226df73974cdedf45fa20bd17"
+        },
+        {
+          "all": {
+            "calls": 879.0,
+            "dynamic": {
+              "high": 100,
+              "low": 76,
+              "median": 100,
+              "samples": 10141
+            },
+            "gpuMedian": 5.6394,
+            "median": 6.4599,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 15,
+            "over50": 5,
+            "p95": 9.3361,
+            "p99": 13.1033,
+            "peak": 5,
+            "ticks": 10141,
+            "trianglesAndOtherPrimitives": 357422.0
+          },
+          "contact": {
+            "calls": 878.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 4816
+            },
+            "gpuMedian": 5.6239,
+            "median": 6.4722,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 5,
+            "over50": 0,
+            "p95": 9.5275,
+            "p99": 15.028,
+            "peak": 5,
+            "ticks": 4816,
+            "trianglesAndOtherPrimitives": 344540.0
+          },
+          "crowd": {
+            "calls": 914.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 1026
+            },
+            "gpuMedian": 5.5836,
+            "median": 6.4889,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 1,
+            "over50": 0,
+            "p95": 11.9676,
+            "p99": 19.0461,
+            "peak": 5,
+            "ticks": 1026,
+            "trianglesAndOtherPrimitives": 370346.0
+          },
+          "mode": "Swarm",
+          "play": {
+            "calls": 877.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 10035
+            },
+            "gpuMedian": 5.6421,
+            "median": 6.4632,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 7,
+            "over50": 1,
+            "p95": 9.3139,
+            "p99": 12.735,
+            "peak": 5,
+            "ticks": 10035,
+            "trianglesAndOtherPrimitives": 357152.0
+          },
+          "traceSha256": "37a0f2fde366ae5b82f4f0f8c3d0f1e9cb7cf7e3f8c438d33f098bf7eb396f78"
+        },
+        {
+          "all": {
+            "calls": 914.0,
+            "dynamic": {
+              "high": 100,
+              "low": 76,
+              "median": 100,
+              "samples": 6131
+            },
+            "gpuMedian": 5.1284,
+            "median": 7.4112,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 37,
+            "over50": 12,
+            "p95": 10.086,
+            "p99": 16.0936,
+            "peak": 5,
+            "ticks": 6131,
+            "trianglesAndOtherPrimitives": 474001.0
+          },
+          "contact": {
+            "calls": 898.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 557
+            },
+            "gpuMedian": 5.1483,
+            "median": 7.7435,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 1,
+            "over50": 0,
+            "p95": 11.376,
+            "p99": 17.3049,
+            "peak": 5,
+            "ticks": 557,
+            "trianglesAndOtherPrimitives": 497995.0
+          },
+          "crowd": {
+            "calls": 828.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 91
+            },
+            "gpuMedian": 5.2521,
+            "median": 7.8082,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 11.4311,
+            "p99": 14.3167,
+            "peak": 5,
+            "ticks": 91,
+            "trianglesAndOtherPrimitives": 458857.0
+          },
+          "mode": "Outlands",
+          "play": {
+            "calls": 931.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 5403
+            },
+            "gpuMedian": 5.1316,
+            "median": 7.5057,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 0,
+            "p95": 9.9754,
+            "p99": 11.4818,
+            "peak": 5,
+            "ticks": 5403,
+            "trianglesAndOtherPrimitives": 480905.0
+          },
+          "traceSha256": "a00dfedf491a77c5f37fc2ca514f1e2cb384121e8db982137a9d3ad09c1b9a98"
+        },
+        {
+          "all": {
+            "calls": 1228.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2556
+            },
+            "gpuMedian": 5.7473,
+            "median": 6.7787,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 7,
+            "over50": 3,
+            "p95": 9.9238,
+            "p99": 12.8925,
+            "peak": 9,
+            "ticks": 2556,
+            "trianglesAndOtherPrimitives": 463703.0
+          },
+          "contact": {
+            "calls": 1215.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2484
+            },
+            "gpuMedian": 5.7613,
+            "median": 6.7857,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 0,
+            "p95": 9.8843,
+            "p99": 11.5605,
+            "peak": 9,
+            "ticks": 2484,
+            "trianglesAndOtherPrimitives": 461791.0
+          },
+          "crowd": {
+            "calls": 1215.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2048
+            },
+            "gpuMedian": 5.7361,
+            "median": 6.7956,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 0,
+            "p95": 9.9077,
+            "p99": 12.8414,
+            "peak": 9,
+            "ticks": 2048,
+            "trianglesAndOtherPrimitives": 463215.0
+          },
+          "mode": "Lifeline",
+          "play": {
+            "calls": 1220.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2525
+            },
+            "gpuMedian": 5.7575,
+            "median": 6.7774,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 0,
+            "p95": 9.8699,
+            "p99": 11.5345,
+            "peak": 9,
+            "ticks": 2525,
+            "trianglesAndOtherPrimitives": 463215.0
+          },
+          "traceSha256": "342e4b53f880d0ddf53c5bf259454c98daf46474015b44be5d2fa45afabec4e1"
+        }
+      ],
+      "preset": "Auto60",
+      "width": 2560
+    },
+    {
+      "height": 1440,
+      "modes": [
+        {
+          "all": {
+            "calls": 818.0,
+            "dynamic": {
+              "high": 100,
+              "low": 70,
+              "median": 100,
+              "samples": 11132
+            },
+            "gpuMedian": 5.5844,
+            "median": 6.9104,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 15,
+            "over50": 9,
+            "p95": 10.5245,
+            "p99": 15.1251,
+            "peak": 6,
+            "ticks": 11132,
+            "trianglesAndOtherPrimitives": 349187.0
+          },
+          "contact": {
+            "calls": 808.0,
+            "dynamic": {
+              "high": 100,
+              "low": 92,
+              "median": 100,
+              "samples": 6111
+            },
+            "gpuMedian": 5.59,
+            "median": 6.9813,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 2,
+            "p95": 10.9302,
+            "p99": 16.1144,
+            "peak": 6,
+            "ticks": 6111,
+            "trianglesAndOtherPrimitives": 345481.0
+          },
+          "crowd": {
+            "calls": 801.0,
+            "dynamic": {
+              "high": 100,
+              "low": 92,
+              "median": 100,
+              "samples": 441
+            },
+            "gpuMedian": 5.6181,
+            "median": 6.9266,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 12.2629,
+            "p99": 19.709,
+            "peak": 6,
+            "ticks": 441,
+            "trianglesAndOtherPrimitives": 361901.0
+          },
+          "mode": "Campaign",
+          "play": {
+            "calls": 818.0,
+            "dynamic": {
+              "high": 100,
+              "low": 92,
+              "median": 100,
+              "samples": 11026
+            },
+            "gpuMedian": 5.5863,
+            "median": 6.9137,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 7,
+            "over50": 2,
+            "p95": 10.4945,
+            "p99": 14.8294,
+            "peak": 6,
+            "ticks": 11026,
+            "trianglesAndOtherPrimitives": 348645.0
+          },
+          "traceSha256": "e4298ab78dce9fae8026cd6f105827a5cc48ba8e3030d19c510e08cfc7a60c80"
+        },
+        {
+          "all": {
+            "calls": 779.0,
+            "dynamic": {
+              "high": 100,
+              "low": 70,
+              "median": 100,
+              "samples": 11365
+            },
+            "gpuMedian": 5.5241,
+            "median": 7.0286,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 19,
+            "over50": 11,
+            "p95": 10.8221,
+            "p99": 16.7746,
+            "peak": 6,
+            "ticks": 11365,
+            "trianglesAndOtherPrimitives": 332488.0
+          },
+          "contact": {
+            "calls": 793.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 6444
+            },
+            "gpuMedian": 5.5297,
+            "median": 7.2181,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 7,
+            "over50": 3,
+            "p95": 11.427,
+            "p99": 17.7896,
+            "peak": 6,
+            "ticks": 6444,
+            "trianglesAndOtherPrimitives": 332224.0
+          },
+          "crowd": {
+            "calls": 801.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 297
+            },
+            "gpuMedian": 5.6428,
+            "median": 7.4413,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 16.3087,
+            "p99": 32.9687,
+            "peak": 6,
+            "ticks": 297,
+            "trianglesAndOtherPrimitives": 367449.0
+          },
+          "mode": "Expedition",
+          "play": {
+            "calls": 778.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 11259
+            },
+            "gpuMedian": 5.5258,
+            "median": 7.0286,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 9,
+            "over50": 4,
+            "p95": 10.7844,
+            "p99": 16.3958,
+            "peak": 6,
+            "ticks": 11259,
+            "trianglesAndOtherPrimitives": 332396.0
+          },
+          "traceSha256": "541c394e03a9f58d3a1c26dcbca9963989c941f5749307b4f901b034ca3c027c"
+        },
+        {
+          "all": {
+            "calls": 972.0,
+            "dynamic": {
+              "high": 100,
+              "low": 70,
+              "median": 100,
+              "samples": 10021
+            },
+            "gpuMedian": 5.5689,
+            "median": 7.1373,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 15,
+            "over50": 12,
+            "p95": 10.7978,
+            "p99": 15.7233,
+            "peak": 5,
+            "ticks": 10021,
+            "trianglesAndOtherPrimitives": 396099.0
+          },
+          "contact": {
+            "calls": 1043.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 4038
+            },
+            "gpuMedian": 5.4178,
+            "median": 7.352,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 6,
+            "over50": 3,
+            "p95": 12.0586,
+            "p99": 18.5388,
+            "peak": 5,
+            "ticks": 4038,
+            "trianglesAndOtherPrimitives": 412111.0
+          },
+          "crowd": {
+            "calls": 994.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 1070
+            },
+            "gpuMedian": 5.2868,
+            "median": 7.6245,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 13.9412,
+            "p99": 21.1584,
+            "peak": 5,
+            "ticks": 1070,
+            "trianglesAndOtherPrimitives": 396203.0
+          },
+          "mode": "Swarm",
+          "play": {
+            "calls": 974.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 9915
+            },
+            "gpuMedian": 5.5739,
+            "median": 7.1439,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 8,
+            "over50": 5,
+            "p95": 10.7728,
+            "p99": 15.3984,
+            "peak": 5,
+            "ticks": 9915,
+            "trianglesAndOtherPrimitives": 395681.0
+          },
+          "traceSha256": "9348fbb54dccc274907d09b26128ba2056bc6bd161df68bd08e39c917eae1b46"
+        },
+        {
+          "all": {
+            "calls": 921.0,
+            "dynamic": {
+              "high": 100,
+              "low": 70,
+              "median": 100,
+              "samples": 6296
+            },
+            "gpuMedian": 4.8478,
+            "median": 8.7191,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 42,
+            "over50": 14,
+            "p95": 12.2636,
+            "p99": 17.1785,
+            "peak": 5,
+            "ticks": 6296,
+            "trianglesAndOtherPrimitives": 474648.0
+          },
+          "contact": {
+            "calls": 887.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 616
+            },
+            "gpuMedian": 4.8161,
+            "median": 8.7944,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 12.7655,
+            "p99": 16.6468,
+            "peak": 5,
+            "ticks": 616,
+            "trianglesAndOtherPrimitives": 485370.0
+          },
+          "crowd": {
+            "calls": 834.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 103
+            },
+            "gpuMedian": 4.4211,
+            "median": 8.9903,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 12.7655,
+            "p99": 15.617,
+            "peak": 5,
+            "ticks": 103,
+            "trianglesAndOtherPrimitives": 458376.0
+          },
+          "mode": "Outlands",
+          "play": {
+            "calls": 934.0,
+            "dynamic": {
+              "high": 100,
+              "low": 85,
+              "median": 100,
+              "samples": 5568
+            },
+            "gpuMedian": 4.8236,
+            "median": 8.8829,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 2,
+            "p95": 12.2066,
+            "p99": 13.5491,
+            "peak": 5,
+            "ticks": 5568,
+            "trianglesAndOtherPrimitives": 484869.0
+          },
+          "traceSha256": "d06a09bd14be9775531af7178914bb0c66ad4aabe73cc2ac9c11549572abf9e7"
+        },
+        {
+          "all": {
+            "calls": 1330.0,
+            "dynamic": {
+              "high": 100,
+              "low": 70,
+              "median": 100,
+              "samples": 2709
+            },
+            "gpuMedian": 5.5617,
+            "median": 7.4049,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 7,
+            "over50": 4,
+            "p95": 10.2504,
+            "p99": 13.6793,
+            "peak": 8,
+            "ticks": 2709,
+            "trianglesAndOtherPrimitives": 484154.0
+          },
+          "contact": {
+            "calls": 1318.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2637
+            },
+            "gpuMedian": 5.574,
+            "median": 7.4071,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 1,
+            "p95": 10.183,
+            "p99": 12.3059,
+            "peak": 8,
+            "ticks": 2637,
+            "trianglesAndOtherPrimitives": 484016.0
+          },
+          "crowd": {
+            "calls": 1350.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2141
+            },
+            "gpuMedian": 5.5711,
+            "median": 7.4597,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 10.183,
+            "p99": 12.4638,
+            "peak": 8,
+            "ticks": 2141,
+            "trianglesAndOtherPrimitives": 494941.0
+          },
+          "mode": "Lifeline",
+          "play": {
+            "calls": 1327.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 2678
+            },
+            "gpuMedian": 5.5661,
+            "median": 7.398,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 1,
+            "p95": 10.1778,
+            "p99": 12.3059,
+            "peak": 8,
+            "ticks": 2678,
+            "trianglesAndOtherPrimitives": 483101.0
+          },
+          "traceSha256": "fdef66482b58d1cc336124acd8bee1028b135092d49c7da41e40826e1158f83c"
+        }
+      ],
+      "preset": "Auto90",
+      "width": 2560
+    },
+    {
+      "height": 1440,
+      "modes": [
+        {
+          "all": {
+            "calls": 831.0,
+            "dynamic": null,
+            "gpuMedian": 3.2973,
+            "median": 5.1378,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 15,
+            "over50": 8,
+            "p95": 8.4978,
+            "p99": 12.6303,
+            "peak": 6,
+            "ticks": 11338,
+            "trianglesAndOtherPrimitives": 338216.0
+          },
+          "contact": {
+            "calls": 827.0,
+            "dynamic": null,
+            "gpuMedian": 3.2992,
+            "median": 5.2399,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 8,
+            "over50": 3,
+            "p95": 8.9171,
+            "p99": 13.3516,
+            "peak": 6,
+            "ticks": 7585,
+            "trianglesAndOtherPrimitives": 326806.0
+          },
+          "crowd": {
+            "calls": 838.0,
+            "dynamic": null,
+            "gpuMedian": 3.3398,
+            "median": 5.3983,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 9.14,
+            "p99": 14.0102,
+            "peak": 6,
+            "ticks": 1239,
+            "trianglesAndOtherPrimitives": 279553.0
+          },
+          "mode": "Campaign",
+          "play": {
+            "calls": 831.0,
+            "dynamic": null,
+            "gpuMedian": 3.2992,
+            "median": 5.1389,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 9,
+            "over50": 3,
+            "p95": 8.4627,
+            "p99": 12.3998,
+            "peak": 6,
+            "ticks": 11232,
+            "trianglesAndOtherPrimitives": 337758.0
+          },
+          "traceSha256": "76a7c430af4c72e365bdea2fee89cab64304d9450ce3ca18f2e196aff131623d"
+        },
+        {
+          "all": {
+            "calls": 831.0,
+            "dynamic": null,
+            "gpuMedian": 3.077,
+            "median": 6.4735,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 29,
+            "over50": 16,
+            "p95": 11.1736,
+            "p99": 17.9017,
+            "peak": 6,
+            "ticks": 11501,
+            "trianglesAndOtherPrimitives": 352969.0
+          },
+          "contact": {
+            "calls": 845.0,
+            "dynamic": null,
+            "gpuMedian": 3.0574,
+            "median": 6.7127,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 18,
+            "over50": 7,
+            "p95": 11.9311,
+            "p99": 18.4484,
+            "peak": 6,
+            "ticks": 7472,
+            "trianglesAndOtherPrimitives": 348385.0
+          },
+          "crowd": {
+            "calls": 815.0,
+            "dynamic": null,
+            "gpuMedian": 3.1053,
+            "median": 6.6036,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 0,
+            "p95": 13.1266,
+            "p99": 20.7241,
+            "peak": 6,
+            "ticks": 845,
+            "trianglesAndOtherPrimitives": 313962.0
+          },
+          "mode": "Expedition",
+          "play": {
+            "calls": 830.0,
+            "dynamic": null,
+            "gpuMedian": 3.0778,
+            "median": 6.4843,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 22,
+            "over50": 9,
+            "p95": 11.1452,
+            "p99": 17.753,
+            "peak": 6,
+            "ticks": 11395,
+            "trianglesAndOtherPrimitives": 352521.0
+          },
+          "traceSha256": "f7b34eda9c4365fcc03b36a9d5baa90437513d2c086e7976e1d87ddea4e8dc99"
+        },
+        {
+          "all": {
+            "calls": 987.0,
+            "dynamic": null,
+            "gpuMedian": 3.1229,
+            "median": 6.2084,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 16,
+            "over50": 12,
+            "p95": 11.1747,
+            "p99": 16.2195,
+            "peak": 5,
+            "ticks": 10165,
+            "trianglesAndOtherPrimitives": 407815.0
+          },
+          "contact": {
+            "calls": 1049.0,
+            "dynamic": null,
+            "gpuMedian": 3.0558,
+            "median": 7.3287,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 7,
+            "over50": 3,
+            "p95": 13.2336,
+            "p99": 19.6228,
+            "peak": 5,
+            "ticks": 4189,
+            "trianglesAndOtherPrimitives": 414524.0
+          },
+          "crowd": {
+            "calls": 999.0,
+            "dynamic": null,
+            "gpuMedian": 3.0902,
+            "median": 6.9813,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 1,
+            "p95": 14.3941,
+            "p99": 21.3914,
+            "peak": 5,
+            "ticks": 981,
+            "trianglesAndOtherPrimitives": 401486.0
+          },
+          "mode": "Swarm",
+          "play": {
+            "calls": 989.0,
+            "dynamic": null,
+            "gpuMedian": 3.1233,
+            "median": 6.2071,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 9,
+            "over50": 5,
+            "p95": 11.1152,
+            "p99": 15.6303,
+            "peak": 5,
+            "ticks": 10059,
+            "trianglesAndOtherPrimitives": 407584.0
+          },
+          "traceSha256": "01e48f27e7be3966e7feabcc876894d37e968dd9de9c9386e816353a4e4058ee"
+        },
+        {
+          "all": {
+            "calls": 916.0,
+            "dynamic": null,
+            "gpuMedian": 2.829,
+            "median": 8.901,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 43,
+            "over50": 28,
+            "p95": 13.4587,
+            "p99": 20.213,
+            "peak": 5,
+            "ticks": 6295,
+            "trianglesAndOtherPrimitives": 476787.0
+          },
+          "contact": {
+            "calls": 889.0,
+            "dynamic": null,
+            "gpuMedian": 2.7726,
+            "median": 9.502,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 1,
+            "over50": 0,
+            "p95": 15.0039,
+            "p99": 20.213,
+            "peak": 5,
+            "ticks": 620,
+            "trianglesAndOtherPrimitives": 495152.0
+          },
+          "crowd": {
+            "calls": 823.0,
+            "dynamic": null,
+            "gpuMedian": 2.6985,
+            "median": 8.7496,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 14.1972,
+            "p99": 18.8252,
+            "peak": 5,
+            "ticks": 94,
+            "trianglesAndOtherPrimitives": 455389.0
+          },
+          "mode": "Outlands",
+          "play": {
+            "calls": 934.0,
+            "dynamic": null,
+            "gpuMedian": 2.8303,
+            "median": 9.0295,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 2,
+            "p95": 13.2337,
+            "p99": 16.2205,
+            "peak": 5,
+            "ticks": 5567,
+            "trianglesAndOtherPrimitives": 486803.0
+          },
+          "traceSha256": "19e9cfe99698d8bfd412cddb6c8b5d04cec1025bb1f1b49d61d011a1f40960dd"
+        },
+        {
+          "all": {
+            "calls": 1248.0,
+            "dynamic": null,
+            "gpuMedian": 2.9441,
+            "median": 6.9674,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 9,
+            "over50": 5,
+            "p95": 12.0038,
+            "p99": 21.5564,
+            "peak": 8,
+            "ticks": 2504,
+            "trianglesAndOtherPrimitives": 462732.0
+          },
+          "contact": {
+            "calls": 1228.0,
+            "dynamic": null,
+            "gpuMedian": 2.9422,
+            "median": 6.9631,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 0,
+            "p95": 11.7198,
+            "p99": 19.0379,
+            "peak": 8,
+            "ticks": 2421,
+            "trianglesAndOtherPrimitives": 460772.0
+          },
+          "crowd": {
+            "calls": 1200.0,
+            "dynamic": null,
+            "gpuMedian": 2.9176,
+            "median": 7.1123,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 0,
+            "p95": 12.1799,
+            "p99": 19.8473,
+            "peak": 8,
+            "ticks": 1857,
+            "trianglesAndOtherPrimitives": 459998.0
+          },
+          "mode": "Lifeline",
+          "play": {
+            "calls": 1240.0,
+            "dynamic": null,
+            "gpuMedian": 2.943,
+            "median": 6.9494,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 0,
+            "p95": 11.6944,
+            "p99": 19.0379,
+            "peak": 8,
+            "ticks": 2473,
+            "trianglesAndOtherPrimitives": 462446.0
+          },
+          "traceSha256": "24c5812a258b510fc16f3c7205ca741469b673f4db0ccb06d4f2e9d10247c221"
+        }
+      ],
+      "preset": "Detail",
+      "width": 2560
+    },
+    {
+      "height": 2160,
+      "modes": [
+        {
+          "all": {
+            "calls": 753.0,
+            "dynamic": {
+              "high": 100,
+              "low": 60,
+              "median": 62,
+              "samples": 11341
+            },
+            "gpuMedian": 6.9089,
+            "median": 8.0312,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 16,
+            "over50": 9,
+            "p95": 11.5438,
+            "p99": 14.1723,
+            "peak": 6,
+            "ticks": 11341,
+            "trianglesAndOtherPrimitives": 295695.0
+          },
+          "contact": {
+            "calls": 774.0,
+            "dynamic": {
+              "high": 74,
+              "low": 60,
+              "median": 61,
+              "samples": 6721
+            },
+            "gpuMedian": 6.929,
+            "median": 8.0867,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 5,
+            "over50": 2,
+            "p95": 11.6892,
+            "p99": 15.0173,
+            "peak": 6,
+            "ticks": 6721,
+            "trianglesAndOtherPrimitives": 295446.0
+          },
+          "crowd": {
+            "calls": 869.0,
+            "dynamic": {
+              "high": 74,
+              "low": 60,
+              "median": 60,
+              "samples": 748
+            },
+            "gpuMedian": 7.1826,
+            "median": 8.2625,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 12.274,
+            "p99": 18.6019,
+            "peak": 6,
+            "ticks": 748,
+            "trianglesAndOtherPrimitives": 309610.0
+          },
+          "mode": "Campaign",
+          "play": {
+            "calls": 750.0,
+            "dynamic": {
+              "high": 74,
+              "low": 60,
+              "median": 62,
+              "samples": 11235
+            },
+            "gpuMedian": 6.9082,
+            "median": 8.0323,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 7,
+            "over50": 3,
+            "p95": 11.5237,
+            "p99": 14.0085,
+            "peak": 6,
+            "ticks": 11235,
+            "trianglesAndOtherPrimitives": 295108.0
+          },
+          "traceSha256": "a53d9bd060ffce2945a44ce053d469ef462652eac98c86f1e78f6f2250fd521b"
+        },
+        {
+          "all": {
+            "calls": 761.0,
+            "dynamic": {
+              "high": 100,
+              "low": 60,
+              "median": 62,
+              "samples": 11342
+            },
+            "gpuMedian": 6.8747,
+            "median": 8.0485,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 17,
+            "over50": 11,
+            "p95": 11.5157,
+            "p99": 14.8432,
+            "peak": 5,
+            "ticks": 11342,
+            "trianglesAndOtherPrimitives": 324897.0
+          },
+          "contact": {
+            "calls": 796.0,
+            "dynamic": {
+              "high": 73,
+              "low": 60,
+              "median": 62,
+              "samples": 5800
+            },
+            "gpuMedian": 6.8761,
+            "median": 8.0925,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 9,
+            "over50": 6,
+            "p95": 11.6951,
+            "p99": 15.8186,
+            "peak": 5,
+            "ticks": 5800,
+            "trianglesAndOtherPrimitives": 315370.0
+          },
+          "crowd": {
+            "calls": 823.0,
+            "dynamic": {
+              "high": 73,
+              "low": 60,
+              "median": 62,
+              "samples": 188
+            },
+            "gpuMedian": 6.8406,
+            "median": 8.1029,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 14.4638,
+            "p99": 39.1717,
+            "peak": 5,
+            "ticks": 188,
+            "trianglesAndOtherPrimitives": 389109.0
+          },
+          "mode": "Expedition",
+          "play": {
+            "calls": 760.0,
+            "dynamic": {
+              "high": 73,
+              "low": 60,
+              "median": 62,
+              "samples": 11236
+            },
+            "gpuMedian": 6.8741,
+            "median": 8.0508,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 11,
+            "over50": 6,
+            "p95": 11.4989,
+            "p99": 14.6801,
+            "peak": 5,
+            "ticks": 11236,
+            "trianglesAndOtherPrimitives": 324419.0
+          },
+          "traceSha256": "c575d6b1bb7c1e527260c7c4f61f44e80461d6d17124a40cb33b57a8077a3bea"
+        },
+        {
+          "all": {
+            "calls": 976.0,
+            "dynamic": {
+              "high": 100,
+              "low": 60,
+              "median": 61,
+              "samples": 10013
+            },
+            "gpuMedian": 6.8917,
+            "median": 8.0536,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 17,
+            "over50": 5,
+            "p95": 11.5084,
+            "p99": 14.5993,
+            "peak": 5,
+            "ticks": 10013,
+            "trianglesAndOtherPrimitives": 403123.0
+          },
+          "contact": {
+            "calls": 1038.0,
+            "dynamic": {
+              "high": 68,
+              "low": 60,
+              "median": 61,
+              "samples": 4167
+            },
+            "gpuMedian": 6.9214,
+            "median": 8.1689,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 6,
+            "over50": 1,
+            "p95": 11.8813,
+            "p99": 17.3845,
+            "peak": 5,
+            "ticks": 4167,
+            "trianglesAndOtherPrimitives": 406802.0
+          },
+          "crowd": {
+            "calls": 973.0,
+            "dynamic": {
+              "high": 68,
+              "low": 60,
+              "median": 61,
+              "samples": 965
+            },
+            "gpuMedian": 6.974,
+            "median": 8.1203,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 1,
+            "p95": 12.6429,
+            "p99": 20.1479,
+            "peak": 5,
+            "ticks": 965,
+            "trianglesAndOtherPrimitives": 397617.0
+          },
+          "mode": "Swarm",
+          "play": {
+            "calls": 977.0,
+            "dynamic": {
+              "high": 70,
+              "low": 60,
+              "median": 61,
+              "samples": 9907
+            },
+            "gpuMedian": 6.888,
+            "median": 8.0526,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 10,
+            "over50": 1,
+            "p95": 11.4885,
+            "p99": 14.0744,
+            "peak": 5,
+            "ticks": 9907,
+            "trianglesAndOtherPrimitives": 402167.0
+          },
+          "traceSha256": "a3bb732291cec24934d02afcc405780fef67400436da5e064d5dad5bb35e1c3a"
+        },
+        {
+          "all": {
+            "calls": 923.0,
+            "dynamic": {
+              "high": 100,
+              "low": 60,
+              "median": 65,
+              "samples": 6299
+            },
+            "gpuMedian": 6.8949,
+            "median": 8.5358,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 40,
+            "over50": 14,
+            "p95": 11.5073,
+            "p99": 16.2916,
+            "peak": 5,
+            "ticks": 6299,
+            "trianglesAndOtherPrimitives": 475953.0
+          },
+          "contact": {
+            "calls": 886.0,
+            "dynamic": {
+              "high": 72,
+              "low": 60,
+              "median": 65,
+              "samples": 649
+            },
+            "gpuMedian": 6.95,
+            "median": 8.7051,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 11.9699,
+            "p99": 14.9787,
+            "peak": 5,
+            "ticks": 649,
+            "trianglesAndOtherPrimitives": 490875.0
+          },
+          "crowd": {
+            "calls": 819.0,
+            "dynamic": {
+              "high": 72,
+              "low": 60,
+              "median": 67,
+              "samples": 109
+            },
+            "gpuMedian": 6.7513,
+            "median": 8.787,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 11.6031,
+            "p99": 12.6424,
+            "peak": 5,
+            "ticks": 109,
+            "trianglesAndOtherPrimitives": 454734.0
+          },
+          "mode": "Outlands",
+          "play": {
+            "calls": 936.0,
+            "dynamic": {
+              "high": 77,
+              "low": 60,
+              "median": 65,
+              "samples": 5571
+            },
+            "gpuMedian": 6.9074,
+            "median": 8.5811,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 1,
+            "p95": 11.3009,
+            "p99": 13.511,
+            "peak": 5,
+            "ticks": 5571,
+            "trianglesAndOtherPrimitives": 485606.0
+          },
+          "traceSha256": "ad8466b287da5a288e7d164f6608e54a3ea5e3221717a6eb2ccf20334e4f064a"
+        },
+        {
+          "all": {
+            "calls": 1337.0,
+            "dynamic": {
+              "high": 100,
+              "low": 60,
+              "median": 62,
+              "samples": 2665
+            },
+            "gpuMedian": 6.9716,
+            "median": 8.2465,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 8,
+            "over50": 3,
+            "p95": 11.5086,
+            "p99": 14.252,
+            "peak": 10,
+            "ticks": 2665,
+            "trianglesAndOtherPrimitives": 474805.0
+          },
+          "contact": {
+            "calls": 1330.0,
+            "dynamic": {
+              "high": 72,
+              "low": 60,
+              "median": 62,
+              "samples": 2593
+            },
+            "gpuMedian": 6.9666,
+            "median": 8.236,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 1,
+            "p95": 11.4095,
+            "p99": 13.7842,
+            "peak": 10,
+            "ticks": 2593,
+            "trianglesAndOtherPrimitives": 473797.0
+          },
+          "crowd": {
+            "calls": 1359.0,
+            "dynamic": {
+              "high": 72,
+              "low": 60,
+              "median": 62,
+              "samples": 2193
+            },
+            "gpuMedian": 6.9435,
+            "median": 8.233,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 1,
+            "p95": 11.3429,
+            "p99": 14.0388,
+            "peak": 10,
+            "ticks": 2193,
+            "trianglesAndOtherPrimitives": 480658.0
+          },
+          "mode": "Lifeline",
+          "play": {
+            "calls": 1335.0,
+            "dynamic": {
+              "high": 73,
+              "low": 60,
+              "median": 62,
+              "samples": 2634
+            },
+            "gpuMedian": 6.9763,
+            "median": 8.2465,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 1,
+            "p95": 11.4095,
+            "p99": 13.6666,
+            "peak": 10,
+            "ticks": 2634,
+            "trianglesAndOtherPrimitives": 473874.0
+          },
+          "traceSha256": "ae6fbe77f4cb4ee095c94f312132eb157e5f488ec21dc5e8efd8f66ed0c77b94"
+        }
+      ],
+      "preset": "Auto120",
+      "width": 3840
+    },
+    {
+      "height": 2160,
+      "modes": [
+        {
+          "all": {
+            "calls": 862.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 11226
+            },
+            "gpuMedian": 12.5163,
+            "median": 13.8007,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 25,
+            "over50": 13,
+            "p95": 17.4448,
+            "p99": 19.6808,
+            "peak": 6,
+            "ticks": 11226,
+            "trianglesAndOtherPrimitives": 364495.0
+          },
+          "contact": {
+            "calls": 886.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 5828
+            },
+            "gpuMedian": 12.5484,
+            "median": 13.9058,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 10,
+            "over50": 2,
+            "p95": 17.5392,
+            "p99": 19.9957,
+            "peak": 6,
+            "ticks": 5828,
+            "trianglesAndOtherPrimitives": 364534.0
+          },
+          "crowd": {
+            "calls": 757.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 289
+            },
+            "gpuMedian": 12.7846,
+            "median": 13.8373,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 18.4852,
+            "p99": 22.0806,
+            "peak": 6,
+            "ticks": 289,
+            "trianglesAndOtherPrimitives": 361073.0
+          },
+          "mode": "Campaign",
+          "play": {
+            "calls": 862.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 11120
+            },
+            "gpuMedian": 12.5376,
+            "median": 13.8223,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 17,
+            "over50": 7,
+            "p95": 17.4333,
+            "p99": 19.5106,
+            "peak": 6,
+            "ticks": 11120,
+            "trianglesAndOtherPrimitives": 364208.0
+          },
+          "traceSha256": "526b1f14e82e382042e0a9ad48e2eece3ef7eea6cc9324e64564e2249a7156ce"
+        },
+        {
+          "all": {
+            "calls": 842.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 11454
+            },
+            "gpuMedian": 13.0655,
+            "median": 14.2366,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 27,
+            "over50": 14,
+            "p95": 17.5729,
+            "p99": 19.8631,
+            "peak": 5,
+            "ticks": 11454,
+            "trianglesAndOtherPrimitives": 339883.0
+          },
+          "contact": {
+            "calls": 806.0,
+            "dynamic": {
+              "high": 100,
+              "low": 73,
+              "median": 100,
+              "samples": 8294
+            },
+            "gpuMedian": 13.2254,
+            "median": 14.4074,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 9,
+            "over50": 4,
+            "p95": 17.6903,
+            "p99": 19.7689,
+            "peak": 5,
+            "ticks": 8294,
+            "trianglesAndOtherPrimitives": 329289.0
+          },
+          "crowd": {
+            "calls": 697.0,
+            "dynamic": {
+              "high": 100,
+              "low": 73,
+              "median": 100,
+              "samples": 1982
+            },
+            "gpuMedian": 13.4456,
+            "median": 14.7182,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 2,
+            "over50": 1,
+            "p95": 18.0467,
+            "p99": 19.7603,
+            "peak": 5,
+            "ticks": 1982,
+            "trianglesAndOtherPrimitives": 276817.0
+          },
+          "mode": "Expedition",
+          "play": {
+            "calls": 839.0,
+            "dynamic": {
+              "high": 100,
+              "low": 73,
+              "median": 100,
+              "samples": 11348
+            },
+            "gpuMedian": 13.0825,
+            "median": 14.2467,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 16,
+            "over50": 7,
+            "p95": 17.5574,
+            "p99": 19.5322,
+            "peak": 5,
+            "ticks": 11348,
+            "trianglesAndOtherPrimitives": 339387.0
+          },
+          "traceSha256": "29cf86d0475d3fa661ae4839e57864d24b3d6d6acc8320a1797f5e21e9e05174"
+        },
+        {
+          "all": {
+            "calls": 971.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 10245
+            },
+            "gpuMedian": 12.4329,
+            "median": 13.7283,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 23,
+            "over50": 12,
+            "p95": 16.8799,
+            "p99": 20.5649,
+            "peak": 5,
+            "ticks": 10245,
+            "trianglesAndOtherPrimitives": 393456.0
+          },
+          "contact": {
+            "calls": 1049.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 4651
+            },
+            "gpuMedian": 12.5398,
+            "median": 13.8154,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 11,
+            "over50": 5,
+            "p95": 17.1904,
+            "p99": 22.5553,
+            "peak": 5,
+            "ticks": 4651,
+            "trianglesAndOtherPrimitives": 407622.0
+          },
+          "crowd": {
+            "calls": 1004.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 1037
+            },
+            "gpuMedian": 12.3193,
+            "median": 13.6293,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 5,
+            "over50": 1,
+            "p95": 18.4344,
+            "p99": 25.0706,
+            "peak": 5,
+            "ticks": 1037,
+            "trianglesAndOtherPrimitives": 394089.0
+          },
+          "mode": "Swarm",
+          "play": {
+            "calls": 972.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 10139
+            },
+            "gpuMedian": 12.4456,
+            "median": 13.7364,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 15,
+            "over50": 6,
+            "p95": 16.856,
+            "p99": 20.2334,
+            "peak": 5,
+            "ticks": 10139,
+            "trianglesAndOtherPrimitives": 392269.0
+          },
+          "traceSha256": "8f037e4ee157006eac39e29b5dcdc0e827fda4aa048cb6fb807475e4ad6b0435"
+        },
+        {
+          "all": {
+            "calls": 915.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 6206
+            },
+            "gpuMedian": 11.4733,
+            "median": 12.826,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 41,
+            "over50": 17,
+            "p95": 16.5346,
+            "p99": 21.6007,
+            "peak": 5,
+            "ticks": 6206,
+            "trianglesAndOtherPrimitives": 472824.0
+          },
+          "contact": {
+            "calls": 890.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 570
+            },
+            "gpuMedian": 11.4241,
+            "median": 12.8975,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 16.9158,
+            "p99": 23.6823,
+            "peak": 5,
+            "ticks": 570,
+            "trianglesAndOtherPrimitives": 494006.0
+          },
+          "crowd": {
+            "calls": 825.0,
+            "dynamic": {
+              "high": 100,
+              "low": 100,
+              "median": 100,
+              "samples": 145
+            },
+            "gpuMedian": 11.3314,
+            "median": 13.1393,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 0,
+            "over50": 0,
+            "p95": 15.775,
+            "p99": 16.7611,
+            "peak": 5,
+            "ticks": 145,
+            "trianglesAndOtherPrimitives": 458857.0
+          },
+          "mode": "Outlands",
+          "play": {
+            "calls": 927.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 5478
+            },
+            "gpuMedian": 11.4885,
+            "median": 12.8537,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 3,
+            "over50": 1,
+            "p95": 16.1827,
+            "p99": 19.281,
+            "peak": 5,
+            "ticks": 5478,
+            "trianglesAndOtherPrimitives": 481630.0
+          },
+          "traceSha256": "cbec94a1880e493bab03f6f6d63fb91220e6a8fd9d60a84a162c9f0ca960da44"
+        },
+        {
+          "all": {
+            "calls": 1297.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 2570
+            },
+            "gpuMedian": 12.142,
+            "median": 13.4903,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 10,
+            "over50": 6,
+            "p95": 17.2989,
+            "p99": 22.1656,
+            "peak": 10,
+            "ticks": 2570,
+            "trianglesAndOtherPrimitives": 466827.0
+          },
+          "contact": {
+            "calls": 1283.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 2498
+            },
+            "gpuMedian": 12.1688,
+            "median": 13.5189,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 2,
+            "p95": 17.2707,
+            "p99": 20.5464,
+            "peak": 10,
+            "ticks": 2498,
+            "trianglesAndOtherPrimitives": 465196.0
+          },
+          "crowd": {
+            "calls": 1311.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 2044
+            },
+            "gpuMedian": 12.1717,
+            "median": 13.5337,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 2,
+            "p95": 17.0614,
+            "p99": 20.5464,
+            "peak": 10,
+            "ticks": 2044,
+            "trianglesAndOtherPrimitives": 467104.0
+          },
+          "mode": "Lifeline",
+          "play": {
+            "calls": 1293.0,
+            "dynamic": {
+              "high": 100,
+              "low": 67,
+              "median": 100,
+              "samples": 2539
+            },
+            "gpuMedian": 12.158,
+            "median": 13.4989,
+            "missing": 0,
+            "missingGpu": 0,
+            "over33": 4,
+            "over50": 2,
+            "p95": 17.267,
+            "p99": 20.2683,
+            "peak": 10,
+            "ticks": 2539,
+            "trianglesAndOtherPrimitives": 465980.0
+          },
+          "traceSha256": "93e0cfd403382b3f68916aed261b7fd1790e16ccce69a618b691e1ce10e22df8"
+        }
+      ],
+      "preset": "Auto60",
+      "width": 3840
+    }
+  ],
+  "sourceSha256": {
+    "FrameReview.py": "d27233b2ebcec4be69d15ec564c3710fcf01149241d30372fd87ddb3fb8d2187",
+    "PlayMetrics.py": "7e7ae6b347543a33a78211c7f28da7085cba6fdc4ae0117fcc6079258e309e5f",
+    "ProfileCampaign.ps1": "e951bdb7e674e6202715cb6e02d232cfbef4d1298ec7f10c8479a36a3ff6bdf7",
+    "RecordTake.py": "52f1ff2e257119df7ec11ad1ff77afa98bf9f9aa4a6e42be0788df4b64723914",
+    "UnrealEditor-Flux.dll": "87973c806fb0ebdad3fd5e531d8bfa83af24810ca5e7854927be0e4337b5db88"
+  }
+}

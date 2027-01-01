@@ -14,7 +14,7 @@ bool FFluxVocationRules::RunTest(const FString&)
  TestTrue(TEXT("Invalid codes are never accepted"),!C::Legal(-1,1)&&!C::Legal(3,20)&&
     !C::Legal(1LL<<36,20)&&!C::Legal(1,0)&&!C::Legal(0,21));
  TestTrue(TEXT("No dangling leaf"),C::Trim(C::Set(0,14,1),20)==0);
- TestTrue(TEXT("Class and legacy boundaries"),C::Original==23&&C::Count==96&&C::Effective(-1,1)==1&&
+ TestTrue(TEXT("Class and legacy boundaries"),C::Original==23&&C::Helmsman==96&&C::Count==120&&C::Effective(-1,1)==1&&
     C::Effective(C::Count+19,2)==2&&C::Effective(17,4)==0&&C::Effective(C::Rogue,C::Medic)==C::Medic);
  TSet<FString> Names,Powers;
  for(const auto& R:C::Roster){

@@ -60,4 +60,3 @@ The second move keeps the original cooldown. Style and Finish are optional. You 
 Pellets and pierced targets share a single opening credit per shot. The game checks guard, link, movement and airborne conditions when you fire. It checks stun, mark and burn on impact. Shots launched before the power cannot open its follow-up. A successful spell is required for a cast objective.
 
 Special tells, boss attacks and protected bolts can pass through the new screens. Lures only draw ordinary ranged tells with enough space to miss you. Bosses keep their damage gates, resist displacement and cannot take both passes of Juno's returning blade.
-

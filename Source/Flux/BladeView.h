@@ -22,6 +22,8 @@ struct FFluxBladeView
 #if !UE_BUILD_SHIPPING
  bool CheckArmature(int Id,bool Shaded)const;
  int LinkCount()const{return Links.Count;}
+ int32 Prepared=0,Cancelled=0;
+ double PrepareMS=0,FirstMS=0;
 #endif
 private:
  Armature::FRig Links;
@@ -30,10 +32,14 @@ private:
  FTransform Baseline,Presented;
  TArray<TWeakObjectPtr<USceneComponent>> Hidden;
  int32 Current=INDEX_NONE,Serial=INDEX_NONE,FirstHits=0;
+ int32 Watch=INDEX_NONE,Preparing=INDEX_NONE,PrepareStep=0;
+ float Quiet=0;
+ bool ReplaceHands=true;
  bool Drawn=false,Linked=false,ContactSampled=false;
  void ShowWeapon();
  void Stow(AField& Field,float Phase,float Motion,bool Continue);
  void Hide(AField& Field);
- bool Bind(AField& Field,int32 Id);
+ bool Bind(AField& Field,int32 Id,bool OnePiece=false);
+ void Prepare(AField& Field,float Dt);
  void RenderWake(int32 Id,float Phase,int32 Combo,bool Heavy,float Motion,float Flash,bool Impact);
 };

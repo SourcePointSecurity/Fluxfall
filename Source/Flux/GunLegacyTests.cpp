@@ -106,10 +106,13 @@ namespace GunLegacy::Audit
   One.Code=0;LEGACY_ASSERT(!One.Ready());
   One.Code=4;LEGACY_ASSERT(!One.Ready());
 
-  int StyleCount[Styles]={},Bank[12]={};
-  const int Expected[]={35,17,20,24,23,15};
+  int StyleCount[Styles]={},NewCount[Styles]={},Bank[12]={};
+  const int Expected[]={35,17,20,24,23,15},TideStyles[]={11,4,4,7,5,3};
   for(int Model=0;Model<Arsenal::ModelCount;++Model){
-   ++StyleCount[int(Style(Model))];
+   const int Rhythm=int(Style(Model));
+   LEGACY_ASSERT(Rhythm>=0&&Rhythm<Styles);
+   if(Model<Arsenal::TideModel)++StyleCount[Rhythm];
+   else ++NewCount[Rhythm];
    for(int Word=1;Word<=15;++Word)if(Valid(Word)){
     ++T.Builds;
     const int Id=Sound(Word)-1540;
@@ -254,7 +257,10 @@ namespace GunLegacy::Audit
     }
    }
   }
-  for(int I=0;I<Styles;++I)LEGACY_ASSERT(StyleCount[I]==Expected[I]);
+  for(int I=0;I<Styles;++I){
+   LEGACY_ASSERT(StyleCount[I]==Expected[I]);
+   LEGACY_ASSERT(NewCount[I]==TideStyles[I]);
+  }
   for(int Occurrences:Bank)LEGACY_ASSERT(Occurrences==Arsenal::ModelCount);
   FClock Lost;
   Lost.Bind({2,8,0,30,.1f},0,true);
@@ -333,7 +339,7 @@ namespace GunLegacy::Audit
     }
    }
   }
-  LEGACY_ASSERT(T.Builds==1608&&T.Clocks==9648&&T.Routes==156&&T.Frames==6984);
+  LEGACY_ASSERT(T.Builds==12*Arsenal::ModelCount&&T.Clocks==6*T.Builds&&T.Routes==156&&T.Frames==6984);
   LEGACY_ASSERT(T.Windows==T.Clocks&&T.Dials==2*T.Frames);
   #undef LEGACY_ASSERT
   return true;

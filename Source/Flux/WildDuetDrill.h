@@ -49,7 +49,8 @@ namespace WildDuet::Drill
    case Q::Beat:H.OnBeat=true;break;
    case Q::Aim:H.Aiming=true;break;
    case Q::Far:H.Distance=1000;S.Poor.Distance=999;break;
-   case Q::Near:H.Distance=600;S.Poor.Distance=601;break;
+   // The outer limit is valid for firearms, while a blade must also connect.
+   case Q::Near:H.Distance=H.Melee?175.f:600.f;S.Poor.Distance=601;break;
    case Q::Middle:H.Distance=635;S.Poor.Distance=599;break;
    case Q::Moving:H.Moving=true;break;
    case Q::Still:H.Still=true;break;

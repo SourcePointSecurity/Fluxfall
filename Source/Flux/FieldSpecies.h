@@ -3,13 +3,15 @@
 #include "FieldMotion.h"
 #include "Tactics.h"
 #include "MechDossier.h"
+#include "BreakshoreFaunaRules.h"
 // Discovery and turn rules are independent of render quality, player input and frame rate.
 namespace FluxLife {
  constexpr int MechIndex(EKind K){return Mech::Valid(int(K)-5)?int(K)-5:0;}
- constexpr bool Winged(EKind K){return K==EKind::Dart||K==EKind::Kite||Mech::Air(MechIndex(K));}
+ constexpr bool Winged(EKind K){return K==EKind::Dart||K==EKind::Kite||Mech::Air(MechIndex(K))||BreakshoreFauna::Flying(int(K));}
  constexpr bool Machine(EKind K){return K==EKind::Crawler||K==EKind::Roller;}
- constexpr bool Lunges(EKind K){return K==EKind::Skitter||K==EKind::Roller;}
+ constexpr bool Lunges(EKind K){return K==EKind::Skitter||K==EKind::Roller||K==EKind::Rimehorn;}
  constexpr int Number(EKind K){return static_cast<int>(K);}
+ static_assert(Number(EKind::Slipfin)==int(BreakshoreFauna::Slipfin)&&Number(EKind::Forkfin)==int(BreakshoreFauna::Forkfin));
  constexpr const TCHAR* Name(EKind K){
   if(const int Id=MechIndex(K))return Mech::Name(Id);
   switch(K){
@@ -18,6 +20,10 @@ namespace FluxLife {
    case EKind::Kite:return TEXT("THUNDER KITE");
    case EKind::Crawler:return TEXT("BRASS STRIDER");
    case EKind::Roller:return TEXT("RIMCLAW");
+   case EKind::Slipfin:return TEXT("SLIPFIN");
+   case EKind::Embermoth:return TEXT("EMBERMOTH");
+   case EKind::Rimehorn:return TEXT("RIMEHORN");
+   case EKind::Forkfin:return TEXT("FORKFIN");
    default:return TEXT("");
   }
  }
@@ -29,10 +35,15 @@ namespace FluxLife {
    case EKind::Kite:return Pattern%2?TEXT("FORKED ARC"):TEXT("STORM RUN");
    case EKind::Crawler:return Pattern%2?TEXT("ROCKET FAN"):TEXT("SALVO");
    case EKind::Roller:return Pattern%2?TEXT("BACKHAND"):TEXT("SCYTHE");
+   case EKind::Slipfin:return Pattern%2?TEXT("TIDE SPLIT"):TEXT("TWIN NEEDLES");
+   case EKind::Embermoth:return Pattern%2?TEXT("FIRE FORK"):TEXT("EMBER TRAIL");
+   case EKind::Rimehorn:return Pattern%2?TEXT("ICE STOMP"):TEXT("HORN RUSH");
+   case EKind::Forkfin:return Pattern%2?TEXT("PRONG FAN"):TEXT("ARC GATE");
    default:return TEXT("");
   }
  }
  constexpr FluxTactics::FProfile Profile(EKind K,float Fold){
+  if(BreakshoreFauna::Valid(int(K)))return BreakshoreFauna::Profile(int(K));
   if(const int Id=MechIndex(K))return Mech::Profile(Id);
   using namespace FluxTactics;
   switch(K){
@@ -45,15 +56,18 @@ namespace FluxLife {
   }
  }
  constexpr float Health(EKind K){
+  if(BreakshoreFauna::Valid(int(K)))return BreakshoreFauna::Health(int(K));
   if(const int Id=MechIndex(K))return Mech::Spec(Id).HP;
   return K==EKind::Dart?64:K==EKind::Skitter?76:K==EKind::Kite?111:K==EKind::Crawler?203:150;
  }
  constexpr float Windup(EKind K,int Beat){
+  if(BreakshoreFauna::Valid(int(K)))return BreakshoreFauna::TellTime(int(K),Beat);
   if(const int Id=MechIndex(K))return Mech::Move(Id,Beat).Wind;
   return K==EKind::Dart?(Beat%2?.84f:.62f):K==EKind::Skitter?.66f:K==EKind::Kite?1.1f:
    K==EKind::Crawler?1.26f:Beat%2?.95f:.79f;
  }
  constexpr float Reload(EKind K,int Beat){
+  if(BreakshoreFauna::Valid(int(K)))return BreakshoreFauna::RestTime(int(K),Beat);
   if(const int Id=MechIndex(K))return Mech::Move(Id,Beat).Rest;
   return K==EKind::Dart?(Beat%2?1.89f:1.37f):K==EKind::Skitter?1.68f:K==EKind::Kite?2.74f:
    K==EKind::Crawler?2.92f:2.02f;

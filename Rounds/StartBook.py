@@ -21,7 +21,7 @@ INSTRUCTIONS=[
 INSTRUCTIONS[2:2]=[PAGES[-1]]
 INSTRUCTIONS.extend(PAGES[:-1])
 UTILITIES=('FirstSector','Bearings','Checkpoint')
-PLANNERS=['Arsenal','Crew','Spellbook','Atlas','Workshop','Partners','Gunsmith','Classes','Contacts','Armorer','EdgeArts','Wardens']
+PLANNERS=['Arsenal','Crew','Spellbook','Atlas','Workshop','Partners','Gunsmith','Classes','Contacts','Armorer','EdgeArts','Wardens','LifelineBriefing','ShoreChart']
 HINTS=["Fire until your magazine runs low, then refill it with Quickdraw and unload the faster burst into a weak point.","Raise a barrier when you’re hurt. Stay mobile while Sanctuary restores your health.","Pull a group into one spot, then send Fireball into the center before the stun ends.","Close the distance, ignite the group and keep your incendiary rounds moving between targets.","Use Phase Step to reload and mark enemies. Turn back toward the closest mark and take the opening.","Release your drones before stepping out of cover. Keep enemies in range while the swarm fires.","Face a volley of bolts. Aegis Net intercepts the incoming fire and shoots back.","Hold a group in the gravity well. Pick off its strongest member while the others are trapped.","Lift off near a crowd. Aim your landing to stun nearby enemies and give yourself space.","Stay close to the kite as it pulses to restore shield and mana. Cast between pulses.","Activate Star Loom, then tag several enemies with gunfire. Keep them in sight until the strikes arrive.","Catch incoming bolts in the bell. Its stored energy releases in a wave.","Move and shoot for four seconds, then replay those attacks while you change position.","Throw the saw at a tight cluster. It jumps between enemies and returns toward you.","Time the guard as a bolt reaches you. A parry strengthens the slash that follows.","Lay a link across a narrow passage. Cross it once to earn a bonus as the lane pulses."]
 HINTS.extend(["Throw the cutter down a lane. Shoot while it spins, then step sideways to change its return path.","Mark a pack with the moving mortar. Slow the group to keep it in the rings, then shoot a primed target."])
 HINTS.extend(["Send Foxfire toward a dangerous group. Let it draw fire, then trigger the burst or call it home.","Fire in time with Peal. Use a steady weapon to build the chord before the finale.","Set Sunprint over a cluster, then cast a spell to power the next rays.","Keep moving while Ramjet is active. Turn toward the next group before each wave."])
@@ -52,11 +52,45 @@ CONTROLS = [
         ["Choose a pet", "L3 click", "P"],
         ["Field Guide", "D-pad down", "L"],
         ["Warden Gauntlet", "Y", "G"],
-        ["Choose among 54 bosses from Gauntlet Skills", "B, X, then Y", "Esc, R, then C"],
+        ["Choose among 72 bosses from Gauntlet Skills", "B, X, then Y", "Esc, R, then C"],
         ["Boss family, form and lineup", "D-pad, LB / RB", "Arrows, Q / E"],
         ["Study a phase or open the film", "Y or R3", "C or H"],
         ["Start the selected duel", "A", "Enter"],
-        ["Deploy or resume", "A", "Space"],
+        ["Deploy or resume", "A or RT", "Space"],
+        ["Back to slots or retry a save", "B", "Esc"],
+    ]],
+    ["Outlands", [
+        ["Take or leave cover by a wall", "A", "Space or C"],
+        ["Peek over cover", "LT or RT", "Aim or fire"],
+        ["Vault over low cover", "Forward + A", "Forward + Space"],
+        ["Roll from cover", "Release LT and RT, LS toward cover + B", "Direction + Ctrl"],
+        ["Change shoulder", "LT + tap X", "Left Alt"],
+        ["Change camera", "LT + hold X for 0.55 s", "F6"],
+        ["Follow a district on the map", "Release LT, D-pad right, LS, A", "M, arrows, Enter"],
+        ["Switch region and district views", "LB / RB", "Q / E"],
+        ["Change shores on region map", "LT / RT", "Page Up / Down"],
+        ["Cross to the other reach on the region map", "L3 then A", "G then Enter"],
+        ["Train Dockcraft on either map", "View", "H"],
+        ["Change camera on the map", "R3", "F6"],
+        ["Request fast travel on region map", "X", "R"],
+        ["Collect freight on district map", "Select D, press X", "Select D, press R"],
+        ["Use a crossing under its arch", "A", "Space / Enter"],
+    ]],
+    ["Lifeline", [
+        ["Ping for everyone and clear personal orders", "LT + tap View", "Tap Y"],
+        ["Call the squad radio on the ground", "LT + hold View", "Hold Y"],
+        ["Select a teammate or the whole squad", "RB or D-pad up / down", "Up / down"],
+        ["Choose an order", "Right stick or D-pad left / right", "Mouse or 1–6"],
+        ["Issue a command", "Release View or press A", "Release Y or press Enter"],
+        ["Switch between rescue and depot on the map", "X", "C"],
+        ["Cancel command", "B", "Esc"],
+        ["Open campaign chart", "Release LT, D-pad right, LB / RB", "M, Tab"],
+        ["Browse one stage or ten", "D-pad left / right or up / down", "Left / right or up / down"],
+        ["Return to current stage on chart", "A", "Enter"],
+        ["Close both charts", "B twice", "Esc twice"],
+        ["Swap shoulders", "LT + tap X", "Left Alt"],
+        ["Change camera", "LT + hold X", "F6"],
+        ["Track the optional prism on the map", "Y", "T"],
     ]],
     ["In a fight", [
         ["Move and look", "Both sticks", "WASD • Mouse"],
@@ -77,7 +111,8 @@ CONTROLS = [
         ["Spell 2", "LT + RB", "2"],
         ["Operator power", "↓", "Z"],
         ["Class signature", "LT + Y", "3"],
-        ["Three class paths", "Hold Y + LB / X / RB", "4 / 5 / 6"],
+        ["Three class paths", "Release LT, hold Y + LB / X / RB", "4 / 5 / 6"],
+        ["High Seas reply and finisher", "Hold Y, tap same button at 2/3 and 3/3", "Repeat 4, 5 or 6"],
         ["Melee (default)", "R3", "X"],
         ["Melee gear", "LT + ←", "B"],
         ["Gunsmith", "LT + →", "N"],
@@ -96,7 +131,7 @@ CONTROLS = [
         ["Return to title from Armory", "View", "Backspace"],
     ]],
     ["Settings and controller", [
-        ["Control Room", "View", "O"],
+        ["Control Room", "Release LT, then View", "O"],
         ["Audio & display in Control Room", "X", "R"],
         ["Minimap in Audio & display", "R3 click", "N"],
         ["Bold map in Audio & display", "L3 click", "H"],
@@ -106,6 +141,8 @@ CONTROLS = [
     ["Builds and equipment", [
         ["Build room from Skills", "LT", "U"],
         ["Pets from Skills", "RT", "P"],
+        ["Browse companions", "LB / RB", "Q / E"],
+        ["Call the highlighted pet", "Y", "C"],
         ["Compare pet pairs from Pets", "L3 click", "T"],
         ["Classes in Skills", "Y", "C"],
         ["Armor from Crew", "L3", "O"],
@@ -160,6 +197,8 @@ def player(page,body):
     body=body.replace('[Open the offline gallery](Previews/Gallery.html)','[View the galleries](Start%20Here.html#gallery)')
     body=re.sub(r'\[Open the offline gallery\].*','See Skills.md for operator builds.',body)
     body=body.replace('Previews/Gallery.html','Start%20Here.html#gallery')
+    body=body.replace('](Previews/FarShore.html)','](../Release%20Notes.html)')
+    body=body.replace('](Previews/DeckDrill.html)','](Highlights/DeckDrill.html)')
     for k in (*PLANNERS,*UTILITIES):body=body.replace('Previews/'+k+'.html',k+'.html')
     return body.strip()+'\n'
 def identifier(label):
@@ -203,6 +242,10 @@ def articles(folder,rel):
                 e['href']='#gallery'
                 e.string='Browse the game gallery'
             elif key=='Start Here.html':e['href']='#'+(section or 'start')
+            elif key=='../Release Notes.html' and not section:
+                e['href']='Release%20Notes.html' if rel=='Handbook/' else 'Previews/FarShore.html'
+            elif key=='Highlights/DeckDrill.html' and not section:
+                e['href']=rel+(key if rel=='Handbook/' else 'DeckDrill.html')
             elif key in (item+'.html' for item in UTILITIES):
                 e['href']=rel+key+('#'+section if section else '')
             elif Path(key).stem in PLANNERS and key.endswith('.html'):
@@ -241,11 +284,12 @@ def chapter_rules(root):
 def inline(f):
     media={'.jpg':'jpeg','.png':'png','.webp':'webp','.ico':'vnd.microsoft.icon'}[f.suffix]
     return 'data:image/'+media+';base64,'+b64encode(f.read_bytes()).decode()
-def build(root,output,package=False):
+def build(root,output,package=False,*,check=False):
     rel='Handbook/' if package else 'Previews/'
-    notes='Release Notes.html' if package else 'Previews/Highwater.html'
+    notes='Release Notes.html' if package else 'Previews/FarShore.html'
     playbook='PvE/Playbook.html' if package else 'Previews/Expedition.html'
     jumps=rel+('Highlights/' if package else '')+'Skystep.html'
+    drills=rel+('Highlights/' if package else '')+'DeckDrill.html'
     def tool(x):return rel+x+'.html'
     out=Path(output)
     photos=root/'Previews'
@@ -274,7 +318,7 @@ def build(root,output,package=False):
         return re.findall(r'TEXT\("([^"]+)"\)',line)
     names,powers=row('Name'),row('Power')
     hints=list(HINTS)
-    for line in read(root/'Operators48.md').splitlines():
+    for line in (read(root/'Operators48.md')+'\n'+read(root/'Operators60.md')).splitlines():
         if not re.match(r'^\|\s*\d+\s*\|',line):continue
         tile,name,power,advice,options=[x.strip() for x in line.strip('|').split('|')]
         i=int(tile)-1
@@ -297,21 +341,28 @@ def build(root,output,package=False):
     for item in UTILITIES:
         assert (out.parent/tool(item)).is_file(),item
     assert (out.parent/jumps).is_file(),jumps
-    data={'heroes':hero,'docs':docs,'gallery':gallery,'controls':CONTROLS,'keepRules':chapter_rules(root)}
+    assert (out.parent/drills).is_file(),drills
+    from FlightPairs import read as flight_pairs
+    data={'flightPairs':flight_pairs(root),'heroes':hero,'docs':docs,'gallery':gallery,'controls':CONTROLS,'keepRules':chapter_rules(root)}
     src=read(HERE/'PlayerBook.html.in')
     for tag,val in {'ICON':inline(showcase/'Pennant.ico'),'BRAND':inline(showcase/'Brand.png'),
-            'COVER':inline(showcase/'BannerClean.png'),'NOTES':notes.replace(' ','%20'),'TOOLS':rel,'PLAYBOOK':playbook,'JUMPS':jumps,'GALLERY':str(len(gallery)),'VERSION':VERSION,'OPERATORS':str(OPERATORS),'WEAPONS':str(WEAPONS),
+            'COVER':inline(showcase/'BannerClean.png'),'NOTES':notes.replace(' ','%20'),'TOOLS':rel,'PLAYBOOK':playbook,'JUMPS':jumps,'DRILLS':drills,'GALLERY':str(len(gallery)),'VERSION':VERSION,'OPERATORS':str(OPERATORS),'WEAPONS':str(WEAPONS),
             'DATA':json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')}.items():
         tok='%%'+tag+'%%'
         assert tok in src
         src=src.replace(tok,val)
     assert '%%' not in src
-    out.write_text(src,encoding='utf8')
+    if check:
+        if out.read_text(encoding='utf8')!=src:
+            raise ValueError('Outdated handbook. Run python -B Rounds/StartBook.py')
+    else:
+        out.write_text(src,encoding='utf8')
     print(len(docs),'guides',sum(len(p['parts']) for p in docs),'sections',len(hero),'operators',len(gallery),'images',out.stat().st_size,'bytes')
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--project',type=Path,default=ROOT)
     p.add_argument('--windows',type=Path)
+    p.add_argument('--check',action='store_true',help='Check the output against the sources without rewriting it')
     opt=p.parse_args()
-    build(opt.project,(opt.windows or opt.project)/'Start Here.html',bool(opt.windows))
+    build(opt.project,(opt.windows or opt.project)/'Start Here.html',bool(opt.windows),check=opt.check)
 

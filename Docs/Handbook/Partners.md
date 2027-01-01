@@ -2,25 +2,27 @@
 
 [Try the pet planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#pets) to compare skill trees, switch on spell links and see how medals change an assist. It also shows your pet's charged move and which branch upgrades are active. The planner works offline and leaves your saves alone. Use the Pets screen in the game to put a build into play.
 
-## Try all ten pets at the range
+Meet the ten new [shore companions](ShorePets.md) or start with the ten partners below.
+
+## Try all 20 pets at the range
 
 On the title screen, press **X / T** for the Practice Range. Press **R3 / G** at the loan desk to enter the [Spell Garden](RangeHouse.md). Move down to **Partner** and cycle with left or right. Select **A / Enter** to start. Each pet has 12 points spread across its three branches and starts one mark from a Bond Art.
 
 Try a spell as soon as you step onto the line. Nori can heal your missing health. Tock can jump between the clustered targets. For Cirrus, watch for the **SHOOT** cue and hit the marked plate. To change partners, press **D-pad right / M** and start a fresh setup. These practice builds stay separate from your campaigns. To try two techniques, open Skills with **D-pad up / K**, then Pets with **RT / P**. Press **L3 / T**, choose a pair and apply it with **A / Enter**.
 
-To test a pet with **Beastmaster** or another class, press **Start / C** at the range desk for the [Class Lab](Classes.md#compare-builds-in-the-class-lab). Sample A starts with a rank 30 loan and ten bond 12 pets. To compare your own pet and class ranks, enter the range from your operator screen and try sample B. Both samples let your pet use Bond Arts.
+To test a pet with **Beastmaster** or another class, press **Start / C** at the range desk for the [Class Lab](Classes.md#compare-builds-in-the-class-lab). Sample A starts with a rank 30 loan and 20 bond 12 pets. To compare your own pet and class ranks, enter the range from your operator screen and try sample B. Both samples let your pet use Bond Arts.
 
 ## Choose a partner on deployment
 
-New Campaign slots start with **Nori** for healing, PvE Expedition slots with **Cirrus** for marking targets and Endless Swarm slots with **Tock** for chain attacks. A returning slot keeps the pet you chose, including Solo.
+New Campaign slots start with **Nori** for healing, PvE Expedition slots with **Cirrus** for marking targets and Endless Swarm slots with **Tock** for chain attacks. Outlands starts with **Faro** for shields and Lifeline with **Gasket** for ammo. A returning slot keeps the pet you chose, including Solo.
 
-On the operator screen click the **left stick (L3)**, press **P** or click the pet portrait to preview all ten partners and Solo. Click the left arrow or press **Shift + P** to step back. **Deploy** confirms your selection. Going back to the slot screen discards the preview. The partner appears when live combat starts, after any contract selection. Briefly stop moving and lower your sights to see your partner turn toward you.
+On the operator screen click the **left stick (L3)**, press **P** or click the pet portrait to preview all 20 partners and Solo. Click the left arrow or press **Shift + P** to step back. **Deploy** confirms your selection. Going back to the slot screen discards the preview. The partner appears when live combat starts, after any contract selection. Briefly stop moving and lower your sights to see your partner turn toward you.
 
 To change partners during combat, press **D-pad up or K** for Skills, then **RT or P** for Pets. Use **LB / RB**, **Q / E** or the mouse wheel to browse. Click a portrait to go straight there. **R3**, **Page Up** or **Page Down** jumps five places. A plus beside the bond level means points are available. Pick **Y or C** to call the pet you see. The name at the top tells you if a pet is travelling with you. Press **Menu or Tab** to return to combat.
 
 To watch a partner before calling it, highlight a skill and flick the **right stick up**, press **J** or click **Watch partner**. Each clip starts one pip away from a charged art. A spell triggers a reply, the assist fills the last pip and the pet uses its art. With **Cirrus**, look for the extra shot that calls the talon. Press **B / Esc** to return to the same skill. Watching leaves your bond, points and equipped pet unchanged. See [preview controls](Skills.md#preview-an-operator) for pause, stepping and autoplay.
 
-Only one field partner travels with you at a time. Browsing the other nine leaves your active pet in place. Call another to switch, or choose your current pet and dismiss it to travel alone. The [Spirit Wolf spell](Pathfinder.md) and your operator power have their own controls.
+Only one field partner travels with you at a time. You can browse all 20 pets without changing your active partner. Call another to switch, or choose your current pet and dismiss it to travel alone. The [Spirit Wolf spell](Pathfinder.md) and your operator power have their own controls.
 
 | Partner | What to try | Three skill trees |
 | --- | --- | --- |
@@ -54,7 +56,7 @@ Watch for the gold line above the assist bar. It fills over **ten seconds** from
 | Mica | Deep cut | Adds 8% to the mark against armor and keeps the mark for another 1.5 seconds. |
 | Lux | Dusk sip | Restores 3% more max HP and extends the blind by half a second. |
 
-The new partners also recognize two schools each. Casting either school adds the bonus below to the next reply. Look for **SPELL BONUS** over your companion. Swapping spell slots after the cast keeps the original school.
+Rime, Brim, Fin, Mica, Lux and the [ten shore companions](ShorePets.md#match-a-spell-to-your-partner) each favor two schools. Casting either one adds a bonus to the next reply. Look for **SPELL BONUS** over your companion. Swapping spell slots after the cast keeps the original school.
 
 | Partner | Cast either school | Additional bonus |
 | --- | --- | --- |
@@ -138,7 +140,7 @@ The short bars to the right of the four Bond Art marks follow your learned branc
 | Lux / Afterimage | Cast, gun crit | Stun foes within 4 m for 0.7s and block two bolts. |
 | Lux / Full moon | Melee hit, cast | Shorten assist recovery by 1.5s and gain 12 mana. |
 
-Use paid casts, direct gun hits and successful primary assists. Free recasts and echoes don't count. Marks require a surviving, visible target in the pet's range. The stronger mark wins on the same foe. Area stuns affect up to five visible ordinary enemies. Bolt blocks intercept eligible incoming fire within 5.4 m. Magazine refills apply to your current gun outside a weapon swap.
+Use paid casts, direct gun hits and successful primary assists. Free recasts and echoes don't count. Marks require a surviving, visible target in the pet's range. Your pet can mark one enemy at a time. A mark on a different foe replaces the previous one. On the same foe, you keep the stronger bonus and the longer remaining time. Area stuns affect up to five visible ordinary enemies. Bolt blocks intercept eligible incoming fire within 5.4 m. Magazine refills apply to your current gun outside a weapon swap.
 
 ## Try a pair
 

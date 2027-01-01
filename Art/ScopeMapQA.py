@@ -24,9 +24,15 @@ NORTH = np.array([
     [82.75, -95.0], [61.75, 107.75], [-28.0, -47.75],
     [-35.0, -31.0], [-44.5, -28.25], [-40.75, -21.0]
 ])
-# Seed 757, sector 4. The independent north-up district chart places the
-# launch at (841,459), relative to the player's (860,360), labelled 39 m.
-LAUNCH = np.array([-19., 99.])
+# Seed 757, Far Shore sector 4. The operator is at world (0, 0). The
+# launch lies 26.20 m north and 47.35 m east. Keep these reference
+# coordinates independent of the image and of any log supplied at test time.
+LAUNCH_CM = np.array([2620., 4735.])
+LAUNCH = np.array([LAUNCH_CM[1], -LAUNCH_CM[0]]) / 40.
+METRES = int(np.linalg.norm(LAUNCH_CM) / 100 + .5)
+# The visible gold leg runs slightly east of the launch bearing. The
+# pathfinder steers to a turn beyond the inset, not straight to the pin.
+APPROACH = np.array([1., -.493])
 NICK = np.array([0., -1.])
 
 
@@ -215,29 +221,33 @@ def check_hazards(rgb, xy, turn):
                1430/40, 40, True)
 
 
-def check(rgb, size, origin, unit, angle, north=False, hazards=False):
-    x = (np.arange(rgb.shape[1]) + origin[0] + .5 - size[0])/unit + 109.
-    y = (np.arange(rgb.shape[0]) + origin[1] + .5)/unit - 117.
-    xy = np.stack(np.meshgrid(x, y), axis=-1)
+def check_header(rgb, xy, unit, bold=False):
+    """Validate the seven contacts and the 54 m launch range in both palettes."""
+    x, y = xy[0, :, 0], xy[:, 0, 1]
 
     def box(x1, y1, x2, y2):
         return ((x >= x1) & (x < x2))[None, :] & ((y >= y1) & (y < y2))[:, None]
 
     # Unreal's linear HUD palette after framebuffer conversion to sRGB.
-    red = near(rgb, (255, 79, 76), 26)
     gold = near(rgb, (255, 207, 96), 26)
     mint = near(rgb, (101, 252, 236), 10)
     paper = near(rgb, (245, 254, 255), 28)
-    playing = box(-78, -66, 78, 66)
     ink = np.max(rgb, axis=2) < 69
     band = box(-79, -89, 79, -67)
     require(ink[band].mean() > .55, "header obscured")
     require(mint[box(-78.6, -88, -76.4, -68)].mean() > .78, "map not anchored at top right")
-    shape(xy[red & box(-19, -84, -7, -72)], 23, 52, unit, "hostile counter icon")
+    if bold:
+        coral = near(rgb, (255, 149, 129), 10)
+        shape(xy[coral & band & (abs(x[None, :]+13) < 6)], 43, 60, unit, "Bold counter")
+    else:
+        red = near(rgb, (255, 79, 76), 26)
+        shape(xy[red & box(-19, -84, -7, -72)], 23, 52, unit, "hostile counter icon")
     shape(xy[gold & box(25, -84, 37, -72)], 29, 62, unit, "destination counter icon")
     heading = near(rgb, (101, 252, 236), 30) & box(-72, -88, -20, -68)
     count = paper & box(-6, -88, 15, -68)
     meters = paper & box(39, -88, 76, -68)
+    if bold:
+        shape(xy[heading], 36, 180, unit, "Bold heading")
     for words, width, text in ((heading, 23., "heading"), (count, 3., "contact count"),
                                (meters, 15., "distance")):
         glyphs = xy[words]
@@ -247,7 +257,7 @@ def check(rgb, size, origin, unit, angle, north=False, hazards=False):
         require(len(glyphs) < .82*w*h*unit**2, f"{text} flooded")
 
     # The seven count has one broad top stroke and a stem that descends
-    # to the left. A 39 m reading has two full-height numerals and a shorter
+    # to the left. A 54 m reading has two full-height numerals and a shorter
     # three-stem suffix. They should not turn into icons or bogus "10 m".
     seven = xy[count] - [-5., -85.]
     top = seven[seven[:, 1] < 2.3, 0]
@@ -262,18 +272,90 @@ def check(rgb, size, origin, unit, angle, north=False, hazards=False):
     early = digits[digits[:, 1] < 2.4, 0]
     require(len(early) and np.ptp(early) > 8. and np.ptp(digits[:, 1])+1/unit > 6.,
             "expected a two-digit distance")
-    # Spot check the 3's open left edge and centre stroke, plus the
-    # closed top loop and right-hand tail of the 9. Include antialiased
-    # edges on the 14 px font while testing only the expected scale.
-    sx, sy = (xy[near(rgb, (245, 254, 255), 60) & box(39, -87, 66, -71)] - [40., -85.]).T
+    # Test both strokes and open counters. A glyph bounding box alone
+    # would also accept the earlier district's 39 m reading. The points
+    # are in logical pixels in the 14 px distance-field label.
+    printed = xy[near(rgb, (245, 254, 255), 60) & box(39, -87, 66, -71)] - [40., -85.]
+    # FluxText snaps the label anchor (viewport right - 69U, 30U)
+    # to physical pixels. At 1.25x the baseline moves 0.4 logical px.
+    anchor = np.array([-69., 30.]) * unit
+    printed -= (np.floor(anchor + .5) - anchor) / unit
 
-    def stroke(x1, y1, x2, y2):
-        return np.count_nonzero((x1 <= sx) & (sx < x2) & (y1 <= sy) & (sy < y2))/unit**2
+    def nearest(pattern):
+        return np.linalg.norm(printed[None, :, :] - np.array(pattern)[:, None, :], axis=-1).min(axis=1)
 
-    require(stroke(.7, 3.1, 2.7, 5.9) < 1 and stroke(2.7, 3.9, 5, 5.8) >= .85 and
-            stroke(1, 7., 4., 9.2) >= 1.5 and stroke(7.5, 2.2, 10., 4.9) >= 1.4 and
-            stroke(9.1, 4.5, 11.8, 6.5) >= .85 and stroke(11., 5., 13.8, 7.5) >= 1.7,
-            "expected the chart's 39 m distance")
+    five = [(1.8,1.1),(4.3,1.1),(1.8,2.5),(1.8,3.9),(3.6,3.9),
+            (5.6,4.4),(5.7,5.8),(5.2,7.4),(3.7,7.9),(2.,7.5)]
+    four = [(11.5,1.3),(10.5,2.5),(9.5,3.5),(8.5,4.9),(8.5,6.1),
+            (10.2,6.1),(12.3,6.1),(11.7,4.2),(11.7,7.8)]
+    metre = [(15.5,3.7),(16.,7.5),(19.,3.7),(19.,7.5),(22.5,3.7),(22.8,7.5)]
+    require(METRES == 54 and nearest(five).max() < .78 and nearest(four).max() < .78 and
+            nearest([(4.6,2.6),(2.6,5.7),(8.6,1.5),(8.6,7.9)]).min() > .74,
+            "expected the climb's 54 m distance")
+    require(nearest(metre).max() < .78 and nearest([(17.3,6.4),(21.1,6.4),(16.4,1.2)]).min() > .74,
+            "malformed metre suffix")
+    return heading, count, meters
+
+
+def climb_arrow(points, gold, pin, turn, unit):
+    """Separate the pin arrow from the same-color route passing beside it."""
+    heading = pin / np.linalg.norm(pin)
+    tip = pin + heading*9.
+    relative = points - tip
+    forward = relative @ heading
+    across = abs(relative @ [-heading[1], heading[0]])
+    # FSheet::Arrow uses vertices (+1,0), (-.486,+/-.90). Test every
+    # interior pixel, allowing .01 px at a subpixel edge for rasterization.
+    side = across - .90/1.486 * (3.1-forward)
+    base = -.486*3.1 - forward
+    edge = np.maximum(side, base)
+    require(gold[edge < -.01].all(), "climb arrow incomplete or reversed")
+    leg = (APPROACH @ turn) / np.linalg.norm(APPROACH)
+    beside = abs(points @ [-leg[1], leg[0]]) <= .96
+    region = (np.linalg.norm(relative, axis=1) < 3.6) & (np.sum(abs(points-pin), axis=1) >= 7.)
+    # Only a pixel on the narrow approach may sit outside the arrow.
+    require(not (gold & region & ~beside & (edge > .01)).any(), "climb arrow protrusion")
+    arrow = points[gold & region & (edge <= .01)]
+    shape(arrow, 6, 24, unit, "climb edge arrow")
+    check_arrow(arrow, tip, unit, "climb edge arrow", 3.1)
+    return arrow
+
+
+def check_route(points, colors, turn, pin, unit):
+    """The actual approach leg and the direct bearing differ in this district."""
+    # Geography paints the gold 1.8 px line before the translucent cyan
+    # view cone. Its red and blue channels shift together under the cone.
+    red, green, blue = colors.T
+    tint = ((red >= 223) & (green >= 205) & (green <= 211) & (blue >= 94) &
+            (blue <= 124) & (abs(.8*(red-255) + blue-96) < 4))
+    yellow = points[tint]
+    aim = (APPROACH @ turn) / np.linalg.norm(APPROACH)
+    depth = yellow @ aim
+    end = np.linalg.norm(pin) - 9.
+    route = (depth > 10.) & (depth < end)
+    stem = route & (abs(yellow @ [-aim[1], aim[0]]) < 1.1)
+    shape(yellow[stem], 48., 111., unit, "gold approach leg")
+    require(stem.sum() > .95*route.sum(), "gold line to the climb misdirected")
+    # A hazard ring can obscure a short stretch, but all four quarters
+    # must contain an identifiable section of the line.
+    areas = np.histogram(depth[stem], bins=4, range=(10., end))[0] / unit**2
+    require(areas.min() > 6., "gold line to the climb broken")
+
+
+def check(rgb, size, origin, unit, angle, north=False, hazards=False):
+    x = (np.arange(rgb.shape[1]) + origin[0] + .5 - size[0])/unit + 109.
+    y = (np.arange(rgb.shape[0]) + origin[1] + .5)/unit - 117.
+    xy = np.stack(np.meshgrid(x, y), axis=-1)
+
+    def box(x1, y1, x2, y2):
+        return ((x >= x1) & (x < x2))[None, :] & ((y >= y1) & (y < y2))[:, None]
+
+    heading, count, meters = check_header(rgb, xy, unit)
+    red = near(rgb, (255, 79, 76), 26)
+    gold = near(rgb, (255, 207, 96), 26)
+    mint = near(rgb, (101, 252, 236), 10)
+    paper = near(rgb, (245, 254, 255), 28)
+    playing = box(-78, -66, 78, 66)
     turn = rotate(0 if north else angle)
     if hazards:
         check_hazards(rgb, xy, turn)
@@ -339,16 +421,10 @@ def check(rgb, size, origin, unit, angle, north=False, hazards=False):
         for axis in range(2):
             require((sign*rim_pixels[:, axis] > 3.5).sum()/unit**2 >= 3, "climb diamond clipped")
     shape(white[np.linalg.norm(white-pin, axis=1) < 3.4], 3, 16, unit, "climb chevron")
-    aim = pin / np.linalg.norm(pin)
-    tip = pin + aim*9.
-    point = yellow[(np.linalg.norm(yellow-tip, axis=1) < 3.6) & (radius >= 7.)]
-    shape(point, 6, 24, unit, "climb edge arrow")
-    check_arrow(point, tip, unit, "climb edge arrow", 3.1)
+    point = climb_arrow(xy[playing], gold[playing], pin, turn, unit)
     if north:
         seen.extend((notch.mean(0), rim_pixels.mean(0)+pin, point.mean(0), high.mean(0)+targets[3]))
-    route = (yellow @ aim > 10.) & (yellow @ aim < np.linalg.norm(pin) - 9.)
-    stem = abs(yellow[route] @ [-aim[1], aim[0]]) < 1.7
-    require(stem.sum() / unit**2 > 25., "gold line to the climb missing or misdirected")
+    check_route(xy[playing], rgb[playing], turn, pin, unit)
 
     if angle == 28:
         # The two receipts have separate gold rails and clear the map by 4 px.

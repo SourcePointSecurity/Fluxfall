@@ -16,6 +16,7 @@ void FluxPilotFootage(AField& F,APlayerController& PC,float Before)
   int Index=-1,First=0,Last=Crew::Count-1,Casts=0,Rounds=0,Salvos=0,Reached=0;
   int PerClip=0;
   float Period=0;
+  FVector CastTarget=FVector::ZeroVector;
   TWeakObjectPtr<UFluxSave> Original;
   TArray<uint8> Image;
  };
@@ -70,6 +71,27 @@ void FluxPilotFootage(AField& F,APlayerController& PC,float Before)
  const int Clip=H-R.First;
  const float Age=F.Clock-Base;
  auto At=[&](float T){return Before<Base+T&&F.Clock>=Base+T;};
+ // Stage the last twelve around the volume they actually affect. A
+ // support spring needs opponents near the player and a falling pin
+ // needs clear space above a more distant pack. No visual is authored
+ // by the director. Its inputs are aim, movement and normal actions.
+ struct FSignalStage{float Range,Wings,Lag,Pause,Stride;};
+ static constexpr FSignalStage Staging[]={
+  {970,314,135,.44f,.14f}, // Dawn fan
+  {889,225,159,.38f,.32f}, // Bell return
+  {745,306, 45,.72f,.06f}, // Wellspring
+  {990,284,184,.41f,.36f}, // Scissor rail
+  {918,285,106,.72f,.16f}, // Bathysphere
+  {929,312, 92,.46f,.18f}, // Outriders
+  {972,358, 76,.57f,.07f}, // Breakwater
+  {940,213,164,.40f,.34f}, // Wake drum
+  {1020,217,94,.76f,.14f}, // Pin rain
+  {653,190, 52,.55f,.09f}, // Moon pool
+  {1114,302,92,.59f,.29f}, // Long convoy
+  {954,252,181,.79f,.13f}  // Vortex
+ };
+ static_assert(UE_ARRAY_COUNT(Staging)==Crew::Yara-Crew::Aris+1);
+ const FSignalStage* Signal=H>=Crew::Aris&&H<=Crew::Yara?&Staging[H-Crew::Aris]:nullptr;
  if(R.Index!=H){
   if(R.Index>=0&&(!R.PerClip||R.Reached!=Clip)){End(false,TEXT("no live action"));return;}
   if(H>R.Last){
@@ -108,16 +130,20 @@ void FluxPilotFootage(AField& F,APlayerController& PC,float Before)
   F.Spawn=999;F.Left=3;
   if(F.Bots.Num()<3){End(false,TEXT("encounter unavailable"));return;}
   // A different formation for the chase, support field and long shots.
-  const float Stage=H==Crew::Ivo?274.f:H==Crew::Ione?317.f:H==Crew::Opia?355.f:
+  const float Stage=Signal?Signal->Range:H==Crew::Ivo?274.f:H==Crew::Ione?317.f:H==Crew::Opia?355.f:
    H==Crew::Seya?329.f:H==Crew::Nox?668.f:H==Crew::Neve?601.f:
    H==Crew::Zeno||H==Crew::Doro?1195.f:H==Crew::Omar?1050.f:825.f;
   const float Front=H==Crew::Tern?1150.f:H==4?1030.f:H==2?715.f:H==Crew::Kora?825.f:OperatorRules::Valid(H)?Stage:885.f;
   for(int J=0;J<F.Bots.Num();++J){
    auto& B=F.Bots[J];
-   const float Offset=J==0?0.f:J==1?-258.f:258.f;
-   const double Formation=H==Crew::Zeno||H==Crew::Voss?J*135.:J==2?92.:0.;
+   const float Wing=Signal?Signal->Wings:258.f;
+   const float Offset=J==0?0.f:J==1?-Wing:Wing;
+   const double Formation=H==Crew::Zeno||H==Crew::Voss?J*135.:J==2?(Signal?Signal->Lag:92.):0.;
    const double Sideways=H==Crew::Zeno?.24:H==Crew::Voss?.52:Front<375.f?.54:1.;
-   const FVector Mark(Front+Formation,Offset*Sideways,0);
+   // Keep the heavy behind the three vents. The wings approach from
+   // each side of the spring, where the second and third pulses land.
+   const float RankRange=H==Crew::Ceto&&J!=0?458.f:Front;
+   const FVector Mark(RankRange+Formation,Offset*Sideways,0);
    B.Pos=B.Prev=F.Nav.OnFloor(Mark);
    B.Actor->SetActorLocation(B.At(85));
    // The cast must have enough time to complete even at point-blank range.
@@ -129,12 +155,13 @@ void FluxPilotFootage(AField& F,APlayerController& PC,float Before)
     B.Cloaked=B.StitchProtected=false;
     B.Actor->SetActorHiddenInGame(false);
     B.PushCD=B.Readiness=0;
-    B.Stun=H==Crew::Ivo?.74f:H==Crew::Zeno?1.23f:.35f;
+    B.Stun=Signal?Signal->Pause:H==Crew::Ivo?.74f:H==Crew::Zeno?1.23f:.35f;
    }
   }
-  F.HP=P.MaxHP()*(H==1||H==Crew::Ione||H==Crew::Myra?.46f:.93f);F.Shield=0;
+  R.CastTarget=F.Bots[0].At(105);
+  F.HP=P.MaxHP()*(H==1||H==Crew::Ione||H==Crew::Myra||H==Crew::Ceto||H==Crew::Lumi?.46f:.93f);F.Shield=0;
   F.Magic.Mana=F.Magic.MaxMana;F.Swap=F.Reload=F.Fire=0;
-  F.Ammo=H==0?3:H==Crew::Tycho||H==Crew::Voss?9:P.Magazine();F.Mags.Add(0,F.Ammo);
+  F.Ammo=H==0?3:H==Crew::Tycho||H==Crew::Voss||H==Crew::Pax?9:P.Magazine();F.Mags.Add(0,F.Ammo);
   PC.SetControlRotation((F.Bots[0].At(108)-F.Eye->GetComponentLocation()).Rotation());
   UE_LOG(LogTemp,Display,TEXT("PilotFootage start %02d %s %s"),H,Crew::Name(H),Crew::Power(H));
  }
@@ -153,9 +180,35 @@ void FluxPilotFootage(AField& F,APlayerController& PC,float Before)
  if(H==Crew::Echo&&Age<.71f)Target=1;
  if(H==Crew::Tycho&&Active>.47f&&Active<1.65f)Target=Active<.99f?1:2;
  if(H==Crew::Reko&&Active>.33f&&Active<1.68f)Target=Active<1.f?2:1;
+ if(H==Crew::Faye&&Active>.39f&&Active<1.20f)Target=Active<.82f?1:2;
  const auto& Center=F.Bots[Target%F.Bots.Num()];
  const FVector Eye=F.Eye->GetComponentLocation();
  FVector Aim=Center.At(105);
+ if(Signal&&Active<=0.f)R.CastTarget=Aim;
+ if(Signal&&Active>=0.f&&F.OperatorArt.Active())
+ {
+  // Keep the planted center in view after its target moves. Give the
+  // arc of the bell, rising blades and falling pins their own headroom.
+  const float T=FMath::Clamp(Active/FMath::Max(.1f,F.OperatorArt.Kit.Duration),0.f,1.f);
+  const float Ease=FMath::Sin(PI*T);
+  if(H==Crew::Aris)Aim+=FVector(0,52.*FMath::Sin(T*PI*2.),-17.+39.*T);
+  if(H==Crew::Beck)Aim+=FVector(0,102.*FMath::Sin(T*PI*2.),16.*Ease);
+  if(H==Crew::Ceto)
+  {
+   // Follow the rising water. Glance toward each wing at eruption.
+   Aim.Y+=Ease*FMath::Sin((T-.43f)*PI*3.f)*156.;
+   Aim.Z+=Ease*23.;
+  }
+  if(H==Crew::Dian||H==Crew::Pax)Aim=FMath::Lerp(Aim,R.CastTarget,.34*Ease);
+  if(H==Crew::Goro)Aim.Z-=23.*Ease;
+  if(H==Crew::Hali)Aim.Z-=56.*Ease;
+  if(H==Crew::Lumi)Aim+=FVector(0,67.*FMath::Sin(T*PI*2.),-31.*Ease);
+  if(H==Crew::Ivar||H==Crew::Yara||H==Crew::Enzo)
+  {
+   Aim=FMath::Lerp(Aim,R.CastTarget,.83*Ease);
+   Aim.Z+=Ease*(H==Crew::Ivar?132.:H==Crew::Enzo?74.:39.);
+  }
+ }
  if(H==Crew::Briar&&Active<.1f)Aim=F.Nav.OnFloor(FVector(368,0,0));
  if(H==Crew::Vale&&Active<.1f)Aim=F.Nav.OnFloor(FVector(680,0,0));
  if(H==Crew::Cairn&&Active>.15f&&Active<1.4f)
@@ -169,10 +222,12 @@ void FluxPilotFootage(AField& F,APlayerController& PC,float Before)
  // Smooth, short strafes keep the camera moving without making the
  // preview nauseating. The disc bends back and the pressure rig recharges.
  if(Age>1.05f&&Age<3.82f&&H!=Crew::Tern&&H!=Crew::Beryl&&H!=Crew::Kora&&H!=Crew::Rill){
-  const float Side=H==Crew::Juno?.65f:H==Crew::Kest?.90f:H==Crew::Neve||H==Crew::Seya?.53f:H==Crew::Ivo?.08f:.25f;
+  const float Side=Signal?Signal->Stride:H==Crew::Juno?.65f:H==Crew::Kest?.90f:H==Crew::Neve||H==Crew::Seya?.53f:H==Crew::Ivo?.08f:.25f;
   F.AddMovementInput(FVector::RightVector,Side*FMath::Sin((Age-1.05f)*2.27f));
  }
- if(H==Crew::Ivo&&Active>.35f&&Active<2.15f)
+ if(H==Crew::Ceto&&Active>.29f&&Active<1.78f)
+  F.AddMovementInput(-FVector::ForwardVector,.19f);
+ else if(H==Crew::Ivo&&Active>.35f&&Active<2.15f)
   F.AddMovementInput(-View.Vector().GetSafeNormal2D(),.31f);
  else if(Age>1.8f&&H!=Crew::Tern&&FVector::Dist2D(Eye,Aim)<420.)
   F.AddMovementInput(-View.Vector().GetSafeNormal2D(),.52f);
@@ -204,7 +259,8 @@ void FluxPilotFootage(AField& F,APlayerController& PC,float Before)
   }
  }
  const bool Primer=(H==Crew::Echo||H==0)&&Age>.28f&&Active<-.18f;
- const bool CanShoot=Active>(Holding?1.40f:H==Crew::Juno?.21f:.49f)&&Age<(Painting?6.1f:4.68f);
+ const float RifleAfter=Signal?F.OperatorArt.Kit.Duration+.13f:Holding?1.40f:H==Crew::Juno?.21f:.49f;
+ const bool CanShoot=Active>RifleAfter&&Age<(Painting?6.1f:4.68f);
  const bool Chime=H==Crew::Orris&&F.Firefly.Active()&&F.Firefly.Window();
  if((Primer||(H==Crew::Orris?Chime:CanShoot))&&Age>=R.Period&&F.Fire<=0&&F.Reload<=0&&F.Ammo>0){
   F.Shoot();
@@ -218,6 +274,14 @@ void FluxPilotFootage(AField& F,APlayerController& PC,float Before)
    const auto& Skill=F.OperatorArt;
    UE_LOG(LogTemp,Display,TEXT("PilotFootage power %02d %s pulses=%d/%d hits=%d catches=%d"),
      H,Crew::Power(H),Skill.Pulses,Skill.Kit.Shots,Skill.Hits,Skill.Blocks);
+   if(Signal)
+   {
+    const auto& Ink=Skill.Wake;
+    UE_LOG(LogTemp,Display,TEXT("PilotFootage contour %02d visible=%d/%d motifs=%d contacts=%d peak=%d area=%.6f rifle=%.2f"),
+       H,Ink.VisibleFrames,Ink.Frames,Ink.Signatures,Ink.Contacts,Ink.Peak,Ink.PeakArea,RifleAfter);
+    if(Ink.Ready()||Ink.VisibleFrames<6||Ink.Signatures<Skill.Pulses||!Ink.Contacts||Ink.PeakArea>.0361f)
+    {End(false,TEXT("incomplete operator contour"));return;}
+   }
    if(Skill.Active()||Skill.Device.IsValid()||Skill.Kit.Hero!=H||
      Skill.Pulses!=Skill.Kit.Shots||!Skill.Hits||(Holding&&!Skill.Blocks)){
     End(false,TEXT("incomplete operator demonstration"));return;

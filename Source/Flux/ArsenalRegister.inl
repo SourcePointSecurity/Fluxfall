@@ -65,3 +65,37 @@
  {64,56,4,0,0,3,EPump::Vent,9,EFlight::Meteor,EGift::Execute,EMotion::Gong,235,1,21,9000,0xe497ffu}, // 131 Ananke
  {65,55,4,1,4,6,EPump::Opening,1,EFlight::Seed,EGift::Surge,EMotion::Spire,804,1,24,9000,0xff836cu}, // 132 Meteora
  {66,55,4,2,3,5,EPump::Low,2,EFlight::Spiral,EGift::Pierce,EMotion::Globe,786,1,50,17700,0x75dcffu}, // 133 Celestine
+ {67,53,5,0,0,0,EPump::Hitch,156,EFlight::Weft,EGift::Chain,EMotion::Cage,126,1,23,9700,0x76ffe7u}, // 134 Gantline
+ {68,54,5,2,1,1,EPump::Tack,34,EFlight::Bore,EGift::Quick,EMotion::Fin,226,1,32,9500,0xffd473u}, // 135 Lanyard
+ {69,56,5,0,0,3,EPump::Haul,87,EFlight::Weft,EGift::Blast,EMotion::Piston,168,1,20,8700,0x91e9ffu}, // 136 Hawser
+ {70,55,5,2,3,5,EPump::Reef,52,EFlight::Weft,EGift::Pierce,EMotion::Spire,623,1,45,17900,0xff9c86u}, // 137 Marline
+ {71,53,5,0,0,4,EPump::Tack,23,EFlight::Braid,EGift::Chain,EMotion::Talon,74,3,20,7500,0x98ffc1u}, // 138 Rigger
+ {72,55,5,2,3,8,EPump::Hitch,198,EFlight::Vault,EGift::Needle,EMotion::Wreath,693,1,34,14900,0xfcbdffu}, // 139 Bowline
+ {73,56,5,1,2,2,EPump::Reef,42,EFlight::Weft,EGift::Stagger,EMotion::Crook,574,7,24,7150,0xc0ff7eu}, // 140 Splice
+ {74,53,5,0,5,7,EPump::Haul,71,EFlight::Weft,EGift::Surge,EMotion::Iris,176,1,28,12200,0x67f7ffu}, // 141 Ratline
+ {75,56,5,1,4,6,EPump::Hitch,224,EFlight::Seed,EGift::Blast,EMotion::Palm,756,1,29,9000,0xff904eu}, // 142 Halyard
+ {76,54,5,1,4,9,EPump::Haul,64,EFlight::Hook,EGift::Return,EMotion::Gong,312,3,23,10500,0x85ceffu}, // 143 Carrick
+ {77,54,5,2,1,1,EPump::Reef,38,EFlight::Bank,EGift::Scorch,EMotion::Lyre,254,1,26,9300,0xffac67u}, // 144 Bower
+ {78,56,5,1,2,2,EPump::Tack,36,EFlight::Skip,EGift::Freeze,EMotion::Piston,482,5,23,6750,0x85d7ffu}, // 145 Shackle
+ {79,55,5,2,3,5,EPump::Hitch,186,EFlight::Bore,EGift::Execute,EMotion::Spire,706,1,46,17700,0x8ffff0u}, // 146 Deadeye
+ {80,53,5,0,0,4,EPump::Reef,26,EFlight::Weft,EGift::Quick,EMotion::Fin,69,1,21,7300,0xfff679u}, // 147 Clipper
+ {81,56,5,0,0,3,EPump::Haul,97,EFlight::Bank,EGift::Pierce,EMotion::Cage,156,1,19,9300,0xffae82u}, // 148 Bobstay
+ {82,53,5,0,0,0,EPump::Tack,31,EFlight::Weft,EGift::Needle,EMotion::Wreath,145,1,27,9800,0x8ffffbu}, // 149 Flemish
+ {83,55,5,2,3,8,EPump::Hitch,214,EFlight::Weft,EGift::Freeze,EMotion::Lyre,667,3,36,14800,0xdcfbffu}, // 150 Sailmaker
+ {84,53,6,0,0,0,EPump::Glide,27,EFlight::Facet,EGift::Freeze,EMotion::Iris,131,1,21,9900,0x88e9ffu}, // 151 Rimeguard
+ {85,54,6,2,1,1,EPump::Thaw,26,EFlight::Facet,EGift::Needle,EMotion::Gong,238,1,30,9700,0xeafffau}, // 152 Floe
+ {86,55,6,0,5,7,EPump::Scull,2,EFlight::Facet,EGift::Surge,EMotion::Globe,272,1,27,11500,0xe9baffu}, // 153 Albedo
+ {87,56,6,0,0,3,EPump::Crack,38,EFlight::Bore,EGift::Pierce,EMotion::Piston,177,1,22,9600,0x89dfffu}, // 154 Moraine
+ {88,53,6,0,0,4,EPump::Glide,19,EFlight::Facet,EGift::Quick,EMotion::Cage,71,1,18,7700,0xa7ffedu}, // 155 Niveus
+ {89,56,6,1,4,6,EPump::Crack,54,EFlight::Meteor,EGift::Blast,EMotion::Palm,851,1,29,9000,0x96fdffu}, // 156 Icefall
+ {90,55,6,2,3,5,EPump::Thaw,47,EFlight::Facet,EGift::Execute,EMotion::Spire,668,1,48,17600,0xdfcdffu}, // 157 Firn
+ {91,55,6,2,3,8,EPump::Scull,2,EFlight::Vault,EGift::Needle,EMotion::Crook,757,1,33,13900,0xc2e7ffu}, // 158 Nunatak
+ {92,56,6,1,2,2,EPump::Glide,21,EFlight::Facet,EGift::Stagger,EMotion::Talon,523,7,23,7450,0xaeecffu}, // 159 Glissade
+ {93,54,6,1,4,9,EPump::Crack,31,EFlight::Hook,EGift::Freeze,EMotion::Fin,297,3,21,9400,0xccaaffu}, // 160 Snowcap
+ {94,53,6,0,5,7,EPump::Thaw,35,EFlight::Facet,EGift::Chain,EMotion::Wreath,189,1,31,11900,0x6ffff9u}, // 161 Vitrice
+ {95,56,6,1,4,6,EPump::Scull,2,EFlight::Seed,EGift::Scorch,EMotion::Palm,708,3,25,9000,0xffc871u}, // 162 Rookery
+ {96,54,6,2,1,1,EPump::Glide,25,EFlight::Facet,EGift::Pierce,EMotion::Lyre,232,1,32,9600,0xa1bcffu}, // 163 Facet
+ {97,56,6,0,0,3,EPump::Thaw,39,EFlight::Sine,EGift::Return,EMotion::Piston,149,1,20,8800,0x73ffdcu}, // 164 Driftglass
+ {98,56,6,1,2,2,EPump::Crack,41,EFlight::Facet,EGift::Chain,EMotion::Gong,551,9,19,7750,0xffdcbeu}, // 165 Halite
+ {99,53,6,0,0,4,EPump::Scull,2,EFlight::Facet,EGift::Quick,EMotion::Talon,65,1,20,7600,0x7afccdu}, // 166 Skater
+ {100,55,6,2,3,5,EPump::Glide,23,EFlight::Facet,EGift::Blast,EMotion::Spire,685,1,46,18100,0xc0e0ffu}, // 167 Whiteout

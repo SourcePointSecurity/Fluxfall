@@ -22,10 +22,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStudioGunplay,"Flux.Studio.Gunplay",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::ClientContext|EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter)
 bool FStudioGunplay::RunTest(const FString& Parameters)
 {
-    int32 Families=0,Canted=0;
+    int32 Families=0,Canted=0,Previous=0,PreviousAngled=0;
     for(int32 M=0;M<Highwater::ModelCount;++M){
         if(!Gunplay::Detachable(M))continue;
         ++Families;
+        if(M<Arsenal::TideModel){++Previous;PreviousAngled+=int(CantedFeedSocket(M));}
         const bool Angled=CantedFeedSocket(M);
         if(Angled)++Canted;
         for(int32 Rate:{20,30,60,90,120,144,240}){
@@ -47,8 +48,10 @@ bool FStudioGunplay::RunTest(const FString& Parameters)
             }
         }
     }
-    TestEqual(TEXT("Detachable magazines"),Families,99);
-    TestEqual(TEXT("Ten-degree feed sockets"),Canted,18);
+    TestEqual(TEXT("Earlier detachable magazines"),Previous,99);
+    TestEqual(TEXT("Earlier ten-degree feed sockets"),PreviousAngled,18);
+    TestEqual(TEXT("Each new mechanism uses a removable magazine"),Families-Previous,Arsenal::ModelCount-Arsenal::TideModel);
+    TestEqual(TEXT("New ten-degree feed sockets"),Canted-PreviousAngled,6);
     auto Rest=Gunplay::Correction(0.,false,3.,.25,1.,3.);
     auto Hold=Gunplay::Correction(1.,false,0.,.25,1.,3.);
     TestTrue(TEXT("Hip pose unchanged"),Rest.Y==0.&&Rest.Z==0.&&Rest.Yaw==0.&&Rest.Roll==0.);

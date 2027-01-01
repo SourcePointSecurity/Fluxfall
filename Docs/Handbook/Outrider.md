@@ -1,8 +1,8 @@
-# Three ways to play
+# Five ways to play
 
-Choose Campaign, PvE Expedition or Endless Swarm on the title screen. Use the stick, D-pad or arrows and confirm with **A or Enter**. Choose one of ten slots, then pick an operator. **B or Esc** goes back one screen. From operator selection, press D-pad up or M to change modes.
+Choose Campaign, PvE Expedition, Endless Swarm, Lifeline or Outlands on the title screen. Use the stick, D-pad or arrows and confirm with **A or Enter**. Choose one of ten slots, then pick an operator. **B or Esc** goes back one screen. From operator selection, press D-pad up or M to change modes.
 
-Each of the 30 slots keeps its own operators, build, inventory and progress. Slot 01 in each mode continues your existing save. Choose an empty slot to try a different build. Browsing the list leaves your saves alone.
+Each of the 50 slots keeps its own operators, build, inventory and progress. To continue a Highwater character, return to the same mode and slot. Saves from before numbered slots use slot 01. Lifeline and Outlands each start with ten empty slots. Choose an empty slot to try a different build. Browsing the list leaves your saves alone.
 
 **Delete a character** by highlighting an occupied slot and pressing X on the controller or Delete on the keyboard. Check the mode, number, operator and level. A or Enter keeps the slot. Press X or Delete again after the prompt unlocks to clear the slot for a new character. You can also click the buttons. Both checkpoints are backed up under names starting with `Deleted_` in the SaveGames folder. There is no in-game undo.
 
@@ -18,9 +18,17 @@ Each of the 30 slots keeps its own operators, build, inventory and progress. Slo
 
 ## Endless Swarm
 
-Survive three fronts of three waves each. The first district brings 216 regular enemies plus a boss. Look for the two lit markers before each arrival. The short break after each of the first two lets you walk into a supply. **Field Dressing** restores health and shield. **Quick Charge** helps your magazine, mana and cooldowns. Pick the one you need or keep moving. Watch for a district boss during the final push.
+Survive three fronts of three waves each. In the first district, each wave sends 30 regular enemies. Look for the two lit markers before each arrival. After the first and second fronts, walk into a supply during the break. **Field Dressing** restores health and shield. **Quick Charge** helps your magazine, mana and cooldowns. Pick the one you need or keep moving. Watch for a district boss during the final push.
 
 If you fall, the current district restarts. You keep experience and equipment. Swarm has its own record and does not advance your Campaign or Expedition sector.
+
+## Lifeline
+
+Command three AI allies and escort the rescue tender. Use **LT + View** for your squad radio, or hold **Y** on the keyboard. Keep your permanent gear on a loss. Evacuate to bank your freight. [Plan an extraction](Lifeline.md).
+
+## Outlands
+
+Take cover with **A / Space**, peek with **LT / right mouse** and switch shoulders by tapping **X** while aiming. The full map is on **D-pad right / M**. [Take a ferry](Outlands.md) to discover another shore.
 
 ## Optical sights
 

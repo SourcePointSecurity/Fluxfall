@@ -1,11 +1,13 @@
-"""Cast 144 full assemblies and the individual mounts used for first-person strikes.
+"""Cast 216 full assemblies and the individual mounts used for first-person strikes.
 
 Run ArmatureProbe.cmd before this exporter. Use --write to update the game files.
 Without --write this audits every serialized coordinate, face and joint registry.
 """
 from ArmatureDesign import *
 from ArmatureTools import *
-from ArmatureHeads import HEADS
+from ArmatureHeads import HEADS as LEGACY_HEADS
+from ArmatureTide import HEADS as TIDE_HEADS
+HEADS=tuple(LEGACY_HEADS)+TIDE_HEADS
 from AuroraForge import triangles,serialized
 from functools import lru_cache
 from pathlib import Path
@@ -16,7 +18,7 @@ def motion():
     path=CHECK/'ArmaturePoses.bin'
     with path.open('rb') as f:
         tag,count,frames,fps,channels,width=struct.unpack('<6I',f.read(24))
-        assert (tag,count,frames,fps,channels,width)==(0x41524D45,144,241,60,12,9)
+        assert (tag,count,frames,fps,channels,width)==(0x41524D45,COUNT,241,60,12,9)
         out=np.frombuffer(f.read(),dtype='<f').reshape(count,frames,channels,width)
         assert np.isfinite(out).all()
         return out
@@ -82,7 +84,7 @@ def check(d,write):
 def main():
     audit(False)
     files=names()
-    assert len(files)==849==len(set(files))
+    assert len(files)==1269==len(set(files))
     if '--manifest' in sys.argv:
         CHECK.mkdir(parents=True,exist_ok=True)
         target=(CHECK.parent if LIVE!=ROOT else CHECK)/'Models.txt'
@@ -90,7 +92,7 @@ def main():
         print('Manifest',target)
         return
     args=sys.argv[1:]
-    ids=[int(v)-FIRST for v in args if v.isdigit()] or list(range(COUNT))
+    ids=[int(v)-FIRST for v in args if v.isdigit()] or list(range(144 if '--tide' in args else 0,COUNT))
     if '--write' in args:MODELS.mkdir(parents=True,exist_ok=True)
     summaries=[]
     for i in ids:

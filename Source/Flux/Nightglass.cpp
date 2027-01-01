@@ -1,4 +1,5 @@
 #include "Nightglass.h"
+#include "SurfContact.h"
 #include "Field.h"
 #include "FluxWeakspot.h"
 #include "ShotCredit.h"
@@ -444,6 +445,8 @@ bool FNightglass::Step(AField& F,FRound& R,double Dt)
             Direct(F,R,C.Index,C.Slot,C.Critical);
             return R.Embedded&&Embed(F,R,Dt);
         }
+        const bool WetSurface=C.Kind==EKind::Surface&&!C.Inside&&
+            Breakshore::Spray(F,R.At-C.Normal*Radius(R.Model),C.Normal,Heavy?1.9f:1.f);
         if(C.Kind==EKind::Surface&&Heavy&&R.Travel<Range-.00001&&
            Skip(R.Skipped,C.Inside,C.Normal.Z,R.Velocity|C.Normal))
         {
@@ -469,11 +472,11 @@ bool FNightglass::Step(AField& F,FRound& R,double Dt)
         {
             ++WorldHits;
             if(C.Inside)return false;
-            FluxWorldImpact(F.GetWorld(),R.At-C.Normal*Radius(R.Model),C.Normal);
+            if(!WetSurface)FluxWorldImpact(F.GetWorld(),R.At-C.Normal*Radius(R.Model),C.Normal);
         }
         if(C.Kind==EKind::Supply){++Crates;F.Trigger(C.Index,R.File->Id);}
         if(Heavy)Scatter(F,R,nullptr);
-        else if(C.Kind==EKind::Surface)F.Burst(R.At,2,R.Model!=Duet);
+        else if(C.Kind==EKind::Surface&&!WetSurface)F.Burst(R.At,2,R.Model!=Duet);
         return false;
     }
     return true;

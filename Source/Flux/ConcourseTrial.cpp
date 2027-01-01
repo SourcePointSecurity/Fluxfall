@@ -77,7 +77,7 @@ static bool Stage(AField& F,FConcourseStudy& S,const FConcourseShot& Shot)
     }
     F.ToastTime=0;F.Menu=F.Chart=false;F.LineOps.Present=false;
     const auto* Sites=Galleria::Probe(F.GetWorld());
-    if(!Sites||(Shot.Card==0?Causeway::Card:Rainfront::Card)(uint32(F.LayoutSeed),F.P->Wave)!=Shot.Card)return false;
+    if(!Sites||(Shot.Card==0?Causeway::Card:Breakshore::Card)(uint32(F.LayoutSeed),F.P->Wave)!=Shot.Card)return false;
     auto* PC=Cast<APlayerController>(F.GetController());
     if(!PC)return false;
     if(auto* HUD=PC->GetHUD())HUD->bShowHUD=false;
@@ -171,7 +171,7 @@ static bool FreshCrossroads(AField& F)
     F.P->CacheWave=0;F.P->Wave=PolarGallery::Sector(F.Seed,0);F.Sector();
     Current=Wildcoast::Find(F.GetWorld());
     return Current&&Current->SitesPlan.Id==Wildcoast::Plan(0)&&F.District==Name&&
-           F.P->RainfrontWave==F.P->Wave&&Rainfront::Card(uint32(F.LayoutSeed),F.P->Wave)==0;
+           F.P->RainfrontWave==F.P->Wave&&Breakshore::Card(uint32(F.LayoutSeed),F.P->Wave)==0;
 }
 
 static bool Verify(AField& F,FConcourseStudy& S,const FConcourseShot& V)

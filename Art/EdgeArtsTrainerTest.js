@@ -75,18 +75,18 @@ const state=read('state'),db=read('data');
 assert.equal(state.family,4);
 assert.equal(get('name').textContent,'Split horizon');
 assert.equal(get('rank').value,'6');
-assert.equal(get('families').children.length,24);
+assert.equal(get('families').children.length,30);
 assert.equal(get('families').children.filter(b=>!b.hidden).length,12);
 assert.equal(get('nodes').children.length,7);
-assert.equal(db.items.length,288);
-assert.equal(new Set(db.items).size,288);
-assert.equal(db.traces.length,48);
-assert.equal(db.cues.length,72);
-assert.equal(new Set(db.cues).size,72);
-assert.equal(new Set(db.cards).size,288);
-assert.equal(new Set(db.classes.flat()).size,96);
-for(const name of new Set(db.classes.flat()))assert.equal(db.classes.filter(row=>row.includes(name)).length,3);
-assert.equal(db.flights.filter(Boolean).length,12);
+assert.equal(db.items.length,360);
+assert.equal(new Set(db.items).size,360);
+assert.equal(db.traces.length,60);
+assert.equal(db.cues.length,96);
+assert.equal(new Set(db.cues).size,96);
+assert.equal(new Set(db.cards).size,360);
+assert.equal(new Set(db.classes.flat()).size,120);
+for(const name of new Set(db.classes.flat()))assert.equal(db.classes.filter(row=>row.includes(name)).length,4);
+assert.equal(db.flights.filter(Boolean).length,18);
 for(const card of db.cards){
  const bytes=Buffer.from(card,'base64');
  assert.equal(bytes.subarray(0,4).toString(),'RIFF');
@@ -94,9 +94,9 @@ for(const card of db.cards){
 }
 const atlas=page.match(/data:image\/png;base64,([a-zA-Z0-9+/=]+)/)[1];
 assert(Buffer.from(atlas,'base64').equals(fs.readFileSync(path.join(game,'Content','Portraits','EdgeArts.png'))));
-assert.match(page,/background-size:400% 1200%/);
-for(let i=0;i<72;++i){
- const id=i<16?1496+i:i<24?1652+i-16:2364+i-24;
+assert.match(page,/background-size:400% 1500%/);
+for(let i=0;i<96;++i){
+ const id=i<16?1496+i:i<24?1652+i-16:i<72?2364+i-24:2814+i-72;
  assert.equal(db.cueIDs[i],id);
  assert(Buffer.from(db.cues[i],'base64').equals(fs.readFileSync(path.join(game,'Content','Audio',id+'.pcm'))));
 }
@@ -202,8 +202,9 @@ flick(3,-1);assert.equal(state.row,0);
 tap(9);assert(state.cover);tap(9);assert(!state.cover);
 device.buttons[7].value=.9;task();task();
 device.buttons[7].value=.49;task();device.buttons[7].value=.88;task();
-assert.equal(state.family,4,'analog trigger must return neutral before repeating');
+assert.equal(state.family,28,'analog trigger must return neutral before repeating');
 device.buttons[7].value=0;task();
+tap(7);assert.equal(state.family,4,'third page wraps after release');
 tap(5);assert.equal(state.family,5);tap(4);assert.equal(state.family,4);
 tap(15);assert.equal(get('name').textContent,'Split horizon');
 tap(14);assert.equal(get('name').textContent,'Sounding line');
@@ -234,7 +235,7 @@ task();task();assert.equal(state.family,beforeSwap,'replacement cannot replay a 
 win.onpagehide();assert(!task);win.onpageshow();task();
 assert.equal(state.family,beforeSwap,'restored page does not replay a held bumper');
 device=null;win.ongamepaddisconnected();assert(!task);
-for(const fragment of ['#fit/24/0/1/1','#fit/5/12/6/0','#fit/4/1/6/190','#fit/2/1/0/3','#fit/4/2/7/1','#fit/0/0/NaN/-1','#fit/11/11/6/128','#fit/11/0/0/0/1']){
+for(const fragment of ['#fit/30/0/1/1','#fit/5/12/6/0','#fit/4/1/6/190','#fit/2/1/0/3','#fit/4/2/7/1','#fit/0/0/NaN/-1','#fit/11/11/6/128','#fit/11/0/0/0/1']){
  const old=get('name').textContent;location.hash=fragment;
  win.onhashchange();
  assert.equal(get('name').textContent,old);
@@ -245,11 +246,19 @@ assert.equal(get('weapon').value,'11');
 assert(key('e'));assert.equal(state.family,12);
 location.hash='#fit/23/11/6/127';win.onhashchange();
 assert.equal(get('name').textContent,'Cardinal cut');
+assert.equal(get('crest').style.backgroundPosition,'100% '+(1100/14)+'%');
+assert(key('e'));assert.equal(state.family,24);
+assert.equal(get('families').children.filter(b=>!b.hidden).length,6);
+assert.equal(get('bankC').getAttribute('aria-pressed'),'true');
+assert(key('PageDown'));assert.equal(state.family,0);
+assert(key('PageUp'));assert.equal(state.family,24);
+location.hash='#fit/29/11/6/127';win.onhashchange();
+assert.equal(get('name').textContent,'Red moon');
 assert.equal(get('crest').style.backgroundPosition,'100% 100%');
 assert(key('e'));assert.equal(state.family,0);
-assert(key('q'));assert.equal(state.family,23);
-assert.equal(get('name').textContent,'Cardinal cut');
-for(let i=0;i<288;i++){
+assert(key('q'));assert.equal(state.family,29);
+assert.equal(get('name').textContent,'Red moon');
+for(let i=0;i<360;i++){
  get('catalog').change(i);
  assert.equal(state.family,Math.floor(i/12));
  assert.equal(get('weapon').value,String(i%12));
@@ -259,7 +268,7 @@ for(let i=0;i<288;i++){
  assert.equal(get('largeArt').getAttribute('src'),img);
  assert.equal(get('families').children[state.family].hidden,false);
 }
-for(let k=0;k<24;k++){
+for(let k=0;k<30;k++){
  get('families').children[k].click();
  assert.equal(state.family,k);assert.equal(get('weapon').children.length,12);
  get('reset').click();get('audio').click();
@@ -270,7 +279,7 @@ for(let k=0;k<24;k++){
   get('form').children[side].click();
   assert.equal(get('name').textContent,db.nodes[k][0][side][0]);
   const mode=2*k+side;
-  assert.equal(get('crest').style.backgroundPosition,(mode%4)*100/3+'% '+Math.floor(mode/4)*100/11+'%');
+  assert.equal(get('crest').style.backgroundPosition,(mode%4)*100/3+'% '+Math.floor(mode/4)*100/14+'%');
   const follow=(mode>=16&&mode<24)||(mode>24&&side===1);
   assert.equal(get('scenarios').hidden,!follow);
   assert.equal(get('afterNote').hidden,!follow);
@@ -300,12 +309,12 @@ for(let k=0;k<24;k++){
   }
  }
 }
-assert.equal(shots.length,72);
+assert.equal(shots.length,96);
 get('guard').click();get('audio').click();
-assert.equal(shots.length,77);
+assert.equal(shots.length,101);
 assert(Math.abs(shots.at(-2)-shots.at(-5)-read('load.contact')*.84)<1e-6);
 assert(shots.at(-1)>shots.at(-2));
-get('cover').click();get('audio').click();assert.equal(shots.length,80);
+get('cover').click();get('audio').click();assert.equal(shots.length,104);
 assert.equal(shots.at(-3),shots.at(-2));assert(shots.at(-1)>shots.at(-2));
 assert(!read('story.some(x=>x.scene)'));
 get('cover').click();
@@ -318,9 +327,9 @@ const baseRules=[
  [.53,100,.84,0,0,3],[.9,325,.67,0,0,5],[.65,218,.93,0,0,3],[1.2,300,0,0,0,0],
  [2,0,0,60,24,0],[2,345,1.07,35,14,4],[.29,0,0,0,0,0],[.78,223,.9,0,0,4]
 ];
-const expectedHits=[[3,1],[3,1],[3,1],[4,1],[4,2],[4,2],[4,1],[1,0],[4,2],[3,3],[3,1],[4,1]];
+const expectedHits=[[3,1],[3,1],[3,1],[4,1],[4,2],[4,2],[4,1],[1,0],[4,2],[3,3],[3,1],[4,1],[3,1],[4,1],[3,1],[4,1],[4,1],[4,1]];
 let fits=0,variants=0,scenes=0;
-for(let family=0;family<24;family++)for(let tier=0;tier<=6;tier++){
+for(let family=0;family<30;family++)for(let tier=0;tier<=6;tier++){
  for(let route=0;route<(2<<tier);route++){
   ++fits;
   for(let weapon=0;weapon<12;weapon++){
@@ -422,5 +431,5 @@ for(let family=0;family<24;family++)for(let tier=0;tier<=6;tier++){
   }
  }
 }
-assert.equal(fits,6096);assert.equal(variants,73152);assert.equal(scenes,60960);
-console.log('PASS trainer logic, 6,096 routes across 73,152 equipment combinations, 60,960 follow-up scenes, 288 cards, 72 cues, pointer, keyboard, pad, reconnect, reduced motion and fragment guards');
+assert.equal(fits,7620);assert.equal(variants,91440);assert.equal(scenes,79248);
+console.log('PASS trainer logic, 7,620 routes across 91,440 equipment combinations, 79,248 follow-up scenes, 360 cards, 96 cues, pointer, keyboard, pad, reconnect, reduced motion and fragment guards');

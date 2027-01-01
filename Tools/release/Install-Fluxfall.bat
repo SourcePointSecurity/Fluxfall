@@ -1,40 +1,50 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-rem Fluxfall Highwater 1.2.1. Readable Windows game installer.
+rem Fluxfall Far Shore 1.3.0. Readable Windows game installer.
 rem Put this file in a writable folder. Run it again to resume. No admin needed.
 set "FLUX_PACKAGE=%~f0"
 set "FLUX_ACTION=%~1"
-"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $f=[IO.File]::ReadAllText($env:FLUX_PACKAGE); $a=$f -split '(?m)^# BEGIN HIGHWATER\r?$'; if($a.Length -ne 2){throw 'Incomplete installer'}; & ([scriptblock]::Create($a[1]))"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $f=[IO.File]::ReadAllText($env:FLUX_PACKAGE); $a=$f -split '(?m)^# BEGIN FARSHORE\r?$'; if($a.Length -ne 2){throw 'Incomplete installer'}; & ([scriptblock]::Create($a[1]))"
 set "result=%errorlevel%"
 if not defined FLUX_NO_PAUSE pause
 exit /b %result%
 
-# BEGIN HIGHWATER
+# BEGIN FARSHORE
 $ErrorActionPreference='Stop'
 $project=$false
 $edition='game'
-$archive='Fluxfall-1.2.1-Windows-x64.zip'
-$folder='Fluxfall-1.2.1'
-$partBytes=805306368L
-$total=7660202952L
-$final='c3c42e88ecd5ecc657a7f3906edd55b6b8ae949ae5358149efd7a60b31eebf0e'
-$space=16470711844L
-$prefix='Fluxfall-1.2.1/'
-$url='https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.1/'
+$archive='Fluxfall-1.3.0-Windows-x64.zip'
+$folder='Fluxfall-1.3.0'
+$partBytes=536870912L
+$total=10157154787L
+$final='f37195956f97e20ee51423f1e2d97c81aafd956bdd5fa38bd3dffa70fb243cbf'
+$space=21261989194L
+$prefix='Fluxfall-1.3.0/'
+$url='https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.3.0/'
 $digests=@(
-    '20b4fb4c4b7aa85256464dcaa6240b92cf3c44abafc9f4b71ba900ad8d69944f'
-    '46c6493e2c64e0d6a94b8b54106187dbfc93528744d7d9eab4c2d0bff3b95f66'
-    '826507ee2a629d374bd4b049c7727865971b9cc06d648840b0cae160eb7bbc28'
-    'db2e3e29ddf828861bab93f9c1b213a45c9fae271c5bc74a91d1775191731064'
-    '1ceae2eac2af52ff03e3eda1a4a4d24d5cd8dd7206bb0e9bc12ea337cb8d06ab'
-    '401fab77488bfd5b2147090d8fb7d566b356b0c20f8cce06d6a46036f341c45c'
-    '026cdc4065d975b36891f5a859b3921a02a083c65e50002ed98a618b29f4f1b3'
-    '1b710e0ae5a4b10fccfe53d3d18861bb215c3490162388c696da87b84792cbca'
-    '4aa69d54bc5dfe3ad2f308d7f79f88df905f0e009a0b9825445609605418ca10'
-    'b8daf3c4e1a83ae796d93165fb97b7c5401b46f6e89e702e2038b6452b00bec0'
+    'fb867720c204291d2d3e6823782438678e7a10c8d051201d5952f4c5d9469a72'
+    '3ee9d3607c1ada81abd9f004dec81f87aa74d1c85e417a3bb583058a7e1a970f'
+    '77a38f6041b1e6791820ecbfea21640b97e1faaea8cc6302b74cb7d8d3238bac'
+    '0cf9aacd92296ec449b61a0fa93bc19ebbf7f7cdaf77826b8265fb1092927593'
+    '9b0ef56e33fc18c8b9bba3586263bc1b777095864ee6a26dd89ec37cf93e1272'
+    '8271d33acb49597d273df726ca03ccbfcb932255de260b10ef72df9245659d8b'
+    'f7a7b53ddf61990e88d239d48b5f54a2163d2d8273f0c0d62ed959e83edb3f0c'
+    'a12446e2f329181072601a4daec04a07d73ee22d1c61f7a7ed46bb00442defeb'
+    '5a3298f37db2450b1b66a71f9ad0fa3f38095c5fbdc1a168e256081f8c5c3d1d'
+    '26a33510d21cc5c7a12c5cb52080d6e5e1909919f8967b0eec3d461203afca7d'
+    'f24ca45ad2db844ce6d6c1734de0020099a69762786e6d46a98487d85bd862cc'
+    'c9ad2c70a2d93f5ac3b0a84c97a692a32f9cfdff20ab8e4907d83f4c86f01bf7'
+    '66b199b2adf17f8335e1b6e4641bbd19b60413c143e27b201eff8fd62284e200'
+    'ad686282887067a3b38aa3e380f6736516e999084983ee3a4a98d7e8a6226bce'
+    '529781a348b99825a093bc5050ff6f5823cf6c0aaeb050088943b21e53f71c79'
+    '03bae49f8ab570402a86f40eb32bbc93601a5e8d3b2d32c9c653b4bbd26f9315'
+    '763ec3a1589a6cc00ca2e708a05eb9e0ba15d7f74453ec9e96ae874dd943f852'
+    '176611d484cceb4745c331e6708b8af726dfa05078a09175874975a19df0a1db'
+    '22d46d5bc91a4a34ab556bedc8c0a4448ae375c424820d8100f3bcc89ebb49a5'
 )
 $root=[IO.Path]::GetDirectoryName($env:FLUX_PACKAGE)
 $restore=$env:FLUX_ACTION -eq '/restore'
+$offline=if($project -and $restore){$env:FLUXFALL_PROJECT_ARCHIVE}elseif(!$project){$env:FLUXFALL_GAME_ARCHIVE}else{$null}
 $target=if($restore){$root}else{Join-Path $root $folder}
 $cache=Join-Path $root ('.'+$folder+'.transfer')
 $assembled=Join-Path $cache $archive
@@ -83,15 +93,15 @@ function Add-Part([string]$inputPath,[string]$outPath){
 
 function Get-SourceZip {
     # Optional read-only offline copy for project checkouts on another drive.
-    if($restore -and $project -and $env:FLUXFALL_PROJECT_ARCHIVE){
-        $sourcePath=$env:FLUXFALL_PROJECT_ARCHIVE
-        if($sourcePath -notmatch '^[a-zA-Z]:[\\/]' -or $sourcePath.Substring(2).Contains(':')){throw 'Set FLUXFALL_PROJECT_ARCHIVE to an absolute local path.'}
+    if($offline){
+        $sourcePath=$offline
+        if($sourcePath -notmatch '^[a-zA-Z]:[\\/]' -or $sourcePath.Substring(2).Contains(':')){throw 'Set the offline archive variable to an absolute local path.'}
         $sourcePath=[IO.Path]::GetFullPath($sourcePath)
         if([IO.Path]::GetFileName($sourcePath) -ne $archive -or ![IO.File]::Exists($sourcePath)){throw ('The offline archive must be '+$archive+'.')}
-        if([IO.DriveInfo]::new([IO.Path]::GetPathRoot($sourcePath)).DriveType -notin 'Fixed','Removable'){throw 'Use a local disk for the project archive.'}
-        if(([IO.File]::GetAttributes($sourcePath) -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Choose the actual project ZIP.'}
-        Write-Host 'Verifying the offline project archive...'
-        if(!(Confirm-Bytes $sourcePath $total $final)){throw 'The offline copy differs from the advertised project. Check the SHA-256 hash.'}
+        if([IO.DriveInfo]::new([IO.Path]::GetPathRoot($sourcePath)).DriveType -notin 'Fixed','Removable'){throw 'Use a local disk for the offline archive.'}
+        if(([IO.File]::GetAttributes($sourcePath) -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Choose the actual ZIP.'}
+        Write-Host 'Verifying the offline archive...'
+        if(!(Confirm-Bytes $sourcePath $total $final)){throw 'The offline copy differs from the published archive. Check the SHA-256 hash.'}
         return $sourcePath
     }
     $local=Join-Path $root $archive
@@ -152,10 +162,39 @@ function Get-RelativeName($entry){
     return $name
 }
 
+function Confirm-Staging([string]$base,[hashtable]$files,[hashtable]$folders,[bool]$complete){
+    # Only fresh installs promote an entire directory. Never walk a checkout.
+    # Enumerate one level at a time so a junction cannot take the scan outside staging.
+    $todo=[Collections.Generic.Stack[string]]::new()
+    $todo.Push($base)
+    $found=@{}
+    $count=0
+    while($todo.Count){
+        $dir=$todo.Pop()
+        $attrs=[IO.File]::GetAttributes($dir)
+        if(($attrs -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Linked staging folder. Use a fresh folder.'}
+        foreach($child in [IO.Directory]::EnumerateFileSystemEntries($dir)){
+            $name=$child.Substring($base.Length+1).Replace('\','/')
+            $attrs=[IO.File]::GetAttributes($child)
+            if(($attrs -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw ('Linked staging entry. Use a fresh folder. '+$name)}
+            if($found.ContainsKey($name)){throw ('Duplicate staging entry. Use a fresh folder. '+$name)}
+            $found.Add($name,$true)
+            if(($attrs -band [IO.FileAttributes]::Directory) -ne 0){
+                if(!$folders.ContainsKey($name)){throw ('Unexpected staging folder. Use a fresh folder. '+$name)}
+                $todo.Push($child)
+            }else{
+                if(!$files.ContainsKey($name)){throw ('Unexpected staging file. Use a fresh folder. '+$name)}
+                ++$count
+            }
+        }
+    }
+    if($complete -and $count -ne $files.Count){throw 'Incomplete staging folder. Run the installer again.'}
+}
+
 try{
-    Write-Host ('Fluxfall 1.2.1 / '+$edition) -ForegroundColor Cyan
+    Write-Host ('Fluxfall 1.3.0 / '+$edition) -ForegroundColor Cyan
     if($env:FLUX_ACTION -and !($restore -and $project)){throw 'Double-click for a fresh copy. The developer download also accepts /restore in the matching checkout.'}
-    if($restore -and !([IO.File]::Exists((Join-Path $root 'Flux.uproject')) -and [IO.File]::Exists((Join-Path $root 'Source\Flux.Target.cs')))){throw 'Run /restore beside the v1.2.1 checkout, or run without arguments.'}
+    if($restore -and !([IO.File]::Exists((Join-Path $root 'Flux.uproject')) -and [IO.File]::Exists((Join-Path $root 'Source\Flux.Target.cs')))){throw 'Run /restore beside the v1.3.0 checkout, or run without arguments.'}
     if($root.Length -gt 110 -or $root.Length -lt 4){throw 'Use a short folder path like C:\Games.'}
     Confirm-SafePath $root
     Confirm-SafePath $cache
@@ -174,7 +213,7 @@ try{
     $available=[IO.DriveInfo]::new([IO.Path]::GetPathRoot($root)).AvailableFreeSpace
     $prior=0L
     if([IO.File]::Exists($assembled)){$prior=(Get-Item -LiteralPath $assembled).Length}
-    if([IO.File]::Exists((Join-Path $root $archive))){$prior=$total}
+    if($offline -or [IO.File]::Exists((Join-Path $root $archive))){$prior=$total}
     if(!$restore -and $available -lt ($space-$prior)){throw ('Choose a drive with at least '+[math]::Ceiling(($space-$prior)/1GB)+' GiB more room available for this installation.')}
     $path=Get-SourceZip
     Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -183,6 +222,8 @@ try{
     $added=0
     $pending=[Collections.Generic.List[object]]::new()
     $seenNames=@{}
+    $stageFolders=@{}
+    $hashed=@{}
     $missing=0L
     $dest=if($restore){$target}else{Join-Path $cache 'installing'}
     Confirm-SafePath $dest
@@ -192,8 +233,21 @@ try{
             $rel=Get-RelativeName $e
             if($seenNames.ContainsKey($rel)){throw 'Duplicate entry.'}
             $seenNames.Add($rel,$true)
+            if(!$restore){
+                $parent=$rel
+                while(($split=$parent.LastIndexOf('/')) -ge 0){
+                    $parent=$parent.Substring(0,$split)
+                    if($stageFolders.ContainsKey($parent)){break}
+                    $stageFolders.Add($parent,$true)
+                }
+            }
             $out=[IO.Path]::GetFullPath([IO.Path]::Combine($dest,$rel))
             if(!$out.StartsWith($dest+'\',[StringComparison]::OrdinalIgnoreCase) -or $out.Length -gt 250){throw ('Choose a shorter path for '+$rel)}
+        }
+        if(!$restore -and [IO.Directory]::Exists($dest)){Confirm-Staging $dest $seenNames $stageFolders $false}
+        foreach($e in $zip.Entries){
+            $rel=Get-RelativeName $e
+            $out=[IO.Path]::GetFullPath([IO.Path]::Combine($dest,$rel))
             Confirm-SafePath $out
             if([IO.Directory]::Exists($out)){throw ('Directory in place of file '+$rel)}
             if([IO.File]::Exists($out)){
@@ -229,13 +283,18 @@ try{
             if($line -notmatch '^([0-9a-f]{64})  (.+)$' -or !$seenNames.ContainsKey($Matches[2])){throw 'Invalid installation manifest.'}
             $check=$Matches[1]
             $entry=$Matches[2]
+            if($hashed.ContainsKey($entry) -or $entry -eq 'Handbook/Files.sha256'){throw 'Repeated or invalid file in installation manifest.'}
+            $hashed.Add($entry,$true)
             if((Get-FileDigest (Join-Path $dest $entry)) -ne $check){throw ('File verification failed for '+$entry)}
             ++$count
         }
         if(($count+1) -ne $seenNames.Count){throw 'Incomplete installation manifest.'}
     }
-    if(!$restore){[IO.Directory]::Move($dest,$target)}
-    if($path -eq $assembled -and !($restore -and $env:FLUXFALL_PROJECT_ARCHIVE)){[IO.File]::Delete($assembled)}
+    if(!$restore){
+        Confirm-Staging $dest $seenNames $stageFolders $true
+        [IO.Directory]::Move($dest,$target)
+    }
+    if($path -eq $assembled -and !$offline){[IO.File]::Delete($assembled)}
     Write-Host ('Ready. Added '+$added+' files and kept '+$existing+' matching files.') -ForegroundColor Green
     if($project){Write-Host ('Open '+(Join-Path $target 'Flux.uproject')+' in Unreal Engine 5.9.')}
     else{Write-Host 'Back up any earlier saves before playing.';Write-Host ('To play, open '+(Join-Path $target 'Flux.exe'))}

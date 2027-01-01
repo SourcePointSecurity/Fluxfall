@@ -37,11 +37,11 @@ bool FSummitDuelTest::RunTest(const FString&)
     // campaign selector. A studio fixture must never land in a boss court.
     for(int Seed:{1,19,70,129,208,445,620,757,2041,5011})
     {
-        for(int Card=0;Card<Rainfront::Count;++Card)
+        for(int Card=0;Card<Breakshore::Count;++Card)
         {
             const int Wave=PolarGallery::Sector(Seed,Card);
             if(Wave<=0||FluxRun::SummitSlot(Seed,Wave)!=INDEX_NONE||
-               Rainfront::Card(uint32(Seed)+uint32(Wave)*7919u,Wave)!=Card)
+               Breakshore::Card(uint32(Seed)+uint32(Wave)*7919u,Wave)!=Card)
                 return TestTrue(TEXT("Find a playable sector for every gallery view"),false);
         }
     }

@@ -16,14 +16,16 @@ from CallingMarks import (GRID,SIZE,INK,DEEP,SHADE,BODY,LIGHT,BRASS,IVORY,
 from CallingGlyphs import ribbon,ellipse_arc
 ASSET=base/'Content/Portraits/EdgeArts.png'
 SVG=Path(__file__).with_suffix('.svg')
-PROOFS=root/'Saved/Release13/EdgeArtsProbe' if root==base else base/'QA/Study'
+PROOFS=root/'Saved/ArmatureChecks/Techniques' if root==base else base/'QA/Study'
 TINT=('48e2cd','8ce9dd','ff8b50','ff724c','70b2ff','9b8aff','ff6951','ff555f',
       '44e8ed','62c2ff','94d761','cc7eae','ffbb49','ff9256','b998ff','ffcd64',
       'ff8742','ffaf46','9993ff','53dbf4','5fa7f3','8086ed','44e4b1','41bada',
       '78dfc5','65ccee','ff6786','fe729f','ef9158','ffbf56','9180ec','b489f7',
       '7da9ff','a0cdfd','ff705c','f97754','5bdadd','71c9f1','9fb65a','abed75',
-      'efa853','fec45c','fb7d54','ff9869','d48af5','9da5ff','48c9ff','7a9cfb')
-COLS,ROWS=4,12
+      'efa853','fec45c','fb7d54','ff9869','d48af5','9da5ff','48c9ff','7a9cfb',
+      'ff9d51','ffc160','92cb6c','57debb','65a7ff','ff9356','c797ff','be77ff',
+      '5be4de','5fc3ff','ffa482','f76d86')
+COLS,ROWS=4,15
 
 def crest(i):
     layers=[]
@@ -444,6 +446,78 @@ def crest(i):
             p(BRASS,'M64 18 L71 45 64 53',0,a)
         p(BRASS,circle(64,64,18),2.)
         gem(64,64,12,15,BODY)
+    elif i==48:
+        rod(54,12,0)
+        p(BODY,'M39 77 L39 38 47 30 82 30 89 38 89 77 82 85 47 85',2.6)
+        p(IVORY,'M26 12 L102 12 102 30 26 30',2.3)
+        for y in (44,56,68):
+            p(BRASS,[(33,y),(95,y),(95,y+6),(33,y+6)],1.74)
+        pair(IVORY,'M12 51 L29 70 16 70',1.6)
+    elif i==49:
+        for y in (14,40,66):
+            p(BODY,[(14,y+17),(64,y),(114,y+17),(64,y+10)],2.)
+        bolt(64,66,1.68)
+        pair(BRASS,'M11 87 L36 92 27 112')
+    elif i==50:
+        rod(60,8)
+        for j in range(-2,3):
+            x=64+j*20
+            p(BODY,[(x,11+abs(j)*3),(x+7,42),(x+4,69),(x-4,69),(x-7,42)],2.)
+            p(IVORY,[(x,16+abs(j)*3),(x+1,56),(x-4,42)],0)
+        p(BRASS,'M18 60 L110 60 104 78 24 78')
+        gem(64,69,11,13)
+    elif i==51:
+        for j in range(3):
+            x=29+j*35
+            p(BODY,[(x-8,20),(x+8,20),(x+6,81),(x+17,81),(x,111),(x-17,81),(x-6,81)],2.1)
+            p(IVORY,[(x-4,23),(x+2,23),(x-2,73)],0)
+        p(BRASS,'M13 18 Q64 45 115 18 L111 33 Q64 62 17 33',1.85)
+    elif i==52:
+        rod(53,7,35)
+        p(BODY,'M25 15 C84 -8 145 45 93 88 L91 65 C98 38 70 27 49 29 L64 44 25 32',2.6)
+        p(IVORY,'M35 17 Q83 9 101 43 Q74 18 35 17',0)
+        gem(70,55,15,18)
+        spark(25,68,10)
+    elif i==53:
+        p(BODY,'M12 87 Q17 16 77 14 Q121 12 115 55 Q111 94 54 89 L65 111 24 82 62 57 56 74 Q91 72 95 51 C98 24 32 16 12 87',2.35)
+        p(LIGHT,'M23 53 Q54 5 101 30 Q58 19 23 53',0)
+        gem(95,89,13,17)
+    elif i==54:
+        p(BODY,'M15 76 Q42 36 69 69 Q93 91 113 57 Q90 126 48 105 L20 91',2.6)
+        p(IVORY,'M26 84 Q48 67 68 82 Q85 92 101 80 Q70 109 26 84',0)
+        p(BRASS,circle(72,35,23),2.1)
+        spark(72,35,13)
+        spark(32,33,10)
+    elif i==55:
+        p(BODY,circle(64,64,43),2.2)
+        p(DEEP,circle(64,64,33),1.2)
+        p(IVORY,circle(48,51,19),2.)
+        p(BRASS,circle(79,78,21),2.)
+        for a in (0,90,180,270):p(IVORY,'M57 17 L64 7 71 17 64 27',1.7,a)
+    elif i==56:
+        for a in (0,120,240):
+            p(BODY,'M60 67 Q22 32 78 9 Q56 33 84 45 L72 72',2.6,a)
+            p(IVORY,'M58 55 Q38 28 74 15 Q51 38 58 55',0,a)
+        p(BRASS,circle(64,64,17),2.15)
+        gem(64,64,10,13,BODY)
+    elif i==57:
+        for x,y in ((31,87),(67,60),(96,29)):
+            p(BODY,star(x,y,21,14,9),1.8)
+            p(BRASS,circle(x,y,9),1.6)
+            p(WHITE,circle(x,y,4),0)
+        p(IVORY,'M12 37 L50 11 32 36 21 49',1.74)
+        p(IVORY,'M74 105 L112 79 94 104 83 117',1.74)
+    elif i==58:
+        rod(39,7,26)
+        p(BODY,'M12 78 C17 25 69 3 116 29 L92 52 Q56 27 12 78',2.2)
+        p(IVORY,'M18 66 Q44 12 100 28 Q54 26 18 66',0)
+        gem(83,31,14,17)
+        pair(BRASS,'M16 94 L33 68 33 95 16 106')
+    elif i==59:
+        p(BODY,'M26 11 Q5 97 110 73 C86 131 1 109 26 11',2.6)
+        p(IVORY,'M21 47 Q34 105 96 83 Q27 116 21 47',0)
+        p(BRASS,'M63 19 Q58 60 110 38 Q93 92 63 62 Q47 45 63 19',2.2)
+        spark(92,24,13)
     else:raise ValueError(i)
     return layers
 

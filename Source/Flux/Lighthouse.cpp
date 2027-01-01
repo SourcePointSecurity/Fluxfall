@@ -184,6 +184,8 @@ void FLighthouse::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
  FString Goal;
  if(I==0){
   const bool Trek=F.Trek.Mode(F);
+  const bool Harbor=P->JourneyId==FluxJourney::Outlands;
+  const bool Rescue=P->JourneyId==FluxJourney::Lifeline;
   const bool Toggle=F.PadFeel.Config.V[FluxPad::ToggleSprint]>.5f;
   FString Jump=Toggle?TEXT("Click left stick to toggle sprint. Aiming stops it."):TEXT("Hold the left stick button to sprint. Aim to slow down.");
   if(Trek&&!FParse::Param(FCommandLine::Get(),TEXT("ClassicWindstep"))){
@@ -193,10 +195,13 @@ void FLighthouse::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
   Row(0,TEXT("Move and look"),TEXT("Left / right stick"),TEXT("WASD / mouse"),TEXT("Strafe to break a firing line. Keep an exit in view."));
   Row(1,TEXT("Sprint and jump"),TEXT("L3  /  A"),TEXT("Shift  /  Space"),Jump);
   Row(2,TEXT("Aim and fire"),TEXT("LT  /  RT"),TEXT("RMB  /  LMB"),TEXT("Hold aim for accuracy. Try short bursts at range."));
-  Row(3,TEXT("Reload"),TEXT("X"),TEXT("R"),TEXT("Empty magazines reload automatically."));
-  Row(4,TEXT("Evade"),TEXT("B + direction"),TEXT("Ctrl + move"),TEXT("Dodge out of danger or break a bind."));
+  Row(3,TEXT("Reload"),Harbor||Rescue?TEXT("Release LT, tap X"):TEXT("X"),TEXT("R"),
+      Harbor||Rescue?TEXT("LT + tap X swaps shoulders. Hold both to change view."):TEXT("Empty magazines reload automatically."));
+  Row(4,TEXT("Evade"),TEXT("B + direction"),TEXT("Ctrl + move"),Harbor?TEXT("Aim your dodge at nearby cover to roll across."):TEXT("Dodge out of danger or break a bind."));
   Row(5,TEXT("Map"),TEXT("D-pad right"),TEXT("M"),Trek?TEXT("In combat, check your goal, foes and gear."):TEXT("Locate enemies and gear. Contracts are optional."));
-  Goal=Trek?TEXT("Sign a contract. Clear 3 districts, then the warden. Optional seals extend its guard break."):
+  Goal=Harbor?TEXT("Finish three jobs. Defend the dock and beat its guardian. Take cover with A or Space."):
+   Rescue?TEXT("Hold LT + View to give orders. Rescue the crew, repel the Warden and board together."):
+   Trek?TEXT("Sign a contract. Clear 3 districts, then the warden. Optional seals extend its guard break."):
    TEXT("Clear the horde and boss to advance. Death restarts the sector with your gear and XP.");
  }else if(I==1){
   const int Hero=!F.Ready&&Crew::Valid(F.Deck.Selected)?F.Deck.Selected:P->Hero;

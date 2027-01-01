@@ -112,7 +112,7 @@ void FluxEdgeArtsTrial(AField& F,APlayerController& PC,float Previous)
     if(At(.81f))
     {
         if(!Check(E.Open&&F.Menu&&A.Page&&!E.SkillPage&&A.Badges.IsValid()&&
-            A.Badges->GetSizeX()==1024&&A.Badges->GetSizeY()==3072,TEXT("RT opens full technique atlas")))return;
+            A.Badges->GetSizeX()==1024&&A.Badges->GetSizeY()==3840,TEXT("RT opens full technique atlas")))return;
         Shot(TEXT("Starter"));
     }
     Tap(EKeys::Gamepad_DPad_Right,1.f);

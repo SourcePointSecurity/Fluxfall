@@ -42,6 +42,14 @@ struct FSummit
  int HighcourtDefeat=-1;
  bool HighcourtSkill=false;
  int32 Row=0,Risk=0,Pick=-1;
+ // The optional fourth challenger uses Apex combat and reward tuning.
+ // Only the signed Highcourt ticket persists the chosen challenger.
+ bool Rival=false;
+ int32 Face()const{return Risk==2&&Rival?3:Risk;}
+ void CycleFace(int32 Step){
+  const int32 NewFace=(Face()+(Step<0?3:1))%4;
+  Rival=NewFace==3;Risk=Rival?2:NewFace;
+ }
  SummitRules::FOrder Order;
  SummitRules::FSeals Seals;
  Tandem::FParty Pair;

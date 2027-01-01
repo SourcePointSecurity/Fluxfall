@@ -1,4 +1,5 @@
 #include "HighcourtRules.h"
+#include "BreakshoreCounter.h"
 #include <algorithm>
 #include <cassert>
 #include <cstring>
@@ -18,13 +19,16 @@ int main(){
     for(int I=0;I<Count;++I){
         const auto& D=Cards[I];
         Require(Seen.insert(D.Name).second);
-        for(int K=0;K<4;++K)Require(Cues.insert(Sound(I,K)).second);
+        for(int K=0;K<4;++K){
+            Require(Cues.insert(Sound(I,K)).second);
+            Require(Sound(I,K)==(I<PriorCount?2423+4*I:I<51?2936+4*(I-36):2872+4*(I-51))+K);
+        }
         Require(Trophy(I,true)>Trophy(I,false)&&Allowance(I)>0);
     }
-    Require(Seen.size()==36&&Cues.size()==144);
-    for(int Host=-4;Host<=115;++Host)for(int Tier=-1;Tier<=3;++Tier){
+    Require(Seen.size()==54&&Cues.size()==216);
+    for(int Host=-4;Host<=115;++Host)for(int Tier=-1;Tier<=4;++Tier){
         int X=Ticket(Host,Tier);
-        Require(Valid(X)==(HostIndex(Host)>=0&&Tier>=1&&Tier<=2));
+        Require(Valid(X)==(HostIndex(Host)>=0&&Tier>=1&&Tier<=3));
         if(Valid(X))Require(Cards[X].Host==Host);
     }
     for(int K=1;K<=16384;++K){
@@ -32,8 +36,8 @@ int main(){
         for(int Cycle=0;Cycle<4;++Cycle){
             int Hits[Count]{},Plain[18]{};
             for(int H=0;H<18;++H){
-                for(int Pass=0;Pass<3;++Pass){
-                    const int R=3*Cycle+Pass;
+                for(int Pass=0;Pass<Variants;++Pass){
+                    const int R=Variants*Cycle+Pass;
                     // The new shuffle does not depend on the slot occupied
                     // by a host inside a 15-sector or 48-sector interval.
                     int W=H<15?1+15*R:17+48*R;
@@ -50,7 +54,7 @@ int main(){
         }
     }
     std::set<std::string> Shapes;
-    for(int P=0;P<3;++P)for(int J=0;J<13;++J){
+    for(int P=0;P<3;++P)for(int J=0;J<StrikeCount;++J){
         auto A=Draw(EStrike(J),P,1),B=Draw(EStrike(J),P,-1);
         Require(A.Size>0&&A.Size<=FStencil::Capacity&&A.Size==B.Size&&A.In(0.,0.));
         for(int S=0;S<A.Size;++S){
@@ -99,7 +103,12 @@ int main(){
         while(State.Live()){
             bool Counter=M==7;
             if(Counter)State.Wound(8,100,true);
-            Last=Tick(true,M==1,M!=2,M==3,M==4,Counter?452.*452.:0.);
+            if(Counter&&Rival(Id)){
+                const auto Method=Cards[Id].Answer;
+                const double Far=Method==EBreak::Return&&Frames?0.:452.;
+                Last=State.Advance(Delta,P,true,false,Method!=EBreak::Settle,false,false,Far*Far,
+                    Method==EBreak::Rush?-Far:Far,Far,0.);
+            }else Last=Tick(true,M==1,M!=2,M==3,M==4,Counter?452.*452.:0.);
             if(Counter&&State.Live()&&Cards[Id].Answer==EBreak::Veil&&State.Left<.5f)
                 Last=Tick(true,false,true,true,false,0.);
             ++Frames;
@@ -116,6 +125,31 @@ int main(){
         Require(State.Stage==EStep::Ready&&State.Turns==1);
         ++Traces;
     }
+    // Exercise the board's actual illustrations against the same moving
+    // hit profile used in the game, including two separate shot windows.
+    int Guides=0;
+    for(int Id=PriorCount;Id<Count;++Id)for(int Rate:Rates)
+    for(int Pass=0;Pass<3;++Pass)for(int Cast=0;Cast<6;++Cast){
+        FClock S;
+        S.Start(Id);S.Pass=Pass;S.Cast=Cast;S.Turns=Cast;S.Left=0;
+        const float Dt=1.f/Rate;
+        Require(S.Advance(Dt,Pass,true,false,false,false,false,0.)==ESignal::Prime);
+        const auto Pattern=Draw(S.Call,Pass,(Id+S.Turns)%2?-1:1);
+        Breakshore::FMove Last;
+        for(int Frame=0;Frame<Rate*4&&S.Live();++Frame){
+            const double P=1.-S.Fraction();
+            const auto M=Breakshore::Demonstrate(Id,Pass,S.Turns,P,Pattern);
+            const auto Shape=Sweep(Id,Pass,S.Turns,P).Move(Pattern);
+            const double Speed=std::hypot(M.X-Last.X,M.Y-Last.Y)/Dt;
+            if(M.Shoot&&!Last.Shoot)S.Wound(2.f,100.f,false);
+            Require(Speed<1060.);
+            S.Advance(Dt,Pass,true,false,Shape.In(M.X,M.Y),false,false,M.X*M.X+M.Y*M.Y,M.X,M.Y,Speed);
+            Last=M;
+        }
+        Require(S.Open()&&S.Counters==1&&!S.Hurts);
+        ++Guides;
+    }
+    std::printf("Breakshore PASS %d live counter illustrations\n",Guides);
     std::printf("Highcourt PASS %zu challengers, %zu cues, %zu danger maps, %llu rotations at 12-240 Hz / %llu checks\n",
            Seen.size(),Cues.size(),Shapes.size(),Traces,Tests);
 }

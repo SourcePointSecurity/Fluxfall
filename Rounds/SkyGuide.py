@@ -128,7 +128,7 @@ PAGE = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Skystep · Jump lessons | Fluxfall Highwater</title>
+<title>Skystep · Jump lessons | Fluxfall Far Shore</title>
 <style>
 *{box-sizing:border-box}
 :root{--aqua:#64f1df;--sun:#ffbe67;--fg:#f0f6fb;--soft:#bed1df;--hint:#97b6c9;--line:#284050;--night:#08121c}
@@ -231,7 +231,7 @@ h3 .icon{width:20px;color:var(--accent)}
 </head>
 <body>
 <header><div>
- <div class="brand"><svg viewBox="0 0 60 62" aria-hidden="true"><path d="M16 2H59L55 15H26L23 25H49L45 37H19L12 60H0Z" fill="#74f5e6"/><path d="M4 47H32L28 60H0Z" fill="#ffba65"/></svg>FLUXFALL<small>Highwater &nbsp; 1.2.1</small></div>
+ <div class="brand"><svg viewBox="0 0 60 62" aria-hidden="true"><path d="M16 2H59L55 15H26L23 25H49L45 37H19L12 60H0Z" fill="#74f5e6"/><path d="M4 47H32L28 60H0Z" fill="#ffba65"/></svg>FLUXFALL<small>Far Shore &nbsp; 1.3.0</small></div>
  <div role="group" aria-label="Show in-game controls" class="device js"><span>Controls</span>
   <button aria-pressed="true" data-mode="pad">@PAD@Controller</button>
   <button aria-pressed="false" data-mode="keys">@KEYS@Keyboard</button>

@@ -32,7 +32,13 @@ namespace Armature
   {.229,.278,13,6,7,.55,29,19,.36,41,26,false}, // Staff, shake the bell
   {.248,.268,14,8,7,.35,19,32,.49,41,35,false}, // Pick, descending arc
   {.196,.213,21,7,3,.55,64,16,.51,18,10,true},  // Vise, brace the jaws
-  {.189,.196,26,8,3,.77,52,27,.21, 9, 8,true}   // Foil, long lunge
+  {.189,.196,26,8,3,.77,52,27,.21, 9, 8,true},  // Foil, long lunge
+  {.219,.264,25,7,4,.66,15,21,.55,11,10,true},  // Shunt, drive and recoil
+  {.235,.282,15,6,6,.68,43,17,.42,42,18,false}, // Harrow, comb sideways
+  {.213,.244,25,6,5,.63,21,34,.29,16,11,true},  // Gaff, pull and lift
+  {.225,.267,17,6,5,.74,26,36,.22,37,17,false}, // Orrery, wind around the wrist
+  {.177,.192,19,4,3,.70,61,23,.17,33,12,false}, // Rotor, backhand
+  {.256,.289,13,6,7,.63,54,32,.36,46,22,false}  // Reaper, gather low
  };
  static_assert(sizeof(Profiles)/sizeof(*Profiles)==EdgeLaw::Families-EdgeLaw::Classic);
  inline constexpr const FProfile& Profile(int Id){
@@ -198,6 +204,42 @@ namespace Armature
     L[1]={Pole-1.25,0.,0.,0.,0.,Rotation*.82};
     L[2]={Pole-1.25,0.,0.,Rotation*.71};
     L[3]={Pole-1.25,0.,0.,0.,Rotation*.46};
+    R.Tip.X-=Slide;break;
+   }
+   case EdgeLaw::Shunt:{
+    for(int I=0;I<3;++I)L[I]={Pole-Slide*(I+1)/3.,0.,0.,0.,0.,Rotation*(I==1?-.32:.18)};
+    R.Tip.X-=Slide;break;
+   }
+   case EdgeLaw::Harrow:{
+    for(int I=0;I<5;++I){
+     const double F=.5*(I-2);
+     L[I]={Pole-Slide*(.5+.5*std::abs(F)),0.,1.54*W*F,F*(D.Arc*(1.-.83*Draw)+3.*Press)};
+    }
+    R.Tip.X-=.5*Slide;break;
+   }
+   case EdgeLaw::Gaff:{
+    L[0]={Pole-Slide,0.,0.};
+    L[1]={Pole-Slide+.67*Span,0.,0.,D.Arc*Draw-6.*Press};
+    L[2]={Pole-Slide*.62,0.,0.,0.,0.,-.61*Rotation};
+    R.Tip.X-=Slide;break;
+   }
+   case EdgeLaw::Orrery:{
+    L[0]={Pole-Slide,0.,0.,0.,0.,Rotation*.61};
+    for(int I=0;I<4;++I){
+     const double Roll=(I%2?180.:0.)+(I>=2?90.:0.)+(I>=2?-.65:1.)*Rotation;
+     L[1+I]={Pole-Slide+.36*Span,0.,0.,0.,0.,Roll};
+    }
+    R.Tip.X-=Slide;break;
+   }
+   case EdgeLaw::Rotor:{
+    L[0]={Pole-Slide,0.,0.,0.,0.,Rotation*.33};
+    for(int I=0;I<3;++I)L[1+I]={Pole-Slide+.46*Span,0.,0.,0.,0.,Rotation*1.44+I*120.};
+    R.Tip.X-=Slide;break;
+   }
+   case EdgeLaw::Reaper:{
+    L[0]={Pole-Slide,0.,0.};
+    L[1]={Pole-Slide+.62*Span,0.,0.,-D.Arc*Draw+5.*Press};
+    L[2]={Pole-Slide+.62*Span,0.,0.,D.Arc*.8*Draw-3.*Press};
     R.Tip.X-=Slide;break;
    }
    default:break;

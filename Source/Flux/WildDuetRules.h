@@ -33,12 +33,22 @@ namespace WildDuet
   {"Cinder run",  4,3,{.22,.43,.62},1.04,.199f,165.f},
   {"Wave crest",  4,2,{.32,.64,0},1.02,.202f,415.f},
   {"Rock auger",  3,1,{.55,0,0},.99,.252f,275.f},
-  {"Silk halo",   3,2,{.38,.72,0},1.12,.162f,398.f}
+  {"Silk halo",   3,2,{.38,.72,0},1.12,.162f,398.f},
+  {"Pearl watch",4,2,{.25,.61,0},1.03,.17f,380.f},
+  {"Star drift",4,3,{.21,.48,.77},1.14,.158f,418.f},
+  {"Cold cache",3,2,{.31,.76,0},1.07,.225f,228.f},
+  {"Riptide fang",3,2,{.32,.67,0},.94,.22f,216.f},
+  {"Red scissors",4,2,{.29,.56,0},.89,.213f,204.f},
+  {"Aerie pass",4,3,{.17,.44,.68},1.05,.203f,465.f},
+  {"Piston crack",3,3,{.22,.43,.77},1.12,.211f,270.f},
+  {"Spiral song",3,2,{.35,.83,0},1.15,.177f,320.f},
+  {"Glass orchard",4,3,{.26,.49,.71},1.14,.191f,178.f},
+  {"Live wire",4,3,{.18,.37,.56},.91,.197f,419.f}
  };
  static_assert(sizeof(Moves)/sizeof(*Moves)==P::Count);
  constexpr const FMove& Move(int Pet){return Moves[P::Valid(Pet)?Pet-1:0];}
  constexpr int Sound(int Pet){return P::Newcomer(Pet)?P::MechanicalCue(Pet,2):P::Valid(Pet)?1448+Pet:-1;}
- constexpr bool Lane(int Pet){return Pet==P::Faro||Pet==P::Brim;}
+ constexpr bool Lane(int Pet){return Pet==P::Faro||Pet==P::Brim||Pet==P::Burr;}
  struct FAccent
  {
   const char* Name;
@@ -158,7 +168,7 @@ namespace WildDuet
    if(!Valid()||Beat<0||Beat>=Move().Beats||!(Span>=0))return false;
    const double R=Radius(),DX=X-Span;
    switch(Pet){
-   case P::Faro:case P::Brim:{
+   case P::Faro:case P::Brim:case P::Burr:{
     const double Front=Span*Move().Hit[Beat]/Move().Hit[2];
     const double Past=Beat?Span*Move().Hit[Beat-1]/Move().Hit[2]:0;
     return X>=Past-70&&X<=Front+(Beat==2?R:0)&&Y*Y+Z*Z<=R*R;
@@ -169,6 +179,18 @@ namespace WildDuet
    case P::Rime:if(!Beat)return DX*DX+Y*Y+Z*Z<=135.*135.;break;
    case P::Fin:return DX*DX+Z*Z<=198.*198.&&Y>=-R&&Y<=R&&(Beat?Y<=52.:Y>=-52.);
    case P::Lux:if(!Beat)return DX*DX+Y*Y+Z*Z<=R*R*.30;break;
+   case P::Nacre:return DX*DX+Y*Y+Z*Z<=R*R*(Beat?1.:.22);
+   case P::Ora:return DX*DX+Y*Y+Z*Z<=R*R*(Beat==0?.15:Beat==1?.52:1.);
+   case P::Skip:return DX*DX+Z*Z<=R*R&&Y>=-R&&Y<=R&&(Beat?Y<=40.:Y>=-40.);
+   case P::Rasp:return DX*DX+(Y*Y+Z*Z)*1.45<=R*R&&(Beat?DX>=-56.:DX<=56.);
+   case P::Chit:return DX*DX+Y*Y+Z*Z<=R*R&&(Beat?Y>=-54.:Y<=54.);
+   case P::Flit:{
+    const double Cross=Y-(Beat-1)*R*.54;
+    return DX*DX+Cross*Cross+Z*Z<=R*R*.27&&DX*DX+Y*Y+Z*Z<=R*R;
+   }
+   case P::Pogo:return DX*DX+Y*Y+Z*Z<=R*R*(Beat==0?.21:Beat==1?.46:1.);
+   case P::Coil:return DX*DX+Y*Y+Z*Z<=R*R*(Beat?.64:1.);
+   case P::Silt:return DX*DX+(Y*Y+Z*Z)*(Beat==0?5.:Beat==1?2.:1.)<=R*R;
    default:break;
    }
    return DX*DX+Y*Y+Z*Z<=R*R;
@@ -241,6 +263,16 @@ namespace WildDuet
    if(Plan.Pet==P::Fin)G.Mana=10.f;
    if(Plan.Pet==P::Mica){G.Ward=.03f;G.Dash=.45f;}
    if(Plan.Pet==P::Lux){G.Health=.035f;G.Mana=3.f;}
+   if(Plan.Pet==P::Nacre){G.Ward=.035f;G.Mana=4.f;}
+   if(Plan.Pet==P::Ora){G.Dash=.52f;G.Mana=6.f;}
+   if(Plan.Pet==P::Skip){G.Rounds=9;G.Dash=.28f;}
+   if(Plan.Pet==P::Rasp){G.Health=.03f;G.Nova=.55f;}
+   if(Plan.Pet==P::Chit){G.Ward=.024f;G.Rounds=5;}
+   if(Plan.Pet==P::Flit){G.Dash=.84f;G.Rounds=3;}
+   if(Plan.Pet==P::Pogo){G.Nova=.8f;G.Ward=.015f;}
+   if(Plan.Pet==P::Coil){G.Health=.022f;G.Mana=8.f;}
+   if(Plan.Pet==P::Burr){G.Nova=.68f;G.Rounds=4;}
+   if(Plan.Pet==P::Silt){G.Ward=.023f;G.Dash=.62f;}
    if(Plan.Hue==Tone::Light)G.Ward+=.025f;
    if(Plan.Hue==Tone::Growth)G.Health+=.02f;
    if(Strong&&Plan.Col==Signature&&C::Extended(Plan.Role))G.Extra=Encore::Share(Plan.Role).Pay;

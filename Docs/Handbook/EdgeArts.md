@@ -2,7 +2,7 @@
 
 Land three normal swings, release melee, then tap it again. With the starter cutlass, **Wake weave** sweeps across the front line. A hit on a second enemy takes 0.6 seconds off your dodge cooldown.
 
-Open the [training guide](https://sourcepointsecurity.github.io/Fluxfall/guide/#melee) to try 48 techniques across 288 weapons, step through a counter or finisher, and hear each family's wind-up and impact. It runs offline and never opens a save.
+Open the [training guide](https://sourcepointsecurity.github.io/Fluxfall/guide/#melee) to try 60 techniques across 360 weapons, step through a counter or finisher, and hear each family's wind-up and impact. It runs offline and never opens a save.
 
 Use **Find a weapon** to jump to any item. Select its picture for a larger view. Swipe sideways on the picture or press **[** or **]** to compare weapons in its family. **Jump to contact** takes you to the precise point when the strike lands. Drag the time bar to see when Drive changes. The guide follows your system's reduced-motion preference and supports manual steps throughout.
 
@@ -64,6 +64,17 @@ The table shows each move before mastery upgrades. The diagram and the weapon pa
 | Star pick | **Star fault** adds 27 critical chance points to the leading strike. | **Furnace fall** drops a mass at the first hit. Low ceilings shorten its travel. |
 | Pearl vise | **Clampdown** pins an ordinary enemy for 1.42 seconds and cuts 1.3 seconds from reload. | **Pressure vault** crushes enemies still within 1.85 m of the first hit after 0.72 seconds. |
 | Compass rapier | **Compass needle** primes gunfire for 31% more damage for 5 seconds on a hit at least 3 m away. | **Cardinal cut** sends two timed cuts through the first target at right angles. |
+
+## Third page
+
+| Family | Opening technique | Follow-up technique |
+| --- | --- | --- |
+| Impact shunt | **Compression** pins an ordinary target for 1.25 seconds and grants 14% shield inside 1.7 m. | [Pile line](https://sourcepointsecurity.github.io/Fluxfall/guide/#melee) drives a shock wave 4.54 m past the first target. |
+| Tide harrow | **Wide furrow** cuts hero recovery by 2.6 seconds if both sides connect. | [Drag net](https://sourcepointsecurity.github.io/Fluxfall/guide/#melee) sends three soaking lines back toward you. |
+| Signal gaff | **Cliff catch** adds 26% damage and readies dodge at 3 m or farther. | [Snag line](https://sourcepointsecurity.github.io/Fluxfall/guide/#melee) curves back to stagger ordinary enemies. |
+| Tether orrery | **High tide** restores 3 mana for every additional enemy hit. | [Eclipse](https://sourcepointsecurity.github.io/Fluxfall/guide/#melee) sweeps two charged weights around its first target. |
+| Skate rotor | **Skate cut** adds 19 critical chance points and 1.6 seconds of Haste. | [Skipping teeth](https://sourcepointsecurity.github.io/Fluxfall/guide/#melee) sends three bouncing blades into a widening lane. |
+| Pocket scythe | **Reed bed** deals 21% extra damage above 75% health and heals 6% on a kill. | [Red moon](https://sourcepointsecurity.github.io/Fluxfall/guide/#melee) sweeps a pair of chilling crescents back through the group. |
 
 ## Try a follow-up
 
@@ -132,6 +143,6 @@ Your profile keeps mastery, passive skills and one technique setup per family. N
 
 The [design notes](../../Art/EdgeArtsResearch.md) contain the primary sources. Use `python -B Art/CheckEdgeArts.py` with a C++20 compiler and Pillow with WebP support for the portable C++ checks and exact trainer comparison. Add `--build` after intentional changes to regenerate the page. With Python Playwright and Chromium installed, add `--browser` for offline layout and interaction checks or `--shots` to save proofs. Run `node Art/EdgeArtsTrainerTest.js` for the full build matrix, controller, keyboard, pointer, diagram, audio scheduling and motion checks. The marks come from `Art/EdgeArts.py`. The cues come from `Art/EdgeArtsAudio.py`, `Art/RuneSounds.py` and `Art/ArmatureVoices.py`.
 
-The editor test is `Flux.Melee.EdgeArts`. The isolated rendered trial uses `-FluxTrial -FluxEdgeArts -RenderOffscreen -UseFixedTimeStep -FPS=60 -NoGamepad`. Add `-FluxShots` for the starter, locked, mastery, diagram and counter screens plus all 48 techniques. A complete trial expects 48 forms, 49 paid attacks, one guard, one counter, one finisher and all three controller layouts.
+The editor test is `Flux.Melee.EdgeArts`. The isolated rendered trial uses `-FluxTrial -FluxEdgeArts -RenderOffscreen -UseFixedTimeStep -FPS=60 -NoGamepad`. Add `-FluxShots` for the starter, locked, mastery, diagram and counter screens plus all 60 techniques. A complete trial expects 60 forms, 61 paid attacks, one guard, one counter, one finisher and all three controller layouts.
 
-The [Armature Works notes](../../Art/ArmatureWorks.md) cover the second bank's Blender scenes, motion checks and separate gameplay trial. Use `-FluxArmature` in place of `-FluxEdgeArts` to check every new item, its controller inputs, wall contact, delayed strikes and physical inspection.
+The [third page notes](../../Art/ArmatureTide.md) explain each new attack and provide a targeted replay. The [Armature Works notes](../../Art/ArmatureWorks.md) cover the second bank's Blender scenes, motion checks and separate gameplay trial. Use `-FluxArmature` in place of `-FluxEdgeArts` to check every new item, its controller inputs, wall contact, delayed strikes and physical inspection.

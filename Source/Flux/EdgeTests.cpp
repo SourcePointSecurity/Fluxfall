@@ -77,7 +77,15 @@ bool FFluxEdgeTest::RunTest(const FString&)
   C.Marks(7)==MaxXP&&C.Marks(11)==MaxXP&&C.Layout==2&&!C.Repeat&&C.Worn()==Count-1);
  C.Equip(24);
  TestTrue(TEXT("Restore preset"),C.Recall(Preset.EdgeId,Preset.EdgeCode)&&C.Worn()==Count-1);
- // Last public locker can keep the last paid fork and tuned blade.
+ // A complete 24-family locker retains its last paid fork and fitted gear.
+ C.Stock.SetNum(288);C.Tune.SetNum(288);C.Forms.SetNum(24);C.XP.SetNum(24);C.Techniques.SetNum(24);
+ C.Equipped=287;C.Tune[287]=5;C.XP[23]=MaxXP;C.Techniques[23]=127;C.Repair();C.Repair();
+ TestTrue(TEXT("All 288 previously collected weapons survive a double migration"),C.Total()==294&&C.Worn()==287&&
+   C.Temper(287)==5&&C.Marks(23)==MaxXP&&C.ArtChoice(23)==127&&C.Skill(23)==B.Skill(23));
+ for(int Kind=24;Kind<Families;++Kind)
+  TestTrue(TEXT("Only the six starter models are added"),C.Owned(Kind*Variants)&&
+   !C.Owned(Kind*Variants+1)&&!C.Skill(Kind)&&!C.Marks(Kind)&&!C.ArtChoice(Kind));
+ // Twelve-family lockers keep the last paid fork and tuned blade.
  C.Stock.SetNum(144);C.Tune.SetNum(144);C.Forms.SetNum(12);C.XP.SetNum(12);C.Techniques.SetNum(12);
  C.Equipped=143;C.Tune[143]=4;C.Techniques[11]=23;C.Repair();
  TestTrue(TEXT("Keep the twelfth family across migration"),C.Total()==144+(Families-12)&&C.Worn()==143&&
@@ -89,7 +97,7 @@ bool FFluxEdgeTest::RunTest(const FString&)
  // their free sample while legacy tempering, mastery and gear stay put.
  C.Stock.SetNum(96);C.Tune.SetNum(96);C.Forms.SetNum(8);C.XP.SetNum(8);C.Techniques.SetNum(8);
  C.Equipped=95;C.Tune[95]=4;C.Techniques[7]=19;C.Repair();
- TestTrue(TEXT("Append sixteen families to an old locker"),C.Total()==96+(Families-8)&&C.Worn()==95&&C.Temper(95)==4&&
+ TestTrue(TEXT("Append all later families to an old locker"),C.Total()==96+(Families-8)&&C.Worn()==95&&C.Temper(95)==4&&
    C.Marks(7)==MaxXP&&C.ArtChoice(7)==19&&C.Skill(7)==B.Skill(7));
  for(int Kind=8;Kind<Families;++Kind)
   TestTrue(TEXT("Each added starter is available and untrained"),C.Owned(Kind*Variants)&&!C.Owned(Kind*Variants+1)&&

@@ -11,13 +11,13 @@ curve=[[float(v) for v in re.findall(r'\d+(?:\.\d+)?',line)] for line in rules.s
 traits=re.findall(r'"([^"]+)"',rules.split('Names[]={')[1].split('};')[0])
 scales=list(map(int,rules.split('Scales[]={')[1].split('};')[0].split(',')))
 def constant(name):return int(re.search(r'\b'+name+r'=(\d+)',rules)[1])
-assert len(guns)==1120 and len(meshes)==137 and len(curve)==6 and len(traits)==len(scales)==8
+assert len(guns)==1400 and len(meshes)==171 and len(curve)==6 and len(traits)==len(scales)==8
 assert constant('UnlockCost')==12 and constant('DuplicateLimit')==6
 names=re.findall(r'TEXT\("(\w+)"\)',(project/'Source/Flux/Finish.h').read_text(encoding='utf-8-sig').split('Models[]={')[1].split('};')[0])
 catalog=(project/'Source/Flux/Progress.cpp').read_text(encoding='utf-8-sig').replace('#include "AfterstormCatalog.inl"',(project/'Source/Flux/AfterstormCatalog.inl').read_text(encoding='utf-8-sig')).replace('#include "HighwaterCatalog.inl"',(project/'Source/Flux/HighwaterCatalog.inl').read_text(encoding='utf-8-sig')).replace('#include "ArchipelagoCatalog.inl"',(project/'Source/Flux/ArchipelagoCatalog.inl').read_text(encoding='utf-8-sig')).replace('#include "ArsenalCatalog.inl"',(project/'Source/Flux/ArsenalCatalog.inl').read_text(encoding='utf-8-sig')).split('FFluxGun Catalog[]')[1].split('};')[0]
 pairs=re.findall(r'\{TEXT\("([^"]+)"\),\s*(\d+)',catalog)
 from ArsenalDesign import NAMES
-assert len(names)==134 and names[67:]==NAMES and names[57:67]==['gannet','killick','snowline','thresher','fulmar','catspaw','polestar','cutwater','helmsman','shearwater']
+assert len(names)==168 and names[67:]==NAMES and names[57:67]==['gannet','killick','snowline','thresher','fulmar','catspaw','polestar','cutwater','helmsman','shearwater']
 assert [(g['name'],str(g['m'])) for g in guns]==pairs, 'Rebuild Arsenal.html first'
 assert all(g['id']==i for i,g in enumerate(guns)) and set(g['m'] for g in guns)==set(range(len(names)))
 assert all(g["art"]==(len(names)+g["dungeon"] if g["dungeon"]>=0 else g["m"]) for g in guns)
@@ -116,7 +116,7 @@ footer{color:var(--grey);font-size:14px;margin-top:18px}#trial{max-width:100%}
 <div class="buttons"><button id="buy" class="primary">Research</button><button id="restore">Restore original</button></div>
 <div id="hint" class="note"></div>
 </section></div>
-<footer>Preview rules use the challenge tiers and all 1,120 weapons across 134 families. This preview uses ordinary level gates. In Expedition, earn dungeon arms by winning their matching dungeon. Trials use example rolls, assume ownership of eligible guns and let you compare top-grade trait values in Veteran or All weapons. Research requires Rare or better. Each alternate costs 12 Sparks to learn once per gun. You can freely switch learned traits or restore the original. Only one secondary applies at a time. Changing trials or refreshing clears this sandbox.</footer>
+<footer>Preview rules use the challenge tiers and all 1,400 weapons across 168 families. This preview uses ordinary level gates. In Expedition, earn dungeon arms by winning their matching dungeon. Trials use example rolls, assume ownership of eligible guns and let you compare top-grade trait values in Veteran or All weapons. Research requires Rare or better. Each alternate costs 12 Sparks to learn once per gun. You can freely switch learned traits or restore the original. Only one secondary applies at a time. Changing trials or refreshing clears this sandbox.</footer>
 </main>
 <script>
 const DATA=__DATA__;

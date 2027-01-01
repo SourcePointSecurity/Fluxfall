@@ -1,6 +1,6 @@
 # The new operators
 
-There are 48 operators in the hangar. Your first 22 keep their ranks, styles, outfits and skill paths. Browse the two rows with the shoulder buttons or the left and right arrows. Click a numbered tile to jump straight to an operator.
+There are 60 operators in the hangar. This page covers operators 23 through 48. [Signal Crew](Operators60.md) introduces the next twelve. Your first 22 keep their ranks, styles, outfits and skill paths. Browse the two rows with the shoulder buttons or the left and right arrows. Click a numbered tile to jump straight to an operator.
 
 - Leave a new operator in view for a few seconds to see their cast and running stride. Use the right stick or WASD to rotate and zoom. Turning off camera motion also stops the automatic poses.
 - Press LT or J to watch a combat reel. Move the left stick up or down, or press Q or E, to inspect the recommended skill and the other five ranks.

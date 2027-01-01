@@ -28,4 +28,3 @@ A light strike works like a shot. On the third swing of a combo or a heavy strik
 The machines have different silhouettes, labels and sound cues. Reduced motion quiets the spinning parts and flying fragments. The same shots, impulses and damage still work with reduced effects.
 
 [Return to the Fieldbook](Fieldbook.md#hunt-the-specialists) · [Practice a loadout](Gunsmith.md) · [Try a melee follow-up](Edges.md)
-

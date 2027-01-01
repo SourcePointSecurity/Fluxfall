@@ -52,6 +52,12 @@ namespace Cloth
     B.SoakedUntil=FMath::Max(B.SoakedUntil,F.Age+4.f*Scale);
     B.Stun=FMath::Max(B.Stun,.28f*Size*Scale);break;
    case 6:B.Stun=FMath::Max(B.Stun,.76f*Size*Scale);break;
+   case 11:
+    B.ArcUntil=FMath::Max(B.ArcUntil,F.Age+1.72f);
+    // A field boss keeps its signature. Ordinary gunners lose the
+    // advertised windup and have to aim again after the short jam.
+    if(!Major(B))B.Disrupt=FMath::Max(B.Disrupt,1.55f);
+    break;
    default:break;
   }
  }
@@ -60,9 +66,11 @@ FLinearColor Gleam(int Index)
 {
  static const FLinearColor C[]={
   {1.f,.218f,.034f},{.29f,.79f,1.f},{.48f,.37f,1.f},{.036f,.945f,.804f},
-  {1.f,.7f,.24f},{.412f,1.f,.376f},{1.f,.16f,.37f},{.813f,.45f,1.f}
+  {1.f,.7f,.24f},{.412f,1.f,.376f},{1.f,.16f,.37f},{.813f,.45f,1.f},
+  {.14f,.86f,1.f},{1.f,.31f,.16f},{.66f,1.f,.82f},{.65f,.41f,1.f}
  };
- return C[FMath::Clamp(Index,0,7)];
+ static_assert(UE_ARRAY_COUNT(C)==FluxAttire::Capes);
+ return C[FMath::Clamp(Index,0,FluxAttire::Capes-1)];
 }
 
 bool FWeave::Equipped(const AField& F)const
@@ -169,17 +177,17 @@ void FWeave::Release(AField& F)
 {
  namespace A=FluxAttire;
  const int N=Held;Held=-1;
- if(N<0||N>=8||!Equipped(F)||A::Cape(Worn)!=N||!Cloth::RealTime(F)||Rest>F.Age)return;
+ if(N<0||N>=A::Capes||!Equipped(F)||A::Cape(Worn)!=N||!Cloth::RealTime(F)||Rest>F.Age)return;
  ++Casts;Color=N;Started=F.Age;Rest=F.Age+A::CapeRest[N];Moving=true;
  const auto Origin=F.Eye->GetComponentLocation();
  Path=F.Eye->GetForwardVector().GetSafeNormal2D();
  if(Path.IsNearlyZero())Path=F.GetActorForwardVector().GetSafeNormal2D();
  const auto Tint=Gleam(N);
  const auto Loc=F.GetActorLocation();
- if(N==0||N==1||N==2||N==3||N==6){
+ if(N==0||N==1||N==2||N==3||N==6||N==11){
   struct FPick{int Key;float Order;FVector Spot;};
   TArray<FPick,TInlineAllocator<48>> Found;
-  const float Radius=N==0?790.f:N==1?1920.f:N==2?1540.f:N==3?1080.f:925.f;
+  const float Radius=N==0?790.f:N==1?1920.f:N==2?1540.f:N==3?1080.f:N==11?1280.f:925.f;
   for(int K=0;K<F.Bots.Num();++K){
    const auto& B=F.Bots[K];
    if(!Cloth::Open(F,B))continue;
@@ -188,7 +196,7 @@ void FWeave::Release(AField& F)
    const float Distance=float(Toward.Size());
    if(Distance>Radius||Distance<=1.f)continue;
    const float Forward=float(Toward.GetSafeNormal2D().Dot(Path));
-   if((N==1&&Forward<.32f)||(N==6&&Forward<.1f))continue;
+   if((N==1&&Forward<.32f)||(N==6&&Forward<.1f)||(N==11&&Forward<.52f))continue;
    Found.Add({K,N==1?-Distance:Distance,Spot});
   }
   Found.Sort([](const FPick& A1,const FPick& B1){
@@ -204,9 +212,9 @@ void FWeave::Release(AField& F)
    if(N==2&&Paid&&!F.Calling.Visible(F,Chain,T.Spot,B.Actor))continue;
    Cloth::Brand(F,B,N,1.25f,-1);
    F.Flare(T.Spot,Tint,42,.37f,N==0?1:2,3.f);
-   if(N==2||N==6)F.TraceLight(Paid&&N==2?Chain:Origin+Path*82.-FVector(0,0,54),T.Spot,N==2?1:0,1.82f,.18f);
+   if(N==2||N==6||N==11)F.TraceLight(Paid&&N==2?Chain:Origin+Path*82.-FVector(0,0,54),T.Spot,N==6?0:1,1.82f,.18f);
    ++Hits;Chain=T.Spot;
-   if(++Paid>=(N==2?4:N==1?3:6))break;
+   if(++Paid>=(N==2?4:N==1?3:N==11?5:6))break;
   }
   if(N==6)HookUntil=F.Age+4.f;
  }else if(N==4){
@@ -214,6 +222,30 @@ void FWeave::Release(AField& F)
  }else if(N==5){
   F.Pets.Cooldown=FMath::Max(0.f,F.Pets.Cooldown-3.5f);
   F.Turbo=FMath::Max(F.Turbo,2.75f);
+ }else if(N==8){
+  int Saved=0;
+  for(int I=F.Bolts.Num()-1;I>=0&&Saved<4;--I){
+   const auto& Bolt=F.Bolts[I];
+   const auto Gap=Loc-Bolt.Pos;
+   if(Bolt.StitchProtected||Bolt.BossStrike||Bolt.Thunder||Bolt.Life<=0||
+      Gap.SizeSquared()>530.*530.||(Bolt.Velocity|Gap)<=0||
+      F.GetWorld()->LineTraceTestByChannel(Loc,Bolt.Pos,ECC_Visibility,FCollisionQueryParams(NAME_None,false,&F)))continue;
+   F.Burst(Bolt.Pos,4,true);
+   if(Bolt.Orb)F.Recycle(Bolt.Orb);
+   F.Bolts.RemoveAtSwap(I);++Saved;++Hits;
+  }
+  const int Mag=F.P->Magazine();
+  if(F.Ammo<Mag&&F.Reload<=0&&F.Swap<=0){
+   F.Ammo=FMath::Min(Mag,F.Ammo+FMath::Max(1,FMath::RoundToInt(.12f*Mag)));
+   F.Mags.Add(F.P->Equipped,F.Ammo);
+  }
+ }else if(N==9){
+  F.Turbo=FMath::Max(F.Turbo,2.95f);
+  F.HeroCD=FMath::Max(0.f,F.HeroCD-2.2f);
+ }else if(N==10){
+  const float Max=F.P->MaxHP();
+  F.HP=FMath::Min(Max,F.HP+.07f*Max);
+  F.Shield=FMath::Max(F.Shield,.08f*Max);
  }else{
   F.Magic.Mana=FMath::Min(F.Magic.MaxMana,F.Magic.Mana+18.f);
   int Former=-1;
@@ -224,7 +256,7 @@ void FWeave::Release(AField& F)
   }
  }
  F.Flare(Loc-FVector(0,0,77),Tint,61,.48f,2,4.2f,true);
- FluxSoundAtGain(F.GetWorld(),1710+N,.57f);
+ FluxSoundAtGain(F.GetWorld(),N>=8?A::Sound(N+A::Page,1):1710+N,.57f);
  auto& Kit=F.Ward.Kit;
  Kit.Notice=FString::Printf(TEXT("%s    /    CAPE ART"),ANSI_TO_TCHAR(A::Arts[N]));
  Kit.Until=F.Age+1.7f;

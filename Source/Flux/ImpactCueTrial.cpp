@@ -1,4 +1,5 @@
 #include "Field.h"
+#include "CombatGauges.h"
 
 #if !UE_BUILD_SHIPPING
 #include "GameFramework/CharacterMovementComponent.h"
@@ -57,7 +58,7 @@ void FluxImpactCueTrial(AField& F,float Previous)
     auto Clean=[&]()
     {
         return Hit.Kind==EKind::Other&&Hit.Toward.IsNearlyZero()&&!Hit.Boss&&!Hit.ShieldOnly&&
-            !Hit.Protected&&!Hit.Lethal&&Hit.Lost==0&&Hit.Blocked==0&&!Hit.Visible(F.SinceHit);
+            !Hit.Protected&&!Hit.Lethal&&Hit.Lost==0&&Hit.Blocked==0&&Hit.PriorHP==0&&Hit.PriorShield==0&&!Hit.Visible(F.SinceHit);
     };
     auto Remember=[&](){R.Prior=Hit;R.Health=F.HP;R.StrikeTime=F.SinceHit;};
     auto Unchanged=[&]()
@@ -65,7 +66,7 @@ void FluxImpactCueTrial(AField& F,float Previous)
         return F.HP==R.Health&&F.SinceHit>=R.StrikeTime&&Hit.Kind==R.Prior.Kind&&
             Hit.Toward.Equals(R.Prior.Toward,.001)&&Hit.Lost==R.Prior.Lost&&Hit.Blocked==R.Prior.Blocked&&
             Hit.Boss==R.Prior.Boss&&Hit.Protected==R.Prior.Protected&&Hit.ShieldOnly==R.Prior.ShieldOnly&&
-            Hit.Lethal==R.Prior.Lethal;
+            Hit.Lethal==R.Prior.Lethal&&Hit.PriorHP==R.Prior.PriorHP&&Hit.PriorShield==R.Prior.PriorShield;
     };
     if(R.Start<0)
     {
@@ -88,6 +89,8 @@ void FluxImpactCueTrial(AField& F,float Previous)
     if(At(.50f))
     {
         const auto Here=F.GetActorLocation();
+        F.Ammo=F.P->Magazine()/5;
+        F.Mags.Add(F.P->Equipped,F.Ammo);
         R.Health=F.HP;
         F.Bolt(Here+FVector(0,250,0),Here,900,9);
         if(F.Bolts.Num()!=1||!Clean()){End(TEXT("projectile must travel before contact"));return;}
@@ -96,11 +99,14 @@ void FluxImpactCueTrial(AField& F,float Previous)
     {
         if(!F.Bolts.IsEmpty()||Hit.Kind!=EKind::Bolt||Hit.Boss||Hit.ShieldOnly||Hit.Protected||Hit.Lethal||
            !Hit.Visible(F.SinceHit)||F.SinceHit>=.26f||!Bearing(1,0)||Hit.Lost<=0||Hit.Blocked!=0||
-           FMath::Abs(Hit.Lost-(R.Health-F.HP))>.01f)
+           FMath::Abs(Hit.Lost-(R.Health-F.HP))>.01f||Hit.PriorHP!=R.Health||Hit.PriorShield!=0.f)
         {End(TEXT("right-side projectile damage and bearing"));return;}
         R.Bolt=true;Remember();
         F.TakeHit(40,true,{EKind::Charge,FVector(-1,0,0)});
         if(!Unchanged()){End(TEXT("hit cooldown overwrote cue"));return;}
+        const auto M=CombatGauges::Weapon(F.Ammo,F.P->Magazine(),F.Reload,F.P->ReloadTime());
+        if(M.State!=CombatGauges::EReserve::Low||M.Fill!=M.Notch)
+        {End(TEXT("low magazine boundary"));return;}
         Shot(TEXT("ImpactBolt"));
     }
     if(At(1.02f))
@@ -122,6 +128,13 @@ void FluxImpactCueTrial(AField& F,float Previous)
     }
     if(At(1.43f)&&(!F.Bolts.IsEmpty()||F.Calling.Aegis<=0||!Unchanged()||!Hit.Visible(F.SinceHit)))
     {End(TEXT("intercepted projectile overwrote cue"));return;}
+    // Exercise the same X input as the game and inspect the actual
+    // reload at the moment the player's shield absorbs the next hit.
+    const bool Press=At(1.54f);
+    if(Press||At(1.64f)){
+        PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),
+            EKeys::Gamepad_FaceButton_Left,Press?IE_Pressed:IE_Released,FPlatformTime::Cycles64()));
+    }
     if(At(1.76f))
     {
         if(F.SinceHit<.84f||Hit.Visible(F.SinceHit)||F.Calling.Aegis>0)
@@ -129,13 +142,18 @@ void FluxImpactCueTrial(AField& F,float Previous)
         F.Shield=25;const float Before=F.HP;
         F.TakeHit(8,false,{EKind::Melee,FVector(1,0,0)});
         if(Hit.Kind!=EKind::Melee||!Hit.ShieldOnly||Hit.Lost!=0||Hit.Blocked<=0||Hit.Boss||Hit.Lethal||
-           Hit.Protected||F.HP!=Before||F.Shield<=0||FMath::Abs(25.f-F.Shield-Hit.Blocked)>.01f||!Bearing(-1,0))
+           Hit.Protected||F.HP!=Before||Hit.PriorHP!=Before||FMath::Abs(Hit.PriorShield-25.f)>.01f||F.Shield<=0||FMath::Abs(25.f-F.Shield-Hit.Blocked)>.01f||!Bearing(-1,0))
         {End(TEXT("shield-only attribution"));return;}
         R.Shield=true;
     }
     if(At(1.97f))
     {
         if(!Hit.ShieldOnly||!Hit.Visible(F.SinceHit)){End(TEXT("shield cue did not persist"));return;}
+        const auto M=CombatGauges::Weapon(F.Ammo,F.P->Magazine(),F.Reload,F.P->ReloadTime());
+        const auto HP=CombatGauges::Vitals(F.HP,F.P->MaxHP(),F.Shield,Hit.PriorHP,Hit.PriorShield,F.SinceHit);
+        if(M.State!=CombatGauges::EReserve::Cycling||M.Fill<=0||M.Fill>=1||M.Tenths<=0||
+           HP.Absorbed<=0||HP.Damage>0||HP.Barrier<=0||HP.Opacity<=0)
+        {End(TEXT("Xbox reload and active shield meter"));return;}
         Shot(TEXT("ImpactShield"));
     }
     if(At(2.50f))
@@ -150,6 +168,9 @@ void FluxImpactCueTrial(AField& F,float Previous)
     if(At(2.70f))
     {
         if(!Hit.Protected||!Hit.Visible(F.SinceHit)){End(TEXT("protected cue did not persist"));return;}
+        const auto HP=CombatGauges::Vitals(F.HP,F.P->MaxHP(),F.Shield,Hit.PriorHP,Hit.PriorShield,F.SinceHit);
+        if(!HP.Critical||HP.Opacity<=0||HP.Damage<.74f||HP.Absorbed>0)
+        {End(TEXT("protected critical HP warning"));return;}
         Shot(TEXT("ImpactGuard"));
     }
     if(At(2.99f))
@@ -161,6 +182,10 @@ void FluxImpactCueTrial(AField& F,float Previous)
     if(At(4.06f))
     {
         if(F.Evade>0||Hit.Visible(F.SinceHit)){End(TEXT("escape window did not expire"));return;}
+        if(F.Reload>0||F.Ammo!=F.P->Magazine()||
+           CombatGauges::Vitals(F.HP,F.P->MaxHP(),F.Shield,Hit.PriorHP,Hit.PriorShield,F.SinceHit).Opacity!=0)
+        {End(TEXT("X refill, full magazine and expired damage trail"));return;}
+        UE_LOG(LogTemp,Display,TEXT("CombatGauge PASS ammo=low reload=X barrier=1 critical=1 refill=1"));
         F.HP=F.P->MaxHP();
         F.TakeHit(9.1f,true,{EKind::Quake,FVector(-1,0,0)});
         if(Hit.Kind!=EKind::Quake||!Hit.Boss||Hit.Lethal||!Hit.Protected||!Hit.Visible(F.SinceHit)||

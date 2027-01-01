@@ -46,7 +46,7 @@ namespace GunLegacy
  constexpr int Min(int A,int B){return A<B?A:B;}
  constexpr int Max(int A,int B){return A>B?A:B;}
  // No gun ID arithmetic here. New catalog rows and all variants of a real
- // model share its rhythm. The full 134-model catalog has explicit families.
+ // model share its rhythm. The full 168-model catalog has explicit families.
  constexpr EStyle Style(int Model){
   if(Arsenal::Handles(Model))return EStyle(Arsenal::Design(Model).Legacy);
   switch(Model){

@@ -52,7 +52,12 @@ void FluxArmorShopTrial(AField& F,float Before)
   return Lens?Shop.Figure.InspectLoupe(Slot,Piece,Slide):!Shop.Figure.HasLoupe();
  };
  FTransform ItemPose=FTransform::Identity,Jaw=FTransform::Identity;
- auto At=[&](float T){return Before<T&&Time>=T;};
+ // The native inspector visits one attachment per rendered frame.
+ constexpr float MorePieces=1.34f,MorePilots=.36f;
+ auto At=[&](float T){
+  const float Due=T+(T>=15.78f?MorePieces:0.f)+(T>=17.04f?MorePilots:0.f);
+  return Before<Due&&Time>=Due;
+ };
  auto Shot=[&](const TCHAR* Label){
   if(!Images)return;
   FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("Screenshots")/
@@ -81,6 +86,7 @@ void FluxArmorShopTrial(AField& F,float Before)
  }
  Tap(.98f,EKeys::Gamepad_RightTrigger);
  if(At(1.28f)){
+  if(!Expect(Shop.Figure.InspectOperator(P.Hero),TEXT("first face and animated chest badge")))return;
   if(!Expect(Shop.Active&&Shop.Id()==0&&Shop.Figure.Active()&&Shop.Figure.Inspect(0,0)&&G.At(0)<0&&
     F.Weapon->bHiddenInGame&&F.Eye->FieldOfView==56,TEXT("full-body try on with no purchase")))return;
   Shot(TEXT("First"));S.Turn=Shop.Yaw;
@@ -170,10 +176,11 @@ void FluxArmorShopTrial(AField& F,float Before)
   if(!Expect(Live(A::Cloak,ItemPose,Jaw)&&(!Lens||Shop.Figure.InspectWeave(false)),
      TEXT("restore exact rest surface on both capes")))return;
  }
- if(Time>16.2f&&S.Heroes<Crew::Count){
+ if(Time>16.2f+MorePieces&&S.Heroes<Crew::Count){
   const int N=S.Heroes++;
   if(!N)Shop.Select(F,5,5);
   P.Hero=N;Shop.Yaw=-34+N*4;Shop.View(F);
+  if(!Expect(Shop.Figure.InspectOperator(N),TEXT("operator face, chest badge and signal lamp")))return;
   if(!Expect(Shop.Figure.Active()&&Shop.Figure.Inspect(5,5),TEXT("rig with different pilots")))return;
   if(!Expect(Live(5,ItemPose,Jaw)&&(!Lens||!N||!ItemPose.Equals(S.Last,.0001)),
        TEXT("cuirass tracks manual turn on each pilot")))return;
@@ -222,13 +229,14 @@ void FluxArmorShopTrial(AField& F,float Before)
    for(int J=0;J<6;++J)if(!Expect(G.Set(J,A::Item(J,I),0,15),TEXT("six-piece kit")))return;
    F.HP=P.MaxHP()*.47f;F.Shield=0;F.Magic.Mana=0;F.Ammo=0;F.DashCD=F.HeroCD=4;F.Reload=F.Swap=0;
    for(auto& Clock:F.Magic.Cooldown)Clock=5.f;
-   F.Pets.Cooldown=6;
+   F.Pets.Cooldown=6;F.Turbo=0;
    const auto Event=FAttireCombat::ETrigger(A::Triggers[I]);
    FX.Trigger(F,Event);FX.Trigger(F,Event);
    const bool Worked[]={F.Shield>0,F.HP>P.MaxHP()*.47f,F.Magic.Mana>0,F.Ammo>0,F.DashCD<4,
     F.Magic.Cooldown[P.SpellSlot(0)]<5,F.Magic.Mana>0,F.HeroCD<4,
     FX.Weave.Rank[0]==2,FX.Weave.Rank[1]==2,FX.Weave.Rank[2]==2,FX.Weave.Rank[3]==2,
-    F.Shield>0,F.Pets.Cooldown<4,FX.Weave.Rank[4]==2,F.Magic.Cooldown[P.SpellSlot(0)]<5};
+    F.Shield>0,F.Pets.Cooldown<4,FX.Weave.Rank[4]==2,F.Magic.Cooldown[P.SpellSlot(0)]<5,
+    F.Ammo>0,F.Turbo>=2.5f,F.HP>P.MaxHP()*.49f,F.DashCD<=3.f};
    static_assert(UE_ARRAY_COUNT(Worked)==A::Cuts);
    if(!Expect(Worked[I]&&FX.Last==I&&FX.Procs==1&&F.Ward.Intercept(F,20,false)<20,TEXT("active set effect with independent lockout")))return;
    if(!Expect((I!=A::Power||P.Damage()>Gun)&&(I!=A::Spell||P.Spell(0).Damage>Spell)&&

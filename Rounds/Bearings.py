@@ -10,15 +10,19 @@ import tempfile
 ROOT=Path(__file__).resolve().parents[1]
 SRC=ROOT/'Rounds'
 OUTPUT=ROOT/'Previews'/'Bearings.html'
-ART=('ScopePlay121.png','ScopeNorth121.png','ScopeEast121.png')
+ART=('ScopeNorth130.png','ScopeEast130.png','ScopeFixedEast130.png')
 
 def compile_page():
     template=(SRC/'Bearings.html.in').read_text(encoding='utf8')
     images=[]
     for name in ART:
         data=(ROOT/'Previews'/name).read_bytes()
-        if data[:8]!=b'\x89PNG\r\n\x1a\n' or data[12:16]!=b'IHDR' or struct.unpack('>II',data[16:24])[0]<1280:
+        if len(data)<24 or data[:8]!=b'\x89PNG\r\n\x1a\n' or data[12:16]!=b'IHDR':
             raise ValueError('Missing native image '+name)
+        # The enlarged view locates the map in the original 16:9 frame.
+        width,height=struct.unpack('>II',data[16:24])
+        if width<1280 or width*9!=height*16:
+            raise ValueError('Expected a native 16:9 map capture '+name)
         images.append('data:image/png;base64,'+base64.b64encode(data).decode('ascii'))
     for tag,contents in [
         ('MODEL',(SRC/'BearingsModel.js').read_text(encoding='utf8')),

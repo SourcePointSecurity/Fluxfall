@@ -64,7 +64,19 @@ inline constexpr FPair Routes[]={
  {{1,1,1},{2,2,2},TEXT("Draw foes together")},
  {{1,1,1},{2,2,2},TEXT("Spread three rays")},
  {{1,1,1},{2,2,2},TEXT("Pick one target")},
- {{1,1,1},{2,2,2},TEXT("Cover a large area")}
+ {{1,1,1},{2,2,2},TEXT("Cover a large area")},
+ {{1,1,1},{2,2,2},TEXT("Fan out")},
+ {{1,1,1},{2,2,2},TEXT("Clear the lane")},
+ {{1,1,1},{2,2,2},TEXT("Arc to neighbors")},
+ {{1,1,1},{2,2,2},TEXT("Cross two rays")},
+ {{1,1,1},{2,2,2},TEXT("Draw foes together")},
+ {{1,1,1},{2,2,2},TEXT("Cover a large area")},
+ {{1,1,1},{2,2,2},TEXT("Detonate a field")},
+ {{1,1,1},{2,2,2},TEXT("Clear the lane")},
+ {{1,1,1},{2,2,2},TEXT("Arc to neighbors")},
+ {{1,1,1},{2,2,2},TEXT("Draw foes together")},
+ {{1,1,1},{2,2,2},TEXT("Detonate a field")},
+ {{1,1,1},{2,2,2},TEXT("Cross two rays")},
 };
 static_assert(sizeof(Routes)/sizeof(Routes[0])==Heroes);
 constexpr int Suggest(int H,int Side,int Level)

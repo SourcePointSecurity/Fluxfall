@@ -97,7 +97,8 @@ namespace PetIcons
 FLinearColor FPetTeam::Ink(int32 Species)
 {
  static const FLinearColor Tones[]={{1.f,.65f,.26f},{.60f,.93f,.25f},{1.f,.50f,.69f},{.28f,.86f,1.f},{.72f,.56f,1.f},
-  {.165f,.716f,1.f},{1.f,.246f,.076f},{.078f,.799f,.584f},{.807f,.402f,.142f},{.905f,.328f,1.f}};
+  {.165f,.716f,1.f},{1.f,.246f,.076f},{.078f,.799f,.584f},{.807f,.402f,.142f},{.905f,.328f,1.f},
+  {.14f,.93f,.82f},{.81f,.44f,1.f},{1.f,.73f,.31f},{.20f,.75f,1.f},{1.f,.38f,.23f},{.25f,.92f,1.f},{.99f,.55f,.26f},{.66f,.54f,1.f},{1.f,.33f,.11f},{.32f,1.f,.70f}};
  static_assert(UE_ARRAY_COUNT(Tones)==FieldPet::Count);
  return Tones[FieldPet::Valid(Species)?Species-1:0];
 }
@@ -156,7 +157,7 @@ void FPetDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
  Fit(FString::Printf(TEXT("%s    %02d / %02d"),Context,Pet,FieldPet::Count),47,16,313,16,Mint);
  Fit(FString::Printf(TEXT("%s   /   %s"),ANSI_TO_TCHAR(PetCard.Name),ANSI_TO_TCHAR(PetCard.Type)),45,39,314,30,White);
  Fit(TEXT("LB / RB   or   Q / E    Browse pets"),383,20,392,20,Pale);
- Fit(TEXT("R3 / PgDn    Jump five     +    Unspent points"),383,51,392,16,White);
+ Fit(TEXT("R3 / PgDn    Switch row    +    Unspent points"),383,51,392,16,White);
  if(Prompt==EPrompt::None){
   const auto& R=PetPairsUI::Shortcut;
   const bool Hover=R.Over(F.Pointer);
@@ -183,12 +184,16 @@ void FPetDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
   const bool Waiting=Level>FieldPet::Spent(FieldPet::Code(P,Id));
   const bool Hover=Over(Tab.X,Tab.Y,Tab.W,Tab.H);
   Box(X,Tab.Y,Tab.W,Tab.H,Chosen?Key:Hover?Line:Panel);
-  Box(X,Tab.Y,Tab.W,3,Chosen?White:Key);Box(X+4,96,47,49,Ink);
-  Art(Id,X+4,96,47);
-  Fit(ANSI_TO_TCHAR(FieldPet::Card(Id).Name),X+55,99,Tab.W-59,18,Chosen?Ink:White);
-  Fit(FString::Printf(TEXT("B %d%s"),Level,Waiting?TEXT(" +"):TEXT("")),X+55,125,Tab.W-58,16,Chosen?Ink:Waiting?Gold:Pale);
+  const auto Fore=Chosen?Ink:White;
+  Box(X,Tab.Y,3,Tab.H,InPlay?Mint:Chosen?White:Key);
+  Box(X+4,Tab.Y+2,29,29,Ink);
+  Art(Id,X+4,Tab.Y+2,29);
+  Fit(ANSI_TO_TCHAR(FieldPet::Card(Id).Name),X+36,Tab.Y+7,50,16,Fore);
+  const FString Number=FString::Printf(TEXT("%d%s"),Level,Waiting?TEXT("+"):TEXT(""));
+  Fit(Number,X+89,Tab.Y+8,23,14,Chosen?Ink:Waiting?Gold:Pale);
   if(InPlay){
-   Box(X+4,132,47,17,Ink);Label(TEXT("LIVE"),X+27,133,13,Mint,true);
+   Box(X+4,Tab.Y+22,29,10,Ink);
+   Label(TEXT("LIVE"),X+18,Tab.Y+21,10,Mint,true);
   }
  }
 
@@ -294,9 +299,11 @@ void FPetDesk::Draw(AFluxHUD& HUD,const AField& F,UCanvas& Canvas)const
  Label(ANSI_TO_TCHAR(PetCard.Signature),932,431,22,Tone);
  Label(FString::Printf(TEXT("Base   %.1fs    /    %.0f m"),Signal.Period,Signal.Range),932,458,16,Pale);
  const TCHAR* A[]={TEXT("Interrupts ordinary enemies."),TEXT("Returns 12% of a magazine."),TEXT("Heals 7% HP and adds 11 mana."),TEXT("Marks a target for 3.2s."),TEXT("Shocks up to three enemies."),
-  TEXT("Leap and chill a foe for 2.4s."),TEXT("Burn a lane for 3 pulses."),TEXT("Soak and shock up to 3 foes."),TEXT("Roll under a foe and mark it."),TEXT("Drain 5% HP on a landed hit.")};
+  TEXT("Leap and chill a foe for 2.4s."),TEXT("Burn a lane for 3 pulses."),TEXT("Soak and shock up to 3 foes."),TEXT("Roll under a foe and mark it."),TEXT("Drain 5% HP on a landed hit."),
+  TEXT("Blocks 2 incoming bolts."),TEXT("Soaks 2 enemies for 3s."),TEXT("Chills a foe for 1.65s."),TEXT("Marks for +8% damage."),TEXT("Stuns regular foes for 0.85s."),TEXT("Marks a foe for +10% damage."),TEXT("Marks a foe. +18% vs armor."),TEXT("Drains 4% HP and adds 10 mana."),TEXT("Burns a lane for 3 pulses."),TEXT("Soaks up to 3 foes for 2.5s.")};
  const TCHAR* B[]={TEXT("Grants at least 7% shield."),TEXT("Spare rounds stay in the gun."),TEXT("No wasted shots through walls."),TEXT("Deal 12% more to the mark."),TEXT("Stuns regular foes briefly."),
-  TEXT("Freeze regular foes for 0.65s."),TEXT("Each pulse hits up to 4 foes."),TEXT("Wet foes take +20% from Fin."),TEXT("+8% damage, +20% vs armor."),TEXT("Blind regular foes for 1.05s.")};
+  TEXT("Freeze regular foes for 0.65s."),TEXT("Each pulse hits up to 4 foes."),TEXT("Wet foes take +20% from Fin."),TEXT("+8% damage, +20% vs armor."),TEXT("Blind regular foes for 1.05s."),
+  TEXT("Grants at least 7% shield."),TEXT("Blinds regular foes for 0.8s."),TEXT("Refills 10% of your magazine."),TEXT("+7% vs armor. Drains 2% HP."),TEXT("Blocks one incoming bolt."),TEXT("Evade recharges 0.75s sooner."),TEXT("Nova recharges 0.95s sooner."),TEXT("Blinds regular foes for 0.55s."),TEXT("Stuns regular foes briefly."),TEXT("+25% on wet foes. 4% shield.")};
  static_assert(UE_ARRAY_COUNT(A)==FieldPet::Count&&UE_ARRAY_COUNT(B)==FieldPet::Count);
  Fit(A[Pet-1],932,481,286,17,White);Fit(B[Pet-1],932,504,286,17,Pale);
  Box(930,531,286,1,Line);

@@ -13,14 +13,14 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxHighwaterRules,"Flux.Arsenal.Highwater",
 bool FFluxHighwaterRules::RunTest(const FString&)
 {
  auto* P=NewObject<UFluxSave>();
- if(!TestEqual(TEXT("Catalog size"),P->GunCount(),1120))return false;
+ if(!TestEqual(TEXT("Catalog size"),P->GunCount(),1400))return false;
  TSet<FString> Names,Signs;
  for(int Id=0;Id<P->GunCount();++Id){
   Names.Add(FString(P->Gun(Id).Name).ToLower());
   Signs.Add(FString(P->SignatureName(Id)).ToLower());
  }
- TestEqual(TEXT("Gun names"),Names.Num(),1120);
- TestEqual(TEXT("Unique signatures"),Signs.Num(),1120);
+ TestEqual(TEXT("Gun names"),Names.Num(),1400);
+ TestEqual(TEXT("Unique signatures"),Signs.Num(),1400);
  for(int Id=Highwater::First;Id<Highwater::End;++Id){
   const auto& G=P->Gun(Id);
   const int M=G.Model;
@@ -28,7 +28,7 @@ bool FFluxHighwaterRules::RunTest(const FString&)
     FAfterstormRig::Identify(FString(Enamel::Model(M))+TEXT("_frame"))==M&&
     FFluxHandRig::Supports(M)&&Gunplay::Detachable(M)&&P->CanTemper(Id)&&
     P->DamageFor(Id)>0&&P->SpreadFor(Id)>0&&!FString(P->WeaponBehavior(Id)).IsEmpty()))return false;
-  for(int Journey=0;Journey<3;++Journey){
+  for(int Journey=0;Journey<FluxJourney::Count;++Journey){
    P->JourneyId=Journey;P->Level=G.Unlock-1;
    if(G.Unlock>1&&!TestFalse(TEXT("Not awarded early"),P->CanFind(Id)))return false;
    ++P->Level;
@@ -71,7 +71,7 @@ bool FFluxHighwaterRules::RunTest(const FString&)
   if(!TestTrue(TEXT("All vault rows reversible"),At>=0&&At<VaultTrail::Cells&&
    VaultTrail::Move(VaultTrail::Move(I,0,1),0,-1)==I&&VaultTrail::Move(VaultTrail::Move(I,1,0),-1,0)==I))return false;
  }
- TestEqual(TEXT("Unique cells"),Positions.Num(),138);
+ TestEqual(TEXT("Unique cells"),Positions.Num(),174);
  return !HasAnyErrors();
 }
 
@@ -103,13 +103,13 @@ bool FFluxHighwaterMigration::RunTest(const FString&)
   auto* Q=FFluxContinuity::Load(Pair);
   if(!TestTrue(TEXT("1.2 ownership, awards and equipment"),Q&&!Q->ReadOnly()&&Q->Owned.Num()==480&&
     Q->Equipped==479&&Q->WornHonor==12&&Q->Roll(479).Favorite&&Q->GunXP[479]==28000&&
-    !Q->Owned.Contains(480)&&Q->GunXP.Num()==1120&&Q->GunXP[480]==0&&Q->Rolls.Num()==1120&&
-    Ranks->ContainerPtrToValuePtr<TArray<uint8>>(Q)->Num()==16800&&Heirloom::Inspect(*Q).CanWear(9)))return false;
+    !Q->Owned.Contains(480)&&Q->GunXP.Num()==1400&&Q->GunXP[480]==0&&Q->Rolls.Num()==1400&&
+    Ranks->ContainerPtrToValuePtr<TArray<uint8>>(Q)->Num()==21000&&Heirloom::Inspect(*Q).CanWear(9)))return false;
   for(int I=0;I<1300&&Q->Owned.Num()<Q->GunCount();++I)Q->RollLoot(I%2==0);
-  if(!TestTrue(TEXT("Expand and commit"),Q->Owned.Num()==1120&&Q->Equip(511)&&FFluxContinuity::Store(*Q,Pair)))return false;
+  if(!TestTrue(TEXT("Expand and commit"),Q->Owned.Num()==1400&&Q->Equip(511)&&FFluxContinuity::Store(*Q,Pair)))return false;
   const auto* R=FFluxContinuity::Load(Pair);
-  if(!TestTrue(TEXT("All 1120 restored"),R&&R->JourneyId==Mode&&R->ProfileSlot==9&&R->Equipped==511&&
-      R->Owned.Num()==1120&&R->WornHonor==12&&R->Roll(479).Favorite&&R->GunXP[479]>=28000))return false;
+  if(!TestTrue(TEXT("All 1400 restored"),R&&R->JourneyId==Mode&&R->ProfileSlot==9&&R->Equipped==511&&
+      R->Owned.Num()==1400&&R->WornHonor==12&&R->Roll(479).Favorite&&R->GunXP[479]>=28000))return false;
  }
  return true;
 }

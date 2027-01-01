@@ -16,7 +16,7 @@ namespace Armature
   int Id=-1,Count=0;
   TWeakObjectPtr<UProceduralMeshComponent> Parts[MaxLinks];
   TWeakObjectPtr<UMaterialInstanceDynamic> Glow[MaxLinks];
-  bool Bind(AField& F,int Item);
+  bool Bind(AField& F,int Item,bool OnePiece=false);
   void Hide();
   bool Ready(int Item)const;
   void Tick(const FTransform& Grip,double Phase,int Combo,bool Heavy,double Motion,

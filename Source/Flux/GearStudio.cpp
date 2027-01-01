@@ -8,6 +8,7 @@
 #include "Finish.h"
 #include "LootUI.h"
 #include "Type.h"
+#include "StudioProjection.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/Canvas.h"
 #include "GameFramework/PlayerController.h"
@@ -148,11 +149,9 @@ void FGearStudio::Pose(AField& F,float Dt)
  const float Delta=FMath::Clamp(Dt,0.f,.075f);
  if(Spin&&Motion)Yaw=FRotator::NormalizeAxis(Yaw+Delta*19.f);
  Zoom=Motion?FMath::FInterpTo(Zoom,CloseUp?1.f:0.f,Delta,13.f):CloseUp?1.f:0.f;
- int32 W=0,H=0;
- if(auto* PC=Cast<APlayerController>(F.GetController()))PC->GetViewportSize(W,H);
- const double Unit=W>0&&H>0?FMath::Min(W/1280.,H/720.)/W:1./1280.;
  const FVector Center=Stage.Limits.GetCenter(),Extent=Stage.Limits.GetExtent();
- const double Depth=26.,Step=2.*FMath::Tan(FMath::DegreesToRadians(40.))*Unit;
+ constexpr double Depth=26.;
+ const double Step=StudioProjection::Slope(F.Eye.Get(),Cast<APlayerController>(F.GetController()),80.);
  const double HSpan=Step*502,VSpan=Step*177;
  const FRotator Rot(Blade()?7.:0.,Yaw,(Blade()?12.:F.VectorView.BenchTilt)+Tilt);
  // A perspective fit for all eight corners of the assembled gun, attachments

@@ -47,8 +47,10 @@ NATIVE=('.cpp','.inl','.h')
 ATLASES=('CallingMarks','CallingGlyphs','CastActions')
 METADATA=('Config/DefaultGame.ini',STAGER)+tuple('Source/Flux/'+n for n in (
     'AcousticBank.h','AudioFX.cpp','ArmatureAssets.inl','ArmatureLayouts.inl',
-    'ArsenalRegister.inl','ArsenalCatalog.inl','OperatorModels.inl','OperatorData.inl',
+    'ArsenalRegister.inl','ArsenalCatalog.inl','OperatorModels.inl','OperatorData.inl','KeelModels.inl','KeelMotion.inl','CrewPanel.cpp',
+    'DeckhandsTrim.inl','DeckhandsSoles.inl','Deckhands.h','AfterimageRig.cpp',
     'HighcourtArt.inl','SignatureMoments.h','VocationRules.h','AetherBursts.cpp',
+    'VocationSeasClasses.inl','VocationSeasMoments.inl','ShorePetShapes.inl','LagoonKit.cpp','Fairwind.cpp','ChannelLife.cpp',
     'ArsenalMetal.h','HighcourtArt.cpp','OperatorModels.cpp','Wardrobe.cpp'))
 def clean(s):
     # A loose source file can already start at the project root and contain
@@ -70,6 +72,39 @@ def triangle(line):
     except ValueError:return False
 
 
+# RailArt::Read has a deliberately stricter layout than FluxShapeData.
+# A power can fire and pass non-rendering tests even when its glyph is
+# rejected. Scan the COMPLETE bindable set, also in the quick release pass.
+ESCORT_PREFIXES=('glyph_','calling_actor_','wildsignal_','shore_',
+                  'den_faro_','den_gasket_','den_tock_','partner_rime_',
+                  'partner_brim_','partner_fin_','partner_mica_','partner_lux_',
+                  'skypet_nori_','skypet_cirrus_','mech_')
+RAIL_ROW=re.compile(rb'(?:[0-9]{1,3}[ \t]+){3}(?:-?[0-9]{1,3}(?:\.[0-9]{1,3})?[ \t]+){8}-?[0-9]{1,3}(?:\.[0-9]{1,3})?')
+def escort_file(path,size,op):
+    count=plain=0
+    if size>1024*1024:problem('Overlarge mounted mesh '+path);return
+    with op() as f:
+        for k,row in enumerate(f,1):
+            row=row.strip(b' \t\r\n')
+            if not row:continue
+            count+=1
+            if not RAIL_ROW.fullmatch(row):
+                problem(f'{path} row {k} needs strict three-place model data');return
+            tokens=row.split()
+            rgb=tuple(map(int,tokens[:3]))
+            if max(rgb)>255 or (rgb[0]==255 and rgb not in ((255,240,255),(255,53,92))):
+                problem(f'{path} invalid lamp ID at {k}');return
+            plain+=rgb!=(255,53,92)
+            a,b,c,d,e,g,h,i,j=map(float,tokens[3:])
+            if max(abs(a),abs(b),abs(c),abs(d),abs(e),abs(g),abs(h),abs(i),abs(j))>160:
+                problem(f'{path} unbounded vertex at {k}');return
+            x,y,z=d-a,e-b,g-c
+            u,v,w=h-a,i-b,j-c
+            if (y*w-z*v)**2+(z*u-x*w)**2+(x*v-y*u)**2<1.e-9:
+                problem(f'{path} degenerate mounted triangle at {k}');return
+    if not 0<plain<=count<=9300:problem(f'{path} invalid plate or empty shell ({count})')
+
+
 def texture_size(name):
     if name in ('T_Coinsmith','T_Highcourt','T_Lacquer','T_MechPlate','T_OpWeave','T_Whitewater'):return 4096
     return 2048
@@ -79,6 +114,7 @@ def portrait_spec(name):
     # The game samples fixed atlas cells. A correctly named file of the
     # wrong size or colour mode would crop or obscure icons.
     if name in NEW_OPERATORS:return 1120,1280,6
+    if name.startswith('Keel') and name[4:] in FIRST_WATCH:return 1344,1536,6
     if name in 'Vega Moss Lux Flint Nyx Sol Rook Iris'.split():return 672,768,6
     if name in 'Beryl Briar Cairn Echo Ferris Juno Kest Kora Lyra Orris Rill Suri Tern Vale'.split():return 1008,1152,6
     if name.startswith('Battalion'):return 576,576,6
@@ -87,6 +123,11 @@ def portrait_spec(name):
     if name.startswith('Tackle'):return 720,360,6
     if name.startswith('Inlay'):return 740,740,6
     if name.startswith('HuntCore'):return 768,576,6
+    if re.fullmatch('Pet(1[1-9]|20)',name):return 1536,1536,6
+    if name=='HighSeasMarks':return 1152,768,6
+    if name=='HighSeasGlyphs':return 2880,640,6
+    if name=='CrewWall':return 1920,1320,6
+    if name=='Frontier':return 1254,1254,2
     if name.startswith('Pet') or name in ('Focus7','Focus8','Furnaceback','Rayvolt'):return 768,768,6
     if name.startswith('GuardianHeart'):return 896,896,2
     if name in ('Departure2','Journeys','Vaults'):return 1024,1536,2
@@ -98,7 +139,7 @@ def portrait_spec(name):
     if re.fullmatch(r'Watch\d+',name):return 1280,800,6
     if name.startswith('Loom'):return (2022 if name=='Loom2' else 2021),778,2
     if name.startswith('Tandem'):return 1200,768,6
-    return dict(Festival=(1024,1024,6),EdgeArts=(1024,3072,6),CastActions=(1152,960,6),
+    return dict(Festival=(1024,1024,6),EdgeArts=(1024,3840,6),CastActions=(1152,960,6),
                 CallingMarks=(2304,1536,6),Trinkets=(2400,160,6),BenchExpansion=(2400,800,6),
                 Fittings=(2400,960,6),CallingGlyphs=(2880,2560,6),Splash=(1200,400,2)).get(name,(512,512,6))
 
@@ -181,6 +222,7 @@ def reel_file(path,size,op):
 def inspect(path,size,op,dependencies=None):
     if size<=0:problem('Empty '+path);return
     if path.endswith('.tri'):
+        if Path(path).stem.startswith(ESCORT_PREFIXES):return escort_file(path,size,op)
         found=False
         with op() as f:
             for k,row in enumerate(f,1):
@@ -215,9 +257,14 @@ def inspect(path,size,op,dependencies=None):
 
 # Deliberately independent of a source directory listing. The same catalog
 # checks loose trees, arbitrary source ZIPs and unpacked Windows manifests.
+FIRST_WATCH='Vega Moss Lux Flint Nyx Sol Rook Iris Tern Briar Lyra Beryl'.split()
+DECKHANDS='echo ferris kora vale juno cairn rill orris suri kest'.split()
+DECK_PIECES='thigh_l shin_l boot_l thigh_r shin_r boot_r'.split()
+KEEL_PARTS='body head upper_l lower_l hand_l upper_r lower_r hand_r panel_l panel_r device waist thigh_l shin_l boot_l thigh_r shin_r boot_r stand pin fitting'.split()
 NEW_OPERATORS = (
     'Ziva Garr Ione Hexa Omar Seya Nox Tycho Oona Brax Tala Orin Vexa Ulix Zeno '
-    'Amra Ivo Reko Opia Wren Neve Doro Suko Jada Voss Myra'
+    'Amra Ivo Reko Opia Wren Neve Doro Suko Jada Voss Myra '
+    'Aris Beck Ceto Dian Enzo Faye Goro Hali Ivar Lumi Pax Yara'
 ).split()
 RECEIVERS = (
     'abyssal analemma ananke barbel bellowsong bessemer briar calliope campana caroler '
@@ -226,22 +273,49 @@ RECEIVERS = (
     'mackerel meteora morel murex narwhal nautilus nebula nectar nightshade oarfish '
     'obelisk octave orison paddle petrel pipefish quench rattlepin remora riser scarab '
     'serpentis skate snappea sorrel striker sundew sundial swage timbrel tocsin trawler '
-    'tuyere whalefall wisteria'
+    'tuyere whalefall wisteria '
+    'gantline lanyard hawser marline rigger bowline splice ratline halyard carrick bower shackle '
+    'deadeye clipper bobstay flemish sailmaker rimeguard floe albedo moraine niveus icefall firn '
+    'nunatak glissade snowcap vitrice rookery facet driftglass halite skater whiteout'
 ).split()
 MOUNT_PARTS='action cam frame iron mag pawl_l pawl_r preview rotor trigger'.split()
 # One count per blueprint, matching the authored link table in ArmatureLayouts.inl.
 ARMATURE_LINKS = tuple(map(int,
     '579595797957' '222222222222' '333333333333' '567556755675'
     '333333333333' '222222222222' '444444444444' '666666666666'
-    '444444444444' '333333333333' '333333333333' '444444444444'))
+    '444444444444' '333333333333' '333333333333' '444444444444'
+    '333333333333' '555555555555' '333333333333' '555555555555' '444444444444' '333333333333'))
 HIGHCOURT_LINKS = (
     23,26,18,18,23,19,23,17,19,22,12,16,25,18,25,19,17,13,
     16,15,21,24,25,20,14,14,14,29,20,37,21,26,27,20,19,28)
-CUE_TOTAL = 2567
+CUE_TOTAL = 3240
+SHORE_PETS = 'nacre ora skip rasp chit flit pogo coil burr silt'.split()
+WILDLIFE = 'sailfish courier kingfisher'.split()
+FLEET = 'karst caldera citadel spire arch beacon zeppelin glider caravel cutter tug'.split()
+LAGOON = 'trade leeward atoll islet shell fan rush shingle star caisson fender bush'.split()
+
+def shoreline_bones(name):
+    yield from 'crest_l crest_r eye_l eye_r head hull jaw'.split()
+    if name in ('ora','coil'):
+        for tentacle in range(8):
+            for joint in range(3):yield f'cord{tentacle}_{joint}'
+        return
+    if name in ('nacre','skip','burr','chit','pogo'):
+        crab=name in ('chit','pogo')
+        for limb in ('arm','shin','sole'):
+            for number in range(6 if crab else 4):yield limb+str(number)
+        if crab:yield from 'claw_l0 claw_l1 claw_r0 claw_r1 palm_l palm_r'.split()
+        else:yield from ('pannier_l','pannier_r')
+    else:
+        yield from ('wing_l','wing_r')
+        if name=='flit':yield from ('plume_l','plume_r')
+    length=dict(nacre=1,skip=4,rasp=4,chit=0,flit=2,pogo=4,burr=5,silt=8)[name]
+    for n in range(length):yield 'tail'+str(n)
+
 SILENT_IDS = frozenset((204,435,518))  # Explicitly skipped by AudioFX.cpp.
-REELS = dict(power=23,pilot=48,gun=134,edge=24,pet=10,spell=8,path=69,foe=5,warden=54,
+REELS = dict(power=23,pilot=60,gun=168,edge=30,pet=20,spell=8,path=69,foe=15,warden=72,
              skill=414,form=138,echo=345)
-COUNTS = dict(Models=8747, Audio=CUE_TOTAL-len(SILENT_IDS), Portraits=507, Finish=126, Blender=201, Packed=1)
+COUNTS = dict(Models=10829, Audio=CUE_TOTAL-len(SILENT_IDS), Portraits=617, Finish=131, Blender=214, Packed=1)
 
 def read_layout(text):
     # Read the literal from a source ZIP without executing code from that ZIP.
@@ -289,6 +363,20 @@ LEGACY_SCENES = (
 
 
 def new_models():
+    for i in range(50):yield f'outlands_yard_{i:02d}'
+    for piece in ('foot','drum','cage','vane','finial'):yield 'docklight_'+piece
+    for i in range(12):
+        for part in KEEL_PARTS:yield f'keel{i:02}_{part}'
+    for name in DECKHANDS:
+        for piece in (*DECK_PIECES,'stand'):yield f'{name}_snd_{piece}'
+    for fish in WILDLIFE:
+        for part in ('','_port','_star','_stern'):yield 'pool_'+fish+part
+    for key in FLEET:yield 'fleet_'+key
+    for key in LAGOON:yield 'lagoon_'+key
+    for pet in SHORE_PETS:
+        yield 'bond_'+pet
+        for item in shoreline_bones(pet):
+            for suffix in ('','_lo'):yield f'shore_{pet}_{item}{suffix}'
     for name in NEW_OPERATORS:
         stem=name.lower()
         yield stem
@@ -312,6 +400,22 @@ def new_models():
 
 
 def additional_sources():
+    yield 'Art/CrewWall.ps1'
+    for key in ('Founders.py','Keelworks.py','Keelworks.blend'):yield 'Art/'+key
+    for key in ('Deckhands.py','DeckhandsStudio.py','DeckhandsAudit.py','Deckhands.blend'):yield 'Art/'+key
+    for name in FIRST_WATCH:yield 'Content/Portraits/Keel'+name+'.png'
+    yield 'Content/Portraits/CrewWall.png'
+    for name in ('ArmatureTide','ArsenalTide','HighSeas','Lagoon','Operators60','ShorePets','Fairwind','BreakshoreCrest','Tidepool','Docklight','OutlandsYard'):
+        yield f'Art/{name}.blend'
+        yield f'Art/{name}.py'
+    for key in ('Lagoon','LifelineWear','Fairwind','Spindrift','Mainsail'):yield f'Content/Finish/M_{key}.uasset'
+    for name in ('LagoonMaterial CoastalGraph SpindriftMaterial MainsailMaterial CheckFinish FairwindMaterial LifelineBatch Operators60Foundry Operators60Motion Operators60Sounds '
+                 'ShoreVoices ShoreStudio BakeShore BreakshoreCrestStudio FarVoices HighSeasCatalog HighSeasForge HighSeasSigns '
+                 'HighSeasSounds HighSeasStudio ArsenalTideFit BreakshorePlate BreakshorePlateSound').split():
+        yield 'Art/'+name+'.py'
+    yield 'Art/ShorePoses.z'
+    for key in ('Frontier','HighSeasGlyphs','HighSeasMarks'):yield f'Content/Portraits/{key}.png'
+    for i in range(11,21):yield f'Content/Portraits/Pet{i}.png'
     yield 'Art/Skystep.py'
     yield PACKED
     yield SPLASH
@@ -379,7 +483,7 @@ def highwater(layout=None):
     yield 'Content/Finish/M_Counterpoint.uasset'
     for key in ('CallingMarks','CallingGlyphs','CastActions'):
         yield f'Content/Portraits/{key}.png'
-    # Only the first 23 classes use disk films. The other 3,139 actions
+    # Only the first 23 classes use disk films. The other 4,171 actions
     # are generated by VocationCinema.cpp in Unreal and the browser.
     for kind,count in (current_layout() if layout is None else layout).items():
         digits=3 if kind in ('skill','form','echo') else 2
@@ -416,17 +520,17 @@ def highwater(layout=None):
     yield 'Art/FieldSuit.blend'
     yield 'Art/FieldSuitCycle.z'
     for part in 'hips spine chest neck upper fore palm thigh calf foot digit tip stage'.split():yield f'Content/Models/suit_{part}.tri'
-    for i in range(48):yield f'Content/Models/suit_pilot_{i:02d}.tri'
-    for i in range(256):yield f'Content/Models/suit_gear_{i:03d}.tri'
+    for i in range(60):yield f'Content/Models/suit_pilot_{i:02d}.tri'
+    for i in range(320):yield f'Content/Models/suit_gear_{i:03d}.tri'
     for part in 'catch foot fork head'.split():yield f'Content/Models/springworks_jack_{part}.tri'
     for part in 'bell foot tongue yoke'.split():yield f'Content/Models/springworks_bell_{part}.tri'
     for part in 'bow cap flywheel foot'.split():yield f'Content/Models/springworks_reel_{part}.tri'
     for part in 'caliper crown dial lantern lens nave pendulum piston port portpin seal shank shoe starboard starpin stay thigh visor'.split():yield f'Content/Models/marshal_{part}.tri'
     for part in 'anchor bead bill buckle cab caudal chain comb crop derrick drum face flight fly foot guard hock jaw keel plume pulley ring rod roller rope rudder sail seed shuttle spine torch trace track upper vent'.split():yield f'Content/Models/lastwatch_{part}.tri'
 
-    for i in range(96):yield f'Content/Models/calling{i:02d}.tri'
+    for i in range(120):yield f'Content/Models/calling{i:02d}.tri'
     for i in range(1,4):yield f'Content/Models/calling_crest{i}.tri'
-    for i in range(288):yield f'Content/Models/glyph_{i:02d}.tri'
+    for i in range(360):yield f'Content/Models/glyph_{i:02d}.tri'
     for i in range(18):yield f'Content/Models/glyph_r{i:02d}.tri'
     for role,links in enumerate((7,7,7,5,17,8,9,9)):
         for index in range(links):
@@ -510,7 +614,7 @@ def highwater(layout=None):
     for name in 'gannet killick snowline thresher fulmar catspaw polestar cutwater helmsman shearwater'.split():
         for part in 'action cam frame iron mag pawl_l pawl_r preview rotor trigger'.split():
             yield f'Content/Models/{name}_{part}.tri'
-    for i in range(288):yield f'Content/Portraits/Tackle{i:02d}.png'
+    for i in range(360):yield f'Content/Portraits/Tackle{i:02d}.png'
     for i in range(36):yield f'Content/Models/tackle{i:02d}.tri'
     for name in ('fist','cuff'):
         for variant in ('','_1','_2','_3'):yield f'Content/Models/tackle_{name}{variant}.tri'
@@ -1321,12 +1425,23 @@ def verify_catalogs(source,layout):
 
     audio=re.sub(r'\s+','',tables['AudioFX.cpp'])
     bank=re.sub(r'\s+','',tables['AcousticBank.h'])
-    require('HighcourtFirst=2423;' in bank and 'Total=HighcourtFirst+36*4;' in bank
-            and 2423+36*4==CUE_TOTAL and 'SoundCount=FluxAcoustic::Total,Rate=48000;' in audio
+    require('HighcourtFirst=2423;' in bank and 'Total=ShoreChainFirst+72*2;' in bank
+            and 'ShoreChainFirst=ShoreCallingFirst+24*4;' in bank and 'ShoreCallingFirst=3000' in bank
+            and 3000+24*4+72*2==CUE_TOTAL and 'SoundCount=FluxAcoustic::Total,Rate=48000;' in audio
             and 'TEXT("%02d.pcm")' in audio,'Audio bank, sample rate or path differs from PCM inventory')
     require('if(Id<0||Id>=SoundCount'+''.join(f'||Id=={i}' for i in sorted(SILENT_IDS))+')returnnullptr;' in audio,
             'Reserved sound IDs differ from the audio loader')
     indexed=lambda name:[(int(i),key) for i,key in re.findall(r'// (\d+) (\w+)',tables[name])]
+    keels=re.findall(r'TEXT\("([^"]+)"\)',tables['KeelModels.inl'])
+    require(keels==[f'keel{i:02}_{piece}' for i in range(12) for piece in KEEL_PARTS],'First Watch model binding')
+    boots=re.findall(r'TEXT\("([^"]+)"\)',tables['DeckhandsTrim.inl'])
+    require(boots==[f'{name}_snd_{piece}' for name in DECKHANDS for piece in DECK_PIECES]+
+            [f'{name}_snd_stand' for name in DECKHANDS],'Deckhands model binding')
+    require('#include "DeckhandsSoles.inl"' in tables['Deckhands.h'] and
+            '#include "DeckhandsTrim.inl"' in tables['AfterimageRig.cpp'] and
+            'Deckhands::Stage(' in tables['AfterimageRig.cpp'],'Deckhands stage or foot support binding')
+    require(re.findall(r'// (\w+)\n',tables['KeelMotion.inl'].replace('\r',''))[-12:]==FIRST_WATCH,'First Watch motion order')
+    require(re.findall(r'TEXT\("Keel(\w+)\.png"\)',tables['CrewPanel.cpp'])==FIRST_WATCH,'First Watch portraits')
     require(indexed('OperatorData.inl')==list(enumerate(NEW_OPERATORS,22)),'Operator ID or model order mismatch')
     keys=re.findall(r'TEXT\("([^"]+)"\)',tables['OperatorModels.inl'])
     require(len(keys)==len(NEW_OPERATORS)*21==len(set(keys)),'Operator model count mismatch')
@@ -1339,18 +1454,19 @@ def verify_catalogs(source,layout):
         require(f'Content/Models/{key}.tri' in source,'Missing operator model '+key)
 
     assets=re.findall(r'TEXT\("([^"]+)"\)',tables['ArmatureAssets.inl'])
-    require(assets==[f'armature{i}' for i in range(144,288)],'Melee display index mismatch')
+    require(assets==[f'armature{i}' for i in range(144,360)],'Melee display index mismatch')
     links=[(int(i),int(body.split(',')[-2])) for body,i in
            re.findall(r'\{([^{}]+)\}, // (\d+) ',tables['ArmatureLayouts.inl'])]
     require(links==list(enumerate(ARMATURE_LINKS,144)),'Melee articulation index mismatch')
     mounts=indexed('ArsenalRegister.inl')
-    require([i for i,_ in mounts]==list(range(67,134)) and {k.lower() for _,k in mounts}==set(RECEIVERS),
-            'Receiver register differs from the 67 new rigs')
+    require([i for i,_ in mounts]==list(range(67,168)) and {k.lower() for _,k in mounts}==set(RECEIVERS),
+            'Receiver register differs from the 101 new rigs')
     weapons=re.findall(r'^\{TEXT\("([^"]+)"\), (\d+),',tables['ArsenalCatalog.inl'],re.M)
     uses=Counter(int(i) for _,i in weapons)
-    require(len(weapons)==560 and set(uses)==set(range(67,134)) and set(uses.values())=={8,9},
-            'New gun blueprints do not cover the 67 receiver rigs')
-    require(all((name,str(i)) in weapons for i,name in mounts),'Receiver and its base blueprint disagree')
+    require(len(weapons)==840 and set(uses)==set(range(67,168)) and set(uses.values())=={8,9},
+            'New gun blueprints do not cover the 101 receiver rigs')
+    display_names={150:'Jackstay',151:'Rimewing'}
+    require(all((display_names.get(i,name),str(i)) in weapons for i,name in mounts),'Receiver and its base blueprint disagree')
 
     court=tables['HighcourtArt.inl']
     for key in court_counts(court):
@@ -1359,12 +1475,22 @@ def verify_catalogs(source,layout):
     ids=re.findall(r'^\s*\{(\d+),\d+,\d+,\d+,.*?,Joint\d+\},',court,re.M)
     rows=[line.split('\t')[:2] for line in tables['HighcourtArt.tsv'].splitlines() if line.strip()]
     require(len(rows)==36 and rows==[[i,key] for i,key in zip(ids,names)],'Highcourt boss/rig order mismatch')
-    classes=re.search(r'enum EKind:int\s*\{(.*?),Count\s*\}',tables['VocationRules.h'],re.S)
+    for name in SHORE_PETS:
+        found=re.findall(r'"shore_'+name+r'_(\w+)"',tables['ShorePetShapes.inl'])
+        require(sorted(found)==sorted(shoreline_bones(name)),'Shore rig mismatch '+name)
+    require(all('TEXT("'+k+'")' in tables['LagoonKit.cpp'] for k in LAGOON),'Lagoon kit mismatch')
+    require(all('TEXT("'+k+'")' in tables['Fairwind.cpp'] for k in FLEET),'Fairwind Fleet mismatch')
+    require(all('TEXT("'+k+'")' in tables['ChannelLife.cpp'] for k in WILDLIFE),'Channel wildlife binding mismatch')
+    require(all('M_Fairwind.M_Fairwind' in tables[c] for c in ('ChannelLife.cpp','Fairwind.cpp')),'Missing Fairwind material')
+    for owner,seas in (('VocationRules.h','VocationSeasClasses.inl'),('SignatureMoments.h','VocationSeasMoments.inl')):
+        text=re.sub(r'//[^\n]*','',tables[seas])
+        tables[owner]=tables[owner].replace('#include "'+seas+'"',text)
+    classes=re.search(r'enum EKind:int\s*\{(.*?),\s*Count\s*\}',tables['VocationRules.h'],re.S)
     roles=[s.strip() for s in classes[1].split(',')] if classes else []
     cues=re.findall(r'\{FluxClasses::(\w+),(\d+),"',tables['SignatureMoments.h'])
-    require(len(roles)==96 and [k for k,_ in cues]==roles and all(f=='45' for _,f in cues[23:]),
-            'Live and recorded signature previews differ from the 96 class IDs')
-    for name,ids in zip(ATLASES,(roles,[f'power-{i:02d}' for i in range(288)],[f'action-{i:02d}' for i in range(1,25)])):
+    require(len(roles)==120 and [k for k,_ in cues]==roles and all(f=='45' for _,f in cues[23:]),
+            'Live and recorded signature previews differ from the 120 class IDs')
+    for name,ids in zip(ATLASES,(roles[:96],[f'power-{i:02d}' for i in range(288)],[f'action-{i:02d}' for i in range(1,25)])):
         svg=tables[name+'.svg']
         w,h,_=portrait_spec(name)
         require(f'width="{w}" height="{h}"' in svg[:256] and

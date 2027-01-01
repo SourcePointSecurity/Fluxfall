@@ -1,4 +1,4 @@
-"""Assemble and verify ArsenalWorks.blend from the same native joints and cuts."""
+"""Assemble and verify ArsenalWorks.blend and the --tide book ArsenalTide.blend."""
 from pathlib import Path
 import sys
 sys.dont_write_bytecode=True
@@ -11,10 +11,12 @@ from ArsenalForge import SLOTS,build,library,PALETTE,TRI
 from ArsenalLedger import short
 ROOT=HERE.parent
 QA=ROOT/'Saved'/'AtelierChecks' if (ROOT/'Flux.uproject').is_file() else ROOT/'QA'/'Study'
-FILE=HERE/'ArsenalWorks.blend'
+TIDE='--tide' in sys.argv
+FILE=HERE/('ArsenalTide.blend' if TIDE else 'ArsenalWorks.blend')
+EDITION=range(67,len(FAMILIES)) if TIDE else range(67)
 JOINTS=('receiver','mag','action','rotor','pawl_l','pawl_r','trigger','cam')
 DATA,FRAMES,FPS=craft.read_motion(QA/'AtelierPoses.bin',0x41524D53)
-assert DATA.shape==(67,241,8,9) and FPS==60
+assert DATA.shape==(len(FAMILIES),241,8,9) and FPS==60
 
 def studio(i,scene):
     spec,body,trim,glow,_=build(i)
@@ -65,8 +67,9 @@ def studio(i,scene):
 
 def check(which):
     tested=faces=0;worst=0
-    assert len(bpy.data.scenes)==67
-    for die in craft.DIES[:5]:
+    assert len(bpy.data.scenes)==len(EDITION)
+    assert {s['Index'] for s in bpy.data.scenes}==set(EDITION)
+    for die in (craft.DIES[5:7] if TIDE else craft.DIES[:5]):
         image=bpy.data.images.get(f'T_Atelier_{die}.tga')
         assert image and image.packed_file and tuple(image.size)==(2048,2048),die
     for scene in bpy.data.scenes:
@@ -93,7 +96,7 @@ def check(which):
     print('PASS',len(which),'scenes',faces,'triangles',tested,'transforms. Peak drift',worst,'cm.',flush=True)
 def main():
     args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-    which=[int(n) for n in args if n.isdigit()] or list(range(67))
+    which=[int(n) for n in args if n.isdigit()] or list(EDITION)
     if '--check' in args:
         check(which);return
     if '--existing' not in args:
@@ -102,7 +105,7 @@ def main():
         for j,i in enumerate(which):
             studio(i,bpy.context.scene if not j else bpy.data.scenes.new(NAMES[i]))
         if '--quick' not in args:
-            assert len(which)==67
+            assert set(which)==set(EDITION)
             bpy.ops.wm.save_as_mainfile(filepath=str(FILE),compress=True)
     if '--render' in args:
         for s in bpy.data.scenes:

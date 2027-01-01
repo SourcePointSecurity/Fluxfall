@@ -4,7 +4,12 @@
 namespace FluxAcoustic
 {
  constexpr int OperatorFirst=1726,CallingFirst=1804,AtelierFirst=2096,RainFirst=2412,HighcourtFirst=2423;
- constexpr int Total=HighcourtFirst+36*4;
+ constexpr int ShoreArmsFirst=2600,WeatherFirst=2750,ShorePetFirst=2774,ShoreBladeFirst=2814,ShoreOperatorFirst=2900;
+ constexpr int ShoreCallingFirst=3000,ShoreChainFirst=ShoreCallingFirst+24*4;
+ constexpr int Total=ShoreChainFirst+72*2;
+ static_assert(ShoreOperatorFirst+12*3<=ShoreCallingFirst&&Total==3240);
+ static_assert(HighcourtFirst+36*4<=ShoreArmsFirst&&ShoreArmsFirst+34*4<=WeatherFirst&&
+   WeatherFirst+24==ShorePetFirst&&ShorePetFirst+10*4==ShoreBladeFirst&&ShoreBladeFirst+60<=ShoreOperatorFirst);
  constexpr int PartnerFirst=1660,MechFirst=1680,CapeFirst=1710;
  constexpr int CrownFirst=1612,RuneFirst=1636;
  constexpr int LegacyFirst=1540,MantleFirst=1552,SaltFirst=1568,VerseFirst=1584,FieldFirst=1600;

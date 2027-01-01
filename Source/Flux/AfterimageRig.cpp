@@ -1,12 +1,30 @@
 #include "AfterimageRig.h"
+#include "Deckhands.h"
 #include "OperatorModels.h"
 #include "Field.h"
+#include "Misc/CommandLine.h"
 #include "ProceduralMeshComponent.h"
 
 void FluxLoadMesh(UProceduralMeshComponent* Mesh,FString Name);
 
+namespace Deckhands
+{
+#include "DeckhandsTrim.inl"
+static_assert(UE_ARRAY_COUNT(Trim)==Count&&UE_ARRAY_COUNT(Trim[0])==6&&UE_ARRAY_COUNT(Stands)==Count);
+static bool Enabled(int32 Pilot)
+{
+    static const bool Legacy=FParse::Param(FCommandLine::Get(),TEXT("ClassicDeckhands"))||FStudioPortrait::Classic();
+    return Accept(Pilot)&&!Legacy;
+}
+}
+
 namespace Afterimage
 {
+bool Keel(int32 Pilot)
+{
+    static const bool Legacy=FParse::Param(FCommandLine::Get(),TEXT("ClassicKeels"))||FStudioPortrait::Classic();
+    return !Legacy&&OperatorModels::FirstWatch(Pilot);
+}
 namespace Animation
 {
 struct FJointKey
@@ -35,6 +53,28 @@ static_assert(UE_ARRAY_COUNT(FoundryClips)==2 && UE_ARRAY_COUNT(FoundryClips[0])
 static_assert(UE_ARRAY_COUNT(SolMesh0)==JointCount && UE_ARRAY_COUNT(SolMesh1)==JointCount);
 static_assert(UE_ARRAY_COUNT(SolClips)==2 && UE_ARRAY_COUNT(SolClips[0])==3);
 static_assert(UE_ARRAY_COUNT(Parents)==JointCount && UE_ARRAY_COUNT(Mesh0)==JointCount && UE_ARRAY_COUNT(Mesh1)==JointCount);
+static_assert(UE_ARRAY_COUNT(Clips)==2 && UE_ARRAY_COUNT(Clips[0])==3 && Deckhands::Joints==int(JointCount));
+
+// Resolve only the five authored, two-pilot Blender libraries here. Their
+// original field and reel sampling path below stays independent of staging.
+static double ShowDeckhands(int32 Pilot,double Inspect,double Zoom,FTransform* Out,double& Floor)
+{
+    static constexpr const FClip* Library[]={Clips[0],Clips[1],SolClips[0],SolClips[1],
+        FoundryClips[0],FoundryClips[1],FoxbellClips[0],FoxbellClips[1],SunprintClips[0],SunprintClips[1]};
+    static_assert(UE_ARRAY_COUNT(Library)==Deckhands::Count);
+    const auto Preview=Deckhands::Stage(Pilot,Inspect,Inspect,Zoom,Library[Pilot-Deckhands::First],Parents);
+    for(int32 J=0;J<JointCount;++J)
+    {
+        const auto& Link=Preview.Rig.Local[J];
+        const auto& P=Link.At;
+        const auto& R=Link.Rot;
+        const FTransform Local(FQuat(R.X,R.Y,R.Z,R.W).GetNormalized(),FVector(P.X,P.Y,P.Z));
+        Out[J]=Link.Parent<0?Local:Local*Out[Link.Parent];
+    }
+    for(int32 J=Head;J<JointCount;++J)Out[J]=Out[J].GetRelativeTransform(Out[Body]);
+    Floor=Preview.Floor;
+    return Preview.Act;
+}
 }
 const TCHAR* Mesh(int32 Pilot,int32 Joint)
 {
@@ -84,12 +124,13 @@ void FPresentation::Hide()
 void FPresentation::Update(AField& F,int32 Pilot,TWeakObjectPtr<UProceduralMeshComponent>& Drive,int32& Mechanism)
 {
     if(!Available(Pilot)){Hide();return;}
-    const bool Figure=OperatorModels::Has(Pilot)&&!F.Deck.Fitting;
+    const bool Deckhand=Deckhands::Enabled(Pilot)&&!F.Deck.Fitting;
+    const bool Figure=Deckhand||(OperatorModels::Has(Pilot)&&!F.Deck.Fitting);
     const bool Changed=Pilot!=Last||Figure!=Whole;
     Whole=Figure;
     if(Changed&&!Figure)for(int32 K=Waist+1;K<=JointCount;++K)if(auto* Previous=Part[K].Get())Previous->SetVisibility(false);
     FTransform Sockets[JointCount];
-    Pose(Pilot,EMove::Deck,F.Tune[6]>.5f?F.Clock:0.f,Sockets);
+    if(!Whole)Pose(Pilot,EMove::Deck,F.Tune[6]>.5f?F.Clock:0.f,Sockets);
     // Body is the display receiver. The original deck drive carries the
     // articulated head and returns to Lyra or Beryl when browsing back.
     StandOffset=Performance=0.;
@@ -99,7 +140,8 @@ void FPresentation::Update(AField& F,int32 Pilot,TWeakObjectPtr<UProceduralMeshC
         if(Changed)Opened=F.Clock;
         const float T=F.Tune[6]>.5f?F.Clock:0.f;
         double Sole=0.;
-        Performance=OperatorModels::Performance(Pilot,T,T-Opened,F.Deck.Study.Zoom,Sockets,Sole);
+        Performance=Deckhand?Animation::ShowDeckhands(Pilot,FMath::Max(0.f,T-Opened),F.Deck.Study.Zoom,Sockets,Sole):
+            OperatorModels::Performance(Pilot,T,T-Opened,F.Deck.Study.Zoom,Sockets,Sole);
         StageRoot=Sockets[Body];
         StandOffset=Sole+49.;
     }
@@ -123,7 +165,12 @@ void FPresentation::Update(AField& F,int32 Pilot,TWeakObjectPtr<UProceduralMeshC
         {
             static const TCHAR* const Stand[]={TEXT("echo_stand"),TEXT("ferris_stand"),TEXT("kora_stand"),TEXT("vale_stand"),TEXT("juno_stand"),TEXT("cairn_stand"),TEXT("rill_stand"),TEXT("orris_stand"),TEXT("suri_stand"),TEXT("kest_stand")};
             static_assert(UE_ARRAY_COUNT(Stand)==10);
-            const TCHAR* Name=J==JointCount?OperatorModels::Key(Pilot,18):J==Waist&&!Whole?(OperatorModels::Has(Pilot)?OperatorModels::Key(Pilot,18):Stand[Pilot-12]):Mesh(Pilot,J);
+            const TCHAR* Name=nullptr;
+            if(Deckhand&&J>=ThighL)
+                Name=J==JointCount?Deckhands::Stands[Pilot-Deckhands::First]:Deckhands::Trim[Pilot-Deckhands::First][J-ThighL];
+            else if(J==JointCount||(J==Waist&&!Whole))
+                Name=OperatorModels::Has(Pilot)?OperatorModels::Key(Pilot,18):Stand[Pilot-12];
+            else Name=Mesh(Pilot,J);
             FluxLoadMesh(C,Name);
         }
         if(!C->IsVisible())C->SetVisibility(true);

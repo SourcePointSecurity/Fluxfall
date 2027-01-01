@@ -81,12 +81,39 @@ def check_health(image, unit, name):
         require(pixels[:np.flatnonzero(pixels)[-1]+1].all(), "fragmented or shifted bar")
         return pixels.sum()/unit
     countdown = length(-84, 3, GOLD)
-    health = length(-77, 5, ICE)
+    # CombatGauges::Vitals changes the HP bar at 32%. The same colour
+    # paints the exclamation mark for critical health. The held loss is
+    # amber, independent of the separate blue shield and its absorbed trace.
+    emergency, loss = (255,144,118), (255,215,142)
+    barrier, absorbed = (144,209,255), (216,245,255)
+    health = length(-77, 5, emergency if name == "Guard" else ICE)
+    shield = length(-71, 3, barrier)
+
+    def tail(y, height, tone, start):
+        bar = region(image, unit, 48, floor+y, 274, height)
+        pixels = np.flatnonzero(ink(bar, tone).mean(axis=0) > .55)
+        if not len(pixels):
+            return 0
+        require(abs(pixels[0]/unit-start) <= .81 and pixels[-1]-pixels[0]+1 == len(pixels),
+                "missing or disjoint damage trace")
+        return len(pixels)/unit
+
+    lost = tail(-77, 5, loss, health)
+    blocked = tail(-71, 3, absorbed, shield)
+    alert = ink(region(image, unit, 36, floor-100, 4, 12), emergency).mean()
+    dot = ink(region(image, unit, 36, floor-85, 4, 4), PAPER).mean()
     if name == "Guard":
         require(211 <= countdown <= 244, f"escape countdown length {countdown:.1f}")
-        require(1 <= health <= 4.5, "surviving HP sliver missing")
+        require(1.8 <= health <= 3.6 and alert >= .85 and dot >= .8, "critical HP or warning mark missing")
+        require(213 <= lost <= 218 and shield == blocked == 0, "incorrect protected damage trace")
     else:
-        require(countdown == 0 and 243 <= health <= 250, "unexpected health loss or countdown")
+        require(countdown == 0 and 245 <= health <= 249 and alert < .1 and dot < .1,
+                "unexpected health loss, critical warning or countdown")
+        if name == "Shield":
+            require(43 <= shield <= 46 and 22 <= blocked <= 25 and not lost,
+                    "incorrect shield absorption or HP loss")
+        else:
+            require(25 <= lost <= 29 and shield == blocked == 0, "incorrect projectile damage trace")
 
 
 def check_card(image, unit):
@@ -149,11 +176,41 @@ def verify(directory):
     print(f"ImpactCue PASS {w}x{h} right=bolt left=shield above=boss countdown=1 retry=1")
 
 
+def challenge(directory):
+    """Probe the health readings in memory without changing the originals."""
+    cases = {
+        "Guard": [(-100, 4, 12, 36), (-85, 4, 4, 36), (-77, 4, 5, 48),
+                  (-77, 65, 5, 90), (-84, 150, 3, 48)],
+        "Shield": [(-77, 26, 5, 48), (-71, 13, 3, 48), (-71, 15, 3, 95)],
+        "Bolt": [(-77, 6, 5, 48), (-77, 16, 5, 296)]
+    }
+    total = 0
+    for name, losses in cases.items():
+        with Image.open(directory / f"Impact{name}.png") as im:
+            rgb = np.asarray(im)[:, :, :3]
+            unit = min(im.width/1280, im.height/720)
+            check_health(rgb, unit, name)
+            for y, w, h, x in losses:
+                pixels = rgb.copy()
+                region(pixels, unit, x, im.height/unit+y, w, h)[:] = 0
+                try:
+                    check_health(pixels, unit, name)
+                except ValueError:
+                    total += 1
+                    continue
+                raise ValueError(f"accepted missing {name} indicator at {x}, {y}")
+    print(f"ImpactCue PASS rejected all {total} missing indicators")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("screenshots", type=Path, nargs="+")
-    for folder in parser.parse_args().screenshots:
+    parser.add_argument("--challenge", action="store_true", help="Reject obscured HP, shield and protection cues")
+    args = parser.parse_args()
+    for folder in args.screenshots:
         try:
             verify(folder)
+            if args.challenge:
+                challenge(folder)
         except ValueError as exc:
             parser.exit(1, f"ImpactCue FAIL {exc}\n")

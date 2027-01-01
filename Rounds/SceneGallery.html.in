@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Field gallery · Fluxfall %%VERSION%% Highwater</title>
+<title>Field gallery · Fluxfall %%VERSION%% Far Shore</title>
 <style>
 :root {
  --paper:#eff7ff;--sub:#a6becd;--ocean:#081521;--surface:#0f2232;--line:#254053;
@@ -39,12 +39,27 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .nav{gap:24px;font-size:14px}
 .nav a{color:#c6d9e5}
 .nav a:hover{color:var(--mint)}
+.bindings{position:relative}
+.bindings summary{cursor:pointer;color:var(--mint);font-weight:700;list-style:none;display:flex;gap:6px;align-items:center;min-height:34px}
+.bindings summary::-webkit-details-marker{display:none}
+.bindings summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.bindings[open] summary{color:var(--gold)}
+.help{position:absolute;z-index:5;top:calc(100% + 8px);right:0;background:#102536;color:var(--paper);box-shadow:0 16px 40px #010914a6;
+ border:1px solid #48677a;border-radius:7px;width:min(415px,92vw);max-height:calc(100dvh - 96px);overflow:auto;padding:15px;font-size:14px}
+.help table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.help th{color:var(--mint);font-weight:650}
+.help th,.help td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.help td:last-child{font-family:var(--clock);color:#f8d79d}
+.help p{margin:10px 3px 2px;color:#c3d5e2;font-size:13px}
+.help .row{margin-bottom:5px}
+#dismiss{font-size:13px;color:var(--mint);padding:5px}
 main{padding:23px 0 18px}
 h1{letter-spacing:-.045em;font-size:clamp(29px,2.75vw,43px);font-weight:730;line-height:1.1}
 .mast{gap:18px}
 .editions{display:inline-flex;gap:4px;align-items:center;background:#06131e;border:1px solid var(--line);padding:4px;border-radius:7px}
 .editions button{color:var(--sub);font-size:14px;font-weight:670;min-height:35px;padding:7px 13px;border-radius:4px;white-space:nowrap}
 .editions button[aria-pressed=true]{background:#174348;color:#96ffec;box-shadow:inset 0 0 0 1px #2a6664}
+.editions button[data-release=highwater][aria-pressed=true]{background:#1f3858;color:#c8dfff;box-shadow:inset 0 0 0 1px #4a6c90}
 .editions button[data-release=eclipse][aria-pressed=true]{background:#403526;color:var(--gold);box-shadow:inset 0 0 0 1px #826448}
 .editions button:hover,.tab:hover,.controls button:hover:not(:disabled){color:white;background:#203749}
 .find{width:var(--rail);background:#081722;display:flex;align-items:center;gap:8px;color:var(--sub);padding:0 10px 0 13px;height:45px;border:1px solid #355265;border-radius:6px}
@@ -62,6 +77,7 @@ kbd{display:inline-block;font:13px var(--clock);border:1px solid #3c586b;backgro
 .grid{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:clamp(14px,1.5vw,26px)}
 .card,.panel{min-width:0;border-radius:8px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 29px #030e1721}
 #expand{display:block;background:#050d14;width:100%;aspect-ratio:16/9;position:relative;cursor:zoom-in}
+#expand,.zoomView:not(.actual) button{touch-action:pan-y pinch-zoom}
 #expand:focus-visible{outline-offset:-4px}
 #main{display:block;width:100%;position:absolute;inset:0;height:100%;object-fit:contain}
 #enlarge{position:absolute;right:11px;bottom:11px;background:#051522e6;border-radius:5px;padding:9px;color:white;border:1px solid #a6becd8a}
@@ -71,6 +87,10 @@ figcaption{padding:18px 22px 19px;border-top:1px solid var(--line)}
 .meta{gap:10px}
 .meta small,.footnote{color:var(--sub);font-size:13px}
 .meta small{font:12px var(--clock)}
+.sceneLinks{gap:8px 16px;font-size:13px}
+.sceneLinks a{color:#c9dfea}
+.sceneLinks #compare{color:var(--gold)}
+.sceneLinks a:hover{color:white}
 .caption{gap:16px;margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 h2{font-size:clamp(22px,1.9vw,32px);line-height:1.19;letter-spacing:-.027em;overflow-wrap:anywhere}
 #detail{color:#c3d5e2;margin-top:6px;max-width:76ch;font-size:clamp(14px,1.07vw,16px);line-height:1.5}
@@ -80,6 +100,12 @@ h2{font-size:clamp(22px,1.9vw,32px);line-height:1.19;letter-spacing:-.027em;over
 #action[data-film=true]{background:var(--gold);color:#231a0d}
 #action[data-film=true]:hover{background:#ffe0a8}
 #guide{font-size:13px;color:#d1e4ef}
+.keyline{font-size:13px;line-height:1.45;color:#bdd3de;gap:6px 16px;margin-top:14px}
+.keyline span{display:inline-flex;align-items:center;gap:6px}
+.keyline button{font-size:13px;color:var(--mint);font-weight:650;padding:5px 0}
+.keyline button:hover{text-decoration:underline}
+.keyline kbd{font-size:12px;padding:2px 5px}
+.keyline .device{color:var(--gold);font-weight:650}
 .panel{display:flex;flex-direction:column}
 .panelhead{padding:12px 13px 12px 17px;gap:4px;border-bottom:1px solid var(--line)}
 .panelhead .eyebrow{color:var(--sub);font-size:11px}
@@ -103,10 +129,12 @@ h2{font-size:clamp(22px,1.9vw,32px);line-height:1.19;letter-spacing:-.027em;over
 #empty p{margin-top:8px;color:#bdcdd7}
 .reels{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-top:20px;padding:17px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .reels h2{font-size:17px;font-weight:670;letter-spacing:-.01em}
+.reels+.reels{margin-top:0}
 .reels .eyebrow{color:var(--gold);margin-bottom:4px}
 .reels nav{gap:6px}
 .reels a{padding:9px 12px;border-radius:5px;border:1px solid #30475a;color:#d8e3ee;font-size:13px;display:inline-flex;align-items:center;min-height:39px;gap:7px}
-.reels a:hover,.reels a[aria-current=true]{text-decoration:none;border-color:#eeb858;color:#ffe5bb;background:#27281f}
+.reels a:hover,.reels a[aria-current=true],.reels a:focus{text-decoration:none;border-color:#eeb858;color:#ffe5bb;background:#27281f}
+.reels a:focus{outline:2px solid var(--gold);outline-offset:2px}
 .reels i,.play{display:inline-block;border:5px solid transparent;border-left:8px solid var(--gold);border-right:none}
 .play{border-left-color:currentColor}
 footer{padding:0 0 24px;color:var(--sub);font-size:13px}
@@ -127,18 +155,34 @@ body:has(dialog[open]){overflow:hidden}
 .zoomView img{display:block;margin:auto;height:100%;width:100%;object-fit:contain}
 .zoomView.actual button{position:relative;margin:auto;width:max-content;height:max-content;cursor:zoom-out}
 .zoomView.actual img{width:auto;height:auto;max-width:none}
+#zoomHint{font-size:13px;color:#caddea}
 #zoomTarget:focus-visible{outline-offset:-3px}
 #zoomTarget:focus:not(:focus-visible){outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%);white-space:nowrap}
-@media(max-width:1140px){
+@media(max-width:1250px){
  .tab{padding-inline:11px}
  #filters{gap:4px}
  #filters .tab:not(:first-child) .count{display:none}
+}
+@media(max-width:1090px){
  .caption{gap:12px}
  .destination{flex-direction:row;flex-wrap:wrap;gap:16px}
  .caption{grid-template-columns:1fr}
  figcaption{padding:14px 17px 16px}
  .find{width:246px}
+}
+@media(min-width:921px) and (max-height:1000px){
+ :root{--frame:min(1536px,94vw,max(950px,calc((100dvh - 304px)*16/9 + var(--rail) + 1.5vw)))}
+ .top>.shell{min-height:44px;padding:4px 0}
+ main{padding-top:10px}
+ h1{font-size:30px}
+ #filters{margin:8px 0 10px}
+ .tab{min-height:32px;padding:5px 9px}
+ figcaption{padding:11px 16px 14px}
+ h2{font-size:22px}
+ #detail{margin-top:4px;font-size:14px}
+ .caption{gap:10px}
+ .keyline{margin-top:7px}
 }
 @media(max-width:920px){
  .grid{grid-template-columns:1fr}
@@ -157,13 +201,18 @@ body:has(dialog[open]){overflow:hidden}
  .reels{margin-top:15px}
  .reels h2{font-size:17px}
 }
+@media(max-width:815px){
+ .searchRow,.mast{width:100%;justify-content:space-between}
+ .find{width:100%;height:41px}
+}
 @media(max-width:730px){
  .top>.shell{gap:11px}
  .wordmark{font-size:17px}
  .mark{transform:skew(-19deg) scale(.85);margin-left:1px}
  .nav{font-size:13px;gap:14px}
- .searchRow,.mast{width:100%;justify-content:space-between}
- .find{width:100%;height:41px}
+ .top>.shell{position:relative}
+ .bindings{position:static}
+ .help{top:100%;right:0}
  .tile{gap:8px;padding:5px}
  .tile strong{font-size:13px}
  .tile small{font-size:11px}
@@ -181,8 +230,15 @@ body:has(dialog[open]){overflow:hidden}
  .nav{font-size:12px;gap:10px}
  .wordmark{font-size:16px;gap:6px}
  .mast{gap:12px;flex-wrap:wrap}
- .editions{padding:3px}
- .editions button{font-size:13px}
+ .nav{width:100%;justify-content:space-between;gap:6px}
+ .top>.shell{justify-content:center;gap:6px}
+ .editions{padding:3px;flex:1;min-width:min(100%,322px)}
+ .editions button{font-size:13px;flex:1;padding:6px 4px;white-space:normal;line-height:1.22}
+ .editions button span{display:block;font:11px var(--clock);margin-top:3px}
+ .sceneLinks{gap:5px 10px;font-size:12px}
+ .keyline{gap:6px 12px;margin-top:9px}
+ .help{padding:9px}
+ .help td,.help th{font-size:12px;padding:6px 3px}
  #tiles{display:block;max-height:328px}
  .tile{height:auto;grid-template-columns:112px minmax(0,1fr);padding:7px;gap:13px}
  .tile strong{font-size:14px}
@@ -207,6 +263,16 @@ body:has(dialog[open]){overflow:hidden}
  #zoomPosition{font-size:11px}
  .zoomTop .controls{justify-content:center}
 }
+@media(max-width:380px){
+ .nav .wide{display:none}
+ .help td:nth-child(2){white-space:nowrap}
+}
+@media(max-width:440px){
+ #filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tab{padding-inline:4px;min-height:39px}
+ #filters:has([data-group="Cinder Sound"]) [data-group="All"]{grid-column:1/-1}
+ #filters:has([data-group="Cinder Sound"]) [data-group="All"] .count{display:inline}
+}
 </style>
 </head>
 <body>
@@ -219,9 +285,37 @@ body:has(dialog[open]){overflow:hidden}
  <div class="shell row spread">
   <a href="../Start%20Here.html" class="row wordmark" aria-label="Fluxfall handbook"><span class="mark" aria-hidden="true"></span>FLUXFALL</a>
   <nav class="nav row" aria-label="Player guides">
-   <a href="../Start%20Here.html">Start Here</a>
-   <a href="Expedition.html">PvE playbook</a>
-   <a href="Highwater.html">Release notes</a>
+   <a href="../Start%20Here.html" aria-label="Start Here">Start<span class="wide"> Here</span></a>
+   <a href="Expedition.html" aria-label="PvE playbook">PvE<span class="wide"> playbook</span></a>
+   <a id="releaseNotes" href="FarShore.html">Release notes</a>
+   <details class="bindings" id="bindings">
+    <summary aria-label="Xbox and keyboard controls">
+     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6h10c3 0 4 3 5 10 0 3-2 4-4 2l-3-3H9l-3 3c-2 2-4 1-4-2C3 9 4 6 7 6Z M6 10.5h4M8 8.5v4M16 11.5h.1M18 9.5h.1"/></svg>
+     Controls
+    </summary>
+    <div class="help">
+     <div class="row spread"><strong>Gallery controls</strong><button id="dismiss">Close</button></div>
+     <table>
+      <thead><tr><th>Action</th><th>Xbox</th><th>Keyboard</th></tr></thead>
+      <tbody>
+       <tr><td>Scene</td><td>D-pad ← →</td><td>← →</td></tr>
+       <tr><td>Collection</td><td>D-pad ↑ ↓</td><td>Page Up / Down</td></tr>
+       <tr><td>Edition</td><td>LB / RB</td><td>[ ]</td></tr>
+       <tr><td>Enlarge, then 1:1</td><td>A</td><td>Z</td></tr>
+       <tr><td>Pan at 1:1</td><td>Right stick</td><td>W A S D</td></tr>
+       <tr><td>Planner or replay</td><td>X</td><td>P</td></tr>
+       <tr><td>Handbook</td><td>Y</td><td>G</td></tr>
+       <tr><td>Release notes</td><td>View</td><td>R</td></tr>
+       <tr><td>Compare editions</td><td>R3</td><td>C</td></tr>
+       <tr><td>Browse clips</td><td>L3</td><td>V</td></tr>
+       <tr><td>Play selected clip</td><td>A</td><td>Enter</td></tr>
+       <tr><td>Back or clear</td><td>B</td><td>Esc</td></tr>
+       <tr><td>Controls</td><td>Menu</td><td>?</td></tr>
+      </tbody>
+     </table>
+     <p>Press a button, then release all controls to connect a standard pad. Use the left stick like the D-pad. Press / to search. On a touchscreen, swipe the photo to browse.</p>
+    </div>
+   </details>
   </nav>
  </div>
 </header>
@@ -230,19 +324,20 @@ body:has(dialog[open]){overflow:hidden}
   <div class="row mast">
    <h1>Field gallery</h1>
    <div class="editions" role="group" aria-label="Select an edition">
-    <button data-release="highwater" aria-pressed="true">Highwater %%VERSION%%</button>
-    <button data-release="eclipse" aria-pressed="false">Eclipse archive</button>
+    <button data-release="farshore" aria-pressed="true">Far Shore <span>%%VERSION%%</span></button>
+    <button data-release="highwater" aria-pressed="false">Highwater <span>1.2.1</span></button>
+    <button data-release="eclipse" aria-pressed="false">Eclipse <span>archive</span></button>
    </div>
   </div>
   <div class="find">
    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-   <input id="query" type="search" autocomplete="off" spellcheck="false" maxlength="90" placeholder="Search Highwater" aria-label="Search Highwater">
+   <input id="query" type="search" autocomplete="off" spellcheck="false" maxlength="90" placeholder="Search Far Shore" aria-label="Search Far Shore">
    <kbd id="findKey" aria-hidden="true">/</kbd>
    <button id="clear" type="button" hidden>Clear</button>
   </div>
  </div>
  <nav id="filters" class="row" aria-label="Scene collections"></nav>
- <noscript>Enable JavaScript to browse the gallery or <a href="Highwater.html">read the release notes</a>.</noscript>
+ <noscript>Enable JavaScript to browse the gallery or <a href="FarShore.html">read the release notes</a>.</noscript>
  <div id="announcement" class="sr" role="status"></div>
  <section id="empty" hidden>
   <h2>No matching scenes</h2>
@@ -252,11 +347,14 @@ body:has(dialog[open]){overflow:hidden}
  <section id="gallery" class="grid" aria-label="Scene viewer">
   <figure class="card">
    <button id="expand" aria-label="Enlarge scene" aria-haspopup="dialog">
-    <img id="main" decoding="async" alt="">
+    <img id="main" decoding="sync" fetchpriority="high" alt="">
     <span id="enlarge" class="icon"><svg aria-hidden="true"><use href="#fullscreen"/></svg></span>
    </button>
    <figcaption>
-    <div class="row meta spread"><div class="eyebrow" id="category"></div><small id="origin"></small></div>
+    <div class="row meta spread">
+     <div class="eyebrow" id="category"></div>
+     <div class="row sceneLinks"><a id="compare" hidden></a><a id="still" hidden>In release notes ↗</a><small id="origin"></small></div>
+    </div>
     <div class="caption">
      <div><h2 id="caption"></h2><p id="detail"></p></div>
      <div class="destination"><a id="action"></a><a id="guide">Read the guide ↗</a></div>
@@ -275,6 +373,19 @@ body:has(dialog[open]){overflow:hidden}
    <div class="list"><div id="tiles"></div></div>
   </aside>
  </section>
+ <div class="row keyline" id="hints">
+  <span id="device" class="device" hidden>Xbox</span>
+  <span><kbd id="sceneKeys">← →</kbd> Scene</span>
+  <span><kbd id="groupKeys">PgUp PgDn</kbd> Collection</span>
+  <span><kbd id="editionKeys">[ ]</kbd> Edition</span>
+  <span><kbd id="zoomKeys">Z</kbd> Enlarge</span>
+  <span id="clipHint"><kbd id="clipKeys">V</kbd> Clips</span>
+  <button id="how">All controls</button>
+ </div>
+ <section class="reels" id="newReels" aria-label="Watch Far Shore clips">
+  <div><div class="eyebrow">Watch in motion</div><h2>Far Shore clips</h2></div>
+  <nav class="row" id="clips" aria-label="Power previews in the release notes"></nav>
+ </section>
  <section class="reels" id="reels" aria-label="Watch Paladin actions">
   <div><div class="eyebrow">Watch in motion</div><h2>Paladin actions</h2></div>
   <nav class="row" id="movies" aria-label="Paladin clips in the class planner"></nav>
@@ -289,6 +400,7 @@ body:has(dialog[open]){overflow:hidden}
 <dialog id="zoom" aria-labelledby="zoomTitle">
  <div class="zoomTop row spread">
   <h2 id="zoomTitle"></h2>
+  <span id="zoomHint"></span>
   <div class="controls">
    <button id="zoomPrev" aria-label="Previous image"><svg aria-hidden="true"><use href="#left"/></svg></button>
    <span id="zoomPosition"></span>
@@ -306,12 +418,15 @@ body:has(dialog[open]){overflow:hidden}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const {scenes,actions}=JSON.parse($('data').textContent);
-const packs={highwater:'Highwater',eclipse:'Eclipse'};
-const sections={highwater:['Classes','Armor','Weapons','Range','Enemies','Bosses','Field','Wildcoast'],
+const {scenes,actions,clips,pairs}=JSON.parse($('data').textContent);
+const packs={farshore:'Far Shore',highwater:'Highwater',eclipse:'Eclipse'};
+const editions=Object.keys(packs);
+const newer=Object.fromEntries(Object.entries(pairs).map(([a,b])=>[b,a]));
+const sections={farshore:[...new Set(scenes.farshore.map(c=>c.group))],
+               highwater:['Classes','Armor','Weapons','Range','Enemies','Bosses','Field','Wildcoast'],
                eclipse:['Bosses','Equipment','Operators','Hostiles','Districts','Blender']};
-const query=$('query'),tiles=$('tiles'),zoom=$('zoom');
-let pack='highwater',group='All',rows=[],current=0;
+const query=$('query'),tiles=$('tiles'),zoom=$('zoom'),help=$('bindings');
+let pack='farshore',group='All',rows=[],current=0,onPad=false;
 const fold=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 for(const bank of Object.values(scenes)){
  for(const c of bank){
@@ -327,18 +442,31 @@ for(const movie of actions){
  link.append(document.createElement('i'),movie.short);
  $('movies').append(link);
 }
+for(const clip of clips){
+ const link=document.createElement('a');
+ link.href='FarShore.html#clip/'+clip.film;
+ link.dataset.clip=clip.film;
+ link.title='Watch '+clip.title+' in the release notes';
+ link.setAttribute('aria-label',clip.short+' · '+link.title);
+ link.append(document.createElement('i'),clip.short);
+ $('clips').append(link);
+}
 function setEdition(name){
  pack=name;
- const high=pack==='highwater';
+ const high=pack==='highwater',shore=pack==='farshore';
  for(const b of document.querySelectorAll('[data-release]')){
   b.setAttribute('aria-pressed',String(pack===b.dataset.release));
  }
  $('reels').hidden=!high;
+ $('newReels').hidden=!shore;
+ $('clipHint').hidden=!(high||shore);
+ $('releaseNotes').href=shore?'FarShore.html':'Highwater.html';
  query.placeholder='Search '+packs[pack];
  query.setAttribute('aria-label',query.placeholder);
- $('credit').textContent=high?
-  'Use ← and → to browse. Select the image to enlarge it. Unreal captures use demonstration profiles. The armor lineup is a Blender render.':
-  'These early scenes show Eclipse equipment, controls and maps. Visit Highwater for the current game.';
+ $('credit').textContent=shore?
+  'Far Shore %%VERSION%% · Original 1920 × 1080 frames from Unreal rehearsals. Bookmark the current address to return to a scene.':
+  high?'Highwater 1.2.1 · Original screens and controls. The armor lineup is a Blender render. Guide links open the current handbook.':
+  'Eclipse archive · Early equipment, controls and maps. Guide links open the current handbook.';
 }
 function button(label,cls){
  const b=document.createElement('button');
@@ -368,9 +496,14 @@ function remember(){
 function readAddress(){
  let parts=[];
  try{parts=location.hash.slice(1).split('/').map(decodeURIComponent)}catch{}
- const [edition,tag,key,term='']=parts;
+ let [edition,tag,key,term='']=parts;
+ // The release notes also use #still/<image>. Accept those IDs directly
+ // and retain the edition/group/image/search links in the two archives.
+ if(edition==='still')edition='farshore';
  if(zoom.open)zoom.close();
- setEdition(Object.hasOwn(scenes,edition)?edition:'highwater');
+ help.open=false;
+ setEdition(Object.hasOwn(scenes,edition)?edition:'farshore');
+ if(!key&&scenes[pack].some(c=>c.id===tag)){key=tag;tag='All'}
  group=sections[pack].includes(tag)?tag:'All';
  query.value=term.slice(0,90);
  createFilters();
@@ -388,7 +521,7 @@ function filter(id){
  const items=document.createDocumentFragment();
  for(const [i,c] of rows.entries()){
   const b=button('','tile'),img=new Image(),copy=document.createElement('span');
-  img.alt='';img.loading=i<5?'eager':'lazy';img.decoding='async';img.src=c.src;
+  img.alt='';img.loading=i<5?'eager':'lazy';img.decoding='async';img.fetchPriority='low';img.src=c.src;
   const title=document.createElement('strong'),label=document.createElement('small');
   title.textContent=c.title;
   label.textContent=group==='All'?c.group:c.topic;
@@ -415,6 +548,8 @@ function filter(id){
  $('suggest').textContent=group==='All'?'Try a shorter name or switch editions.':
   'Try a shorter name or search all '+packs[pack]+' scenes.';
  for(const a of $('movies').children)a.removeAttribute('aria-current');
+ for(const name of ['action','guide','still','compare'])destination($(name),'');
+ document.title='No matches · '+packs[pack]+' · Fluxfall gallery';
  $('announcement').textContent='No matching scenes';
  remember();
 }
@@ -433,7 +568,7 @@ function show(index){
  const c=rows[current],active=tiles.children[current];
  const count=(current+1)+' / '+rows.length;
  $('caption').textContent=c.title;$('detail').textContent=c.detail;
- $('category').textContent=pack==='highwater'?c.group+'  /  '+c.topic:'Eclipse  /  '+c.group;
+ $('category').textContent=pack==='eclipse'?'Eclipse  /  '+c.group:c.group+'  /  '+c.topic;
  $('origin').textContent=c.type+' · '+c.size;
  $('position').textContent=count;
  $('main').alt=c.title+'. '+c.detail;$('main').src=c.src;
@@ -445,6 +580,12 @@ function show(index){
   symbol.className='play';$('action').prepend(symbol);
  }
  destination($('guide'),c.guide);
+ destination($('still'),c.still);
+ const match=pack==='farshore'?pairs[c.id]:pack==='highwater'?newer[c.id]:'';
+ const other=pack==='farshore'?'highwater':'farshore';
+ const twin=match&&scenes[other].find(s=>s.id===match);
+ destination($('compare'),twin?'#'+[other,twin.group,twin.id].map(encodeURIComponent).join('/'):'',
+             'Compare '+packs[other]+' ↔');
  for(const a of $('movies').children)a.setAttribute('aria-current',String(a.dataset.play===c.film));
  for(const k of ['prev','next','zoomPrev','zoomNext'])$(k).disabled=rows.length<2;
  active.tabIndex=0;active.setAttribute('aria-current','true');
@@ -462,6 +603,7 @@ function zoomSize(original){
  box.classList.toggle('actual',original);
  $('actual').setAttribute('aria-pressed',String(original));
  $('actual').textContent=original?'Fit':'1:1';
+ zoomHint();
  box.scrollTop=(box.scrollHeight-box.clientHeight)/2;
  box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;
 }
@@ -474,38 +616,280 @@ function zoomScene(){
  $('zoomPosition').textContent=$('position').textContent;
  zoomSize(false);
 }
+function zoomHint(){
+ const full=$('viewport').classList.contains('actual');
+ $('zoomHint').textContent=onPad?
+  (full?'Right stick to pan · A to fit · B to close':'A for 1:1 · D-pad to browse · B to close'):
+  (full?'W A S D to pan · Z to fit · Esc to close':'Z for 1:1 · ← → to browse · Esc to close');
+}
 function navigate(step){show(current+step)}
 function all(){group='All';query.value='';filter()}
-for(const b of document.querySelectorAll('[data-release]')){
- b.onclick=()=>{setEdition(b.dataset.release);createFilters();all()};
+function changePack(name){
+ setEdition(name);
+ createFilters();
+ all();
 }
+for(const b of document.querySelectorAll('[data-release]'))b.onclick=()=>changePack(b.dataset.release);
 query.oninput=()=>filter();
 $('clear').onclick=()=>{query.value='';filter();query.focus()};
 $('reset').onclick=()=>{all();query.focus()};
 $('prev').onclick=$('zoomPrev').onclick=()=>navigate(-1);
 $('next').onclick=$('zoomNext').onclick=()=>navigate(1);
-$('expand').onclick=()=>{zoom.showModal();zoomScene()};
+$('expand').onclick=()=>{if(rows.length&&!zoom.open){zoom.showModal();zoomScene()}};
 $('actual').onclick=$('zoomTarget').onclick=()=>zoomSize(!$('viewport').classList.contains('actual'));
 $('close').onclick=()=>zoom.close();
-zoom.onclose=()=>{$('zoomImage').removeAttribute('src')};
+zoom.onclose=()=>{if(!zoom.open)$('zoomImage').removeAttribute('src')};
+
+// Keep vertical scrolling and pinch zoom native. At actual size a horizontal
+// drag also belongs to the browser, so the player can inspect the entire HUD.
+function swipe(node){
+ let touch=null,ignoreClick=false;
+ node.addEventListener('pointerdown',e=>{
+  ignoreClick=false;
+  touch=e.pointerType==='touch'&&e.isPrimary&&rows.length>1&&
+    !(zoom.open&&$('viewport').classList.contains('actual'))?
+    {id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+ });
+ node.addEventListener('pointercancel',()=>{touch=null});
+ node.addEventListener('pointerup',e=>{
+  if(!touch||touch.id!==e.pointerId)return;
+  const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
+  touch=null;
+  if(Math.abs(dx)<44||Math.abs(dx)<1.5*Math.abs(dy))return;
+  ignoreClick=true;
+  navigate(dx<0?1:-1);
+ });
+ node.addEventListener('click',e=>{
+  if(ignoreClick&&e.detail){e.preventDefault();e.stopImmediatePropagation()}
+  ignoreClick=false;
+ },true);
+}
+swipe($('expand'));
+swipe($('zoomTarget'));
+
+function controls(open){
+ help.open=open;
+ help.querySelector('summary').focus();
+}
+$('how').onclick=()=>controls(true);
+$('dismiss').onclick=()=>controls(false);
+document.addEventListener('pointerdown',e=>{
+ if(help.open&&!help.contains(e.target))help.open=false;
+});
+document.addEventListener('focusin',e=>{
+ if(help.open&&!help.contains(e.target))help.open=false;
+});
+function step(list,name,direction){
+ return list[(list.indexOf(name)+direction+list.length)%list.length];
+}
+function nextGroup(direction){
+ const next=step(['All',...sections[pack]],group,direction);
+ $('filters').querySelector('[data-group="'+next+'"]').click();
+}
+function nextPack(direction){
+ changePack(step(editions,pack,direction));
+}
+function inClips(){
+ return !!document.activeElement?.closest('.reels');
+}
+function chooseClip(direction=0){
+ if(zoom.open||help.open||pack==='eclipse')return;
+ const strip=$(pack==='farshore'?'clips':'movies');
+ const items=[...strip.children];
+ if(!items.length)return;
+ const clip=inClips()?step(items,document.activeElement,direction):items[0];
+ clip.focus({preventScroll:true});
+ clip.scrollIntoView({block:'nearest',inline:'nearest'});
+ $('announcement').textContent=clip.title+(onPad?' · A to play · B to return':' · Enter to play · Esc to return');
+}
+function leaveClips(){
+ (rows.length?$('expand'):$('reset')).focus({preventScroll:true});
+ reveal();
+}
+function back(){
+ if(help.open){controls(false);return}
+ if(zoom.open){zoom.close();return}
+ if(inClips()){leaveClips();return}
+ if(query.value){query.value='';filter();return}
+ if(group!=='All')all();
+}
+function openLink(id){
+ if(!rows.length&&id!=='notes')return;
+ const link=id==='notes'?($('still').hidden?$('releaseNotes'):$('still')):
+  id==='guide'&&$('guide').hidden&&$('action').getAttribute('href')?.includes('#read/')?$('action'):$(id);
+ if(link.hidden||!link.hasAttribute('href'))return;
+ if(zoom.open)zoom.close();
+ link.click();
+}
+function enlarge(){
+ if(rows.length)$(zoom.open?'actual':'expand').click();
+}
+function pan(x,y){
+ const frame=$('viewport');
+ if(!zoom.open||!frame.classList.contains('actual'))return false;
+ frame.scrollBy(x,y);
+ return true;
+}
+function reveal(){
+ if(zoom.open||help.open)return;
+ const target=rows.length?$('gallery').querySelector('figure'):$('empty');
+ const box=target.getBoundingClientRect();
+ if(box.top<0||box.bottom>innerHeight)target.scrollIntoView({block:'start'});
+}
 document.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.defaultPrevented)return;
+ const key=e.key;
  if(e.target===query){
-  if(e.key==='Escape'){e.preventDefault();query.value='';filter();query.blur()}
-  else if(e.key==='Enter'&&rows.length){e.preventDefault();$('expand').focus()}
+  if(key==='Escape'){e.preventDefault();query.value='';filter();query.blur()}
+  else if(key==='Enter'&&rows.length){e.preventDefault();$('expand').focus()}
   return;
  }
- const key=e.key;
+ if(key==='Escape'){e.preventDefault();if(!e.repeat)back();return}
+ if(!zoom.open&&key==='?'){e.preventDefault();if(!e.repeat)controls(!help.open);return}
+ if(help.open)return;
  if(!zoom.open&&key==='/'){e.preventDefault();query.focus();query.select();return}
+ const lower=key.toLowerCase();
+ if(!zoom.open&&lower==='v'){
+  e.preventDefault();if(!e.repeat){if(inClips())leaveClips();else chooseClip()}return;
+ }
+ if(inClips()&&(key==='ArrowLeft'||key==='ArrowRight')){
+  e.preventDefault();chooseClip(key==='ArrowLeft'?-1:1);return;
+ }
+ if(zoom.open&&['w','a','s','d'].includes(lower)&&
+   pan((Number(lower==='d')-Number(lower==='a'))*72,(Number(lower==='s')-Number(lower==='w'))*72)){
+  e.preventDefault();return;
+ }
+ if(key==='PageUp'||key==='PageDown'){
+  e.preventDefault();if(!e.repeat){nextGroup(key==='PageUp'?-1:1);reveal()}return;
+ }
+ if(key==='['||key===']'){
+  e.preventDefault();if(!e.repeat){nextPack(key==='['?-1:1);reveal()}return;
+ }
  if(!rows.length)return;
  if(key==='ArrowLeft'||key==='ArrowRight'||(tiles.contains(e.target)&&(key==='ArrowUp'||key==='ArrowDown'))){
   e.preventDefault();navigate(key==='ArrowLeft'||key==='ArrowUp'?-1:1);
  }else if(tiles.contains(e.target)&&(key==='Home'||key==='End')){
   e.preventDefault();show(key==='Home'?0:rows.length-1);
+ }else if(lower==='z'){
+  e.preventDefault();if(!e.repeat)enlarge();
+ }else if(['p','g','r','c'].includes(lower)){
+  e.preventDefault();if(!e.repeat)openLink({p:'action',g:'guide',r:'notes',c:'compare'}[lower]);
  }
 });
-window.addEventListener('hashchange',readAddress);
+
+function setDevice(active){
+ if(onPad===active)return;
+ onPad=active;
+ $('device').hidden=!active;
+ $('sceneKeys').textContent=active?'D-pad ← →':'← →';
+ $('groupKeys').textContent=active?'↑ ↓':'PgUp PgDn';
+ $('editionKeys').textContent=active?'LB RB':'[ ]';
+ $('zoomKeys').textContent=active?'A':'Z';
+ $('clipKeys').textContent=active?'L3':'V';
+ if(zoom.open)zoomHint();
+}
+function command(n){
+ if(help.open){
+  if(n===1||n===9)controls(false);
+  if(n===12||n===13)help.querySelector('.help').scrollBy(0,n===12?-100:100);
+  return;
+ }
+ if(n===9){if(!zoom.open)controls(true);return}
+ if(n===1){back();return}
+ if(n===10){if(inClips())leaveClips();else chooseClip();return}
+ if(inClips()){
+  if(n===0)document.activeElement.click();
+  else if(n===14||n===15)chooseClip(n===14?-1:1);
+  else if(n===4||n===5){leaveClips();nextPack(n===4?-1:1)}
+  return;
+ }
+ if(n===0){enlarge();return}
+ if(n===2||n===3||n===8||n===11){
+  openLink({2:'action',3:'guide',8:'notes',11:'compare'}[n]);
+  return;
+ }
+ if(n===4||n===5)nextPack(n===4?-1:1);
+ else if(n===12||n===13)nextGroup(n===12?-1:1);
+ else if(n===14||n===15)navigate(n===14?-1:1);
+ else return;
+ reveal();
+}
+// A controller may first be exposed to the page while a button is already
+// down. Never spend that press on navigation, including on return from a tool.
+let source='',armed=false,last=-1,repeatDelay=0,request=0,priorTick=0;
+function disarm(){
+ source='';armed=false;last=-1;repeatDelay=0;priorTick=0;
+ setDevice(false);
+}
+function schedule(){
+ if(!request&&!document.hidden&&document.hasFocus())request=requestAnimationFrame(poll);
+}
+function resetController(){
+ if(request)cancelAnimationFrame(request);
+ request=0;
+ disarm();
+}
+function poll(now){
+ request=0;
+ if(document.hidden||!document.hasFocus()){disarm();return}
+ let pad;
+ try{
+  const usable=Array.from(navigator.getGamepads?.()||[]).filter(p=>
+   p?.connected&&p.mapping==='standard'&&p.buttons?.length>=16);
+  pad=usable.find(p=>source===p.index+':'+p.id)||usable[0];
+ }catch{disarm();return}
+ if(!pad){disarm();return}
+ schedule();
+ const identity=pad.index+':'+pad.id;
+ if(identity!==source){disarm();source=identity}
+ const pressed=[];
+ for(let n=0;n<pad.buttons.length;n++){
+  const b=pad.buttons[n];
+  if(b?.pressed||b?.value>.55)pressed.push(n);
+ }
+ const axis=n=>Number.isFinite(pad.axes?.[n])?pad.axes[n]:0;
+ const x=axis(0),y=axis(1),rx=axis(2),ry=axis(3);
+ const moving=Math.max(Math.abs(x),Math.abs(y));
+ const dt=Math.max(0,Math.min(40,now-priorTick));
+ priorTick=now;
+ if(!armed){
+  if(!pressed.length&&moving<.32&&Math.max(Math.abs(rx),Math.abs(ry))<.32){
+   armed=true;last=-1;setDevice(true);
+  }
+  return;
+ }
+ if(moving>.62){
+  if(Math.abs(Math.abs(x)-Math.abs(y))<.12){last=-1;return}
+  pressed.push(Math.abs(x)>Math.abs(y)?(x>0?15:14):(y>0?13:12));
+ }else if(moving>.32&&last>=12&&!pressed.length)return;
+ if(pressed.length>1){armed=false;last=-1;return}
+ if(!pressed.length){
+  last=-1;
+  if(Math.max(Math.abs(rx),Math.abs(ry))>.2)pan(rx*dt*1.2,ry*dt*1.2);
+  return;
+ }
+ const next=pressed[0];
+ if(next!==last){
+  last=next;
+  repeatDelay=470;
+  command(next);
+ }else if(next===14||next===15){
+  // Only count observed input time. Decoding a large image or restoring
+  // a suspended tab must not turn a single tap into an extra step.
+  repeatDelay-=dt;
+  if(repeatDelay<=0){repeatDelay=165;command(next)}
+ }
+}
+window.addEventListener('gamepadconnected',schedule);
+window.addEventListener('gamepaddisconnected',()=>{resetController();schedule()});
+window.addEventListener('focus',schedule);
+window.addEventListener('blur',resetController);
+window.addEventListener('pagehide',resetController);
+window.addEventListener('pageshow',schedule);
+document.addEventListener('visibilitychange',()=>{resetController();schedule()});
+window.addEventListener('hashchange',()=>{resetController();readAddress();schedule()});
 readAddress();
+schedule();
 </script>
 </body>
 </html>

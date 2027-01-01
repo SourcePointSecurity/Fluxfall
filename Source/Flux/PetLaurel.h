@@ -1,5 +1,6 @@
 #pragma once
 #include "PetTraits.h"
+#include "JourneyRules.h"
 #if defined(UE_BUILD_SHIPPING)
 #include "CoreMinimal.h"
 #endif
@@ -29,7 +30,7 @@ namespace PetLaurel
  template<class Profile> bool Award(Profile& P,int Pet,int Contacts)
  {
   if(!FieldPet::Valid(Pet)||P.PetSlot!=Pet||Contacts<=0||P.Wave<1||
-   P.EliteRewardWave>=P.Wave||P.JourneyId<0||P.JourneyId>2||P.ReadOnly()||Medals(P,Pet)>=Limit)return false;
+   P.EliteRewardWave>=P.Wave||!FluxJourney::Valid(P.JourneyId)||P.ReadOnly()||Medals(P,Pet)>=Limit)return false;
   Repair(P);
   ++P.PetMedals[Pet-1];
   return true;
@@ -71,7 +72,47 @@ namespace PetLaurel
   {"Lodestone","s longer mark",EGiftEffect::Duration,.32f},
   {"Afterglow","mana",EGiftEffect::Mana,3.f},
   {"Dust cloud","bolts removed",EGiftEffect::Screen,1.f},
-  {"Night watch","s off Heal",EGiftEffect::Mend,.33f}
+  {"Night watch","s off Heal",EGiftEffect::Mend,.33f},
+  // Nacre
+  {"Mother pearl","mana",EGiftEffect::Mana,3.f},
+  {"Surge break","s off Evade",EGiftEffect::Evade,.22f},
+  {"Harbor light","% heal",EGiftEffect::Cure,1.f},
+  // Ora
+  {"Still bay","% shield",EGiftEffect::Guard,2.f},
+  {"Lens array","% magazine",EGiftEffect::Rounds,3.f},
+  {"Moonrise","bolts removed",EGiftEffect::Screen,1.f},
+  // Skip
+  {"Hidden stock","% magazine",EGiftEffect::Rounds,3.f},
+  {"Ice pouch","s off Heal",EGiftEffect::Mend,.32f},
+  {"Escape raft","% shield",EGiftEffect::Guard,2.f},
+  // Rasp
+  {"Razor wake","s longer mark",EGiftEffect::Duration,.33f},
+  {"Warm blood","% heal",EGiftEffect::Cure,1.f},
+  {"Frenzy","s off Nova",EGiftEffect::Nova,.30f},
+  // Chit
+  {"Lock plate","bolts removed",EGiftEffect::Screen,1.f},
+  {"Tap dance","s off Evade",EGiftEffect::Evade,.22f},
+  {"Sidewinder","% magazine",EGiftEffect::Rounds,3.f},
+  // Flit
+  {"Blue beacon","s longer mark",EGiftEffect::Duration,.33f},
+  {"Wing beat","mana",EGiftEffect::Mana,3.f},
+  {"Short flight","s off Evade",EGiftEffect::Evade,.22f},
+  // Pogo
+  {"Sonic boom","s off Nova",EGiftEffect::Nova,.30f},
+  {"Mirror cell","% shield",EGiftEffect::Guard,2.f},
+  {"Deep bell","bolts removed",EGiftEffect::Screen,1.f},
+  // Coil
+  {"Drift net","mana",EGiftEffect::Mana,3.f},
+  {"Vapor layer","bolts removed",EGiftEffect::Screen,1.f},
+  {"Vortex","s off Heal",EGiftEffect::Mend,.32f},
+  // Burr
+  {"Sun ash","% heal",EGiftEffect::Cure,1.f},
+  {"Fire line","% shield",EGiftEffect::Guard,2.f},
+  {"Basalt core","mana",EGiftEffect::Mana,3.f},
+  // Silt
+  {"Salt bridge","% magazine",EGiftEffect::Rounds,3.f},
+  {"Far buoy","s off Evade",EGiftEffect::Evade,.22f},
+  {"Surge coil","s off Nova",EGiftEffect::Nova,.30f}
  };
  static_assert(sizeof(Pairs)/sizeof(*Pairs)==FieldPet::Count*FieldPet::Trees);
  constexpr bool Choice(int Idx){return Idx>=0&&Idx<3;}
@@ -93,7 +134,9 @@ namespace PetLaurel
   // Preferred fork depends on the partner and the complementary tree.
   // Finish each column in order. A partial plan can be reapplied later.
   constexpr int Side[][3]={{1,2,1},{2,1,2},{1,1,2},{2,2,1},{1,2,2},
-   {2,1,1},{2,1,2},{1,2,1},{1,2,2},{2,1,1}};
+   {2,1,1},{2,1,2},{1,2,1},{1,2,2},{2,1,1},
+   {1,1,2},{2,1,2},{1,2,1},{1,2,2},{2,2,1},
+   {2,1,1},{1,2,2},{1,1,2},{2,1,2},{2,2,1}};
   static_assert(sizeof(Side)/sizeof(*Side)==FieldPet::Count);
   int Code=0;
   for(int N=0;N<2;++N){

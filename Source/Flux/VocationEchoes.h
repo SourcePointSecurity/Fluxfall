@@ -59,7 +59,9 @@ namespace FluxEncore
   DreamcallerRight,CartographerLeft,CartographerCenter,CartographerRight,MachinistLeft,
   MachinistCenter,MachinistRight,BombsmithLeft,BombsmithCenter,BombsmithRight,
   AutomatonLeft,AutomatonCenter,AutomatonRight,ClockmakerLeft,ClockmakerCenter,
-  ClockmakerRight,ShipwrightLeft,ShipwrightCenter,ShipwrightRight,Count
+  ClockmakerRight,ShipwrightLeft,ShipwrightCenter,ShipwrightRight,
+#include "VocationSeasStrokes.inl"
+  Count
  };
  struct FSkill
  {
@@ -92,6 +94,7 @@ namespace FluxEncore
   }
   inline constexpr FPage Pages[]={
 #include "VocationEchoes.inl"
+#include "VocationSeasEchoes.inl"
   };
   inline constexpr FSkill Missing{};
   static_assert(int(M::Count)==FluxArts::Count&&sizeof(Pages)/sizeof(*Pages)==FluxArts::Count);
@@ -399,6 +402,7 @@ namespace FluxEncore::Ink
   {{0,8},{5,7},{3,5},{1,4},{2,-9},{5,-6},{5,-2}}, // ShipwrightLeft
   {{2,-6},{5,-4},{9,-9},{4,-1},{2,2},{0,6},{2,8}}, // ShipwrightCenter
   {{0,-8},{3,-1},{6,-3},{4,1},{9,7},{4,3},{0,7}}, // ShipwrightRight
+#include "VocationSeasProfiles.inl"
  };
  static_assert(sizeof(Profiles)/sizeof(*Profiles)==int(EStroke::Count));
  struct FVertex { double X=0,Y=0,Z=0; };

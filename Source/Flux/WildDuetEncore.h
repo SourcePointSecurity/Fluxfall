@@ -107,7 +107,8 @@ namespace WildDuet::Encore
   {C::Bombsmith,    K::Gun,   Q::Pack,   "Shoot a foe with two within 6 m"},
   {C::Automaton,    K::Gun,   Q::Far,    "Reload > shoot at 10 m or more"},
   {C::Clockmaker,   K::Either,Q::Late,   "Reload > hit in last 2s"},
-  {C::Shipwright,   K::Blade, Q::Any,    "Reload > melee"}
+  {C::Shipwright,   K::Blade, Q::Any,    "Reload > melee"},
+#include "VocationSeasDuets.inl"
  };
  static_assert(sizeof(Lines)/sizeof(*Lines)==C::Count-C::Original);
  inline constexpr FLine Empty{-1,K::Either,Q::Any,""};

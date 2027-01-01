@@ -22,7 +22,11 @@ void AField::ExpeditionTest(float Previous){
   if(FParse::Param(FCommandLine::Get(),TEXT("FluxShots")))FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("Screenshots")/(Id+TEXT(".png")),false,false);
  };
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxSurvey"))){
-  constexpr int SurveyCount=1296;
+  // Summit arenas can hide a card on successive draws. On the test seed
+  // they replace Prayer of Glass at 189 and 652. Its next visit is 1347.
+  // Cover three complete decks, through the end of the 16-sector chapter.
+  constexpr int SurveyCount=((3*FluxDistrictCount+15)/16)*16;
+  static_assert(SurveyCount==1360,"Update the survey receipt and district guide for this deck.");
   static TSet<uint32> Layouts;
   static TSet<FString> Plans;
   static int Rooms=0,Caches=0,Wardens=0,SitesTested=0,LargeRooms=0;

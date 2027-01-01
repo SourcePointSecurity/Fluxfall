@@ -39,7 +39,7 @@ bool FFluxTideplateLedger::RunTest(const FString&)
         P->CampaignSeed=67215;P->Wave=201;P->Level=100;
         const int Normal=Mode==1?20:16;
         if(!TestTrue(TEXT("Original library is still in place"),Enamel::Styles(P)==Normal&&
-            P->GunCount()==1120&&Enamel::Browse(P,0,-1,0,0)==Normal-1&&
+            P->GunCount()==1400&&Enamel::Browse(P,0,-1,0,0)==Normal-1&&
             !Enamel::Listed(P,-1)&&!Enamel::Listed(P,T::Limit)&&
             !Enamel::Owned(P,MAX_int32)&&!Enamel::Owned(P,-1)))return false;
         P->StyleBits=MAX_int32;P->Contracts=20;
@@ -48,8 +48,8 @@ bool FFluxTideplateLedger::RunTest(const FString&)
         P->Skins.SetNumZeroed(512);
         for(int32 Gun=0;Gun<512;++Gun)P->Skins[Gun]=Gun%12;
         auto* Old=Restore(P);
-        if(!TestTrue(TEXT("512 weapon migration"),Old&&Old->Skins.Num()==1120))return false;
-        for(int32 Gun=0;Gun<1120;++Gun)if(Enamel::Index(Old,Gun)!=(Gun<512?Gun%12:0))
+        if(!TestTrue(TEXT("512 weapon migration"),Old&&Old->Skins.Num()==1400))return false;
+        for(int32 Gun=0;Gun<1400;++Gun)if(Enamel::Index(Old,Gun)!=(Gun<512?Gun%12:0))
             return TestTrue(*FString::Printf(TEXT("Legacy gun %d in mode %d"),Gun,Mode),false);
         for(int32 I=0;I<T::Count;++I){
             const int32 Id=T::First+I;
@@ -120,7 +120,7 @@ bool FFluxTideplateFit::RunTest(const FString&)
         }
     }
     if(!TestTrue(TEXT("All receiver families, collector and chased surfaces"),
-        Models.Num()==134&&T::Seal(20,TEXT("tapper_breaksong_frame"))&&
+        Models.Num()==168&&T::Seal(20,TEXT("tapper_breaksong_frame"))&&
         T::Seal(21,TEXT("tine_twinflash_preview"))&&T::Seal(22,TEXT("longspur_northglass_frame"))&&
         !T::Seal(23,TEXT("unknown_frame"))))return false;
     const auto Few=VictoryMantles::History(1,1,2,1,256);

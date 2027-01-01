@@ -8,7 +8,47 @@ from collections import Counter
 from math import isfinite
 from pathlib import Path
 import hashlib
+import json
+import sys
 import bpy
+
+
+def motion_and_uv(name, totals, errors):
+    """Read the actual mapped corners, bind poses and keys of the opened file."""
+    for mesh in bpy.data.meshes:
+        for layer in mesh.uv_layers:
+            values = array('f', [0.0]) * (len(mesh.loops) * 2)
+            if hasattr(layer, 'uv'):
+                layer.uv.foreach_get('vector', values)
+            else:
+                layer.data.foreach_get('uv', values)
+            if not all(map(isfinite, values)):
+                errors.append((name, 'non-finite mapped corner', mesh.name, layer.name))
+            totals['uv_layers'] += 1
+            totals['uv_corners'] += len(mesh.loops)
+    for rig in bpy.data.armatures:
+        for bone in rig.bones:
+            if not all(isfinite(x) for row in bone.matrix_local for x in row):
+                errors.append((name, 'invalid rest matrix', rig.name, bone.name))
+            totals['bones'] += 1
+    for action in bpy.data.actions:
+        for layer in action.layers:
+            for strip in layer.strips:
+                for channel in strip.channelbags:
+                    for curve in channel.fcurves:
+                        count = len(curve.keyframe_points)
+                        if count:
+                            raw = array('f', [0.0]) * (2 * count)
+                            for part in ('co','handle_left','handle_right'):
+                                curve.keyframe_points.foreach_get(part, raw)
+                                if not all(map(isfinite, raw)):
+                                    errors.append((name, 'invalid key or handle', action.name, curve.data_path))
+                            totals['keys'] += count
+                        first, last = curve.range()
+                        if not all(isfinite(curve.evaluate(t)) for t in (first,(first+last)*.5,last)):
+                            errors.append((name, 'invalid evaluation', action.name, curve.data_path))
+                        totals['fcurves'] += 1
+                        totals['curve_samples'] += 3
 
 
 def inventory():
@@ -19,8 +59,8 @@ def inventory():
     paths = sorted(art.rglob('*.blend'))
     if not bpy.app.background or bpy.context.preferences.filepaths.use_scripts_auto_execute:
         raise RuntimeError('Run in background with --disable-autoexec')
-    if len(paths) < 201:
-        raise ValueError('Incomplete set of 1.2.1 source scenes')
+    if len(paths) < 214:
+        raise ValueError('Incomplete set of 1.3.0 source scenes')
     for original in paths:
         filename = original.resolve(strict=True)
         name = filename.relative_to(art).as_posix()
@@ -28,6 +68,8 @@ def inventory():
         result = bpy.ops.wm.open_mainfile(filepath=str(filename), load_ui=False, use_scripts=False)
         if 'FINISHED' not in result or Path(bpy.data.filepath).resolve() != filename:
             raise RuntimeError('Failed to reopen '+name)
+        if '--thorough' in sys.argv:
+            motion_and_uv(name,totals,errors)
         if not bpy.data.scenes:
             errors.append((name, 'empty scene list'))
         for mesh in bpy.data.meshes:
@@ -93,6 +135,7 @@ def inventory():
     if errors:
         raise ValueError(f'{len(errors)} scene issues')
     print('PASS All saved art scenes reopened, checked and left byte-identical.', flush=True)
+    print('FLUX_SCENES', json.dumps(dict(totals), sort_keys=True), flush=True)
 
 
 if __name__ == '__main__':

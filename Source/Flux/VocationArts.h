@@ -60,6 +60,7 @@ namespace FluxArts
  constexpr ESeal Seal(int IconId){
   constexpr ESeal Keys[]={
 #include "VocationSeals.inl"
+#include "VocationSeasSeals.inl"
   };
   constexpr int First=FluxClasses::Original*FluxClasses::Cols;
   static_assert(sizeof(Keys)/sizeof(*Keys)==Count-First);
@@ -111,6 +112,7 @@ namespace FluxArts
   }
   inline constexpr FArt Powers[]={
 #include "VocationArts.inl"
+#include "VocationSeasArts.inl"
   };
   static_assert(sizeof(Powers)/sizeof(*Powers)==Count);
   inline constexpr FArt Missing{};

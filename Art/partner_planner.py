@@ -1,4 +1,4 @@
-"""Build the self-contained Field partners planner. Python 3.9+, standard library."""
+"""Build the offline Field partners planner. Companion clips are optional. Python 3.9+, standard library."""
 import base64
 import hashlib
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('PetLaw.h', 'PetTraits.h', 'PetLaurel.h', 'PetTeam.cpp', 'PetDeskView.cpp',
-           'PetBond.h', 'BondArts.h', 'PetArts.inl', 'PetTraining.h', 'PetTraining.inl', 'PartnerRules.h')
+           'PetBond.h', 'BondArts.h', 'PetArts.inl', 'PetTraining.h', 'PetTraining.inl', 'PartnerRules.h', 'SpellProgress.cpp')
 DEST = ROOT / 'Previews' / 'Partners.html'
 
 
@@ -32,10 +32,10 @@ def rows(text):
 
 
 def parse():
-    law, traits, laurel, team, view, bond, arts, action, training, combat, mechanics = map(read, SOURCES)
+    law, traits, laurel, team, view, bond, arts, action, training, combat, mechanics, spellbook = map(read, SOURCES)
     assert 'Window=5.f,Recovery=12.f' in training and 'Training.Take(I)' in combat
     techniques = [quoted(line) for line in block(training, 'FRule List[]={').splitlines() if 'FGain{}' in line]
-    assert len(techniques) == 30 and all(len(item) == 3 for item in techniques)
+    assert len(techniques) == 60 and all(len(item) == 3 for item in techniques)
     assert 'MaxBond=12' in law and '8*N*(N+5)' in law
     assert 'Rows=5' in law and 'Trees=3' in law
     goals = list(map(int, values(block(laurel, 'int Goals[5]={'))))
@@ -51,8 +51,8 @@ def parse():
     conditions = dict(re.findall(r'case W::(\w+):return TEXT\("([^"]+)"\)', view))
     conditions['Always'] = 'Every assist'
     tests = dict(re.findall(r'case EWhen::(\w+):return ([^;]+);', traits))
-    assert len(cards) == len(ids) == len(calls) == len(bases) == len(sides) == 10
-    assert len(skills) == 150 and len(gifts) == 30 and conditions.keys() == tests.keys()
+    assert len(cards) == len(ids) == len(calls) == len(bases) == len(sides) == 20
+    assert len(skills) == 300 and len(gifts) == 60 and conditions.keys() == tests.keys()
     assert all(re.fullmatch(r'[A-Za-z0-9.<> =]+', expr) for expr in tests.values())
     assert 'Secondary?.65f:1.f' in team and 'Boss?.019f:.55f' in team
     assert '3.2f+Trigger.Read(S::Duration)' in team and 'Echo)>0?.62f' in team
@@ -61,10 +61,16 @@ def parse():
     assert 'Gift(1)?.1125f:.09f' in arts and 'Gift(1)?.45f:.36f' in arts and 'case Tock:return .19f' in arts and 'case Fin:return .155f' in arts and 'Target.Wet?1.2f' in mechanics
     assert 'Gift(0)?3.5f:2.5f' in action and 'Gift(0)?.18f:.12f' in action
     moves = [quoted(line) for line in block(arts, 'FCard Catalog[]={').splitlines() if '"' in line]
-    assert len(moves) == 10 and all(len(move) == 5 for move in moves)
+    assert len(moves) == 20 and all(len(move) == 5 for move in moves)
     responses = dict(re.findall(r'case (\w+):(.+?)break;', block(bond, 'switch(Id){', 'default:')))
     def labels(signature):
         return dict(re.findall(r'case (\w+): return "([^"]+)";', block(bond, signature, 'default:')))
+    names = quoted(block(spellbook, 'const TCHAR* Names[]={'))
+    assert len(names) == len(set(names)) == 8
+    pairs = re.findall(r'\{(\d+),(\d+),EStat::(\w+),([\d.]+)f,"([^"]+)"\}', block(bond, 'FMatch Affinities[]={'))
+    first = ids.index('Rime')
+    assert len(pairs) == len(ids)-first
+    assert 'Newcomer(Id)&&(School==Match(Id).First||School==Match(Id).Second)' in bond
     links = labels('Reply(int Id)')
     hints = labels('ReplyHelp(int Id)')
     pets, portraits = [], []
@@ -77,7 +83,12 @@ def parse():
         perks = [[label, effect, float(step)] for label, effect, step in gifts[i*3:i*3+3]]
         effects = {k: float(v) for k, v in re.findall(r'A.Add\(EStat::(\w+),([\d.]+)f?\)', responses[name])}
         assert len(effects) == responses[name].count('A.Add') == 2
-        pets.append(dict(name=name, kind=kind, move=move, about=about, trees=trees, call=calls[i],
+        affinity = None
+        if i >= first:
+            a, b, stat, value, detail = pairs[i-first]
+            assert 0 <= int(a) < int(b) < len(names)
+            affinity = dict(choices=[int(a), int(b)], stat=stat, value=float(value), benefit=detail)
+        pets.append(dict(name=name, kind=kind, move=move, about=about, trees=trees, call=calls[i], affinity=affinity,
                          art=moves[i], link=links[name], hint=hints[name], effects=effects,
                          techniques=techniques[i*3:i*3+3],
                          base=base, skills=pet_skills, perks=perks, side=sides[i]))
@@ -91,7 +102,7 @@ def parse():
         expr = re.sub(r'\b([A-Z]\w*)\b', r's.\1', expr)
         predicates.append(f"  case '{key}':return {expr};")
     hashes = {k: hashlib.sha256(read(k).encode()).hexdigest() for k in SOURCES}
-    return dict(PETS=json.dumps(pets), CONDITIONS=json.dumps(conditions), GOALS=json.dumps(goals),
+    return dict(MEDIA=(ROOT / 'Art' / 'PartnerMedia.js').read_text(encoding='utf-8'), SCHOOLS=json.dumps(names), PETS=json.dumps(pets), CONDITIONS=json.dumps(conditions), GOALS=json.dumps(goals),
                 LAYOUT=json.dumps(layout), TESTS='\n'.join(predicates), HASHES=json.dumps(hashes),
                 IMAGES=json.dumps(portraits, separators=(',', ':')))
 
@@ -109,7 +120,7 @@ def render():
 
 PAGE = r'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src 'self' file:">
 <title>Fluxfall · Field partners</title>
 <style>
 :root{color-scheme:dark;--accent:#ffd388;--mint:#83efda;--muted:#b1c5d6;--dim:#8da8bc;--ink:#081018;--line:#2c4052;--panel:#101d29;--pad:clamp(12px,1.18vw,20px);--tint:color-mix(in srgb,var(--accent) 10%,#0b1922)}
@@ -173,6 +184,16 @@ main{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,2.05fr) minmax(
 #linkToggle input{flex:none;margin:0;width:18px;height:18px}
 #linkToggle b{color:var(--accent);display:block}
 #linkHint{display:block;font-size:.9em;color:var(--muted)}
+#padGuide{position:fixed;z-index:7;bottom:12px;left:50%;transform:translateX(-50%);max-width:94vw;width:max-content;background:#0e2434fa;color:#f3faff;border:1px solid #71929e;border-radius:8px;padding:9px 16px;box-shadow:0 8px 22px #04111aaa;font-weight:700;text-align:center;font-size:.93rem;pointer-events:none}
+.padOn :focus{outline:3px solid #ffdd8c;outline-offset:3px}
+.padOn .cell:focus-within{border-color:var(--accent)}
+.padOn body{padding-bottom:100px}
+#schoolBlock{display:grid;gap:.4em;margin:.55em 0 .7em}
+#school{min-width:0;width:100%}
+#schoolRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.48em;align-items:center}
+#schoolMatch{font-size:.89em;line-height:1.36;color:var(--muted)}
+#schoolMatch[data-active="true"]{color:var(--mint)}
+#cycleMatch{white-space:normal;padding:.52em .7em;color:var(--accent)}
 #bondArts{margin-top:12px}
 #artBody{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2.05fr) minmax(0,1fr);gap:12px;align-items:start}
 #artBody h2{color:var(--accent);margin:.25em 0}
@@ -293,6 +314,36 @@ details p{margin-top:.7em}
  .branch+.branch{margin-top:10px}
  nav b{font-size:.96em}.brand{display:none}#steps button{font-size:1em}
 }
+#lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}
+#lessons button{padding:.48em .22em;color:var(--accent);font-weight:600;background:var(--tint);font-size:.94em}
+#lessons button::before{content:'▶';margin-right:.5em;font-size:.8em}
+#film{width:min(95vw,1180px);max-width:none;max-height:96dvh;overscroll-behavior:contain;padding:clamp(9px,1.3vw,22px);color:#edf6ff;background:#0a1925;border:1px solid #526576;border-radius:13px;box-shadow:0 0 80px #0009}
+#film::backdrop{background:#02080fdf}
+html:has(#film[open]){overflow:hidden}
+#filmHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35em .8em;align-items:center}
+#filmType{color:var(--accent);white-space:pre}
+#filmTitle{margin-top:.24em;letter-spacing:.01em;font-size:clamp(18px,1.8vw,29px)}
+#filmScreen{display:block;width:100%;aspect-ratio:16/9;max-height:calc(92dvh - 208px);min-height:132px;margin:12px auto 0;background:#020910;object-fit:contain;cursor:pointer}
+#filmText{margin:.7em 0 .2em;font-size:.95em;color:#d8edff}
+#filmNote{color:#ffcc95;padding:.6em 0}
+#filmRuler{display:flex;gap:14px;align-items:center}
+#filmRead{font-size:.86em;letter-spacing:.08em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#filmControls{display:flex;flex-wrap:wrap;align-items:center;gap:.46em;margin-top:.44em}
+#filmControls div{display:flex;gap:.46em}
+#filmControls button{padding:.52em .85em;min-height:38px}
+#filmSkip{margin-left:auto}
+#filmPlay{min-width:5.1em}
+#filmSpeed[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#filmHelp{margin-top:.8em;font-size:.88em}
+@media(max-width:620px){
+ #filmControls{display:grid;grid-template-columns:auto auto;gap:.6em}
+ #filmControls button{padding:.55em .28em;font-size:.94em}
+ #filmControls div{display:grid;grid-template-columns:auto auto}
+ #filmMain,#filmSkip{margin:0;grid-column:1/-1}
+ #filmMain{grid-row:1}
+ #filmTitle{letter-spacing:0}
+ #filmScreen{max-height:46dvh}
+}
 </style>
 </head>
 <body>
@@ -314,6 +365,14 @@ details p{margin-top:.7em}
    <label for="scenario" class="eyebrow" id="scenarioTitle">Try an assist</label>
    <select id="scenario"><option value="lane">Open lane</option><option value="pack">Close pack</option><option value="boss">Boss fight</option><option value="rescue">Low health</option><option value="custom">Custom conditions</option></select>
    <label id="linkToggle"><input id="link" type="checkbox"><span><b id="linkName"></b><span id="linkHint"></span></span></label>
+   <div id="schoolBlock">
+    <label for="school" class="eyebrow">Spell pairing</label>
+    <div id="schoolRow"><select id="school" aria-describedby="schoolMatch"></select>
+     <button id="cycleMatch" aria-label="Try a matching spell">Try match</button></div>
+    <div id="schoolMatch" aria-live="polite" aria-atomic="true"></div>
+    <div id="lessons"><button id="watchPet" aria-haspopup="dialog">Watch pet</button>
+     <button id="watchSpell" aria-haspopup="dialog">Watch spell</button></div>
+   </div>
    <dl id="stats"></dl>
    <p id="benefit" class="small"></p>
    <button id="conditions">Adjust conditions</button>
@@ -382,14 +441,38 @@ details p{margin-top:.7em}
  <p id="forecast" aria-live="polite"></p>
  <p id="triggered"></p>
  <p class="small">Damage estimates use your weapon’s DPS before enemy defenses. Each hit is capped at 55% of a regular foe’s max HP or 1.9% of a boss’s max HP. Nearby hits deal 65% before those caps. An echo attacks again after 0.62s without repeating support effects. The estimate keeps the same visible targets and assumes regular secondary foes with the same maximum health. It excludes overkill adjustments, special immunity and later player shots.</p>
- <p class="small">Cooldown is the recovery after release. A new assist winds up for 0.33s. Marks affect follow-up damage to the main foe. Regular foes can be stunned. A shield floor keeps a stronger shield. Eligible bolts are approaching in clear view within 5.4 m. Magazine estimates assume a settled weapon and show the percentage before round-count rounding. Timer reductions stop at zero.</p>
+ <p class="small">Cooldown starts on release. A new assist winds up for 0.33s. Your pet can mark one enemy at a time. On the same foe, the stronger bonus and longer remaining time win. Regular foes can be stunned. A shield floor keeps a stronger shield. Eligible bolts approach you in clear view within 5.4 m. Ammo from a regular assist goes to your current gun. Finish switching before it lands. Magazine estimates show the percentage before rounding to whole rounds. Timer reductions stop at zero.</p>
  <div class="row" style="margin-top:12px"><button id="back">Back to build</button><button id="restore">Restore open lane</button></div>
 </details>
+<dialog id="film" aria-labelledby="filmTitle" aria-describedby="filmText">
+ <div id="filmHead"><div><span class="eyebrow" id="filmType"></span><h2 id="filmTitle" aria-live="polite"></h2></div>
+  <button data-film="back" id="filmClose">Close</button></div>
+ <video id="filmScreen" playsinline muted disablepictureinpicture disableremoteplayback preload="none"></video>
+ <div id="filmRuler">
+  <input type="range" id="filmPos" min="0" max="83" step="1" value="0" aria-label="Replay frame">
+  <output id="filmRead" aria-live="off" for="filmPos">01 / 84</output>
+ </div>
+ <p id="filmNote" hidden role="alert"></p>
+ <div id="filmControls" role="group" aria-label="Replay controls">
+  <div id="filmMain"><button class="primary" data-film="accept" id="filmPlay">Play</button>
+   <button data-film="x" aria-pressed="false" id="filmSpeed">Half speed</button></div>
+  <div><button data-film="left" aria-label="Step back one frame">−1</button>
+   <button data-film="right" aria-label="Step forward one frame">+1</button></div>
+  <button data-film="y" id="filmSwap">My spell</button>
+  <div id="filmSkip"><button data-film="lb">← Previous</button>
+   <button data-film="rb">Next →</button></div>
+ </div>
+ <p id="filmText"></p>
+ <p id="filmHelp" class="muted">A / K play · X / S speed · ← → step · LB RB / Q E browse · Y / J swap · B / Esc close</p>
+</dialog>
+<div hidden id="padGuide"></div>
 <details id="rules">
  <summary id="ruleTitle">Game controls and planner shortcuts</summary>
- <p><b>Deploy a partner.</b> After choosing a save slot, press L3 / P on the operator screen or use the pet portrait. Deploy confirms the choice. New Campaign slots start with Nori, Expedition with Cirrus and Endless Swarm with Tock. Returning slots keep their partner or Solo.</p>
- <p><b>Practice with all ten.</b> Choose Practice Range with X / T at the title. Press R3 / G for Spell Garden, choose a partner and start with A / Enter. Cast a spell to see the partner answer. To test a class and pet together, try the rank 30 loan in Class Lab with Start / C at the range desk.</p>
+ <p><b>Deploy a partner.</b> After choosing a save slot, press L3 / P on the operator screen or use the pet portrait. Deploy confirms the choice. New Campaign slots start with Nori, Expedition with Cirrus, Endless Swarm with Tock, Lifeline with Gasket and Outlands with Faro. Returning slots keep their partner or Solo.</p>
+ <p><b>Practice with all 20.</b> Choose Practice Range with X / T at the title. Press R3 / G for Spell Garden, choose a partner and start with A / Enter. Cast a spell to see the partner answer. To test a class and pet together, try the rank 30 loan in Class Lab with Start / C at the range desk.</p>
+ <p><b>Plan with an Xbox controller.</b> In this planner, release the buttons once after connecting. LB and RB change pets. LT and RT step between trees, pairs, bond, medals, assist and spell. The D-pad navigates. A selects, X refunds a rank, Y previews a pair or finds a matching spell and B cancels. View undoes an edit. Press Menu for these controls. The right stick scrolls.</p>
  <p><b>Link a spell.</b> Cast with LT + LB / 1 or LT + RB / 2. Your partner can answer with an enhanced assist for five seconds. The gold line fills in ten seconds. Enable the link switch to preview a successful answer. “Cast in last 4s” controls recent-cast talents independently.</p>
+ <p><b>Try a Wild Duet.</b> With any pet, use your class signature with LT + Y / 3. Land a gunshot or melee hit within four seconds while the white line shrinks. Your pet attacks the spot you hit. Look in the game’s Pets screen for your class challenge. Duet damage is separate from this planner’s estimates.</p>
  <p><b>Release a Bond Art.</b> After six ordinary kills with your pet, watch its four marks. The emblem appears at full charge. The pet keeps its charge if a wall interrupts the windup. Recovery starts on release and falls from 17 to 15 seconds at bond 8. Changing pets clears marks and preserves recovery. The estimate below your trees is for a single charged move, separate from the regular assist.</p>
  <p><b>Call a partner.</b> Open Skills with D-pad up / K, then Pets with RT / P. Pick a pet with LB / RB or Q / E. Use Y / C to call it or travel solo. Partners assist automatically in combat.</p>
  <p><b>Watch a partner.</b> In Pets, flick the right stick up or press J to preview an assist and charged move. Pause with A / Space. Step with left or right. Press B / Esc to return to the same skill.</p>
@@ -399,10 +482,12 @@ details p{margin-top:.7em}
  <p><b>Earn medals.</b> Your active pet earns a medal when it hits an enemy in a district where the boss pays out for the first time. Bank medals at any bond. At bond 12, learn two finishers in any order and earn at least one medal to activate their perk. The perk improves at 1, 8, 20, 48 and 100 medals.</p>
  <p><b>Try a pair in game.</b> Use L3 / T on the pet page, move left or right to preview, then A / Enter to apply or B / Esc to cancel. A suggested build replaces that pet’s ranks and uses only available points. Apply it again after your bond rises. No currency is required.</p>
  <p><b>In this planner.</b> Use Q / E to change pets. Tab to controls, then use arrows on the roster, skills or pairs. Enter or Space selects. R refunds the focused skill. Esc closes a pair preview. Ctrl + Z undoes the last edit for this pet. Copy plan creates a checklist you can bring into the game.</p>
+ <p>Press R3 or J for a recorded assist. Choose Watch spell to see your selected cast. These films show fixed builds. You can step one frame at a time and browse without changing your plan. If reduced motion is on, press Play to start.</p>
  <p>Each pet has a separate plan in this tab. Lowering bond trims a custom plan in branch order. Raising it restores the plan until you edit it. Fitted presets adapt while you move the slider. Reloading the page resets this offline preview.</p>
 </details>
 <script id="model">
 'use strict';
+const schools=__SCHOOLS__;
 const pets=__PETS__,when=__CONDITIONS__,goals=__GOALS__,layout=__LAYOUT__,hashes=__HASHES__;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),threshold=b=>8*(b-1)*(b+4);
 const tier=awards=>goals.filter(n=>awards>=n).length;
@@ -477,7 +562,10 @@ __TESTS__
   default:return false;
  }
 }
-function prepare(id,code,awards,s,linked=false){
+function suits(pet,school){
+ return !!pet.affinity&&pet.affinity.choices.includes(school);
+}
+function prepare(id,code,awards,s,linked=false,school=-1){
  const pet=pets[id-1],values={...pet.base},pair=route(code),grade=tier(awards);
  const add=(k,x)=>{values[k]=(values[k]||0)+x};
  let enabled=0;
@@ -486,21 +574,24 @@ function prepare(id,code,awards,s,linked=false){
    add(effect,v*rank(code,i));enabled|=1<<i;
   }
  });
+ const matched=!!linked&&suits(pet,school);
  if(linked)for(const [key,value] of Object.entries(pet.effects))add(key,value);
+ if(matched)add(pet.affinity.stat,pet.affinity.value);
  if(pair>=0&&grade){
   const [,effect,step]=pet.perks[pair];add(effect,step*grade);
  }
- return {values,enabled,pair:grade?pair:-1,period:Math.max(3.2,pet.call[1]-(values.Tempo||0)),
+ return {values,enabled,matched,pair:grade?pair:-1,period:Math.max(3.2,pet.call[1]-(values.Tempo||0)),
   hits:1+clamp(values.Chain||0,0,3),strength:pet.call[2]*(1+(values.Power||0))};
 }
 function signal(q){
  return {Winding:q.wind,Dodged:q.dodge,Hurt:q.hurt,Crowd:q.foes>=2,Aimed:q.aim,Loaded:q.reload,Spell:q.spell,
-  Warden:q.boss,HP:q.hp/100,Enemy:q.enemy/100,Magazine:q.mag/100,Mana:q.mana/100,Distance:q.distance};
+  Warden:q.boss,Plated:!!q.armor,HP:q.hp/100,Enemy:q.enemy/100,Magazine:q.mag/100,Mana:q.mana/100,Distance:q.distance};
 }
 function simulate(id,code,awards,q){
- const a=prepare(id,code,awards,signal(q),q.link),v=a.values;
+ const a=prepare(id,code,awards,signal(q),q.link,q.school),v=a.values;
  const range=pets[id-1].call[0],visible=q.distance<=range,targets=visible?Math.min(q.foes,a.hits):0;
- const base=Math.max(q.dps,1)*a.strength;
+ const scaleHit=id===8&&q.wet?1.20:id===20&&q.wet?1.25:id===9&&q.armor?1.18:1;
+ const base=Math.max(q.dps,1)*a.strength*scaleHit;
  function damage(scale){
   const primary=Math.min(base*scale,q.full*(q.boss?.019:.55));
   const secondary=Math.min(base*scale*.65,q.full*.55);
@@ -514,7 +605,7 @@ function simulate(id,code,awards,q){
   guard:visible?q.life*Math.max(0,(v.Guard||0)-q.shield)/100:0,
   mana:visible?Math.min(v.Mana||0,q.pool*(100-q.mana)/100):0,
   mag:visible?Math.min(v.Rounds||0,100-q.mag):0,
-  screen:visible?Math.min(v.Screen||0,q.bolts):0,mark:visible&&v.Mark?3.2+(v.Duration||0):0};
+  screen:visible?Math.min(v.Screen||0,q.bolts):0,mark:visible&&markPower?3.2+(v.Duration||0):0};
 }
 function charged(id,code,bond,q){
  const perks=[0,1,2].map(i=>spent(code,i)>=3&&bond>=2),[a,b,c]=perks;
@@ -543,6 +634,36 @@ function charged(id,code,bond,q){
    mark:(q.armor?22:12)+(a?8:0),guard:c?q.life*Math.max(0,12-q.shield)/100:0};
  if(id===10)return {...out,damage:3*power(.075,q.boss?.0025:.085),heal:q.life*Math.min((a?3:2)*3,100-q.hp)/100,
    screen:c?Math.min(q.bolts,3):0,blind:b?1.7:1.2};
+ // Repeated blows are capped per impact. Jumps spend one hit per distinct foe.
+ const repeat=hit=>power(hit,q.boss?.0025:.085);
+ const bite=hit=>power(hit,q.boss?.0038:.125);
+ const leap=(hit,count)=>power(hit,q.boss?.005:.23)+(count-1)*power(hit,.23);
+ const n=Math.min(q.foes,3),drain=pct=>q.life*Math.min(pct,100-q.hp)/100;
+ const floor=pct=>q.life*Math.max(0,pct-q.shield)/100;
+ switch(id){
+  case 11:return {...out,damage:3*repeat(.074),screen:Math.min(3,q.bolts),guard:a?floor(4):0,
+    lock:b&&!q.boss?.45:0,mend:c?1.5:0};
+  case 12:return {...out,count:n,damage:leap(.141,n),screen:c?Math.min(n,q.bolts):0,
+    soak:a?4:3,blind:q.boss?0:b?1.35:.95};
+  case 13:return {...out,damage:3*repeat(.091),mag:Math.min(100-q.mag,a?18:9),
+    chill:b?3.3:2.5,evade:c?1.2:0};
+  case 14:return {...out,damage:2*bite(a?.18:.15),mark:q.armor?(b?24:18):10.5,heal:c?drain(6):0};
+  case 15:return {...out,damage:bite(.155)+bite(.155*(c?1.25:1)),screen:b?Math.min(4,q.bolts):0,
+    lock:q.boss?0:a?1.13:.63};
+  case 16:return {...out,count:n,damage:leap(b?.2136:.178,n),window:a?5.5:3.5,mark:15,evade:c?.6*n:0};
+  case 17:return {...out,damage:3*repeat(.096),mark:q.armor?(b?27:20):8,
+    lock:a&&!q.boss?.4:0,nova:c?1.5:0};
+  case 18:return {...out,damage:4*power(.061,q.boss?.0019:.065),heal:drain(a?8:4),
+    mana:Math.min(c?16:8,q.pool*(1-q.mana/100)),blind:q.boss?0:b?.93:.58};
+  case 19:{
+   const pulses=a?5:3,heat=q.laneHold?pulses*power(.032,q.boss?.00063:.026):0;
+   return {...out,damage:3*repeat(.079)+heat,pulses,heat,lock:q.boss?0:b?.75:.35,mend:c?1.8:0};
+  }
+  case 20:{
+   const count=Math.min(q.foes,a?4:3);
+   return {...out,count,damage:leap(.149*(q.wet?1.25:1),count),soak:b?4:3,guard:c?floor(9):0};
+  }
+ }
  const count=Math.min(q.foes,a?4:3);
  return {...out,count,damage:power(.19,q.boss?.005:.23)+(count-1)*power(.19,.23),nova:c?.6*count:0};
 }
@@ -551,7 +672,8 @@ function charged(id,code,bond,q){
 <script id="app">
 'use strict';
 const $=id=>document.getElementById(id),portraits=JSON.parse($('portraits').textContent);
-const colors=['#ffc876','#ffa576','#ff9cba','#75deff','#cfadff','#8febff','#f49351','#84f8df','#c9e98b','#ffb4ed'];
+const colors=['#ffc876','#ffa576','#ff9cba','#75deff','#cfadff','#8febff','#f49351','#84f8df','#c9e98b','#ffb4ed',
+ '#88e9c6','#baa9ff','#74cafc','#ff816f','#ffa883','#65ecfe','#ffcb72','#c4a2ff','#f48d52','#c0ec83'];
 const fmt=x=>String(Math.round(x*100)/100),sec=x=>fmt(x)+'s',pct=x=>fmt(x)+'%';
 const qty=(v,noun)=>fmt(v)+' '+noun+(v===1?'':'s');
 const labels={
@@ -650,7 +772,7 @@ const scene={
 };
 const controls=Object.keys(scene.lane);
 function situation(){
- const q={};
+ const q={school:Number($('school').value)};
  for(const key of controls){
   const field=$(key);
   if(field.type==='checkbox')q[key]=field.checked;
@@ -702,7 +824,7 @@ function forecast(a,q){
  if(v.Drain)effects.push('+'+fmt(a.heal)+' HP drained');
  if(v.Daze)effects.push(q.boss?'Boss resists blind':sec(v.Daze)+' blind');
  if(v.Chill)effects.push(sec(v.Chill)+' chill');
- if(v.Soak)effects.push(sec(v.Soak)+' soak · 1.9s arc');
+ if(v.Soak)effects.push(sec(v.Soak)+(id===12?' soak':' soak · 1.9s arc'));
  if(a.pulses)effects.push(qty(a.pulses,'fire pulse')+' every 0.46s'+(q.laneHold?' · '+fmt(a.heat)+' damage included on the primary target':' · turn on Stays in fire to include damage'));
  if(a.mark)effects.push('Mark +'+pct(a.markPower)+' for '+sec(a.mark));
  if(v.Stun)effects.push(q.boss&&a.targets===1?'Boss resists stun':sec(v.Stun)+' stun on regular foes');
@@ -771,6 +893,14 @@ function drawArt(x,code,q){
  const p=pet(),a=charged(id,code,x.bond,q);
  $('linkName').textContent='Link · '+p.link;
  $('linkHint').textContent=p.hint;
+ const pair=p.affinity,bonus=q.link&&suits(p,q.school);
+ $('cycleMatch').hidden=!pair;
+ $('schoolMatch').dataset.active=String(!!bonus);
+ const focus=pair?pair.choices.map(i=>schools[i]).join(' or '):'';
+ $('schoolMatch').textContent=pair?
+  (bonus?'Matched · '+pair.benefit+'.':focus+' · '+pair.benefit+'.')+
+  (q.link?(bonus?'':' Base reply selected.'):' Check Link to preview.') :
+  (q.link?'All eight spells trigger the same reply.':'Any spell works. Check Link to preview.');
  $('artStatus').textContent=a.ready?'Bond Art · '+sec(a.recovery)+' recovery':'Bond Art · Unlocks at bond 2';
  $('artName').textContent=p.art[0];
  $('artGuide').textContent=p.art[1];
@@ -788,13 +918,14 @@ function drawArt(x,code,q){
  if(a.screen)gains.push('Block '+qty(a.screen,'bolt'));
  if(a.mana)gains.push('+'+fmt(a.mana)+' mana');
  if(a.mag)gains.push('+'+pct(a.mag)+' magazine');
- if(a.nova)gains.push(sec(a.nova)+' off Nova');
+ if(a.mend)gains.push(sec(a.mend)+' off Heal');
+  if(a.nova)gains.push(sec(a.nova)+' off Nova');
  if(a.evade)gains.push(sec(a.evade)+' off Evade');
  $('artResult').textContent=!a.ready?'48 bond XP to unlock.':!a.inRange?'Move within '+p.call[0]+' m.':
   gains.join(' · ')||'No extra recovery needed now.';
  $('artLimits').textContent=a.ready&&a.inRange?[
   'Three sweeps. Counts approaching, unprotected bolts.',
-  'Assumes three hits and the same gun. Magazine value precedes rounding.',
+  'Keep the gun you held at release. Each of the three hits can refill it if you have finished switching and reloading. Ammo shown before rounding.',
   'Totals assume you receive three pulses without spending resources.',
   'Shoot the marked target within '+a.window+'s. The estimate excludes the triggering shot.',
   'Up to '+qty(a.count,'foe')+' in this group. Each target can be struck once.',
@@ -802,7 +933,17 @@ function drawArt(x,code,q){
   'Three strikes and '+qty(a.pulses,'fire pulse')+'. '+(q.laneHold?fmt(a.heat)+' fire damage included.':'Enable Stays in fire for direct lane damage.'),
   qty(a.count,'arc hit')+' · Soak for 3.5s. Soaked foes take 20% extra before caps.'+(a.lock?' Regular foes stunned for 0.4s.':''),
   'Two strikes · +'+pct(a.mark)+' mark for 4.2s. Armor increases initial damage by 18% before caps.',
-  'Three siphons. '+(q.boss?'Boss resists blind.':'Blind for '+sec(a.blind)+'.')
+  'Three siphons. '+(q.boss?'Boss resists blind.':'Blind for '+sec(a.blind)+'.'),
+   'Three sweeps, one bolt each. A shield floor refreshes instead of stacking.'+(a.lock?' Stagger for '+sec(a.lock)+'.':''),
+   qty(a.count,'bounce')+' · Soak for '+sec(a.soak)+(a.blind?' and blind for '+sec(a.blind)+'.':'.'),
+   'Three dives · Chill for '+sec(a.chill)+'. Each hit refills the gun you held at release if it is still equipped and you have finished switching and reloading. Ammo shown before rounding.',
+   'Two bites · Mark for +'+pct(a.mark)+' damage for 4.3s. Armor makes the mark stronger.',
+   'Two strikes.'+(a.lock?' Pin for '+sec(a.lock)+'.':' Bosses resist the pin.'),
+   qty(a.count,'dive')+' · The +15% mark moves to the last enemy that survives a dive and lasts '+sec(a.window)+'.',
+   'Three punches · Mark +'+pct(a.mark)+' for 3.8s.'+(a.lock?' Stun for '+sec(a.lock)+'.':''),
+   'Four pulses.'+(a.blind?' Blind for '+sec(a.blind)+'.':' Bosses resist the blind.'),
+   'Three hits and '+qty(a.pulses,'fire pulse')+'. '+(q.laneHold?fmt(a.heat)+' fire damage included.':'Enable Stays in fire to include burn damage.'),
+   qty(a.count,'arc hit')+' · Soak for '+sec(a.soak)+'. Wet foes take 25% extra before caps.',
  ][id-1]:'Change the bond or encounter to inspect your charged move.';
 }
 function draw(){
@@ -811,6 +952,8 @@ function draw(){
  document.documentElement.style.setProperty('--accent',colors[id-1]);
  for(const b of $('roster').children)b.setAttribute('aria-pressed',Number(b.dataset.pet)===id);
  if($('name').textContent!==p.name)$('portrait').src=portraits[id-1];
+ $('watchPet').textContent='Watch '+p.name;
+ $('watchSpell').setAttribute('aria-label','Watch '+schools[Number($('school').value)]);
  $('name').textContent=p.name;$('kind').textContent=p.kind;$('move').textContent=p.move;
  $('about').textContent=p.about;$('count').textContent=x.bond+' / 12';
  $('bond').value=x.bond;if(document.activeElement!==$('awards'))$('awards').value=x.awards;
@@ -839,6 +982,9 @@ function checklist(){
  }
  if(which!==-1)list.push(pairName(which)+' · '+(grade?pairText(which,grade):'Needs the first medal'));
  list.push('Spell link · '+p.link+' · '+p.hint);
+ const link=situation();
+ if(link.link)list.push('Cast '+schools[link.school]+' · '+(suits(p,link.school)?p.affinity.benefit:'Base reply'));
+ if(p.affinity)list.push('Best matches · '+p.affinity.choices.map(i=>schools[i]).join(' or ')+' · '+p.affinity.benefit);
  if(x.bond>=2){
   const move=charged(id,code,x.bond,situation());
   list.push(p.art[0]+' · '+sec(move.recovery)+' recovery · '+p.art[1]);
@@ -902,6 +1048,15 @@ $('copy').onclick=async()=>{
   const el=$('guide');el.value=text;el.hidden=false;el.rows=6;el.focus();el.select();
  }
 };
+schools.forEach((label,i)=>$('school').add(new Option(label,i)));
+$('school').onchange=()=>{$('link').checked=true;draw()};
+$('cycleMatch').onclick=()=>{
+ const pair=pet().affinity;
+ if(!pair)return;
+ const [left,right]=pair.choices;
+ $('school').value=String(Number($('school').value)===left&&$('link').checked?right:left);
+ $('link').checked=true;draw();
+};
 $('scenario').onchange=e=>useSituation(e.target.value);
 for(const key of controls){
  const el=$(key);
@@ -913,17 +1068,22 @@ $('help').onclick=$('tips').onclick=()=>openPanel('rules','ruleTitle');
 $('conditions').onclick=()=>openPanel('lab','labTitle');
 $('back').onclick=returnBuild;
 $('restore').onclick=()=>useSituation('lane');
+__MEDIA__
 document.addEventListener('keydown',e=>{
+ if(film.open())return;
  if(e.defaultPrevented||e.altKey||e.target.matches('select,input,textarea'))return;
  const key=e.key.toLowerCase(),dx=Number(key==='arrowright')-Number(key==='arrowleft'),dy=Number(key==='arrowdown')-Number(key==='arrowup');
  if(e.ctrlKey||e.metaKey){
   if(key==='z'&&!e.shiftKey){e.preventDefault();if(!e.repeat)undo()}
   return;
  }
+ if(key==='j'){e.preventDefault();if(!e.repeat)film.start();return}
  const target=e.target.dataset;
  if(key==='escape'&&preview>=0){e.preventDefault();$('cancel').click();return}
  if(key==='q'||key==='e'||target.pet&&(dx||dy)){
-  e.preventDefault();selectPet(id+(key==='q'?-1:key==='e'?1:dx||dy));
+  e.preventDefault();
+  const row=getComputedStyle($('roster')).gridTemplateColumns.split(' ').length;
+  selectPet(id+(key==='q'?-1:key==='e'?1:dx||dy*row));
   $('roster').children[id-1].focus();return;
  }
  if(target.pair!==undefined&&(dx||dy)){
@@ -938,6 +1098,116 @@ document.addEventListener('keydown',e=>{
    if(key==='r'&&target.action!=='tree'){e.preventDefault();if(!e.repeat)manual(i,'refund')}
  }
 });
+// A browser may expose a controller only after the first button press.
+// Arm on a neutral sample every time focus, controller or visibility changes.
+(function attachPad(){
+ if(!navigator.getGamepads)return;
+ const bar=$('padGuide');
+ const labels=['Trees','Pairs','Bond','Medals','Assist','Spell'];
+ let zone=0,skill=0,pair=0,active=null,armed=false,last='',next=0,frame=0;
+ function hide(){
+  bar.hidden=true;
+  document.documentElement.classList.remove('padOn');
+ }
+ function reset(){
+  active=null;armed=false;last='';next=0;hide();
+ }
+ function jump(){
+  const button=zone===0?document.querySelector('[data-key="learn'+skill+'"]'):
+   zone===1?document.querySelector('[data-pair="'+pair+'"]'):
+   $([null,null,'bond','awards','scenario','school'][zone]);
+  if(!button)return;
+  bar.hidden=false;
+  document.documentElement.classList.add('padOn');
+  const action=['A Learn · X Refund · Y Preview','A '+(preview<0?'Preview':'Apply')+' · B Back',
+   '← → Adjust · A Trees','← → Adjust · ↑ ↓ ±10','← → Scenario · A Conditions','← → Choose · A Link · Y Match'][zone];
+  bar.textContent=pet().name+' · '+labels[zone]+'   /   '+action+'   /   LT RT Tab · LB RB Pet · R3 Film';
+  button.focus({preventScroll:true});button.scrollIntoView({block:'center',inline:'nearest'});
+ }
+ function act(key){
+  if(film.open()){film.act(key);return}
+  if(key==='film'){film.start(zone===5?'spell':'pet');return}
+  if(key==='menu'){$('help').click();hide();return}
+  if(key==='view'){undo();jump();return}
+  if(key==='lb'||key==='rb'){
+   selectPet(id+(key==='lb'?-1:1));
+  }else if(key==='lt'||key==='rt'){
+   cancel();zone=(zone+(key==='rt'?1:5))%6;
+  }else if(key==='back'){
+   if(preview>=0)cancel();
+   else {zone=0;returnBuild();hide();return}
+  }else if(key==='y'&&zone===5){
+   if(pet().affinity)$('cycleMatch').click();else $('link').click();
+  }else if(key==='y'){
+   zone=1;if(preview>=0)pair=(preview+1)%3;pickPair(pair);
+  }else if(key==='accept'){
+   if(zone===0)manual(skill,'learn');
+   else if(zone===1){if(preview===pair)fit();else pickPair(pair)}
+   else if(zone===4){$('conditions').click();hide();return}
+   else if(zone===5)$('link').click();
+   else zone=0;
+  }else if(key==='x'){
+   if(zone===0)manual(skill,'refund');else undo();
+  }else{
+   const dx=Number(key==='right')-Number(key==='left'),dy=Number(key==='down')-Number(key==='up');
+   if(zone===0)skill=((Math.floor(skill/5)+dx+3)%3)*5+(skill%5+dy+5)%5;
+   else if(zone===1){
+    pair=(pair+3+(dx||dy))%3;
+    if(preview>=0&&pair!==preview)pickPair(pair);
+   }else if(zone===2)adjust('bond',current().bond+(dx||-dy),true);
+   else if(zone===3)adjust('awards',current().awards+(dx||-10*dy),true);
+   else if(zone===4){
+    const modes=Object.keys(scene);
+    useSituation(modes[(Math.max(0,modes.indexOf($('scenario').value))+(dx||dy)+modes.length)%modes.length]);
+   }else{
+    $('school').value=String((Number($('school').value)+schools.length+(dx||dy))%schools.length);
+    $('school').onchange();
+   }
+  }
+  jump();
+ }
+ function poll(now){
+  frame=0;
+  if(document.hidden){reset();return}
+  let pads;
+  try{pads=Array.from(navigator.getGamepads()).filter(p=>p&&p.connected!==false&&p.mapping==='standard')}
+  catch{reset();return}
+  if(!pads.length){reset();return}
+  frame=requestAnimationFrame(poll);
+  if(!document.hasFocus()){if(active!==null)reset();return}
+  const pad=pads.find(p=>p.index===active)||pads[0];
+  if(active!==pad.index){reset();active=pad.index}
+  const pressed=i=>pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.66);
+  const keys=['accept','back','x','y','lb','rb','lt','rt','view','menu','','film','up','down','left','right'];
+  const horizontal=pad.axes[0]||0,vertical=pad.axes[1]||0;
+  const stick=Math.max(Math.abs(horizontal),Math.abs(vertical))<.58?'':Math.abs(horizontal)>Math.abs(vertical)?
+    (horizontal>0?'right':'left'):(vertical>0?'down':'up');
+  const action=keys.find((v,i)=>v&&pressed(i))||stick;
+  if(!armed){
+   if(!action&&Math.abs(pad.axes[3]||0)<.38)armed=true;
+   return;
+  }
+  if(!film.open()&&Math.abs(pad.axes[3]||0)>.46)window.scrollBy(0,Math.round(pad.axes[3]*12));
+  if(!action){last='';return}
+  if(action===last){
+   if(now<next||!['up','down','left','right'].includes(action))return;
+   next=now+184;
+  }else{
+   if(last){armed=false;last='';return}
+   next=now+425;last=action;
+  }
+  act(action);
+ }
+ function wake(){if(!frame&&!document.hidden)frame=requestAnimationFrame(poll)}
+ window.addEventListener('gamepadconnected',()=>{reset();wake()});
+ window.addEventListener('gamepaddisconnected',()=>{reset();wake()});
+ window.addEventListener('blur',reset);
+ window.addEventListener('focus',()=>{reset();wake()});
+ window.addEventListener('pointerdown',hide);
+ document.addEventListener('visibilitychange',()=>{reset();wake()});
+ document.addEventListener('keydown',hide);
+ wake();
+})();
 useSituation('lane');
 tell('Start with an empty build, or preview a finisher pair. Pick any bond to see the available points.');
 </script></body></html>

@@ -99,7 +99,7 @@ void FFluxVectorFire::Pose(AField& F,float ReloadT,float Dt){
  Roll=FMath::Fmod(Roll+Dt*((Model==29?415.f:118.f)+Charge*1750.f+F.Kick*1330.f),360.f);
  Cycle=FMath::Max(0.f,Cycle-Dt);Feedback-=Dt;
  if(Charging&&Charge>.03f&&Preview<=0){
-  const FVector Tip=F.Weapon->GetComponentTransform().TransformPosition(FVector(60,0,2.5));
+  const FVector Tip=F.Outlands.FlashSocket(F,F.Weapon->GetComponentTransform().TransformPosition(FVector(60,0,2.5)));
   F.Flare(Tip,FLinearColor(.38f,1.28f,2.6f),7+Charge*12,.051f,2,1.f);
   if(Charge>.33f)F.LineOps.Feedback(F,.11f+.15f*Charge,.058f);
   Preview=.062f;

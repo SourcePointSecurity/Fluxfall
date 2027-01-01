@@ -51,7 +51,19 @@ namespace EdgeText
    TEXT("Tide Tongs"),TEXT("Oyster Tong"),TEXT("Clamp Shell"),TEXT("Dockside Grip"),TEXT("Pressure Test"),TEXT("Deep Pliers"),
    TEXT("Bright Mandible"),TEXT("Giant Oyster"),TEXT("Tectonic Kiss"),TEXT("Crystal Custody"),TEXT("Bite the Moon"),TEXT("Sea Under Glass"),
    TEXT("Map Needle"),TEXT("Sight Line"),TEXT("Cardinal Pin"),TEXT("Wander Light"),TEXT("East Passage"),TEXT("Compass Rose"),
-   TEXT("North by Silver"),TEXT("Longitude"),TEXT("Duel at Dusk"),TEXT("The Morning Star"),TEXT("Cut the Meridian"),TEXT("A Point Beyond")
+   TEXT("North by Silver"),TEXT("Longitude"),TEXT("Duel at Dusk"),TEXT("The Morning Star"),TEXT("Cut the Meridian"),TEXT("A Point Beyond"),
+   TEXT("Valve Seat"),TEXT("Primer Iron"),TEXT("Pressure Mate"),TEXT("Back Boiler"),TEXT("Iron Artery"),TEXT("Kettle Fist"),
+   TEXT("Red Compressor"),TEXT("Driving Wheel"),TEXT("Fifty Bar"),TEXT("Column of Steam"),TEXT("Under the Hammer"),TEXT("Pulse of the Earth"),
+   TEXT("Oar Comb"),TEXT("Gravel Rasp"),TEXT("Old Furrow"),TEXT("Runnel Fork"),TEXT("Gull Collector"),TEXT("Three Men Adrift"),
+   TEXT("Reef Planter"),TEXT("Silver Furrow"),TEXT("Empress of Kelp"),TEXT("Wheat of the Deep"),TEXT("Six Rows of Salt"),TEXT("A Field of Stars"),
+   TEXT("Lamp Lifter"),TEXT("Crooked Quay"),TEXT("Mail Catcher"),TEXT("String of Pearls"),TEXT("A Tall Order"),TEXT("Pick the Flag"),
+   TEXT("Rescue Pole"),TEXT("Lighthouse Key"),TEXT("Royal Derrick"),TEXT("The Last Ferry"),TEXT("Lost and Landed"),TEXT("Heave the Horizon"),
+   TEXT("Paper Moon"),TEXT("Apogee Tin"),TEXT("Axial Tilt"),TEXT("Almanac Day"),TEXT("Copper Equinox"),TEXT("Dance of Two"),
+   TEXT("Small Satellite"),TEXT("Venus at Dawn"),TEXT("Blue Perihelion"),TEXT("Eclipse Machine"),TEXT("Music of Spheres"),TEXT("Celestial Prison"),
+   TEXT("Skate Key"),TEXT("Slip Bearing"),TEXT("Low Turbine"),TEXT("Whisker Kite"),TEXT("Pinwheel Dance"),TEXT("Ice Dancer"),
+   TEXT("Mercury Wings"),TEXT("Tiger Spinner"),TEXT("Wind Rose Red"),TEXT("Lacquer Hurricane"),TEXT("Rolling Paradise"),TEXT("Tempest in Amber"),
+   TEXT("Reed Keeper"),TEXT("Corn Moon"),TEXT("Cane Crook"),TEXT("Haymaker Green"),TEXT("Folded Solstice"),TEXT("Cut the Reeds"),
+   TEXT("Barley Halo"),TEXT("Reaping Season"),TEXT("October Crown"),TEXT("Scarf of Winter"),TEXT("Midnight Harvest"),TEXT("The Longest Night")
   };
   static_assert(UE_ARRAY_COUNT(Items)==EdgeLaw::Count);
   return EdgeLaw::Valid(Id)?Items[Id]:TEXT("Empty");
@@ -62,7 +74,8 @@ namespace EdgeText
    TEXT("Dawnwheel"),TEXT("Storm censer"),TEXT("Rook shield"),TEXT("Tide lash"),
    TEXT("Gale fan"),TEXT("Seam shears"),TEXT("Keel auger"),TEXT("Anchor flail"),
    TEXT("Rift tonfa"),TEXT("Coral saw"),TEXT("Spire trident"),TEXT("Iron claw"),
-   TEXT("Bell staff"),TEXT("Star pick"),TEXT("Pearl vise"),TEXT("Compass rapier")};
+   TEXT("Bell staff"),TEXT("Star pick"),TEXT("Pearl vise"),TEXT("Compass rapier"),
+   TEXT("Impact shunt"),TEXT("Tide harrow"),TEXT("Signal gaff"),TEXT("Tether orrery"),TEXT("Skate rotor"),TEXT("Pocket scythe")};
   static_assert(UE_ARRAY_COUNT(Names)==EdgeLaw::Families);
   return Index<0||Index>=EdgeLaw::Families?TEXT("Edge"):Names[Index];
  }
@@ -70,7 +83,8 @@ namespace EdgeText
   static const TCHAR* const Titles[]={TEXT("Cutlass"),TEXT("Maul"),TEXT("Baton"),TEXT("Axe"),
    TEXT("Spear"),TEXT("Sickle"),TEXT("Gauntlet"),TEXT("Sword"),TEXT("Wheel"),TEXT("Censer"),TEXT("Shield"),TEXT("Lash"),
    TEXT("Fan"),TEXT("Shears"),TEXT("Auger"),TEXT("Flail"),TEXT("Tonfa"),TEXT("Saw"),
-   TEXT("Trident"),TEXT("Claw"),TEXT("Bell"),TEXT("Pick"),TEXT("Vise"),TEXT("Rapier")};
+   TEXT("Trident"),TEXT("Claw"),TEXT("Bell"),TEXT("Pick"),TEXT("Vise"),TEXT("Rapier"),
+   TEXT("Shunt"),TEXT("Harrow"),TEXT("Gaff"),TEXT("Orrery"),TEXT("Rotor"),TEXT("Scythe")};
   static_assert(UE_ARRAY_COUNT(Titles)==EdgeLaw::Families);
   return Titles[FMath::Clamp(Index,0,EdgeLaw::Families-1)];
  }
@@ -99,7 +113,13 @@ namespace EdgeText
    TEXT("Overtone   /   Each extra foe restores 4 mana, up to 16."),
    TEXT("Flint   /   Heavy hits on armor or bosses gain 23 crit points."),
    TEXT("Press   /   Hit a single foe to advance pet recovery by 1 s."),
-   TEXT("Measure   /   Critical hits hasten reload by 0.8 s.")
+   TEXT("Measure   /   Critical hits hasten reload by 0.8 s."),
+   TEXT("Full bore   /   First heavy hits deal +32% within 1.9 m."),
+   TEXT("Bycatch   /   Hitting three foes cuts Nova recovery by 1.8 s."),
+   TEXT("Landfall   /   First hit of a combo deals +28% beyond 2.7 m."),
+   TEXT("Gravity   /   A critical hit cuts both spell timers by 0.65 s."),
+   TEXT("Runout   /   Each foe past the first grants 0.45 s off dash."),
+   TEXT("First frost   /   +23% damage to foes above 75% health.")
   };
   static_assert(UE_ARRAY_COUNT(Lines)==EdgeLaw::Families);
   return Lines[FMath::Clamp(Index,0,EdgeLaw::Families-1)];

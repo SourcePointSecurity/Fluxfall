@@ -12,10 +12,14 @@ namespace Highcourt
 {
 int Select(const AField& F)
 {
+    return SelectFor(F,F.BossType);
+}
+int SelectFor(const AField& F,int Host)
+{
     if(F.Practice){
         if(!F.P||!F.Story||F.Story==F.P||!F.HasBoss||F.Proof.Active||
-            F.P->Wave!=F.Vault.TrialWave||F.BossType!=F.Vault.TrialType)return -1;
-        return Ticket(F.BossType,F.Vault.TrialFace);
+            F.P->Wave!=F.Vault.TrialWave||Host!=F.Vault.TrialType)return -1;
+        return Ticket(Host,F.Vault.TrialFace);
     }
     if(!F.P||F.Proof.Active||F.P->Wave<1||
        F.Dungeon.Active()||F.Lantern.Active()||F.Estuary.Active()||F.Opera.Active()||
@@ -25,11 +29,12 @@ int Select(const AField& F)
     // ticket has no such stamp and keeps its exact duel on a resume.
     if(F.Summit.Active()){
         const auto& Ticket=F.Summit.Order;
-        const int I=Summit(Ticket.Zone,Ticket.Threat);
-        return Valid(I)&&F.P->HighcourtTicket==I+1&&F.BossType==Cards[I].Host?I:-1;
+        const int I=SignedSummit(Ticket.Zone,Ticket.Threat,F.P->HighcourtTicket);
+        return Valid(I)&&Host==Cards[I].Host?I:-1;
     }
     if(F.P->RainfrontWave!=F.P->Wave)return -1;
-    return Identity(F.BossType,F.Seed,F.P->Wave);
+    return F.P->BreakshoreWave==F.P->Wave?Identity(Host,F.Seed,F.P->Wave):
+        PriorIdentity(Host,F.Seed,F.P->Wave);
 }
 FString Title(int Id)
 {
@@ -49,9 +54,11 @@ const TCHAR* Call(EStrike Strike)
     static constexpr const TCHAR* Names[]={
         TEXT("Spearhead"),TEXT("Pitchfork"),TEXT("Eye wall"),TEXT("Crossfire"),
         TEXT("Windmill"),TEXT("Twin rails"),TEXT("Breakwater"),TEXT("Shears"),
-        TEXT("Cyclone"),TEXT("Harrow"),TEXT("Quincunx"),TEXT("Mortar rain"),TEXT("Sunburst")
+        TEXT("Cyclone"),TEXT("Harrow"),TEXT("Quincunx"),TEXT("Mortar rain"),TEXT("Sunburst"),
+        TEXT("Broadside"),TEXT("Iris jaws"),TEXT("Clock hand"),TEXT("Undertow"),TEXT("Lantern"),TEXT("Spiral")
     };
-    return Names[int(Strike)];
+    static_assert(UE_ARRAY_COUNT(Names)==StrikeCount);
+    return int(Strike)<StrikeCount?Names[int(Strike)]:TEXT("");
 }
 FString Counter(int Id)
 {
@@ -60,6 +67,12 @@ FString Counter(int Id)
         case EBreak::Pierce:return TEXT("Land a critical hit");
         case EBreak::Move:return TEXT("Move 4.6 m from the mark");
         case EBreak::Veil:return TEXT("Dodge late or take cover");
+        case EBreak::Flank:return TEXT("Strafe 3.5 m sideways");
+        case EBreak::Rush:return TEXT("Move 3.2 m toward the boss");
+        case EBreak::Cadence:return TEXT("Hit in both halves");
+        case EBreak::Retreat:return TEXT("Back away 3.9 m");
+        case EBreak::Settle:return TEXT("Hold outside for 0.3 s");
+        case EBreak::Return:return TEXT("Move 2.8 m out and return");
         default:return TEXT("Keep hitting the boss");
     }
 }
@@ -75,7 +88,67 @@ FString Instruction(const FHostile& B)
         return FString::Printf(TEXT("COUNTER   /   +25%% DAMAGE    %.1f s"),S.Left);
     const FString Response=Counter(S.Id);
     if(!S.Live())return Response;
-    return FString::Printf(TEXT("%s    /    %s    %.1f s"),Call(S.Call),*Response,S.Left);
+    const TCHAR* Step=TEXT("");
+    if(Cards[S.Id].Answer==EBreak::Cadence)
+        Step=S.Fraction()>.5f?(S.FirstBeat?TEXT("  WAIT"):TEXT("  FIRST")):
+            (S.FirstBeat?TEXT("  NOW"):TEXT("  EVADE"));
+    else if(Cards[S.Id].Answer==EBreak::Return&&S.FirstBeat)Step=TEXT("  RETURN");
+    else if(Cards[S.Id].Answer==EBreak::Settle&&S.Held>0)Step=TEXT("  HOLD");
+    return FString::Printf(TEXT("%s    /    %s%s    %.1f s"),Call(S.Call),*Response,Step,S.Left);
+}
+// Use the same locked origin and attack axes as the counter test. Camera
+// turns, shoulder changes and boss movement must not move the goalposts.
+FString LiveReply(const FClock& S,double Radial,double Along,double Across,bool Inside,float DashCD,float Evade)
+{
+    if(!Valid(S.Id)||!S.Live())return {};
+    if(S.Primed)return TEXT("COUNTER READY");
+    const auto Tenths=[](double Value){
+        return .1*FMath::CeilToInt(FMath::Max(0.,Value)*10.-.000001);
+    };
+    const auto Move=[&](const TCHAR* Name,double Cm){
+        return Cm<=0?FString(TEXT("HOLD POSITION")):
+            FString::Printf(TEXT("%s  %.1f m"),Name,Tenths(Cm*.01));
+    };
+    switch(Cards[S.Id].Answer){
+        case EBreak::Grit:{
+            const int32 Progress=FMath::Clamp(FMath::FloorToInt(100.f*S.Absorbed/Cost(S.Id,S.Pass)),0,99);
+            return FString::Printf(TEXT("KEEP FIRING  %d%%"),Progress);
+        }
+        case EBreak::Pierce:return TEXT("LAND A CRITICAL HIT");
+        case EBreak::Move:return Move(TEXT("MOVE OUT"),Reply::Away-Radial);
+        case EBreak::Veil:{
+            const float Start=FMath::Max(0.f,S.Left-Reply::Late);
+            if(Evade>Start)return TEXT("DODGE ACTIVE");
+            if(DashCD>=S.Left)return TEXT("FIND COVER");
+            if(DashCD>0.f)return TEXT("DASH CHARGING / COVER");
+            if(S.Left<Reply::Late)return TEXT("DODGE NOW  B / CTRL");
+            return TEXT("WAIT FOR B / CTRL");
+        }
+        case EBreak::Flank:return Move(TEXT("STRAFE"),Reply::Side-FMath::Abs(Across));
+        case EBreak::Rush:return Move(TEXT("CLOSE IN"),Reply::Forward+Along);
+        case EBreak::Retreat:return Move(TEXT("BACK AWAY"),Reply::Back-Along);
+        case EBreak::Cadence:
+            if(S.Fraction()>.5f)return S.FirstBeat?TEXT("WAIT FOR HALF"):TEXT("HIT ONCE NOW");
+            return S.FirstBeat?TEXT("HIT AGAIN NOW"):TEXT("DODGE OR TAKE COVER");
+        case EBreak::Settle:
+            if(Inside)return TEXT("LEAVE THE MARK");
+            if(Radial<Reply::Beyond)return Move(TEXT("MOVE OUT"),Reply::Beyond-Radial);
+            return FString::Printf(TEXT("STAND STILL  %.1f s"),Tenths(Reply::Hold-S.Held));
+        case EBreak::Return:
+            return S.FirstBeat?Move(TEXT("RETURN"),Radial-Reply::Home):Move(TEXT("MOVE OUT"),Reply::Turn-Radial);
+    }
+    return {};
+}
+FString Coach(const FHostile& B,const AField& F)
+{
+    if(!B.Diadem||!B.Diadem->Run.Live())return Instruction(B);
+    const auto& H=*B.Diadem;
+    const auto& S=H.Run;
+    const FVector Here=F.GetActorLocation();
+    const auto Delta=Here-H.Aim;
+    const auto Line=LiveReply(S,Delta.Size2D(),Delta|H.Forward,Delta|H.Side,
+        Valid(S.Id)&&Cards[S.Id].Answer==EBreak::Settle&&H.Inside(Here),F.DashCD,F.Evade);
+    return FString::Printf(TEXT("%s  /  %s    %.1f s"),Call(S.Call),*Line,S.Left);
 }
 float Meter(const FHostile& B)
 {
@@ -85,8 +158,18 @@ float Meter(const FHostile& B)
 }
 bool FFight::Inside(FVector Here)const
 {
-    const FVector D=Here-Aim;
-    return D.Z>=-19.&&D.Z<167.&&Mark.In(D|Forward,D|Side);
+    const FVector D=Plane.InverseTransformPosition(Here);
+    return D.Z>=-19.&&D.Z<167.&&Mark.In(D.X,D.Y);
+}
+void FFight::Frame()
+{
+    const auto Motion=Sweep(Run.Id,Run.Pass,Run.Turns,1.-Run.Fraction());
+    Plane=FTransform(FRotator(0,Forward.Rotation().Yaw+Motion.Yaw,0),Aim,FVector(Motion.Scale,Motion.Scale,1.));
+    if(auto* Mesh=Paint.Get()){
+        FTransform Stamp=Plane;
+        Stamp.AddToTranslation(FVector(0,0,11.));
+        Mesh->SetWorldTransform(Stamp);
+    }
 }
 static void SoundAt(AField& F,const FHostile& B,int Event)
 {
@@ -192,13 +275,20 @@ void Advance(AField& F,FHostile& B,float Dt)
     const auto From=B.At(B.CrownFight?174:115);
     const bool Raised=S.Live();
     const bool Cover=Raised&&(F.Calling.Hidden()||!Clear(F,H.Origin,Here));
-    const bool Block=B.Stun>0||B.Dash>0||(B.CrownFight&&B.CrownFight->Beat.Play!=SummitDuel::EPlay::Roam);
+    const bool Block=B.Stun>0||B.Dash>0||(B.CrownFight&&B.CrownFight->Beat.Play!=SummitDuel::EPlay::Roam)||
+        (Raised&&(!H.Paint.IsValid()||!H.Paint->IsVisible()||!H.Ink.IsValid()||!H.Bed.IsValid()));
     const bool CanStart=!Raised&&S.Left<=Dt&&Ready(F,B)&&FVector::DistSquared2D(From,Here)<FMath::Square(2810.)&&
         Clear(F,From,Here);
     H.Engaged+=FMath::Min(.25f,Dt);
+    // Use the last frame actually displayed. The settled frame is held for
+    // much longer than a maximum simulation step before impact.
     const bool Landed=Raised&&H.Inside(Here);
+    const auto Offset=Here-H.Aim;
+    const auto* Feet=F.GetCharacterMovement();
+    const double Speed=Feet&&Feet->IsMovingOnGround()?F.GetVelocity().Size2D():10000.;
     const auto Event=S.Advance(FMath::Min(.25f,Dt),Phase(B.HP,B.Max),CanStart,Block,
-        Landed,Cover,F.Evade>0,FVector::DistSquared2D(Here,H.Aim));
+        Landed,Cover,F.Evade>0,Offset.SizeSquared2D(),Offset|H.Forward,Offset|H.Side,Speed);
+    if(Raised&&S.Live()&&Rival(S.Id))H.Frame();
     if(Event==ESignal::Prime){
         H.Origin=From;
         H.Aim=F.Nav.OnFloor(Here);

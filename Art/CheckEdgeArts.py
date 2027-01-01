@@ -31,7 +31,7 @@ PROJECT=ROOT if (ROOT/'Source/Flux/EdgeLaw.h').exists() else ROOT.parents[2]
 sys.path.insert(0,str(PROJECT/'Rounds'))
 from VerifyMotion import environment
 
-FAMILIES,VARIANTS,TIERS=24,12,7
+FAMILIES,VARIANTS,TIERS=30,12,7
 WEAPONS,FORMS=FAMILIES*VARIANTS,FAMILIES*2
 FITS=FAMILIES*sum(2<<i for i in range(TIERS))
 
@@ -41,7 +41,7 @@ def require(flag,reason):
 
 def run_native():
     env=environment()
-    work=PROJECT/'Saved/Release13/EdgeArtsProbe'
+    work=PROJECT/'Saved/ArmatureChecks/Techniques'
     work.mkdir(parents=True,exist_ok=True)
     roots=list(dict.fromkeys([ROOT/'Source/Flux',PROJECT/'Source/Flux']))
     with tempfile.TemporaryDirectory(dir=work,prefix='trainer-') as directory:
@@ -58,7 +58,7 @@ def run_native():
         subprocess.run([*args,str(ART/'EdgeArtsStudy.cpp')],cwd=directory,env=env,check=True)
         report=subprocess.check_output([str(binary),'--training'],cwd=directory,env=env,text=True,encoding='utf8')
     first,*data=report.splitlines()
-    require(first=='PASS weapons=288 choices=336 routes=36864 profiles=6948 guards=864 angles=208512 poses=23136 locks=2304',first)
+    require(first=='PASS weapons=360 choices=420 routes=46080 profiles=6948 guards=1080 angles=260640 poses=28920 locks=2304',first)
     print(first)
     return data
 
@@ -95,7 +95,7 @@ def collect(rows):
             family=int(parts[0])
             roles=parts[1:]
             require(len(db['classes'])==family and len(set(roles))==len(roles) and all(roles),'class order')
-            require(bool(roles) and (family<12 or len(roles)==8),'affinity count')
+            require(bool(roles) and (family<12 or len(roles)==(10 if family<24 else 20)),'affinity count')
             db['classes'].append(sorted(roles))
         elif tag=='tier':
             index,title,mk,threshold,hint=parts
@@ -160,9 +160,9 @@ def collect(rows):
             all(len(rules)==(3 if 16<=i<24 else 0) for i,rules in enumerate(db['runes'])),'rune coverage')
     require(all((f is not None)==(i>24 and i%2==1) and (not f or len(f['paths'])==f['lanes'])
                 for i,f in enumerate(db['flights'])),'mechanical effect coverage')
-    require(db['cueIDs']==list(range(1496,1512))+list(range(1652,1660))+list(range(2364,2412)),'art audio ids')
+    require(db['cueIDs']==list(range(1496,1512))+list(range(1652,1660))+list(range(2364,2412))+list(range(2814,2838)),'art audio ids')
     roles=[name for values in db['classes'] for name in values]
-    require(len(set(roles))==96 and all(roles.count(name)==3 for name in set(roles)),'96 class assignments')
+    require(len(set(roles))==120 and all(roles.count(name)==4 for name in set(roles)),'120 class assignments')
     require([r[2] for r in db['tiers']]==[0,12,32,110,256,660,2120],'unlock thresholds')
     require('Contact(bool Heavy){return Heavy?.58f:.42f;}' in
             (PROJECT/'Source/Flux/BladeView.h').read_text(encoding='utf-8-sig'),'update contact preview')
@@ -193,9 +193,9 @@ def cards():
 
 def page(db):
     atlas=(ROOT/'Content/Portraits/EdgeArts.png').read_bytes()
-    require(atlas.startswith(b'\x89PNG') and struct.unpack('>II',atlas[16:24])==(1024,3072) and atlas[25]==6,'atlas dimensions')
+    require(atlas.startswith(b'\x89PNG') and struct.unpack('>II',atlas[16:24])==(1024,3840) and atlas[25]==6,'atlas dimensions')
     cues=[(ROOT/'Content/Audio'/f'{cue}.pcm').read_bytes() for cue in db['cueIDs']]
-    require(len(set(cues))==72 and all(12000<len(c)<96000 and len(c)%2==0 for c in cues),'sound cue files')
+    require(len(set(cues))==96 and all(12000<len(c)<96000 and len(c)%2==0 for c in cues),'sound cue files')
     db['cues']=list(map(embedded,cues))
     db['cards']=cards()
     source=(ART/'EdgeArts.html.in').read_text(encoding='utf-8-sig')
@@ -205,10 +205,11 @@ def page(db):
     require(not re.search(r'(?:src\s*=|https?:|fetch\s*\(|XMLHttpRequest|localStorage|sessionStorage|import\s*\(|\.\./|file:/{2})',source,re.I),'external reference or shared data')
     require(all('id="'+name+'"' in source for name in
         ('families','form','lesson','rank','floor','beats','guard','nodes','weapon','audio','watch','answer','readout',
-         'scenarios','primary','alternate','afterNote','catalog','seek','weaponArt','largeArt','bench','bankA','bankB',
+         'scenarios','primary','alternate','afterNote','catalog','seek','weaponArt','largeArt','bench','bankA','bankB','bankC',
          'inspect','closeBench','prevWeapon','nextWeapon','classNames')),'incomplete trainer')
-    # Includes 288 full-size cutouts, 72 mono clips and the 48-technique atlas.
-    require(len(content.encode('utf8'))<15_000_000,'trainer byte budget')
+    # Includes 360 full-size cutouts, 96 mono clips and the 60-technique atlas.
+    # Preserve the original 15 MB per 288 weapons, including their audio and badge sheet.
+    require(len(content.encode('utf8'))<15_000_000*WEAPONS//288,'trainer byte budget')
     return content.replace('\r\n','\n').encode('utf8')
 
 def browser_check(path,shots):
@@ -226,11 +227,11 @@ def browser_check(path,shots):
         screen.on('pageerror',lambda e:errors.append(str(e)))
         screen.on('console',lambda m:errors.append(m.text[:160]) if m.type=='error' else None)
         screen.on('request',lambda r:errors.append(r.url[:120]) if not r.url.startswith(('file:','data:')) else None)
-        screen.goto(path.resolve().as_uri()+'#fit/23/11/6/127')
-        require(screen.locator('#name').inner_text()=='Cardinal cut','direct link to last technique')
-        require(screen.locator('#families button:visible').count()==12,'one bank at a time')
+        screen.goto(path.resolve().as_uri()+'#fit/29/11/6/127')
+        require(screen.locator('#name').inner_text()=='Red moon','direct link to last technique')
+        require(screen.locator('#families button:visible').count()==6,'last six families only')
         screen.keyboard.press('PageUp')
-        require(screen.evaluate('state.family===11'),'page switch should retain column')
+        require(screen.evaluate('state.family===17'),'page switch should retain column')
         screen.keyboard.press('PageDown')
         screen.keyboard.press('e')
         require(screen.locator('#name').inner_text()=='Wake weave','keyboard family wrap')
@@ -238,10 +239,10 @@ def browser_check(path,shots):
         screen.locator('#inspect').click()
         screen.locator('#largeArt').wait_for(state='visible')
         screen.keyboard.press('ArrowRight')
-        require(screen.evaluate("load.weapon===276&&$('inspectName').textContent===data.items[276]"),'inspect wrap')
+        require(screen.evaluate("load.weapon===348&&$('inspectName').textContent===data.items[348]"),'inspect wrap')
         screen.keyboard.press('ArrowLeft')
         screen.keyboard.press('Escape')
-        require(screen.locator('#bench').is_hidden() and screen.evaluate('load.weapon===287'),'modal exit')
+        require(screen.locator('#bench').is_hidden() and screen.evaluate('load.weapon===359'),'modal exit')
         screen.locator('#audio').click()
         require(screen.evaluate('voices.length===5'),'layered movement, impact and delayed sound')
         screen.locator('#alternate').click()
@@ -275,7 +276,7 @@ def browser_check(path,shots):
         require(screen.evaluate("""async ()=>{
           const img=new Image();
           img.src=getComputedStyle(document.querySelector('#crest')).backgroundImage.slice(5,-2);
-          await img.decode();return img.naturalWidth===1024&&img.naturalHeight===3072;
+          await img.decode();return img.naturalWidth===1024&&img.naturalHeight===3840;
         }"""),'browser atlas decode')
         require(screen.evaluate("""async ()=>{
           for(let i=0;i<data.cards.length;i++){
@@ -283,8 +284,8 @@ def browser_check(path,shots):
             card.src='data:image/webp;base64,'+data.cards[i];await card.decode();
             if(card.naturalWidth!==720||card.naturalHeight!==360)return false;
           }
-          return data.cards.length===288;
-        }"""),'decode all 288 Blender images')
+          return data.cards.length===360;
+        }"""),'decode all 360 Blender images')
         # Inject a standard pad only on this offline test page. The first
         # sample is deliberately held across connect and must be ignored.
         require(screen.evaluate("""()=>{
@@ -302,6 +303,8 @@ def browser_check(path,shots):
           if($('bench').open)return false;
           pad.buttons[1].pressed=false;pad.buttons[7].value=.85;pollPad();
           pad.buttons[7].value=.42;pollPad();pad.buttons[7].value=.85;pollPad();
+          if(state.family!==25)return false;
+          pad.buttons[7].value=0;pollPad();pad.buttons[7].value=.88;pollPad();
           if(state.family!==1)return false;
           pad.connected=false;window.dispatchEvent(new Event('gamepaddisconnected'));
           return !padLast;
@@ -319,7 +322,7 @@ def browser_check(path,shots):
                 if(area.width&&(area.x<0||area.y<0||area.x+area.width>700||area.y+area.height>374))bad.push([mode,step,'sweep']);
                 if(/undefined|NaN|Infinity/.test(document.body.innerText))bad.push([mode,step,'copy']);
               };
-              for(let mode=0;mode<48;mode++){
+              for(let mode=0;mode<60;mode++){
                 id('families').children[mode>>1].click();
                 id('reset').click();id('form').children[mode%2].click();
                 check(mode,'start');
@@ -338,8 +341,8 @@ def browser_check(path,shots):
             }""")
             if issues:errors.append([width,issues])
             if shots and width in (1440,768,390):
-                folder=PROJECT/'Saved/Release13/EdgeArtsProbe'
-                for mode in ([0,16,19,23,25,27,31,37,39,41,43,45,47] if width==1440 else [27,45]):
+                folder=PROJECT/'Saved/ArmatureChecks/Techniques'
+                for mode in ([0,16,19,23,25,27,31,37,39,41,43,45,47,49,51,53,55,57,59] if width==1440 else [27,45]):
                     screen.evaluate("""mode=>{
                       document.querySelector('#families').children[mode>>1].click();
                       document.querySelector('#form').children[mode%2].click();
@@ -349,13 +352,13 @@ def browser_check(path,shots):
                     screen.screenshot(path=folder/f'Trainer-{width}-{mode}.png',full_page=True)
         browser.close()
     require(not errors,f'{len(errors)} browser issues {errors[:8]}')
-    print(f'PASS offline trainer browser, {len(widths)*FORMS} layouts, 288 images, 0 remote requests, pointer, keys, swipe, controller, audio, reduced motion, fit reload')
+    print(f'PASS offline trainer browser, {len(widths)*FORMS} layouts, 360 images, 0 remote requests, pointer, keys, swipe, controller, audio, reduced motion, fit reload')
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--build',action='store_true',help='Regenerate Previews/EdgeArts.html')
     ap.add_argument('--browser',action='store_true',help='Check the offline guide in headless Chromium')
-    ap.add_argument('--shots',action='store_true',help='Also save browser proofs under Saved/Release13/EdgeArtsProbe')
+    ap.add_argument('--shots',action='store_true',help='Also save browser proofs under Saved/ArmatureChecks/Techniques')
     cfg=ap.parse_args()
     expected=page(collect(run_native()))
     path=ROOT/'Previews/EdgeArts.html'
@@ -363,7 +366,7 @@ def main():
         path.parent.mkdir(exist_ok=True)
         path.write_bytes(expected)
     require(path.read_bytes().replace(b'\r\n',b'\n')==expected,'training page has drifted, rerun with --build')
-    print(f'PASS EdgeArts trainer, {FITS:,} fits, {WEAPONS} portraits, {FORMS} traces, 72 cues, 20 follow-ups, {len(expected):,} bytes')
+    print(f'PASS EdgeArts trainer, {FITS:,} fits, {WEAPONS} portraits, {FORMS} traces, 96 cues, 26 follow-ups, {len(expected):,} bytes')
     if cfg.browser or cfg.shots:browser_check(path,cfg.shots)
 
 if __name__=='__main__':

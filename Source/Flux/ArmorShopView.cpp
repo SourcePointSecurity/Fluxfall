@@ -16,7 +16,7 @@ void FArmorShop::Draw(AFluxHUD& H,const AField& F,UCanvas& C)const
   Line(.053f,.113f,.158f),Text(.948f,.986f,1),Soft(.52f,.704f,.781f),Dim(.286f,.424f,.508f),
   Gold(1.f,.653f,.187f),Mint(.118f,.96f,.776f),Red(1.f,.32f,.281f),Blue(.124f,.628f,1.f);
  const int Item=Id(),Worn=G.At(Slot),Tier=G.Tier(Item),XP=G.Experience(Item),Lv=A::Level(XP);
- const int Set=A::Set(Item),Count=A::Options(Slot),Price=G.Price(Item,P.Level);
+ const int Set=A::Set(Item),Price=G.Price(Item,P.Level);
  const int Spent=A::Spent(Draft),Budget=A::Limit(XP);
  const bool Hand=Slot>=A::Body,Local=F.Practice||F.Proof.Active,Edit=Pending(P);
  const auto Accent=Tier>=0?D::Color(Tier):Gold;
@@ -77,7 +77,7 @@ void FArmorShop::Draw(AFluxHUD& H,const AField& F,UCanvas& C)const
  const auto Title=D::Name(Item);
  const float TitlePt=FMath::Min(24.f,24.f*(Training?387.f:263.f)/FMath::Max(1.f,FluxTextWidth(Title,24.f)));
  Label(Title,828,103,TitlePt,Text);
- if(!Training)Button(1100,102,120,30,Choice>=Count/2?TEXT("P   2 / 2   >"):TEXT("P   1 / 2   >"),Gold);
+ if(!Training)Button(1100,102,120,30,FString::Printf(TEXT("P   %d / 3   >"),1+Choice/A::PerPage(Slot)),Gold);
  Label(Tier>=0?Name(A::Grade[Tier]).ToUpper():FString(TEXT("UNOWNED")),1100,137,14,Accent);
  // Tier and XP stay visible while drafting a three-branch upgrade.
  const int Next=Lv<A::MaxLevel?A::XP[Lv]:A::XP[A::MaxLevel-1];
@@ -89,7 +89,7 @@ void FArmorShop::Draw(AFluxHUD& H,const AField& F,UCanvas& C)const
  }
  if(!Training){
   const int Ht=Hand?35:70;
-  const int Per=Count/2,First=Choice/Per*Per;
+  const int Per=A::PageSize(Slot,Choice),First=A::PageStart(Slot,Choice);
   for(int K=0;K<Per;++K){
    const int Idx=A::Item(Slot,K+First),X=824+K%4*100,Y=190+K/4*Ht;
    const bool Selected=Choice==K+First,Over=F.Pointer.Over(X,Y,96,Ht-3);
@@ -105,6 +105,12 @@ void FArmorShop::Draw(AFluxHUD& H,const AField& F,UCanvas& C)const
     const FString Mark=Idx==Worn?TEXT("Worn"):!Have?TEXT("Forge"):ANSI_TO_TCHAR(A::Grade[G.Tier(Idx)]);
     Label(Mark,X+48,Y+35,14,Idx==Worn?Mint:Have?Hue:Soft,true);
    }
+  }
+  if(First>=A::PerPage(Slot)*2){
+   const int Y=Hand?271:270;
+   Label(TEXT("BREAKSHORE    /    COLLECTION 3"),830,Y,15,Gold);
+   Label(Hand?TEXT("Two rings per set. Each can move to any finger."):
+         TEXT("Complete a set or mix in a new cape."),830,Y+24,15,Soft);
   }
   const int Pieces=Show.Pieces[Set];
   Label(FString::Printf(TEXT("%s   /   %d worn"),*Name(A::Sets[Set]),Pieces),828,337,17,Accent);
@@ -168,7 +174,7 @@ void FArmorShop::Draw(AFluxHUD& H,const AField& F,UCanvas& C)const
   const int K=A::Cape(Item);
   Help=FString::Printf(TEXT("Hold B / Ctrl through a dash    /    %s    /    %s    /    %d s"),
     ANSI_TO_TCHAR(A::Arts[K]),ANSI_TO_TCHAR(A::Actions[K]),A::CapeRest[K]);
- }else if(!Training&&Slot==A::Cloak)Help=TEXT("Capes grant a dash technique. Use Left / Right to reach page 2, or press P.");
+ }else if(!Training&&Slot==A::Cloak)Help=TEXT("Capes grant a dash technique. Use Left / Right or press P for pages 2 and 3.");
  Label(Help,39,618,FMath::Min(16.f,16.f*1190.f/FMath::Max(1.f,FluxTextWidth(Help,16.f))),Notice.IsEmpty()&&A::Cape(Item)<0?Soft:Gold);
  Button(34,642,218,51,Training?TEXT("RT / Del   Clear tree"):TEXT("RT / Del   Remove"),Training||Worn>=0?Soft:Dim);
  FString Offer=TEXT("Mythic");

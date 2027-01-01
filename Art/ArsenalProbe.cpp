@@ -141,8 +141,38 @@ void input(int Id,int Hz)
     case EPump::Run:S.Side=460;Wait(.62f);break;
     case EPump::Forward:case EPump::Back:S.Forward=K==EPump::Forward?490.f:-490.f;Wait(.55f);break;
     case EPump::Reverse:S.Side=260;Wait(.16f);S.Side=-260;Wait(.13f);break;
+    case EPump::Hitch:
+        S.Forward=540;Wait(.6f);require(!C.Primed,"hitch needs a stop");
+        S.Forward=0;Wait(.15f);break;
+    case EPump::Tack:
+        S.Forward=310;Wait(.5f);require(!C.Primed,"tack needs two axes");
+        S.Side=-310;Wait(Time(Id)+.16f);break;
+    case EPump::Haul:
+        S.Forward=-425;Wait(.4f);require(!C.Primed,"haul needs a return");
+        S.Forward=240;Wait(.13f);break;
+    case EPump::Reef:
+        S.Side=-210;Wait(.8f);require(!C.Primed,"reef needs aim");
+        S.Aim=1;Wait(Time(Id)+.13f);break;
+    case EPump::Glide:
+        S.Side=285;Wait(.6f);require(!C.Primed,"glide needs air");
+        S.Air=true;Wait(Time(Id)+.14f);break;
+    case EPump::Thaw:
+        S.Aim=1;Wait(Time(Id)+.13f);require(!C.Primed,"thaw needs release");
+        S.Aim=0;Wait(.15f);break;
+    case EPump::Scull:
+        S.Side=305;Wait(.14f);S.Side=-260;Wait(.19f);
+        require(!C.Primed,"scull needs both switches");
+        S.Side=284;Wait(.14f);break;
+    case EPump::Crack:
+        Wait(Time(Id)+.13f);require(!C.Primed,"crack needs movement");
+        S.Forward=-310;Wait(.17f);break;
     }
     Launch(true);
+    if(D.House>=5){
+        require(!C.Primed&&!C.Stance&&!C.Life&&!C.Meter,"tide charge spent once");
+        S.Side=S.Forward=0;S.Air=S.Held=false;S.Aim=0;
+        Wait(3.7f);require(!C.Primed,"no free follow-up while stationary");
+    }
     if(K==EPump::Opening){Wait(Item.Period);require(!C.Primed,"first-shot condition consumed");}
     if(K==EPump::Vent)require(C.Steam==3,"vent releases exactly four shots");
     C.Reset();
@@ -215,9 +245,16 @@ int main(int argc,char** argv)
     require(argc==2,"one output path is required");
     vault();
     std::set<std::tuple<int,int,int>> Unique;
+    std::set<int> Reports;
     int Starts=0;
     for(int I=0;I<Models;++I){
         const auto& Row=Designs[I];
+        for(int J=0;J<4;++J){
+            const int Clip=Audio(FirstModel+I,J);
+            require(Clip==(I<67?2096+4*I:2600+4*(I-67))+J,"no existing audio reassigned");
+            require(Reports.insert(Clip).second,"unique report, reload, technique, contact");
+        }
+        if(I<67)require(FirstIn(I)==560+8*I+std::min(24,I),"legacy ID preserved");
         require(Unique.emplace(int(Row.Pump),int(Row.Flight),int(Row.Gift)).second,"distinct handling");
         for(int J=0;J<Variants(I);++J){
             Current=FirstIn(I)+J;

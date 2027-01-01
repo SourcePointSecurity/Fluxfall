@@ -114,7 +114,7 @@ void DrawStamp(AField& F,FHostile& B)
     if(!H.Paint.IsValid()&&!Ink::Create(F,B))return;
     auto* Mesh=H.Paint.Get();
     // The owner moves and can change scale when enraged. The target never follows.
-    Mesh->SetWorldTransform(FTransform(H.Forward.Rotation(),H.Aim+FVector(0,0,11.)));
+    H.Frame();
     Ink::FMesh Frame,Gauge;
     for(int J=0;J<H.Mark.Size;++J)Ink::Outline(Frame,Gauge,H.Mark.Stroke[J],J);
     Frame.Put(*Mesh,0);Gauge.Put(*Mesh,1);
@@ -125,7 +125,7 @@ void DrawStamp(AField& F,FHostile& B)
 }
 static FVector Thread(const FFight& H,double X,double Y,double Z)
 {
-    return H.Aim+H.Forward*X+H.Side*Y+FVector(0,0,Z);
+    return H.Plane.TransformPosition(FVector(X,Y,Z));
 }
 void Release(AField& F,FHostile& B,bool Broken)
 {

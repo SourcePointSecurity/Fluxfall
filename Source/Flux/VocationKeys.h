@@ -3,6 +3,11 @@
 // on a chord, and releasing an interrupted hold never swaps a gun.
 namespace FluxPathKeys
 {
+ // A device cut can send a release on the last packet, before the
+ // reconnect banner opens. Keep keyboard shortcuts separate from pad edges.
+ constexpr bool LivePad(bool Focused,bool FireCut,bool AimCut,bool Reassigning,bool Suspect){
+  return Focused&&!FireCut&&!AimCut&&!Reassigning&&!Suspect;
+ }
  struct FFrame
  {
   bool Available=false,TopPressed=false,TopHeld=false,TopReleased=false,Aiming=false;

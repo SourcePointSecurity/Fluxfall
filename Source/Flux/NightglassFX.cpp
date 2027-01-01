@@ -1,4 +1,6 @@
 #include "Nightglass.h"
+#include "StudioProjection.h"
+#include "GameFramework/PlayerController.h"
 #include "Field.h"
 #include "AudioFX.h"
 #include "Type.h"
@@ -138,7 +140,7 @@ void FNightglass::MuzzleFX(AField& F,int M,FVector Tip,int Hand,int Count,bool C
     const float Side=Hand?-1.f:1.f;
     F.Kick=FMath::Min(1.f,Force);
     F.Rebound=Force;F.BankSpeed+=Side*(M==Duet?16.f:Force*21.f);
-    F.LineOps.Feedback(F,Force*.61f,M==Hailstone?.135f:Charged?.094f:.055f,M==Hailstone);
+    F.LineOps.Recoil(F,Force*.61f,M==Hailstone?.135f:Charged?.094f:.055f,M==Hailstone);
     F.BenchFX.Report(F,M==Duet?118+Hand:M==Hailstone?121:M==Shiver?125:Charged?128:127);
     // A fully retracted muzzle can sit inside the camera at a tight corner.
     if(FVector::DistSquared(F.Eye->GetComponentLocation(),Tip)<16.*16.)return;
@@ -306,6 +308,8 @@ void FNightglass::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
         if(Charging()||Glint>0)
         {
             Box(-39,44,78,12,Dark);
+            const double Lens=FMath::Clamp(double(F.Eye->FieldOfView),36.,140.);
+            const double Slope=StudioProjection::Slope(F.Eye.Get(),Cast<APlayerController>(F.GetController()),Lens);
             for(int I=0;I<3;++I)
             {
                 const float A=-36.f+I*25.f;
@@ -321,8 +325,7 @@ void FNightglass::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
                 if(LiveSlot)
                 {
                     const float Shift=float(FMath::Tan(FMath::DegreesToRadians(Spread(I,Loaded,F.Aim))));
-                    const float HalfFov=FMath::DegreesToRadians(FMath::Clamp(F.Eye->FieldOfView*.5f,18.f,70.f));
-                    const float Off=FMath::Clamp(Shift*X/(U*FMath::Tan(HalfFov)),-90.f,90.f);
+                    const float Off=FMath::Clamp(float(Shift/Slope),-90.f,90.f);
                     Line(Off,22,Off+Shift*60,28,Dark,4);
                     Line(Off,22,Off+Shift*60,28,Color,1.65f);
                 }

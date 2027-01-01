@@ -77,4 +77,4 @@ if __name__=='__main__':
     src=table()
     if '--export' in sys.argv:OUT.write_bytes(src.encode('ascii'))
     assert OUT.read_text()==src
-    print('134 receiver eyelets verified')
+    print('168 receiver eyelets verified')

@@ -1,4 +1,4 @@
-[All albums](README.md) · [Current player guide](https://sourcepointsecurity.github.io/Fluxfall/guide/) · **Earlier build**
+[All albums](README.md) · [Current field guide](https://sourcepointsecurity.github.io/Fluxfall/guide/)
 
 # Crosswind • On the upper decks
 

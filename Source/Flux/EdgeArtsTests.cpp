@@ -16,13 +16,13 @@ bool FFluxEdgeArtsStudy::RunTest(const FString&)
         AddError(FString(ANSI_TO_TCHAR(Error)));
         return false;
     }
-    TestEqual(TEXT("All weapon variants"),T.Weapons,288);
-    TestEqual(TEXT("Seven fork pairs per family"),T.Choices,336);
-    TestEqual(TEXT("Every enabled build"),T.Active,36864);
+    TestEqual(TEXT("All weapon variants"),T.Weapons,360);
+    TestEqual(TEXT("Seven fork pairs per family"),T.Choices,420);
+    TestEqual(TEXT("Every enabled build"),T.Active,46080);
     TestEqual(TEXT("XP boundary and repair cases"),T.Codes,6948);
-    TestEqual(TEXT("Guard window cases"),T.Guarded,864);
-    TestEqual(TEXT("Hit area samples"),T.Angles,208512);
-    TestEqual(TEXT("Pose samples"),T.PosesChecked,23136);
+    TestEqual(TEXT("Guard window cases"),T.Guarded,1080);
+    TestEqual(TEXT("Hit area samples"),T.Angles,260640);
+    TestEqual(TEXT("Pose samples"),T.PosesChecked,28920);
     TestEqual(TEXT("Cooldown cases"),T.Locks,2304);
 
     // All UObjects and serialization stay in memory, even on a real player's machine.

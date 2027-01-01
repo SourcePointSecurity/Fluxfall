@@ -30,7 +30,7 @@ void FluxPetPairTrial(AField& F,float Previous)
  };
  const auto* Flags=FCommandLine::Get();
  if(!F.Test||!F.TrialMode||F.Automation||F.Practice||F.Proof.Active||F.Story||F.TrialFail||!PC||!F.P||
-    F.Dead||T>54||F.P->GetOuter()!=GetTransientPackage()||F.P->ReadOnly()||F.P->SaveRevision()||F.SaveFail||
+    F.Dead||T>7.f+FieldPet::Count*(1.38f+.97f*FieldPet::Trees)||F.P->GetOuter()!=GetTransientPackage()||F.P->ReadOnly()||F.P->SaveRevision()||F.SaveFail||
     !FParse::Param(Flags,TEXT("FluxPetPair"))||!FParse::Param(Flags,TEXT("NoGamepad"))||
     !FParse::Param(Flags,TEXT("RenderOffscreen"))){End(false);return;}
  auto& P=*F.P;

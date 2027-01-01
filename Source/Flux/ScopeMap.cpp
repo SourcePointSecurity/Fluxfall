@@ -1,4 +1,5 @@
 #include "ScopeMap.h"
+#include "WingMap.h"
 #include "Tactics.h"
 #include "Field.h"
 #include "Type.h"
@@ -404,6 +405,91 @@ static int HeightBand(const FHostile& B,double Floor)
     return Rise>210.?1:Rise<-210.?-1:0;
 }
 
+static_assert(Wide==WingMap::PanelX&&Tall==WingMap::PanelY);
+static void CallSign(FSheet& S,const WingMap::FPin& Mark,int Role,bool Down,bool Ordered)
+{
+    const P Badge(Mark.Label.X,Mark.Label.Y);
+    const P Locate(Mark.Site.X,Mark.Site.Y);
+    const Hue Tone=Role==0?Hue(.19f,1.f,.68f):Role==1?Hue(1.f,.65f,.21f):Hue(.43f,.78f,1.f);
+    const double Radius=S.Bold?1.09:1.;
+    if((Locate-Badge).SizeSquared()>82.){
+        S.Line(Locate,Badge,2.42,Ink);
+        S.Line(Locate,Badge,1.23,Tone);
+        S.Diamond(Locate,1.9,Tone);
+    }
+    if(Mark.Edge){
+        const auto Out=Locate.GetSafeNormal();
+        S.Arrow(Locate+Out*6.32,Out,4.04,Ink);
+        S.Arrow(Locate+Out*6.32,Out,2.8,Tone);
+    }
+    if(Down){
+        S.Disc(Badge,7.97,Ink);
+        S.Disc(Badge,7.36,Paper);
+    }
+    S.Disc(Badge,5.69*Radius,Ink);
+    auto Where=[&](double X,double Y){return Badge+P(X,Y)*Radius;};
+    if(Role==0){
+        S.Line(Where(0,-4),Where(0,4),2.47*Radius,Tone);
+        S.Line(Where(-4,0),Where(4,0),2.47*Radius,Tone);
+    }else if(Role==1){
+        const auto TL=Where(-3.7,-3.7),TR=Where(3.7,-3.7),Tip=Where(0,4.54);
+        S.Tri(TL,Where(-3.7,1.),Tip,Tone);
+        S.Tri(TL,Tip,TR,Tone);
+        S.Tri(TR,Tip,Where(3.7,1.),Tone);
+    }else{
+        S.Tri(Where(0,-4.65),Where(-4.61,3.45),Where(4.61,3.45),Tone);
+        S.Tri(Where(0,-1.35),Where(-1.56,1.53),Where(1.56,1.53),Ink);
+    }
+    if(Ordered&&!Down){
+        S.Diamond(Badge-P(0,7.52),3.19,Ink);
+        S.Diamond(Badge-P(0,7.52),1.95,Paper);
+    }
+}
+
+static void Partners(FSheet& S,const FView& V,const AField& F,const FReport& Report)
+{
+    if(!F.Lifeline.Active())return;
+    WingMap::FMarkers Layout;
+    bool Outside=false;
+    if(Report.Distance>=0){
+        const auto Goal=Pin(Report.Mark,12.,Outside);
+        Layout.Protect({Goal.X,Goal.Y});
+    }
+    for(const auto& B:F.Bots){
+        if(Layout.Alert>=WingMap::Warnings)break;
+        if(!ScopeGoals::Contact(B))continue;
+        const auto At=Pin(V.At(B.Pos),6.,Outside);
+        Layout.Watch({At.X,At.Y});
+    }
+#if !UE_BUILD_SHIPPING
+    int Roster=0,Assigned=0,Fallen=0;
+#endif
+    for(int Role=0;Role<WingMap::Roles;++Role){
+        FVector Position;
+        bool Down=false,Ordered=false;
+        if(!F.Lifeline.Track(Role,Position,Down,Ordered)||Position.ContainsNaN())continue;
+        const auto At=V.At(Position);
+        if(!Layout.Add({At.X,At.Y},Role))continue;
+        CallSign(S,Layout.Squad[Layout.Filled-1],Role,Down,Ordered);
+#if !UE_BUILD_SHIPPING
+        Roster|=1<<Role;
+        if(Down)Fallen|=1<<Role;
+        if(Ordered)Assigned|=1<<Role;
+#endif
+    }
+#if !UE_BUILD_SHIPPING
+    if(F.TrialMode&&F.Test){
+        static int Prior=INDEX_NONE;
+        const int State=Roster|Assigned<<3|Fallen<<6|int(S.Bold)<<9;
+        if(State!=Prior){
+            Prior=State;
+            UE_LOG(LogTemp,Display,TEXT("WingMap roles=%d orders=%d down=%d bold=%d badges=%d"),
+                Roster,Assigned,Fallen,int(S.Bold),Layout.Filled);
+        }
+    }
+#endif
+}
+
 static FReport Plot(FSheet& S,const FView& V,const AField& F,const ScopeGoals::FGoals& Goals)
 {
     FReport Report;
@@ -431,6 +517,8 @@ static FReport Plot(FSheet& S,const FView& V,const AField& F,const ScopeGoals::F
             ++Report.Points;
         }
     }
+    // Draw live threats above squad leaders, and the objective above both.
+    Partners(S,V,F,Report);
     for(int Phase=0;Phase<2;++Phase)for(const auto& B:F.Bots)
     {
         const bool Major=B.Boss()||B.Giant.IsValid()||B.Pursuit.Kind!=0;
@@ -598,6 +686,23 @@ int Check()
 {
     const FVector Here(7143.,-3495.,302.);
     const FView NorthUp(Here,0),EastUp(Here,90);
+    // Real triangle renderer, all camera headings, both map weights and
+    // all combinations of assignment and rescue. Include a corner huddle.
+    for(bool Bold:{false,true})for(int Yaw=0;Yaw<360;Yaw+=15)for(int Flags=0;Flags<16;++Flags){
+        FSheet Badges(P::ZeroVector,1.,Bold);
+        const FView View(Here,Yaw);
+        WingMap::FMarkers Pins;
+        Pins.Protect({2.,24.});
+        for(int Role=0;Role<WingMap::Roles;++Role){
+            const auto Point=View.At(Here+((Flags&8)?FVector(10000.,10000.,0.):FVector(30.*Role,18.,0.)));
+            if(!Pins.Add({Point.X,Point.Y},Role))return 40;
+            const int Before=Badges.Faces.Num();
+            CallSign(Badges,Pins.Squad[Role],Role,(Flags&(1<<Role))!=0,(Flags&(1<<((Role+1)%3)))!=0);
+            if(Badges.Faces.Num()<=Before+8)return 41;
+        }
+        for(const auto& T:Badges.Faces)for(const auto& Q:{T.V0_Pos,T.V1_Pos,T.V2_Pos})
+            if(Q.ContainsNaN()||FMath::Abs(Q.X)>Wide||FMath::Abs(Q.Y)>Tall)return 42;
+    }
     FZone Blast{};
     Blast.Pos=FVector::ZeroVector;Blast.Life=.75f;Blast.Radius=420;Blast.Power=20;
     if(RadiusForMap(Blast,false,false)!=10.5)return 16;
@@ -859,3 +964,4 @@ void Trial(AField& F,float Previous)
 }
 #endif
 }
+#include "OutlandsRadar.inl"

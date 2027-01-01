@@ -8,9 +8,14 @@ using namespace OperatorKinetics;
 static double Norm(V P){return std::sqrt(P.X*P.X+P.Y*P.Y+P.Z*P.Z);}
 int main(int argc,const char* const* argv)
 {
+    // Blender importers for Operators48 keep their established range.
+    const bool Keel=argc==2&&(!std::strcmp(argv[1],"--keel-poses")||!std::strcmp(argv[1],"--keels"));
+    const bool Original=argc==2&&(!std::strcmp(argv[1],"--display")||!std::strcmp(argv[1],"--pose"));
+    const int From=Keel?0:First;
+    const int Until=Keel?11:Original?47:Last;
     if(argc==2&&std::strcmp(argv[1],"--display")==0)
     {
-        for(int H=First;H<=Last;++H)for(int I=0;I<130;++I)
+        for(int H=From;H<=Until;++H)for(int I=0;I<130;++I)
         {
             const double T=I*.1;
             const auto A=Preview(H,T+H*13.8,T,0.);
@@ -24,12 +29,12 @@ int main(int argc,const char* const* argv)
         }
         return 0;
     }
-    const bool Save=argc==2&&std::strcmp(argv[1],"--pose")==0;
+    const bool Save=argc==2&&(!std::strcmp(argv[1],"--pose")||!std::strcmp(argv[1],"--keel-poses"));
     constexpr int Frames[]={80,24,40};
     int Poses=0,Plants=0,Checks=0;
-    assert(!Accept(-1)&&!Accept(21)&&!Accept(48));
+    assert(!Accept(-1)&&!Accept(21)&&Accept(48)&&Accept(59)&&!Accept(60)&&Accept(0)&&Accept(11)&&!Accept(12));
     assert(Sample(22,2,std::numeric_limits<double>::infinity()).Local[5].Parent==-1);
-    for(int H=First;H<=Last;++H)for(int M=0;M<3;++M)
+    for(int H=From;H<=Until;++H)for(int M=0;M<3;++M)
     {
         const int N=Save?Frames[M]:300;
         const int Offset=M==0?0:M==1?Frames[0]:Frames[0]+Frames[1];
@@ -72,7 +77,7 @@ int main(int argc,const char* const* argv)
         assert(Nod>.5&&Span>10.);
     }
     int Displays=0;
-    if(!Save)for(int H=First;H<=Last;++H)
+    if(!Save)for(int H=From;H<=Until;++H)
     {
         const double Start=H*13.8;
         auto Prior=Preview(H,Start,0,0);
@@ -97,5 +102,5 @@ int main(int argc,const char* const* argv)
         }
         assert(Seen==7);
     }
-    if(!Save)std::printf("OperatorRigStudy PASS heroes=%d moves=3 poses=%d links=%d planted=%d previews=%d\n",Count,Poses,Checks,Plants,Displays);
+    if(!Save)std::printf("OperatorRigStudy PASS heroes=%d moves=3 poses=%d links=%d planted=%d previews=%d\n",Until-From+1,Poses,Checks,Plants,Displays);
 }

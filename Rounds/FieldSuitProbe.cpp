@@ -13,18 +13,33 @@ bool Fingers(int Hero)
  for(int K=0;K<10;++K){
   const int Base=Finger(K);
   float Present[10]{};Present[K]=1.f;
+  const int Palm=Hand(K),Other=(K/5)*5+(K+1)%5;
+  float Blending[10]{};Blending[K]=Blending[Other]=.5f;
   for(int I=0;I<=240;++I){
    const auto Plain=Sample(Hero,I/30.,true,1.);
    const auto Raised=Sample(Hero,I/30.,true,1.,Present);
-   const auto A=Plain.World[Base],B=Raised.World[Base];
+   const auto Between=Sample(Hero,I/30.,true,1.,Blending);
+   // The whole wrist turns to present a band. The selected knuckle's
+   // pivot belongs to that palm and stays fixed in its local frame.
+   const auto A=Plain.Local(Base),B=Raised.Local(Base);
    if((B.Origin-A.Origin).Sq()>1.e-13)return false;
    const V Stone{0,1.9*(K<5?-1.:1.),-2.1};
    const auto Gap=(B.Apply(Stone)-A.Apply(Stone)).Sq();
    if(!std::isfinite(Gap)||Gap<.055||Gap>1.1)return false;
    const double LengthChange=Raised.Local(Base+1).Origin.Sq()-Plain.Local(Base+1).Origin.Sq();
    if(std::abs(LengthChange)>1.e-9)return false;
+   if((Raised.World[Palm].Origin-Plain.World[Palm].Origin).Sq()<1.)return false;
+   if((Raised.World[Palm].Apply(Z)-Between.World[Palm].Apply(Z)).Sq()>1.e-15)return false;
    for(int J=0;J<Count;++J){
-    if(J==Base||J==Base+1)continue;
+    const bool SameArm=J>=Palm-2&&J<=Palm;
+    const bool SameHand=J>=FirstFinger&&Hand((J-FirstFinger)/2)==Palm;
+    if(SameArm||SameHand){
+     const auto Here=Raised.Local(J),There=Plain.Local(J);
+     if((Here.Origin-There.Origin).Sq()>1.e-13)return false;
+     // Every finger reacts. Neighbors curl slightly as the selection extends.
+     if(SameHand&&(Here.Apply(Z)-There.Apply(Z)).Sq()<1.e-5)return false;
+     continue;
+    }
     if((Raised.World[J].Apply(Z)-Plain.World[J].Apply(Z)).Sq()>1.e-15)return false;
    }
    ++Hands;
@@ -83,9 +98,9 @@ void Output(FILE* F)
 }
 int main()
 {
- for(int H=0;H<22;++H)if(!Check(H)||!Fingers(H)){std::printf("FAIL pilot=%d joint=%d\n",H,Joints);return 1;}
- std::filesystem::create_directories("Saved/Release13");
- constexpr const char* Target="Saved/Release13/FieldSuitRig.txt";
+ for(int H=0;H<60;++H)if(!Check(H)||!Fingers(H)){std::printf("FAIL pilot=%d joint=%d\n",H,Joints);return 1;}
+ std::filesystem::create_directories("Saved/Release14");
+ constexpr const char* Target="Saved/Release14/FieldSuitRig.txt";
 #if defined(_MSC_VER)
  FILE* File=nullptr;
  if(fopen_s(&File,Target,"wb")||!File)return 2;

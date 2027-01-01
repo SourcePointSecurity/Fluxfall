@@ -42,7 +42,7 @@ constexpr FSpec Catalog[]={
     {"Starwarden","Star Clock","Twin orbits turn on a gilded dial.","Cut operator cooldown by 1 s.","Cut operator cooldown by 1.5 s.","Dash",18,7,
         0x193850,0xffe987,EAction::Defeat,EAction::Evade,10,15}
 };
-static_assert(FluxAttire::Count==256&&FluxAttire::Body==Locations&&sizeof(Catalog)/sizeof(*Catalog)==Styles+1);
+static_assert(FluxAttire::Count==320&&FluxAttire::Body==Locations&&sizeof(Catalog)/sizeof(*Catalog)==Styles+1);
 constexpr const FSpec& Spec(int Id){return Catalog[Safe(Id)];}
 constexpr const char* Verb(EAction Act)
 {

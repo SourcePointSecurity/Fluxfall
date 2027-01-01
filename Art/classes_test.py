@@ -8,7 +8,7 @@ cli=argparse.ArgumentParser(description=__doc__)
 cli.add_argument('--page',type=Path,default=ROOT/'Previews/Classes.html')
 cli.add_argument('--views',type=Path)
 cli.add_argument('--quick',action='store_true')
-cli.add_argument('--media',action='store_true',help='Require and cross-check all 4,128 routes, 989 files and 3,139 rendered rehearsals')
+cli.add_argument('--media',action='store_true',help='Require and cross-check all 5,160 routes, 989 files and 4,171 rendered rehearsals')
 args=cli.parse_args()
 if args.views:
     args.views.mkdir(parents=True,exist_ok=True)
@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory(prefix='class-qa-',dir=args.views or ROOT/'Save
             page.screenshot(path=args.views/(name+'.png'),full_page=True,animations='disabled')
         assert js('document.documentElement.scrollWidth <= window.innerWidth'),(name,'page overflow')
         assert not issues,issues
-    assert q('#tree button').count()==18 and q('#roles button').count()==96,issues
+    assert q('#tree button').count()==18 and q('#roles button').count()==120,issues
     shot('Opening',1440,980)
     q('#branchTitles button').first.click()
     assert q('#powerSheet').is_visible() and q('#choices button').count()==6 and q('#artLock').inner_text()=='Unlocked'
@@ -77,7 +77,7 @@ with tempfile.TemporaryDirectory(prefix='class-qa-',dir=args.views or ROOT/'Save
     in_roster()
     q('#roles [data-id="16"]').focus()
     page.keyboard.press('End')
-    assert js('id')==95
+    assert js('id')==119
     in_roster()
     page.keyboard.press('ArrowRight')
     assert js('id')==0
@@ -311,7 +311,7 @@ with tempfile.TemporaryDirectory(prefix='class-qa-',dir=args.views or ROOT/'Save
           verify(!reset.forms[k]&&!reset.depth[k]&&!reset.picks[k],'Refund resets');
           routes++;
          }
-         verify(named.size===1440&&traces.size===1440&&seen.size===24,'Full motion and action coverage');
+         verify(named.size===1800&&traces.size===1800&&seen.size===24,'Full motion and action coverage');
          const valid='FC3-PALADIN-1-1-000-000-000-000-100-000-000-000-000-000';
          verify(Plan.decode(valid)&&['000-001-000','100-000-000','000-000-100','330-000-000','000-006-000',
            '000-00-000','040-000-000'].every(t=>!Plan.decode(valid.replace('-000-000-000-100-','-'+t+'-100-'))),'Illegal extensions');
@@ -749,9 +749,9 @@ with tempfile.TemporaryDirectory(prefix='class-qa-',dir=args.views or ROOT/'Save
              stopFilm();
              return [...seen];
             }""")
-            assert len(keys)==4128
+            assert len(keys)==5160
             files,live=keys[:989],keys[989:]
-            assert len(live)==3139 and len(set(keys))==4128
+            assert len(live)==4171 and len(set(keys))==5160
             assert set(files)=={p.stem for p in media.glob('*.mp4') if p.stat().st_size>1024}
             rates=js('keys=>keys.map(k=>recordingHz(k))',files)
             assert rates.count(16)==759 and rates.count(18)==230
@@ -759,7 +759,7 @@ with tempfile.TemporaryDirectory(prefix='class-qa-',dir=args.views or ROOT/'Save
             for key,hz in zip(files,rates):
                 with (ROOT/'Content/Reels'/(key+'.ffr')).open('rb') as native:
                     assert struct.unpack('<5I',native.read(20))[3]==hz,key
-            print('PASS 4,128 deep links, 989 local films, 3,139 rehearsals, frame rates, cues, headings and draft integrity')
+            print('PASS 5,160 deep links, 989 local films, 4,171 rehearsals, frame rates, cues, headings and draft integrity')
             # Unlike the route-only check, verify every class power against
             # its actual duration and its nonzero 18 fps native highlight.
             page.reload()
@@ -1032,7 +1032,7 @@ with tempfile.TemporaryDirectory(prefix='class-qa-',dir=args.views or ROOT/'Save
                     navigate('#play/'+key)
                     linked(key,who)
                 stamp=js('player.stamp')
-                for invalid in ('#play/skill1728','#play/echo1440','#play/power96','#play/form576','#play/path288',
+                for invalid in ('#play/skill2160','#play/echo1800','#play/power120','#play/form720','#play/path360',
                                 '#play/path069','#play/skill0414','#play/power024','#play/path9','#PLAY/power03','#play/path09.mp4',
                                 '#play/../power03','#play/power03?extra','#play/file:///power03',
                                 '#play/__proto__','#play/%70ath09','#play/https://example.invalid/path09'):

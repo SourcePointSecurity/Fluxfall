@@ -33,40 +33,42 @@ bool FFluxArmatureLocker::RunTest(const FString&)
  const auto Old=B;
  B.Repair();
  B.Repair();
- if(!TestTrue(TEXT("Old locker grows once and keeps the current build"),B.Total()==156&&
-  B.Worn()==143&&!B.Repeat&&B.Layout==2&&B.Stock.Num()==288&&B.Tune.Num()==288&&
-  B.XP.Num()==24&&B.Forms.Num()==24&&B.Techniques.Num()==24))return false;
+ if(!TestTrue(TEXT("Old locker grows once and keeps the current build"),B.Total()==162&&
+  B.Worn()==143&&!B.Repeat&&B.Layout==2&&B.Stock.Num()==EdgeLaw::Count&&B.Tune.Num()==EdgeLaw::Count&&
+  B.XP.Num()==EdgeLaw::Families&&B.Forms.Num()==EdgeLaw::Families&&B.Techniques.Num()==EdgeLaw::Families))return false;
  for(int Id=0;Id<144;++Id){
   const int K=EdgeLaw::Family(Id);
   if(!TestTrue(TEXT("Every original quantity, upgrade, fork and skill is retained"),
    B.Copies(Id)==Old.Copies(Id)&&B.Temper(Id)==Old.Temper(Id)&&
    B.Marks(K)==Old.Marks(K)&&B.Skill(K)==Old.Skill(K)&&B.ArtChoice(K)==Old.ArtChoice(K)))return false;
  }
- for(int Id=144;Id<288;++Id){
+ for(int Id=144;Id<EdgeLaw::Count;++Id){
   const int K=EdgeLaw::Family(Id);
   if(!TestTrue(TEXT("Only the new first styles are gifted"),B.Copies(Id)==int(Id%12==0)&&
    !B.Temper(Id)&&!B.Marks(K)&&!B.Skill(K)&&!B.ArtChoice(K)))return false;
  }
  TSet<int> Found;
- for(int K=0;K<132;++K){
+ for(int K=0;K<198;++K){
   const int Id=B.Award(K+1,1000,591,true);
   if(!TestTrue(TEXT("Each gated style drops before duplicates"),EdgeLaw::Armature(Id)&&
     !EdgeLaw::Starter(Id)&&!Found.Contains(Id)))return false;
   Found.Add(Id);
  }
- if(!TestTrue(TEXT("All new gear can be collected"),B.Total()==288&&Found.Num()==132))return false;
- int Links[24]={};
+ if(!TestTrue(TEXT("All new gear can be collected"),B.Total()==EdgeLaw::Count&&Found.Num()==198))return false;
+ int Links[EdgeLaw::Families]={};
  for(int Id=0;Id<FluxClasses::Count;++Id){
   const int K=FluxMastery::Armature(Id);
   if(!TestTrue(TEXT("New class affinity supplements both older families"),
      EdgeLaw::Mechanical(K)&&FluxMastery::Edge(Id,K)&&FluxMastery::Edge(Id,FluxMastery::Companion(Id))&&
      FluxMastery::Edge(Id,FluxMastery::Kits[Id].Edge)))return false;
-  ++Links[K];
+  const int Tide=FluxMastery::TideBlade(Id);
+  if(!TestTrue(TEXT("Fourth class affinity"),Tide>=EdgeLaw::Shunt&&Tide<EdgeLaw::Families&&FluxMastery::Edge(Id,Tide)))return false;
+  ++Links[Tide];++Links[K];
  }
- for(int K=12;K<24;++K){
+ for(int K=12;K<EdgeLaw::Families;++K){
   const int Id=K*12+11;
-  if(!TestTrue(TEXT("Even affinity and reel distribution"),Links[K]==8&&
-     EdgeLaw::Family(GearRehearsal::Example(134+K))==K&&EdgeTabs::Jump(K,0,-1)==K-12))return false;
+  if(!TestTrue(TEXT("Even affinity and reel distribution"),Links[K]==int(FluxClasses::Count)/(K<EdgeLaw::Shunt?12:6)&&
+     EdgeLaw::Family(GearRehearsal::Example(GearRehearsal::Models+K))==K&&EdgeTabs::Jump(K,0,-1)==K-12))return false;
   int Alloy=2000;
   if(!TestTrue(TEXT("Locked choice fails without consuming the last fitted build"),
      !B.Recall(Id,0,127)&&B.Equip(Id)&&B.Adapt(Id,Alloy)&&B.Gain(Id,3900)))return false;
@@ -83,9 +85,9 @@ bool FFluxArmatureLocker::RunTest(const FString&)
   }
  }
  B.Repair();
- TestEqual(TEXT("Highest item survives repair"),B.Worn(),287);
- TestEqual(TEXT("Highest fork survives repair"),B.ArtChoice(23),255);
- TestEqual(TEXT("Last reel"),GearRehearsal::Count,158);
+ TestEqual(TEXT("Highest item survives repair"),B.Worn(),359);
+ TestEqual(TEXT("Highest fork survives repair"),B.ArtChoice(29),255);
+ TestEqual(TEXT("Last reel"),GearRehearsal::Count,198);
  return !HasAnyErrors();
 }
 
@@ -103,7 +105,7 @@ bool FFluxArmaturePoses::RunTest(const FString&)
  };
  auto Vector=[](Armature::FPoint P){return FVector(P.X,P.Y,P.Z);};
  int Samples=0;
- for(int Id=144;Id<288;++Id){
+ for(int Id=144;Id<EdgeLaw::Count;++Id){
   const int Kind=EdgeLaw::Family(Id);
   const auto& D=Armature::Layout(Id);
   if(!TestTrue(TEXT("Card, complete studio model and playable core"),
@@ -145,13 +147,21 @@ bool FFluxArmaturePoses::RunTest(const FString&)
    }
   }
  }
- for(int N=2364;N<=2411;++N){
+ for(int I=EdgeLaw::Classic;I<EdgeLaw::Families;++I)for(int J=0;J<4;++J){
+  const int N=EdgeLaw::Sound(I,false)+J;
   const auto Length=Bytes(FString::Printf(TEXT("Audio/%d.pcm"),N));
   if(!TestTrue(TEXT("Short mono strike cue"),Length>12000&&Length<96000&&!(Length%2)))return false;
  }
- TestEqual(TEXT("Independent assemblies, bodies and links"),Names.Num(),849);
- TestEqual(TEXT("Animation samples"),Samples,523584);
- TestTrue(TEXT("Out of range returns no model"),!*FFluxBladeView::Asset(288));
+ TestEqual(TEXT("Independent assemblies, bodies and links"),Names.Num(),1269);
+ TestEqual(TEXT("Animation samples"),Samples,785376);
+ TestTrue(TEXT("Out of range returns no model"),!*FFluxBladeView::Asset(360));
+ TestTrue(TEXT("Shunt requires a close first heavy contact"),
+  Armature::Punch(EdgeLaw::Shunt,2,0,157.,false,false,130.f,150.f)>1.3f&&
+  Armature::Punch(EdgeLaw::Shunt,2,1,157.,false,false,130.f,150.f)==1.f);
+ TestTrue(TEXT("Gaff and scythe reward different openings"),
+  Armature::Punch(EdgeLaw::Gaff,0,0,332.,false,false,83.f,150.f)>1.27f&&
+  Armature::Punch(EdgeLaw::Reaper,0,0,157.,false,false,83.f,150.f)==1.f&&
+  Armature::Punch(EdgeLaw::Reaper,0,0,157.,false,false,145.f,150.f)>1.22f);
  TestEqual(TEXT("Boss cap"),Armature::Power(60.f,1000.f,true),12.f);
  TestEqual(TEXT("Ordinary damage"),Armature::Power(60.f,1000.f,false),60.f);
  TestEqual(TEXT("Five targets restore sixteen"),Armature::Mana(EdgeLaw::Chime,5),16.f);

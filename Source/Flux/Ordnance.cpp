@@ -1,4 +1,5 @@
 #include "Field.h"
+#include "SurfContact.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -63,6 +64,7 @@ void AField::GunFX(FVector Muzzle,FVector Dir,int Model){
  }
 }
 void AField::ImpactFX(FVector At,FVector Normal,int Model){
+ if(Breakshore::Spray(*this,At,Normal,Model==19||Model==20?2.f:1.f))return;
  if(At.Z>=-7&&At.Z<20&&Normal.Z>.65)if(auto* Tide=Rainfront::Find(GetWorld()))Tide->Splash(*this,At,true);
  FluxWorldImpact(GetWorld(),At,Normal,Model==19||Model==20?2.f:1.f);
  Motes.Emit(*this,AetherFX::ECue::Skip,At+Normal*5,Normal);

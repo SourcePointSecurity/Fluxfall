@@ -156,7 +156,7 @@ FluxAttire::FDrop FFluxAttire::Award(int32 Seed,int32 Kills,int32 Level,bool Maj
   // Most early rewards fill unowned locations. A boss favours unexplored
   // designs until the collection is complete. No global RNG is consumed.
   if(Major||((Roll>>10)%5)<3){
-   const int Stride=1+2*int((Roll>>21)%(A::Count/2));
+   const int Stride=A::Stride(Roll);
    for(int N=0;N<A::Count&&Tier(Id)>=0;++N)Id=(Id+Stride)%A::Count;
   }
   const int Old=Tier(Id);

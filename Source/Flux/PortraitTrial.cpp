@@ -78,8 +78,8 @@ void FluxPortraitTrial(AField& F,float Previous)
   if(!Due(At+.64f))continue;
   if(!Check(Deck.Selected==I&&Deck.Visible&&Deck.Shown==I&&!F.Ready&&F.P->Hero==0&&
     F.DisplayGun->IsVisible()&&F.DisplayGun->GetNumSections()>=6,TEXT("isolated operator display")))return;
-  if(Classic||I>=PortraitMotion::Count){
-   if(!Check(Hidden()&&(I<PortraitMotion::Count||Deck.CastRig.Last==I),TEXT("legacy or successor transition")))return;
+  if(Classic||Afterimage::Available(I)){
+   if(!Check(Hidden()&&((Classic&&I<PortraitMotion::Count)||Deck.CastRig.Last==I),TEXT("legacy or successor transition")))return;
   }else{
    if(!Check(Rig.Active==I&&!Rig.Helmet.Equals(FTransform::Identity,.001),TEXT("motion unavailable")))return;
    for(int J=0;J<FStudioPortrait::Count;J++){
@@ -142,7 +142,7 @@ void FluxPortraitTrial(AField& F,float Previous)
  const float X=(U>.45f&&U<1.39f)?.99f:(U>3.98f&&U<4.70f)?.79f:0.f;
  PC->InputKey(FInputKeyEventArgs(nullptr,Pad,EKeys::Gamepad_RightX,X,T-Previous,1,FPlatformTime::Cycles64()));
  if(Due(End+.31f)){
-  if(!Check(Deck.Selected==0&&(Classic||Rig.Active==0),TEXT("wrap from final operator")))return;
+  if(!Check(Deck.Selected==0&&(Classic||Rig.Active==0||(Afterimage::Keel(0)&&Deck.CastRig.Last==0)),TEXT("wrap from final operator")))return;
   Snap(TEXT("Arrival"));
  }
  if(Due(End+1.32f)){
@@ -165,7 +165,7 @@ void FluxPortraitTrial(AField& F,float Previous)
  if(Due(End+3.92f)){
   if(!Check(Deck.Fitting&&Deck.Dressed&&Deck.Cuirass.IsValid()&&Deck.Cuirass->IsVisible()&&
       Deck.Cuirass->GetRelativeTransform().Equals(FTransform(FVector(5.5,0,-26))*Rig.Body,.001)&&
-      (Classic||Rig.Active==0),TEXT("fitted plate socket")))return;
+      (Classic||Rig.Active==0||(Afterimage::Keel(0)&&Deck.CastRig.Last==0)),TEXT("fitted plate socket")))return;
   Snap(TEXT("Fitted"));
  }
  if(Due(End+4.69f)){

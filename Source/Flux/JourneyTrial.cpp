@@ -33,8 +33,8 @@ bool FFluxJourneyTest::RunTest(const FString&)
     FPicker Selector;
     Selector.Begin(-7);
     TestTrue(TEXT("Default to campaign"),Selector.Selected==Campaign);
-    TestTrue(TEXT("Left wrap"),Selector.Shift(true,false)&&Selector.Selected==Swarm);
-    TestTrue(TEXT("Opposing controls"),!Selector.Shift(true,true)&&Selector.Selected==Swarm);
+    TestTrue(TEXT("Left wrap"),Selector.Shift(true,false)&&Selector.Selected==Outlands);
+    TestTrue(TEXT("Opposing controls"),!Selector.Shift(true,true)&&Selector.Selected==Outlands);
     TestTrue(TEXT("Right wrap"),Selector.Shift(false,true)&&Selector.Selected==Campaign);
     TestTrue(TEXT("Failure guard"),!CanChange(false,true,false,false));
     TestTrue(TEXT("Leave protected campaign"),CanChange(false,true,true,false));
@@ -107,7 +107,7 @@ void FluxJourneyTrial(AField& F,float Before)
         UE_LOG(LogTemp,Error,TEXT("Journey FAIL %s t=%.3f"),Reason,Now);
         FPlatformMisc::RequestExit(false);
     };
-    if(!PC||!F.Test||!F.TrialMode||F.Automation||F.Practice||!F.P||Now>=9.f||
+    if(!PC||!F.Test||!F.TrialMode||F.Automation||F.Practice||!F.P||Now>=12.f||
        !FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"))||
        !FParse::Param(FCommandLine::Get(),TEXT("NoGamepad"))){Error(TEXT("offscreen test profile required"));return;}
     struct FStory
@@ -153,7 +153,11 @@ void FluxJourneyTrial(AField& F,float Before)
         Now-Before,1,FPlatformTime::Cycles64()));
     Key(1.14f,EKeys::Gamepad_FaceButton_Right);
     if(Tap(1.40f))Check(!Hub.Open&&!F.Ready&&!F.ConfirmQuit&&F.P.Get()==S.CampaignFile.Get(),TEXT("Fence"));
-    Key(1.64f,EKeys::M);Key(1.86f,EKeys::Left);
+    Key(1.55f,EKeys::M);Key(1.68f,EKeys::Left);
+    if(Tap(1.79f))Check(Hub.Open&&Hub.Selected==Outlands&&!F.JourneyFiles[4]->CampaignSeed,TEXT("Outlands"));
+    Key(1.83f,EKeys::Left);
+    if(Tap(1.94f))Check(Hub.Open&&Hub.Selected==Lifeline&&!F.JourneyFiles[3]->CampaignSeed,TEXT("Lifeline"));
+    Key(1.98f,EKeys::Left);
     if(Tap(2.13f))Check(Hub.Open&&Hub.Selected==Swarm&&!F.JourneyFiles[2]->CampaignSeed,TEXT("Swarm"));
     Key(2.22f,EKeys::SpaceBar);
     if(Tap(2.55f))
@@ -184,12 +188,18 @@ void FluxJourneyTrial(AField& F,float Before)
     if(Tap(6.36f))Check(!Hub.Open&&!F.Ready&&F.P.Get()==S.SwarmFile.Get()&&F.P->Alloy==417&&
         F.Deck.Selected==1,TEXT("Restored"));
     Key(6.60f,EKeys::M);Key(6.82f,EKeys::Right);Key(7.06f,EKeys::SpaceBar);
-    if(Tap(7.47f))
+    if(Tap(7.47f))Check(!Hub.Open&&!F.Ready&&F.P->JourneyId==Lifeline&&F.Deck.Visible&&
+        F.P->Wave==1&&F.P->LifelineFreight==0,TEXT("LifelineCrew"));
+    Key(7.69f,EKeys::M);Key(7.93f,EKeys::Right);Key(8.17f,EKeys::Gamepad_FaceButton_Bottom);
+    if(Tap(8.57f))Check(!Hub.Open&&!F.Ready&&F.P->JourneyId==Outlands&&F.Deck.Visible&&
+        F.P->Wave==1&&F.P->OutlandsSite==12,TEXT("OutlandsCrew"));
+    Key(8.84f,EKeys::M);Key(9.08f,EKeys::Right);Key(9.31f,EKeys::SpaceBar);
+    if(Tap(9.72f))
     {
         Check(!Hub.Open&&!F.Ready&&F.P.Get()==S.CampaignFile.Get()&&F.Deck.Selected==S.StartingHero&&
             F.P->CampaignSeed==S.StartingSeed&&F.P->Alloy==S.StartingAlloy,TEXT("Home"));
-        if(F.TrialFail||!S.Returned||S.Views!=11){Error(TEXT("incomplete mode coverage"));return;}
-        UE_LOG(LogTemp,Display,TEXT("Journey complete PASS modes=3 views=%d"),S.Views);
+        if(F.TrialFail||!S.Returned||S.Views!=15){Error(TEXT("incomplete mode coverage"));return;}
+        UE_LOG(LogTemp,Display,TEXT("Journey complete PASS modes=5 views=%d"),S.Views);
         FPlatformMisc::RequestExit(false);
     }
 }

@@ -60,9 +60,30 @@ h1{font-family:"Segoe UI",sans-serif;font-size:clamp(31px,3.1vw,50px);letter-spa
 #begin{width:100%;font-weight:720;background:var(--accent);color:#05111a;min-height:44px}#begin:hover{filter:brightness(1.1)}
 #answer{border:1px solid var(--accent);color:var(--accent);width:100%;touch-action:none;user-select:none}
 #verdict{min-height:21px;color:var(--frost);font-size:14px;margin-top:7px}
+#practiceKeys{display:flex;flex-direction:column;gap:8px}#practiceKeys button{min-width:0}
+#practiceKeys #coach{margin:0}.practicing #practiceKeys{flex-direction:row}
+.practicing #practiceKeys button{flex:1;padding-inline:4px}
+.practicing #practiceKeys.action #coach{font-size:13px;padding-inline:3px}
+#practiceKeys.action #begin{background:#1e3249;color:var(--light)}
+#practiceKeys.action #answer{background:var(--accent);color:#05111a}
+#practiceKeys.action #answer.pending{background:#142539;color:var(--accent)}
+#practiceKeys.action #answer:disabled{background:transparent;color:var(--fog);border-color:#324962;cursor:default}
+.practicing #timeline,.practicing #lesson,.practicing #fieldCues{display:none}
+#liveReply{display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:48px;
+  border-left:3px solid var(--accent);padding:8px 11px;margin:0 0 10px;border-radius:0 5px 5px 0;
+  background:#071320;color:var(--light);font-size:17px;line-height:1.22}
+#liveValue{font:700 17px/1.2 Consolas,monospace;color:var(--accent);white-space:nowrap}
+#liveValue:empty{display:none}
+#liveReply[data-tone="ready"]{border-color:var(--frost);color:var(--frost);background:#082a30}
+#liveReply[data-tone="warn"]{border-color:var(--hot);color:var(--hot)}
+#actionLane{scroll-margin-block:10px}
 #merit{color:var(--fog);font-weight:500;font-size:14px}
 #story{margin:21px 0 6px;max-width:78ch}#story h2{line-height:1.28;font-size:24px}
 #story p{margin-top:7px;color:#cad8e5;font-size:16px;max-width:71ch}
+#fieldCues{margin-top:16px;padding:13px 16px 16px;background:var(--sky);border-left:3px solid var(--accent);border-radius:0 8px 8px 0}
+#fieldCues h3{font-size:17px;color:var(--accent)}#fieldCues p{line-height:1.64}
+#fieldCues strong{color:var(--light)}#fieldCues kbd{padding:1px 5px;white-space:nowrap}
+#fieldCues p+p{margin-top:12px;padding-top:12px;border-top:1px solid #374c60}
 #ledger{display:flex;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:20px}
 #ledger>div{flex:1;padding:13px 0}#ledger strong{font-size:21px;display:block}
 #ledger small{color:var(--fog);font-size:13px}#fine{font-size:14px!important;color:var(--fog)!important}
@@ -79,6 +100,27 @@ dialog button{background:#243b4d}#close{margin-left:auto}#art{width:min(90vw,95d
 @media(max-width:390px){#cue{padding-inline:4px}.track .icon{padding:6px 3px}.track button{padding:6px}#picture{font-size:12px}.flag{font-size:10px;left:7px}nav button{font-size:13px;padding:6px}.title .tag{font-size:10px}.marks{display:none}}
 @media(max-width:411px){nav{display:flex;flex-direction:column;align-items:stretch;gap:4px}nav .mono{display:block}nav button{justify-content:space-between;min-height:36px;padding:6px 12px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#coach{background:#13293a;border:1px solid #466476;border-radius:6px;font-size:14px;color:var(--accent);width:100%;margin:0 0 10px}
+#coach[aria-pressed=true]{border-color:var(--accent)}
+#route{pointer-events:none}
+#forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+#forms button{overflow-wrap:anywhere;line-height:1.25;text-wrap:balance}
+@media(max-width:850px){#forms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:411px){#forms .mono{display:none}#forms button{min-height:48px;justify-content:center}}
+@media(max-width:390px){#liveReply,#liveValue{font-size:16px}#practiceKeys button{padding-inline:4px;font-size:15px}}
+@media(min-width:726px) and (max-width:1120px){
+  #liveReply,#liveValue{font-size:16px}.practicing #practiceKeys.action button{font-size:14px}
+}
+@media(min-width:931px) and (max-height:820px){
+  .practicing #drill{padding-block:11px}.practicing #levels{margin-block:8px 4px}
+  .practicing #map{height:clamp(164px,calc(100dvh - 566px),240px)}
+  .practicing #call{min-height:30px}.practicing .bar{margin-block:8px}#liveReply{min-height:44px}
+}
+@media(max-height:570px){
+  .practicing #map{height:clamp(118px,calc(100dvh - 228px),237px)}
+  .practicing .bar{margin-block:6px}.practicing #coach{margin-bottom:5px;min-height:34px}
+  #liveReply{min-height:40px;margin-bottom:5px}
+}
 </style></head>
 <body>
 <header><div class="brand"><svg width="33" height="37" viewBox="0 0 50 56" aria-hidden="true"><path fill="#64efd8" d="M13 5H50L47 15H20L17 23H42L39 33H14L8 51H0Z"/><path fill="#ffbd6b" d="M3 42H26L23 52H0Z"/></svg>FLUXFALL</div><b>Warden drills</b><div class="push" id="status"></div><button id="controls">Controls &amp; tips</button></header>
@@ -109,32 +151,48 @@ dialog button{background:#243b4d}#close{margin-left:auto}#art{width:min(90vw,95d
 <span id="time"></span>
 <button id="speed">1×</button><button id="cue">Key frame</button><button class="icon" id="zoom" title="Full screen" aria-label="Full screen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 10V3H10M14 3H21V10M21 14V21H14M10 21H3V14"/></svg></button>
 </div></div></div>
-<div id="story"><h2 id="advice"></h2><p id="why"></p><div id="ledger"></div><p id="fine"></p></div>
+<div id="story"><h2 id="advice"></h2><p id="why"></p>
+<div id="fieldCues" role="complementary" aria-labelledby="fieldCuesTitle" hidden>
+<h3 id="fieldCuesTitle">In the game · Watch the boss health bar</h3>
+<p id="lateCue"><strong>Wait for B / Ctrl.</strong> Steer toward open ground and save your dodge. When the cue changes to <strong>Dodge now</strong>, tap <kbd>B</kbd> on Xbox or <kbd>Ctrl</kbd> on keyboard. If your dodge is recharging, get behind solid cover before impact. Fire when <strong>Counter</strong> appears for 25% extra damage.</p>
+<p id="lensCue"><strong>Shoot the bracketed lens.</strong> Aim at the marked lens with <kbd>LT</kbd> or right mouse and fire with <kbd>RT</kbd> or left mouse. When you see <strong>Lens out</strong>, shoot the hull. If the beam starts, use the left stick or the <kbd>A</kbd>/<kbd>D</kbd> keys to keep moving sideways.</p>
+</div>
+<div id="ledger"></div><p id="fine"></p></div>
 </section>
 <section id="drill" aria-labelledby="drillHeading">
 <div class="flex"><h2 id="drillHeading">Practice</h2><span class="push tag" id="family"></span></div>
 <div id="levels" aria-label="Health phase"><button title="Above 66% health">Opening</button><button title="33–66% health">Middle</button><button title="33% health or less">Final</button></div>
+<div id="actionLane">
 <div class="flex" id="call"><h3 id="attack"></h3><span id="countdown"></span></div>
 <svg id="map" viewBox="-1220 -1220 2440 2440" role="img" aria-label="Attack diagram. Colored areas deal damage. Start the drill and move the white dot out of danger.">
 <defs><pattern id="grid" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M200 0H0V200" fill="none" stroke="#21374a" stroke-width="9"/></pattern></defs>
 <rect width="2440" height="2440" x="-1220" y="-1220" fill="url(#grid)"/>
-<g fill="none" stroke="#56798a" stroke-width="8" stroke-dasharray="32 29"><circle r="452"/><circle r="900"/></g>
-<g id="zones"></g><g id="trace"></g><circle id="traveller" r="58" cx="0" cy="0"/>
+<g fill="none" stroke="#56798a" stroke-width="8" stroke-dasharray="32 29"><circle id="escapeRing"/><circle r="900"/></g>
+<g id="zones"></g><g id="route"></g><g id="trace"></g><circle id="traveller" r="58" cx="0" cy="0"/>
 </svg>
 <div id="timeline" aria-label="Attack sequence"></div>
 <div class="bar"><i id="life"></i></div>
+<div id="liveReply" hidden>
+<strong id="liveAction" role="status" aria-live="polite"></strong><span id="liveValue"></span>
+</div>
 <div id="lesson"><div id="counter"></div><p id="tip"></p></div>
+<div id="practiceKeys">
+<button id="coach" hidden aria-pressed="false" title="Show a counter route · R or View">Show route</button>
 <button id="begin">Start drill</button>
 <button id="answer" hidden>Counter</button>
+</div>
 <div id="verdict" role="status" aria-live="polite"></div>
+</div>
 </section></div>
 <div class="panel"><strong>In the game</strong><span>Open Warden Gauntlet with <kbd>Y</kbd> or <kbd>G</kbd>.</span><span>From Skills, press <kbd>B</kbd> <kbd>X</kbd> <kbd>Y</kbd> or <kbd>Esc</kbd> <kbd>R</kbd> <kbd>C</kbd>.</span></div>
 </article></main>
 <dialog id="help"><div class="flex"><h2>Controls</h2><button id="close">Close</button></div>
 <p><b>Browse</b> with the D-pad or arrow keys. Move up or down to switch opponents. Left and right change the form. LB and RB or Q and E change health phase. Pick any of the six attack shapes to start there.</p>
-<p><b>Watch</b> with Space or Y. Use the comma and period keys to step one frame. V or R3 jumps to the key frame. Use X on the controller or P for the Blender portrait.</p>
-<p><b>Practice</b> with Enter or A. Move with WASD, the left stick or a finger on the diagram. A colored stroke deals damage. The white dot is your position, and a small ring marks a 4.52 m move. Each new warning locks on to your new position.</p>
-<p><b>Counter</b> with Space or RT. The displayed action stands in for landing shots or making a dodge. Esc or B stops the drill. The diagram uses the game's warning shapes and timing. This drill assumes level ground, no cover and a steady jog.</p>
+<p><b>Watch</b> with Space or Y. Use the comma and period keys to step one frame. V or R3 jumps to the key frame. Use X on the controller or P for the Blender portrait or a frame from the encounter.</p>
+<p><b>Practice</b> with Enter or A. Move with WASD, the left stick or a finger on the diagram. The white dot is your position. The small ring marks the distance for a reposition counter. Move clear of colored strokes before impact.</p>
+<p><b>Follow the live cue.</b> Metres show how far you still have to move from the locked mark. The Warden is below you. For two hits, release after the first shot and fire again at the second prompt.</p>
+<p><b>Counter</b> with Space, RT or the button beside Stop drill. Wait for Dodge now before using your one dodge per attack. Esc or B stops the drill. The diagram assumes level ground, no cover and a steady jog.</p>
+<p><b>Show route</b> with R or View on a fourth form. A white outline marks the counter target, and a pale overlay shows the final attack. The Warden is below the diagram. Use S or down to approach it. The Return counter needs a second move back to center.</p>
 <p>Nothing here changes a save. All clips use test encounters. Select a form in the game's Gauntlet to practice with your own build.</p></dialog>
 <dialog id="art"><div class="flex"><strong id="imageTitle"></strong><button class="push" id="shut">Close</button></div><img alt="Full Warden portrait" id="large"></dialog>
 <script type="application/json" id="wardenFilms">%%MEDIA%%</script>

@@ -22,19 +22,22 @@ void UFluxSave::RepairDungeons()
  const bool After=Rolls.Num()==480&&GunXP.Num()==480;
  const bool Tide=Rolls.Num()==Archipelago::First&&GunXP.Num()==Archipelago::First;
  const bool Reef=Rolls.Num()==Arsenal::First&&GunXP.Num()==Arsenal::First;
- if(OriginalAwards||Old||Prior||After||Tide||Reef){
-  bool Seen[Arsenal::FirstModel]{};
+ const bool Atelier=Rolls.Num()==Arsenal::Tide&&GunXP.Num()==Arsenal::Tide;
+ if(OriginalAwards||Old||Prior||After||Tide||Reef||Atelier){
+  bool Seen[Arsenal::TideModel]{};
+  int AtelierModels=0,AtelierGuns=0;
   int FirstModels=0,Models=0,FirstGuns=0,Guns=0,AllGuns=0,AllModels=0,TideGuns=0,TideModels=0,ReefModels=0,ReefGuns=0;
-  for(const int Id:Owned)if(Id>=0&&Id<Arsenal::First){
-   ++ReefGuns;TideGuns+=int(Id<Archipelago::First);AllGuns+=int(Id<480);Guns+=int(Id<448);FirstGuns+=int(Id<400);
+  for(const int Id:Owned)if(Id>=0&&Id<Arsenal::Tide){
+   ++AtelierGuns;ReefGuns+=int(Id<Arsenal::First);TideGuns+=int(Id<Archipelago::First);AllGuns+=int(Id<480);Guns+=int(Id<448);FirstGuns+=int(Id<400);
    const int M=Gun(Id).Model;
-   if(M>=0&&M<Arsenal::FirstModel&&!Seen[M]){++ReefModels;TideModels+=int(M<Archipelago::Fulmar);AllModels+=int(M<57);Models+=int(M<53);FirstModels+=int(Id<400);Seen[M]=true;}
+   if(M>=0&&M<Arsenal::TideModel&&!Seen[M]){++AtelierModels;ReefModels+=int(M<Arsenal::FirstModel);TideModels+=int(M<Archipelago::Fulmar);AllModels+=int(M<57);Models+=int(M<53);FirstModels+=int(Id<400);Seen[M]=true;}
   }
   const int Available=(FirstModels==47?1:0)|(FirstGuns==400?2:0)|(Models==53?4:0)|(Guns==448?8:0)|(AllModels==57?16:0)|(AllGuns==480?32:0)|
-       (TideModels==61?64:0)|(TideGuns==512?128:0)|(ReefModels==Arsenal::FirstModel?256:0)|(ReefGuns==Arsenal::First?512:0);
+       (TideModels==61?64:0)|(TideGuns==512?128:0)|(ReefModels==Arsenal::FirstModel?256:0)|(ReefGuns==Arsenal::First?512:0)|
+       (AtelierModels==Arsenal::TideModel?1024:0)|(AtelierGuns==Arsenal::Tide?2048:0);
   // Never infer the easier, older thresholds from a newer save.
-  const int Legacy=OriginalAwards>=0&&OriginalAwards<=1023?OriginalAwards:0;
-  OriginalAwards=Available&(Old?3:Prior?((Legacy&3)|12):After?((Legacy&15)|48):Tide?((Legacy&63)|192):Reef?((Legacy&255)|768):Legacy);
+  const int Legacy=OriginalAwards>=0&&OriginalAwards<=4095?OriginalAwards:0;
+  OriginalAwards=Available&(Old?3:Prior?((Legacy&3)|12):After?((Legacy&15)|48):Tide?((Legacy&63)|192):Reef?((Legacy&255)|768):Atelier?((Legacy&1023)|3072):Legacy);
  }
  if(JourneyId!=1)return;
  DungeonReceipts.SetNumZeroed(AuroraBook::Vaults);

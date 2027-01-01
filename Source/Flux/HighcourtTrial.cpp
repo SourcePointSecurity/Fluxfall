@@ -1,4 +1,5 @@
 #include "Highcourt.h"
+#include "BreakshoreCounter.h"
 #include "Field.h"
 #include "Campaign.h"
 #include "Continuity.h"
@@ -25,7 +26,7 @@ bool FFluxHighcourtRoster::RunTest(const FString&)
     for(int Type:FluxRun::BossOrder)Names.Add(FluxRun::Name(Type));
     for(int Type:{33,34,35})Names.Add(FluxRun::Name(Type));
     for(int Id=0;Id<H::Count;Id++)Names.Add(H::Title(Id).ToUpper());
-    if(!TestEqual(TEXT("All regular and Summit encounters have distinct names"),Names.Num(),54))return false;
+    if(!TestEqual(TEXT("All regular and Summit encounters have distinct names"),Names.Num(),H::Encounters))return false;
     for(int Seed=1;Seed<=120;++Seed){
         int Seen[H::Count]{};
         int Prior=INDEX_NONE;
@@ -38,9 +39,92 @@ bool FFluxHighcourtRoster::RunTest(const FString&)
             if(!H::Valid(Id)||H::Cards[Id].Host!=Host)return TestTrue(TEXT("Crossed host table"),false);
             Seen[Id]++;
         }
-        for(int N:Seen)if(N<2)return TestTrue(TEXT("All 36 additions recur under live field schedules"),false);
+        for(int N:Seen)if(N<2)return TestTrue(TEXT("All 54 additions recur under live field schedules"),false);
     }
     return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxWardenCoach,"Flux.Highcourt.CounterPrompts",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::ClientContext|EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter)
+bool FFluxWardenCoach::RunTest(const FString&)
+{
+    namespace H=Highcourt;
+    using Method=H::EBreak;
+    int Kinds=0,Tests=0,DashFoes=0;
+    for(int Id=0;Id<H::Count;++Id){
+        const auto Answer=H::Cards[Id].Answer;
+        Kinds|=1<<int(Answer);
+        DashFoes+=int(Answer==Method::Veil);
+        for(int Phase=0;Phase<3;++Phase){
+            H::FClock S;
+            S.Start(Id);S.Pass=Phase;
+            auto Line=[&](double Radial=0,double Along=0,double Across=0,bool Inside=false,float CD=0,float Invulnerable=0){
+                return H::LiveReply(S,Radial,Along,Across,Inside,CD,Invulnerable);
+            };
+            if(!TestTrue(TEXT("Quiet between telegraphs"),Line().IsEmpty()))return false;
+            S.Set(H::EStep::Paint,H::Tell(Id,Phase));
+            if(!TestTrue(TEXT("Action on every live telegraph"),!Line().IsEmpty()&&Line().Len()<=24))return false;
+            bool Good=false;
+            switch(Answer){
+                case Method::Veil:
+                    S.Left=.90f;Good=Line()==TEXT("WAIT FOR B / CTRL")&&
+                        Line(0,0,0,false,1.1f).Contains(TEXT("COVER"));
+                    S.Left=.22f;
+                    Good=Good&&Line()==TEXT("DODGE NOW  B / CTRL")&&
+                         Line(0,0,0,false,.13f).Contains(TEXT("CHARGING"))&&
+                         Line(0,0,0,false,.5f,.15f)==TEXT("DODGE ACTIVE")&&
+                         S.Advance(.016f,Phase,true,false,true,false,true,0)==H::ESignal::Break;
+                    break;
+                case Method::Move:
+                    Good=Line(302.).Contains(TEXT("1.5 m"))&&Line(451.).Contains(TEXT("0.1 m"))&&
+                         S.Advance(.016f,Phase,true,false,false,false,false,452.*452.)==H::ESignal::Break;
+                    break;
+                case Method::Rush:
+                    Good=Line(115.,-115.).Contains(TEXT("2.0 m"))&&Line(115.,115.).Contains(TEXT("4.3 m"))&&
+                         S.Advance(.016f,Phase,true,false,false,false,false,315.*315.,-315.)==H::ESignal::Break;
+                    break;
+                case Method::Flank:
+                    Good=Line(95.,0,95.).Contains(TEXT("2.5 m"))&&Line(95.,0,95.)==Line(95.,0,-95.)&&
+                         S.Advance(.016f,Phase,true,false,false,false,false,345.*345.,0,345.)==H::ESignal::Break;
+                    break;
+                case Method::Retreat:
+                    Good=Line(85.,85.).Contains(TEXT("3.0 m"))&&Line(85.,-85.).Contains(TEXT("4.7 m"))&&
+                         S.Advance(.016f,Phase,true,false,false,false,false,385.*385.,385.)==H::ESignal::Break;
+                    break;
+                case Method::Settle:
+                    Good=Line(190.,0,0,true)==TEXT("LEAVE THE MARK")&&
+                        Line(113.).Contains(TEXT("0.4 m"))&&Line(190.).Contains(TEXT("STAND STILL"));
+                    S.Advance(.18f,Phase,true,false,false,false,false,190.*190.);
+                    Good=Good&&Line(190.).Contains(TEXT("0.2 s"))&&
+                         S.Advance(.15f,Phase,true,false,false,false,false,190.*190.)==H::ESignal::Break;
+                    break;
+                case Method::Return:
+                    Good=Line(73.).Contains(TEXT("2.0 m"));
+                    S.Advance(.08f,Phase,true,false,false,false,false,273.*273.);
+                    Good=Good&&Line(322.).Contains(TEXT("RETURN  2.0 m"))&&
+                         S.Advance(.02f,Phase,true,false,false,false,false,122.*122.)==H::ESignal::Break;
+                    break;
+                case Method::Grit:
+                    S.Wound(1,100,false);Good=!Line().Contains(TEXT("  0%"));
+                    S.Wound(9,100,false);Good=Good&&Line()==TEXT("COUNTER READY");
+                    break;
+                case Method::Pierce:
+                    Good=Line()==TEXT("LAND A CRITICAL HIT");
+                    S.Wound(1,100,true);Good=Good&&Line()==TEXT("COUNTER READY");
+                    break;
+                case Method::Cadence:
+                    Good=Line()==TEXT("HIT ONCE NOW");
+                    S.Wound(1,100,false);Good=Good&&Line()==TEXT("WAIT FOR HALF");
+                    S.Left=S.Length*.46f;Good=Good&&Line()==TEXT("HIT AGAIN NOW");
+                    S.Wound(1,100,false);Good=Good&&Line()==TEXT("COUNTER READY");
+                    break;
+            }
+            if(!TestTrue(*FString::Printf(TEXT("Counter prompt for Warden %d phase %d"),Id,Phase),Good))return false;
+            ++Tests;
+        }
+    }
+    UE_LOG(LogTemp,Display,TEXT("WardenCoach PASS encounterPhases=%d lateDodge=%d actions=%d"),Tests,DashFoes,Kinds);
+    return TestTrue(TEXT("Ten actions, all rival phases"),Tests==162&&Kinds==1023&&DashFoes==9);
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxHighcourtReceipts,"Flux.Highcourt.MedalLedger",
@@ -52,7 +136,7 @@ bool FFluxHighcourtReceipts::RunTest(const FString&)
         auto* P=NewObject<UFluxSave>();
         P->JourneyId=Mode;P->Alloy=17;P->HighcourtTicket=36;
         int Paid=17;
-        if(!TestTrue(TEXT("Reject non-existent awards"),!H::Collect(*P,-1,true)&&!H::Collect(*P,36,true)))return false;
+        if(!TestTrue(TEXT("Reject non-existent awards"),!H::Collect(*P,-1,true)&&!H::Collect(*P,H::Count,true)))return false;
         for(int Key=0;Key<H::Count;Key+=2){
             Paid+=H::Collect(*P,Key,false);
             if(H::Collect(*P,Key,false)!=0)return TestTrue(TEXT("Duplicate kill"),false);
@@ -95,7 +179,8 @@ bool FFluxSignedHighcourt::RunTest(const FString&)
             return true;
         }
     };
-    for(int Region=0;Region<3;++Region)for(int Level=0;Level<3;++Level){
+    for(int Region=0;Region<3;++Region)for(int Variant=0;Variant<H::Variants;++Variant){
+        const int Level=FMath::Min(Variant,2);
         FPeakMedia Media;
         auto Reload=[&Media](UFluxSave* Save){
             if(!FFluxContinuity::Store(*Save,Media))return static_cast<UFluxSave*>(nullptr);
@@ -107,7 +192,7 @@ bool FFluxSignedHighcourt::RunTest(const FString&)
         P->Wave=37;P->Level=160;P->CampaignSeed=241+Region;
         SR::Repair(*P);
         P->PeakWins[Region]=3;
-        const int Face=H::Summit(Region,Level);
+        const int Face=H::Summit(Region,Variant);
         const int Mark=Face+1;
         int Pick=INDEX_NONE;
         for(int Id=Arsenal::First;Id<Arsenal::End;++Id){
@@ -222,8 +307,9 @@ void FluxHighcourtTrial(AField& F,float Previous)
             FString::Printf(TEXT("Highcourt%02d_%s.png"),I,Contact),false,false);
     };
     if(I==H::Count){
-        End(R.Warnings==36&&R.Victories==36&&R.Opened==36&&R.Inside==36&&R.Blocked==36&&
-            R.Phases==108&&R.Plans==36&&R.Views==72&&R.Clocked==6&&H::Medals(P)==36&&R.Folded==36&&R.Motion==36&&R.Pieces==743&&R.Armor==36&&R.Finished==36);
+        End(R.Warnings==H::Count&&R.Victories==H::Count&&R.Opened==H::Count&&R.Inside==H::Count&&R.Blocked==H::Count&&
+            R.Phases==3*H::Count&&R.Plans==H::Count&&R.Views==2*H::Count&&R.Clocked==9&&H::Medals(P)==H::Count&&
+            R.Folded==H::Count&&R.Motion==H::Count&&R.Pieces==1231&&R.Armor==H::Count&&R.Finished==H::Count);
         return;
     }
     const int Type=H::Cards[I].Host;
@@ -243,6 +329,9 @@ void FluxHighcourtTrial(AField& F,float Previous)
         P.RainfrontWave=0;
         if(!Check(H::Select(F)<0,TEXT("legacy route keeps original boss")))return;
         P.RainfrontWave=W;
+        P.BreakshoreWave=0;
+        if(!Check(H::Select(F)==H::PriorIdentity(Type,F.Seed,W),TEXT("pinned Rainfront route keeps its exact challenger")))return;
+        P.BreakshoreWave=W;
         for(auto& Bot:F.Bots)if(IsValid(Bot.Actor))Bot.Actor->Destroy();
         F.Bots.Reset();F.Squad.Reset();F.Orders.Reset(F);F.Packs.Reset();
         F.Opening.Active=false;F.Left=99;F.Spawn=999;F.BossPending=false;F.Anomaly=0;
@@ -273,7 +362,7 @@ void FluxHighcourtTrial(AField& F,float Previous)
         if(!Check(Ht.Paint.IsValid()&&Ht.Ink.IsValid()&&Ht.Bed.IsValid()&&
             Ht.Paint->IsVisible()&&Ht.Paint->GetNumSections()==2&&Ht.Paint->GetCollisionEnabled()==ECollisionEnabled::NoCollision&&
             Ht.Inside(F.GetActorLocation())&&!Ht.Inside(Ht.Aim+FVector(0,0,182))&&H::Exclusive(B)&&
-            H::Instruction(B).Contains(H::Counter(I)),TEXT("guarded physical footprint, pose and prompt")))return;
+            H::Instruction(B).Contains(H::Counter(I))&&H::Coach(B,F).Contains(H::Call(S.Call)),TEXT("guarded physical footprint, pose and prompt")))return;
         ++R.Plans;
         for(int J=0;J<Ht.Mark.Size;++J){
             const auto& Q=Ht.Mark.Stroke[J];
@@ -282,6 +371,7 @@ void FluxHighcourtTrial(AField& F,float Previous)
         }
         if(!Check(Ht.Rig&&Ht.Parts>0&&Ht.Rig->Bound()&&Ht.Rig->Id==I&&Ht.Rig->Triangles>0&&Ht.Rig->Sections>0,
             TEXT("artist meshes and luminescent joins")))return;
+        if(!Check(H::Rival(I)==(Ht.Rig->OverlayTriangles>0),TEXT("articulated rival armature and native chassis")))return;
         ++R.Armor;R.Pieces+=Ht.Parts;
         if(!Check(Ht.Rig->Finished,TEXT("the correct armor finish is bound on the first warning")))return;
         ++R.Finished;
@@ -308,11 +398,19 @@ void FluxHighcourtTrial(AField& F,float Previous)
         }
         if(R.Frames<19)return;
         bool Posed=false;
-        for(int J=0;J<Ht.Parts;++J)
+        for(int J=H::Rival(I)?Ht.Parts-6:0;J<Ht.Parts;++J)
             if(auto* Link=Ht.Rig->Mesh[J].Get())Posed|=!R.Part[J].Equals(Link->GetRelativeTransform(),.0001f);
         if(!Check(Ht.Rig->Bound()&&Posed&&Ht.Rig->Queries>4,
             TEXT("living assembly before contact")))return;
         ++R.Motion;
+        if(H::Rival(I)){
+            const auto& Stamp=Ht.Paint->GetComponentTransform();
+            const auto& Stroke=Ht.Mark.Stroke[0];
+            const auto Point=Stamp.TransformPosition(FVector(Stroke.A,Stroke.B,61.));
+            if(!Check(Ht.Inside(Point)&&(!FMath::IsNearlyEqual(Stamp.GetScale3D().X,1.,.001)||
+               FMath::Abs(FRotator::NormalizeAxis(Stamp.Rotator().Yaw-Ht.Forward.Rotation().Yaw))>.05),
+               TEXT("animated attack and live footprint agree")))return;
+        }
         Photograph(TEXT("Trace"));R.Stage=3;R.Frames=0;
         return;
     }
@@ -406,11 +504,31 @@ void FluxHighcourtTrial(AField& F,float Previous)
             case Method::Pierce:H::Strike(B,120.f,true);break;
             case Method::Move:F.SetActorLocation(Original+Ht.Side*484.,false,nullptr,ETeleportType::TeleportPhysics);break;
             case Method::Veil:S.Left=.22f;F.Evade=.15f;break;
+            case Method::Flank:F.SetActorLocation(Original+Ht.Side*372.,false,nullptr,ETeleportType::TeleportPhysics);break;
+            case Method::Rush:F.SetActorLocation(Original-Ht.Forward*340.,false,nullptr,ETeleportType::TeleportPhysics);break;
+            case Method::Retreat:F.SetActorLocation(Original+Ht.Forward*421.,false,nullptr,ETeleportType::TeleportPhysics);break;
+            case Method::Cadence:
+                H::Strike(B,13.f,false);S.Left=S.Length*.38f;H::Strike(B,17.f,false);
+                break;
+            case Method::Settle:{
+                const auto Stop=Breakshore::Demonstrate(I,S.Pass,S.Turns,1.,Ht.Mark);
+                S.Left=S.Length*.39f;
+                F.SetActorLocation(Original+Ht.Forward*Stop.X+Ht.Side*Stop.Y,false,nullptr,ETeleportType::TeleportPhysics);
+                F.GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+                F.GetCharacterMovement()->StopMovementImmediately();
+                for(int N=0;N<6&&S.Live();++N)H::Advance(F,B,.07f);
+                break;
+            }
+            case Method::Return:
+                F.SetActorLocation(Original+Ht.Side*304.,false,nullptr,ETeleportType::TeleportPhysics);
+                H::Advance(F,B,.02f);
+                F.SetActorLocation(Original,false,nullptr,ETeleportType::TeleportPhysics);
+                break;
         }
         H::Advance(F,B,.02f);
         F.SetActorLocation(Original,false,nullptr,ETeleportType::TeleportPhysics);F.Evade=0;
         if(!Check(S.Open()&&S.Medal()&&S.Counters==1&&H::Meter(B)>0&&H::Instruction(B).Contains(TEXT("25%")),
-                TEXT("late dodge, movement, critical or pressure break")))return;
+                TEXT("role-specific response creates an exposure and a medal")))return;
         ++R.Opened;R.Stage=6;R.Frames=0;
         return;
     }

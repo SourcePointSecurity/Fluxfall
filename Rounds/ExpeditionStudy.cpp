@@ -4,6 +4,7 @@
 constexpr int BossOrder[]={/*Roster*/};
 static_assert(sizeof(BossOrder)/sizeof(*BossOrder)==15);
 #include "PetLaurel.h"
+#include "PartnerRules.h"
 #include "StrongholdRules.h"
 #include "TempestRules.h"
 #include "PrizewindRules.h"
@@ -16,7 +17,11 @@ static_assert(sizeof(BossOrder)/sizeof(*BossOrder)==15);
 #include <array>
 using int32=int;
 constexpr int INDEX_NONE=-1;
-struct FMath {static int Min(int a,int b){return std::min(a,b);}};
+struct FMath {
+ static int Min(int a,int b){return std::min(a,b);}
+ static float Max(float a,float b){return std::max(a,b);}
+ static float Clamp(float x,float a,float b){return std::clamp(x,a,b);}
+};
 template<class T>struct Arr:std::vector<T>{
  void SetNumZeroed(int n){this->resize(n);}
  void Reset(){this->clear();}
@@ -50,15 +55,26 @@ void reload(UFluxSave& P){
  Driftbound::Repair(P);FieldPet::Repair(P);PetLaurel::Repair(P);FieldPrizes::Repair(P);WardenCrest::Repair(P);
 }
 struct FHostile {
- float HP=1, Wind=.4f;
+ struct FRef {bool Bound=false;bool IsValid()const{return Bound;}};
+ float HP=1, Max=1, Wind=.4f, Armor=0, Guard=0, SoakedUntil=0, ChilledUntil=0, Burn=0, Disrupt=0;
+ int Variant=0;
+ bool IsBoss=false;
+ FRef Shell;
+ struct {int Kind=0;} Patrol,Pursuit;
+ struct {int Kind=0;FRef GuardedBy;} Court;
+ struct {float ShelteredUntil=0;} Maneuver;
+ struct {bool Active=false;} Moon;
  struct {int Kind=1;bool Earned=false;} Caravan;
- bool Boss()const{return false;}
+ bool Boss()const{return IsBoss;}
 };
 struct AField{
  struct Profile{int Wave=1297,CaravanPaid=1296;};
- const Profile* P;float Aim=0;
+ const Profile* P;float Aim=0,Age=10;
 };
+namespace PetSupport {
 /*Protect*/
+/*Surface*/
+}
 static double Rating(const AField& F,const FHostile& B,int Id,double Dist,double Angle){
 /*Score*/
  return Value;
@@ -70,18 +86,69 @@ static void targetProbe(){
  Ordinary.Caravan.Kind=0;Ordinary.HP=480;Ordinary.Wind=0;
  const auto priority=Rating(F,Courier,1,1200.,1.);
  const auto alternative=Rating(F,Ordinary,1,600.,1.);
- assert(priority<alternative&&Protected(F,Courier)&&!Protected(F,Ordinary));
+ assert(priority<alternative&&PetSupport::Protected(F,Courier)&&!PetSupport::Protected(F,Ordinary));
  int states=0;
  for(int type=0;type<=3;++type)for(bool earned:{false,true})for(int stamp:{0,1296,1297})
  for(float hp:{.5f,1.f,1.1f,98.f}){
   Courier.Caravan={type,earned};Courier.HP=hp;Player.CaravanPaid=stamp;
   float limit=(type&&!earned&&stamp<1297)?std::min(80.f,std::max(0.f,hp-1.f)):80.f;
-  assert((limit<=0)==Protected(F,Courier));++states;
+  assert((limit<=0)==PetSupport::Protected(F,Courier));++states;
  }
  std::printf("PASS %d Caravan targeting states, original Faro scores %.0f vs %.0f, protected excluded at selection and release\n",states,priority,alternative);
 }
+static void surfaceProbe(){
+ using namespace FieldPet;
+ AField::Profile Player;
+ AField F{&Player};
+ FHostile Base;
+ Base.Caravan.Kind=0;Base.Wind=0;Base.HP=Base.Max=100;
+ // Status timers equal to the current age have expired.
+ Base.SoakedUntil=Base.ChilledUntil=Base.Maneuver.ShelteredUntil=F.Age;
+ int states=0;
+ for(int kind=0;kind<7;++kind)for(int plate=0;plate<7;++plate)for(bool wet:{false,true}){
+  auto B=Base;
+  B.IsBoss=kind==1;B.Patrol.Kind=kind==2;B.Pursuit.Kind=kind==3;
+  B.Caravan.Kind=kind==4;B.Court.Kind=kind==5;B.Moon.Active=kind==6;
+  B.Variant=plate==1?3:0;B.Armor=plate==2;B.Guard=plate==3;
+  B.Shell.Bound=plate==4;B.Court.GuardedBy.Bound=plate==5;
+  if(plate==6)B.Maneuver.ShelteredUntil+=1;
+  if(wet)B.SoakedUntil+=1;
+  const auto state=PetSupport::Surface(F,B);
+  assert(state.Ordinary==(kind==0)&&state.Armor==(plate!=0)&&state.Wet==wet);
+  ++states;
+ }
+ // Lower production scores put candidates first in the target queue.
+ // Compare at equal aim and range unless noted.
+ std::array<int,Count+1> covered{};
+ auto prefer=[&](int id,const FHostile& first,const FHostile& second,double d1=800.,double d2=800.){
+  assert(Rating(F,first,id,d1,1.)<Rating(F,second,id,d2,1.));
+  ++covered.at(id);
+ };
+ auto wind=Base;wind.Wind=.4f;
+ auto special=wind;special.Caravan.Kind=1;
+ auto boss=Base;boss.IsBoss=true;
+ auto soaked=Base;soaked.SoakedUntil+=1;
+ auto cold=Base;cold.ChilledUntil+=1;
+ auto hot=Base;hot.Burn=1;
+ auto guarded=Base;guarded.Guard=1;
+ auto weak=Base;weak.HP=25;
+ auto jammed=Base;jammed.Disrupt=1;
+ for(int id:{Faro,Gasket,Nori,Tock})prefer(id,wind,Base);
+ prefer(Cirrus,boss,Base);
+ for(int id:{Rime,Skip})prefer(id,Base,cold);
+ for(int id:{Brim,Burr})prefer(id,Base,hot);
+ for(int id:{Fin,Silt})prefer(id,soaked,Base);
+ for(int id:{Mica,Pogo})prefer(id,guarded,Base);
+ for(int id:{Lux,Nacre,Ora,Chit})prefer(id,wind,special);
+ prefer(Rasp,weak,Base);
+ prefer(Flit,Base,Base,1200.,600.);
+ prefer(Coil,Base,jammed);
+ for(int id=1;id<=Count;++id)assert(covered[id]==1);
+ std::printf("PASS %d target surfaces and %d companion priorities\n",states,Count);
+}
 int main(){
  targetProbe();
+ surfaceProbe();
  using namespace FieldPrizes;
  int claims=0,keeps=0,missions=0,flags=0,activeCourses=0,joins=0,repeats=0;
  for(int Pet=1;Pet<=5;++Pet)for(int Pick=0;Pick<3;++Pick){

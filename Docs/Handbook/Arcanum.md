@@ -52,7 +52,7 @@ The spell that **finishes** the sequence determines the effect from MK 1. At MK 
 | Thornwake | **Briar Choir** snares regular enemies entering a grove | Stop up to two nearby incoming bolts | A final blast when the trap closes |
 | Sun Lens | **Noon Lance** pierces targets along your aim | Finisher deals 30% more damage against bosses | Two additional rays fan outward |
 
-Both spells still cost mana and use their normal cooldowns. The power must actually activate. Missed inputs, recalls and abilities waiting for a valid target don't start the second timer. The countdown pauses in menus. Changing the pair or operator, returning home, ending the sector or dying clears the sequence. Canticles work in live runs across all three modes and in the unscored Spell Garden. Timed range drills and the Rehearsal keep them disabled.
+Both spells still cost mana and use their normal cooldowns. The power must actually activate. Missed inputs, recalls and abilities waiting for a valid target don't start the second timer. The countdown pauses in menus. Changing the pair or operator, returning home, ending the sector or dying clears the sequence. Canticles work in live runs and in the unscored Spell Garden. Timed range drills and the Rehearsal keep them disabled.
 
 Watch the little elemental dial near a surviving enemy's shoulder. It drains over **three seconds**. Hit that enemy with a second school before it empties to trigger a reaction. Chain Lightning and Fireball give Plasma, a 40% damage bonus on the reacting hit. The left half of the burst shows the first element and the right half shows the second. You can land the reaction and earn a Canticle in the same attack.
 

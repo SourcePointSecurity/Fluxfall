@@ -1,6 +1,8 @@
 #include "DemoReel.h"
 #include "VocationEchoes.h"
 #include "VocationCinema.h"
+#include "VocationSeas.h"
+#include "VocationShapes.h"
 #include "VocationTalents.h"
 #include "SignatureMoments.h"
 #include "Field.h"
@@ -377,6 +379,11 @@ void FReel::Large(AFluxHUD& HUD,UCanvas& Canvas,const AField& F)const
   Text(TakeLabel,1076,360,15,Gold,true);
  }
  if(Cue>=0){
+  // The animated branch player shows a full three-press example. Isolated
+  // skills and mastery clips retain their own action and timing badges.
+  const int Sequence=PlayingNow&&SwitchForm&&FluxSeas::Active(Viewer.Id)&&
+   !FluxReels::Individual(Chosen,Viewer.Id,ClipNode)?
+   FluxSeas::PreviewStep(Viewer.Id*3+ClipNode%3,Frame,Count()):-1;
   if(Signature&&PlayingNow){
    const auto& Moment=FluxSignatures::Highlights[Viewer.Id];
    const bool Lit=Frame>=Cue&&Frame<=Cue+Rate/2;
@@ -386,6 +393,23 @@ void FReel::Large(AFluxHUD& HUD,UCanvas& Canvas,const AField& F)const
    Box(120,105,4,56,Lit?Gold:Mint);
    Text(TEXT("LT + Y  /  3      SIGNATURE"),135,109,13,Lit?Gold:Mint);
    Text(Caption,135,130,18,White);
+  }else if(Sequence>=0){
+   const int Col=ClipNode%3;
+   const auto& Chain=FluxSeas::Read(Viewer.Id*3+Col);
+   const auto& StartArt=FluxEvolution::Read(Viewer.Id,Col,FluxReels::FormNumber(Chosen,Viewer.Id,Col));
+   const auto* Stage=Sequence==0?TEXT("OPEN"):Sequence==1?TEXT("REPLY"):TEXT("FINISH");
+   const auto* Move=Sequence?Chain.Title(Sequence-1):StartArt.Label;
+   const auto* Effect=Sequence?FluxSeas::Effect(Chain.Move(Sequence-1)):FluxArts::FormName(StartArt.Form);
+   const auto Shade=Sequence==2?Gold:Mint;
+   const auto Label=FString::Printf(TEXT("%d / 3    %s       Y + %s  /  %d"),Sequence+1,Stage,
+    Col==0?TEXT("LB"):Col==1?TEXT("X"):TEXT("RB"),4+Col);
+   const auto Detail=FString::Printf(TEXT("%s    /    %s"),ANSI_TO_TCHAR(Move),ANSI_TO_TCHAR(Effect));
+   const float Span=FMath::Min(420.f,FMath::Max(248.f,FluxTextWidth(Detail,17.f)+29.f));
+   const float Pt=FMath::Min(17.f,(Span-27.f)*17.f/FMath::Max(1.f,FluxTextWidth(Detail,17.f)));
+   Box(120,105,Span,56,FLinearColor(.003f,.01f,.025f,.94f));
+   Text(Label,134,110,14,Shade);
+   Text(Detail,134,130,Pt,White);
+   for(int J=0;J<3;++J)Box(120+J*Span/3.f,158,Span/3.f-2.f,3,J==Sequence?Shade:Line);
   }else if(Viewer.Actions.IsValid()&&Viewer.Active&&PlayingNow&&ClipNode>=0&&ClipNode<FluxClasses::AllNodes){
    const int Id=Viewer.Id;
    const int N=ClipNode;

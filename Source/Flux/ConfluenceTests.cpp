@@ -99,7 +99,7 @@ bool FConfluenceLedgerTest::RunTest(const FString&)
  const auto Cap=CF::Quote(*P,0);
  TestTrue(TEXT("Storage saturation is bounded"),Cap.XP==8&&Cap.Metal==1);
  P->Owned.Reset();
- TestTrue(TEXT("Unknown ID and empty inventory are safe"),CF::Quote(*P,1120).ID<0&&CF::Quote(*P,-1).ID<0&&!CF::Preview(*P).Live);
+ TestTrue(TEXT("Unknown ID and empty inventory are safe"),CF::Quote(*P,1400).ID<0&&CF::Quote(*P,-1).ID<0&&!CF::Preview(*P).Live);
  // Prove the remaining five live settlement functions advance exactly
  // one qualifying counter on success. No stamps for entry or room progress.
  for(const int K:{int(CF::Vault),int(CF::Basin),int(CF::Peak),int(CF::Beacon),int(CF::Opera)}){

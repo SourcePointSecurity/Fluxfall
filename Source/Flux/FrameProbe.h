@@ -9,6 +9,8 @@
 #include "HAL/IConsoleManager.h"
 #include "Misc/App.h"
 
+int32 FluxRenderEstimate();
+
 // Diagnostics for disposable, offscreen editor scenarios only. Sampling the
 // previous tick avoids a render flush. The GPU counters can trail by more.
 namespace FluxRunMetrics
@@ -21,10 +23,12 @@ inline void Tick(const AField& F,float Previous)
     if(!On||!FApp::CanEverRender()||!F.Test||!F.P||!F.TrialMode)return;
     static uint32 Number=0;
     static double Last=0.;
+    static int32 LastScale=INDEX_NONE;
     const double Now=FPlatformTime::Seconds();
     if(Previous<=0.0f||Last<=0.)
     {
         Number=0;
+        LastScale=INDEX_NONE;
         Last=Now;
         int32 W=0,H=0;
         if(auto* PC=Cast<APlayerController>(F.GetController()))PC->GetViewportSize(W,H);
@@ -40,6 +44,14 @@ inline void Tick(const AField& F,float Previous)
     const double Gap=(Now-Last)*1000.;
     Last=Now;
     ++Number;
+    // Dynamic resolution can change independently from the requested screen
+    // percentage. Record changes without adding a log line every frame.
+    const int32 Scale=FluxRenderEstimate();
+    if(Scale!=LastScale)
+    {
+        UE_LOG(LogTemp,Log,TEXT("FluxPlayScale %u %d"),Number,Scale);
+        LastScale=Scale;
+    }
     const int32 State=!F.Ready?0:F.Practice?1:(F.Menu||F.Settings)?2:(F.Wait>0||F.Dead||F.Clear)?3:4;
     // Keep per-frame records in the private engine log. There is no
     // gameplay history or machine identifier in the exported report.

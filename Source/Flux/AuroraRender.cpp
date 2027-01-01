@@ -229,7 +229,7 @@ FVector FAuroraRig::Tip(const AField& F)const
 {
     const int Family=F.P->Gun().Model;
     const double End=AuroraMotion::Barrel[FMath::Clamp(Family-AuroraBook::Fanlight,0,AuroraBook::Models-1)];
-    return F.Weapon->GetComponentTransform().TransformPosition(FVector(End,0,2.5));
+    return F.Outlands.FlashSocket(F,F.Weapon->GetComponentTransform().TransformPosition(FVector(End,0,2.5)));
 }
 void FAuroraRig::Pose(AField& F,float ReloadAlpha,float Delta)
 {

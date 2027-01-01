@@ -29,10 +29,11 @@ struct FFluxVocation
  int32 Active(int32 Spec)const{return FluxClasses::Effective(Selected,Spec);}
  int64 Code(int32 Id)const{return FluxClasses::Valid(Id)&&Training.IsValidIndex(Id)?Training[Id]:0;}
  void Repair(int32 Spec,int32 Level){
-  // Version 1.2.1 only wrote IDs 0..22. Never promote a stray old
-  // value into an extended role simply because its number is now in use.
+  // Early builds stored 23 classes. Highwater stored 96. Never turn a
+  // stray role ID into a new class just because its number is now in use.
   const bool Original=Training.Num()<=FluxClasses::Original&&Experience.Num()<=FluxClasses::Original&&Focus.Num()<=FluxClasses::Original;
-  if(Original&&FluxClasses::Extended(Selected))Selected=INDEX_NONE;
+  const bool BeforeSea=Training.Num()<=FluxClasses::Helmsman&&Experience.Num()<=FluxClasses::Helmsman&&Focus.Num()<=FluxClasses::Helmsman;
+  if((Original&&FluxClasses::Extended(Selected))||(BeforeSea&&Selected>=FluxClasses::Helmsman))Selected=INDEX_NONE;
   Selected=Active(Spec);PoweredId=INDEX_NONE;
   Training.SetNumZeroed(FluxClasses::Count);
   Experience.SetNumZeroed(FluxClasses::Count);

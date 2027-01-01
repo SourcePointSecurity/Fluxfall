@@ -1,4 +1,5 @@
 #include "JourneyHub.h"
+#include "DeploymentBrief.h"
 #include "Continuity.h"
 #include "PetBond.h"
 #include "Field.h"
@@ -16,6 +17,8 @@ const TCHAR* FJourneyHub::Title(int32 Mode)
 {
     if(Mode==FluxJourney::Expedition)return TEXT("PvE Expedition");
     if(Mode==FluxJourney::Swarm)return TEXT("Endless Swarm");
+    if(Mode==FluxJourney::Lifeline)return TEXT("Lifeline");
+    if(Mode==FluxJourney::Outlands)return TEXT("Outlands");
     return TEXT("Campaign");
 }
 
@@ -129,8 +132,8 @@ bool FJourneyHub::Choose(AField& F)
     if(!F.JourneyFiles.IsValidIndex(Screen.Selected))return false;
     auto* Next=F.JourneyFiles[Screen.Selected].Get();
     if(!IsValid(Next)||Next->JourneyId!=Screen.Selected)return Warn(TEXT("Unable to open that save."));
-    if(Next==F.P.Get())return true;
     if(F.SaveFail&&!F.P->ReadOnly())F.Store();
+    if(Next==F.P.Get())return true;
     if(!FluxJourney::CanChange(false,F.SaveFail,F.P->ReadOnly(),Next->ReadOnly()))
         return Warn(Next->ReadOnly()?TEXT("This profile is protected. Its files were left intact."):
             TEXT("Could not save this profile. Retry before switching modes."));
@@ -198,7 +201,7 @@ bool FJourneyHub::Input(AField& F,APlayerController& PC,bool Confirm,float Dt)
         return true;
     }
     for(int32 Id=0;Id<FluxJourney::Count;++Id){
-        if(!F.Pointer.Hit(52+398*Id,153,380,426))continue;
+        if(!F.Pointer.Hit(JourneyArt::X(Id),153,JourneyArt::Width,426))continue;
         if(Id==Screen.Selected)Confirm=true;
         else{Screen.Selected=Id;Screen.Notice=0;FluxSound(F.GetWorld(),FluxAcoustic::Navigation);return true;}
     }
@@ -214,17 +217,99 @@ bool FJourneyHub::Input(AField& F,APlayerController& PC,bool Confirm,float Dt)
 
 namespace JourneyArt
 {
-    static UTexture2D* Cover()
+    static_assert(FluxJourney::Count==5&&X(4)+Width==1228);
+    static const FLinearColor Tints[]={
+        FLinearColor(.19f,.96f,.80f),FLinearColor(.64f,.49f,1.f),FLinearColor(1.f,.45f,.13f),
+        FLinearColor(1.f,.30f,.46f),FLinearColor(.78f,.92f,.30f)
+    };
+    struct FLineup { const TCHAR* Tag; const TCHAR* First; const TCHAR* Second; const TCHAR* Third; float Focal; };
+    static constexpr FLineup Copy[]={
+        {TEXT("STORY"),TEXT("Follow the signal."),TEXT("Clear a sector and"),TEXT("face its Warden."),.30f},
+        {TEXT("TARGET LOOT"),TEXT("Choose your reward."),TEXT("Raid dungeons and"),TEXT("break strongholds."),.69f},
+        {TEXT("ENDURANCE"),TEXT("Hold the line for"),TEXT("three surges. Gear up"),TEXT("between waves."),.44f},
+        {TEXT("EXTRACTION"),TEXT("Lead three AI allies."),TEXT("Risk extra cargo or"),TEXT("head for the lift."),.47f},
+        {TEXT("OPEN WORLD"),TEXT("Fight from cover."),TEXT("Reclaim a chain of"),TEXT("coastal districts."),.31f}
+    };
+    static_assert(UE_ARRAY_COUNT(Tints)==FluxJourney::Count&&UE_ARRAY_COUNT(Copy)==FluxJourney::Count);
+    static UTexture2D* Cover(bool Frontier)
     {
-        static TStrongObjectPtr<UTexture2D> Atlas;
-        static bool Tried=false;
-        if(!Tried)
+        static TStrongObjectPtr<UTexture2D> Atlas[2];
+        static bool Tried[2]={};
+        const int32 Index=Frontier?1:0;
+        if(!Tried[Index])
         {
-            Tried=true;
-            const FString Path=FPaths::ProjectContentDir()/TEXT("Portraits/Journeys.png");
-            if(FPaths::FileExists(Path))Atlas.Reset(FImageUtils::ImportFileAsTexture2D(Path));
+            Tried[Index]=true;
+            const FString Path=FPaths::ProjectContentDir()/(Frontier?TEXT("Portraits/Frontier.png"):TEXT("Portraits/Journeys.png"));
+            if(FPaths::FileExists(Path))Atlas[Index].Reset(FImageUtils::ImportFileAsTexture2D(Path));
         }
-        return Atlas.Get();
+        return Atlas[Index].Get();
+    }
+    // All five journeys share the same framing on the title screen and the in-game switcher.
+    static void Panel(AFluxHUD& HUD,UCanvas& Canvas,int32 Id,float Left,float Top,float Scale,
+                      float Y,bool Selected,bool Hover,bool InGame,const UFluxSave* Profile,bool Same)
+    {
+        const float LeftEdge=X(Id);
+        const auto& Info=Copy[Id];
+        const auto Hue=Tints[Id];
+        const FLinearColor Ink(.004f,.009f,.017f),Base(.012f,.025f,.042f),Raised(.020f,.044f,.071f),
+            White(.95f,.98f,1.f),Soft(.53f,.69f,.84f),Grid(.068f,.122f,.175f),Danger(1.f,.34f,.16f);
+        const float Height=InGame?433:419;
+        auto Box=[&](float U,float V,float W,float H,FLinearColor Tint){
+            HUD.DrawRect(Tint,Left+(LeftEdge+U)*Scale,Top+(Y+V)*Scale,W*Scale,H*Scale);
+        };
+        auto Text=[&](const FString& Value,float V,float Size,FLinearColor Tint){
+            const float Measured=FluxTextWidth(Value,Size);
+            if(Measured>Width-28)Size*=float(Width-28)/Measured;
+            FluxText(&Canvas,Value,Left+(LeftEdge+14)*Scale,Top+(Y+V)*Scale,Size*Scale,Tint);
+        };
+        Box(-2,-2,Width+4,Height+4,Selected?Hue:Hover?Soft:Grid);
+        Box(0,0,Width,Height,Selected||Hover?Raised:Base);
+        const bool Frontier=Id>=FluxJourney::Lifeline;
+        const float ArtH=InGame?151.f:185.f;
+        if(UTexture2D* Image=Cover(Frontier))
+        {
+            const float Rows=Frontier?2.f:3.f;
+            const float V=((Frontier?Id-3:Id)+.009f)/Rows;
+            const float UW=.491f*Width/ArtH;
+            const float U=FMath::Clamp(Info.Focal-.5f*UW,.002f, .998f-UW);
+            HUD.DrawTexture(Image,Left+LeftEdge*Scale,Top+Y*Scale,Width*Scale,ArtH*Scale,
+                U,V,UW,.982f/Rows,Selected||Hover?FLinearColor::White:FLinearColor(.66f,.72f,.81f));
+        }
+        else Box(0,0,Width,ArtH,Hue*.13f);
+        Box(0,ArtH,Width,Selected?5:2,Hue);
+        if(Same||Frontier)
+        {
+            Box(10,10,Same?88:55,23,Ink);
+            Text(Same?TEXT("CURRENT"):TEXT("NEW"),12,15,Hue);
+        }
+        Text(FString::Printf(TEXT("%02d   /   %s"),Id+1,Info.Tag),ArtH+18,16,Hue);
+        Text(FJourneyHub::Title(Id),ArtH+44,26,White);
+        Text(Info.First,ArtH+88,18,White);
+        Text(Info.Second,ArtH+112,18,Soft);
+        Text(Info.Third,ArtH+136,18,Soft);
+        Box(14,ArtH+175,Width-28,1,Grid);
+        if(!InGame)
+        {
+            Text(TEXT("10 SAVE SLOTS"),ArtH+193,16,Hue);
+            if(Selected||Hover)FluxText(&Canvas,TEXT(">"),Left+(LeftEdge+Width-27)*Scale,Top+(Y+ArtH+189)*Scale,21*Scale,White);
+        }
+        else if(!Profile||Profile->ReadOnly())
+        {
+            Text(TEXT("Protected save"),ArtH+194,19,Danger);
+            Text(TEXT("Progress preserved"),ArtH+223,16,Soft);
+        }
+        else if(!Profile->CampaignSeed)
+        {
+            Text(TEXT("New journey"),ArtH+194,19,Hue);
+            Text(TEXT("Choose an operator"),ArtH+223,16,Soft);
+        }
+        else
+        {
+            Text(FString::Printf(TEXT("%s   /   LV %d"),Crew::Name(Profile->Hero),Profile->Level),ArtH+194,19,White);
+            const auto Position=DeploymentBrief::Location(*Profile);
+            Text(Profile->JourneyId==FluxJourney::Outlands?Position:
+                FString::Printf(TEXT("%s   /   %d guns"),*Position,Profile->Owned.Num()),ArtH+223,16,Profile->Recovered()?Danger:Soft);
+        }
     }
 }
 
@@ -245,9 +330,9 @@ void FJourneyHub::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
     {
         HUD.DrawLine(L+X*U,T+Y*U,L+EndX*U,T+EndY*U,C,FMath::Max(1.f,U*Weight));
     };
-    const FLinearColor Back(.004f,.009f,.017f),Panel(.012f,.025f,.042f),Raised(.020f,.044f,.071f),
+    const FLinearColor Back(.004f,.009f,.017f),Panel(.012f,.025f,.042f),
         White(.95f,.98f,1.f),Soft(.48f,.64f,.79f),Grid(.068f,.122f,.175f),Danger(1.f,.34f,.16f);
-    const FLinearColor Tints[]={FLinearColor(.19f,.96f,.80f),FLinearColor(.64f,.49f,1.f),FLinearColor(1.f,.45f,.13f)};
+    const auto& Tints=JourneyArt::Tints;
     const FLinearColor Active=Tints[Screen.Selected];
     const bool Blink=F.Tune[6]>.5f;
     const float Elapsed=FMath::Min(Screen.Age/.24f,1.f);
@@ -259,58 +344,12 @@ void FJourneyHub::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
     Type(TEXT("FLUXFALL    /    DEPLOYMENT"),104,38,21,Soft);
     Type(TEXT("Choose a mode"),48,70,44,White);
     Type(TEXT("Each mode keeps its own gear and progress."),691,89,20,Soft);
-    const TCHAR* First[]={TEXT("Follow the signal through the city."),TEXT("Hunt a weapon. Raid a dungeon."),TEXT("Survive three surges per zone.")};
-    const TCHAR* Second[]={TEXT("Clear a boss in every sector."),TEXT("Bring down the strongholds."),TEXT("Resupply and take on the boss.")};
-    const TCHAR* Detail[]={TEXT("Explore"),TEXT("Target loot"),TEXT("Endurance")};
-    UTexture2D* Art=JourneyArt::Cover();
     for(int32 Id=0;Id<FluxJourney::Count;++Id)
     {
-        const bool Picked=Screen.Selected==Id;
-        const bool Current=F.P->JourneyId==Id;
-        const float X=52+398*Id,Y=(Picked?144:155)+Intro,W=380;
-        const auto Hue=Tints[Id];
+        const bool Selected=Screen.Selected==Id;
         const UFluxSave* Save=F.JourneyFiles.IsValidIndex(Id)?F.JourneyFiles[Id].Get():nullptr;
-        const bool New=Save&&!Save->CampaignSeed;
-        Rect(X-2,Y-2,W+4,437,Picked?Hue:F.Pointer.Over(X,153,W,426)?Soft:Grid);
-        Rect(X,Y,W,433,Picked?Raised:Panel);
-        if(Art)
-        {
-            const FLinearColor Tint=Picked?FLinearColor::White:FLinearColor(.60f,.66f,.75f);
-            // A four-pixel inset on each sheet keeps neighbouring levels out
-            // of the hardware filter at 720p and fractional interface scales.
-            HUD.DrawTexture(Art,L+X*U,T+Y*U,W*U,187*U,0,(512*Id+4)/1536.f,1,504/1536.f,Tint);
-        }
-        else
-        {
-            Rect(X,Y,W,187,Hue*.11f);
-            Type(FString::Printf(TEXT("0%d"),Id+1),X+190,Y+49,83,Hue,true);
-        }
-        Rect(X,Y+187,W,Picked?5:2,Hue);
-        if(Current)
-        {
-            Rect(X+13,Y+12,99,27,Back);
-            Type(TEXT("CURRENT"),X+62,Y+16,16,Hue,true);
-        }
-        Type(FString::Printf(TEXT("0%d    /    %s"),Id+1,*FString(Detail[Id]).ToUpper()),X+20,Y+206,16,Hue);
-        Type(Title(Id),X+18,Y+230,31,White);
-        Type(First[Id],X+20,Y+277,18,White);
-        Type(Second[Id],X+20,Y+303,18,Soft);
-        Rect(X+20,Y+342,W-40,1,Grid);
-        if(!Save||Save->ReadOnly())
-        {
-            Type(TEXT("Protected save"),X+20,Y+356,21,Danger);
-            Type(TEXT("Existing files will be preserved."),X+20,Y+388,17,Soft);
-        }
-        else if(New)
-        {
-            Type(TEXT("New journey"),X+20,Y+356,21,Hue);
-            Type(TEXT("Pick your operator next."),X+20,Y+388,17,Soft);
-        }
-        else
-        {
-            Type(FString::Printf(TEXT("%s     /     LV  %d"),Crew::Name(Save->Hero),Save->Level),X+20,Y+356,21,White);
-            Type(FString::Printf(TEXT("Sector %d    /    %d weapons"),Save->Wave,Save->Owned.Num()),X+20,Y+388,17,Save->Recovered()?Danger:Soft);
-        }
+        JourneyArt::Panel(HUD,Canvas,Id,L,T,U,(Selected?144:155)+Intro,Selected,
+            F.Pointer.Over(JourneyArt::X(Id),153,JourneyArt::Width,426),true,Save,F.P->JourneyId==Id);
     }
     const bool Alert=Screen.Notice>0;
     Type(Alert?Notice:FString(TEXT("Choose an operator on the next screen. You keep your loadout when you fall.")),
@@ -331,7 +370,7 @@ namespace LaunchGate
     static FluxTitle::FRect Card(int32 Page,int32 Id)
     {
         if(Page)return {52.f+598*(Id%2),158.f+87*(Id/2),578,76};
-        return {52.f+398*Id,158,380,419};
+        return {JourneyArt::X(Id),158,JourneyArt::Width,419};
     }
 }
 void AField::GateInput(APlayerController& PC)
@@ -499,7 +538,7 @@ void FJourneyHub::DrawGate(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
     };
     const FLinearColor Ink(.004f,.009f,.017f),Panel(.012f,.025f,.042f),Raised(.020f,.044f,.071f),
         White(.95f,.98f,1.f),Soft(.48f,.64f,.79f),Grid(.068f,.122f,.175f),Danger(1.f,.34f,.16f);
-    const FLinearColor Tints[]={FLinearColor(.19f,.96f,.80f),FLinearColor(.64f,.49f,1.f),FLinearColor(1.f,.45f,.13f)};
+    const auto& Tints=JourneyArt::Tints;
     const FLinearColor Active=Tints[F.GateMode];
     const bool Slots=F.GatePage!=0,MyRange=F.GatePage==2;
     const float Intro=F.Tune[6]>.5f?FMath::Clamp(F.GateClock/.62f,0.f,1.f):1.f;
@@ -512,52 +551,48 @@ void FJourneyHub::DrawGate(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
         Stroke(59-6*J,Y-3,54-6*J,Y+13,Tint,11);
     }
     Label(TEXT("FLUXFALL"),145,27,81,White);
-    Label(TEXT("1.2.1"),504,68,16,Soft,true);
+    Label(TEXT("1.3.0    /    FAR SHORE"),573,68,16,Soft,true);
     Label(TEXT("01    MODE"),705,48,17,Slots?Soft:Active);
     Label(TEXT("02    SAVE SLOT"),855,48,17,Slots?Active:Soft);
     Label(MyRange?TEXT("03    RANGE"):TEXT("03    OPERATOR"),1060,48,17,Soft);
     Box(705,78,513,2,Grid);
     Box(Slots?855:705,78,Slots?145:100,3,Active);
     Label(Slots?FString(Title(F.GateMode)).ToUpper()+(MyRange?TEXT("    /    PRACTICE"):TEXT("    /    CHOOSE A SLOT")):FString(TEXT("CHOOSE A MODE")),705,94,23,White);
-    const TCHAR* Tags[]={TEXT("STORY"),TEXT("TARGET LOOT"),TEXT("ENDURANCE")};
-    const TCHAR* First[]={TEXT("Follow the signal through the city."),TEXT("Hunt a weapon. Raid a dungeon."),TEXT("Hold your ground against the tide.")};
-    const TCHAR* Second[]={TEXT("Defeat each sector's boss."),TEXT("Bring down the strongholds."),TEXT("Resupply between assaults.")};
-    auto* Art=JourneyArt::Cover();
     for(int32 Id=0;Id<(Slots?FluxJourney::ProfilesPerMode:FluxJourney::Count);++Id){
         const auto R=LaunchGate::Card(F.GatePage,Id);
         const float X=R.X,Y=R.Y,W=R.W,H=R.H;
         const bool Picked=Id==(Slots?F.GateSlot:F.GateMode);
         const bool Hover=F.Pointer.Over(X,Y,W,H);
-        const auto Hue=Slots?Active:Tints[Id];
+        if(!Slots){
+            JourneyArt::Panel(HUD,Canvas,Id,L,T,U,Y,Picked,Hover,false,nullptr,false);
+            continue;
+        }
+        const auto Hue=Active;
         Box(X-2,Y-2,W+4,H+4,Picked?Hue:Hover?Soft:Grid);
         Box(X,Y,W,H,Picked||Hover?Raised:Panel);
-        if(Slots){
+        {
             const auto* Save=F.PreviewSlot(F.GateMode,Id);
             const bool Protected=!Save||Save->ReadOnly();
             const bool Used=Save&&Save->CampaignSeed;
             Box(X,Y,65,H,Picked?Hue:Grid);
             Label(FString::Printf(TEXT("%02d"),Id+1),X+32,Y+20,27,Picked?Ink:White,true);
-            Label(Used?FString::Printf(TEXT("%s    /    %s"),Crew::Name(Save->Hero),*Save->CallingName()):FString(Protected?TEXT("Unavailable"):MyRange?TEXT("Empty slot"):TEXT("New operator")),X+86,Y+9,22,White);
-            Label(Protected?TEXT("Protected checkpoint"):Used?FString::Printf(TEXT("Level %d    /    Sector %d    /    %d weapons"),Save->Level,Save->Wave,Save->Owned.Num()):FString(MyRange?TEXT("Deploy an operator here first"):TEXT("Start a new build")),X+86,Y+42,17,Protected?Danger:Soft);
+            auto Detail=[&](const FString& Value,float DY,float Size,FLinearColor Tint,float Width){
+                const float Measured=FluxTextWidth(Value,Size);
+                Label(Value,X+86,Y+DY,Measured>Width?Size*(Width/Measured):Size,Tint);
+            };
+            const bool Backup=Used&&!Protected&&!MyRange&&Save->Recovered();
+            Detail(Used?FString::Printf(TEXT("%s    /    %s"),Crew::Name(Save->Hero),*Save->CallingName()):
+                FString(Protected?TEXT("Unavailable"):MyRange?TEXT("Empty slot"):TEXT("New operator")),9,22,White,Backup?262:363);
+            Detail(Protected?TEXT("Protected checkpoint"):Used?DeploymentBrief::Slot(*Save):
+                FString(MyRange?TEXT("Deploy an operator here first"):TEXT("Start a new build")),42,17,Protected?Danger:Soft,363);
             if(MyRange){
                 Label(Protected?TEXT("LOCKED"):Used?TEXT("TRY  >"):TEXT("--"),X+516,Y+26,17,Protected?Danger:Used?Hue:Soft,true);
             }else if(Used&&!Protected){
                 const bool OverDelete=F.Pointer.Over(X+467,Y+15,98,46);
                 Box(X+467,Y+15,98,46,OverDelete?Danger:Ink);
                 Label(TEXT("X  Delete"),X+516,Y+27,16,OverDelete?Ink:Danger,true);
-                if(Save->Recovered())Label(TEXT("BACKUP"),X+390,Y+13,15,Tints[2],true);
+                if(Backup)Label(TEXT("BACKUP"),X+390,Y+13,15,Tints[2],true);
             }else Label(Protected?TEXT("LOCKED"):TEXT("NEW"),X+514,Y+26,17,Protected?Danger:Hue,true);
-        }else{
-            if(Art)HUD.DrawTexture(Art,L+X*U,T+Y*U,W*U,187*U,0,(512*Id+4)/1536.f,1,504/1536.f,Picked||Hover?FLinearColor::White:FLinearColor(.64f,.70f,.78f));
-            else Label(FString::Printf(TEXT("0%d"),Id+1),X+190,Y+40,83,Hue,true);
-            Box(X,Y+187,W,Picked?5:2,Hue);
-            Label(FString::Printf(TEXT("0%d    /    %s"),Id+1,Tags[Id]),X+20,Y+209,16,Hue);
-            Label(Title(Id),X+18,Y+238,36,White);
-            Label(First[Id],X+20,Y+297,19,Soft);
-            Label(Second[Id],X+20,Y+324,19,Soft);
-            Box(X+20,Y+373,340,1,Grid);
-            Label(TEXT("10   SAVE SLOTS"),X+20,Y+384,16,Hue);
-            Label(Picked?TEXT("SELECTED"):TEXT(">"),X+306,Y+384,16,Picked?White:Soft,true);
         }
     }
     if(MyRange){
@@ -610,7 +645,11 @@ void FJourneyHub::DrawGate(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
         Box(280,215,720,4,Danger);
         Label(FString::Printf(TEXT("Delete %s slot %02d?"),Title(F.GateMode),F.GateSlot+1),640,245,32,White,true);
         const auto* Target=F.PreviewSlot(F.GateMode,F.GateSlot);
-        if(Target)Label(FString::Printf(TEXT("%s     /     Level %d     /     Sector %d"),Crew::Name(Target->Hero),Target->Level,Target->Wave),640,308,22,Active,true);
+        if(Target){
+            const FString Build=FString::Printf(TEXT("%s     /     Level %d     /     %s"),Crew::Name(Target->Hero),Target->Level,*DeploymentBrief::Location(*Target));
+            const float Length=FluxTextWidth(Build,22);
+            Label(Build,640,308,Length>628?22.f*(628/Length):22.f,Active,true);
+        }
         Label(TEXT("All gear, skills and progress in this slot will be removed."),640,350,20,Soft,true);
         Box(319,402,312,56,Active);
         Label(TEXT("A / ENTER     Keep slot"),475,418,19,Ink,true);
@@ -626,6 +665,13 @@ void FJourneyHub::DrawGate(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
 #include "UnrealClient.h"
 void FluxLaunchGateTrial(AField& F,APlayerController& PC,float Before)
 {
+    if(!F.Test||!F.TrialMode||!F.P||F.Automation||F.Practice||F.Proof.Active||
+        !FParse::Param(FCommandLine::Get(),TEXT("NoGamepad"))||
+        !FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"))){
+        F.TrialFail=true;
+        UE_LOG(LogTemp,Error,TEXT("LaunchGate FAIL requires an isolated test profile"));
+        FPlatformMisc::RequestExit(false);return;
+    }
     auto At=[&](float T){return Before<T&&F.Clock>=T;};
     const auto Device=FInputDeviceId::CreateFromInternalId(0);
     auto Tap=[&](FKey Key,float T){
@@ -666,12 +712,59 @@ void FluxLaunchGateTrial(AField& F,APlayerController& PC,float Before)
     if(At(6.4f))Check(F.GateEnabled&&F.GatePage==0,TEXT("back to title"));
     if(At(6.6f)||At(6.9f)){
         F.Pointer.Synthetic=true;
-        F.Pointer.Px=1000;F.Pointer.Py=At(6.6f)?300:540;
+        F.Pointer.Px=At(6.6f)?JourneyArt::X(FluxJourney::Swarm)+.5f*JourneyArt::Width:1000.f;
+        F.Pointer.Py=At(6.6f)?300:540;
         F.Pointer.Inject=true;
     }
     if(At(7.4f)){
         Check(!F.GateEnabled&&!F.Ready&&F.P->JourneyId==2&&F.P->ProfileSlot==9,TEXT("click swarm slot 10"));
-        UE_LOG(LogTemp,Display,TEXT("LaunchGate complete %s"),F.TrialFail?TEXT("FAIL"):TEXT("PASS"));
+        // The trial backend deliberately cannot persist. Simulate a failed
+        // write, verify the retry notice and block changing the active save.
+        Check(!F.SaveFail&&!F.P->SaveRevision(),TEXT("disposable profile"));
+        F.SaveFail=true;
+    }
+    Tap(EKeys::Gamepad_FaceButton_Right,7.6f);
+    if(At(7.95f)){
+        Check(F.GateEnabled&&F.GatePage==1&&F.GateSlot==9&&F.SaveFail&&
+            F.Journey.Notice.Contains(TEXT("unsaved")),TEXT("retry stays visible at slots"));
+        const auto* Current=F.P.Get();
+        const auto* Blank=F.PreviewSlot(FluxJourney::Lifeline,9);
+        Check(Blank&&!Blank->CampaignSeed&&!F.SelectSlot(FluxJourney::Lifeline,9)&&
+            F.P.Get()==Current&&!Blank->CampaignSeed&&F.Journey.Notice.Contains(TEXT("Retry")),
+            TEXT("an unsaved profile cannot be replaced"));
+        F.SaveFail=false;
+    }
+    Tap(EKeys::Gamepad_FaceButton_Bottom,8.2f);
+    if(At(8.62f)){
+        Check(!F.GateEnabled&&F.P->JourneyId==FluxJourney::Swarm&&F.P->ProfileSlot==9&&
+            !F.Ready&&!F.P->SaveRevision(),TEXT("same operator resumes without writing"));
+    }
+    // Reach the regular player-facing operator desks via the gate. The
+    // quick mode picker used for journal tests has a different Back action.
+    auto Visit=[&](float Start,int32 Mode,const TCHAR* Label){
+        Tap(EKeys::Gamepad_DPad_Up,Start);
+        Tap(EKeys::Gamepad_DPad_Right,Start+.31f);
+        Tap(EKeys::Gamepad_FaceButton_Bottom,Start+.62f);
+        if(At(Start+.84f))Check(F.GateEnabled&&F.GatePage==1&&F.GateMode==Mode&&
+            F.GateSlot==0&&F.P->JourneyId==Mode-1,TEXT("new journey previews an independent slot"));
+        Tap(EKeys::Gamepad_FaceButton_Bottom,Start+.98f);
+        if(At(Start+1.64f)){
+            Check(!F.Ready&&!F.GateEnabled&&F.GateClock>0&&F.Deck.Visible&&F.P->ProfileSlot==0&&
+                F.P->JourneyId==Mode&&!F.P->SaveRevision()&&!F.SaveFail,TEXT("deployment briefing from slots"));
+            if(FParse::Param(FCommandLine::Get(),TEXT("FluxShots")))
+                FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("Screenshots")/
+                    (FString(TEXT("Launch"))+Label+TEXT(".png")),false,false);
+        }
+    };
+    Visit(8.92f,FluxJourney::Lifeline,TEXT("Lifeline"));
+    Visit(10.86f,FluxJourney::Outlands,TEXT("Outlands"));
+    Tap(EKeys::Gamepad_FaceButton_Right,12.86f);
+    if(At(13.25f)){
+        const UFluxSave* Rescue=F.PreviewSlot(FluxJourney::Lifeline,0);
+        Check(F.GateEnabled&&F.GatePage==1&&F.GateMode==FluxJourney::Outlands&&F.GateSlot==0&&
+            !F.ConfirmQuit&&Rescue&&Rescue!=F.P.Get()&&Rescue->CampaignSeed&&!Rescue->SaveRevision()&&
+            !F.P->SaveRevision(),TEXT("Back restores Outlands slots and preserves the Lifeline operator"));
+        UE_LOG(LogTemp,Display,TEXT("LaunchGate complete %s retry=1 writes=0 briefings=2"),F.TrialFail?TEXT("FAIL"):TEXT("PASS"));
         FPlatformMisc::RequestExit(false);
     }
 }

@@ -68,7 +68,19 @@ inline constexpr FNode Signatures[EdgeLaw::Families][2]={
     {{"Lever arm","Add 0.67 m to either initial bite.","Reach deeper before the jaws close."},
      {"Open palm","Reduce dodge recovery by 1.2 s.","Restore 6 mana on the same hit."}},
     {{"Far bearing","Deal 20% extra art damage beyond 3 m.","Only the leading thrust or cut gains power."},
-     {"Duel oath","On contact, reduce Heal recovery by 1.7 s.","Cut both spell timers by 0.8 s."}}
+     {"Duel oath","On contact, reduce Heal recovery by 1.7 s.","Cut both spell timers by 0.8 s."}},
+    {{"Pressure gauge","Gain 18 crit points on either technique.","Standard crit caps apply."},
+     {"Steam jacket","Cut hero recovery by 1.9 s on impact.","Gain at least 9% shield on contact."}},
+    {{"Long teeth","Catch one more target in either opening sweep.","Drag net still trails three lines."},
+     {"Shore leave","Reduce Heal recovery by 0.55 s per foe.","Each target only counts once."}},
+    {{"Extension arm","Add 1.28 m of reach to both opening strikes.","The returning arc keeps its original size."},
+     {"Rescue line","Restore 7% health on a hit at 3 m or more.","The first sweep counts. Its echo is separate."}},
+    {{"Outer orbit","Extend either first hit by 0.79 m.","Eclipse still jumps the original distance."},
+     {"Star dial","Cut spell timers by 1.2 s and reload by 0.8 s.","Applies once on contact."}},
+    {{"Quick bearing","Shorten the technique swing by 12%.","Recovery starts when the blades connect."},
+     {"Slip stream","Hit two targets to ready dodge.","Gain Haste for 2.4 s on the same contact."}},
+    {{"Heavy crop","The third and later targets take 24% more.","Apply to either opening strike."},
+     {"Second harvest","A takedown primes gunfire by 33% for 4 s.","Return to the gun to use the bonus."}}
 };
 inline constexpr FNode Node(int Family,int Row,int Side)
 {
@@ -140,6 +152,12 @@ inline constexpr FPayout Benefits(const FStroke& Move,const FResult& Result)
     case 40:if(Result.Count>=3){Out.Shield=.15f;Out.Nova=2.f;}break;
     case 44:Out.Reload=1.3f;break;
     case 46:if(Result.Far){Out.Prime=.31f;Out.Seconds=5.f;}break;
+    case 48:if(Result.Near)Out.Shield=.14f;break;
+    case 50:if(Result.Sides==3)Out.Hero=2.6f;break;
+    case 52:Out.ReadyDash=Result.Far;break;
+    case 54:Out.Mana=3.f*(Result.Count-1);break;
+    case 56:Out.Haste=1.6f;break;
+    case 58:if(Result.Takedown)Out.Heal=.06f;break;
     default:break;
     }
     if(Move.Option(Finish,1)&&Result.Takedown)Out.Heal+=.09f;
@@ -178,6 +196,12 @@ inline constexpr FPayout Benefits(const FStroke& Move,const FResult& Result)
         case EdgeLaw::Starpick:Out.Nova=2.3f;break;
         case EdgeLaw::Vise:Out.Dash=1.2f;Out.Mana+=6.f;break;
         case EdgeLaw::Foil:Out.Medic=1.7f;Out.Spell+=.8f;break;
+        case EdgeLaw::Shunt:Out.Hero=1.9f;if(Out.Shield<.09f)Out.Shield=.09f;break;
+        case EdgeLaw::Harrow:Out.Medic=.55f*Result.Count;break;
+        case EdgeLaw::Gaff:if(Result.Far)Out.Heal+=.07f;break;
+        case EdgeLaw::Orrery:Out.Spell+=1.2f;Out.Reload=.8f;break;
+        case EdgeLaw::Rotor:if(Result.Count>=2){Out.ReadyDash=true;Out.Haste=2.4f;}break;
+        case EdgeLaw::Reaper:if(Result.Takedown){Out.Prime=.33f;Out.Seconds=4.f;}break;
         default:break;
         }
     }

@@ -165,7 +165,11 @@ void FWorkshop::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas) const
     Text(TierLabel(D.SelectedTier),754,51,23,Teal);
     Text(TEXT("ON CLEAR"),926,32,14,Grey);
     const int32 BaseBonus=Tempest::Rules(F.ChallengeTier).Bounty;
-    const int32 ClearCredit=Tempest::PreviewGrant(D,BaseBonus);
+    const auto& Objective=F.FieldPosts.Merit;
+    const bool Station=Objective.Banked()&&!D.Suspended&&Objective.District==P->Wave&&
+        Objective.Tier==D.Tier&&D.Tier>0&&!F.Practice&&!P->ReadOnly();
+    const bool ExtraRoom=Tempest::PreviewGrant(D,BaseBonus+1)>BaseBonus;
+    const int32 ClearCredit=Tempest::PreviewGrant(D,BaseBonus+int32(Station));
     const FString ClearLabel=D.Suspended?FString(TEXT("Forfeited")):
         (BaseBonus && !ClearCredit)?FString(TEXT("Wallet full")):
         ClearCredit==1?FString(TEXT("+1 Spark")):FString::Printf(TEXT("+%d Sparks"),ClearCredit);
@@ -255,9 +259,15 @@ void FWorkshop::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas) const
         FString(TEXT("Queue a tier for the next sector or lower the current tier."));
     Text(Notice.IsEmpty()?Info:Notice,68,561,18,F.SaveFail?Red:White);
     const int32 RouteCredit=Tempest::PreviewGrant(D,2);
-    const TCHAR* RouteHint=F.Practice?TEXT("Routes in campaign only"):
-        F.HasBoss?TEXT("Routes in district sectors only"):
+    const bool CanTry=F.FieldPosts.Live&&F.FieldPosts.Decision.State!=BreakshorePosts::EStep::Spent&&F.FieldPosts.Offer(F);
+    const TCHAR* RouteHint=F.Practice?TEXT("No Spark rewards in practice"):
+        D.Suspended&&Objective.Attempted()?TEXT("Tier lowered. Station bonus lost."):
+        Station?(ExtraRoom?TEXT("Clear total includes 1 station Spark"):TEXT("Station complete. No room after bounty.")):
+        Objective.Active()?TEXT("Station goal active. KO resets it."):
+        CanTry?(ExtraRoom?TEXT("Map M / Right   Station goal +1 on clear"):TEXT("No room for a station bonus.")):
+        F.HasBoss?TEXT("No relay race in a boss district"):
         P->RouteRewardWave==P->Wave?TEXT("Relay run complete"):
+        !F.LineOps.Present&&!F.Courier.Visible()?TEXT("No relay race in this area"):
         !RouteCredit?TEXT("Wallet full. Spend Sparks before a run."):
         P->BeaconWave==P->Wave?(RouteCredit==1?TEXT("Map relay run   +1 Spark"):TEXT("Map relay run   +2 Sparks")):
         (RouteCredit==1?TEXT("Secure relay, then map run   +1 Spark"):TEXT("Secure relay, then map run   +2 Sparks"));

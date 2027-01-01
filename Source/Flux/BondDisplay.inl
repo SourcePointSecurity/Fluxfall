@@ -6,7 +6,7 @@ static bool ShowArt(AField& F,FEscortRuntime& R)
  const int Id=R.Species;
  if((!Move.Active()&&!Move.Meter.Ready())||F.OutputCab.Applied.Flash<=0)return false;
  const bool Forward=Move.Paid&&(Id==FieldPet::Gasket||Id==FieldPet::Cirrus||Id==FieldPet::Tock||
-    Id==FieldPet::Rime||Id==FieldPet::Brim||Id==FieldPet::Fin||Id==FieldPet::Mica);
+    Id==FieldPet::Rime||Id==FieldPet::Brim||Id==FieldPet::Fin||Id==FieldPet::Mica||FieldPet::Shore(Id));
  const bool Still=F.Tune[6]<.5f||F.OutputCab.Applied.Flash<=25;
  if(!Forward&&(R.Hidden||R.Mouth.IsNearlyZero()||F.Aim>.32f))return false;
  const auto Eye=F.Eye->GetComponentLocation();
@@ -59,7 +59,8 @@ static bool ShowArt(AField& F,FEscortRuntime& R)
  if(!R.Emblem.IsValid())
  {
   static const TCHAR* Names[]={TEXT("bond_faro"),TEXT("bond_gasket"),TEXT("bond_nori"),TEXT("bond_cirrus"),TEXT("bond_tock"),
-    TEXT("bond_rime"),TEXT("bond_brim"),TEXT("bond_fin"),TEXT("bond_mica"),TEXT("bond_lux")};
+    TEXT("bond_rime"),TEXT("bond_brim"),TEXT("bond_fin"),TEXT("bond_mica"),TEXT("bond_lux"),
+    TEXT("bond_nacre"),TEXT("bond_ora"),TEXT("bond_skip"),TEXT("bond_rasp"),TEXT("bond_chit"),TEXT("bond_flit"),TEXT("bond_pogo"),TEXT("bond_coil"),TEXT("bond_burr"),TEXT("bond_silt")};
   static_assert(UE_ARRAY_COUNT(Names)==FieldPet::Count);
   auto* Piece=NewObject<UProceduralMeshComponent>(&F);
   Piece->SetAbsolute(true,true,true);
@@ -78,7 +79,8 @@ static bool ShowArt(AField& F,FEscortRuntime& R)
   Orientation.Yaw+=14.*FMath::Sin(5.2*Time);
   Orientation.Roll=Id==FieldPet::Gasket?Time*128.:Id==FieldPet::Tock?19.*FMath::Sin(14*Time):
    Id==FieldPet::Mica?-Time*109.:Id==FieldPet::Fin?11.*FMath::Sin(Time*5.):Id==FieldPet::Lux?7.*FMath::Sin(Time*13.):
-   Id==FieldPet::Rime?4.*FMath::Sin(Time*4.):5.*FMath::Sin(Time*8.);
+   Id==FieldPet::Coil?-Time*93.:Id==FieldPet::Pogo?24.*FMath::Sin(Time*14.):
+   Id==FieldPet::Flit?16.*FMath::Sin(Time*9.):Id==FieldPet::Rime?4.*FMath::Sin(Time*4.):5.*FMath::Sin(Time*8.);
  }
  double Size=Move.Active()?1.+.16*Pulse:.57;
  if(!Still&&Move.Active())Size*=FMath::SmoothStep(0.,.18,Time)*FMath::SmoothStep(0.,.21,Move.Life()-Time);

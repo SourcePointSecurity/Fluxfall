@@ -144,7 +144,7 @@ const indexByRole=roles.map(rt=>{
  const names=rt.nodes.map((skill,i)=>{
   const lane=rt.lanes[i%3],power=lane.cast;
   return [skill.name,skill.label,...skill.effects,...skill.focus,skill.first,skill.then,lane.name,lane.idea,
-   power.name,power.form,power.tone,power.guide,power.after].join(' ').toLowerCase();
+   power.name,power.form,power.tone,power.guide,power.after,...(lane.sequence||[]).flatMap(v=>[v.name,v.effect])].join(' ').toLowerCase();
  });
  const {kit,chain}=rt,signature=chain?[chain.first,chain.then,chain.tone,chain.pattern,
   chain.gift,chain.tone==='Volt'?'lightning':'',chain.pet?'companion pet':'']:[];
@@ -154,6 +154,11 @@ const indexByRole=roles.map(rt=>{
  for(let k=0;k<3;k++){
   const lane=rt.lanes[k];
   for(const label of [lane.name,lane.cast.name])exact.set(hot(label),{n:k,detail:label});
+  for(const [phase,v] of (lane.sequence||[]).entries()){
+   const pick={n:k,detail:v.name};
+   exact.set(hot(v.name),pick);
+   exact.set((phase?'finish ':'reply ')+hot(v.name),pick);
+  }
   lane.forms.forEach((alt,j)=>{
    const match={n:manual.roots[j+1]*3+k,detail:alt.name,mode:j+1};
    exact.set(hot(alt.name),match);
@@ -441,6 +446,20 @@ function castSheet(){
  text('artLock',active<0?'Train '+o.nodes[k].name+' to unlock':unlocked?'Unlocked':'Form preview');
  text('artGuide',power.guide);
  text('artAfter',power.after);
+ const repeat=$('artRepeat');
+ repeat.hidden=!lane.sequence;
+ repeat.replaceChildren();
+ if(lane.sequence){
+  for(const [step,move] of lane.sequence.entries()){
+   const line=document.createElement('div'),label=document.createElement('strong');
+   label.textContent=(step+2)+' / 3    '+move.name+'  ';
+   line.append(label,document.createTextNode(move.effect+'.'));
+   repeat.append(line);
+  }
+  const desc=document.createElement('small');
+  desc.textContent='Repeat '+castKey(k)+' while active. Land the second move to boost the finisher.';
+  repeat.append(desc);
+ }
  const base=[['Hits',power.hits],['Reach',power.reach+' m'],['Radius',power.radius+' m'],
    ['Window',power.span+' s'],['Cooldown',power.cd+' s']];
  $('baseNumbers').innerHTML=base.map(([key,value])=>'<div><span>'+key+'</span><b>'+value+'</b></div>').join('');

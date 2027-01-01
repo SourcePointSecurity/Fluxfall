@@ -1,5 +1,6 @@
 #include "Field.h"
 #include "PolarGallery.h"
+#include "SkystepCorridors.h"
 #include "RelayTransit.h"
 #include "StormWarden.h"
 #include "Camera/CameraComponent.h"
@@ -78,20 +79,24 @@ struct FCircuit
 
 static bool Survey(AField& F,FCircuit& Run)
 {
+    auto Broken=[&](int Where){
+        UE_LOG(LogTemp,Error,TEXT("Relayfall survey line=%d district=%d wave=%d layoutSeed=%d"),Where,Run.Id+40,F.P->Wave,F.LayoutSeed);
+        return false;
+    };
     auto* World=F.GetWorld();
     const auto* Line=FluxTraffic(World);
-    if(!Line||Line->Route.Id!=Run.Id||!Line->Loaded||!FluxPlates(World).IsEmpty())return false;
+    if(!Line||Line->Route.Id!=Run.Id||!Line->Loaded||!FluxPlates(World).IsEmpty())return Broken(__LINE__);
     const int Cars=Run.Id==2?1:Run.Id==0?3:2;
-    if(Cars!=Line->CarCount)return false;
+    if(Cars!=Line->CarCount)return Broken(__LINE__);
     int Sections=0,Triangles=0;
     for(int I=0;I<Cars;++I)
     {
         auto* C=Line->Cars[I].Get();
-        if(!C||!C->IsVisible()||!C->IsRegistered()||C->IsCollisionEnabled()||C->GetNumSections()<3)return false;
+        if(!C||!C->IsVisible()||!C->IsRegistered()||C->IsCollisionEnabled()||C->GetNumSections()<3)return Broken(__LINE__);
         for(int S=0;S<C->GetNumSections();++S)
         {
             const auto* Part=C->GetProcMeshSection(S);
-            if(!C->GetMaterial(S)||!Part||!Part->bSectionVisible)return false;
+            if(!C->GetMaterial(S)||!Part||!Part->bSectionVisible)return Broken(__LINE__);
             ++Sections;Triangles+=Part->ProcIndexBuffer.Num()/3;
         }
     }
@@ -114,7 +119,7 @@ static bool Survey(AField& F,FCircuit& Run)
         for(int32 K=0;K<C->GetInstanceCount();++K)
         {
             FTransform T;
-            if(!C->GetInstanceTransform(K,T,true))return false;
+            if(!C->GetInstanceTransform(K,T,true))return Broken(__LINE__);
             const FVector S=T.GetScale3D();
             if(FMath::Abs(S.Y-.44)>.0001||FMath::Abs(S.Z-.38)>.0001||T.GetLocation().Z<950.)continue;
             for(int32 J=0;J<Chords;++J)
@@ -125,25 +130,31 @@ static bool Survey(AField& F,FCircuit& Run)
                 const FVector B=Line->Route.Point(V)+Line->Route.Right(V)*(Side*130.);
                 const FVector Center=(A+B)*.5-FVector(0,0,19.);
                 if(FVector::Dist(T.GetLocation(),Center)>.12)continue;
-                if((T.GetRotation().GetForwardVector()|(B-A).GetSafeNormal())<.9999)return false;
+                if((T.GetRotation().GetForwardVector()|(B-A).GetSafeNormal())<.9999)return Broken(__LINE__);
                 Matches.Add(J*2+(Side>0?1:0));++Rails;
             }
         }
     }
     const int32 Expected=Run.Id==2?0:2*Chords;
     UE_LOG(LogTemp,Display,TEXT("Relayfall rails=%d distinct=%d expected=%d"),Rails,Matches.Num(),Expected);
-    if(Rails!=Expected||Matches.Num()!=Expected)return false;
+    if(Rails!=Expected||Matches.Num()!=Expected)return Broken(__LINE__);
     const bool Lite=FParse::Param(FCommandLine::Get(),TEXT("LiteTransit"));
     const int VehicleFaces=(Lite?1648:6040)+(Cars-1)*(Lite?904:3112)+(Run.Id==2?3896:0);
     const int VehicleSections=(Lite?8:9)+(Cars-1)*(Lite?7:9)+(Run.Id==2?6:0);
-    if(Kiosks!=(Lite?8:9)||Triangles!=VehicleFaces||Sections!=VehicleSections||Batches.Num()>130||Instances>22000)return false;
+    UE_LOG(LogTemp,Display,TEXT("Relayfall vehicle kiosk=%d faces=%d/%d sections=%d/%d batches=%d instances=%d"),
+        Kiosks,Triangles,VehicleFaces,Sections,VehicleSections,Batches.Num(),Instances);
+    if(Kiosks!=(Lite?8:9)||Triangles!=VehicleFaces||Sections!=VehicleSections||Batches.Num()>130||Instances>22000)return Broken(__LINE__);
     int Halls=0,Caches=0;
     FCollisionQueryParams Params(NAME_None,false,&F);
     auto Path=[&](FVector A,FVector B)
     {
         const FVector Raise(0,0,F.GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+5.);
-        return !World->SweepTestByChannel(A+Raise,B+Raise,FQuat::Identity,ECC_Pawn,
-            FCollisionShape::MakeCapsule(F.GetCapsuleComponent()->GetScaledCapsuleRadius(),float(Raise.Z-5.)),Params);
+        FHitResult Obstruction;
+        if(!World->SweepSingleByChannel(Obstruction,A+Raise,B+Raise,FQuat::Identity,ECC_Pawn,
+            FCollisionShape::MakeCapsule(F.GetCapsuleComponent()->GetScaledCapsuleRadius(),float(Raise.Z-5.)),Params))return true;
+        UE_LOG(LogTemp,Error,TEXT("Relayfall path %s to %s blocked by %s / %s at %s"),
+            *A.ToString(),*B.ToString(),*GetNameSafe(Obstruction.GetActor()),*GetNameSafe(Obstruction.GetComponent()),*Obstruction.ImpactPoint.ToString());
+        return false;
     };
     for(auto& I:F.Supplies)Caches+=int(I.Type==4);
     for(auto& R:FluxMap(World))
@@ -151,24 +162,37 @@ static bool Survey(AField& F,FCircuit& Run)
         {
             ++Halls;Run.Room=R.Center;
             if(!Path(R.Center-FVector(1890,0,0),R.Center+FVector(1890,0,0))||
-               !Path(R.Center-FVector(0,885,0),R.Center+FVector(0,885,0)))return false;
+               !Path(R.Center-FVector(0,885,0),R.Center+FVector(0,885,0)))return Broken(__LINE__);
         }
-    if(!Halls||Caches!=6||(Run.Id==2&&F.Nav.Spans.Num()!=4))return false;
+    UE_LOG(LogTemp,Display,TEXT("Relayfall structures halls=%d caches=%d spans=%d"),Halls,Caches,F.Nav.Spans.Num());
+    if(!Halls||Caches!=6||(Run.Id==2&&F.Nav.Spans.Num()!=4))return Broken(__LINE__);
     for(int I=0;I<2;++I)
     {
         const FVector At=RelayTransit::FLine::Station(I);
         if(!Line->Stops[I].Label.IsValid()||!Line->Stops[I].Wake.IsValid()||
            !Path(At-FVector(930,0,0),At+FVector(930,0,0))||
-           !Path(At-FVector(0,890,0),At+FVector(0,890,0)))return false;
+           !Path(At-FVector(0,890,0),At+FVector(0,890,0)))return Broken(__LINE__);
         if(!World->LineTraceTestByChannel(At+FVector(I?-665.:665.,257,105),
-                At+FVector(I?-665.:665.,628,105),ECC_Visibility,Params))return false;
+                At+FVector(I?-665.:665.,628,105),ECC_Visibility,Params))return Broken(__LINE__);
     }
+    // Reject the exact crossing obstruction formerly dealt by campaign
+    // 757 at sector 265, independently of future changes to the shuffle.
+    for(int I=0;I<2;++I){
+        Skystep::FFlight Blocker;
+        Blocker.Foot=RelayTransit::FLine::Station(I)+FVector(-140.,0.,0.);
+        Blocker.Direction=FVector::RightVector;
+        Blocker.Steps=3;
+        if(Skystep::KeepsLanes(F,Blocker))return Broken(__LINE__);
+    }
+    for(const auto& Built:F.SkySteps.Routes)
+        if(!Skystep::KeepsLanes(F,Built))return Broken(__LINE__);
+    UE_LOG(LogTemp,Display,TEXT("Relayfall clear pads district=%d flights=%d portals=2"),40+Run.Id,F.SkySteps.Routes.Num());
     const auto Sites=FluxObjectiveSites(World);
-    if(Sites.Num()!=5)return false;
+    if(Sites.Num()!=5)return Broken(__LINE__);
     for(int I=0;I<5;++I)
     {
         auto R=TempestRoutes::Pick(Sites,F.LayoutSeed,I);
-        if(!R.Valid()||R.Alternate<0||R.Seconds<20||R.Seconds>105)return false;
+        if(!R.Valid()||R.Alternate<0||R.Seconds<20||R.Seconds>105)return Broken(__LINE__);
     }
     Run.PriorCab=Line->Cars[0];Run.Cab=Run.PriorCab->GetComponentLocation();
     UE_LOG(LogTemp,Display,TEXT("Relayfall scene district=%d wave=%d cars=%d faces=%d sections=%d stopSections=%d halls=%d caches=%d batches=%d instances=%d"),

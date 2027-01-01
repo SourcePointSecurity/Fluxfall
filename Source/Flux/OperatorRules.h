@@ -5,12 +5,13 @@
 // survive a menu change until the last committed pulse. No engine dependency.
 namespace OperatorRules
 {
-constexpr int First=22,Last=47,Total=Last-First+1,MaxPulses=9,MaxTargets=5,MaxCatches=7;
+constexpr int First=22,Last=59,Total=Last-First+1,MaxPulses=9,MaxTargets=5,MaxCatches=7;
 constexpr bool Valid(int H){return H>=First&&H<=Last;}
 enum class ESkill:int
 {
     Shears,Piston,Spring,Comb,Hook,Orbit,Eclipse,Rivet,Still,Rail,Wire,Twins,
-    Glass,Drone,Scope,Flare,Mines,Venom,Catch,Lances,Saw,Drill,Tide,Relay,Mirror,Bloom
+    Glass,Drone,Scope,Flare,Mines,Venom,Catch,Lances,Saw,Drill,Tide,Relay,Mirror,Bloom,
+    DawnFan,Bell,Aquifer,Scissor,Pressure,Outriders,Breakwater,WakeDrum,PinRain,MoonPool,Convoy,Vortex
 };
 enum class EProc:int
 {
@@ -38,16 +39,31 @@ constexpr EStyle Style(int H,int Mode)
 {
     return !Valid(H)?EStyle::Normal:Mode==1?At(H).A:Mode==2?At(H).B:EStyle::Normal;
 }
-constexpr int Sound(int H,int Moment){return Valid(H)&&Moment>=0&&Moment<3?1726+3*(H-First)+Moment:-1;}
-static_assert(Sound(22,0)==1726&&Sound(47,2)==1803&&Sound(48,0)<0);
+constexpr int Sound(int H,int Moment)
+{
+    return Valid(H)&&Moment>=0&&Moment<3?(H>=48?2900+3*(H-48):1726+3*(H-First))+Moment:-1;
+}
+static_assert(Sound(22,0)==1726&&Sound(47,2)==1803&&Sound(48,0)==2900&&Sound(59,2)==2935&&Sound(60,0)<0);
 constexpr bool Planted(ESkill S)
 {
     return S==ESkill::Piston||S==ESkill::Spring||S==ESkill::Still||S==ESkill::Flare||
-        S==ESkill::Tide||S==ESkill::Bloom;
+        S==ESkill::Tide||S==ESkill::Bloom||S==ESkill::Aquifer||S==ESkill::Pressure||
+        S==ESkill::PinRain||S==ESkill::Vortex;
 }
-constexpr bool Blocks(ESkill S){return S==ESkill::Eclipse||S==ESkill::Glass||S==ESkill::Catch;}
-constexpr bool Swept(ESkill S){return S==ESkill::Rail||S==ESkill::Saw||S==ESkill::Drill;}
-constexpr bool Heavy(ESkill S){return S==ESkill::Drill||S==ESkill::Piston||S==ESkill::Rail||S==ESkill::Mines;}
+constexpr bool Blocks(ESkill S)
+{
+    return S==ESkill::Eclipse||S==ESkill::Glass||S==ESkill::Catch||S==ESkill::Breakwater||S==ESkill::Convoy;
+}
+constexpr bool Swept(ESkill S)
+{
+    return S==ESkill::Rail||S==ESkill::Saw||S==ESkill::Drill||S==ESkill::Bell||
+        S==ESkill::Scissor||S==ESkill::WakeDrum||S==ESkill::Convoy;
+}
+constexpr bool Heavy(ESkill S)
+{
+    return S==ESkill::Drill||S==ESkill::Piston||S==ESkill::Rail||S==ESkill::Mines||
+        S==ESkill::Bell||S==ESkill::WakeDrum||S==ESkill::Pressure;
+}
 constexpr bool Anchored(ESkill S)
 {
     return Planted(S)||Swept(S)||S==ESkill::Relay||S==ESkill::Twins||S==ESkill::Catch;
@@ -116,6 +132,10 @@ constexpr float Flash(ESkill Skill,int Pulse,int N)
     if(Skill==ESkill::Tide&&LastHit)return 1.31f;
     if(Skill==ESkill::Drill&&LastHit)return 1.41f;
     if(Skill==ESkill::Bloom&&LastHit)return 1.45f;
+    if(Skill==ESkill::PinRain&&LastHit)return 1.38f;
+    if(Skill==ESkill::Pressure&&LastHit)return 1.42f;
+    if(Skill==ESkill::Outriders&&LastHit)return 1.30f;
+    if(Skill==ESkill::Vortex&&LastHit)return 1.35f;
     return 1.f;
 }
 }

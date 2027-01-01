@@ -1,107 +1,83 @@
-<p align="center"><a href="https://sourcepointsecurity.github.io/Fluxfall/"><img src="Docs/Images/banner.jpg" alt="Fluxfall" width="100%"></a></p>
+<p align="center"><a href="https://sourcepointsecurity.github.io/Fluxfall/"><img src="Docs/Images/130/Banner.jpg" width="100%" alt="Fluxfall · Far Shore 1.3.0. An armored operator scouts a cliffside settlement."></a></p>
 
-<h1 align="center">Fluxfall · Highwater</h1>
-<p align="center"><b>Bring a rifle. Pack two spells. Keep every gun you find.</b><br>A single-player, first-person looter shooter for Windows.</p>
+<h1 align="center">Fluxfall · Far Shore</h1>
+<p align="center"><b>Solo looter shooter for Windows · First and third person · Xbox controller or keyboard and mouse</b></p>
+<p align="center"><a href="https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.3.0/Install-Fluxfall.bat"><b>Download for Windows</b></a> · <a href="https://sourcepointsecurity.github.io/Fluxfall/#trailers"><b>Watch the films</b></a> · <a href="https://sourcepointsecurity.github.io/Fluxfall/guide/#builds"><b>Build an operator</b></a> · <a href="Docs/BUILD_130.md"><b>Get the Unreal project</b></a></p>
 
-<p align="center"><a href="https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.1/Install-Fluxfall.bat"><b>Download 1.2.1 for Windows</b></a> · <a href="https://sourcepointsecurity.github.io/Fluxfall/"><b>Game site</b></a> · <a href="https://sourcepointsecurity.github.io/Fluxfall/guide/#builds"><b>Plan your build</b></a> · <a href="Docs/Handbook/Fluxfall-1.2.1-Release-Notes.md"><b>What changed</b></a> · <a href="#build-from-source"><b>Source</b></a></p>
+A patrol calls for backup. You have time for a shot at the officer, a roll to the next wall or a shield block that sends the signal back. **Far Shore** adds two ways to play Fluxfall. Take a shoreline one district at a time in **Outlands**, or command three AI teammates and get a rescue tender off the ground in **Lifeline**.
 
-A Warden has the district locked down. Take the direct route through its escorts or follow the lights up to the rooftops for a cache. If you fall, your weapons and progress come home with you. Try a different class, refit your rifle and go back in.
-
-## Watch the films
-
-Pick a scene to open its matching guide entry. **Back to film** returns you to that moment. Each film runs 90 seconds and includes music, flashing effects and rapid movement.
-
-| [![An encounter in the city](Docs/Images/121/gameplay.webp)](https://sourcepointsecurity.github.io/Fluxfall/#gameplay) | [![A class action in motion](Docs/Images/121/skills.webp)](https://sourcepointsecurity.github.io/Fluxfall/#skills) | [![Equipment in Highwater](Docs/Images/121/gear.webp)](https://sourcepointsecurity.github.io/Fluxfall/#gear) |
-|:---:|:---:|:---:|
-| **[Combat and enemies](https://sourcepointsecurity.github.io/Fluxfall/#gameplay)** | **[Skills and leveling](https://sourcepointsecurity.github.io/Fluxfall/#skills)** | **[Operators and gear](https://sourcepointsecurity.github.io/Fluxfall/#gear)** |
-| [Full-quality MP4](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.1/Fluxfall-1.2.1-01-Gameplay-and-Enemies.mp4) | [Full-quality MP4](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.1/Fluxfall-1.2.1-02-Skills-and-Leveling.mp4) | [Full-quality MP4](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.1/Fluxfall-1.2.1-03-Armor-Weapons-and-Operators.mp4) |
-
-[Browse all 157 scenes, linked builds and controls](Docs/FILMS.md) · [Offline player](https://sourcepointsecurity.github.io/Fluxfall/video/Fluxfall-1.2.1-Trailers.html)
+[What changed in 1.3](Docs/Handbook/Fluxfall-1.3.0-Release-Notes.md) · [All release files](https://github.com/SourcePointSecurity/Fluxfall/releases/tag/v1.3.0) · [Verification](Docs/Verification.md) · [Older versions](https://github.com/SourcePointSecurity/Fluxfall/releases)
 
 ## Play on Windows
 
-Use Windows x64, a DirectX 12 graphics card with Shader Model 6, and an Xbox-style controller or a keyboard and mouse. Allow 30 GB of free space. The download is **7.66 GB** and the game works offline.
+1. Close Fluxfall. For an upgrade, back up `%LOCALAPPDATA%\Flux\Saved\SaveGames`. Your original 30 slots keep their modes and numbers. Outlands and Lifeline each have ten new slots.
+2. Save [Install-Fluxfall.bat](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.3.0/Install-Fluxfall.bat) in a fresh folder with a short path. [Read the unsigned script](Tools/release/Install-Fluxfall.bat) before running it. Allow **24 GB free** for download and extraction on that drive.
+3. Run it to fetch **19 parts · 10.16 GB**. It checks SHA-256 hashes, joins the parts and verifies the installation. Run the same script again in the same folder if a transfer stops.
+4. Open **`Fluxfall-1.3.0\Flux.exe`**. Keep the Engine and Flux folders beside it. The game plays offline. You need Windows x64 and a DirectX 12 graphics device with Shader Model 6.
 
-1. Close any previous copy and back up `%LOCALAPPDATA%\Flux\Saved\SaveGames`. Install into a fresh folder.
-2. Save **[Install-Fluxfall.bat](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.1/Install-Fluxfall.bat)** in a short, writable path such as `C:\Games`. This is an unsigned text script. [Read it here](Tools/release/Install-Fluxfall.bat) before running it.
-3. Run it to download 10 numbered parts, check their SHA-256 hashes and extract the game. If interrupted, run it again from the same folder. To download by hand, put all the numbered Windows parts from [Releases](https://github.com/SourcePointSecurity/Fluxfall/releases/tag/v1.2.1) beside the script.
-4. Open **`Fluxfall-1.2.1\Flux.exe`**. Select a mode, choose a slot and pick an operator. Each mode has ten slots. Slot 01 carries forward progress from the original single-slot saves.
+<details>
+<summary>Manual download, verification and first launch</summary>
 
-For a quick test, press **X / T** at mode select to borrow a kit. **Y / R** takes a copy of a saved build to the range. Use **Menu / C** at the range desk to try class powers. The installed folder also includes an illustrated **Start Here.html** guide.
+[Show the Windows parts](https://sourcepointsecurity.github.io/Fluxfall/#parts-windows). Save all the numbered `.zip.001`, `.zip.002` and subsequent Windows parts beside the installer. Keep the filenames unchanged. They form one ZIP. The installer can use these local files or the complete matching `Fluxfall-1.3.0-Windows-x64.zip`.
 
-### First fight
+To use a full Windows ZIP on another drive, you can set `$env:FLUXFALL_GAME_ARCHIVE` in PowerShell to the absolute path of `Fluxfall-1.3.0-Windows-x64.zip`. Run `.\Install-Fluxfall.bat` in the destination folder from that session. The installer verifies the source ZIP and leaves it on its original drive. Close the session or run `Remove-Item Env:FLUXFALL_GAME_ARCHIVE` afterward.
 
-| Action | Xbox-style controller | Keyboard and mouse |
-| --- | --- | --- |
-| Aim and fire | LT and RT | Right and left click |
-| Reload or switch | X or tap Y | R or Q |
-| Melee | Click the right stick | X |
-| Heal or Nova | Release LT, then LB or RB | E or F |
-| Equipped spells | Hold LT, then LB or RB | 1 or 2 |
-| Class signature | Hold LT, then Y | 3 |
-| Trained path | Release LT, hold Y, then LB, X or RB | 4, 5 or 6 |
-| Operator power | D-pad down | Z |
-| Armory or map | Menu or D-pad right | Tab or M |
+Check a file in PowerShell with `Get-FileHash -Algorithm SHA256 -LiteralPath .\Install-Fluxfall.bat`. Compare the result to [SHA256SUMS.txt](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.3.0/SHA256SUMS.txt). You can use the same command with each part's name. If Windows reports a missing Unreal prerequisite, the redistributable is in `Engine\Extras\Redist\en-us`.
 
-At mode select, click the right stick or press **I** to invert your aim. Open the Control Room with **View / O** to calibrate the controller, fix north on the minimap or choose bolder markers.
+The automatic **Source code** links on GitHub contain a code snapshot. Use the Windows installer to play or [restore the complete development project](Docs/BUILD_130.md) to build from source.
 
-## Choose a run
+</details>
 
-| Mode | What to try |
+## Watch 90 seconds
+
+| [![Watch a firefight on the coast](Docs/Images/130/gameplay.jpg)](https://sourcepointsecurity.github.io/Fluxfall/#gameplay) | [![See character powers and upgrades](Docs/Images/130/skills.jpg)](https://sourcepointsecurity.github.io/Fluxfall/#skills) | [![Compare gear and operators](Docs/Images/130/gear.jpg)](https://sourcepointsecurity.github.io/Fluxfall/#gear) |
+|:---:|:---:|:---:|
+| **[Gameplay & enemies](https://sourcepointsecurity.github.io/Fluxfall/#gameplay)** | **[Skills & leveling](https://sourcepointsecurity.github.io/Fluxfall/#skills)** | **[Armor, weapons & operators](https://sourcepointsecurity.github.io/Fluxfall/#gear)** |
+| [Download 1080p60](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.3.0/Fluxfall-1.3.0-01-Gameplay-and-Enemies.mp4) | [Download 1080p60](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.3.0/Fluxfall-1.3.0-02-Skills-and-Leveling.mp4) | [Download 1080p60](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.3.0/Fluxfall-1.3.0-03-Armor-Weapons-and-Operators.mp4) |
+
+[Browse all 110 scenes](Docs/FILMS.md) · [Watch with a controller](https://sourcepointsecurity.github.io/Fluxfall/video/Fluxfall-1.3.0-Films.html) · [Get the offline player](https://sourcepointsecurity.github.io/Fluxfall/video/Fluxfall-1.3.0-Films.zip)
+
+Select a scene to see its matching power, build or encounter in the field guide. **Back to film** returns you to that moment. The footage combines in-engine combat, simulated inputs, menus and directed camera shots. Expect rapid movement, flashes, music and combat audio.
+
+## Choose a journey
+
+| Mode | Your first call |
 | --- | --- |
-| Campaign | Fight through changing districts. Follow the minimap, take a climb and learn the attack warnings before you challenge a boss. |
-| PvE Expedition | Pick a contract and a route. Hunt missing weapons and take on the Keep and Summit encounters. |
-| Endless Swarm | Hold through waves, regroup between attacks and see how far your current build can go. |
+| [Outlands](https://sourcepointsecurity.github.io/Fluxfall/guide/#outlands) | Take cover and light three lamps at Compass Dock. Hold the dock until its guardian falls, then chart a route across 100 third-person districts on four shores. |
+| [Lifeline](https://sourcepointsecurity.github.io/Fluxfall/guide/#lifeline) | Send the team to a rescue or a depot. Get the tender and your operator to the windlift. Loose cargo is at risk until you extract. There are 120 stages and a veteran return circuit. |
+| [Campaign](https://sourcepointsecurity.github.io/Fluxfall/guide/#runs) | Pick a companion, clear the opening waves and take down a Warden. Keep your collection and XP after a defeat. |
+| [PvE Expedition](https://sourcepointsecurity.github.io/Fluxfall/guide/#expedition) | Sign a contract at the junction, follow its objectives and fight for better gear. |
+| [Endless Swarm](https://sourcepointsecurity.github.io/Fluxfall/guide/#farshore/clip/gates) | Defend two gates through successive surges. Refit between waves. |
 
-## Four builds to start with
+Every mode has **ten independent profiles**. To start, use the stick, D-pad or arrow keys to pick a journey and slot. Confirm with **A / Enter**. **B / Esc** goes back. Try the [controller lab](https://sourcepointsecurity.github.io/Fluxfall/guide/#drills) before deploying.
 
-| [![Ziva](Docs/Images/121/ziva.webp)](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=22.66.1.4.3.0#builds) | [![Ione](Docs/Images/121/ione.webp)](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=24.75.13.1.2.1#builds) | [![Brax](Docs/Images/121/brax.webp)](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=31.60.2.0.0.1#builds) | [![Myra](Docs/Images/121/myra.webp)](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=47.3.0.7.9.1#builds) |
-|:---:|:---:|:---:|:---:|
-| [Ziva · Bladesinger](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=22.66.1.4.3.0#builds) | [Ione · Nestwarden](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=24.75.13.1.2.1#builds) | [Brax · Shieldbearer](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=31.60.2.0.0.1#builds) | [Myra · Paladin](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=47.3.0.7.9.1#builds) |
-| Paint a target with Cirrus and stay moving with Tuning blades. | Hold a healing spring with Downy shelter and Nori. | Make an opening with Crash rail and follow it with Battering dash. | Bring Lux into Lantern march and cast spells to bring Crownflare back sooner. |
+- **Outlands** · Tap **A / Space** at a low rail. Release both triggers to stay tucked in. Aim to lean out. Point toward the next wall and tap **B** to roll if the landing is clear. **LT + X** changes shoulder.
+- **Lifeline** · Hold **LT** and tap **View** to ping. Hold both on the ground to open squad orders. Pick an ally with **RB** and an order with the right stick. Release **View** to send it.
+- **Every journey** · Open the armory with **Menu / Tab** and compare a drop before equipping it. Release aim and use **D-pad up / K** for skills. On the class screen, hold **Y** and tap **LB**, **X** or **RB** to preview your three path actions.
 
-Open a portrait to change the equipment or see the selected path in action. The planner leaves your game saves untouched. Equip the pieces as you unlock them.
+## Try a build in your browser
 
-## Try it in your browser
+Pick a portrait. Change the class, weapon, armor, companion and path in the [loadout planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#builds). Share the link to your choices. The planner works independently of game saves.
 
-| Interactive guide | What you can explore |
+| Operator | [![Yara](Docs/Images/130/Yara.webp)](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=59.119.1368.19.10.2#builds) | [![Aris](Docs/Images/130/Aris.webp)](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=48.96.1120.16.0.0#builds) | [![Ceto](Docs/Images/130/Ceto.webp)](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=50.117.1208.18.13.1#builds) | [![Goro](Docs/Images/130/Goro.webp)](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=54.104.1304.17.16.0#builds) |
+| --- | :---: | :---: | :---: | :---: |
+|  | **[Yara](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=59.119.1368.19.10.2#builds)** | **[Aris](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=48.96.1120.16.0.0#builds)** | **[Ceto](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=50.117.1208.18.13.1#builds)** | **[Goro](https://sourcepointsecurity.github.io/Fluxfall/guide/?kit=54.104.1304.17.16.0#builds)** |
+| Class | Stormpilot | Helmsman | Surgeon | Gullkeeper |
+| Power | Vortex | Dawn fan | Wellspring | Breakwater |
+| Gun + pet | Driftglass + Nacre | Gantline + Faro | Bower + Rasp | Icefall + Pogo |
+
+| Collection | What's inside |
 | --- | --- |
-| [Build planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#builds) · [Operators](https://sourcepointsecurity.github.io/Fluxfall/guide/#operators) | Pair any of 48 operators with one of 96 classes. Compare starting abilities and share a build. |
-| [Class paths](https://sourcepointsecurity.github.io/Fluxfall/guide/#skills) · [Spellbook](https://sourcepointsecurity.github.io/Fluxfall/guide/#spells) | See signatures and 288 playable path actions. Each path has 11 skill choices. |
-| [Arsenal](https://sourcepointsecurity.github.io/Fluxfall/guide/#weapons) · [Gunsmith](https://sourcepointsecurity.github.io/Fluxfall/guide/#gear) · [Melee](https://sourcepointsecurity.github.io/Fluxfall/guide/#melee) | Browse 1,120 firearms in 134 families, 15 attachment slots and 288 melee weapons. |
-| [Armorer](https://sourcepointsecurity.github.io/Fluxfall/guide/#armor) · [Companions](https://sourcepointsecurity.github.io/Fluxfall/guide/#pets) | Compare 256 armor pieces and ten pets. |
-| [Atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas) · [Combat map](https://sourcepointsecurity.github.io/Fluxfall/guide/#radar) | Explore 350 named districts and learn how to read the minimap. |
-| [Enemy guide](https://sourcepointsecurity.github.io/Fluxfall/guide/#enemies) · [Wardens](https://sourcepointsecurity.github.io/Fluxfall/guide/#wardens) | Preview 45 field encounters and nine Summit encounters across 18 boss families. |
-| [First sector](https://sourcepointsecurity.github.io/Fluxfall/guide/#runs) · [Player handbook](https://sourcepointsecurity.github.io/Fluxfall/guide/#manual) | Compare 288 simulated openings and look up controls. |
+| [Operators](https://sourcepointsecurity.github.io/Fluxfall/guide/#operators) and [classes](https://sourcepointsecurity.github.io/Fluxfall/guide/#skills) | 60 operators, 120 classes, 360 playable paths and 3,960 class tree skills |
+| [Firearms](https://sourcepointsecurity.github.io/Fluxfall/guide/#weapons) and [Gunsmith](https://sourcepointsecurity.github.io/Fluxfall/guide/#gear) | 1,400 firearms across 168 families, with 15 attachment sockets |
+| [Melee](https://sourcepointsecurity.github.io/Fluxfall/guide/#melee) and [armor](https://sourcepointsecurity.github.io/Fluxfall/guide/#armor) | 360 melee weapons and 320 pieces of armor |
+| [Partners](https://sourcepointsecurity.github.io/Fluxfall/guide/#pets) and [spells](https://sourcepointsecurity.github.io/Fluxfall/guide/#spells) | 20 pets with 300 skills and eight spell schools |
+| [District atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas) and [Warden guide](https://sourcepointsecurity.github.io/Fluxfall/guide/#wardens) | 450 district layouts and 72 boss encounters across 18 lineups |
 
-## Build from source
+## Build and verify
 
-The [C++ game](Source/Flux), [art tools](Art), [Unreal settings](Config) and [tests](Rounds) are here on GitHub. The **12.54 GB** complete project includes the Unreal content, 201 Blender scenes and the in-game preview library. Choose one of these methods.
+- [Get the full project](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.3.0/Get-Fluxfall-Project.bat) · **29 parts · 15.43 GB**. This restores Unreal assets, media and the Blender scenes. See [building from source](Docs/BUILD_130.md).
+- Read the [game code](Source/Flux), [art tools](Art), [test suites](Rounds) and [clean checkout report](Docs/RESTORE.md).
+- Browse the [development gallery](Docs/Albums/README.md), the [player handbook](Docs/Handbook/README.md) or [the full field guide](https://sourcepointsecurity.github.io/Fluxfall/guide/).
 
-- **Fresh project.** Run [Get-Fluxfall-Project.bat](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.1/Get-Fluxfall-Project.bat) in a short, empty folder. It checks 16 parts and creates `Fluxfall-1.2.1-Project`.
-- **Existing checkout.** Check out tag `v1.2.1` in a short path. In that folder run `.\Get-Fluxfall-Project.bat /restore`. It keeps matching files, fills missing ones and stops on conflicts. The GitHub README and ignore rules stay in place. [Review the setup tool](Get-Fluxfall-Project.bat).
-- **Manual setup.** Download the numbered source parts on the [release page](https://github.com/SourcePointSecurity/Fluxfall/releases/tag/v1.2.1). Keep them together beside the project script. The [SHA-256 list](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.2.1/SHA256SUMS.txt) covers both distributions and the films.
-
-Open `Flux.uproject` in Unreal Engine 5.9 with the Visual Studio C++ game development tools installed. The city is built at runtime. The helper scripts expect the engine at `%USERPROFILE%\Epic Games\UE_5.9`. See [build and test instructions](Docs/BUILD_121.md) and [release checks](Docs/Verification.md). The optional [Unity importer](Unity) reads meshes. The game runs in Unreal.
-
-## What was tested
-
-The final Unreal Editor run passed 438 checks. In 288 scripted opening runs, 287 cleared on the first sweep. Swarmwright cleared the remaining encounter on a same-seed replay. Successful runs took a median of 6 minutes 22 seconds.
-
-[Review the runs](Docs/Verification.md) or [explore a class and mode in the guide](https://sourcepointsecurity.github.io/Fluxfall/guide/#runs). The Windows package was checked by installation and file comparison. The gameplay tests used simulated input in the editor. Physical controller feel and a playthrough of the standalone executable remain unverified.
-
-[See the clean checkout, Blender and resolution checks](Docs/RESTORE.md).
-
-## Development gallery
-
-[Browse 39 illustrated chapters](Docs/Albums/README.md) from earlier builds. Follow the first movement tests, see how equipment screens evolved and compare the districts. The [current player guide](https://sourcepointsecurity.github.io/Fluxfall/guide/) covers the release you can play today.
-
-## Credits
-
-Fluxfall was built with human direction and AI assistance. The films use in-engine footage and original instrumental music. Report problems through [Issues](https://github.com/SourcePointSecurity/Fluxfall/issues), including your version, mode and input device.
-
-No open source license has been selected for the code or art. Please ask before reuse.
-
-Fluxfall uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal® Engine, Copyright 1998 - 2026, Epic Games, Inc. All rights reserved.
-
-Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.
+If you [report an issue](https://github.com/SourcePointSecurity/Fluxfall/issues), include the version, mode, stage, control device and the steps that led to the problem. Keep your save backup private.

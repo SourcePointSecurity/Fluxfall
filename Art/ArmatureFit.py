@@ -88,7 +88,7 @@ def portraits():
     print('PASS',len(hashes),'RGBA portraits,',pixels,'visible pixels.')
 def main():
     if '--portraits' in sys.argv:portraits();return
-    indices=[int(a)-FIRST for a in sys.argv[1:] if a.isdigit()] or list(range(COUNT))
+    indices=[int(a)-FIRST for a in sys.argv[1:] if a.isdigit()] or list(range(144 if '--tide' in sys.argv else 0,COUNT))
     stats=[]
     for i in indices:
         row=check(SPECS[i])

@@ -7,7 +7,7 @@
 #include "UnrealClient.h"
 
 // Start at the real mode gate. F.Test and the empty preview backend ensure
-// this is isolated even if the machine has all thirty live slots occupied.
+// this is isolated even if the machine has all fifty live slots occupied.
 void FluxCompanionsTrial(AField& F,APlayerController& PC,float Previous)
 {
  struct FCase
@@ -21,19 +21,20 @@ void FluxCompanionsTrial(AField& F,APlayerController& PC,float Previous)
  if(Run.Owner.Get()!=&F||Previous<=0){Run={};Run.Owner=&F;}
  if(Run.Done)return;
  const auto* Args=FCommandLine::Get();
+ constexpr float SoloAt=7.8f+.24f*(FieldPet::Count-FieldPet::Tock);
  auto End=[&](bool Pass){
   Run.Done=true;
   if(!Pass||F.TrialFail){
    F.TrialFail=true;
    UE_LOG(LogTemp,Error,TEXT("Companions complete FAIL checks=%d t=%.2f"),Run.Checks,F.Clock);
   }else{
-   UE_LOG(LogTemp,Display,TEXT("Companions complete PASS checks=%d views=%d"),Run.Checks,Run.Views);
+   UE_LOG(LogTemp,Display,TEXT("Companions complete PASS checks=%d views=%d pets=%d"),Run.Checks,Run.Views,int32(FieldPet::Count));
   }
   FPlatformMisc::RequestExit(false);
  };
  if(!F.Test||!F.TrialMode||F.Automation||F.Practice||F.Proof.Active||F.Story||!F.P||!F.Eye||
     F.P->GetOuter()!=GetTransientPackage()||F.P->SaveRevision()||F.P->ReadOnly()||F.SaveFail||F.Dead||
-    F.TrialFail||F.Clock>11||!FParse::Param(Args,TEXT("FluxCompanions"))||
+    F.TrialFail||F.Clock>SoloAt+1.5f||!FParse::Param(Args,TEXT("FluxCompanions"))||
     !FParse::Param(Args,TEXT("NoGamepad"))||!FParse::Param(Args,TEXT("RenderOffscreen"))){
   End(false);return;
  }
@@ -126,7 +127,6 @@ void FluxCompanionsTrial(AField& F,APlayerController& PC,float Previous)
   Tap(EKeys::Gamepad_LeftThumbstick,Start);
   if(At(Start+.17f))Check(F.Deck.Partner==I&&F.P->PetSlot==Tock,TEXT("new partner available before launch"));
  }
- constexpr float SoloAt=7.8f+.24f*(Count-Tock);
  Tap(EKeys::Gamepad_LeftThumbstick,SoloAt);
  if(At(SoloAt+.2f))Check(F.Deck.Partner==Alone&&F.P->PetSlot==Tock,TEXT("solo remains a draft"));
  Tap(EKeys::Gamepad_FaceButton_Bottom,SoloAt+.42f);

@@ -162,14 +162,14 @@ void FSummit::Draw(AFluxHUD& Hud,const AField& F,UCanvas& Canvas)const
  }
 
  Box(62,234,484,264,Base);Box(558,234,659,264,Base);
- const int Foe=Highcourt::Summit(Row,Risk);
+ const int Foe=Highcourt::Summit(Row,Face());
  Label(Foe>=0?Highcourt::Title(Foe):FString(SummitDesk::Foes[Row]),82,246,Foe>=0?24:26,Pale);
- Label(FString::Printf(TEXT("THREAT   %d / 3"),Risk+1),448,254,16,Color,true);
- for(int I=0;I<3;++I){
-  const bool Selected=I==Risk;
-  const float X=82+I*149.f;
-  Box(X,289,141,37,Selected?Color:Edge);
-  Label(SummitDesk::Rank[I],X+70,296,18,Selected?Dark:Pale,true);
+ Label(FString::Printf(TEXT("RIVAL   %d / 4"),Face()+1),448,254,16,Color,true);
+ for(int I=0;I<4;++I){
+  const bool Selected=I==Face();
+  const float X=82+I*112.f;
+  Box(X,289,106,37,Selected?Color:Edge);
+  Label(I==3?TEXT("Apex II"):SummitDesk::Rank[I],X+53,297,16,Selected?Dark:Pale,true);
  }
  Label(FString::Printf(TEXT("Boss HP +%d%%   /   Up to %d guards   /   Tempest %d"),SummitRules::Extra(Row,Risk),SummitRules::Adds(Row,Risk),F.ChallengeTier),82,337,17,Grey);
  if(!Available)Label(FString::Printf(TEXT("Locked until you finish chapter %d"),Row+1),82,369,19,Gold);
@@ -217,7 +217,7 @@ void FSummit::Draw(AFluxHUD& Hud,const AField& F,UCanvas& Canvas)const
  else if(TandemRun::Clears(P,Row))
   Label(TandemRun::Best(P,Row)==12?TEXT("Wear this crest to display your perfected gauntlet trophy."):
     TEXT("Wear the crest for a gauntlet trophy. Earn three gold links on Apex for its perfected finish."),640,598,17,Ice,true);
- Label(TEXT("Left / Right    District        Up / Down    Threat        LB / RB  or  Q / E    Target        Y / F    Next pin"),640,631,18,Grey,true);
+ Label(TEXT("Left / Right    District        Up / Down    Rival        LB / RB  or  Q / E    Target        Y / F    Next pin"),640,631,18,Grey,true);
  Label(FString::Printf(TEXT("A / Enter    %s             X / R    %s              B / Esc    Back to route"),
   Ready?TEXT("Deploy"):TEXT("Requirements"),P.PeakCrest==Row+1?TEXT("Remove crest"):TEXT("Wear crest")),640,664,20,Color,true);
 }

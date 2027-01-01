@@ -52,6 +52,7 @@ void FSwarmRun::Draw(AFluxHUD& Hud,AField& F,UCanvas* Canvas)const
         if(Linked)Detail=TEXT("Stun or cut the link");
         else if(Clock.Rest)Detail=Choice?TEXT("Next surge inbound"):TEXT("Walk to a supply");
         else if(Clock.Finale)Detail=F.HasBoss?TEXT("WARDEN  /  ESCORT"):TEXT("BOSS  /  ESCORT");
+        else if(Flight.Pending())Detail=FString::Printf(TEXT("%s  /  %d INBOUND"),SwarmHud::Pattern(Kind),Flight.Left());
         else Detail=FString::Printf(TEXT("%s  /  %d ON FIELD"),SwarmHud::Pattern(Kind),F.Bots.Num());
         if(F.Dead||F.Clear)Detail=FString::Printf(TEXT("BEST CLEAR   %d"),F.P->SwarmBest);
         Label(Detail,48,88,14,Grey);

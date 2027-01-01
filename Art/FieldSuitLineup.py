@@ -8,7 +8,7 @@ import bpy
 from mathutils import Vector,Matrix
 
 root=Path(__file__).resolve().parents[1]
-dest=root/'Saved/Release13'
+dest=root/'Saved/Release14'
 dest.mkdir(exist_ok=True,parents=True)
 scene=bpy.context.scene
 rig=bpy.data.objects['Atelier | live fitting']

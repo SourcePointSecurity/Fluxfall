@@ -522,7 +522,31 @@ public:
     Tempest::FStatus CheckTempest(int32 Id,Tempest::EAction Action,int32 Choice,bool Practice) const;
     Tempest::FStatus ApplyTempest(int32 Id,Tempest::EAction Action,int32 Choice,bool Practice);
 
-    UPROPERTY(SaveGame) int32 JourneyId=0; // 0 original campaign, 1 expedition, 2 swarm
+    UPROPERTY(SaveGame) int32 JourneyId=0; // Stable FluxJourney:: IDs, separate slot banks.
+    UPROPERTY(SaveGame) int32 BreakshoreWave=0;
+    UPROPERTY(SaveGame) int32 LifelineFreight=0;
+    UPROPERTY(SaveGame) int32 LifelineLosses=0;
+    UPROPERTY(SaveGame) int32 OutlandsSite=12;
+    UPROPERTY(SaveGame) int64 OutlandsTaken=0;
+    UPROPERTY(SaveGame) int64 OutlandsLines=0;
+    UPROPERTY(SaveGame) int64 OutlandsRivals=0;
+    UPROPERTY(SaveGame) int64 OutlandsSeen=0;
+    UPROPERTY(SaveGame) int64 OutlandsSalvage=0;
+    UPROPERTY(SaveGame) int32 OutlandsCycle=0;
+    UPROPERTY(SaveGame) TArray<int32> OutlandsJobs;
+    // Keep the legacy fields as the current 50-tile atlas. Crossing swaps
+    // this bank in one operation. Old profiles start on Lantern Coast.
+    UPROPERTY(SaveGame) int32 OutlandsReach=0;
+    UPROPERTY(SaveGame) int32 OutlandsOtherSite=12;
+    UPROPERTY(SaveGame) int32 OutlandsOtherCycle=0;
+    UPROPERTY(SaveGame) int64 OutlandsOtherTaken=0;
+    UPROPERTY(SaveGame) int64 OutlandsOtherLines=0;
+    UPROPERTY(SaveGame) int64 OutlandsOtherRivals=0;
+    UPROPERTY(SaveGame) int64 OutlandsOtherSeen=0;
+    UPROPERTY(SaveGame) int64 OutlandsOtherSalvage=0;
+    UPROPERTY(SaveGame) TArray<int32> OutlandsOtherJobs;
+    UPROPERTY(SaveGame) int32 DockPath=0;
+    UPROPERTY(SaveGame) TArray<int32> DockXP;
     UPROPERTY(SaveGame) int32 ProfileSlot=0; // Original checkpoints default to the first profile.
     static UFluxSave* Load(int32 Journey=0,int32 Profile=0);
     bool Store();
@@ -587,6 +611,7 @@ public:
     bool Respec(int32 PageNode=0);
     FFluxSkills Skills() const;
     bool Equip(int32 Id);
+    int32 CycleId(int32 Delta) const;
     void Cycle(int32 Delta);
 
     // Schools are shared by all heroes and specializations. Accept local 0..8

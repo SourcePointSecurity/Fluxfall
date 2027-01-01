@@ -2,7 +2,7 @@
 
 ## Inspect an operator
 
-Choose a mode and a slot to reach the operator screen. Browse all 48 operators with **LB / RB** or the left and right arrows. Click a numbered tile to jump to a pilot. Turn the model with the right stick or **A / D**. Press **LT / J** for the combat reel. Try [Myra at tile 48](Operators48.md) and watch how Crownflare closes around a target.
+Choose a mode and a slot to reach the operator screen. Browse all 60 operators with **LB / RB** or the left and right arrows. Click a numbered tile to jump to a pilot. Turn the model with the right stick or **A / D**. Press **LT / J** for the combat reel. Try [Myra at tile 48](Operators48.md) and watch how Crownflare closes around a target.
 
 During a run, open Crew with **D-pad left** on the default layout or **J** on the keyboard. Choose Armor with **L3 / O**, then open **[Armor Shop](Armorer.md)** with **RT / G**. Turn the model to see the back of a cloak, then use **R3 / Z** to inspect it up close.
 
@@ -10,7 +10,7 @@ The Control Room’s camera shake setting also affects cosmetic motion such as i
 
 ## Try the starting pair
 
-Open the [Practice Range](RangeHouse.md) with **X / T** on the three-mode home screen. Pick **Strafe** and **Start fresh**. Hold **LT** or the right mouse button while tracking the moving target with the Kestrel. Look for the center dot as you raise the rifle. Fire two or three rounds, then reload with **X / R**. The support hand pulls the magazine out along its guides before the wrist turns.
+Open the [Practice Range](RangeHouse.md) with **X / T** on the home screen. Pick **Strafe** and **Start fresh**. Hold **LT** or the right mouse button while tracking the moving target with the Kestrel. Look for the center dot as you raise the rifle. Fire two or three rounds, then reload with **X / R**. The support hand pulls the magazine out along its guides before the wrist turns.
 
 Press **D-pad right / M** to reopen the desk. Choose the Courier pistol and start fresh. Fire the last round and watch the slide. It locks back while the charge cassette is out, then closes on the new one. To inspect either gun, open the Armory with **Menu / Tab**, highlight the gun, press **LT / U** for Skins and **X / Z** for the 3D showroom.
 

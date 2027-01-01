@@ -1,6 +1,6 @@
 """Validate the offline Bearings course against the native ScopeMap rules.
 
-    python -B Rounds/CheckBearings.py [Previews/Bearings.html] [--screens Saved/Release13/BearingsTest]
+    python -B Rounds/CheckBearings.py [Previews/Bearings.html] [--screens Saved/Verification/BearingsTest]
 
 Only a disposable, GPU-disabled browser is used. The Gamepad API is replaced
 before the course loads. No physical controller, network or Unreal is needed.
@@ -23,14 +23,19 @@ WIDTHS = (1440, 1280, 1081, 1080, 1030, 1029, 941, 940, 768, 761, 760, 600, 411,
 
 
 def static_checks(file):
-    from Bearings import compile_page
+    from Bearings import ART, compile_page
     page = file.read_text('utf-8')
     assert page == compile_page(), 'Stale Bearings.html. Rebuild from the current scripts and captures.'
+    assert ART == ('ScopeNorth130.png','ScopeEast130.png','ScopeFixedEast130.png')
+    assert page.count('data:image/png;base64,') == len(ART), 'A native photo was dropped or duplicated'
+    print(f'Offline page {file.stat().st_size:,} bytes | photos',
+          ', '.join(f'{name} {(ROOT/"Previews"/name).stat().st_size:,}' for name in ART),flush=True)
     doc = BeautifulSoup(page, 'html.parser')
     assert len(doc.select('h1')) == len(doc.select('svg#map')) == 1
     assert not doc.select('iframe, base, object, embed, [srcset], form[action], meta[http-equiv=refresh]')
     ids = [node['id'] for node in doc.select('[id]')]
     assert len(ids) == len(set(ids)), 'Duplicate IDs'
+    assert {'map','photos','lessons','course','hazard','controls'} <= set(ids)
     for attr in ('aria-controls', 'aria-describedby', 'aria-labelledby', 'for'):
         for el in doc.select('['+attr+']'):
             assert all(v in ids for v in el[attr].split()), (attr, el[attr])
@@ -201,10 +206,24 @@ def model_checks(page):
     fixture = layouts[-1]
     assert len(coordinates) == 10 and fixture['yaw'] == 0
     assert sorted(coordinates) == sorted((m['n'],m['e']) for m in fixture['contacts']), 'staging positions'
+    # Native Spindle Delta. The launch is 26.20 m north and 47.35 m east.
+    # The visible leg on the HUD points slightly east of the direct bearing.
+    assert len(fixture['route'])==3 and len(fixture['goals'])==2
+    assert fixture['route'][0] == {'n':0,'e':0}
+    assert fixture['route'][-1] == {'n':26.2,'e':47.35}
+    turn = fixture['route'][1]
+    assert turn['e']>40 and same(turn['n']/turn['e'],.493,.001)
+    assert same(heading(fixture), degrees(atan2(4735,2620)))
+    # It is unsafe to treat the gold leg as an uninterrupted safe path.
+    assert abs(13.2*turn['n']-6.8*turn['e'])/hypot(turn['n'],turn['e']) < 4.2
     for yaw in (0,90,28):
         view = page.evaluate('y=>BearingsModel.project(BearingsModel.make(11),y)',yaw)
         assert (view['count'], view['outside'], view['leaders'], view['above']) == (7,2,1,1), yaw
-        assert view['primary']['role'] == 'jump' and view['distance'] == 39, yaw
+        assert view['primary']['role'] == 'jump' and view['primary']['off'] and view['distance'] == 54, yaw
+        assert view['goals'][0]['role']=='supply' and not view['goals'][0]['off']
+        if yaw==0:
+            point(view['primary'], (65.,-65*2620/4735), 'Spindle Delta climb')
+            point(view['goals'][0], (4.2,-18.33), 'nearby supply', .2)
     # Independent centimetre-based Tactics.h calculation at each millisecond
     # through the first contact, including strict closing and expiry edges.
     contact = 100 + hypot(1760,700) - 100 - 66  # speed 1 cm per millisecond
@@ -691,12 +710,33 @@ def course(page, layouts, screens, north=False):
     expected(page,north=north,seed=0,lesson=0,score=0,yaw=layouts[0]['yaw'],status='ready',complete=False)
 
 
+def check_detail(page):
+    """The close-up must show exactly the HUD from the same full-size frame."""
+    metrics = page.evaluate("""async ()=>{
+        const q=s=>document.querySelector(s), shot=q('#shot'), close=q('#scopeDetail img');
+        await Promise.all([shot.decode(),close.decode(),document.fonts.ready]);
+        const crop=q('#scopeDetail').getBoundingClientRect(), img=close.getBoundingClientRect();
+        const unit=img.width/1280, modal=q('#photos'), caption=q('#caption').getBoundingClientRect();
+        const title=q('#photoTitle').getBoundingClientRect(), exit=q('#photoClose').getBoundingClientRect();
+        return {same:shot.src===close.src, width:shot.naturalWidth, height:shot.naturalHeight,
+            clip:getComputedStyle(q('#scopeDetail')).overflow,
+            border:[(img.right-crop.right)/unit,(crop.top-img.top)/unit,crop.width/unit,crop.height/unit],
+            clipped:modal.scrollWidth>modal.clientWidth+1||caption.top<crop.bottom||
+                exit.left<title.right||Math.min(exit.bottom,title.bottom)<Math.max(exit.top,title.top),
+            enlargement:img.width/shot.getBoundingClientRect().width};
+    }""")
+    assert metrics['same'] and not metrics['clipped'] and metrics['clip']=='hidden', metrics
+    assert metrics['width']*9==metrics['height']*16 and metrics['enlargement']>2, metrics
+    assert all(same(found,expected,.05) for found,expected in zip(metrics['border'],(30,28,158,156))), metrics
+
+
 def photos(page, layouts, screens):
     loc = page.locator
     before = state(page)
     loc('#compare').click()
     assert loc('#photos[open]').is_visible()
     assert 'rotating' in loc('#photoTitle').text_content()
+    assert loc('[data-view][aria-pressed=true]').get_attribute('data-view')=='2'
     captions = set()
     for i in range(3):
         loc(f'[data-view="{i}"]').click()
@@ -705,6 +745,8 @@ def photos(page, layouts, screens):
             return [img.naturalWidth,img.naturalHeight,img.alt.length,img.src.startsWith('data:image/png;base64,')];
         }""")
         assert size[0] >= 1280 and size[1] >= 720 and size[2] and size[3], (i,size)
+        check_detail(page)
+        assert ('54 metres','upper left','points right')[i] in loc('#caption').text_content()
         assert loc('[data-view][aria-pressed=true]').get_attribute('data-view') == str(i)
         captions.add(loc('#caption').text_content().strip())
     assert len(captions) == 3 and '' not in captions
@@ -713,7 +755,8 @@ def photos(page, layouts, screens):
     assert state(page) == before, 'Dialog leaked keyboard commands'
     page.keyboard.press('Escape')
     closed = """()=>document.activeElement===document.querySelector('#compare') &&
-        !document.querySelector('#photos').open && !document.querySelector('#shot').hasAttribute('src')"""
+        !document.querySelector('#photos').open && !document.querySelector('#shot').hasAttribute('src') &&
+        !document.querySelector('#scopeDetail img').hasAttribute('src')"""
     wait(page, closed)
     loc('#compare').click()
     loc('#photoClose').click()
@@ -967,6 +1010,11 @@ def responsive(page, layouts, screens):
             return errors;
         }""")
         assert not problems, (width, problems[:3])
+        loc('#compare').click()
+        assert loc('[data-view][aria-pressed=true]').get_attribute('data-view')=='0'
+        check_detail(page)
+        loc('#photoClose').click()
+        wait(page,"!document.querySelector('#photos').open")
         if width in (390,320):
             page.evaluate('window.scrollTo(0,0)')
             screenshot(page,screens,'Phone'+str(width))
@@ -1020,7 +1068,9 @@ def responsive(page, layouts, screens):
     loc('#northUp').tap()
     expected(page,north=False)
     loc('#compare').tap()
-    loc('#shot').evaluate('img=>img.decode()')
+    for i in range(3):
+        loc(f'[data-view="{i}"]').tap()
+        check_detail(page)
     assert loc('#photos').evaluate("d=>d.open && d.scrollWidth<=d.clientWidth+1")
     loc('#photoClose').tap()
     page.set_viewport_size(dict(width=1440,height=960))
@@ -1044,6 +1094,7 @@ def staging_sweep(page, scene, north=False, zoom=False):
             shots.push({
                 yaw:Number(document.querySelector('#map').dataset.yaw),
                 drawing:read(), staticTerrain:document.querySelector('#terrain').innerHTML===terrain,
+                line:[...art.querySelector('#terrain polyline').points].map(p=>[p.x,p.y]),
                 labels:[...art.querySelectorAll('text')].map(t=>t.textContent),
                 positions:[...art.querySelectorAll('[data-marker]')].map(m=>[m.dataset.marker,m.getAttribute('transform')])
             });
@@ -1056,11 +1107,16 @@ def staging_sweep(page, scene, north=False, zoom=False):
         check_compass(shot['drawing'],yaw,north,zoom)
         if north:
             assert shot['staticTerrain'] and shot['positions']==snapshots[0]['positions'], (yaw,'moved in north-up')
-        assert shot['labels'] == [f'{DIRECTIONS[((yaw+22)//45)%8]} {yaw:03d}', '7', '39m'], (yaw, shot['labels'])
+        assert shot['labels'] == [f'{DIRECTIONS[((yaw+22)//45)%8]} {yaw:03d}', '7', '54m'], (yaw, shot['labels'])
+        assert len(shot['line'])==3 and shot['line'][0]==[0,0], (yaw,'climb route')
+        rotation = radians(0 if north else yaw)
+        for (n,e),(x,y) in zip(((36*64,73*64),(2620,4735)),shot['line'][1:]):
+            assert same(x,(e*cos(rotation)-n*sin(rotation))/40,.001)
+            assert same(y,-(n*cos(rotation)+e*sin(rotation))/40,.001)
         # Use the polar form of the transform to recheck each painted marker
         # independently of both the model and the Cartesian checks above.
         points = [m for m in scene['contacts'] if not any(m[k] for k in ('cloaked','hidden','dead'))]
-        points += [scene['goals'][0], dict(id='north',n=100,e=0)]
+        points += scene['goals'] + [dict(id='north',n=100,e=0)]
         positions = dict(shot['positions'])
         assert len(positions)==len(points)==len(shot['positions'])
         for p in points:

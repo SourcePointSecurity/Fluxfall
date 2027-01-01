@@ -1,10 +1,10 @@
 # Armature Works
 
-The second page of Fluxfall’s melee locker adds twelve tool families and 144 playable weapons. IDs 144–287 extend the original catalog. Each family starts with one free weapon. The other eleven styles use the same drop gates as the first page, from level 3 to level 1,000. Existing quantities, equipped IDs, tempering, skills, experience, techniques and input layouts stay in their original slots.
+The second page of the [melee locker](../Edges.md) adds twelve tool families and 144 playable weapons. The [third page](ArmatureTide.md) adds six more families. IDs 144–287 extend the original catalog. Each family starts with one free weapon. The other eleven styles use the same drop gates as the first page, from level 3 to level 1,000. Existing quantities, equipped IDs, tempering, skills, experience, techniques and input layouts stay in their original slots.
 
 ## Find and play
 
-Press **B** to open melee. **Page Down** and **Page Up** switch banks and keep the selected column. The button beside the technique selector does the same. **Q / E** and the controller shoulders step continuously through all 24 families. **Y** opens skills. **F** opens techniques. **U** or a click on the portrait opens physical inspection. **Escape** backs out without fitting the highlighted item.
+Press **LT + D-pad left** or keyboard **B** to open melee. **Page Down** and **Page Up** change pages and keep the selected column. Columns seven through twelve skip the shorter third page. The button beside the technique selector does the same. **Q / E** and the controller shoulders step continuously through all 30 families. **Y** opens skills. **RT / F** opens techniques. **U** or a click on the portrait opens physical inspection. **Escape** backs out without fitting the highlighted item.
 
 Land three ordinary strikes to fill Drive. Press the attack button again to commit the chosen technique. Covering the target denies the hit and preserves the charge. The right-hand technique creates a second event at the contact point. Each enemy can take that delayed damage only once per cast. A missed follow-up earns no additional mastery. The impact, travel and recovery times use gameplay clocks, including when camera motion or flashes are reduced.
 
@@ -23,7 +23,7 @@ Land three ordinary strikes to fill Drive. Press the attack button again to comm
 | 264–275 | Pearl vise drives opposed jaws on a lead screw | Clampdown pins one opponent and advances reload | Pressure vault closes on foes still inside after 0.72 seconds |
 | 276–287 | Compass rapier twists its guard into a thrust | Compass needle primes gunfire at long reach | Cardinal cut crosses two perpendicular lanes |
 
-Each of the 96 classes has one added affinity. Each new family serves eight classes. The ordinary three-branch skill tree and seven technique choices are independent for every family. A class can use any weapon.
+Every one of the 120 classes matches one family on this page. Each family serves ten classes. The six families on page three each match twenty classes. The ordinary three-branch skill tree and seven technique choices are independent for every family. A class can use any weapon.
 
 ## Collision and motion
 

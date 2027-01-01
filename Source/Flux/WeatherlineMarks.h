@@ -18,14 +18,52 @@ struct FStamp
     double Width=0,Length=0,Radius=0,At=0,Life=0,Force=0;
     int Side=1,Pet=0;
     bool Metal=false,Quiet=false;
+    double Salt=0.;
     std::uint32_t Key=0;
     bool Skid()const{return Event==EContact::Skate;}
     bool Landing()const{return Event==EContact::Land;}
     V Local(double X,double Y,double Z=0.)const{return Base+Right*X+Along*Y+N*Z;}
 };
+// One contact history per traveler. A shallow-water crossing darkens the
+// next few supported footprints, with evaporation even at a standstill.
+// Never transfer a splash ring or change a floor's physical surface.
+struct FSole
+{
+    V Last;
+    double At=-1.,Wetness=0.,OtherHeel=0.;
+    int Owner=-1;
+    void Contact(FStamp& S,bool Soaked)
+    {
+        S.Salt=0.;
+        const bool Absorbed=S.Bed==EBed::Snow||S.Bed==EBed::Kiln;
+        const double Dt=S.At-At;
+        const auto Dist2=(Last-S.Base).Squared();
+        if(Owner!=S.Pet||At<0.||Dt<0.||Dt>4.||Dist2>440.*440.||
+            Absorbed)OtherHeel=Wetness=0.;
+        else Wetness=Max(0.,Wetness-Dt*.193);
+        Owner=S.Pet;
+        Last=S.Base;
+        At=S.At;
+        const bool Mate=S.Landing()&&S.Quiet&&Dt==0.&&Dist2<45.*45.;
+        if(!Mate)OtherHeel=Wetness;
+        if(Absorbed)return;
+        if(Soaked)
+        {
+            OtherHeel=Wetness=1.;
+            return;
+        }
+        S.Salt=Mate?OtherHeel:Wetness;
+        if(S.Salt<=.025){S.Salt=0.;return;}
+        S.Life+=S.Salt*(S.Pet?.85:1.56);
+        // Matched landing heels print equally. Apply wear only from
+        // real travel. Standing or swapping feet may not refill a sole.
+        if(!S.Quiet)Wetness=Max(0.,Wetness-(S.Skid()?.37:S.Pet?.23:.159));
+    }
+};
 template<class Probe>
 bool Contact(const FRequest& R,double Age,FStamp& S,Probe& Ground)
 {
+    if(R.Pet<0||R.Pet>Species)return false;
     FProbe H;
     if(!Ground.Center(R.Foot,H)||H.Normal.Z<.72)return false;
     const double Error=R.Foot.Z-H.At.Z;
@@ -37,10 +75,10 @@ bool Contact(const FRequest& R,double Age,FStamp& S,Probe& Ground)
     if(S.Along.Squared()<.99)return false;
     S.Event=R.Event;S.Side=R.Side;S.Force=R.Force;S.At=Age;
     S.Pet=R.Pet;S.Quiet=R.Mate;
-    S.Shape=S.Skid()?EShape::Skid:R.Pet==1?EShape::Hoof:R.Pet==2?EShape::Scuff:
+    S.Shape=S.Skid()?EShape::Skid:R.Pet==1?EShape::Hoof:Tripod(R.Pet)?EShape::Scuff:
         R.Pet?EShape::Paw:EShape::Sole;
-    S.Width=S.Skid()?14.:R.Pet==1?5.6:R.Pet==2?3.6:R.Pet?4.3:6.7;
-    S.Length=S.Skid()?34.:R.Pet==1?6.3:R.Pet==2?5.5:R.Pet?7.3:14.9;
+    S.Width=S.Skid()?14.:R.Pet==1?5.6:Tripod(R.Pet)?3.6:R.Pet?4.3:6.7;
+    S.Length=S.Skid()?34.:R.Pet==1?6.3:Tripod(R.Pet)?5.5:R.Pet?7.3:14.9;
     S.Radius=R.Mate?0.:S.Skid()?27.:R.Pet?(R.Pet==1?11.:9.):S.Landing()?37.:21.;
     if(S.Bed==EBed::Dry&&!S.Landing()&&!S.Skid())S.Radius=0.;
     if(S.Bed==EBed::Snow&&!S.Landing()&&!S.Skid())S.Radius=0.;
@@ -146,10 +184,22 @@ struct FStream
             const bool Snow=Bed==EBed::Snow;
             const auto Deep=Tone(Bed,false),Light=Tone(Bed,true);
             // Small deterministic offsets keep successive imprints stable.
-            const double Height=.86+.11*Draw(S.Key);
+            const double Height=.86+.11*Draw(S.Key)+(S.Salt>0.?1.42:0.);
             const V Floor=S.Local(0,0,Height);
             const double Opacity=Snow?(S.Pet?.49:.69):Wet?.41:Bed==EBed::Kiln?.45:.26;
-            Flat(S.Shape,Floor,S.Width,S.Length,Deep,Phase,Opacity*Ink*(.74+.26*Force));
+            FInk ContactTone=Deep;
+            if(S.Salt>0.)
+            {
+                ContactTone={Blend(Deep.R,.014,S.Salt),Blend(Deep.G,.063,S.Salt),Blend(Deep.B,.092,S.Salt)};
+            }
+            Flat(S.Shape,Floor,S.Width,S.Length,ContactTone,Phase,Blend(Opacity,.66,S.Salt)*Ink*(.74+.26*Force));
+            if(S.Salt>0.&&!View.Quiet&&Phase<.49)
+            {
+                // The gloss stays within the geometry of the confirmed sole.
+                const V Glint=Floor+S.N*.14+S.Along*(S.Length*.25);
+                Flat(S.Shape,Glint,S.Width*.81,S.Length*.65,{.31,.59,.66},Phase,
+                     .21*S.Salt*Rise*(1.-Smooth(Phase/.49)));
+            }
             if(S.Radius<=0)continue;
             if(S.Skid())
             {

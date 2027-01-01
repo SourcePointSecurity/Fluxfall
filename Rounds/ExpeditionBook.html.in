@@ -77,9 +77,7 @@ nav a[aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;height:
 .choice[aria-pressed="true"]:after{content:"";position:absolute;right:1px;top:1px;width:19px;height:19px;background:var(--tint);clip-path:polygon(0 0,100% 100%,100% 0)}
 .choice:hover{border-color:var(--tint)}
 .portrait{position:relative;flex:none;width:clamp(47px,4.8vw,70px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:1px solid color-mix(in srgb,var(--tint) 42%,var(--line));background:#142537}
-.portrait img{position:absolute;width:371%;left:-216.5%;top:-35%;max-width:none}
-/* New operator screenshots show the full character at a wider camera angle. */
-.choice:nth-child(n+6) .portrait img{width:705%;left:-479%;top:-56%}
+.portrait img{position:absolute;width:138%;left:-19%;top:-12%;max-width:none}
 .choice .tag{color:var(--tint);font-size:.69rem;letter-spacing:.07em}
 .choice b{display:block;font-size:1.27rem;line-height:1.27;letter-spacing:-.024em}
 .choice small{display:block;font-size:.875rem;color:var(--soft);font-weight:500}
@@ -174,6 +172,11 @@ figure figcaption{display:block;padding-top:7px;font-size:.85rem;color:var(--sof
 #contract p{font-size:.95rem}
 .split{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:16px 0 11px}
 .split button[aria-pressed=true]{color:var(--aqua);background:#163c43;border-color:var(--aqua)}
+#partners{margin-top:9px}
+#partners button{min-height:40px}
+#partners button[aria-pressed=true]:before{content:'✓ ';font-weight:800}
+#partnerHeader{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#partnerLink{color:var(--accent)}
 #seals{grid-template-columns:repeat(4,1fr);margin:10px 0 15px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:15px 7px;border-radius:9px;background:#091622;text-align:center}
 .stats dt{font-size:.84rem;color:var(--soft)}
@@ -369,7 +372,15 @@ footer p{font-size:.86rem;margin-top:12px}
    </div>
    <p class="limit" id="combo"></p><p id="rotation"></p>
    <div class="sub"><h3 id="skillName"></h3><p id="follow"></p></div>
-   <div class="sub"><h3><a href="%%DIRECTORY%%Partners.html" data-put="pet"></a> <span id="species"></span></h3><p id="assist"></p><p>Cast a spell with enemies in sight. A ready pet has five seconds to land an enhanced assist. The link recovers in ten seconds.</p></div>
+   <div class="sub" id="partnerPanel">
+    <div class="tag" id="partnerHeader"><span>Choose a partner</span><kbd id="petKey">P</kbd></div>
+    <div class="split" id="partners" role="group" aria-label="Choose a partner" aria-keyshortcuts="P"><button></button><button></button></div>
+    <div aria-live="polite">
+     <h3><a href="%%DIRECTORY%%Partners.html" data-put="pet"></a> <span id="species"></span></h3>
+     <p id="assist"></p><p id="partnerLink" hidden></p>
+    </div>
+    <p>Cast a spell with enemies in sight. A ready pet has five seconds to land an enhanced assist. The link recovers in ten seconds.</p>
+   </div>
    <div class="sub"><h3>Why this order?</h3><p>Release LT between casts. Use the operator power between spells to trigger a Canticle. The <b>last spell</b> determines the finish. Class powers use separate buttons.</p>
     <p>Hit the same enemy with both schools within <b>three seconds</b> for a separate reaction. Watch for <b id="reaction"></b> on the reacting hit.</p>
     <div class="drill"><a href="#practice/garden">Try in the Spell Garden →</a><a href="../Start%20Here.html#read/Arcanum">All Canticles ↗</a></div>
@@ -423,7 +434,7 @@ footer p{font-size:.86rem;margin-top:12px}
  <section id="practice" class="layout" hidden aria-label="Practice drills">
   <article class="box guide inset">
    <div class="tag" id="station"></div><h2 class="sectionTitle" id="drill"></h2>
-   <p>At the three-mode title screen press <b>X / T</b> for the Practice Range. Its loan kit works before you make a character.</p>
+   <p>At the title screen press <b>X / T</b> for the Practice Range. Its loan kit works before you make a character.</p>
    <div id="drillSteps"></div>
    <div id="trainingPhoto" class="sub">
     <figure><div class="shot"><img id="tree" width="1280" height="720" alt="Paladin class tree with the first skill highlighted."></div><figcaption>Paladin tree in the class editor. Use a loan to test unlocks before investing your own points.</figcaption></figure>
@@ -502,7 +513,7 @@ const drills=[
 function lesson(i,k){
  switch(i){
  case 0:return '<h3>At the desk · Start / C</h3><ol>'+
- '<li>Sample A starts with a rank 30 loan, 20 class points and all ten pets at bond 12. Choose <b>'+k.hero+'</b> and <b>'+k.role+'</b>. Set the target layout. Use <b>Y / R</b> to edit a tree.</li>'+
+ '<li>Sample A starts with a rank 30 loan, 20 class points and all 20 pets at bond 12. Choose <b>'+k.hero+'</b> and <b>'+k.role+'</b>. Set the target layout. Use <b>Y / R</b> to edit a tree.</li>'+
  '<li>Train <b>'+k.first+'</b> on '+k.lane+'. Apply with <b>Start / F</b>. Use <b>A / Enter</b> at the desk to begin. Your first action starts a 15-second sample.</li>'+
  '<li>Cast <b>'+k.clips[0].title+'</b> with <b>LT + Y / 3</b>. Release LT. Try <b>'+k.clips[1].title+'</b> with <b>'+chord(k)+'</b>.</li>'+
  '<li>Return to the desk with <b>D-pad right / M</b>. Switch samples with <b>X</b>. In B pick the same loan, operator and layout. Change just one branch and compare damage per second.</li></ol>'+
@@ -518,13 +529,17 @@ function lesson(i,k){
  '<li>Select Reflex with up or down. Choose <b>14 metres</b> with left or right. Step through weapon families with <b>LB / RB</b> or <b>Q / E</b>. Click <b>L3 / V</b> to advance one variant.</li>'+
  '<li>Release the trigger. Choose <b>Start fresh</b> with <b>A / Enter</b>. Your first shot starts the drill. Hit each plate before its amber signal ends. Green confirms the hit.</li>'+
  '<li>Return to the desk with <b>D-pad right / M</b> and select <b>Replay kit</b> for the same sequence. Change one variable, such as zoom, and compare your accuracy.</li></ol>'+
- '<p>To bring a real loadout, start from <b>Train my operator</b> with <b>Y / R</b> on the three-mode home screen. Pick an occupied slot. Your original equipment stays there.</p>';
+ '<p>To bring a real loadout, start from <b>Train my operator</b> with <b>Y / R</b> on the home screen. Pick an occupied slot. Your original equipment stays there.</p>';
  }
 }
 const modes=[kits.map(k=>k.hero.toLowerCase()),['1','2','3','4'],drills.map(d=>d[0])];
 const cursor=[0,0,0],films=kits.map(()=>0),groups=[0,5];
 let section=-1,offer=0,seals=0,padOn=false,showPad=false;
-const chosen=()=>kits[cursor[0]];
+const partners=kits.map(()=>0);
+const chosen=()=>{
+ const k=kits[cursor[0]];
+ return partners[cursor[0]]?{...k,...k.shore}:k;
+};
 const chord=k=>'Hold Y + '+['LB','X','RB'][k.slot]+' / '+(4+k.slot);
 const press=(id,n)=>buttons(id).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===n)));
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -533,7 +548,7 @@ let film=video,clip=null,epoch=0,pending=null,expected='',intent=false,failed=fa
 // Share a single renderer between the 20 newer previews. Only the selected
 // action has a clock. A late compile must never restart a previous action.
 const live=(()=>{
- const data=catalogue,roles=Array(96).fill(true);
+ const data=catalogue,roles=Array(data.studio.size*data.studio.sheets.length).fill(true);
  %%RENDERER%%
  let ctx=null,time=0,frame=-1,slow=0,previous=0,request=0;
  function paint(){
@@ -683,6 +698,26 @@ function playClip(i){
  syncLocation();
  if(motion.matches||document.hidden)find();else playFilm();
 }
+function displayPartner(){
+ const i=cursor[0],base=kits[i],k=chosen();
+ buttons('partners').forEach((button,index)=>button.textContent=index?base.shore.pet:base.pet);
+ press('partners',partners[i]);
+ document.querySelectorAll('[data-put="pet"]').forEach(el=>el.textContent=k.pet);
+ text('activeKit',k.hero+' / '+k.role+' + '+k.pet);
+ text('species',k.species+' / '+k.branch+' tree');text('assist',k.assist);
+ $('partnerLink').hidden=!k.link;text('partnerLink',k.link||'');
+}
+function pickPartner(index){
+ if(section!==0)return;
+ partners[cursor[0]]=index;
+ displayPartner();
+}
+function swapPartner(){
+ if(section!==0)return;
+ pickPartner(1-partners[cursor[0]]);
+ const box=$('partnerPanel').getBoundingClientRect();
+ if(box.top<48||box.bottom>innerHeight)$('partnerPanel').scrollIntoView({block:'center'});
+}
 function loadout(){
  const k=chosen();
  document.documentElement.style.setProperty('--accent',k.color);
@@ -692,10 +727,10 @@ function loadout(){
   type.textContent=k.clips[i].kind;name.textContent=k.clips[i].title;b.replaceChildren(type,name);
  });
  document.querySelectorAll('[data-put]').forEach(el=>el.textContent=fields[el.dataset.put]);
- text('activeKit',k.hero+' / '+k.role+' + '+k.pet);text('headline',k.headline);text('aim',k.aim);
+ displayPartner();text('headline',k.headline);text('aim',k.aim);
  text('reaction',k.reaction+' ('+k.bonus+')');
  text('combo',k.finish+' · six seconds per step');text('rotation',k.play);
- text('skillName',k.role+' · '+k.lane);text('follow',k.follow);text('species',k.species+' / '+k.branch+' tree');text('assist',k.assist);
+ text('skillName',k.role+' · '+k.lane);text('follow',k.follow);
  playClip(films[cursor[0]]);
 }
 function calculate(){
@@ -727,6 +762,7 @@ function shortcuts(){
  text('pageKey',showPad?'View':'T');
  text('groupKey',showPad?'Y':'G');
  text('plannerKey',showPad?'LB':'L');
+ text('petKey',showPad?'L3':'P');
  $('videoKeys').innerHTML=key('Clip','Q E','LT RT')+key('Play / pause','Space','A')+key('Replay','R','X')+key('Find effect','V','RB');
  $('rewardKeys').innerHTML=key('Contract','Space','A')+key('Seals','Q E','LT RT')+key('Reset','R','X');
  text('support',showPad?'Controller active. Use left or right to browse, Y to switch groups, up or down to scroll, View to change pages and B to return to the top.':
@@ -819,6 +855,7 @@ function back(){
 }
 buttons('groups').forEach((b,i)=>b.onclick=()=>select(0,groups[i]));
 buttons('clipChoices').forEach((b,i)=>b.onclick=()=>playClip(i));
+buttons('partners').forEach((b,i)=>b.onclick=()=>pickPartner(i));
 buttons('offers').forEach((b,i)=>b.onclick=()=>{offer=i;calculate()});
 buttons('seals').forEach((b,i)=>b.onclick=()=>{seals=i;calculate()});
 $('prev').onclick=()=>pick(-1);$('next').onclick=()=>pick(1);
@@ -839,7 +876,7 @@ window.addEventListener('hashchange',locationChange);
 window.addEventListener('resize',centre);
 motion.addEventListener('change',event=>{if(event.matches&&section===0)find()});
 const commands={arrowleft:()=>pick(-1),arrowright:()=>pick(1),q:()=>itemBy(-1),e:()=>itemBy(1),' ':activate,
- r:reset,v:()=>{if(section===0)find()},g:switchGroup,l:openPlanner,t:()=>pageBy(1),escape:back};
+ r:reset,p:swapPartner,v:()=>{if(section===0)find()},g:switchGroup,l:openPlanner,t:()=>pageBy(1),escape:back};
 let pointerFocus=null;
 document.addEventListener('pointerdown',e=>{pointerFocus=e.target.closest('button,a')});
 window.addEventListener('keydown',e=>{
@@ -881,6 +918,7 @@ function controls(now){
  if(down(8))pageBy(1);
  else if(down(1))back();
  else if(down(3))switchGroup();
+ else if(down(10)&&section===0)swapPartner();
  else if(down(14)!==down(15))pick(down(15)?1:-1);
  else if(down(6)!==down(7))itemBy(down(7)?1:-1);
  else if(down(0))activate();

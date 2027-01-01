@@ -100,7 +100,19 @@ inline constexpr FDesign Tracks[Forms]={
     {"Clampdown","Hold a single foe in the jaws.","Pin ordinary foes for 1.42 s. Cut reload by 1.3 s.",EPattern::Focus,103,32,0,1,1.36f,.91f,4.9f},
     {"Pressure vault","Bite a group around a single point.","After 0.72 s the jaws crush anyone still inside.",EPattern::Quake,87,42,207,3,1.02f,.93f,6.1f},
     {"Compass needle","Run a very narrow lane through the front rank.","At 3 m or beyond, prime gunfire +31% for 5 s.",EPattern::Line,404,0,63,3,1.29f,.82f,5.5f},
-    {"Cardinal cut","Flick the point through a short formation.","Two timed cuts cross at right angles at the hit.",EPattern::Fan,76,41,0,3,1.05f,.85f,5.9f}
+    {"Cardinal cut","Flick the point through a short formation.","Two timed cuts cross at right angles at the hit.",EPattern::Fan,76,41,0,3,1.05f,.85f,5.9f},
+    {"Compression","Drive the piston straight into a single target.","Pin for 1.25 s. A close hit shields 14%.",EPattern::Focus,47,33,0,1,1.33f,.88f,5.3f},
+    {"Pile line","Send a shock down a narrow line.","Another wave stuns up to three ordinary foes.",EPattern::Line,237,0,78,3,1.09f,.96f,6.f},
+    {"Wide furrow","Scour the entire front rank.","Hit both sides to cut hero recovery by 2.6 s.",EPattern::Fan,94,88,0,5,1.17f,.95f,5.7f},
+    {"Drag net","Aim two forks into the far rank.","Three returning lines soak enemies in their wake.",EPattern::Fork,221,23,0,4,1.08f,.98f,6.4f},
+    {"Cliff catch","Snag an enemy in the distance.","At 3 m or more, gain 26% damage and ready dodge.",EPattern::Focus,187,21,0,1,1.38f,.79f,5.2f},
+    {"Snag line","Slash outward through the lead group.","A second arc swerves back, staggering on contact.",EPattern::Fan,133,55,0,3,1.13f,.89f,5.8f},
+    {"High tide","Circle the pack with a rising strike.","Each extra foe cut restores 3 mana.",EPattern::Circle,82,93,0,5,1.12f,.96f,5.6f},
+    {"Eclipse","Jump between nearby enemies.","Two moons orbit the first hit and charge foes.",EPattern::Chain,137,45,259,4,1.04f,1.f,6.6f},
+    {"Skate cut","Fan blades across the forward arc.","Gain 19 crit points and 1.6 s of Haste.",EPattern::Fan,102,73,0,4,1.23f,.92f,5.f},
+    {"Skipping teeth","Rake twin paths from a crouched wind-up.","Three more blades skip ahead in a spreading fan.",EPattern::Fork,109,19,0,3,1.12f,.94f,5.9f},
+    {"Reed bed","Cut a broad crescent through the front rank.","Gain 21% damage above 75% health. Heal 6% on a kill.",EPattern::Fan,89,81,0,5,1.14f,.96f,5.9f},
+    {"Red moon","Split the ground beneath your target.","Two crescents sweep back, chilling on the return.",EPattern::Quake,125,45,234,4,1.08f,.99f,6.4f}
 };
 inline constexpr const FDesign& Design(int Id){return Tracks[Form(Id)?Id:0];}
 
@@ -120,7 +132,7 @@ struct FStroke
     constexpr float Length()const
     {
         if(!Live())return 1.f;
-        const float Pace=!Path(0)?1.f:Family()==EdgeLaw::Fist?.84f:Family()==EdgeLaw::Tonfa?.86f:1.f;
+        const float Pace=!Path(0)?1.f:Family()==EdgeLaw::Fist?.84f:Family()==EdgeLaw::Tonfa?.86f:Family()==EdgeLaw::Rotor?.88f:1.f;
         return Move().Wind*Pace*(Counter()?.84f:1.f);
     }
     constexpr float Lockout()const
@@ -132,7 +144,7 @@ struct FStroke
     {
         int N=Move().Targets;
         if(Path(0)&&(Family()==EdgeLaw::Baton||Family()==EdgeLaw::Lash||
-                      Family()==EdgeLaw::Auger||Family()==EdgeLaw::Coral||Family()==EdgeLaw::Chime))++N;
+                      Family()==EdgeLaw::Auger||Family()==EdgeLaw::Coral||Family()==EdgeLaw::Chime||Family()==EdgeLaw::Harrow))++N;
         if(Path(1)&&Family()==EdgeLaw::Fist)++N;
         if(Option(Apex,0))++N;
         return N<7?N:7;
@@ -141,13 +153,14 @@ struct FStroke
     {
         if(!Path(0))return Move().Reach;
         return Move().Reach+(Family()==EdgeLaw::Spear?145:Family()==EdgeLaw::Axe?75:Family()==EdgeLaw::Dawnwheel?105:
-                             Family()==EdgeLaw::Gale?85:Family()==EdgeLaw::Trident?112:Family()==EdgeLaw::Vise?67:0);
+                             Family()==EdgeLaw::Gale?85:Family()==EdgeLaw::Trident?112:Family()==EdgeLaw::Vise?67:
+                             Family()==EdgeLaw::Gaff?128:Family()==EdgeLaw::Orrery?79:0);
     }
     constexpr int CritBonus()const
     {
-        const int Shared=Mode()==1?32:Mode()==42?27:0;
+        const int Shared=Mode()==1?32:Mode()==42?27:Mode()==56?19:0;
         const int Pick=Path(0)?(Family()==EdgeLaw::Cutlass?19:Family()==EdgeLaw::Shears?16:
-                               Family()==EdgeLaw::Starpick?15:0):Path(1)&&Family()==EdgeLaw::Claw?14:0;
+                               Family()==EdgeLaw::Starpick?15:Family()==EdgeLaw::Shunt?18:0):Path(1)&&Family()==EdgeLaw::Claw?14:0;
         return Shared+Pick;
     }
     constexpr float FloorStagger()const
@@ -161,6 +174,7 @@ struct FStroke
         if(Mode()==23)return 1.17f;
         if(Mode()==30)return 1.12f;
         if(Mode()==44)return 1.42f;
+        if(Mode()==48)return 1.25f;
         if(Family()==EdgeLaw::Claw&&Path(0))return .96f;
         return Counter()?.57f:0.f;
     }
@@ -180,6 +194,9 @@ struct FStroke
         if(Mode()==26&&HP<Maximum*.5f)K*=Boss?1.08f:1.32f;
         if(Mode()==28&&Protected)K*=1.34f;
         if(Mode()==38&&Range<170.)K*=1.28f;
+        if(Mode()==52&&Range>=300.)K*=1.26f;
+        if(Mode()==58&&HP>Maximum*.75f)K*=1.21f;
+        if(Family()==EdgeLaw::Reaper&&Path(0)&&Count>=2)K*=1.24f;
         if(Family()==EdgeLaw::Flail&&Path(0)&&Count>0)K*=1.17f;
         if(Family()==EdgeLaw::Foil&&Path(0)&&Range>=300.)K*=1.2f;
         if(Family()==EdgeLaw::Spear&&Path(1)&&Range>=300.)K*=1.2f;
@@ -313,5 +330,5 @@ struct FClock
         return true;
     }
 };
-static_assert(EdgeLaw::Families==24&&Forms==48&&Rows<8&&Opens[Apex]<=EdgeLaw::LastRank);
+static_assert(EdgeLaw::Families==30&&Forms==60&&Rows<8&&Opens[Apex]<=EdgeLaw::LastRank);
 }

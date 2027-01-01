@@ -33,6 +33,7 @@ struct FFieldSuit
  bool Active()const{return Root.IsValid();}
 #if !UE_BUILD_SHIPPING
  bool Inspect(int32 Slot,int32 Cut)const;
+ bool InspectOperator(int32 Pilot)const;
  bool InspectMantle(int32 Id,int32 N)const{return Current.Mantle==Id&&Trim.Inspect(Id,N);}
  bool ClothProbe(int32& Frames,float& Swing,bool& Lit)const;
  bool InspectLoupe(int32 Slot,FTransform& Model,FTransform& Slide)const;

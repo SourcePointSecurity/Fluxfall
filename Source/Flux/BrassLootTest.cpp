@@ -17,7 +17,7 @@ bool FFluxBrassArsenal::RunTest(const FString&)
  P->GunXP[335]=94000;P->Rolls[335].Favorite=true;P->Rolls[335].TemperHits=360;P->Rolls[335].Refract=true;
  P->WeaponRanks.SetNum(336*15);P->Rolls.SetNum(336);P->GunXP.SetNum(336);P->Skins.SetNum(336);
  P->Normalize();
- if(!TestTrue(TEXT("Vanguard inventory preserved"),P->GunCount()==1120&&P->WeaponRanks.Num()==16800&&P->Rolls.Num()==1120&&
+ if(!TestTrue(TEXT("Vanguard inventory preserved"),P->GunCount()==1400&&P->WeaponRanks.Num()==21000&&P->Rolls.Num()==1400&&
   P->Equipped==335&&P->GunXP[335]==94000&&P->Roll(335).Favorite&&P->Roll(335).Refract&&P->FocusGun==335&&
   P->FocusProgress==2&&P->Owned.Num()==336&&!P->BrassBank&&!P->BrassPaid))return false;
  const TCHAR* Art[]={TEXT("bobbin"),TEXT("ratchet"),TEXT("accord"),TEXT("shrike")};

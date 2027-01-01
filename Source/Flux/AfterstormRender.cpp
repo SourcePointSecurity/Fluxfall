@@ -129,7 +129,7 @@ FVector FAfterstormRig::Tip(const AField& F)const
  const int M=F.P->Gun().Model;
  if(!Highwater::SharedRig(M)||!F.Weapon)return F.Eye->GetComponentLocation();
  const float End=AfterstormFrame::Barrel[Highwater::Socket(M)-AfterstormBook::Mainspring];
- return F.Weapon->GetComponentTransform().TransformPosition({End,0,2.5});
+ return F.Outlands.FlashSocket(F,F.Weapon->GetComponentTransform().TransformPosition({End,0,2.5}));
 }
 void FAfterstormRig::Shot(AField& F,float Delay,bool Bonus,bool Show)
 {

@@ -122,5 +122,5 @@ def solve():
     text='\n'.join(output)+'\n'
     if '--export' in sys.argv:target.write_bytes(text.encode('ascii'))
     assert text==target.read_text()
-    print('PASS',len(w.N),'models x 5 fitted stations, 5360 parts and 17-sample movement sweeps')
+    print('PASS',len(w.N),'models x 5 fitted stations, 6720 parts and 17-sample movement sweeps')
 if __name__=='__main__':solve()

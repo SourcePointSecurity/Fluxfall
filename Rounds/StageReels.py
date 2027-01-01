@@ -13,7 +13,7 @@ ROOT=Path(__file__).resolve().parents[1]
 DEST=ROOT/'Content'/'Reels'
 # Legacy class films are stored on disk. The extended classes are rendered at run time
 # from the current profile by the class preview renderer and validated by Classes96.
-LAYOUT={'power':23,'path':69,'skill':414,'pilot':48,'spell':8,'pet':10,'gun':134,'edge':24,'foe':5,'warden':54,'form':138,'echo':345}
+LAYOUT={'power':23,'path':69,'skill':414,'pilot':60,'spell':8,'pet':20,'gun':168,'edge':30,'foe':15,'warden':72,'form':138,'echo':345}
 def expected(k):
     return [k+str(i).zfill(3 if k in ('skill','form','echo') else 2) for i in range(LAYOUT[k])]
 def check(p,thorough=False):

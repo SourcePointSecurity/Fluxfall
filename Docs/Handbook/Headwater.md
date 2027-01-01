@@ -1,6 +1,6 @@
 # Headwater | Reservoirs, armor and the armory
 
-The [district atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas) covers 350 layouts. Ten new waterworks have two playable elevations. Look for a broad ramp and follow its markings toward the upper deck. Leaving an inlet alone never blocks the next sector.
+The [district atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas) covers 450 layouts. Ten waterworks have two playable elevations. Look for a broad ramp and follow its markings toward the upper deck. Leaving an inlet alone never blocks the next sector.
 
 ## Twin valves
 

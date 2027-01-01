@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; media-src 'self' file:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Fluxfall • Field manual</title>
 <link rel="icon" href="%%ICON%%">
 <style>
@@ -51,6 +51,8 @@ kbd{display:inline-block;border-radius:4px;border:1px solid #38586e;border-botto
 .lead .kicker{display:flex;gap:10px;align-items:center}
 .lead .kicker::before{content:"";width:34px;height:2px;background:var(--wave)}
 .btns{gap:12px;flex-wrap:wrap}
+.lead .more{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px;margin-top:8px}
+.lead .more a{display:flex;align-items:center;min-height:36px}
 .link{text-decoration:none;min-height:47px;gap:24px;justify-content:space-between;font-weight:700;line-height:1.3;padding:0 20px;background:var(--wave);color:#05252b;border-radius:4px}
 .link:hover{background:#9bfff7}
 .link::after{content:"→";font-size:1.35em}
@@ -96,6 +98,65 @@ kbd{display:inline-block;border-radius:4px;border:1px solid #38586e;border-botto
 .flow .tag{margin-bottom:11px}
 .flow section{display:flex;flex-direction:column}
 .flow section .extra{margin-top:auto;align-self:flex-start;padding:18px 0 3px;color:var(--wave);font-size:16px;font-weight:700}
+#journeys{margin-top:28px;scroll-margin-top:calc(var(--fixed) + 14px)}
+#journeys .spread{gap:12px;margin-bottom:13px}
+#journeys .choice button{min-height:44px}
+#journeys :is(button,a,[role=tabpanel]){scroll-margin-top:calc(var(--fixed) + 12px)}
+#modeTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#modeTabs button{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1vw,14px);text-align:left;line-height:1.25;min-height:68px;padding:9px;background:#0d2030;border:1px solid var(--border);border-radius:4px 4px 0 0;font-size:16px;font-weight:650}
+#modeTabs svg{width:27px;height:27px;flex:none;color:var(--wave);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#modeTabs small{display:block;font-size:14px;color:var(--dull);font-weight:400;margin-top:3px}
+#modeTabs button:hover{border-color:var(--wave)}
+#modeTabs button[aria-selected=true]{background:#123c42;border-color:#317774;box-shadow:inset 0 -3px var(--wave);color:var(--wave)}
+#modeTabs button[aria-selected=true] small{color:var(--ink)}
+#modeTabs button:focus-visible{position:relative;z-index:1;outline-offset:1px}
+.firstGoal{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,32%);gap:clamp(16px,2.7vw,38px);align-items:center;padding:clamp(18px,2.1vw,29px);border:1px solid var(--border);background:linear-gradient(113deg,#112a3d,#0c1d2d);border-radius:0 0 5px 5px}
+.firstGoal h4{font-size:clamp(21px,1.9vw,27px)}
+.firstGoal ol{margin:14px 0 6px;padding-left:1.55em;color:#d2e3ef}
+.firstGoal li{padding-left:5px;margin-top:8px}
+.firstGoal li::marker{font:bold 15px var(--mono);color:var(--gold)}
+.firstGoal kbd{padding:2px 6px;font-size:14px;vertical-align:1px}
+.firstGoal .btns{gap:0 23px}
+.firstGoal a{display:inline-flex;min-height:44px;align-items:center;font-weight:650;font-size:15px}
+.routePhoto{display:grid;position:relative;overflow:hidden;border-radius:4px;border:1px solid #3d566d;background:#081928;align-self:center}
+.routePhoto:hover{border-color:var(--wave)}
+.routePhoto img{width:100%;aspect-ratio:16/9;object-fit:contain;display:block}
+.routePhoto span{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:9px 13px;background:#04121eef;color:var(--ink);font-size:14px;line-height:1.3;font-weight:600}
+.routePhoto span::after{content:'⤢';font:21px/1 var(--type);color:var(--wave)}
+@media(max-width:1010px){
+ #modeTabs button{text-align:center}
+ #modeTabs svg{display:none}
+}
+@media(max-width:820px){
+ #modeTabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #modeTabs button{grid-column:span 2;min-height:58px;padding:7px}
+ #modeTabs button:nth-last-child(-n+2){grid-column:span 3}
+ .firstGoal{grid-template-columns:minmax(0,1fr);gap:8px}
+ .routePhoto{display:flex;align-items:center;text-align:left}
+ .routePhoto img{width:88px}
+ .routePhoto span{position:static;flex:1;background:none}
+}
+@media(max-width:560px){
+ #modeTabs button{font-size:14px;min-height:52px}
+ #modeTabs small{font-size:13px}
+ .firstGoal{padding:15px;font-size:15px}
+ .firstGoal kbd{font-size:13px}
+ .firstGoal .btns{gap:0 16px}
+ .firstGoal ol{padding-left:1.3em}
+ .routePhoto span{padding-inline:9px}
+}
+@media(max-width:390px){
+ .lead .more{gap:0 12px;font-size:14px}
+ #modeTabs small{font-size:12px}
+}
+@media(max-width:365px){
+ .lead .btns .link{padding-inline:10px;gap:9px;font-size:15px}
+ #modeTabs button{padding-inline:3px}
+}
+@media(forced-colors:active){
+ #modeTabs button[aria-selected=true]{border-bottom:4px solid Highlight}
+}
+@media print{#modeTabs,.routePhoto{display:none}.firstGoal{display:block;break-inside:avoid}}
 .fieldKit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 22px}
 .fieldKit a{display:grid;place-items:center;text-align:center;min-height:48px;background:#123041;border:1px solid #306170;border-radius:5px;text-decoration:none;color:var(--wave);font-size:16px;font-weight:650;padding:10px 8px}
 .fieldKit a:hover,.fieldKit a:focus-visible{color:#061b28;background:var(--wave)}
@@ -144,6 +205,33 @@ figure button:hover img{border-color:var(--wave)}
 .bio .power{color:var(--gold);font-weight:700;font-size:22px}
 .bio .intro{font-size:17px}
 .bio .link{margin-top:12px}
+#pilotJump{font-weight:600;min-height:40px;color:var(--wave);text-align:left}
+#pilotJump:hover{text-decoration:underline}
+.portrait{min-width:0;align-self:center;width:100%}
+#pilotFilm{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#040c13}
+#pilotFilm:focus-visible{outline-offset:-4px}
+#pilotError{color:#ffcb87}
+.bio .pilotLinks{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bio .pilotLinks .link{margin:0;gap:9px}
+.pilotLinks #pilotPlay::after{content:none}
+#pilotBuilds{margin:28px 0 22px;padding:24px clamp(14px,2.5vw,32px);border:1px solid var(--border);background:linear-gradient(124deg,#12283a,#0b1928);scroll-margin-top:calc(var(--fixed) + 18px)}
+#pilotBuilds .pilotHead{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between;align-items:center}
+#pilotBuilds h2{font-size:clamp(23px,2vw,30px)}
+#pilotBuilds label{display:flex;align-items:center;gap:12px;max-width:100%;flex-wrap:wrap;color:var(--dull)}
+#pilotMode{max-width:100%;width:220px;min-height:44px;background:var(--shade);border:1px solid #446477;border-radius:4px;cursor:pointer;padding:5px 11px;color:var(--ink)}
+#pilotRuns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(355px,100%),1fr));gap:15px;margin:18px 0 14px}
+.pilotBuild{min-width:0;display:flex;flex-direction:column;gap:10px;padding:18px;background:#091724;border:1px solid var(--border);border-top:2px solid var(--wave);border-radius:4px}
+.pilotBuild:nth-child(2){border-top-color:var(--gold)}
+.pilotBuild h3{font-size:23px}
+.pilotBuild .tag{color:var(--dull)}
+.pilotBuild .pilotRoute,.pilotBuild .pilotKeys{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.pilotBuild .pilotKeys a{display:inline-flex;align-items:center;min-height:40px;font-weight:650;text-decoration-thickness:1px}
+.pilotBuild kbd{padding:5px 7px;display:inline-block;white-space:nowrap;background:#122d3c;border:1px solid #36516b;border-radius:3px;color:var(--ink)}
+.pilotBuild .pilotScore{margin-top:auto;padding:14px 0 5px;font-size:15px;font-weight:500;color:#c7d8e8}
+.pilotBuild .pilotTrip{display:flex;align-items:center;min-height:42px;border-top:1px solid var(--border);padding-top:9px;width:100%;font-weight:600}
+#pilotBuilds .pilotNote{color:var(--dull);font-size:15px;max-width:88ch}
+@media(max-width:510px){#pilotBuilds .pilotHead label,#pilotMode{width:100%}.pilotBuild{padding:14px}.bio .pilotLinks .link{padding:11px 13px}}
+@media(forced-colors:active){.pilotBuild,#pilotBuilds,#pilotPlay{border:1px solid ButtonText}}
 .roster{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin-top:10px}
 .roster button{padding:10px 5px;border:1px solid var(--border);border-radius:3px;color:var(--dull);font-weight:600}
 .roster button:hover,.roster button[aria-pressed=true]{color:var(--wave);background:#143237;border-color:var(--wave)}
@@ -235,7 +323,8 @@ footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
      <div class="kicker">Field guide &nbsp; / &nbsp; 01</div>
      <h1>Your first deployment</h1>
      <p>Take back the city one sector at a time. Pair gunfire with spells and keep every weapon you find, even after a defeat.</p>
-     <div class="btns"><a class="link" href="#controls">See controls</a><a class="link alt" href="#roster">Meet the crew</a><a href="#expedition">Plan a keep</a><a href="%%NOTES%%">What’s new in %%VERSION%%</a></div>
+     <div class="btns"><a class="link" href="#controls">See controls</a><a class="link alt" href="#journeys">Compare modes</a></div>
+     <div class="more"><a href="#roster">Meet the crew</a><a href="#expedition">Plan a keep</a><a href="%%NOTES%%">What’s new in %%VERSION%%</a></div>
     </div>
    </div>
   </section>
@@ -244,9 +333,90 @@ footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
     <div class="spread"><h2>From the title to your first drop</h2><a href="#read/README">Full quick start →</a></div>
     <div class="flow">
      <section><div class="tag">01 &nbsp; Set up</div><h3>Open Flux.exe</h3><p>Extract the full Windows ZIP to a fresh folder. Keep <strong>Engine</strong> and <strong>Flux</strong> beside the launcher. Use Windows x64 with DirectX 12 and Shader Model 6.</p><a class="extra" href="%%TOOLS%%Checkpoint.html">Back up your slots ↗</a></section>
-     <section><div class="tag">02 &nbsp; Deploy</div><h3>Choose a journey</h3><p>At the title choose <a href="#read/Outrider">Campaign, PvE Expedition or Swarm</a>. Confirm with <strong data-pad="A" data-key="Enter">A</strong> and pick a slot. Try <a href="#roster/vega">Vega</a> for sustained fire or <a href="#roster/moss">Moss</a> for protection. Press <strong data-pad="A" data-key="Space">A</strong> to deploy. Want to practice first? Press <strong data-pad="X" data-key="T">X</strong> for the Proofroom.</p><a class="extra" href="%%TOOLS%%FirstSector.html">Compare starting builds ↗</a></section>
-     <section><div class="tag">03 &nbsp; Upgrade</div><h3>Keep your first find</h3><p>Clear the horde and the boss. Loot goes straight to your armory. Open it with <strong data-pad="Menu" data-key="Tab">Menu</strong>. Choose a weapon and press <strong data-pad="A" data-key="Enter">A</strong> to equip it.</p><a class="extra" href="%%JUMPS%%">Watch two jump lessons ↗</a></section>
+     <section><div class="tag">02 &nbsp; Deploy</div><h3>Choose a journey</h3><p>Use <strong data-bind="Select mode, then slot"></strong> to pick a <a href="#read/Outrider">mode</a>, then a slot. Try <a href="#roster/vega">Vega</a> for sustained fire or <a href="#roster/moss">Moss</a> for protection. Press <strong data-bind="Deploy or resume"></strong> to deploy. To practice first, press <strong data-bind="Practice Range at mode select"></strong> at mode select.</p><a class="extra" href="%%TOOLS%%FirstSector.html">Compare starting builds ↗</a></section>
+     <section><div class="tag">03 &nbsp; Upgrade</div><h3>Keep your first find</h3><p>New weapons go straight to your armory. Open it with <strong data-bind="Armory"></strong>. Choose a weapon and press <strong data-pad="A" data-key="Enter">A</strong> to equip it. Every journey has ten slots with separate gear and progress.</p><a class="extra" href="%%JUMPS%%">Watch two jump lessons ↗</a></section>
     </div>
+    <section id="journeys" aria-labelledby="modeTitle">
+     <div class="spread">
+      <h3 id="modeTitle">Choose your first goal</h3>
+      <div class="choice" role="group" aria-label="Show controls throughout the guide">
+       <button type="button" id="modePad" aria-pressed="true">Controller</button>
+       <button type="button" id="modeKeys" aria-pressed="false">Keyboard</button>
+      </div>
+     </div>
+     <div role="tablist" id="modeTabs" aria-label="Preview a journey">
+      <button type="button" role="tab" id="mode-campaign" aria-controls="goal-campaign" aria-selected="true">
+       <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 23V5l15-2 4 8-14 2-5-8M5 17h9m-9 6h5"/></svg>
+       <span>Campaign<small>Gear up</small></span>
+      </button>
+      <button type="button" role="tab" id="mode-expedition" aria-controls="goal-expedition" aria-selected="false" tabindex="-1">
+       <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 24V5h4v4h4V5h4v4h4V5h4v19H4Zm7 0v-6l3-3 3 3v6"/></svg>
+       <span>PvE Expedition<small>Pick a reward</small></span>
+      </button>
+      <button type="button" role="tab" id="mode-swarm" aria-controls="goal-swarm" aria-selected="false" tabindex="-1">
+       <svg viewBox="0 0 28 28" aria-hidden="true"><path d="m3 5 11 6 11-6M3 11l11 6 11-6M3 17l11 6 11-6"/></svg>
+       <span>Endless Swarm<small>Survive waves</small></span>
+      </button>
+      <button type="button" role="tab" id="mode-lifeline" aria-controls="goal-lifeline" aria-selected="false" tabindex="-1">
+       <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M11 3h6v6h6v6h-6v6h-6v-6H5V9h6ZM3 21l11 5 11-5"/></svg>
+       <span>Lifeline<small>Lead a squad</small></span>
+      </button>
+      <button type="button" role="tab" id="mode-outlands" aria-controls="goal-outlands" aria-selected="false" tabindex="-1">
+       <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><path d="m19 8-3 8-8 4 4-8Z"/></svg>
+       <span>Outlands<small>Explore the city</small></span>
+      </button>
+     </div>
+     <section class="firstGoal" id="goal-campaign" role="tabpanel" tabindex="0" aria-labelledby="mode-campaign" data-shot="Choose an operator">
+      <div><h4>Clear the first wave with Vega</h4>
+       <ol>
+        <li>Use <kbd data-bind="Choose an operator"></kbd> to find Vega. Press <kbd data-bind="Deploy or resume"></kbd> to deploy.</li>
+        <li>Hold <kbd data-bind="Aim"></kbd> to aim. Fire with <kbd data-bind="Fire"></kbd> until your magazine runs low.</li>
+        <li>Tap <kbd data-bind="Operator power"></kbd> for Quickdraw. It refills the magazine and speeds up your next burst.</li>
+       </ol>
+       <div class="btns"><a href="#read/Launch/start-with-a-short-run">Sector guide →</a><a href="%%TOOLS%%Crew.html">Plan a build ↗</a></div>
+      </div>
+     </section>
+     <section class="firstGoal" id="goal-expedition" role="tabpanel" tabindex="0" aria-labelledby="mode-expedition" data-shot="Expedition contracts" hidden>
+      <div><h4>Earn a weapon at the first Keep</h4>
+       <ol>
+        <li>After deploying, choose the left contract, <strong>Discovery</strong>. Sign with <kbd data-pad="A" data-key="Enter">A</kbd>.</li>
+        <li>Release aim and press <kbd data-bind="Map"></kbd> for the map. Check each district’s optional goal before the fight.</li>
+        <li>Clear three districts. In sector four, check the map for a guard break and defeat the Warden to claim your reward.</li>
+       </ol>
+       <div class="btns"><a href="#read/Outrider/pve-expedition">Contract guide →</a><a href="%%PLAYBOOK%%">Plan a Keep ↗</a></div>
+      </div>
+     </section>
+     <section class="firstGoal" id="goal-swarm" role="tabpanel" tabindex="0" aria-labelledby="mode-swarm" data-shot="Tock in the field" hidden>
+      <div><h4>Reach the first supply break</h4>
+       <ol>
+        <li>Watch for pairs of glowing posts. Fire with <kbd data-bind="Fire"></kbd> as the pack arrives between them.</li>
+        <li>If you get surrounded, release aim and press <kbd data-bind="Nova"></kbd> for Nova. Keep moving as Tock’s lightning jumps between enemies.</li>
+        <li>After three waves, walk into <strong>Field Dressing</strong> for health or <strong>Quick Charge</strong> for mana.</li>
+       </ol>
+       <div class="btns"><a href="#read/Outrider/endless-swarm">Swarm guide →</a><a href="%%TOOLS%%Partners.html">Train a pet ↗</a></div>
+      </div>
+     </section>
+     <section class="firstGoal" id="goal-lifeline" role="tabpanel" tabindex="0" aria-labelledby="mode-lifeline" data-shot="Escort the tender" hidden>
+      <div><h4>Bring a crew home</h4>
+       <ol>
+        <li>Aim at one enemy. Use <kbd data-bind="Ping for everyone and clear personal orders"></kbd> to focus the squad on it. This clears individual orders.</li>
+        <li>Finish both jobs. Lead the tender from <strong>T</strong> to the rescue at <strong>R</strong>. Double back if its tether turns red.</li>
+        <li>Defeat the Warden. Keep the tender with you in the lift at <strong>L</strong> and clear the ring to bank freight.</li>
+       </ol>
+       <div class="btns"><a href="#read/Lifeline">Squad guide →</a><a href="%%TOOLS%%LifelineBriefing.html">Plan a rescue ↗</a></div>
+      </div>
+     </section>
+     <section class="firstGoal" id="goal-outlands" role="tabpanel" tabindex="0" aria-labelledby="mode-outlands" data-shot="Take a low rail" hidden>
+      <div><h4>Secure Compass Dock</h4>
+       <ol>
+        <li>Release aim. Use <kbd data-bind="Map"></kbd> then <kbd data-bind="Switch region and district views"></kbd> to find C3’s lamps. Stand by each until lit.</li>
+        <li>Face a low wall and press <kbd data-bind="Take or leave cover by a wall"></kbd> for cover. Hold <kbd data-bind="Aim"></kbd> to peek. Release both <span data-pad="triggers" data-key="mouse buttons">triggers</span> to duck.</li>
+        <li>Light three lamps, then hold the dock pad until the warning. Defeat two waves and the guardian to unlock Cinder Sound.</li>
+       </ol>
+       <div class="btns"><a href="#read/Outlands/your-first-crossing">Crossing guide →</a><a href="%%TOOLS%%ShoreChart.html">Plot a route ↗</a></div>
+      </div>
+     </section>
+    </section>
    </section>
    <section id="controls" class="band">
     <div class="spread"><div><div class="kicker">Quick reference</div><h2>Controls</h2></div>
@@ -259,6 +429,7 @@ footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
      <span id="commandCount" role="status"></span>
     </div>
     <p id="padHint" role="status"></p>
+    <p class="instructions"><a href="%%DRILLS%%">Practice controller moves ↗</a> Try inverted aim, chain a class action or call in support. The drills run in your browser and leave your game settings alone.</p>
     <div class="slots" id="commands"></div>
     <p class="instructions" id="advice"></p>
     <p class="instructions">Prefer a fixed minimap? Open <strong data-pad="View" data-key="O">View</strong>, then <strong data-pad="X" data-key="R">X</strong> for Audio &amp; display. Press <strong data-pad="R3" data-key="N">R3</strong> for North up or <strong data-pad="L3" data-key="H">L3</strong> for Bold map. Press <strong data-pad="A" data-key="Enter">A</strong> to apply. <a href="%%TOOLS%%Bearings.html">Try both views in 12 minimap drills ↗</a></p>
@@ -286,15 +457,40 @@ footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
    </section>
    <section class="band">
     <div class="spread"><h2>Before your next run</h2><a href="#read/Fieldbook/progress-and-saves">Save and recovery guide →</a></div>
-    <p class="tip"><strong>Updating from an older version?</strong> Close Fluxfall. Back up the entire <code>%LOCALAPPDATA%\Flux\Saved\SaveGames</code> folder before updating. Campaign, PvE Expedition and Endless Swarm each have ten independent slots. Slot 01 continues the original save in each mode. X / Delete opens the delete prompt. A / Enter keeps your slot.</p>
+    <p class="tip"><strong>Updating from an older version?</strong> Close Fluxfall. Back up the entire <code>%LOCALAPPDATA%\Flux\Saved\SaveGames</code> folder before updating. Each mode has ten independent slots. Campaign, PvE Expedition and Endless Swarm keep their original 30. Outlands and Lifeline each start with ten empty slots. X / Delete opens the delete prompt. A / Enter keeps your slot.</p>
     <p class="instructions">To quit from a campaign, open the main armory, press <strong data-pad="View" data-key="Backspace">View</strong> to return to the title, then <strong data-pad="B" data-key="Esc">B</strong> and <strong data-pad="A" data-key="Enter">A</strong> to confirm.</p>
    </section>
   </div>
  </div>
  <div class="wrap" data-view="roster" hidden>
   <div class="section"><div class="kicker">Flight deck &nbsp; / &nbsp; %%OPERATORS%% operators</div><h1>Choose your power</h1><p class="intro">Browse with the bumpers or arrow keys at the title. In combat, trigger your power with D-pad down or Z. Use Crew to change operators between fights.</p></div>
-  <div class="operator"><div class="portrait"><img id="portrait" alt=""></div><div class="bio" aria-live="polite"><span class="cap" id="sector"></span><h2 id="name"></h2><p class="power" id="power"></p><p class="intro" id="adviceHero"></p><a class="link" href="%%TOOLS%%Crew.html">Plan a build</a></div></div>
+  <div class="operator">
+   <div class="portrait">
+    <img id="portrait" alt="">
+    <video id="pilotFilm" hidden controls playsinline muted preload="none" aria-describedby="adviceHero"></video>
+   </div>
+   <div class="bio" aria-live="polite">
+    <span class="cap" id="sector"></span><h2 id="name"></h2><p class="power" id="power"></p><p class="intro" id="adviceHero"></p>
+    <div class="pilotLinks">
+     <button type="button" id="pilotPlay" class="link" aria-controls="pilotFilm" aria-expanded="false">▶ &nbsp; Watch power</button>
+     <a class="link alt" href="%%TOOLS%%Crew.html">Plan a build</a>
+    </div>
+    <p id="pilotError" role="status" hidden>The recording could not play. Keep the CrewMedia folder alongside the crew planner.</p>
+    <button type="button" id="pilotJump" hidden>Compare tested builds ↓</button>
+   </div>
+  </div>
   <div id="crew" role="group" class="roster" aria-label="Browse operators"></div>
+  <section id="pilotBuilds" aria-labelledby="pilotHeadline" hidden>
+    <div class="pilotHead">
+     <div><div class="tag">First missions &nbsp; / &nbsp; Tested builds</div><h2 id="pilotHeadline">Choose a build</h2></div>
+     <label>Journey<select id="pilotMode">
+      <option value="0">Campaign</option><option value="1">PvE Expedition</option><option value="2">Endless Swarm</option>
+      <option value="3">Lifeline</option><option value="4">Outlands</option>
+     </select></label>
+    </div>
+    <div id="pilotRuns" aria-live="polite" aria-atomic="true"></div>
+    <p class="pilotNote">Train the first skill in the path before deploying. Release LT, hold Y and tap the action button. For your signature, release Y, hold LT and tap Y again. Each example starts at level one with simulated controls. The times use the game clock. Your results can differ.</p>
+  </section>
   <p class="instructions">You can switch operators without losing weapon mastery. Each has a personal talent tree. <a href="#read/Paths">Explore advanced paths →</a></p>
  </div>
  <div class="wrap" data-view="manual" hidden>
@@ -317,15 +513,17 @@ footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
    <a href="%%TOOLS%%Arsenal.html"><span class="tag">01 &nbsp; Weapons</span><strong>Arsenal</strong><span>Compare %%WEAPONS%% weapons. Look up firing patterns, level gates and signature effects.</span></a>
    <a href="%%TOOLS%%Crew.html"><span class="tag">02 &nbsp; Operators</span><strong>Crew</strong><span>Compare all %%OPERATORS%% powers and spend a sample talent budget.</span></a>
    <a href="%%TOOLS%%Spellbook.html"><span class="tag">03 &nbsp; Magic</span><strong>Spellbook</strong><span>Pair two schools, inspect the branches and choose your equipment.</span></a>
-   <a href="%%TOOLS%%Atlas.html"><span class="tag">04 &nbsp; Routes</span><strong>District atlas</strong><span>Explore 350 district plans, spot indoor caches and rehearse crossings.</span></a>
+   <a href="%%TOOLS%%Atlas.html"><span class="tag">04 &nbsp; Routes</span><strong>District atlas</strong><span>Explore 450 district plans, spot indoor caches and rehearse crossings.</span></a>
    <a href="%%TOOLS%%Workshop.html"><span class="tag">05 &nbsp; Craft</span><strong>Workshop</strong><span>Preview traits and rewards before you commit your Alloy and Sparks.</span></a>
-   <a href="%%TOOLS%%Partners.html"><span class="tag">06 &nbsp; Pets</span><strong>Field partners</strong><span>Try all ten pets. Plan two finishers and see how medals improve your paired perk.</span></a>
+   <a href="%%TOOLS%%Partners.html"><span class="tag">06 &nbsp; Pets</span><strong>Field partners</strong><span>Try all 20 pets. Plan two finishers and see how medals improve your paired perk.</span></a>
    <a href="%%TOOLS%%Gunsmith.html"><span class="tag">07 &nbsp; Fittings</span><strong>Gunsmith</strong><span>Fit a firearm, rotate it and compare two builds. Bring the design code into your game.</span></a>
-   <a href="%%TOOLS%%Classes.html"><span class="tag">08 &nbsp; Training</span><strong>Class planner</strong><span>Play all three actions, then compare 96 classes, alternate casts and follow-ups.</span></a>
+   <a href="%%TOOLS%%Classes.html"><span class="tag">08 &nbsp; Training</span><strong>Class planner</strong><span>Play all three actions, then compare 120 classes, alternate casts and follow-ups.</span></a>
    <a href="%%TOOLS%%Contacts.html"><span class="tag">09 &nbsp; Enemies</span><strong>Enemy tactics</strong><span>Recognize winged attackers and transforming machines. Pick your moment to interrupt.</span></a>
    <a href="%%TOOLS%%Armorer.html"><span class="tag">10 &nbsp; Armor</span><strong>Armorer</strong><span>Rotate your operator, try on a full suit and compare protection, spell power and handling.</span></a>
-   <a href="%%TOOLS%%EdgeArts.html"><span class="tag">11 &nbsp; Melee</span><strong>Melee trainer</strong><span>Follow a thrown blade, time a counter and compare 48 techniques across 288 weapons.</span></a>
-   <a href="%%TOOLS%%Wardens.html"><span class="tag">12 &nbsp; Bosses</span><strong>Warden drills</strong><span>Read the windup, trace a safe route and practice all 54 fights offline.</span></a>
+   <a href="%%TOOLS%%EdgeArts.html"><span class="tag">11 &nbsp; Melee</span><strong>Melee trainer</strong><span>Follow a thrown blade, time a counter and compare 60 techniques across 360 weapons.</span></a>
+   <a href="%%TOOLS%%Wardens.html"><span class="tag">12 &nbsp; Bosses</span><strong>Warden drills</strong><span>Read the windup, trace a safe route and practice all 72 fights offline.</span></a>
+   <a href="%%TOOLS%%LifelineBriefing.html"><span class="tag">13 &nbsp; Extraction</span><strong>Lifeline briefing</strong><span>Choose your mission and weigh an extra cargo run. Reveal the Warden and its escort when you’re ready.</span></a>
+   <a href="%%TOOLS%%ShoreChart.html"><span class="tag">14 &nbsp; Outlands</span><strong>Shore chart</strong><span>Explore 100 districts on four shores. Compare ferries, dock defenses and training paths.</span></a>
   </div>
  </div>
  <div class="wrap" data-view="gallery" hidden>
@@ -347,7 +545,7 @@ footer{color:var(--dull);font-size:14px;padding:38px 0 45px}
 'use strict';
 const $=id=>document.getElementById(id);
 const all=selector=>[...document.querySelectorAll(selector)];
-const {docs,heroes,controls,gallery,keepRules}=JSON.parse($('data').textContent);
+const {docs,heroes,controls,gallery,keepRules,flightPairs}=JSON.parse($('data').textContent);
 const node=(el,text,cl)=>{const item=document.createElement(el);if(text!==undefined)item.textContent=text;if(cl)item.className=cl;return item};
 const two=i=>String(i).padStart(2,'0');
 const link=(to,title,cl)=>{const a=node('a',title,cl);a.href='#'+to;return a};
@@ -428,9 +626,20 @@ controlQuery.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();stopLookup();
 window.addEventListener('blur',()=>stopLookup());
 window.addEventListener('pagehide',()=>stopLookup());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLookup()});
+// Use the same default controls as the lookup table. Spell out single D-pad
+// arrows here, where there is no key explaining the arrow convention.
+const fieldBindings=new Map(controls.flatMap(([,rows])=>rows.map(([action,pad,key])=>[action,{pad,key}])));
+const directions={'↑':'D-pad up','↓':'D-pad down','←':'D-pad left','→':'D-pad right'};
+for(const target of all('[data-bind]')){
+ const binding=fieldBindings.get(target.dataset.bind);
+ if(!binding)continue;
+ target.dataset.pad=directions[binding.pad]||binding.pad;
+ target.dataset.key=binding.key;
+}
 function input(keys){
  stopLookup();
- $('pad').setAttribute('aria-pressed',String(!keys));$('kb').setAttribute('aria-pressed',String(keys));
+ for(const id of ['pad','modePad'])$(id).setAttribute('aria-pressed',String(!keys));
+ for(const id of ['kb','modeKeys'])$(id).setAttribute('aria-pressed',String(keys));
  all('[data-pad]').forEach(e=>e.textContent=keys?e.dataset.key:e.dataset.pad);
  $('commands').replaceChildren();
  for(const [title,rows] of controls){
@@ -441,9 +650,57 @@ function input(keys){
   }
  }
  filterControls();
- $('advice').textContent=keys?'The two mouse buttons control aiming and shooting. Keys 1 and 2 cast your equipped spells. Press O for controller, sound and display settings.':'Arrows mean D-pad directions. L3 and R3 mean clicking the left and right sticks. Release LT before using Heal or Nova. Press View for settings and controller calibration.';
+ $('advice').textContent=keys?'The two mouse buttons control aiming and shooting. Keys 1 and 2 cast your equipped spells. Press O for controller, sound and display settings.':'Arrows mean D-pad directions. L3 and R3 mean clicking the left and right sticks. Release LT before using Heal, Nova or View. View opens settings and controller calibration. In Lifeline, LT + View controls your squad.';
 }
-$('pad').onclick=()=>input(false);$('kb').onclick=()=>input(true);input(false);
+$('pad').onclick=$('modePad').onclick=()=>input(false);
+$('kb').onclick=$('modeKeys').onclick=()=>input(true);
+input(false);
+
+const modeTabs=all('#modeTabs [role=tab]');
+const goalPanel=tab=>$(tab.getAttribute('aria-controls'));
+const journeyName=tab=>tab.id.slice('mode-'.length);
+function showGoal(name){
+ const selected=modeTabs.find(tab=>journeyName(tab)===name)||modeTabs[0];
+ for(const tab of modeTabs){
+  const current=tab===selected;
+  tab.setAttribute('aria-selected',String(current));tab.tabIndex=current?0:-1;
+  goalPanel(tab).hidden=!current;
+ }
+ const pane=goalPanel(selected);
+ if(!pane.querySelector('.routePhoto')){
+  // Reuse a real capture and the gallery viewer without decoding the
+  // four other journeys or populating the full gallery on the home page.
+  const i=gallery.findIndex(shot=>shot.title===pane.dataset.shot);
+  if(i>=0){
+   const shot=gallery[i],photo=node('button',undefined,'routePhoto'),pic=node('img');
+   photo.type='button';photo.setAttribute('aria-label','Enlarge '+shot.title);
+   photo.setAttribute('aria-haspopup','dialog');photo.setAttribute('aria-controls','lightbox');
+   pic.alt='';pic.loading='lazy';pic.src=shot.frame;
+   photo.append(pic,node('span',shot.title));
+   photo.onclick=()=>{stopLookup();openImage(i)};pane.append(photo);
+  }
+ }
+ return selected;
+}
+for(const [i,tab] of modeTabs.entries()){
+ tab.onclick=()=>{
+  stopLookup();
+  const name=journeyName(tab);
+  showGoal(name);
+  // Remember the goal when coming back from its manual chapter, without
+  // moving the page or making each arrow press another history entry.
+  const route='#journeys/'+name;
+  if(location.hash!==route)history.replaceState(history.state,'',route);
+ };
+ tab.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const n=modeTabs.length;
+  const dest={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
+  if(!Number.isInteger(dest))return;
+  e.preventDefault();modeTabs[dest].focus();modeTabs[dest].click();
+ };
+}
+if(!location.hash.startsWith('#journeys/'))showGoal('campaign');
 function itinerary(){
  const wave=$('runSector').valueAsNumber,level=$('runLevel').valueAsNumber;
  const scored=$('runKind').value==='scored';
@@ -499,14 +756,96 @@ const buttons=heroes.map((h,i)=>{
  };
  $('crew').append(b);return b;
 });
-function choose(n){
+let pilotIndex=0;
+const toolsDir='%%TOOLS%%',pilotFilm=$('pilotFilm');
+function clearPilot(){
+ pilotFilm.onloadedmetadata=null;pilotFilm.onerror=null;
+ if(pilotFilm.hasAttribute('src')){
+  pilotFilm.pause();pilotFilm.removeAttribute('src');pilotFilm.load();
+ }
+ pilotFilm.hidden=true;
+ $('portrait').hidden=false;
+ $('pilotError').hidden=true;
+ $('pilotPlay').textContent='▶  Watch power';
+ $('pilotPlay').setAttribute('aria-expanded','false');
+}
+$('pilotPlay').onclick=()=>{
+ if(!pilotFilm.hidden){clearPilot();return}
+ const current=pilotIndex, hero=heroes[current],file=toolsDir+'CrewMedia/pilot'+two(current)+'.mp4';
+ $('pilotError').hidden=true;
+ const unavailable=()=>{
+  if(pilotIndex!==current||pilotFilm.getAttribute('src')!==file)return;
+  clearPilot();$('pilotError').hidden=false;
+ };
+ pilotFilm.onerror=unavailable;
+ pilotFilm.hidden=false;$('portrait').hidden=true;
+ pilotFilm.setAttribute('aria-label',hero.name+' using '+hero.power);
+ pilotFilm.src=file;
+ $('pilotPlay').textContent='Show portrait';
+ $('pilotPlay').setAttribute('aria-expanded','true');
+ pilotFilm.play().catch(err=>{
+  if(err.name!=='AbortError'&&err.name!=='NotAllowedError')unavailable();
+ });
+};
+function pilotPage(){
+ const rows=flightPairs[pilotIndex];
+ $('pilotJump').hidden=$('pilotBuilds').hidden=!rows;
+ if(!rows)return;
+ const m=Number($('pilotMode').value);
+ const t=$('pilotRuns');t.replaceChildren();
+ $('pilotHeadline').textContent=heroes[pilotIndex].name+' · Starting classes';
+ for(const r of rows.filter(v=>v.mode===m)){
+  const card=node('article',undefined,'pilotBuild');
+  card.dataset.class=r.id;card.dataset.branch=r.branch;
+  const loc=m===3?'Rescue and extraction':m===4?'Compass Dock crossing':r.district;
+  const title=node('h3',r.role);
+  card.append(node('span',loc,'tag'),title);
+  const skill=(caption,keys,text,target,tag)=>{
+   const f=node('div',undefined,'pilotKeys');
+   const a=node('a',text,tag);
+   a.href=toolsDir+'Classes.html#play/'+target;
+   a.setAttribute('aria-label','Watch '+text+' · '+r.role+' '+caption);
+   f.append(node('kbd',keys),a);card.append(f);
+  };
+  skill('path action','Y + '+['LB','X','RB'][r.branch]+' / '+(4+r.branch),r.action,'path'+two(3*r.id+r.branch),'pilotAction');
+  card.append(node('p',r.detail));
+  skill('signature','LT + Y / 3',r.signature,'power'+two(r.id),'pilotSignature');
+  const total=Math.round(r.seconds);
+  const notes=[Math.floor(total/60)+':'+two(total%60),r.kills+' kills'];
+  if(m===3)notes.push(r.team+' aboard',r.cargo+' cargo banked');
+  else if(m===4)notes.push('3 lamps lit',r.coverShots+' shots from cover');
+  else notes.push('Reached level '+r.level);
+  if(r.downs)notes.push(r.downs+(r.downs===1?' defeat':' defeats'));
+  if(r.earlier)notes.push(r.earlier+(r.earlier===1?' earlier run':' earlier runs'));
+  card.append(node('p',notes.join('  ·  '),'pilotScore'));
+  const trip=node('a',m===3?'Plan a rescue →':m===4?'Plan a crossing →':'Inspect this run →','pilotTrip');
+  trip.href=toolsDir+(m===3?'LifelineBriefing.html':m===4?'ShoreChart.html':'FirstSector.html#try/'+r.id+'/'+r.branch);
+  card.append(trip);t.append(card);
+ }
+}
+const modeSlug=['campaign','expedition','swarm','lifeline','outlands'];
+$('pilotMode').onchange=()=>{
+ pilotPage();
+ history.replaceState(null,'','#'+routeHero(pilotIndex)+'/'+modeSlug[Number($('pilotMode').value)]);
+};
+$('pilotJump').onclick=()=>{$('pilotMode').focus({preventScroll:true});$('pilotBuilds').scrollIntoView({block:'start'})};
+window.addEventListener('pagehide',clearPilot);
+function choose(n,place){
  let i=heroes.findIndex(h=>h.name.toLowerCase()===n);if(i<0)i=0;
+ if(i!==pilotIndex||!pilotFilm.hidden)clearPilot();
+ pilotIndex=i;
+ if(modeSlug.includes(place))$('pilotMode').value=String(modeSlug.indexOf(place));
+ pilotPage();
  const h=heroes[i];buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
  $('name').textContent=h.name;$('portrait').src=h.frame;$('portrait').alt=h.name+' on the flight deck';
  $('power').textContent=h.power;$('adviceHero').textContent=h.advice;
  $('sector').textContent='Operator '+two(i+1)+' / '+two(heroes.length);
 }
 const index=[{label:"PvE Expedition  /  Plan your next keep",to:"expedition",description:"Sector calendar, Warden fights, Prizewind stamps, weapon rarity and rewards."}];
+for(const tab of modeTabs)index.push({
+ label:tab.querySelector('span').firstChild.textContent+'  /  First goal',
+ to:'journeys/'+journeyName(tab),description:goalPanel(tab).querySelector('h4').textContent
+});
 docs.forEach((doc,i)=>{
  const a=link('read/'+doc.name);a.append(node('span',two(i+1)+'   /   '+doc.group,'tag'),node('strong',doc.title),
  node('span',doc.parts.length>1?doc.parts.length+' sections':'View chapter'));$('chapters').append(a);
@@ -619,18 +958,20 @@ let last='';
 function navigate(){
  if(lookupFrame)stopLookup();
  let [view,arg,place]=location.hash.slice(1).split('/');
- const controls=view==='controls'||view==='expedition'?view:null;
+ const controls=['controls','expedition','journeys'].includes(view)?view:null;
+ const goalTab=view==='journeys'?showGoal(arg||journeyName(modeTabs.find(tab=>tab.tabIndex===0))):null;
  if(!all('[data-view]').some(el=>el.dataset.view===view))view='start';
  const browsing=view==='roster'&&last===view;
  all('[data-view]').forEach(el=>{el.hidden=el.dataset.view!==view});
  all('.nav a').forEach(a=>active(a,a.hash==='#'+(view==='read'?'manual':view)));
  let title={start:'Start here',roster:'Operators',manual:'Field manual',tools:'Planning tools',gallery:'Gallery'}[view];
  if(view==='read'){read(arg,place);title=chapter(arg).title}
- if(view==='roster')choose(arg);
+ if(view==='roster')choose(arg,place);
+ else if(last==='roster')clearPilot();
  if(view==='gallery')showGallery();
  document.title=title+' • Fluxfall';
  if(!browsing){
-  if(last)$('main').focus({preventScroll:true});
+  if(last)(goalTab||$('main')).focus({preventScroll:true});
   const dest=controls?$(controls):view==='read'&&place?$('read-'+place):null;
   if(dest)dest.scrollIntoView({block:'start'});else window.scrollTo(0,0);
  }

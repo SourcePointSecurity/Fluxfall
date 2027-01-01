@@ -233,6 +233,7 @@ UStaticMeshComponent* AField::Sprite(int32 Color,FVector At,FVector Size){
  return M;
 }
 void AField::ClearHazards(){
+ BreakshoreReads::Reset(*this);
  for(auto& Z:Zones)FluxContact::DestroyMarker(Z.Ring);
  for(auto& V:Bolts)Recycle(V.Orb);
  Zones.Reset();Bolts.Reset();
@@ -271,6 +272,7 @@ void AField::Nova(FVector Point,float Factor,bool Routed){
  FluxSound(GetWorld(),Routed?282:11);
 }
 void AField::TakeHit(float Power,bool BossStrike,ImpactCue::FAttack From){
+ if(Outlands.Protected(*this,From))return;
  if(Aviary.Active()&&(Aviary.Won||Aviary.Failed))return;
  if(Swarm.Clock.Rest&&Swarm.Resting(*this))return;
  if(Wait>0||Dead||Clear||Evade>0||SinceHit<.26f)return;
@@ -294,7 +296,7 @@ void AField::TakeHit(float Power,bool BossStrike,ImpactCue::FAttack From){
   HP=Recovery.HP;Evade=FMath::Max(Evade,Recovery.Grace);
   Message(TEXT("LAST STAND   /   HEAL TO 80% TO REARM"),10);
  }
- LastImpact.Record(From,BossStrike,DrillHP,HP,Absorb,Recovery.Grace>0);
+ LastImpact.Record(From,BossStrike,DrillHP,HP,Absorb,Recovery.Grace>0,Shield);
 #if !UE_BUILD_SHIPPING
  if(TrialMode&&SiegeHit&&FParse::Param(FCommandLine::Get(),TEXT("FluxHarborRun"))){
   UE_LOG(LogTemp,Display,TEXT("HarborRun impact age=%.2f initial=%.1f current=%.1f max=%.1f hit=%.1f shield=%.1f grace=%.2f heal=%.2f dash=%.2f zones=%d bolts=%d"),
@@ -786,7 +788,7 @@ void AField::Anim(FHostile& B,float Dt,float Speed){
  if(B.Chimes){Carillon::Pose(*this,B,Dt,Speed);return;}
  const FVector AimAt=B.Breach.Heading()?B.Lock:GetActorLocation();
  B.Sight.Detail.Still=Tune[6]<.5f;
- if(B.Sight.Detail.Fitted||B.Sight.Mount.Armed){
+ if(B.Sight.Detail.Fitted||B.Sight.Mount.Armed||IsValid(B.Sight.Crest[0])){
   const auto Gain=FluxOutput::Signal(OutputCab.Applied.Flash);
   if(B.Sight.Detail.Gain!=Gain){B.Sight.Detail.Gain=Gain;B.Sight.LightCode=INDEX_NONE;}
  }
@@ -887,7 +889,7 @@ void AField::UpdateEnemies(float Dt){
  const FVector Here=GetActorLocation();
  Flow-=Dt;if(Flow<=0){Nav.Update(Here);Flow=.2f;}
  Spawn-=Dt;
- if(!Pursuers.Stop(*this,Dt)&&!Swarm.Step(*this,Dt)){
+ if(!Lifeline.Active()&&!Pursuers.Stop(*this,Dt)&&!Swarm.Step(*this,Dt)){
  auto& Siege=Opening.Siege;
  if(HP>0&&BossPending&&Siege.Advance(P->Wave,Left,Bots.Num())){
   Opening.Active=false;
@@ -993,6 +995,7 @@ void AField::UpdateEnemies(float Dt){
    if(B.Bloom)Rootwake::Change(*this,B);else Carillon::Change(*this,B);
    if(B.Stun>0&&B.Wind>0){B.Wind=B.Readiness=0;B.Attack=FMath::Max(B.Attack,B.Stun+.37f);}
   }
+  if(B.Ambush)BreakshoreSignals::Step(*this,B);
   if(B.WarningVoice.IsValid()&&(B.Stun>0||B.Wind<=0))StormWarden::Silence(B);
   if(B.Exposure>0){
    B.Exposure-=Dt;
@@ -1001,11 +1004,13 @@ void AField::UpdateEnemies(float Dt){
   if(B.Maneuver.Enabled&&B.RearTell&&B.Wind<=0&&B.Dash<=0&&!B.Maneuver.Busy())B.RearTell=false;
   B.Flash-=Dt;B.Stun-=Dt;B.Attack-=Dt*Calling.Pace(B)*(B.Variant==2?1.42f:1);B.Strike-=Dt;
   FluxLife::Plan(*this,B,Dt);
+  if(Lifeline.Active()&&Lifeline.Engage(*this,B,Dt))continue;
   const bool Idle=!FluxLife::Deploying(B)&&!B.Maneuver.Busy()&&B.Maneuver.Grace<=0&&B.Maneuver.Recovery<=0&&B.Dash<=0&&B.Wind<=0&&B.Stun<=0&&B.Patrol.Life<=0;
   const bool ContactRole=Profile.Role==ERole::Brawler||Profile.Role==ERole::Lancer;
   const bool CanCommit=!ContactRole||Nav.Spans.IsEmpty()||!Idle||FVector::DistSquared2D(B.Pos,Here)>FMath::Square(Profile.Reach)||FluxContact::GroundPath(this,B.Pos,Here);
   const FVector Sensor=(B.Island||B.Maneuver.Custom()||B.Giant||B.Shell||Wildhunt::New(B.Type))?Wildhunt::Aim(B):B.At(115);
-  const bool Sight=!Calling.Hidden()&&Idle&&CanCommit&&FVector::DistSquared2D(B.Pos,Here)<FMath::Square(Profile.Reach)&&FluxContact::Path(this,Sensor,Here);
+  const bool Sight=!Calling.Hidden()&&Idle&&CanCommit&&FVector::DistSquared2D(B.Pos,Here)<FMath::Square(Profile.Reach)&&
+    FluxContact::Path(this,Sensor,P->JourneyId==FluxJourney::Outlands?Outlands.RangedTarget(*this,B,Here):Here);
   const bool Healing=Idle&&!B.Patrol.Kind&&B.Type==10&&B.Attack<=0&&FluxContact::Patient(this,B)!=nullptr;
   // A wounded scout breaks away from a held sightline, with a per-unit recovery.
   if(Sight&&Profile.Role==ERole::Skirmisher&&Aim>.55f&&B.EvadeTime<-2.6f&&B.Flash>0&&
@@ -1060,7 +1065,10 @@ void AField::UpdateEnemies(float Dt){
     if(Squad.Track(*this,B,Dt)){
      const float Before=B.Wind;
      B.Wind-=Dt;
-     if(B.Wind<=0){if(Orders.Release(*this,B)&&Doorways.Release(*this,B)&&SupportLine.Release(*this,B))EnemyAttack(B);}
+     if(B.Wind<=0){
+      if(Orders.Release(*this,B)&&Doorways.Release(*this,B)&&SupportLine.Release(*this,B))EnemyAttack(B);
+      if(B.Ambush)BreakshoreSignals::Drop(B);
+     }
      else if(B.Maneuver.Custom())FluxLife::AimLine(*this,B,Before);
      else if(B.Court.Kind)FoldedCourt::Cue(*this,B,Before);
      else if(B.Caravan.Kind)Caravan::Cue(*this,B,Before);
@@ -1083,9 +1091,10 @@ void AField::UpdateEnemies(float Dt){
     }
     FVector Offset=GetVelocity().GetClampedToMaxSize2D(640)*Lead(B.Type,Distance);
     Offset.Z=0;
-    B.Lock=Here+Offset;
+    const FVector AimMark=P->JourneyId==FluxJourney::Outlands?Outlands.RangedTarget(*this,B,Here):Here;
+    B.Lock=AimMark+Offset;
     B.Lock.Z+=Highline::Floor(Nav.Spans,B.Lock)-Highline::Floor(Nav.Spans,Here);
-    if(!Offset.IsNearlyZero()&&!FluxContact::Path(this,B.At(128),B.Lock))B.Lock=Here;
+    if(!Offset.IsNearlyZero()&&!FluxContact::Path(this,B.At(128),B.Lock))B.Lock=AimMark;
     if(B.Type==25&&B.Pattern%3==0)B.WarningVoice=FluxSound(GetWorld(),28);
     if(B.Type==26)B.WarningVoice=FluxSound(GetWorld(),30);
     if(B.Type==Wildhunt::Sentry)B.WarningVoice=FluxSound(GetWorld(),47);
@@ -1101,6 +1110,7 @@ void AField::UpdateEnemies(float Dt){
     if(B.Caravan.Kind)Caravan::Start(*this,B);
     if(B.Shell)ShellBeasts::Tell(*this,B);
     if(B.Giant)ConvoyGiants::Begin(*this,B);
+    if(B.Type==17||B.Type==18)BreakshoreSignals::Begin(*this,B);
     Doorways.Commit(*this,B);
     Squad.BeginTell(*this,B);
     if(B.Mael)Maelstrom::Wind(*this,B);
@@ -1178,6 +1188,7 @@ void AField::UpdateEnemies(float Dt){
     if(Rate>0){
      FVector Route=(Ordered||Raider||TakingCover||Yielding||Splitting)?Assigned:Transfer?Nav.Direction(B.Pos):Squad.Steer(*this,B,Pursuing?Nav.Direction(B.Pos):Forward*FireStep.Advance+Right*FireStep.Side,Dt);
      if(!Ordered&&!Raider&&!TakingCover&&!Yielding&&!Splitting&&!Transfer)FluxLife::Steer(*this,B,Pursuing,Route,Rate);
+     if(!Ordered&&!Raider&&!Transfer&&P->JourneyId==FluxJourney::Outlands)Outlands.Steer(*this,B,Pursuing,Route,Rate);
      FVector D=Route;
      const bool ThroughDoor=Pursuing&&(Transfer||B.Door.Narrowing);
      if(Pursuing&&!ThroughDoor&&B.Blocked<.45f&&FVector::DotProduct(Forward,Route)>.91){
@@ -1241,6 +1252,7 @@ void AField::UpdateEnemies(float Dt){
   if(B.Diadem)Highcourt::Pose(*this,B);
   if(B.Maneuver.Standard)FluxStandards::Step(*this,B,Dt);
  }
+ BreakshoreReads::Present(*this);
 #if !UE_BUILD_SHIPPING
  if(TrialStart>0){
   const double Micros=(FPlatformTime::Seconds()-TrialStart)*1000000.;
@@ -1287,6 +1299,9 @@ void AField::Simulate(float Dt){
  Magic.Tick(*this,Dt);
  Pets.Tick(*this,Dt);
  UpdateFX(Dt);Meridian.Update(*this,Dt);Foundry.Tick(*this,Dt);UpdateEnemies(Dt);
+ if(Lifeline.Active()){
+  PaintHunt();Ribbons.Frame(*this,Dt);Lifeline.Tick(*this,Dt);return;
+ }
  if(Trek.Mode(*this))Trek.Arch.Tick(*this,Dt);
  BossPact.Tick(*this,Dt);PaintHunt();Ribbons.Frame(*this,Dt);
  Cabinet.Tick(*this,Dt);
@@ -1304,6 +1319,7 @@ void AField::Simulate(float Dt){
   LastImpact={};LastImpact.Kind=ImpactCue::EKind::Fall;LastImpact.Lethal=true;
  }
  if(HP<=0 || FellOutside){Dead=true;Magic.EndPack();if(Redoubt.Active()){Redoubt.Defeat=true;Redoubt.Briefing=true;}if(Passage.Active())Passage.Fail(*this);if(Dungeon.Active())Dungeon.Die(*this);if(Vigil.Active)Vigil.Death(*this);Wait=2.6f;Store();SavePending=false;}
+ else if(Outlands.Step(*this,Dt))return;
  else if(GuardingPost)return;
  else if(Passage.Active()){Passage.Step(*this,Dt);return;}
  else if(Opera.Active()){Opera.Step(*this,Dt);return;}
@@ -1332,6 +1348,7 @@ void AField::Simulate(float Dt){
    Reward=P->RollLoot(true,VaultTrail::ESource::Chapter);
   }
   FinalBounty=P->CloseTempest(Practice);
+  FieldPosts.Settle(*this);
   if(Practice)P->Wave=FluxRun::NextBoss(Seed,P->Wave);
   Store();SavePending=false;
   if(Reward>=0)Prize(Reward,GetActorLocation());

@@ -22,7 +22,7 @@ def read_page(path=PAGE):
     raw=path.read_text(encoding='utf8')
     marker='id="pilotFilms">'
     return json.loads(raw.split(marker,1)[1].split('</script>',1)[0]) if marker in raw else []
-def table(count=48,path=PAGE,install=False):
+def table(count=60,path=PAGE,install=False):
     old=read_page(path)
     result=[]
     for i in range(count):
@@ -83,8 +83,8 @@ def main():
         output.unlink()
     if args.build:
         CACHE.mkdir(parents=True,exist_ok=True)
-        with ThreadPoolExecutor(2) as pool:list(pool.map(encode,range(48)))
-    result=table(48,args.page,args.build)
+        with ThreadPoolExecutor(2) as pool:list(pool.map(encode,range(60)))
+    result=table(60,args.page,args.build)
     if not args.build and read_page(args.page)!=result:raise ValueError('Stale embedded pilot footage')
     if args.decode and not args.build:
         for item in result:check((args.page.parent/item[3]).read_bytes(),84)

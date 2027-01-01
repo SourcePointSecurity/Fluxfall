@@ -1,5 +1,5 @@
 """Project conservative fitting bounds into the 1280 by 720 HUD.
-Runs on standard Python. Includes all sets, the 48 head fits, every
+Runs on standard Python. Includes all sets, the 60 head fits, every
 mounted part, both hands, full spin, full tilt and widescreen layouts.
 """
 from math import cos,sin,tan,radians,atan2
@@ -27,7 +27,7 @@ body={}
 helm=[]
 names=re.search(r'\bName\(int H\).*?\bN\[\]\s*=\s*\{([^}]*)\}',(root/'Source/Flux/Hero.h').read_text(encoding='utf-8'),re.S)
 pilots=[p.lower() for p in re.findall(r'TEXT\("([A-Z]+)"\)',names[1])]
-assert len(pilots)==len(ratios)==48
+assert len(pilots)==len(ratios)==60
 for j,name in enumerate(parts):
     if j==4:
         for i,g in enumerate(pilots):
@@ -45,15 +45,15 @@ for i in range(len(pilots)):
 mounts=[4,4,3,8,1,2,9,10,0,14,15,16,17,18]
 pairs={3:5,6:6,7:7,9:11,10:12,11:13}
 for slot,j in enumerate(mounts):
-    for cut in range(16):
-        key=f'suit_gear_{128*(cut//8)+8*slot+cut%8:03d}'
+    for cut in range(20):
+        key=f'suit_gear_{256+4*slot+cut-16 if cut>=16 else 128*(cut//8)+8*slot+cut%8:03d}'
         if j==4:
             helm.extend(read_points(key));continue
         p=read_box(key)
         body[j].extend(p)
         if slot in pairs:body[pairs[slot]].extend((x,-y,z) for x,y,z in p)
         if slot==13:body[j].extend((x-7,y,z) for x,y,z in p)
-rings=cloud([xyz for i in range(32) for xyz in read_box(f'suit_gear_{112+(i//16)*128+i%16:03d}')])
+rings=cloud([xyz for i in range(40) for xyz in read_box(f'suit_gear_{312+i-32 if i>=32 else 112+(i//16)*128+i%16:03d}')])
 for d in range(10):
     angle=radians((54 if d<5 else -54) if d%5==0 else 0)
     scale=1.08 if d%5==0 else .88 if d%5==4 else 1.
@@ -63,7 +63,7 @@ for d in range(10):
 for j in body:
     if j!=4:body[j]=cloud(body[j])
 # Separate the bill, ear pieces and top crest into two-centimetre slices.
-# A single box around all 48 heads would combine the longest visor and
+# A single box around all 60 heads would combine the longest visor and
 # tallest crest in one fictitious corner when checking the caption.
 bins={}
 for p in helm:bins.setdefault(p[2]//2,[]).append(p)
@@ -108,6 +108,6 @@ for frame in range(1,241,24):
                         if py<high:high=py
                         if py>low:low=py
                     checks+=1
-print(f'FieldSuitFrame pilots={len(pilots)} gear=256 samples={checks} target={height:.0f} operator=({left:.1f},{high:.1f})..({right:.1f},{low:.1f}) stage_base={deck:.1f} flag={flag:.1f}')
+print(f'FieldSuitFrame pilots={len(pilots)} gear=320 samples={checks} target={height:.0f} operator=({left:.1f},{high:.1f})..({right:.1f},{low:.1f}) stage_base={deck:.1f} flag={flag:.1f}')
 assert left>330 and right<796 and high>88 and low<568 and deck<605 and flag>115
 

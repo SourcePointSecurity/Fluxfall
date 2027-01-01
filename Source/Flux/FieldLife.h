@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 namespace FluxStandards {struct FBanner;}
 namespace Mech {struct FRig;}
+namespace BreakshoreFauna {struct FRig;}
 
 // Pose contract shared by field AI and the wildlife and walker rigs.
 // The owner places the actor at B.At(85) with world yaw B.Turn and a uniform
@@ -10,7 +11,8 @@ namespace Mech {struct FRig;}
 // root through B.Lift. All durations are seconds and all phases are [0,1].
 namespace FluxLife
 {
- enum class EKind : uint8 { Regular, Dart, Skitter, Kite, Crawler, Roller, Raspjaw, Gravebell, Dreadwing, BlindSun, Headsman };
+ enum class EKind : uint8 { Regular, Dart, Skitter, Kite, Crawler, Roller, Raspjaw, Gravebell, Dreadwing, BlindSun, Headsman,
+  Slipfin, Embermoth, Rimehorn, Forkfin };
  struct FFrame {
   float Age=0,Dt=0,Speed=0,Phase=0; // Speed in cm/s. Phase is stride in radians.
   float Wind=0,Shot=0,Hit=0; // windup rises; shot recoil & hit fall from 1
@@ -35,6 +37,7 @@ namespace FluxLife
   // tactical seat for the mission, payout, squad and encounter director.
   TSharedPtr<FluxStandards::FBanner> Standard;
   TSharedPtr<Mech::FRig> MachineRig;
+  TSharedPtr<BreakshoreFauna::FRig> Coastal;
   float ShelteredUntil=0;
   EKind Kind=EKind::Regular;
   EMove Move=EMove::None;
@@ -49,6 +52,10 @@ namespace FluxLife
   bool Enabled=false,Rear=false,Open=false,Contact=false,Shown=false,Far=false;
   bool Busy()const{return Move!=EMove::None;}
   bool Custom()const{return Kind!=EKind::Regular;}
+  bool Aerial()const{
+   return Kind==EKind::Dart||Kind==EKind::Kite||Kind==EKind::Dreadwing||Kind==EKind::BlindSun||
+    Kind==EKind::Slipfin||Kind==EKind::Embermoth;
+  }
  };
  struct FTraffic
  {
@@ -62,6 +69,7 @@ namespace FluxLife
   float LastRear=-100,LastMove=-100;
  };
  bool Recruit(AField& F,FHostile& B,int Override,float OldHealth);
+ bool RecruitGuest(AField& F,FHostile& B,float StockHP,int32 Kind);
  void Begin(AField& F);
  void Arrive(AField& F,FHostile& B,int Override);
  void Plan(AField& F,FHostile& B,float Dt);

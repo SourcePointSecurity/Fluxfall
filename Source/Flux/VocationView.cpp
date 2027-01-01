@@ -49,7 +49,10 @@ void FClassDesk::Draw(AFluxHUD& H,AField& F,UCanvas& Canvas)
   if(!Row.IsEmpty())Text(Row,X,Y,Size,Color);
  };
  auto Icon=[&](int I,float X,float Y,float Size){
-  if(Marks.IsValid())H.DrawTexture(Marks.Get(),X0+X*U,Y0+Y*U,Size*U,Size*U,(I%12)/12.f,(I/12)/8.f,1/12.f,1/8.f);
+  const bool Sea=FluxSeas::Active(I);
+  const int Cell=Sea?I-FluxSeas::First:I,Cols=Sea?6:12,Rows=Sea?4:8;
+  auto* Atlas=Sea?SeaMarks.Get():Marks.Get();
+  if(Atlas)H.DrawTexture(Atlas,X0+X*U,Y0+Y*U,Size*U,Size*U,(Cell%Cols)/float(Cols),(Cell/Cols)/float(Rows),1.f/Cols,1.f/Rows);
   else Text(FString::Printf(TEXT("%02d"),I+1),X+Size/2,Y+Size*.29f,Size*.4f,Tone(I),true);
  };
  auto Button=[&](int X,int Y,int W,int Height,FString Str,FLinearColor A,bool Primary=false){
@@ -83,13 +86,13 @@ void FClassDesk::Draw(AFluxHUD& H,AField& F,UCanvas& Canvas)
  Text(FString::Printf(TEXT("%d / %d     %s FREE"),Capacity-Used,Capacity,Extended?TEXT("MASTERY"):TEXT("POINTS")),820,28,18,Extended?Gold:Accent);
  for(int I=0;I<(Extended?C::MaxEcho:C::Budget);++I)Box(820+I*(Extended?24:12),60,Extended?20:9,7,I<Used?Extended?Gold:Accent:I<Capacity?Dull:Sheet);
  Button(1087,30,144,43,TEXT("B / Esc   Back"),Soft);
- if(Editing)Box(48,94,1183,1,Line);else Box(829,94,402,1,Line);
+ if(Editing)Box(48,94,1183,1,Line);else Box(829,109,402,1,Line);
  Box(829,117,402,494,Base);Box(829,117,402,3,Accent);
  if(!Editing){
   const int First=CallingPages::Start(Id);
   Text(TEXT("LT / RT     PgUp / PgDn"),237,29,15,Mint);
   for(int J=0;J<C::Pages;++J){
-   const int X=CallingPages::Left(J),W=CallingPages::TabWidth,Y=CallingPages::TabY,Tall=CallingPages::TabH;
+   const int X=CallingPages::TabLeft(J),W=CallingPages::TabWidth,Y=CallingPages::TabY,Tall=CallingPages::TabH;
    const bool On=CallingPages::Page(Id)==J,Over=!Modal&&F.Pointer.Over(X,Y,W,Tall);
    Box(X,Y,W,Tall,On?Wash(Accent,.16f):Over?Pick:Base);
    if(On||Over)Box(X,Y+Tall-2,W,2,On?Accent:Soft);
@@ -128,12 +131,14 @@ void FClassDesk::Draw(AFluxHUD& H,AField& F,UCanvas& Canvas)
     const int Y=304+Row*55;
     Box(852,Y+3,3,39,Fits?Mint:Line);
     Text(Label,865,Y,15,Soft);
-    const float Pt=FMath::Min(17.f,17.f*288.f/FMath::Max(1.f,FluxTextWidth(Item,17.f)));
+    const float Pt=FMath::Min(17.f,17.f*340.f/FMath::Max(1.f,FluxTextWidth(Item,17.f)));
     Text(Item,865,Y+20,Pt,Fits?Mint:White);
-    Text(Bonus?FString::Printf(TEXT("%s%d%%"),Armor?TEXT("-"):TEXT("+"),Bonus):FString(TEXT("R2")),1186,Y+6,16,Fits?Mint:Soft,true);
+    const auto Amount=Bonus?FString::Printf(TEXT("%s%d%%"),Armor?TEXT("-"):TEXT("+"),Bonus):FString(TEXT("Rank 2"));
+    const auto FitState=FString::Printf(TEXT("%s   /   %s"),Fits?TEXT("Match"):TEXT("No match"),*Amount);
+    Text(FitState,1206.f-FluxTextWidth(FitState,15.f),Y,15,Fits?Mint:Soft);
    };
    Entry(0,TEXT("Gun damage"),Name(M::ArmNames[Kit.Main])+TEXT(" or ")+Name(M::ArmNames[Kit.Alt]),Match.Weapon,Buff);
-   Entry(1,TEXT("Melee damage"),FString(EdgeText::Tab(Kit.Edge))+TEXT(" / ")+EdgeText::Tab(M::Companion(Id))+TEXT(" / ")+EdgeText::Tab(M::Armature(Id)),Match.Strike,Buff);
+   Entry(1,TEXT("Melee damage"),FString(EdgeText::Tab(Kit.Edge))+TEXT(" / ")+EdgeText::Tab(M::Companion(Id))+TEXT(" / ")+EdgeText::Tab(M::Armature(Id))+TEXT(" / ")+EdgeText::Tab(M::TideBlade(Id)),Match.Strike,Buff);
    Entry(2,TEXT("Incoming damage"),FFluxArmor::Name(Kit.Plate),Match.Plate,Guard,true);
    Entry(3,TEXT("Spell damage"),FString(P.SpellName(Kit.Spell))+TEXT(" or ")+P.SpellName(Kit.Second),Match.Spell,Buff);
    Box(852,525,355,1,Line);

@@ -1,5 +1,6 @@
 """Curated model names and signature marks. A leading / means the family title."""
 from ArsenalDesign import FAMILIES, variants
+import ArsenalTide
 TEXT="""
 # Bellworks
 /First Toll|Watchtower/Far Alarm|Bronze Hour/Rising Clamor|Belfry Guard/Iron Voice|High Alarm/Outer Echo|Peal Runner/Copper Shout|Firewatch/Double Toll|Clock Ward/Last Chime|Great Bell/Thunder Peal
@@ -74,11 +75,14 @@ TEXT="""
 /Comet Wake|First Stone/Hot Arrival|Red Visitor/Initial Fall|Sky Furnace/Opening Blaze|Star Rain/Raining Stone|Solar Stone/Falling Fire|Orbital Crown/Celestial Fire|Dawn Impact/Bolide
 /Last Orbit|Star Window/Final Glint|Long Orbit/Spiral Tail|Orbital Eye/Moon Needle|Outer Rim/Twilight Spiral|Sky Court/Crown Orbit|Heavenward/Last Spiral|Highest Star/End of Heaven
 """
+# Permanent mesh stems stay stable even if the roster adds an operator
+# whose class shares a workshop's original working title.
+DISPLAY={'Sailmaker':'Jackstay','Rimeguard':'Rimewing'}
 def names():
-    rows=[s.strip() for s in TEXT.splitlines() if s.strip() and not s.startswith('#')]
+    rows=[s.strip() for s in (TEXT+ArsenalTide.TEXT).splitlines() if s.strip() and not s.startswith('#')]
     assert len(rows)==len(FAMILIES)
     for i,(spec,row) in enumerate(zip(FAMILIES,rows)):
         items=[s.split('/') for s in row.split('|')]
-        items[0][0]=spec.name
+        items[0][0]=DISPLAY.get(spec.name,spec.name)
         assert len(items)==variants(i),(i,spec.name,len(items),variants(i))
         yield items

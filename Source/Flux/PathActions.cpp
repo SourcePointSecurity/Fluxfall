@@ -123,7 +123,8 @@ static AetherFX::ECue EmitFor(int H)
  static constexpr E Cues[]={E::Crit,E::Bloom,E::Lock,E::Coal,E::Skip,E::Sun,E::Parry,E::Brine,
     E::Vent,E::Thorn,E::Mote,E::Bank,E::Fence,E::Spark,E::Parry,E::Fence,E::Shear,E::Anvil,
     E::Coal,E::Bloom,E::Sun,E::Press,
-    E::Shear,E::Anvil,E::Bloom,E::Spark,E::Brine,E::Vent,E::Lock,E::Crit,E::Brine,E::Press,E::Spark,E::Shear,E::Parry,E::Mote,E::Lock,E::Coal,E::Bank,E::Thorn,E::Sun,E::Vent,E::Brine,E::Anvil,E::Brine,E::Skip,E::Sun,E::Bloom};
+    E::Shear,E::Anvil,E::Bloom,E::Spark,E::Brine,E::Vent,E::Lock,E::Crit,E::Brine,E::Press,E::Spark,E::Shear,E::Parry,E::Mote,E::Lock,E::Coal,E::Bank,E::Thorn,E::Sun,E::Vent,E::Brine,E::Anvil,E::Brine,E::Skip,E::Sun,E::Bloom,
+    E::Sun,E::Anvil,E::Bloom,E::Shear,E::Brine,E::Mote,E::Parry,E::Press,E::Spark,E::Bloom,E::Fence,E::Brine};
  static_assert(UE_ARRAY_COUNT(Cues)==SlipPaths::Heroes);
  return Cues[H];
 }
@@ -133,14 +134,16 @@ static bool Detail(const AField& F)
 }
 static void Link(AField& F,const FVector& A,const FVector& B,int H,float Wide=2.6f)
 {
- // Cosmetic effects use the same two endpoints as the gameplay geometry.
+ // Keep the projectile query independent of the near-camera trim.
+ if(H>=Crew::Aris){F.OperatorArt.Trace(F,A,B,H,Wide,.14f);return;}
  if((A-B).SizeSquared()>5)F.TraceLight(A,B,Hue(H),Detail(F)?Wide:1.24f,Detail(F)?.14f:.10f);
 }
 static void Wave(AField& F,const FVector& P,int H,float Size)
 {
  if(Detail(F)){
   F.Motes.Emit(F,EmitFor(H),P);
-  F.Flare(P,Crew::Color(H)*2.5f,Size,.18f,1,1.55f);
+  if(H>=Crew::Aris)Size=FMath::Min(Size,float(FVector::Dist(P,F.Eye->GetComponentLocation())*.081));
+  F.Flare(P,Crew::Color(H)*(H>=Crew::Aris?1.3f:2.5f),Size,.18f,1,1.55f);
  }
 }
 }

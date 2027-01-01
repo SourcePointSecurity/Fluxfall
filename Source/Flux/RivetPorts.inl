@@ -133,3 +133,37 @@
     {12.540f,3.381f,3.265f,-0.240f,0.667f,0.033f,EFeed::Hull}, // 131 ananke
     {13.650f,3.190f,3.510f,-0.347f,0.771f,0.084f,EFeed::Heavy}, // 132 meteora
     {13.650f,3.190f,3.510f,-0.347f,0.771f,0.084f,EFeed::Heavy}, // 133 celestine
+    {12.950f,3.311f,3.340f,-0.150f,0.540f,0.000f,EFeed::Arc}, // 134 gantline
+    {13.190f,1.560f,2.790f,-0.190f,0.490f,0.000f,EFeed::Hold}, // 135 lanyard
+    {12.540f,3.381f,3.265f,-0.240f,0.667f,0.033f,EFeed::Bloom}, // 136 hawser
+    {13.650f,3.190f,3.510f,-0.347f,0.771f,0.084f,EFeed::Heavy}, // 137 marline
+    {12.950f,3.311f,3.340f,-0.150f,0.540f,0.000f,EFeed::Arc}, // 138 rigger
+    {13.650f,3.190f,3.510f,-0.347f,0.771f,0.084f,EFeed::Heavy}, // 139 bowline
+    {12.540f,3.381f,3.265f,-0.240f,0.667f,0.033f,EFeed::Hull}, // 140 splice
+    {12.950f,3.311f,3.340f,-0.150f,0.540f,0.000f,EFeed::Brass}, // 141 ratline
+    {12.540f,3.381f,3.265f,-0.240f,0.667f,0.033f,EFeed::Bloom}, // 142 halyard
+    {13.190f,1.340f,1.980f,-0.190f,0.490f,0.000f,EFeed::Hold}, // 143 carrick
+    {13.190f,1.983f,1.170f,-0.190f,0.490f,0.000f,EFeed::Fire}, // 144 bower
+    {12.540f,3.381f,3.265f,-0.240f,0.667f,0.033f,EFeed::Frost}, // 145 shackle
+    {13.650f,3.190f,3.510f,-0.347f,0.771f,0.084f,EFeed::Heavy}, // 146 deadeye
+    {12.950f,3.311f,3.340f,-0.150f,0.540f,0.000f,EFeed::Brass}, // 147 clipper
+    {12.540f,3.381f,3.265f,-0.240f,0.667f,0.033f,EFeed::Hull}, // 148 bobstay
+    {12.950f,3.311f,3.340f,-0.150f,0.540f,0.000f,EFeed::Brass}, // 149 flemish
+    {13.650f,3.190f,3.510f,-0.347f,0.771f,0.084f,EFeed::Frost}, // 150 sailmaker
+    {12.950f,3.311f,3.340f,-0.150f,0.540f,0.000f,EFeed::Frost}, // 151 rimeguard
+    {13.190f,1.457f,1.710f,-0.190f,0.490f,0.000f,EFeed::Hold}, // 152 floe
+    {13.650f,3.190f,3.510f,-0.347f,0.771f,0.084f,EFeed::Heavy}, // 153 albedo
+    {12.540f,3.381f,3.265f,-0.240f,0.667f,0.033f,EFeed::Hull}, // 154 moraine
+    {12.950f,3.311f,3.340f,-0.150f,0.540f,0.000f,EFeed::Brass}, // 155 niveus
+    {12.540f,3.381f,3.265f,-0.240f,0.667f,0.033f,EFeed::Bloom}, // 156 icefall
+    {13.650f,3.190f,3.510f,-0.347f,0.771f,0.084f,EFeed::Heavy}, // 157 firn
+    {13.650f,3.190f,3.510f,-0.347f,0.771f,0.084f,EFeed::Heavy}, // 158 nunatak
+    {12.540f,3.381f,3.265f,-0.240f,0.667f,0.033f,EFeed::Hull}, // 159 glissade
+    {13.190f,2.387f,1.710f,-0.190f,0.490f,0.000f,EFeed::Frost}, // 160 snowcap
+    {12.950f,3.311f,3.340f,-0.150f,0.540f,0.000f,EFeed::Arc}, // 161 vitrice
+    {12.540f,3.381f,3.265f,-0.240f,0.667f,0.033f,EFeed::Fire}, // 162 rookery
+    {13.190f,1.886f,1.170f,-0.190f,0.490f,0.000f,EFeed::Hold}, // 163 facet
+    {12.540f,3.381f,3.265f,-0.240f,0.667f,0.033f,EFeed::Hull}, // 164 driftglass
+    {12.540f,3.381f,3.265f,-0.240f,0.667f,0.033f,EFeed::Arc}, // 165 halite
+    {12.950f,3.311f,3.340f,-0.150f,0.540f,0.000f,EFeed::Brass}, // 166 skater
+    {13.650f,3.190f,3.510f,-0.347f,0.771f,0.084f,EFeed::Bloom}, // 167 whiteout

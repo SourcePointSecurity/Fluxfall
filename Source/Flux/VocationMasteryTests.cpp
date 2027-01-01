@@ -33,6 +33,11 @@ bool FCallingMasteryChecks::RunTest(const FString&)
   const int ThirdBlade=M::Armature(Id);
   if(ThirdBlade<EdgeLaw::Classic||ThirdBlade>=EdgeLaw::Families||ThirdBlade==SecondBlade||ThirdBlade==K.Edge)
     return TestTrue(TEXT("Independent Armature technique match"),false);
+  const int FourthBlade=M::TideBlade(Id);
+  if(ThirdBlade>=EdgeLaw::Shunt||FourthBlade<EdgeLaw::Shunt||FourthBlade>=EdgeLaw::Families)
+    return TestTrue(TEXT("A distinct fourth weapon match"),false);
+  Edges.Add(FourthBlade);
+  ++Bindings[FourthBlade-EdgeLaw::Classic];
   ++Bindings[ThirdBlade-EdgeLaw::Classic];
   Edges.Add(SecondBlade);Edges.Add(ThirdBlade);
   Emblems.Add(ANSI_TO_TCHAR(K.Mark));Edges.Add(K.Edge);Plates.Add(K.Plate);Spells.Add(K.Spell);Spells.Add(K.Second);
@@ -44,9 +49,9 @@ bool FCallingMasteryChecks::RunTest(const FString&)
     !FMath::IsNearlyEqual(P->Spell(K.Spell).Damage,SpellBase*1.09f,.001f))
     return TestTrue(TEXT("Rank cap, armor, melee and school bonus"),false);
   for(int Kind=0;Kind<EdgeLaw::Families;++Kind){
-   const bool Fits=K.Edge==Kind||Kind==SecondBlade||Kind==ThirdBlade;
+   const bool Fits=K.Edge==Kind||Kind==SecondBlade||Kind==ThirdBlade||Kind==FourthBlade;
    if(M::Edge(Id,Kind)!=Fits||!FMath::IsNearlyEqual(P->ClassEdgePower(Kind*EdgeLaw::Variants+11),Fits?1.09f:1.f,.0001f))
-    return TestTrue(TEXT("All three class melee families use a single affinity bonus"),false);
+    return TestTrue(TEXT("All four class melee families use a single affinity bonus"),false);
   }
   for(int G=0;G<P->GunCount();++G){
    const int Model=P->Gun(G).Model;
@@ -62,7 +67,8 @@ bool FCallingMasteryChecks::RunTest(const FString&)
  TestEqual(TEXT("Different class crests"),Emblems.Num(),int(C::Count));
  TestEqual(TEXT("All models have a match"),Models.Num(),M::Models);
  TestEqual(TEXT("All melee families"),Edges.Num(),EdgeLaw::Families);
- for(int Copies:Bindings)TestEqual(TEXT("Eight class matches per new family"),Copies,8);
+ for(int I=EdgeLaw::Classic;I<EdgeLaw::Families;++I)
+  TestEqual(TEXT("Even class matches per mechanical family"),Bindings[I-EdgeLaw::Classic],int(C::Count)/(I<EdgeLaw::Shunt?12:6));
  TestEqual(TEXT("All schools"),Spells.Num(),8);
  TestEqual(TEXT("All plates"),Plates.Num(),int(UndertowPlate::Count));
  P->Vocation.PoweredId=P->Calling();
@@ -134,7 +140,7 @@ bool FFluxOldClassArchive::RunTest(const FString&)
  After.Focus[C::Original]=MAX_int32;
  After.Experience[C::Original]=MAX_int32;
  After.Repair(Upgraded->Spec,225);
- TestTrue(TEXT("Repair damaged tail independently"),After.Selected==C::Shipwright&&
+ TestTrue(TEXT("Repair damaged tail independently"),After.Selected==C::Stormpilot&&
   !After.Code(C::Original)&&!After.FocusOf(C::Original)&&After.XP(C::Original)==M::Full&&
   After.XP(0)==V.XP(0)&&After.Code(C::Demolitionist)==V.Code(C::Demolitionist));
  return !HasAnyErrors();

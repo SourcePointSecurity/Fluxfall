@@ -1,4 +1,5 @@
 #include "AuroraFire.h"
+#include "SurfContact.h"
 #include "Field.h"
 #include "FluxWeakspot.h"
 #include "ShotCredit.h"
@@ -123,7 +124,7 @@ void FAuroraFire::Shoot(AField& F)
  static constexpr float Impulse[]={.53f,.78f,.135f,.64f,.265f,.37f};
  const float Kick=Impulse[Index];
  F.Kick=F.Rebound=Kick;F.BankSpeed+=Kick*((Fired[Index]&1)?-16.f:16.f);
- F.LineOps.Feedback(F,Kick*.68f,Pellet?.086f:.045f,Pellet&&Pressure);
+ F.LineOps.Recoil(F,Kick*.68f,Pellet?.086f:.045f,Pellet&&Pressure);
  const auto Q=F.GetControlRotation().Quaternion();
  const auto Eye=F.Eye->GetComponentLocation();
  const auto Tip=F.AuroraView.Tip(F);
@@ -143,7 +144,8 @@ void FAuroraFire::Shoot(AField& F)
   if(C.Kind!=EKind::Enemy){
    if(C.Kind==EKind::Panel)F.PanelImpact(TraceEnd,Power);
    else if(C.Kind==EKind::Supply)F.Trigger(C.Index,Id);
-   else if(C.Kind==EKind::Surface&&I<=1)F.Burst(TraceEnd,2,M==Stoker);
+   else if(C.Kind==EKind::Surface&&!C.Inside&&
+           !Breakshore::Spray(F,TraceEnd,C.Normal)&&I<=1)F.Burst(TraceEnd,2,M==Stoker);
    continue;
   }
   if(!F.Bots.IsValidIndex(C.Index))continue;

@@ -17,7 +17,7 @@ void FluxRetireStudioIron(UProceduralMeshComponent& Mesh,int32 Model);
 
 // Isolated controller replay. The capture path uses real menus and switches
 // into a real range loan before firing. Optional catalog survey exercises the
-// carried mesh and the full display mesh across all 134 receiver models.
+// carried mesh and the full display mesh across all 168 receiver models.
 void FluxTideplate(AField& F,float Previous)
 {
     namespace T=Tideplate;

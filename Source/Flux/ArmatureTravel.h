@@ -25,7 +25,13 @@ namespace Armature
   {ETravel::Ring, .13f,.82f, 416,.57f,1,6}, // echo draught
   {ETravel::Fall, .09f,.79f, 244,.92f,1,4}, // furnace fall
   {ETravel::Clamp,.00f,.72f, 185,.96f,1,3}, // pressure vault
-  {ETravel::Cross,.33f,.44f,  61,.72f,2,4}  // cardinal cut
+  {ETravel::Cross,.33f,.44f,  61,.72f,2,4}, // cardinal cut
+  {ETravel::Lane, .12f,.40f, 79,.93f,1,3}, // pile line
+  {ETravel::Lane, .13f,.58f, 63,.63f,3,5}, // drag net
+  {ETravel::Lane, .02f,.76f, 72,.84f,1,3}, // snag line
+  {ETravel::Lane, .08f,.88f, 66,.74f,2,5}, // eclipse
+  {ETravel::Lane, .06f,.68f, 56,.71f,3,4}, // skipping teeth
+  {ETravel::Lane, .17f,.71f, 77,.81f,2,5}  // red moon
  };
  static_assert(sizeof(Flights)/sizeof(*Flights)==EdgeLaw::Families-EdgeLaw::Classic);
  constexpr bool Echo(int Mode){return Mode>=2*EdgeLaw::Classic&&Mode<2*EdgeLaw::Families&&Mode%2==1;}
@@ -57,6 +63,15 @@ namespace Armature
     const auto S=Flight(Kind).Duration;
     return {0.,0.,.5*Gravity*S*S*(1.-T*T)};
    }
+   case EdgeLaw::Shunt:return {454.*T,0.,-23.*std::sin(T*A)};
+   case EdgeLaw::Harrow:return {-281.*T,(Index-1)*251.*Smooth(T),-27.*T};
+   case EdgeLaw::Gaff:return {287.*std::sin(.5*T*A)-127.*T,139.*std::sin(T*A),27.*std::sin(T*A)};
+   case EdgeLaw::Orrery:{
+    const double Q=185.*std::sin(.5*T*A);
+    return {Side*Q*std::cos(T*A),Side*Q*std::sin(T*A),Side*31.*std::sin(T*A)};
+   }
+   case EdgeLaw::Rotor:return {329.*T,(Index-1)*151.*T+17.*std::sin(2.*T*A),32.*std::abs(std::sin(2.*T*A))};
+   case EdgeLaw::Reaper:return {-312.*T,Side*197.*std::sin(.5*T*A),32.*std::sin(T*A)};
    case EdgeLaw::Foil:return {Index?0.:218.*(2.*T-1.),Index?218.*(2.*T-1.):0.,0.};
    default:return {};
   }
@@ -71,6 +86,9 @@ namespace Armature
    case EdgeLaw::Shears:return Combo==1&&!Slot?1.29f:1.f;
    case EdgeLaw::Auger:return Range>200.&&Protected?1.36f:1.f;
    case EdgeLaw::Coral:return Stunned?1.28f:1.f;
+   case EdgeLaw::Shunt:return Combo==2&&!Slot&&Range<190.?1.32f:1.f;
+   case EdgeLaw::Gaff:return Combo==0&&Range>270.?1.28f:1.f;
+   case EdgeLaw::Reaper:return HP>Maximum*.75f?1.23f:1.f;
    case EdgeLaw::Claw:return Range<160.&&HP<Maximum*.60f?1.31f:1.f;
    default:return 1.f;
   }
@@ -82,6 +100,10 @@ namespace Armature
  constexpr float Mana(int Kind,int Landed){return Kind==EdgeLaw::Chime&&Landed>1?4.f*(Landed>5?4:Landed-1):0.f;}
  constexpr float SweepWidth(int Kind){
   switch(Kind){
+   case EdgeLaw::Shunt:case EdgeLaw::Rotor:return 6.f;
+   case EdgeLaw::Orrery:case EdgeLaw::Reaper:return 8.f;
+   case EdgeLaw::Harrow:return 9.f;
+   case EdgeLaw::Gaff:return 3.5f;
    case EdgeLaw::Foil:return 2.5f;
    case EdgeLaw::Gale:case EdgeLaw::Flail:return 9.f;
    case EdgeLaw::Coral:case EdgeLaw::Starpick:case EdgeLaw::Chime:return 7.f;

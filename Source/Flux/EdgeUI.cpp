@@ -153,10 +153,11 @@ void FFluxEdgeFight::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)
  Label(FString::Printf(TEXT("%d / %d   FOUND    %d ALLOY"),B.Total(),EdgeLaw::Count,F.P->Alloy),377,41,16,Gold);
  if(!Confirm)Btn(656,30,187,42,TEXT("RT / F   Techniques"),Mint);
  Btn(EdgeTabs::FlipX,EdgeTabs::FlipY,EdgeTabs::FlipW,EdgeTabs::FlipH,
-  FString::Printf(TEXT("LB / RB    %d/2    PgDn  >"),1+EdgeTabs::Page(Family)),Faint);
+  FString::Printf(TEXT("LB / RB    %d/%d    PgDn  >"),1+EdgeTabs::Page(Family),EdgeTabs::Pages),Faint);
  Btn(1070,30,161,42,Confirm?TEXT("B / Esc   Cancel"):TEXT("B / Esc   Back"),White);
  for(int J=0;J<EdgeTabs::Columns;++J){
   const int I=EdgeTabs::Slot(Family,J);
+  if(!EdgeTabs::Valid(I))continue;
   Btn(EdgeTabs::X+EdgeTabs::Pitch*J,EdgeTabs::Top,EdgeTabs::Width,EdgeTabs::Height,
    EdgeText::Tab(I),Family==I?Mint:White,Family==I);
  }

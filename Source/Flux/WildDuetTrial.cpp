@@ -122,7 +122,7 @@ void FluxWildDuetsTrial(AField& F,APlayerController& PC,float Before)
   return OK;
  };
  if(!Test(F.Test&&F.TrialMode&&!F.Automation&&!F.TrialFail&&!F.SaveFail&&!F.Dead&&F.P&&F.Eye&&
-   F.P->GetOuter()==GetTransientPackage()&&!F.P->ReadOnly()&&!F.P->SaveRevision()&&F.Clock<37&&
+   F.P->GetOuter()==GetTransientPackage()&&!F.P->ReadOnly()&&!F.P->SaveRevision()&&F.Clock<21.f+(P::Count-P::Tock)*2.38f+.18f*P::Count&&
    FParse::Param(Args,TEXT("FluxTrial"))&&FParse::Param(Args,TEXT("FluxWildDuets"))&&
    FParse::Param(Args,TEXT("NoGamepad"))&&FParse::Param(Args,TEXT("RenderOffscreen"))&&
    (!F.Story||(Room.Active&&F.Story==R.Parked.Get()&&F.P!=F.Story)),TEXT("disposable offscreen trial")))return;
@@ -219,7 +219,8 @@ void FluxWildDuetsTrial(AField& F,APlayerController& PC,float Before)
    D.Arm(F);
    if(!Test(D.Openings==R.Starts+1,TEXT("no rearm before recovery")))return;
   }
-  constexpr float Peaks[]={.38f,.67f,.62f,.45f,.48f,.57f,.59f,.63f,.48f,.65f};
+  constexpr float Peaks[]={.38f,.67f,.62f,.45f,.48f,.57f,.59f,.63f,.48f,.65f,
+   .52f,.63f,.64f,.54f,.49f,.49f,.55f,.62f,.61f,.46f};
   static_assert(UE_ARRAY_COUNT(Peaks)==P::Count);
   if(At(T+.83f+Peaks[Pet-1])){
    if(!Test(D.Clock.Active()&&(!Render||(D.Painted>0&&VisibleMesh(F)==1)),TEXT("one visible noncolliding effect")))return;

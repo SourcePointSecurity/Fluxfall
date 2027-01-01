@@ -176,7 +176,7 @@ bool FRivetAction::Port(const AField& F,FVector& At,FVector& Direction)const
     if(!Ready)return false;
     const auto& Seat=Rivet::Ports[Model];
     const auto Local=HandIndex&&F.GlassView.Paired()?F.GlassView.OffHand:FTransform::Identity;
-    const auto& Gun=F.Weapon->GetComponentTransform();
+    const auto Gun=F.Outlands.CaseSocket(F,F.Weapon->GetComponentTransform());
     At=Gun.TransformPosition(Local.TransformPosition(FVector(Seat.X,Seat.Y,Seat.Z)));
     Direction=Gun.TransformVectorNoScale(Local.TransformVector(FVector(Seat.Rear,1,Seat.Lift))).GetSafeNormal();
     return true;
@@ -216,7 +216,7 @@ void FRivetAction::Eject(AField& F,bool Link,int32 J)
     using namespace Rivet;
     FVector Point,Out;
     if(!Port(F,Point,Out))return;
-    const auto& Gun=F.Weapon->GetComponentTransform();
+    const auto Gun=F.Outlands.CaseSocket(F,F.Weapon->GetComponentTransform());
     const FVector Side=Gun.GetUnitAxis(EAxis::Y)*(HandIndex?-1.:1.);
     const FVector Up=Gun.GetUnitAxis(EAxis::Z),Front=Gun.GetUnitAxis(EAxis::X);
     const EFeed Feed=Ports[Model].Feed;

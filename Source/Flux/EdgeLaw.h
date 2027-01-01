@@ -2,9 +2,10 @@
 // Permanent catalog IDs are grouped by family. Append new groups without moving old ones.
 namespace EdgeLaw
 {
- constexpr int Classic=12, Families=24, Variants=12, Count=Families*Variants, Nodes=12, MaxTune=5, MaxXP=2000000;
+ constexpr int Classic=12, Families=30, Variants=12, Count=Families*Variants, Nodes=12, MaxTune=5, MaxXP=2000000;
  enum EKind:int {Cutlass,Hammer,Baton,Axe,Spear,Sickle,Fist,Greatsword,Dawnwheel,Censer,Rook,Lash,
-  Gale,Shears,Auger,Flail,Tonfa,Coral,Trident,Claw,Chime,Starpick,Vise,Foil};
+  Gale,Shears,Auger,Flail,Tonfa,Coral,Trident,Claw,Chime,Starpick,Vise,Foil,
+  Shunt,Harrow,Gaff,Orrery,Rotor,Reaper};
  constexpr int Gates[]={1,3,7,14,25,45,80,135,215,360,610,1000};
  constexpr int Ranks[]={0,12,32,64,110,174,256,360,492,660,860,1100,1390,1730,2120,2570,3100,3720};
  constexpr int LastRank=sizeof(Ranks)/sizeof(Ranks[0]);
@@ -43,11 +44,14 @@ namespace EdgeLaw
   {90,347,246,77,5,193},{129,437,281,38,2,276},{173,597,329,25,2,357},
   {197,717,348,66,4,426},{78,304,217,43,2,384},{122,461,243,61,3,307},
   {154,548,386,32,3,249},{86,291,209,47,2,198},{147,574,293,64,5,468},
-  {197,661,278,42,2,573},{146,478,226,35,1,478},{102,354,324,19,2,204}
+  {197,661,278,42,2,573},{146,478,226,35,1,478},{102,354,324,19,2,204},
+  {207,672,223,32,2,530},{141,553,301,73,5,285},{126,438,378,26,2,244},
+  {152,577,272,58,4,326},{83,316,205,62,3,187},{171,624,317,76,4,332}
  };
  constexpr int Sound(int Kind,bool Art){
   // Each new bank is light swing, heavy swing, light impact and heavy
   // impact. A technique layers the two attacks and the two contacts.
+  if(Kind>=Shunt&&Mechanical(Kind))return 2814+(Kind-Shunt)*4+int(Art);
   if(Mechanical(Kind))return 2364+(Kind-Classic)*4+int(Art);
   return Art?(Kind<Dawnwheel?1496+2*Kind:1652+2*(Kind-Dawnwheel)):
              (Kind<Dawnwheel?1092+4*Kind:1636+4*(Kind-Dawnwheel));
@@ -88,5 +92,5 @@ namespace EdgeLaw
   if(Middle)return Quick?Wheel:Strike;
   return None;
  }
- static_assert(Count==288&&Gale==Classic&&Foil==Families-1&&Sound(Foil,false)+3==2411&&Nodes==12&&LastRank==18&&Lock(95)==1000&&Lock(143)==1000&&Lock(287)==1000&&sizeof(Type)/sizeof(Type[0])==Families);
+ static_assert(Count==360&&Gale==Classic&&Foil==23&&Shunt==24&&Reaper==Families-1&&Sound(Reaper,false)+3==2837&&Lock(359)==1000&&Sound(Foil,false)+3==2411&&Nodes==12&&LastRank==18&&Lock(95)==1000&&Lock(143)==1000&&Lock(287)==1000&&sizeof(Type)/sizeof(Type[0])==Families);
 }

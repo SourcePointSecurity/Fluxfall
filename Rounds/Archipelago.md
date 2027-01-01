@@ -4,7 +4,7 @@
 
 ## Coverage
 
-Run the [Flux.Arsenal.Archipelago tests](../Source/Flux/ArchipelagoTests.cpp) for Catalog, Drops and Migration. Check gun IDs 512 through 559 as six families of eight. Restore a 512-slot checkpoint, confirm the earlier skin, XP, quickbar and presets survive, and verify the migration grants no new finds. The range loan should contain all 1,120 weapons.
+Run the [Flux.Arsenal.Archipelago tests](../Source/Flux/ArchipelagoTests.cpp) for Catalog, Drops and Migration. Check gun IDs 512 through 559 as six families of eight. Restore a 512-slot checkpoint, confirm the earlier skin, XP, quickbar and presets survive, and verify the migration grants no new finds. The range loan should contain all 1,400 weapons.
 
 ## Replay
 

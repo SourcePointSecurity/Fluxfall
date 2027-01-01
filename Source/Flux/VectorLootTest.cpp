@@ -12,7 +12,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxVectorLootTest,"Flux.VectorLoot",
 bool FFluxVectorLootTest::RunTest(const FString& Parameters)
 {
     UFluxSave* P=NewObject<UFluxSave>();
-    if(!TestTrue(TEXT("Append-only IDs"),P->GunCount()==1120 && LootGroupCount()==137 &&
+    if(!TestTrue(TEXT("Append-only IDs"),P->GunCount()==1400 && LootGroupCount()==173 &&
         FString(P->Gun(151).Name)==TEXT("Black Tide") && P->Gun(183).Unlock==410))return false;
     const TCHAR* Models[]={TEXT("recurve"),TEXT("rampart"),TEXT("dynamo"),TEXT("skipper")};
     constexpr int32 Arts[]={2,1,2,0};
@@ -95,7 +95,7 @@ bool FFluxVectorLootTest::RunTest(const FString& Parameters)
     if(!TestNotNull(TEXT("Decode Tempest arrays"),Q))return false;
     Q->Normalize();
     if(!TestTrue(TEXT("Legacy arrays grow with no free guns"),Q->Owned.Num()==3 &&
-        Q->GunXP.Num()==1120 && Q->Rolls.Num()==1120 && Q->Skins.Num()==1120 && Q->WeaponRanks.Num()==1120*15))return false;
+        Q->GunXP.Num()==1400 && Q->Rolls.Num()==1400 && Q->Skins.Num()==1400 && Q->WeaponRanks.Num()==1400*15))return false;
     TestTrue(TEXT("Pins, active alternate, skin and mastery survive"),Q->Equipped==151 && Q->Roll(151).Favorite &&
         Q->Roll(151).EffectiveSecondary()==6 && Q->Skins[151]==4 && Q->GunXP[151]==180 &&
         Q->GunXP[183]==0 && !Q->Roll(183).Favorite && Q->Roll(183).ActiveTrait==-1);
@@ -123,7 +123,7 @@ bool FFluxVectorLootTest::RunTest(const FString& Parameters)
             Q->GunXP[LiveId]==Replay->GunXP[ReplayId] && Q->Owned==Replay->Owned))return false;
     }
     TestTrue(TEXT("Favorite survives subsequent rolls"),Replay->Roll(152).Favorite);
-    Replay->Owned.Append({-1,1120,152});Replay->Equipped=1120;Replay->FocusGun=1120;
+    Replay->Owned.Append({-1,1400,152});Replay->Equipped=1400;Replay->FocusGun=1400;
     Replay->Normalize();
     TestTrue(TEXT("Invalid IDs removed without losing valid pins"),Replay->Equipped==0 &&
         Replay->FocusGun==-1 && Replay->FocusProgress==0 && Replay->Owned==Q->Owned &&

@@ -1,15 +1,17 @@
 // Same translation unit as PetArts.inl. Always reevaluate visibility after a
 // shot. The bot array and equipped gun can change during damage resolution.
-void FPetTeam::Observe(AField& F,PetTraining::FEvent Event,const FHostile* TargetBot)
+void FPetTeam::Observe(AField& F,PetTraining::FEvent Event,AActor* Contact,FVector Point)
 {
  if(!Training.Mask||Training.Id!=Id||!PetSupport::Allowed(F,*this))return;
  const int Fired=Training.Offer(Event);
- if(!Fired||!TargetBot)return;
+ if(!Fired)return;
  for(int I=0;I<FieldPet::Trees;++I){
   if(!(Fired&(1<<I)))continue;
   auto& Hit=TrainingHit[I];
-  Hit.Actor=TargetBot->Actor;
-  Hit.Point=Wildhunt::Body(*TargetBot);
+  Hit.Actor=Contact;
+  // Preserve the impact for area effects even when the initial blow
+  // defeated its target. Marks still require a live, visible actor.
+  Hit.Point=Point;
  }
 }
 

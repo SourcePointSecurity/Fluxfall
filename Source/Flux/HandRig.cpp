@@ -1,4 +1,6 @@
 #include "HandRig.h"
+#include "PilotBrace.h"
+#include "WorkshopRig.h"
 #include "Wardrobe.h"
 #include "SurfaceFinish.h"
 #include "ReceiverMotion.h"
@@ -171,8 +173,42 @@ static const FHandAnchor HandAnchors[] = {
  {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 131 Ananke
  {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.98,-11.98),FRotator(0,0,0)}, // 132 Meteora
  {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 133 Celestine
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 134 Gantline
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 135 Lanyard
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 136 Hawser
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 137 Marline
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 138 Rigger
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 139 Bowline
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 140 Splice
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 141 Ratline
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 142 Halyard
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 143 Carrick
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 144 Bower
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 145 Shackle
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 146 Deadeye
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 147 Clipper
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 148 Bobstay
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 149 Flemish
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 150 Sailmaker
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 151 Rimeguard
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 152 Floe
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 153 Albedo
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 154 Moraine
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 155 Niveus
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 156 Icefall
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 157 Firn
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 158 Nunatak
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 159 Glissade
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 160 Snowcap
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 161 Vitrice
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 162 Rookery
+ {Rig::Pair,FVector(-5.88,-7.18,-7.93),FRotator(0,0,0),Rig::Load,FVector(-4.8,-5.68,-15.31),FRotator(0,0,0)}, // 163 Facet
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 164 Driftglass
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-6.06,-11.98),FRotator(0,0,0)}, // 165 Halite
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 166 Skater
+ {Rig::Cradle,FVector(32,-8.415,-4.86),FRotator(0,0,0),Rig::Load,FVector(8.42,-5.18,-11.98),FRotator(0,0,0)}, // 167 Whiteout
 };
-static_assert(UE_ARRAY_COUNT(HandAnchors)==134);
+static_assert(UE_ARRAY_COUNT(HandAnchors)==168);
 static_assert(UE_ARRAY_COUNT(HandAnchors)==UE_ARRAY_COUNT(FluxSurfaceFinish::Families),
     "Every first-person weapon needs both hand anchors and a finish profile");
 static FVector FiringWrist(int32 ModelId)
@@ -443,6 +479,17 @@ bool FFluxHandRig::Supports(int32 ModelId)
 {
     return ModelId>=0 && ModelId<int32(UE_ARRAY_COUNT(FluxHands::HandAnchors));
 }
+// Read the very same wrist measurements that seat the first-person glove.
+// The dress model has a full magazine, so its heel is in receiver space.
+PilotBrace::FContacts PilotBrace::Family(int Model)
+{
+    const int32 Id=FFluxHandRig::Supports(Model)?Model:0;
+    const auto& Socket=FluxHands::Seat(Id,FluxHands::ServiceEnabled(Id));
+    const auto AsPoint=[](const FVector& P){return PilotBrace::V{P.X,P.Y,P.Z};};
+    const FVector Heel=FWorkshopRig::Socket(Id,FWorkshopRig::Magazine).GetLocation();
+    return {AsPoint(Socket.Rest),AsPoint(FluxHands::FiringWrist(Id)),AsPoint(Heel),
+            Socket.Grip==FFluxHandRig::Pair,Socket.Grip==FFluxHandRig::Vertical};
+}
 void FFluxHandRig::Tint(int32 HeroId)
 {
     if(Hero==HeroId || !Trim.IsValid() || !Signal.IsValid())return;
@@ -493,7 +540,8 @@ void FFluxHandRig::Move(AField& Field, float ReloadFraction, float Dt)
 {
     if(Bound==INDEX_NONE)return;
     if(Field.P&&(Requested!=Field.P->Spec||Outfit!=FluxWardrobe::Worn(Field.P.Get())))Dress(Field,false);
-    if(Field.Reload>0 || Field.Swap>0 || Field.Cast<=0)
+    const float Presentation=Field.OperatorArt.GestureTime(Field,Field.Cast,!PairIsRight&&ReloadFraction<=0.f);
+    if(Field.Reload>0 || Field.Swap>0 || Presentation<=0)
     {
         Gesture=Withdraw;
         Shuttle.Cue(INDEX_NONE);
@@ -524,7 +572,7 @@ void FFluxHandRig::Move(AField& Field, float ReloadFraction, float Dt)
         Quiet=0;
         Glance=Ready&&Field.Cast<=0&&!Field.Firing?FMath::Max(0.f,Glance-9.f*Dt):0.f;
     }
-    Apply(Field,ReloadFraction,Field.Cast);
+    Apply(Field,ReloadFraction,Presentation);
 }
 void FFluxHandRig::Apply(AField& Field, float T, float SpellRemaining)
 {

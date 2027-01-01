@@ -33,7 +33,12 @@ bool FFluxAcousticTest::RunTest(const FString&)
  for(int Id=928;Id<Total;++Id){
   TArray<uint8> PCM;
   const FString Path=FPaths::ProjectContentDir()/TEXT("Audio")/FString::Printf(TEXT("%d.pcm"),Id);
-  if(!FFileHelper::LoadFileToArray(PCM,*Path)||PCM.Num()<8000||PCM.Num()%2||PCM.Num()>192000)return TestTrue(*Path,false);
+  // The four ambient fronts have long natural tails. Verify their exact
+  // stereo-free 48 kHz sample counts against Rounds/BreakshoreSounds.py.
+  constexpr int WeatherBytes[]={178560,147840,203520,379200};
+  const int Front=Id-WeatherFirst;
+  if(!FFileHelper::LoadFileToArray(PCM,*Path)||PCM.Num()<8000||PCM.Num()%2||
+   (Front>=0&&Front<4?PCM.Num()!=WeatherBytes[Front]:PCM.Num()>192000))return TestTrue(*Path,false);
  }
  for(const int Hz:{30,60,120}){
   FStride Steps;

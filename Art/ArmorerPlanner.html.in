@@ -26,7 +26,8 @@
    <select aria-label="Load an example" id="examples">
     <option value="">Try a build</option><option value="starter">Starter kit</option>
     <option value="guard">Bulwark · defense</option><option value="caster">Eclipse · spells</option>
-    <option value="rifle">Hotshot · firearms</option><option value="blank">Empty outfit</option>
+    <option value="rifle">Hotshot · firearms</option><option value="surf">Surf · dash and reload</option>
+    <option value="rescue">Squall · field rescue</option><option value="blank">Empty outfit</option>
    </select>
    <button id="undo">Undo</button><button class="tint" id="share">Plan code</button>
   </div>

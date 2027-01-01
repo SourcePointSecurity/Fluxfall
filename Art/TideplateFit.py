@@ -26,7 +26,7 @@ Y+=ZLOW
 def roster():
     table=(SRC/'Finish.h').read_text(encoding='utf-8-sig').split('Models[]={')[1].split('};')[0]
     names=re.findall(r'TEXT\("([^"]+)"\)',table)
-    assert len(names)==len(set(names))==134
+    assert len(names)==len(set(names))==168
     return names+['kestrel','courier','reed','ox','kite']
 
 @lru_cache(maxsize=12)
@@ -107,7 +107,7 @@ def fits(verbose=False):
     print('Receiver plates',len(stats),'small panels',tiny)
     print('Mean radius %.3f cm, min backing %.1f%%, moving cover <= %.1f%%, max gap %.3f cm'%(
         np.mean([s[1][3] for s in stats]),100*min(s[2] for s in stats),100*max(s[3] for s in stats),max(s[4] for s in stats)))
-    assert len(result)==139
+    assert len(result)==173
     return result
 
 def render(data):
@@ -121,4 +121,4 @@ if __name__=='__main__':
     result=render(fits('--verbose' in sys.argv))
     if '--write' in sys.argv:OUT.write_bytes(result)
     assert result==OUT.read_bytes(),'Rebuild Tideplate receiver sockets'
-    print('Tideplate socket proof PASS 134 receivers, five factory alternatives')
+    print('Tideplate socket proof PASS 168 receivers, five factory alternatives')

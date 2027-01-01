@@ -1,6 +1,7 @@
 // Offline movement tutor. Export the native telegraph strokes, including
 // handedness, and checksum sampled contact tests against the *game* rules.
 #include "HighcourtRules.h"
+#include "BreakshoreCounter.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>
@@ -13,6 +14,7 @@ int main(int argc,char** argv){
     std::ofstream O(argv[1],std::ios::binary);
     if(!O)return 2;
     O<<std::setprecision(14);
+    int Lanes=0;
     O<<"{\n\"forms\":[";
     for(int Id=0;Id<H::Count;Id++){
         const auto& Card=H::Cards[Id];
@@ -40,13 +42,37 @@ int main(int argc,char** argv){
                 F.Left=0;
                 if(F.Advance(.016f,P,false,false,false,false,false,0.)!=H::ESignal::Reset)return 5;
             }
-            O<<"]}";
+            O<<']';
+            if(H::Rival(Id)){
+                O<<",\"motion\":[";
+                for(int I=0;I<6;++I){
+                    const int Hand=(Id+I+1)%2?-1:1;
+                    const auto Call=Card.Song[H::Index(Id,P,I)];
+                    const auto Mark=H::Draw(Call,P,Hand);
+                    const auto Goal=Breakshore::Demonstrate(Id,P,I+1,Card.Answer==H::EBreak::Return?.47:.62,Mark);
+                    if(I)O<<',';
+                    O<<"{\"target\":["<<Goal.X<<','<<Goal.Y<<"],\"keys\":[";
+                    for(double T:{0.,.125,.25,.5,.6,1.}){
+                        const auto Transform=H::Sweep(Id,P,I+1,T);
+                        if(T>0.)O<<',';
+                        O<<'['<<Transform.Yaw<<','<<Transform.Scale<<']';
+                    }
+                    const auto Final=H::Sweep(Id,P,I+1,1.).Move(Mark);
+                    int Covered=0;
+                    for(int X=-1152;X<=1152;X+=48)for(int Y=-1152;Y<=1152;Y+=48)
+                        if(Final.In(X,Y))++Covered;
+                    O<<"],\"covered\":"<<Covered<<"}";
+                    ++Lanes;
+                }
+                O<<']';
+            }
+            O<<'}';
         }
         O<<"]}";
     }
     O<<"\n],\"shapes\":[";
     int Samples=0,Hits=0,Shapes=0;
-    for(int J=0;J<13;++J)for(int P=0;P<3;++P)for(int Hand:{-1,1}){
+    for(int J=0;J<H::StrikeCount;++J)for(int P=0;P<3;++P)for(int Hand:{-1,1}){
         const auto Form=H::Draw(H::EStrike(J),P,Hand);
         if(Shapes++)O<<',';
         O<<"\n{\"strokes\":[";
@@ -63,9 +89,15 @@ int main(int argc,char** argv){
         if(!Landed||!Form.In(0.,0.))return 6;
         O<<"],\"landed\":"<<Landed<<"}";
     }
-    O<<"\n]}\n";O.close();
-    if(!O||Shapes!=78||Samples!=733902)return 7;
-    std::cout<<"PASS 36 warden expressions, 108 stages, 648 casts, "<<Shapes<<" shapes, "<<Samples
-        <<" contacts tested, "<<Hits<<" hazardous\n";
+    // Preserve the existing forms and shapes. Export the HUD thresholds
+    // separately so the coach, hints and browser hit tests use the same units.
+    O<<"\n],\"reply\":{\"away\":"<<H::Reply::Away<<",\"side\":"<<H::Reply::Side
+     <<",\"forward\":"<<H::Reply::Forward<<",\"back\":"<<H::Reply::Back
+     <<",\"beyond\":"<<H::Reply::Beyond<<",\"turn\":"<<H::Reply::Turn<<",\"home\":"<<H::Reply::Home
+     <<std::setprecision(7)<<",\"late\":"<<H::Reply::Late<<",\"hold\":"<<H::Reply::Hold<<"}}\n";
+    O.close();
+    if(!O||Shapes!=114||Samples!=1072626||Lanes!=324)return 7;
+    std::cout<<"PASS 54 warden expressions, 162 stages, 972 casts, "<<Shapes<<" shapes, "<<Samples
+        <<" contacts tested, "<<Hits<<" hazardous, "<<Lanes<<" moving paths\n";
     return 0;
 }

@@ -34,11 +34,11 @@ Open the Armory with **Menu / Tab**. Use left and right to cycle filters. **Bras
 
 Technique contacts earn Temper at 5, 20, 60, 150 and 360 hits. From MK 3, meet both signature conditions on one shot to earn mana equal to your Temper rank. At rank 5, Y or C in the Forge switches freely between five mana and one round. The ammo choice needs room in the active magazine outside reload. All Temper rewards share a 1.25-second lockout. The ammo choice works well on Ratchet. Try mana on Accord for longer exchanges with frequent spellcasting.
 
-All 1,120 guns share the last two signature milestones at MK 420 and MK 540. Each firearm keeps its own mastery.
+All 1,400 guns share the last two signature milestones at MK 420 and MK 540. Each firearm keeps its own mastery.
 
 ## Choose a crossing
 
-Choose **Sky Circuit** in the [atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas) route filter to narrow 350 district cards to 24. Each trade has six districts. Look for silk in Vermilion Fair, pale stone in Limestone Baths, suspended fruit in Cloud Orchard and the dark rooflines of Ink Observatory. The big hall has six entrances. Raised arcades, side streets and smaller interiors give you ways around a blocked main road.
+Choose **Sky Circuit** in the [atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas) route filter to narrow 450 district cards to 24. Each trade has six districts. Look for silk in Vermilion Fair, pale stone in Limestone Baths, suspended fruit in Cloud Orchard and the dark rooflines of Ink Observatory. The big hall has six entrances. Raised arcades, side streets and smaller interiors give you ways around a blocked main road.
 
 Face the landing and watch the shrinking dial. The quick launch window lasts just over half a second and repeats every 2.4 seconds. Steer in flight and keep firing. A dash, a second movement power or a menu can cancel assistance. Both upper decks also have ramps.
 

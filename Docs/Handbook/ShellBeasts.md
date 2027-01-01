@@ -25,4 +25,3 @@ A pet's active mark, an operator mark, burning, chill or an arc charge helps you
 The warning above a machine shows its name and target. The bar fills as it prepares to fire. Watch for two brief flashes of the firing lanes before the bolts arrive. **Exposed** means the attack has been canceled. The falling bar shows how long the damage bonus lasts.
 
 [Return to the Fieldbook](Fieldbook.md#hunt-the-specialists) · [Train a partner](Partners.md) · [Try a melee build](Edges.md)
-

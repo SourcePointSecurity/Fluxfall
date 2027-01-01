@@ -49,7 +49,7 @@ def bake():
     # Late receivers ship an independent iron mesh. The inventory combines it
     # with the whole gun. Include all collector variants and later families
     # sharing the Afterstorm mount dimensions.
-    for family in range(47,134):
+    for family in range(47,len(NAMES)):
         key=NAMES[family]
         index=family+5 if family<57 else family+1 if family<61 else (58,59,60,61,58,60)[family-61] if family<67 else SOCKETS[family-67]+5
         retired=o.codes(table(key+'_iron')[:,3:])

@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "SwarmRules.h"
+#include "SwarmFlow.h"
 
 class AField;
 class AActor;
@@ -20,6 +21,12 @@ struct FSwarmRun
     float Signal=0,Pulse=0,GuardTime=0;
     int32 ActorType=0,Routes=0;
     FVector Portal=FVector::ZeroVector;
+    SwarmFlow::FWave Flight;
+    FVector Gates[SwarmFlow::Width]{};
+#if !UE_BUILD_SHIPPING
+    int32 Deployments=0,Largest=0,Leaders=0,Reroutes=0;
+    float Earliest=60;
+#endif
     FVector Pad[2]{};
     TWeakObjectPtr<AActor> Guard;
     TWeakObjectPtr<UStaticMeshComponent> Tether;
@@ -38,7 +45,8 @@ private:
     void Rest(AField& F,float Dt);
     void Supply(AField& F,int32 Side);
     void Markers(AField& F,bool Visible);
-    bool Mark(AField& F,bool Boss);
+    bool Mark(AField& F,bool Boss,int32 Ahead=0);
+    bool Pack(AField& F,float Dt);
     void Release(AField& F);
     void Link(AField& F,float Dt);
     void Unlink(AField& F);

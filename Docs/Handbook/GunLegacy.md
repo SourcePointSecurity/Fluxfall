@@ -1,6 +1,6 @@
 # Gun Legacy
 
-When a gun reaches **MK 8**, pick an action to perform with it. Switchback rewards changing how you aim. Faultline rewards a well-timed follow-up. Rainmaker connects a paid spell to a weapon hit. Each of the **1,120 guns** remembers its own choice. Leave a gun on **Original** to keep its full direct damage.
+When a gun reaches **MK 8**, pick an action to perform with it. Switchback rewards changing how you aim. Faultline rewards a well-timed follow-up. Rainmaker connects a paid spell to a weapon hit. Each of the **1,400 guns** remembers its own choice. Leave a gun on **Original** to keep its full direct damage.
 
 ## Try it on the range
 

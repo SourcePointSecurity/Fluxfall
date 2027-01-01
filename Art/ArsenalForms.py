@@ -6,6 +6,7 @@ its length in degrees, radial fill %, heel extension in cm, fore collar radius,
 lift angle in degrees, and peak moving stroke time in milliseconds.
 """
 from ArsenalDesign import FAMILIES
+import ArsenalTide
 from collections import namedtuple
 CUTS=('Ladder','Bow','Ring','Spur','Cup','Vee','Harp','Reef','Crest','Kite','Lace','Rail')
 INDEX="""
@@ -79,12 +80,12 @@ Celestine Ring 8 -34 108  7.7 2.20 19 395
 """
 Form=namedtuple('Form','cut teeth twist fill heel lip lift stroke')
 def read():
-    for i,line in enumerate(INDEX.strip().splitlines()):
+    for i,line in enumerate((INDEX.strip()+'\n'+ArsenalTide.INDEX.strip()).splitlines()):
         name,cut,k,t,f,h,l,y,dt=line.split()
         assert FAMILIES[i].name==name and cut in CUTS,name
         yield Form(cut,int(k),int(t),int(f),float(h),float(l),int(y),int(dt))
 FORMS=tuple(read())
-assert len(FORMS)==67 and len(set(FORMS))==67
+assert len(FORMS)==101 and len(set(FORMS))==101
 # Local pivots in centimetres. No pose sample is in world coordinates.
 RIMS=(47.04,12.29,58.52,53.19)
 DEPTH=(2.79,7.82,20.8,12.47)

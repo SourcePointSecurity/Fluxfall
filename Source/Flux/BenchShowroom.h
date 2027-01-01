@@ -20,7 +20,7 @@ namespace BenchLayout
   return {48.f,130.f+Step*Index,263.f,Step-1};
  }
  // Bounds in receiver coordinates include every fitted accessory.
- FTransform Frame(const FBox& Bounds,const FRotator& Turn,int Width,int Height,bool Palette,float Zoom);
+ FTransform Frame(const FBox& Bounds,const FRotator& Turn,double Step,bool Palette,float Zoom);
 }
 
 // A live receiver stays under the parts grid. A finish is a separate,

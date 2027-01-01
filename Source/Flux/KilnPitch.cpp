@@ -1,4 +1,5 @@
 #include "Kiln.h"
+#include "SurfContact.h"
 #include "Field.h"
 #include "FluxWeakspot.h"
 #include "AudioFX.h"
@@ -146,7 +147,8 @@ bool FKiln::Step(AField& F,FCharge& C,float Dt)
             {
                 ++Planted;
                 C.Heading=Wall.ImpactNormal.IsNearlyZero()?N:-Wall.ImpactNormal;
-                if(!Wall.bStartPenetrating)FluxWorldImpact(F.GetWorld(),Wall.ImpactPoint,Wall.ImpactNormal,.7f);
+                if(!Wall.bStartPenetrating&&!Breakshore::Spray(F,Wall.ImpactPoint,Wall.ImpactNormal,.7f))
+                    FluxWorldImpact(F.GetWorld(),Wall.ImpactPoint,Wall.ImpactNormal,.7f);
             }
             F.Flare(C.At,FLinearColor(.2f,2.4f,1.3f),47,.19f,1,2.25f);
         }

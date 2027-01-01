@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 
 class AField;
+class UFluxSave;
 class UMaterialInstanceDynamic;
 class UProceduralMeshComponent;
 
@@ -18,6 +19,7 @@ struct FFluxVectorRig
     void Readout(AField& F);
     int32 CounterValue()const{return Shown;}
     void RestoreVisibility(AField& F) const;
+    static void Receiver(UProceduralMeshComponent* Mesh,const UFluxSave* Profile,int32 Id,int32 Finish,int32 Item);
     void Preview(AField& F,int32 Id,int32 Finish,int32 Item=INDEX_NONE);
 
     // These values are reset on every equip, including transitions to earlier weapons.

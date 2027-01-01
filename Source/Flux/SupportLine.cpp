@@ -260,6 +260,9 @@ bool FSupportLine::Release(AField& F,FHostile& B)
         }
         else if(B.Type==18)
         {
+            // This alternate launch still needs all three normal marks
+            // and the sight, silence and release checks above.
+            if(B.Ambush){++Released;return true;}
             for(int I=0;I<S.Marks;++I)
             {
                 const FVector Point=B.Lock+S.Spacing*I;
@@ -327,7 +330,7 @@ void FSupportLine::Draw(AField& F,TFunctionRef<void(FVector,FVector,int,double)>
     int Drawn=0;
     for(const auto& B:F.Bots)
     {
-        if(!B.Signals.Forecast||B.Wind<=0||B.Stun>0||B.Disrupt>0||B.HP<=0)continue;
+        if(!B.Signals.Forecast||B.Ambush||B.Wind<=0||B.Stun>0||B.Disrupt>0||B.HP<=0)continue;
         const double Progress=1.-B.Wind/B.WindMax;
         const FVector At=SupportPlay::Origin(B);
         if(B.Signals.Repair)

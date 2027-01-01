@@ -6,8 +6,9 @@
 // samples used in the flight deck, full figure, and combat performance.
 namespace OperatorKinetics
 {
-constexpr int First=22,Last=47,Count=Last-First+1,Joints=18;
-constexpr bool Accept(int Hero){return Hero>=First&&Hero<=Last;}
+constexpr int First=22,Last=59,Count=Last-First+1,Joints=18;
+constexpr bool Founder(int Hero){return Hero>=0&&Hero<12;}
+constexpr bool Accept(int Hero){return Founder(Hero)||(Hero>=First&&Hero<=Last);}
 constexpr double Rad=.017453292519943295,Turn=360.*Rad;
 struct V
 {
@@ -45,6 +46,10 @@ inline constexpr FShape Profiles[]={
 #include "OperatorRig.inl"
 };
 static_assert(sizeof(Profiles)/sizeof(Profiles[0])==Count);
+inline constexpr FShape KeelProfiles[]={
+#include "KeelMotion.inl"
+};
+static_assert(sizeof(KeelProfiles)/sizeof(KeelProfiles[0])==12);
 struct FFrame
 {
     FJoint Local[Joints]{};
@@ -60,7 +65,7 @@ struct FFrame
         return Spin;
     }
 };
-inline const FShape& Body(int Hero){return Profiles[Accept(Hero)?Hero-First:0];}
+inline const FShape& Body(int Hero){return Founder(Hero)?KeelProfiles[Hero]:Profiles[Accept(Hero)?Hero-First:0];}
 inline double Duration(int Hero,int Motion)
 {
     const auto& P=Body(Hero);

@@ -2,11 +2,11 @@
 
 Engrave a weapon with a mark from the Brass Isles. Each finish adds a raised seal on both sides of the receiver and a moving inlay that catches the light when you fire. Try the jade antlers on a Kestrel, then rotate the gun to see the reverse side.
 
-![Crownstone, Kiln Bloom, Tempest Tail and North Rose on four different Fluxfall receivers](../Images/121/Tideplates.png)
+![Crownstone, Kiln Bloom, Tempest Tail and North Rose on four different Fluxfall receivers](../Images/130/Tideplates.png)
 
 ## Try one right away
 
-1. On the three-mode home screen, press **X / T** for the [Practice Range](RangeHouse.md). Enter a firing lane with the loan kit. All four finishes are available on the loan weapons.
+1. On the home screen, press **X / T** for the [Practice Range](RangeHouse.md). Enter a firing lane with the loan kit. All four finishes are available on the loan weapons.
 2. Hold **LT** and tap **D-pad right** or press **N** for [Gunsmith](Gunsmith.md). Release the trigger before the next step.
 3. From the parts screen, press **LT / U** for **Skins**. Press **L3 / V** or click **Tideplates**. L3 means clicking the left stick.
 4. Browse with the D-pad or arrow keys. Move the right stick or drag the gun to turn it. **X / Z** zooms in, **R3 / R** recenters the camera and **Y / C** compares your preview against the installed gun.

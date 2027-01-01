@@ -10,6 +10,13 @@ namespace Weatherline
 enum class EBed:int { Dry, Wet, Snow, Kiln };
 enum class EContact:int { Walk, Land, Skate, Pet };
 enum class EShape:int { Sole, Hoof, Paw, Skid, Ripple, Drop, Dust, Spark, Crest, Scuff };
+constexpr int Species=20;
+constexpr bool Tripod(int Id){return Id==2||Id==15||Id==17;}
+constexpr int Legs(int Id)
+{
+    return Tripod(Id)?6:
+        (Id==1||Id==5||Id==6||Id==7||Id==9||Id==11||Id==13||Id==19)?4:0;
+}
 constexpr int Capacity=48;
 constexpr int Batch=96;
 constexpr double Pi=3.14159265358979323846;
@@ -55,6 +62,7 @@ struct FStride
     int Side=-1;
     bool Valid=false,Slide=false;
     int Pet=0,Mask=0,Next=0;
+    std::uint32_t Serial=0,Planted[6]{};
     double PawAt=0;
     V LastPaw;
     void Sleep(){Valid=false;Pet=Mask=0;}
@@ -140,12 +148,21 @@ struct FStride
         const int Starts=S.Mask&~Mask;
         const bool New=S.Id!=Pet;
         Mask=S.Mask;Pet=S.Id;
-        if(!Pet||New){PawAt=-1;return;}
+        if(!Legs(Pet)||New)
+        {
+            PawAt=-1;Next=0;Serial=0;
+            for(auto& Slot:Planted)Slot=0;
+            return;
+        }
         // The fastest tripod cadence is 122 ms. At 24 Hz a legitimate
         // pair can lie two ticks apart. A 125 ms debounce skipped every
         // other plant at high rates, making one side paint twice as often.
         if(!Starts||Age-PawAt<.080||(S.Speed<30.f&&std::abs(S.Pivot)<.15f))return;
-        const int N=Pet==2?6:4;
+        // Diagonal pairs and tripods can otherwise starve the same leg
+        // indefinitely. Keep one sample per onset, prioritizing whichever
+        // eligible heel has gone longest without printing.
+        const int N=Legs(Pet);
+        int Pick=-1;
         for(int I=0;I<N;++I)
         {
             const int J=(I+Next)%N;
@@ -153,10 +170,16 @@ struct FStride
             const auto& H=S.At[J];
             const V At{H.X,H.Y,H.Z};
             if(PawAt>=0&&(At-LastPaw).Squared()<13.*13.)continue;
-            Touch(FRequest{At,Heading(S.Yaw[J]),EContact::Pet,Pet,(J&1)?1:-1,
-                     .22+.33*Sat(S.Speed/600.)});
-            LastPaw=At;PawAt=Age;Next=(J+1)%N;break;
+            if(Pick<0||Planted[J]<Planted[Pick])Pick=J;
         }
+        if(Pick<0)return;
+        const auto& Foot=S.At[Pick];
+        const V Stamp{Foot.X,Foot.Y,Foot.Z};
+        Touch(FRequest{Stamp,Heading(S.Yaw[Pick]),EContact::Pet,Pet,(Pick&1)?1:-1,
+                 .22+.33*Sat(S.Speed/600.)});
+        if(++Serial==0){for(auto& Slot:Planted)Slot=0;Serial=1;}
+        Planted[Pick]=Serial;
+        LastPaw=Stamp;PawAt=Age;Next=(Pick+2)%N;
     }
 };
 

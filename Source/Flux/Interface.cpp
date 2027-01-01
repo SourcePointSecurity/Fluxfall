@@ -1,4 +1,5 @@
 #include "Field.h"
+#include "CombatGauges.h"
 #include "Highcourt.h"
 #include "TideplateStudio.h"
 #include "BlastCue.h"
@@ -45,6 +46,7 @@
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
 #include "KeepReceipt.h"
+#include "Breakshore.h"
 
 
 namespace FluxChartProgress
@@ -58,7 +60,8 @@ namespace FluxChartProgress
   return {N%Period+1,Period,1+N/Period};
  }
  constexpr FPosition Story(int32 Sector){return At(Sector,30*10);}
- constexpr FPosition Route(int32 Sector){return At(Sector,Rainfront::Count);}
+ constexpr FPosition Route(int32 Sector,bool Current=false){return At(Sector,Current?Breakshore::Count:Rainfront::Count);}
+ static_assert(Route(450,true).Index==450&&Route(451,true).Cycle==2);
  static_assert(Story(300).Index==300&&Story(301).Cycle==2&&Story(301).Index==1);
  static_assert(Route(301).Index==301&&Route(350).Cycle==1&&Route(351).Index==1);
  static_assert(Story(351).Index==51&&Route(351).Cycle==2);
@@ -163,7 +166,9 @@ void AFluxHUD::DrawHUD(){
  }
  if(F->HeroPage){F->CrewMenu.Draw(this,*F,Canvas);return;}
  if(F->Dossier.Active){F->Dossier.Draw(this,*F,Canvas);return;}
+ if(F->Outlands.Draw(*this,*F,*Canvas))return;
  if(F->Chart){
+  if(F->Lifeline.Active()){F->Lifeline.Map(*this,*F,*Canvas);return;}
   if(F->Redoubt.Active()){F->Redoubt.Map(*this,*F,*Canvas);return;}
   if(F->Passage.Active()){F->Passage.Map(*this,*F,*Canvas);return;}
   if(F->Opera.Active()){F->Opera.Map(*this,*F,*Canvas);return;}
@@ -195,7 +200,7 @@ void AFluxHUD::DrawHUD(){
     Counter(-174,TEXT("STORY"),FluxChartProgress::Story(P->Wave),Grey);
    }
    if(P->RainfrontWave==P->Wave&&P->Wave>0)
-    Counter(-145,TEXT("ROUTE"),FluxChartProgress::Route(P->Wave),Ice);
+    Counter(-145,TEXT("ROUTE"),FluxChartProgress::Route(P->Wave,P->BreakshoreWave==P->Wave),Ice);
    else Label(TEXT("ROUTE    /    Returning to a saved district"),C-514,M-145,16,Ice);
   }
   if(F->Dungeon.Active()){
@@ -227,6 +232,9 @@ void AFluxHUD::DrawHUD(){
   }else if(F->Summit.Active()){
    Label(TEXT("Stand on a numbered seal for 0.8s."),C-514,M+166,17,Gold);
    Label(TEXT("Bank all three and win for an extra Polaris step."),C-514,M+198,16,White);
+  }else if(const auto* Shore=Breakshore::Find(GetWorld());Shore&&!F->Courier.Visible()&&!F->Practice){
+   Label(TEXT("RELAY PADS     /     Follow the numbered rings"),C-514,M+166,16,Gold);
+   Label(TEXT("Cross two different rings within 14s for a bonus."),C-514,M+198,15,White);
   }else if(const auto* Coast=Wildcoast::Find(GetWorld());Coast&&!F->Courier.Visible()&&!F->Practice){
    Label(Coast->Status(),C-514,M+166,16,Gold);
    Label(TEXT("W +22 mana    ! Exit    X Drains 12 mana"),C-514,M+198,16,White);
@@ -307,6 +315,8 @@ void AFluxHUD::DrawHUD(){
   if(const auto* Coast=Wildcoast::Find(GetWorld());Coast&&!F->Practice)
    Coast->Crossings.Mark(A,M,K,Box);
   if(!F->Dungeon.Active())F->Guideway.Draw(*this,*F,*Canvas,true);
+  // Optional stations stay underneath every supply, combatant and objective.
+  if(!Baths||F->Sluice.Ground(*F))F->FieldPosts.Chart(*this,*F,*Canvas,A,M,K,U);
   auto Mark=[&](FVector L,int I,float R){Box(A+L.Y*K-R,M-L.X*K-R,2*R,2*R,Palette[I]);};
   for(auto& S:F->Supplies)if(S.Type>=3&&ScopeGoals::Available(*F,S)&&(!Baths||F->Sluice.Selected(*F,S.Pos)))Mark(S.Pos,S.Type==4?1:2,4);
   for(const auto& B:F->Bots)if(ScopeGoals::Contact(B)&&(!Baths||F->Sluice.Selected(*F,B.Pos))){
@@ -348,6 +358,15 @@ void AFluxHUD::DrawHUD(){
      Coast->Run.PaidAt(I)?FString(TEXT("-")):FString(TEXT("W"));
     Box(X-10,Y-10,20,20,Tone);Box(X-8,Y-8,16,16,Dark);
     Label(Symbol,X,Y-9,16,Tone,true);
+   }
+  }
+  if(const auto* Shore=Breakshore::Find(GetWorld());Shore&&!F->Practice){
+   for(int J=0;J<Shore->Sites.Num;++J){
+    const FVector& Pos=Shore->Sites.Pad[J];
+    const float X=A+Pos.Y*K,Y=M-Pos.X*K;
+    const FLinearColor Tone=Shore->Hue(J);
+    Box(X-11,Y-11,22,22,Tone);Box(X-9,Y-9,18,18,Dark);
+    Label(Num(J+1),X,Y-9,16,Tone,true);
    }
   }
   if(const auto* Bell=Causeway::Find(GetWorld());Bell&&!F->Practice){
@@ -493,6 +512,7 @@ void AFluxHUD::DrawHUD(){
  if(F->Workshop.Active){F->Workshop.Draw(this,*F,Canvas);return;}
  if(F->ArmoryDesk.Active){F->ArmoryDesk.Draw(*this,*F,*Canvas);return;}
  if(F->Menu){DrawArmory(this,P,F->Cursor,F->LootSort,F->LootFilter,Canvas,F->Practice,F->ForgeRow,F->Proof.Active);if(F->TrainingDesk.Active)F->TrainingDesk.Draw(*this,*F,*Canvas);return;}
+ if(F->Lifeline.Active()&&(F->Dead||F->Clear||F->Lifeline.Wheel())){F->Lifeline.Draw(*this,*F,*Canvas);return;}
  if(F->AfterAction.Draw(*this,*F,*Canvas))return;
  if(FluxKeepReport::Draw(*this,*F,*Canvas))return;
  // A regular retry has no live controls. Retire the previous aim, healing
@@ -521,7 +541,9 @@ void AFluxHUD::DrawHUD(){
   const FString WaitText=FString::Printf(TEXT("%.1f s"),Count);
   Label(WaitText,X+Span-24-FluxTextWidth(WaitText,19),Y+11,19,White);
   Label(TEXT("REDEPLOYING"),C,Y+54,38,White,true);
-  Label(F->SaveFail?TEXT("Gear and XP kept for this session"):TEXT("All gear and XP retained"),C,Y+103,19,Grey,true);
+  const bool LostStation=F->FieldPosts.Merit.Attempted();
+  const FString Retained=F->SaveFail?TEXT("Gear and XP kept for this session"):TEXT("All gear and XP retained");
+  Label(LostStation?Retained+TEXT("   /   Station goal reset"):Retained,C,Y+103,LostStation?17:19,Grey,true);
   if(Seals){
    const int Banked=Driftbound::Count(P->TrekSeals);
    Label(FString::Printf(TEXT("Retry room %d of 4    /    %d %s banked"),Driftbound::Step(P->Wave)+1,
@@ -565,7 +587,8 @@ void AFluxHUD::DrawHUD(){
   }
  }
  const bool CompactHud=F->OutputCab.Applied.Compact&&!F->Practice&&!F->Proof.Active;
- if(F->Aviary.Active())F->Aviary.Draw(*this,*F,*Canvas);
+ if(F->Lifeline.Active()){ /* Squad objective owns this space. */ }
+ else if(F->Aviary.Active())F->Aviary.Draw(*this,*F,*Canvas);
  else if(F->Proof.Active)F->Proof.DrawScore(this,*F,Canvas);else{
  Box(30,28,266,CompactHud?63.f:90.f,Dark);Box(30,28,4,CompactHud?63.f:90.f,Gold);
  // Advance() commits the next save while the previous sector is still visible.
@@ -680,11 +703,18 @@ void AFluxHUD::DrawHUD(){
   }
   const float RowTop=Rail.Scope?(Rail.Tight?82.f:132.f):Rail.Tight?35.f:137.f;
   if(!Short&&Prompts.Reference&&!F->Lighthouse.Tip(*this,*F,*Canvas,RowTop-5)){
-   HintText(F->Proof.Active?FString(TEXT("RIGHT / M   Range desk")):F->Redoubt.Active()?FString(TEXT("RIGHT / M    Defense map")):F->Passage.Active()?FString(TEXT("RIGHT / M    Passage map")):F->Opera.Active()?FString(TEXT("RIGHT / M    Stage map")):F->Estuary.Active()?FString(TEXT("RIGHT / M    Ward map")):F->Lantern.Active()?FString(TEXT("RIGHT / M    Floor map")):F->Dungeon.Active()?FString(TEXT("RIGHT / M    Station map")):F->Summit.Pair.Active()?FString(TEXT("RIGHT / M    Team map")):F->Summit.Active()?FString(TEXT("RIGHT / M    Seal map")):Wildcoast::Find(GetWorld())&&!F->Practice?FString(TEXT("RIGHT / M    Well map")):Crossrail::Find(GetWorld())&&!F->Practice?FString(TEXT("RIGHT / M    Rail map")):Causeway::Find(GetWorld())&&!F->Practice?FString(TEXT("RIGHT / M    Bell map")):F->Roofline.Visible()?FString(TEXT("RIGHT / M    Gyre map")):F->Sluice.District>=0?FString(TEXT("RIGHT / M    Valve map")):F->Soundings.NavHint(*F),GuideLeft+12,RowTop,16,Grey);
+   HintText(F->Proof.Active?FString(TEXT("RIGHT / M   Range desk")):F->Lifeline.Active()?FString(TEXT("RIGHT / M    Mission map")):F->Redoubt.Active()?FString(TEXT("RIGHT / M    Defense map")):F->Passage.Active()?FString(TEXT("RIGHT / M    Passage map")):F->Opera.Active()?FString(TEXT("RIGHT / M    Stage map")):F->Estuary.Active()?FString(TEXT("RIGHT / M    Ward map")):F->Lantern.Active()?FString(TEXT("RIGHT / M    Floor map")):F->Dungeon.Active()?FString(TEXT("RIGHT / M    Station map")):F->Summit.Pair.Active()?FString(TEXT("RIGHT / M    Team map")):F->Summit.Active()?FString(TEXT("RIGHT / M    Seal map")):Wildcoast::Find(GetWorld())&&!F->Practice?FString(TEXT("RIGHT / M    Well map")):Crossrail::Find(GetWorld())&&!F->Practice?FString(TEXT("RIGHT / M    Rail map")):Causeway::Find(GetWorld())&&!F->Practice?FString(TEXT("RIGHT / M    Bell map")):F->Roofline.Visible()?FString(TEXT("RIGHT / M    Gyre map")):F->Sluice.District>=0?FString(TEXT("RIGHT / M    Valve map")):F->Soundings.NavHint(*F),GuideLeft+12,RowTop,16,Grey);
    HintText(BookStep.Available()?FString::Printf(TEXT("LT+UP / G   Book   +%d"),BookStep.Balance):
      FString(TEXT("LT + UP / G    Spellbook")),GuideLeft+12,RowTop+24,16,FLinearColor(.7f,.59f,1));
   }
  }
+ // The loot exclusion and the visible number must use the same anchor.
+ auto DamagePoint=[&](const FFloatText& Hit){
+  auto At=Project(Hit.Pos);
+  At.Y-=58.f*U;
+  if(At.Z>0&&F->Lifeline.Active())F->Lifeline.PlaceDamage(*this,*F,*Canvas,Hit,At);
+  return At;
+ };
  if(!F->Trails.IsEmpty()&&F->Aim<.18f){
   // Keep one line per impression, sorted with the most valuable in front.
   // The player has already received these. Never obscure the reticle, the
@@ -700,8 +730,8 @@ void AFluxHUD::DrawHUD(){
   TArray<FVector2D,TInlineAllocator<24>> Digits;
   if(!Names.IsEmpty())for(const auto& Pop:F->Numbers){
    if(Pop.Life<.02f)continue;
-   const FVector Point=Project(Pop.Pos);
-   if(Point.Z>0)Digits.Add(FVector2D(Point.X/U,Point.Y/U-58.));
+   const FVector Point=DamagePoint(Pop);
+   if(Point.Z>0)Digits.Add(FVector2D(Point.X/U,Point.Y/U));
   }
   const bool GuardCard=F->BossPact.Prompt(*F);
   TArray<FVector2D,TInlineAllocator<4>> Placed;
@@ -739,10 +769,8 @@ void AFluxHUD::DrawHUD(){
   }
  }
  for(const auto& N:F->Numbers){
-  FVector Q=Project(N.Pos);
+  const FVector Q=DamagePoint(N);
   if(Q.Z<=0)continue;
-  // A fixed screen gap leaves room for the HP bar and status even on distant targets.
-  Q.Y-=58.f*U;
   const float Alpha=FMath::Clamp(N.Life*5.f,0.f,1.f);
   if(Rail.Scope&&Q.X/U+63>W-396&&Q.Y/U<Rail.Bottom+4)continue;
   const float Size=(N.Crit?25.f:20.f)+4*FMath::Max(0.f,(N.Life-.54f)/.11f);
@@ -843,7 +871,8 @@ void AFluxHUD::DrawHUD(){
  if(!ThreatShown)ShowClimb();
  if(F->Practice&&!F->Proof.Active){Box(30,122,266,29,Dark);Label(TEXT("GAUNTLET    /    PRACTICE"),48,128,16,Ice);}
  if(F->Anomaly){Box(30,CompactHud?96.f:122.f,266,29,Dark);Label(FluxRun::Event(F->Anomaly),48,CompactHud?102.f:128.f,16,Ice);}
- F->Rescue.Draw(*this,*F,*Canvas);
+ if(F->Lifeline.Active())F->Lifeline.Draw(*this,*F,*Canvas);
+ else F->Rescue.Draw(*this,*F,*Canvas);
  F->Skiff.Draw(*this,*F,*Canvas);
  F->Spillway.Draw(*this,*F,*Canvas);
  if(F->Vigil.Active)F->Vigil.Hud(*this,*F,*Canvas);
@@ -859,7 +888,7 @@ void AFluxHUD::DrawHUD(){
   Box(30,Y,266,52,Dark);
   Label(P->Gun(F->Summit.Order.Weapon).Name,48,Y+6,16,White);
   Label(F->Summit.Promise(),48,Y+28,15,Gold);
- }else if(!F->Practice&&!F->Aviary.Active()){
+ }else if(!F->Practice&&!F->Aviary.Active()&&!F->Lifeline.Active()){
   const bool Done=P->BountyWave==P->Wave;
   float Y=(F->Anomaly?159:125)-(CompactHud?27:0);
   Box(30,Y,266,52,Dark);
@@ -996,7 +1025,11 @@ void AFluxHUD::DrawHUD(){
    }
    Label(ConvoyGiants::Prompt(B),C,88,16,White,true);
   }else if(B.Boss()&&!B.Moon.Active){
-   ExpandedBoss=(B.Island||(B.Type>=24&&B.Type<=26)||B.Type==DriftOrrery::Type||B.Chimes||B.Bloom||B.Mael||B.Beacon||B.CrownFight);
+   // Keep a constant, shaded instruction lane through the whole duel.
+   // Some Warden variants use a host without an extra native attack bar.
+   const bool HostCall=B.Island||(B.Type>=24&&B.Type<=26)||B.Type==DriftOrrery::Type||
+       B.Chimes||B.Bloom||B.Mael||B.Beacon||B.CrownFight;
+   ExpandedBoss=HostCall||B.Diadem.IsValid();
    Box(C-241,30,482,ExpandedBoss?98:66,Dark);
    if(B.CrownFight)Label(FString::Printf(TEXT("%s   /   PHASE %d"),B.CrownFight->Passage?(B.Type==33?TEXT("RIDGEHOOK"):B.Type==34?TEXT("THE GNOMON"):TEXT("RAINCUT")):B.CrownFight->Cantor?TEXT("CHOIRMOTHER"):B.CrownFight->Estuary?(B.Type==33?TEXT("TILLER"):B.Type==34?TEXT("NECTARION"):TEXT("THUNDERSILK")):B.CrownFight->Keeper?TEXT("PALINOR, THE BELL KEEPER"):*Highcourt::Name(B),B.CrownPhase+1),C,40,B.CrownFight->Keeper?17:21,Gold,true);
    else if(F->BossPact.Guard.Remaining(F->Age)>0&&F->BossPact.Target.Get()==B.Actor){
@@ -1013,7 +1046,12 @@ void AFluxHUD::DrawHUD(){
     const auto& Mark=B.Diadem->Run;
     const auto Hue=Mark.Open()?Ice:Gold;
     Bar(C-220,90,440,Highcourt::Meter(B),Hue);
-    Label(Highcourt::Instruction(B),C,101,16,Hue,true);
+    const auto ReplyLine=Highcourt::Coach(B,*F);
+    const float Size=FMath::Min(16.f,440.f*16.f/FMath::Max(1.f,FluxTextWidth(ReplyLine,16)));
+    Label(ReplyLine,C,101,Size,Hue,true);
+   }else if(B.Diadem&&!HostCall){
+    const auto Hint=FString(TEXT("NEXT COUNTER   /   "))+Highcourt::Counter(B.Diadem->Run.Id);
+    Label(Hint,C,93,16,White,true);
    }else{
     if(B.Island){
      Bar(C-220,90,440,B.Wind>0?1.f-B.Wind/B.WindMax:FMath::Clamp(B.Exposure/2.42f,0.f,1.f),B.Exposure>0?Ice:Gold);
@@ -1099,13 +1137,41 @@ void AFluxHUD::DrawHUD(){
     }
    }
   }
-  if((B.Maneuver.Standard||B.Variant||B.Marked>0||B.Burn>0||B.SoakedUntil>F->Age||(B.WaterReply&&B.WaterLock>F->Age+1.3f)||B.Guard>0||B.Maneuver.ShelteredUntil>F->Age)&&D.Size()<2700&&(D|F->GetControlRotation().Vector())>0){
+  const bool WaterCue=B.WaterReply&&B.WaterLock>F->Age+1.3f;
+  const bool TacticCue=B.Ambush&&B.Wind>0&&B.Stun<=0&&(D|F->GetControlRotation().Vector())>0&&
+   !F->GetWorld()->LineTraceTestByChannel(Eye,B.At(115),ECC_Visibility,FCollisionQueryParams(NAME_None,false,F));
+  const bool ExpandedCue=B.Maneuver.Standard||TacticCue;
+  bool DrewTacticCaption=false;
+  const bool Condition=ExpandedCue||B.Variant||B.Marked>0||B.Burn>0||B.SoakedUntil>F->Age||
+                       WaterCue||B.Guard>0||B.Maneuver.ShelteredUntil>F->Age;
+  if(Condition&&D.Size()<2700&&(D|F->GetControlRotation().Vector())>0){
    auto Q=Project(B.At(B.Maneuver.Standard?257.f:B.Maneuver.Custom()?FluxLife::RoomHeight(B)+14.f:237.f));
    const TCHAR* VariantNames[]={TEXT(""),TEXT("SWIFT"),TEXT("FRENZY"),TEXT("PLATED")};
-   const auto TagAt=CampaignHud::Status(Rail,W,H,float(Q.X)/U,float(Q.Y)/U-21,CenterNotice,SideAlert);
+   const float CaptionX=float(Q.X)/U,CaptionY=float(Q.Y)/U-21;
+   const auto TagAt=ExpandedCue?
+    CampaignHud::FAnchor{CaptionX,CampaignHud::Tag(Rail,W,H,CaptionX,CaptionY,65,24,CenterNotice,SideAlert)}:
+    CampaignHud::Status(Rail,W,H,CaptionX,CaptionY,CenterNotice,SideAlert);
    const float TagTop=TagAt.Y;
    if(Q.Z>0&&TagTop>=0){
-    if(B.Maneuver.Standard){
+    // A one-line dark backing stays inside the same reserved area. Sea
+    // foam and overcast skies otherwise erase the small cyan captions.
+    auto Caption=[&](const TCHAR* Word,FLinearColor Color){
+     const FString Text(Word);
+     if(Text.IsEmpty())return;
+     const float Width=FluxTextWidth(Text,14.f);
+     const float Room=ExpandedCue?124.f:68.f;
+     const float Size=14.f*FMath::Min(1.f,Room/FMath::Max(1.f,Width));
+     const float Span=FMath::Min(Width,Room)+6.f;
+     Box(TagAt.X-Span*.5f,TagTop,Span,16,FLinearColor(.002f,.008f,.016f,.96f));
+     Label(Text,TagAt.X,TagTop+(16.f-Size)*.5f,Size,Color,true);
+    };
+    if(TacticCue){
+     DrewTacticCaption=true;
+     const auto Tint=B.Type==17?Ice:Gold;
+     Box(TagAt.X-65,TagTop-2,130,24,Dark);
+     Caption(BreakshoreSignals::Hint(B),Tint);
+     Box(TagAt.X-63,TagTop+17,126*FMath::Clamp(B.Wind/B.WindMax,0.f,1.f),3,Tint);
+    }else if(B.Maneuver.Standard){
      const bool Hot=FluxStandards::Charging(B);
      const auto Tint=FluxStandards::Light(B.Maneuver.Standard->Role);
      if(Hot){
@@ -1114,12 +1180,17 @@ void AFluxHUD::DrawHUD(){
       Box(TagAt.X-65,TagTop-2,130,24,Dark);
       Box(TagAt.X-63,TagTop+17,126*Remaining,3,Tint);
      }
-     Label(!Hot&&B.Maneuver.ShelteredUntil>F->Age?TEXT("WARD ACTIVE"):FluxStandards::Name(B),TagAt.X,TagTop,14,Hot?Gold:Tint,true);
-    }else if(B.WaterReply&&B.WaterLock>F->Age+1.3f){
-     Label(B.WaterReply==Rainfront::Arc?TEXT("CONDUCT"):B.WaterReply==Rainfront::Freeze?TEXT("RIME"):TEXT("STEAM"),
-      TagAt.X,TagTop,14,B.WaterReply==Rainfront::Steam?Gold:Ice,true);
-    }else Label(B.SoakedUntil>F->Age?TEXT("SOAKED"):B.Marked>0?TEXT("MARKED"):B.Burn>0?TEXT("BURN"):B.Guard>0?TEXT("GUARD"):
-     B.Maneuver.ShelteredUntil>F->Age?TEXT("WARD"):VariantNames[B.Variant],TagAt.X,TagTop,14,B.Burn>0?Gold:Ice,true);
+     if(Hot)Label(FluxStandards::Name(B),TagAt.X,TagTop,14,Gold,true);
+     else Caption(B.Maneuver.ShelteredUntil>F->Age?TEXT("WARD ACTIVE"):FluxStandards::Name(B),Tint);
+    }else if(WaterCue){
+     Caption(B.WaterReply==Rainfront::Arc?TEXT("CONDUCT"):B.WaterReply==Rainfront::Freeze?TEXT("RIME"):TEXT("STEAM"),
+      B.WaterReply==Rainfront::Steam?Gold:Ice);
+    }else if(B.SoakedUntil>F->Age)Caption(TEXT("SOAKED"),Ice);
+    else if(B.Marked>0)Caption(TEXT("MARKED"),Ice);
+    else if(B.Burn>0)Caption(TEXT("BURN"),Gold);
+    else if(B.Guard>0)Caption(TEXT("GUARD"),Ice);
+    else if(B.Maneuver.ShelteredUntil>F->Age)Caption(TEXT("WARD"),Ice);
+    else if(B.Variant>0&&B.Variant<=3)Caption(VariantNames[B.Variant],Ice);
    }
   }
   if(Wildhunt::New(B.Type)&&B.Wind>0&&B.Stun<=0&&B.Disrupt<=0){
@@ -1136,7 +1207,7 @@ void AFluxHUD::DrawHUD(){
    if(Spotlight==&B&&!F->Pursuers.Active()&&!F->Pursuers.Warning()){
     const auto& Life=B.Maneuver;
     const auto K=Life.Kind;
-    const auto Cue=Project(B.At(FluxLife::RoomHeight(B)+(B.Burn>0||B.Marked>0||B.Guard>0||B.Variant?39:7)));
+    const auto Cue=Project(B.At(FluxLife::RoomHeight(B)+(Condition?39:7)));
     const auto At=FoldedCourt::Caption(Rail,W,H,float(Cue.X)/U,float(Cue.Y)/U-51,CenterNotice,SideAlert);
     if(At.Y>0&&Cue.Z>0){
      const bool Attack=B.Wind>0&&B.Stun<=0,Change=FluxLife::Deploying(B);
@@ -1147,6 +1218,8 @@ void AFluxHUD::DrawHUD(){
        Change?TEXT("ARMOR OPEN"):Life.Busy()?TEXT("SIDESTEP"):
        Life.MachineRig?(Life.HoldOpen>0?TEXT("EXPOSED +21%"):Mech::Hint(FluxLife::MechIndex(K),B.Pattern)):
        Metal?(K==FluxLife::EKind::Crawler?TEXT("TWO LENS HITS"):TEXT("AIM AT LENS")):
+       K==FluxLife::EKind::Rimehorn?TEXT("SIDESTEP THE RUSH"):
+       (K==FluxLife::EKind::Slipfin||K==FluxLife::EKind::Forkfin)?TEXT("HIT THE EYE"):
        K==FluxLife::EKind::Dart?TEXT("HIT THE EYES"):K==FluxLife::EKind::Skitter?TEXT("EVADE THE LEAP"):TEXT("MOVE OFF THE MARKS");
      const float Ribbon=Attack?1.f-B.Wind/B.WindMax:Change?(Life.Open?Life.Fold:1.f-Life.Fold):B.HP/B.Max;
      Box(At.X-Half,At.Y,2*Half,FoldedCourt::LabelHeight,Dark);
@@ -1159,7 +1232,7 @@ void AFluxHUD::DrawHUD(){
    const auto& Shell=B.Shell->State;
    if((Shell.Telling||Shell.Open>0)&&D.SizeSquared()<2790.*2790.&&(D|F->GetControlRotation().Vector())>0&&
       !F->Pursuers.Active()&&!F->Pursuers.Warning()){
-    const auto Cue=Project(B.At(B.Marked>0||B.Burn>0||B.Guard>0?300:256));
+    const auto Cue=Project(B.At(Condition?300:256));
     const auto At=FoldedCourt::Caption(Rail,W,H,float(Cue.X)/U,float(Cue.Y)/U-51,CenterNotice,SideAlert);
     if(At.Y>0&&Cue.Z>0&&!F->GetWorld()->LineTraceTestByChannel(Eye,Wildhunt::Aim(B),ECC_Visibility,FCollisionQueryParams(NAME_None,false,F))){
      const float Half=FoldedCourt::HalfLabel;
@@ -1175,7 +1248,7 @@ void AFluxHUD::DrawHUD(){
    const auto& Badge=B.Court;
    if(!F->Pursuers.Active()&&!F->Pursuers.Warning()&&D.SizeSquared()<2790.*2790.&&(D|F->GetControlRotation().Vector())>0&&
       (Badge.Casting||((Badge.Broken>0||Badge.Ward>0)&&!F->Bots.ContainsByPredicate([](const FHostile& Peer){return Peer.Wind>0;})))){
-    const auto Cue=Project(B.At(B.Marked>0||B.Burn>0||B.Guard>0?300:256));
+    const auto Cue=Project(B.At(Condition?300:256));
     const auto At=FoldedCourt::Caption(Rail,W,H,float(Cue.X)/U,float(Cue.Y)/U-51,CenterNotice,SideAlert);
     if(At.Y>0&&Cue.Z>0&&!F->GetWorld()->LineTraceTestByChannel(Eye,FoldedCourt::Face(B),ECC_Visibility,FCollisionQueryParams(NAME_None,false,F))){
      const float Half=FoldedCourt::HalfLabel;
@@ -1187,7 +1260,7 @@ void AFluxHUD::DrawHUD(){
     }
    }
   }else if(B.Caravan.Kind&&F->Age>=F->Convoy.QuietUntil&&D.Size()<2850&&(D|F->GetControlRotation().Vector())>0){
-   const auto Cue=Project(B.At(B.Marked>0||B.Burn>0||B.Guard>0?290:244));
+   const auto Cue=Project(B.At(Condition?290:244));
    const float Anchor=float(Cue.X)/U,Top=float(Cue.Y)/U-52;
    const bool Beside=Caravan::CloseTab(Anchor,Top,C)&&D.Size()<720;
    const float X=Beside?C+245:Anchor;
@@ -1216,7 +1289,7 @@ void AFluxHUD::DrawHUD(){
     Box(CueX-98,CueY,196,24,Dark);
     Label(CueText,CueX,CueY+2,15,Elite.Broken>0?Ice:Gold,true);
    }
-  }else if(!B.Moon.Active&&B.Wind>0&&B.Stun<=0&&(D|F->GetControlRotation().Vector())>0){
+  }else if(!DrewTacticCaption&&!B.Moon.Active&&B.Wind>0&&B.Stun<=0&&(D|F->GetControlRotation().Vector())>0){
    FVector Q=Project(B.At(216));
    const float MarkY=TagY(float(Q.X)/U+46,float(Q.Y)/U-25,8,28);
    if(Q.Z>0&&MarkY>=0)Label(TEXT("!"),Q.X/U+46,MarkY,28,Gold,true);
@@ -1306,10 +1379,33 @@ void AFluxHUD::DrawHUD(){
  const bool Charged=HasMark&&F->Waymarks.Meter.Full(P->Level);
  const bool Notice=HasMark&&F->Waymarks.Used&&F->Waymarks.ReceiptUntil>F->Age;
  const float Trim=CompactHud&&LensHint.IsEmpty()&&!Charged&&!Notice&&!Promoted?22.f:0.f;
+ const bool QuietGauges=F->Tune[6]<=.5f||F->OutputCab.Applied.Flash<100;
+ const auto Vitals=CombatGauges::Vitals(F->HP,P->MaxHP(),F->Shield,F->LastImpact.PriorHP,
+   F->LastImpact.PriorShield,F->SinceHit,QuietGauges);
+ // Vital numbers never move when a long calling name or more XP digits fit.
+ const FLinearColor Emergency(1.f,.28f,.18f),BarrierInk(.28f,.64f,1.f);
+ const auto PulseInk=Vitals.Critical?Emergency:Ice;
+ auto FitInside=[](const FString& LineText,float Size,float Width){
+  return Size*FMath::Min(1.f,Width/FMath::Max(1.f,FluxTextWidth(LineText,Size)));
+ };
  Box(30,H-116+Trim,312,88-Trim,Dark);
  const FString HealthLine=FString::Printf(TEXT("%d HP   /   LV %d   %s"),FMath::CeilToInt(FMath::Max(0.f,F->HP)),P->Level,*P->CallingName());
- Label(HealthLine,48,H-107+Trim,HealthLine.Len()>29?15.f:HealthLine.Len()>25?18.f:20.f,White);
- Bar(48,H-77+Trim,274,F->HP/P->MaxHP(),Ice);
+ Label(HealthLine,48,H-107+Trim,FitInside(HealthLine,20.f,273.f),Vitals.Critical?Emergency:White);
+ const float HealthY=H-77+Trim;
+ if(Vitals.Critical){
+  Box(36,HealthY-23,4,12,Emergency);
+  Box(36,HealthY-8,4,4,White);
+ }
+ Bar(48,HealthY,274,Vitals.Health,PulseInk);
+ if(Vitals.Damage>0){
+  Box(48+274*Vitals.Health,HealthY,274*Vitals.Damage,5,FLinearColor(1.f,.68f,.27f,Vitals.Opacity));
+ }
+ // Even a broken barrier leaves a short trace on its own blue line.
+ if(Vitals.Barrier>0||Vitals.Absorbed>0){
+  if(Vitals.Barrier>0)Box(48,HealthY+6,274*Vitals.Barrier,3,BarrierInk);
+  if(Vitals.Absorbed>0)Box(48+274*Vitals.Barrier,HealthY+6,274*Vitals.Absorbed,3,
+     FLinearColor(.69f,.91f,1.f,Vitals.Opacity));
+ }
  // Keep the full health bar visible as the escape window runs out.
  if(F->LastImpact.Protected&&F->Evade>0&&!F->Dead&&!F->Clear&&F->SinceHit<1.25f){
   const float Grace=FMath::Min(F->Evade,1.25f-F->SinceHit);
@@ -1385,12 +1481,18 @@ void AFluxHUD::DrawHUD(){
   const bool ModeHint=F->Age>=F->Prism.ReceiptUntil&&F->LineOps.Hint>0&&FFluxVectorRig::Handles(P->Gun().Model);
   const bool DrillHint=!F->Practice&&!F->Proof.Active&&P->Drill.Until>F->Age&&P->Drill.Active>=0&&
                        BrassBook::Family(GunId)==P->Drill.Active;
-  if((HelpAlpha>0&&Prompts.Weapon)||ModeHint||!Fitting.IsEmpty()||DrillHint||ShowCharm){
-   const float CardFade=ModeHint||!Fitting.IsEmpty()||DrillHint||ShowCharm?1.f:HelpAlpha;
+  // Time-limited loot receipts and active charms keep priority over station
+  // status. A passive charm counter must not hide the interaction prompt.
+  const auto PostTip=F->Age<F->Prism.ReceiptUntil?FString{}:F->FieldPosts.Hint(*F);
+  const bool ActiveCharm=F->BenchFX.Pendant.Until>F->Age||F->Reload>0;
+  if((HelpAlpha>0&&Prompts.Weapon)||ModeHint||!Fitting.IsEmpty()||DrillHint||ShowCharm||!PostTip.IsEmpty()){
+   const float CardFade=ModeHint||!Fitting.IsEmpty()||DrillHint||ShowCharm||!PostTip.IsEmpty()?1.f:HelpAlpha;
    FLinearColor Face=Dark;Face.A*=CardFade;
    Box(W-342,H-150,312,30,Face);
-   if(ShowCharm&&F->Age>=F->Prism.ReceiptUntil&&(!DrillHint||F->BenchFX.Pendant.Until>F->Age))
+   if(ShowCharm&&F->Age>=F->Prism.ReceiptUntil&&(!DrillHint||F->BenchFX.Pendant.Until>F->Age)&&
+      (PostTip.IsEmpty()||(ActiveCharm&&!F->FieldPosts.Decision.Entered())))
     Label(CharmLine,W-186,H-144,15,F->BenchFX.Pendant.Until>F->Age?Gold:Ice,true);
+   else if(!PostTip.IsEmpty())Label(PostTip,W-186,H-144,FMath::Min(15.f,4290.f/FMath::Max(1.f,FluxTextWidth(PostTip,15))),Ice,true);
    else if(ModeHint)Label(P->WeaponBehavior(GunId),W-186,H-144,15,Ice,true);
    else if(!Fitting.IsEmpty())Label(Fitting,W-322,H-144,15,Ice);
    else if(DrillHint)Label(FString::Printf(TEXT("DRILL    %d/3    CRIT OR TECH KILLS"),P->Drill.Counts[P->Drill.Active]),W-322,H-144,15,Gold);
@@ -1399,15 +1501,42 @@ void AFluxHUD::DrawHUD(){
  }
  if(P->Gun().Model==21)Bar(W-322,H-119,270,F->Heat,Gold);
  const FLinearColor TitleInk=StormPanel?FLinearColor(.84f*Rarity.R+.16f,.84f*Rarity.G+.16f,.84f*Rarity.B+.16f):Rarity;
- Label(FString(P->Gun().Name)+TEXT("    /    MK ")+Num(P->GunLevel(P->Equipped)),W-322,H-106,StormPanel?18:20,TitleInk);
- if(StormPanel && F->Reload<=0){
-  Label(FString::Printf(TEXT("%02d / %d"),F->Ammo,P->Magazine()),W-322,H-77,28,White);
-  F->Afterstorm.Draw(this,*F,Canvas);
- }else if(F->Patterns.Live(*F)){
-  Label(F->Reload>0?TEXT("RELOADING"):FString::Printf(TEXT("%02d / %d"),F->Ammo,P->Magazine()),W-322,H-77,28,White);
-  Label(F->Patterns.Status(),W-102,H-73,15,FWeaponPatterns::Ink(F->Patterns.Press.Die),true);
- }else Label(F->Reload>0?TEXT("RELOADING"):FString::Printf(TEXT("%02d   /   %d"),F->Ammo,P->Magazine()),W-322,H-79,32,White);
- Bar(W-322,H-44,270,F->Reload>0?1-F->Reload/P->ReloadTime():float(F->Ammo)/P->Magazine(),Gold);
+ const FString WeaponTitle=FString(P->Gun().Name)+TEXT("    /    MK ")+Num(P->GunLevel(P->Equipped));
+ Label(WeaponTitle,W-322,H-106,FitInside(WeaponTitle,StormPanel?18.f:20.f,270.f),TitleInk);
+ const int Capacity=P->Magazine();
+ const auto Meter=CombatGauges::Weapon(F->Ammo,Capacity,F->Reload,P->ReloadTime());
+ const bool Cycling=Meter.State==CombatGauges::EReserve::Cycling;
+ const bool Dry=Meter.State==CombatGauges::EReserve::Empty;
+ const bool WarningAmmo=Meter.State==CombatGauges::EReserve::Low||Dry;
+ const bool LivePattern=F->Patterns.Live(*F);
+ const bool Special=StormPanel&&!Cycling;
+ const bool SharedCartridge=Special||LivePattern;
+ const auto AmmoTint=Cycling?Ice:WarningAmmo?Emergency:White;
+ // Keep the secondary weapon instrument, rank progress and reload timer
+ // in their own lanes, including triple-digit magazines on ultrawide.
+ const FString CountLine=Cycling?FString::Printf(TEXT("RELOAD  %d.%ds"),Meter.Tenths/10,Meter.Tenths%10):
+   FString::Printf(TEXT("%02d  /  %d"),F->Ammo,Capacity);
+ const float AmmoRoom=Special?118.f:LivePattern?146.f:WarningAmmo?171.f:269.f;
+ const float NumberSize=FitInside(CountLine,Cycling?23.f:SharedCartridge?28.f:32.f,AmmoRoom);
+ Label(CountLine,W-322,H-62-NumberSize*.54f,NumberSize,AmmoTint);
+ if(Special)F->Afterstorm.Draw(this,*F,Canvas);
+ else if(LivePattern){
+  const FString StatusLine=F->Patterns.Status();
+  Label(StatusLine,W-109,H-73,FitInside(StatusLine,15.f,112.f),FWeaponPatterns::Ink(F->Patterns.Press.Die),true);
+ }else if(WarningAmmo){
+  Label(Dry?TEXT("EMPTY"):TEXT("LOW"),W-98,H-73,16,Emergency,true);
+ }
+ const float MagazineY=H-44;
+ Bar(W-322,MagazineY,270,Meter.Fill,Cycling?Ice:WarningAmmo?Emergency:Gold);
+ if(WarningAmmo){
+  Box(W-335,MagazineY-21,4,12,Emergency);
+  Box(W-335,MagazineY-6,4,4,White);
+ }
+ if(Meter.Notch>0){
+  const float AmmoMark=W-322+270*Meter.Notch;
+  Box(AmmoMark-2,MagazineY-2,4,9,Dark);
+  Box(AmmoMark-1,MagazineY-2,2,9,WarningAmmo?White:Gold);
+ }
  const auto LegacyNote=F->GunTrack.Cue(*F);
  if(!LegacyNote.IsEmpty()){
   const auto LegacyInk=F->GunTrack.Ink();
@@ -1426,7 +1555,7 @@ void AFluxHUD::DrawHUD(){
  }
  if(F->ToastTime>0||F->SaveFail){
   const bool Detail=!F->SaveFail&&F->BossReportTime<=0&&!F->Cabinet.DropLine.IsEmpty();
-  const float Y=Winnings?(F->BossReportTime>0?122.f:85.f):ExpandedBoss?132.f:108.f;
+  const float Y=ExpandedBoss?132.f:Winnings?(F->BossReportTime>0?122.f:85.f):108.f;
   const float NoticeSize=F->SaveFail?17.f:FMath::Min(17.f,451.f*17.f/FMath::Max(1.f,FluxTextWidth(F->Toast,17)));
   Box(C-237,Y,474,Detail?57:42,Dark);Label(F->SaveFail?(P->ReadOnly()?TEXT("READ ONLY    Progress will be lost on exit"):TEXT("SAVE FAILED    Check free space")):F->Toast,C,Y+9,NoticeSize,F->NoticeColor,true);
   if(Detail)Label(F->Cabinet.DropLine,C,Y+32,FMath::Min(15.f,451.f*15.f/FMath::Max(1.f,FluxTextWidth(F->Cabinet.DropLine,15))),White,true);

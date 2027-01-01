@@ -35,6 +35,8 @@ struct FRig
     float NextLook=0;
     bool Aiding=false;
     UProceduralMeshComponent* Implement=nullptr;
+    // Child fittings follow the same eye when the whole actor topples.
+    UProceduralMeshComponent* Crest[2]{};
     StudioMotion::FStride Feet;
     ImpactMotion::FResponse Pulse;
     RailSoles::FGrade FeetSurface;

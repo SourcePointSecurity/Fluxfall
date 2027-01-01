@@ -2,7 +2,7 @@
 
 Equip a [pet](Partners.md), cast a [class power](Classes.md), then land a gunshot or [melee strike](Edges.md) within **four seconds**. Your companion attacks the place you hit. Any bond level works. Start with **Gasket** if you like delayed explosions or **Nori** if you need healing.
 
-Every one of the **96 classes** can pair with all **10 pets**. In combat, open Skills with **D-pad up / K**, then Pets with **RT / P**. Browse with **LB / RB** or **Q / E**. Above the bottom buttons, check the class, element, partner move, signature challenge and reward. Press **Y / C** to call a new partner.
+Every one of the **120 classes** can pair with all **20 pets**, including the [shore companions](ShorePets.md). In combat, open Skills with **D-pad up / K**, then Pets with **RT / P**. Browse with **LB / RB** or **Q / E**. Above the bottom buttons, check the class, element, partner move, signature challenge and reward. Press **Y / C** to call a new partner.
 
 ## Try one now
 
@@ -27,10 +27,20 @@ The thin violet line refills over **11 seconds** from the triggering hit. Switch
 | Fin | Wave crest | Aim across a formation. A wave sweeps both sides of the target. | Soak and electrify the targets and gain 10 mana |
 | Mica | Rock auger | Aim into a tight group for a single ground burst after 0.55 seconds. | Gain 3% shield and shorten Evade recovery by 0.45 seconds |
 | Lux | Silk halo | Aim at a shooter. The first pulse hits close, then a wider pulse catches the flanks. | Restore 3.5% of maximum health and 3 mana |
+| Nacre | Pearl watch | Aim between a shield bearer and its escort. The second ring reaches 3.8 m. | Gain 3.5% shield and 4 mana |
+| Ora | Star drift | Mark the middle of the pack. Three pulses spread out over 0.77 seconds. | Recover 6 mana and 0.52 seconds of Evade |
+| Skip | Cold cache | Shoot through a line of enemies. The return pass sweeps the other flank. | Return 9% of a magazine and 0.28 seconds of Evade |
+| Rasp | Riptide fang | Strike the nearest target in a column. The second bite reaches past it. | Restore 3% health and 0.55 seconds of Nova |
+| Chit | Red scissors | Aim between enemies standing shoulder to shoulder. Each pincer catches one side. | Gain 2.4% shield and 5% of a magazine |
+| Flit | Aerie pass | Pick a central target. Flit cuts across the formation in three short dives. | Recover 0.84 seconds of Evade and 3% of a magazine |
+| Pogo | Piston crack | Mark a slow enemy. The last blow widens the circle to 2.7 m. | Recover 0.8 seconds of Nova and gain 1.5% shield |
+| Coil | Spiral song | Aim just ahead of a cluster. The wide first pulse tightens on the second beat. | Restore 2.2% health and 8 mana |
+| Burr | Glass orchard | Line up a shot through a crowd. The three hits move away from you along the firing lane. | Recover 0.68 seconds of Nova and 4% of a magazine |
+| Silt | Live wire | Aim down a narrow passage. The first arc reaches along its length and two wider arcs catch the sides. | Gain 2.3% shield and recover 0.62 seconds of Evade |
 
 Duets can strike up to four enemies, once each. The first enemy you tag takes the strongest hit. Killing it can still catch nearby enemies in the effect. Standing behind a wall, losing range or striking an enemy that absorbs the entire hit can cost you the reward.
 
-All rewards pay together once per duet. Keep the same gun in hand for ammunition from Gasket, Brim or a class challenge. Swapping or reloading at the moment of payment forfeits the rounds. Gained shields top out at **18% of maximum health**. Bosses and protected enemies resist displacement and stun. The duet does not spend Bond Art marks or Spell Link charges.
+All rewards pay together once per duet. Keep the same gun in hand for any ammunition your partner or class earns. Swapping or reloading at the moment of payment forfeits the rounds. Gained shields top out at **18% of maximum health**. Bosses and protected enemies resist displacement and stun. The duet does not spend Bond Art marks or Spell Link charges.
 
 ## Add an element
 
@@ -199,3 +209,34 @@ The pet strip shows the class benefit when earned. Health, shields, mana and mag
 | Automaton | Volt | Reload → shoot at 10 m or more | Reload -0.5s |
 | Clockmaker | Frost | Reload → hit in last 2s | Spell link -0.8s |
 | Shipwright | Water | Reload → melee | Bond art -0.9s |
+
+### High Seas signatures
+
+Start your signature, then follow the sequence below. The class challenge pays once when its duet deals damage. The partner's regular reward applies as well. Use [Field partners](https://sourcepointsecurity.github.io/Fluxfall/guide/#pets) to choose a spell that suits your pet.
+
+| Class | Element | Challenge | Extra reward |
+| --- | --- | --- | --- |
+| Helmsman | Steel | Reload → shoot on the move | +7% magazine |
+| Diver | Water | Take hit → shoot within 6 m | +5% shield |
+| Kitewing | Light | Evade → crit at 10 m or more | Evade -0.6s |
+| Netter | Gravity | Cast → melee within 6 m | Spells -0.6s |
+| Reefsmith | Growth | Reload → hit with shield up | Bolt guard +0.5s |
+| Ferryhand | Shadow | Cast → hit on the move | +6 mana |
+| Lanternist | Light | Heal → shoot while aiming | Heal -0.9s |
+| Swashbuckler | Steel | Melee in first 2s | Operator -0.9s |
+| Gullkeeper | Light | Assist → crit at 10 m or more | Assist -0.7s |
+| Lockmaster | Water | Cast → hit a soaked foe | Nova -0.8s |
+| Keelrunner | Steel | Evade → melee on the move | Evade -0.6s |
+| Geyser | Fire | Cast → shoot a burning foe | Nova -0.8s |
+| Pearler | Light | Crit standing still | +7% magazine |
+| Bellkeeper | Steel | Heal → melee on the beat | +5% shield |
+| Cannoneer | Fire | Reload → crit into the pack | +7% magazine |
+| Lookout | Light | Crit at 6 to 10 m | Reload -0.5s |
+| Eelcaller | Water | Cast → crit within 6 m | +6 mana |
+| Darkwater | Shadow | Evade → shoot in last 2s | Bolt guard +0.5s |
+| Lenswright | Light | Cast → shoot at 10 m or more | Spell link -0.8s |
+| Icepilot | Frost | Take hit → shoot at 10 m or more | Cape -1.1s |
+| Dockhand | Steel | Reload → melee within 6 m | Bond art -0.9s |
+| Surgeon | Growth | Heal → hit a foe at half HP | +3% health |
+| Moonwatch | Gravity | Cast → shoot at 6 to 10 m | Branches -0.6s |
+| Stormpilot | Volt | Evade → hit in first 2s | Duet -0.7s |

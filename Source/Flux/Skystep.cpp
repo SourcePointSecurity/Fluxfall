@@ -2,6 +2,7 @@
 #include "SkystepCorridors.h"
 #include "Field.h"
 #include "Rainfront.h"
+#include "Breakshore.h"
 #include "Wildcoast.h"
 #include "Causeway.h"
 #include "AudioFX.h"
@@ -237,6 +238,10 @@ void FTrail::Plan(AField& F)
         for(const auto& Well:Coast->SitesPlan.Wells)Waters.Add(Well);
     if(const auto* Bells=Causeway::Find(W);Bells&&Bells->Sites.Active())
         for(const auto& Bell:Bells->Sites.Bells)Waters.Add(Bell);
+    // A relay needs a clear entrance as well as an unoccupied centre. The
+    // additional reservations only exist in newly generated wide districts.
+    if(const auto* Shore=Breakshore::Find(W))
+        for(int I=0;I<Shore->Sites.Num;++I)Waters.Add(Shore->Sites.Pad[I]);
     FCollisionQueryParams Query(SCENE_QUERY_STAT(SkystepSite),false,&F);
     const auto Clear=[&](FVector Center,FVector Half)
     {

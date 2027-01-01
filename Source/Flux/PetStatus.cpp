@@ -61,18 +61,23 @@ void FPetTeam::Draw(AFluxHUD& HUD,const AField& F,UCanvas& C)const
 {
  if(!F.P||F.Menu||((F.Practice||F.Proof.Active)&&!F.Proof.PowersActive())||F.Dead||F.Clear||!F.Ready||F.Wait>0)return;
  const float U=FMath::Min(C.SizeX/1280.f,C.SizeY/720.f),Y=C.SizeY/U-151;
+ const bool District=F.P->JourneyId==FluxJourney::Outlands;
+ const bool SharedView=District||F.P->JourneyId==FluxJourney::Lifeline;
+ // The shield in Outlands sits inside its own HP panel. Keep the full
+ // partner status visible while it absorbs a hit.
+ const bool Narrow=F.Shield>0&&!District;
  const FLinearColor Night(.004f,.012f,.023f,.94f),Paper(.92f,.97f,1),Gold(1,.68f,.2f);
  if(!FieldPet::Valid(Id)){
   if(!F.OutputCab.Applied.Compact&&F.Age>5&&F.Age<16&&
      !F.P->PetXP.ContainsByPredicate([](int Score){return Score>0;})){
-   const bool Small=F.Shield>0;
+   const bool Small=Narrow;
    HUD.DrawRect(Night,(Small?176:30)*U,Y*U,(Small?164:310)*U,31*U);
    FluxText(&C,Small?TEXT("Pets   Up/K   RT/P"):TEXT("Up / K    Skills     then RT / P    Pets"),(Small?184:44)*U,(Y+6)*U,(Small?14:16)*U,Gold);
   }
   return;
  }
- const float X=F.Shield>0?176.f:30.f,W=340-X;
- const bool Narrow=F.Shield>0;
+ const float X=Narrow?176.f:30.f,W=340-X;
+
  const auto Color=Ink(Id);
  const auto& Card=FieldPet::Card(Id);
  const bool Mark=MarkTime>0&&Marked.IsValid();
@@ -85,7 +90,7 @@ void FPetTeam::Draw(AFluxHUD& HUD,const AField& F,UCanvas& C)const
  // Brief in-world identification also works when the shield occupies the
  // usual text column. Never draw through cover, in a scope or on the reticle.
  if(!F.OutputCab.Applied.Compact&&F.Aim<.1f&&F.Eye&&
-    !Charged&&(LabelTime<(F.P->Wave<=3?6.f:3.4f)||Primed||Linked)&&F.Shock<=0&&Playing(F)){
+    !Charged&&((!SharedView&&LabelTime<(F.P->Wave<=3?6.f:3.4f))||Primed||Linked)&&F.Shock<=0&&Playing(F)){
   const FVector Mouth=F.PetEscort.Source(F);
   const FVector To=Mouth-F.Eye->GetComponentLocation();
   if(!Mouth.IsNearlyZero()&&(To|F.Eye->GetForwardVector())>155.){

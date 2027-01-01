@@ -76,7 +76,7 @@ static bool Choose(AField& F,FStudy& Study,const FCapture& Shot)
     }
     F.ToastTime=0;
     const auto* Sites=Probe(F.GetWorld());
-    if(!Sites||(Shot.District==0?Causeway::Card:Rainfront::Card)(uint32(F.LayoutSeed),F.P->Wave)!=Shot.District)return false;
+    if(!Sites||(Shot.District==0?Causeway::Card:Breakshore::Card)(uint32(F.LayoutSeed),F.P->Wave)!=Shot.District)return false;
     auto* PC=Cast<APlayerController>(F.GetController());
     if(!PC)return false;
     if(auto* HUD=PC->GetHUD())HUD->bShowHUD=false;

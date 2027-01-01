@@ -46,7 +46,7 @@ namespace FluxTally
  static bool Route(const AField& F){
   return F.P&&!F.Practice&&!F.Proof.Active&&!F.Vigil.Active&&!F.Redoubt.Active()&&!F.Passage.Active()&&
     !F.Opera.Active()&&!F.Estuary.Active()&&!F.Lantern.Active()&&!F.Dungeon.Active()&&!F.Summit.Active()&&
-    !F.Aviary.Active()&&!FSwarmRun::Active(F);
+    !F.Aviary.Active();
  }
 }
 
@@ -138,6 +138,9 @@ bool FSectorReport::Visible(const AField& F)const
 void FSectorReport::Finish(AField& F)
 {
  if(Ready||!Room||!F.Clear||F.Dead||F.Wait<=0||!FluxTally::Route(F))return;
+ // A resupply never opens this sheet. Swarm keeps its ordinary automatic
+ // timer until the player deliberately asks to review a completed district.
+ if(FSwarmRun::Active(F)&&(!F.Swarm.Clock.Done||!F.Swarm.Clock.Finale||F.Swarm.District!=Room))return;
  Compare(*F.P);
  Before.Empty();Classes.Empty();
  Collect(F);

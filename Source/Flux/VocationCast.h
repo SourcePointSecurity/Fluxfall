@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "VocationArts.h"
 #include "VocationKeys.h"
+#include "VocationSeas.h"
 #include "CallingActors.h"
 #include "CallingGlyphs.h"
 
@@ -41,6 +42,14 @@ struct FPathCast
  int LastBeat=-1;
  int Extra=-1,Recasts=0;
  bool SpentExtra=false;
+ FluxSeas::FWindow Sea;
+ FluxSeas::FOffer FollowOffer()const{
+  return Up&&!Dismiss&&Plan.Valid()?Sea.Offer(Plan.Icon,Elapsed,Art().Span):FluxSeas::FOffer{};
+ }
+ FString FollowTag(bool ShowClock)const;
+ bool FollowReady()const{return Up&&!Dismiss&&Plan.Valid()&&Sea.Open(Plan.Icon,Elapsed,Art().Span);}
+ const char* FollowName()const{return FluxSeas::Read(Plan.Icon).Title(Sea.Done);}
+ bool FollowUp(AField& F);
  bool Armed()const{return Up&&Extra>=0&&!SpentExtra&&Elapsed>=.18f&&!Dismiss;}
  bool Recast(AField& F);
  const FluxArts::FArt& Art()const{return *Plan.Cast;}

@@ -1,6 +1,8 @@
 #include "Field.h"
 #if !UE_BUILD_SHIPPING
 #include "ArsenalMetal.h"
+#include "ArsenalBudget.h"
+#include "ArsenalDraw.h"
 #include "ArsenalArc.h"
 #include "SilverLayer.h"
 #include "Camera/CameraComponent.h"
@@ -18,6 +20,7 @@ namespace AtelierStudy
 enum class EStep {Mount,Fire,Drain,Reload,Settle};
 struct FRun
 {
+    ArsenalBudget::FRun Timing;
     TWeakObjectPtr<AField> Owner;
     TWeakObjectPtr<UFluxSave> Before;
     TArray<uint8> Original;
@@ -26,7 +29,8 @@ struct FRun
     int Checks=0,Views=0,Shots=0,Tech=0,Reloads=0,StartXP=0,TriggerCount=0;
     bool Began=false,Closed=false,Shaded=true,Gallery=false;
     bool Inspected=false,Trigger=false,Stroke=false,Lift=false,Aligned=false,Jump=false,Press=false;
-    float Start=0,Last=0,Touch=0;
+    float Start=0,Last=0,Touch=0,Hover=0;
+    int32 HeldModel=INDEX_NONE;
 };
 static bool Tile(const UProceduralMeshComponent& Mesh,const UTexture* Want)
 {
@@ -60,6 +64,8 @@ static bool Pull(AField& F,int Id,float Dt)
         return C.Steam>0||C.Count<D.Cost;
     case Key::Low:case Key::Opening:case Key::Land:case Key::Forward:case Key::Back:
     case Key::Run:case Key::Reverse:case Key::Brace:case Key::Rest:case Key::Focus:
+    case Key::Hitch:case Key::Tack:case Key::Haul:case Key::Reef:
+    case Key::Glide:case Key::Thaw:case Key::Scull:case Key::Crack:
         return C.Primed;
     default:return true;
     }
@@ -68,7 +74,17 @@ static void Travel(AField& F,Arsenal::EPump K)
 {
     using Key=Arsenal::EPump;
     const auto& C=F.Afterstorm.Atelier;
-    if(F.Afterstorm.Tech>0||C.Primed)return;
+    if(F.Afterstorm.Tech>0)return;
+    if(K==Key::Tack||K==Key::Reef||K==Key::Glide){
+        F.AddMovementInput(FVector::RightVector,.79f);
+        if(K==Key::Tack)F.AddMovementInput(FVector::ForwardVector,.76f);
+        return;
+    }
+    if(C.Primed)return;
+    if(K==Key::Hitch&&!C.Stance)F.AddMovementInput(FVector::ForwardVector,.97f);
+    if(K==Key::Haul)F.AddMovementInput(FVector::ForwardVector,C.Stance?.83f:-.83f);
+    if(K==Key::Crack&&C.Stance)F.AddMovementInput(FVector::ForwardVector,-.85f);
+    if(K==Key::Scull)F.AddMovementInput(FVector::RightVector,C.Stance>0?-.88f:.88f);
     if(K==Key::Run||K==Key::Reverse){
         const float Side=K==Key::Reverse&&C.Stance>0?-.86f:.86f;
         F.AddMovementInput(FVector::RightVector,Side);
@@ -79,8 +95,8 @@ static void Travel(AField& F,Arsenal::EPump K)
 }
 
 // -FluxTrial -RenderOffscreen -FluxAtelier
-// -AtelierStart=67 -AtelierTake=67 can narrow a specific live rehearsal.
-// -AtelierGallery keeps the 67 fittings and visuals but skips range shots.
+// -AtelierStart=134 -AtelierTake=34 isolates the Ropewalk and Icehouse.
+// -AtelierGallery keeps fittings and visuals but skips range shots.
 // The parked save must be transient, unopened and byte-identical at exit.
 void FluxAtelierTrial(AField& F,float Previous)
 {
@@ -96,6 +112,7 @@ void FluxAtelierTrial(AField& F,float Previous)
     auto& Queue=F.Atelier;
     auto Stop=[&](const TCHAR* Why){
         R.Closed=true;
+        R.Timing.Finish(TEXT("gun"),!R.Shaded,false);
         if(Why){
             F.TrialFail=true;
             UE_LOG(LogTemp,Error,TEXT("Atelier FAIL %s model=%d step=%d age=%.3f shots=%d contacts=%d tech=%d ammo=%d ready=%d count=%d meter=%.2f aim=%.2f life=%.3f pending=%d"),
@@ -110,7 +127,23 @@ void FluxAtelierTrial(AField& F,float Previous)
     auto Require=[&](bool OK,const TCHAR* Why){++R.Checks;if(!OK)Stop(Why);return OK;};
     if(!Require(F.Test&&F.TrialMode&&PC&&F.P&&FParse::Param(Args,TEXT("RenderOffscreen"))&&
                 FParse::Param(Args,TEXT("FluxAtelier"))&&!F.TrialFail,TEXT("offscreen rehearsal only")))return;
+    if(F.LineOps.LowMotor||F.LineOps.HighMotor||F.LineOps.MotorOwner.IsValid()){
+        Stop(TEXT("automated firing must never drive the motors"));return;
+    }
     if(Now<.24f)return;
+    if(ArsenalBudget::Measure()&&R.Began)
+    {
+        R.Timing.Tick();
+        if(R.Timing.Pressed>0)
+        {
+            const double Elapsed=(FPlatformTime::Seconds()-R.Timing.Pressed)*1000.;
+            const double EquipMS=R.Timing.First.Values.Last();
+            R.Timing.Response.Record(Elapsed);
+            UE_LOG(LogTemp,Display,TEXT("GearEquip gun model=%d baseline=%d bindMS=%.4f responseMS=%.4f nextTickMS=%.4f"),
+                R.HeldModel,int32(ArsenalDraw::Original()),EquipMS,Elapsed,Elapsed-EquipMS);
+            R.Timing.Pressed=0;
+        }
+    }
     if(!R.Began){
         if(!Require(!F.Proof.Active&&F.P->GetOuter()==GetTransientPackage()&&!F.P->SaveRevision()&&
             UGameplayStatics::SaveGameToMemory(F.P.Get(),R.Original),TEXT("disposable save in memory")))return;
@@ -128,6 +161,7 @@ void FluxAtelierTrial(AField& F,float Previous)
         if(!Require(F.Proof.Active&&F.Proof.Loan&&F.P!=F.Story&&F.P->Bench.Loan&&F.P->GunCount()==Arsenal::End&&
            F.P->Owned.Num()==Arsenal::End&&F.Bots.Num()==3,TEXT("all ammunition, fittings and proof plates available")))return;
         F.P->PrismMask=255;F.P->PrismRepair();
+        ArsenalBudget::Trigger={};
         R.Began=true;
     }
     if(!Require(F.Proof.Active&&!F.Proof.Console&&!F.Menu&&F.P!=F.Story&&F.Bots.Num()==3&&
@@ -143,6 +177,8 @@ void FluxAtelierTrial(AField& F,float Previous)
            UGameplayStatics::SaveGameToMemory(F.Story.Get(),Buffer)&&Buffer==R.Original,
            TEXT("epochs released and original profile unchanged")))return;
         if(!Require(R.Gallery||(R.Reloads==R.Take&&R.Tech>=R.Take&&Queue.Sweeps>=R.Shots),TEXT("one live technique per family")))return;
+        if(ArsenalBudget::Measure()&&!R.Gallery&&
+           !Require(ArsenalBudget::Trigger.Count==R.Take,TEXT("one first-launch sample per receiver")))return;
         Stop(nullptr);return;
     }
     const int M=R.First+R.Count,I=M-Arsenal::FirstModel,Id=Arsenal::FirstIn(I);
@@ -163,18 +199,26 @@ void FluxAtelierTrial(AField& F,float Previous)
     };
     if(R.Step==EStep::Mount){
         if(FScreenshotRequest::IsScreenshotRequested())return;
-        if(!Require(P.Gun(Id).Model==M&&P.Owned.Contains(Id)&&P.GunLevel(Id)==3&&
-            P.ArtFamily(Id)==D.Art&&P.CanTemper(Id),TEXT("registered receiver and training")))return;
-        P.Skins[Id]=I%12;
         const int Slot=I%6+1;
         int64 Fit=0;
         Fit=BenchRules::Set(Fit,BenchRules::ThrowLever,Slot);
         Fit=BenchRules::Set(Fit,BenchRules::Reticle,Slot);
         Fit=BenchRules::Set(Fit,BenchRules::Tint,7-Slot);
         Fit=BenchRules::Set(Fit,BenchRules::Charm,Slot);
+        const int32 Sockets=I%2?Prism::Pair(1+I%4,5+I%4):0;
+        if(ArsenalBudget::Measure())
+        {
+            // Identical selection dwell and fittings in both halves of the A/B.
+            if(R.HeldModel!=M){R.HeldModel=M;R.Hover=Now;}
+            if(Now-R.Hover>=.066f)ArsenalDraw::Preview(F,M,Fit,Sockets);
+            if(Now-R.Hover<.24f)return;
+        }
+        if(!Require(P.Gun(Id).Model==M&&P.Owned.Contains(Id)&&P.GunLevel(Id)==3&&
+            P.ArtFamily(Id)==D.Art&&P.CanTemper(Id),TEXT("registered receiver and training")))return;
+        P.Skins[Id]=I%12;
         if(!Require(P.Bench.Fit(P,Id,Fit)&&P.Bench.Record(P,Id,2,Fit)&&P.Bench.Get(Id)==Fit&&
             P.Bench.Pattern(Id,2)==Fit,TEXT("gunsmith fit and saved build")))return;
-        if(I%2&&!Require(P.PrismFit(Id,Prism::Pair(1+I%4,5+I%4)),TEXT("prism compatibility")))return;
+        if(I%2&&!Require(P.PrismFit(Id,Sockets),TEXT("prism compatibility")))return;
         if(!Require(P.Equip(Id),TEXT("equip selected item")))return;
         F.Proof.Current=FProofScore{};F.Proof.Pending=false;F.ProofPending=nullptr;
         F.Proof.Spread.Initialize(16759+I);
@@ -184,7 +228,14 @@ void FluxAtelierTrial(AField& F,float Previous)
         F.GetCharacterMovement()->ClearAccumulatedForces();F.GetCharacterMovement()->SetMovementMode(MOVE_Walking);
         F.StopJumping();
         for(auto& B:F.Bots)B.HP=B.Max=100000.f;
-        F.Equip();F.FillMag();
+        if(ArsenalBudget::Measure())R.Timing.Pressed=FPlatformTime::Seconds();
+        F.Equip();
+        if(R.Timing.Pressed>0)
+        {
+            R.Timing.First.Record((FPlatformTime::Seconds()-R.Timing.Pressed)*1000.);
+            ArsenalBudget::Trigger.Mount(M,F.Swap);
+        }
+        F.FillMag();
         if(D.Pump==Arsenal::EPump::Low){F.Ammo=D.Cost;F.Mags.Add(Id,F.Ammo);}
         F.Swap=F.Aim=F.Reload=F.Fire=F.Cast=F.Kick=F.Rebound=F.ToastTime=0;
         F.BlockTrigger=false;F.Cursor=P.Owned.IndexOfByKey(Id);
@@ -218,13 +269,15 @@ void FluxAtelierTrial(AField& F,float Previous)
         if(R.Gallery){++R.Count;R.Step=EStep::Mount;return;}
     }
     if(R.Step==EStep::Fire&&T>.26f){
-        if(Key==Arsenal::EPump::Land){
+        if(Key==Arsenal::EPump::Land||Key==Arsenal::EPump::Glide){
             const bool Down=T>.29f&&T<.43f;
             if(Down!=R.Jump){Button(EKeys::Gamepad_FaceButton_Bottom,Down);R.Jump=Down;}
         }
         Travel(F,Key);
-        Axis(EKeys::Gamepad_LeftTriggerAxis,Sight(Key,A.Shots));
-        Axis(EKeys::Gamepad_RightTriggerAxis,T>.57f&&Pull(F,Id,Dt));
+        Axis(EKeys::Gamepad_LeftTriggerAxis,Key==Arsenal::EPump::Thaw?!A.Atelier.Stance:Sight(Key,A.Shots));
+        const bool Held=T>.57f&&Pull(F,Id,Dt);
+        if(ArsenalBudget::Measure())ArsenalBudget::Trigger.Signal(Now,Held);
+        Axis(EKeys::Gamepad_RightTriggerAxis,Held);
         const auto Hand=F.Hands.DebugState(F);
         R.Trigger|=Hand.TriggerYaw<-1.f&&FMath::Abs(F.VectorParts[3]->GetRelativeRotation().Pitch-1.2*Hand.TriggerYaw)<.085;
         R.Stroke|=Rig.Drive.IsValid()&&Rig.Drive->GetRelativeLocation().X<-.07;

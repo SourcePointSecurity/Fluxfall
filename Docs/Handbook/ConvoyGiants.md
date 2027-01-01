@@ -43,4 +43,3 @@ Break attacks in **two different stages** to improve the reward. Each windup cou
 The ferry teaches the gun you have equipped at the clear. The ray trains each distinct equipped spell once. Normal caps apply. Defeat the field boss, then finish the district to collect. Falling before the clear resets the fight and its bonus for your next attempt. A single clear pays once.
 
 [Return to the Fieldbook](Fieldbook.md#hunt-the-specialists) · [Break the Glass Marshal](GlassMarshal.md) · [Meet the late bosses](WakeEngines.md) · [Thread the Gate](ThreadGate.md) · [Spend springs](Gunsmith.md) · [Train a pet](Partners.md)
-

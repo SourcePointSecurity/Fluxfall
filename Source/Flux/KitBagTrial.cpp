@@ -133,7 +133,7 @@ void FluxKitBagTrial(AField& F,float Before)
     Key(EKeys::Gamepad_DPad_Right,2.2f);
     if(At(2.38f)){
         StarGun=Bag.Selected();
-        Check(Bag.Tab==FKitBagMenu::Guns&&Bag.Row==8&&Bag.Visible.Num()==F.P->Owned.Num()&&StarGun>=0,TEXT("1120 guns and page controls"));
+        Check(Bag.Tab==FKitBagMenu::Guns&&Bag.Row==8&&Bag.Visible.Num()==F.P->Owned.Num()&&StarGun>=0,TEXT("1400 guns and page controls"));
         Shot(TEXT("KitBagGuns"));
     }
     Key(EKeys::Gamepad_FaceButton_Left,2.49f);

@@ -147,10 +147,11 @@ void FFluxEdgeArts::Draw(AFluxHUD& H,AField& F,UCanvas& C,const FFluxEdgeFight& 
     Text(FString::Printf(TEXT("MK %d   /   %d XP"),Rank,XP),508,43,16,140,Gold);
     Button(656,30,187,42,Blade.SkillPage?TEXT("RT / F   Skills"):TEXT("RT / F   Weapons"),Aqua);
     Button(EdgeTabs::FlipX,EdgeTabs::FlipY,EdgeTabs::FlipW,EdgeTabs::FlipH,
-        FString::Printf(TEXT("LB / RB    %d/2    PgDn  >"),1+EdgeTabs::Page(Kind)),Pale);
+        FString::Printf(TEXT("LB / RB    %d/%d    PgDn  >"),1+EdgeTabs::Page(Kind),EdgeTabs::Pages),Pale);
     Button(1070,30,161,42,TEXT("B / Esc   Back"),Paper);
     for(int J=0;J<EdgeTabs::Columns;++J){
         const int I=EdgeTabs::Slot(Kind,J);
+        if(!EdgeTabs::Valid(I))continue;
         Button(EdgeTabs::X+EdgeTabs::Pitch*J,EdgeTabs::Top,EdgeTabs::Width,EdgeTabs::Height,
             EdgeText::Tab(I),I==Kind?Aqua:Paper,I==Kind);
     }
@@ -184,7 +185,7 @@ void FFluxEdgeArts::Draw(AFluxHUD& H,AField& F,UCanvas& C,const FFluxEdgeFight& 
     if(Badges.IsValid())
     {
         const int Icon=Preview.Mode();
-        H.DrawTexture(Badges.Get(),X0+1108*U,Y0+166*U,102*U,102*U,(Icon%4)*.25f,(Icon/4)/12.f,.25f,1.f/12.f);
+        H.DrawTexture(Badges.Get(),X0+1108*U,Y0+166*U,102*U,102*U,(Icon%4)*.25f,float(Icon/4)/float((Forms+3)/4),.25f,1.f/float((Forms+3)/4));
     }
     Text(FString::Printf(TEXT("%s     /     %s"),EdgeText::Family(Kind),*TextOf(Tier[Row])),656,175,16,425,Pale);
     Text(TextOf(Picked.Name),654,203,30,438,Paper);

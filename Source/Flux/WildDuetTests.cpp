@@ -129,12 +129,12 @@ namespace WildDuet::Audit
       const auto Gift=Timer.Collect(true);
       if(Gift.Any()){
        FLUX_DUET_MUST(Beat==int(Pet==P::Nori));
-       FLUX_DUET_MUST(Near(Gift.Health,(Pet==P::Nori?.03f:Pet==P::Lux?.035f:0)+(Plan.Hue==Tone::Growth?.02f:0)));
-       FLUX_DUET_MUST(Near(Gift.Ward,(Pet==P::Faro?.04f:Pet==P::Mica?.03f:0)+(Plan.Hue==Tone::Light?.025f:0)));
-       FLUX_DUET_MUST(Gift.Mana==(Pet==P::Nori?5:Pet==P::Fin?10:Pet==P::Lux?3:0));
-       FLUX_DUET_MUST(Gift.Rounds==(Pet==P::Gasket?8:Pet==P::Brim?6:0));
-       FLUX_DUET_MUST(Gift.Dash==(Pet==P::Cirrus?.75f:Pet==P::Rime?.93f:Pet==P::Mica?.45f:0));
-       FLUX_DUET_MUST(Gift.Nova==(Pet==P::Tock?1.f:Pet==P::Brim?.45f:0));
+       FLUX_DUET_MUST(Near(Gift.Health,(Pet==P::Nori?.03f:Pet==P::Lux?.035f:Pet==P::Rasp?.03f:Pet==P::Coil?.022f:0)+(Plan.Hue==Tone::Growth?.02f:0)));
+       FLUX_DUET_MUST(Near(Gift.Ward,(Pet==P::Faro?.04f:Pet==P::Mica?.03f:Pet==P::Nacre?.035f:Pet==P::Chit?.024f:Pet==P::Pogo?.015f:Pet==P::Silt?.023f:0)+(Plan.Hue==Tone::Light?.025f:0)));
+       FLUX_DUET_MUST(Gift.Mana==(Pet==P::Nori?5:Pet==P::Fin?10:Pet==P::Lux?3:Pet==P::Nacre?4:Pet==P::Ora?6:Pet==P::Coil?8:0));
+       FLUX_DUET_MUST(Gift.Rounds==(Pet==P::Gasket?8:Pet==P::Brim?6:Pet==P::Skip?9:Pet==P::Chit?5:Pet==P::Flit?3:Pet==P::Burr?4:0));
+       FLUX_DUET_MUST(Gift.Dash==(Pet==P::Cirrus?.75f:Pet==P::Rime?.93f:Pet==P::Mica?.45f:Pet==P::Ora?.52f:Pet==P::Skip?.28f:Pet==P::Flit?.84f:Pet==P::Silt?.62f:0));
+       FLUX_DUET_MUST(Gift.Nova==(Pet==P::Tock?1.f:Pet==P::Brim?.45f:Pet==P::Rasp?.55f:Pet==P::Pogo?.8f:Pet==P::Burr?.68f:0));
        FLUX_DUET_MUST((Gift.Extra.Value>0)==(Col==Signature&&C::Extended(Role)));
        ++Paid;
       }

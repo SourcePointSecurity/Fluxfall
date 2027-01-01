@@ -158,7 +158,7 @@ bool Attach(AField& F,FHostile& B,int Override)
         if(Override>=0||F.VanguardSpent||F.HasBoss||F.Proof.Active||F.Practice||
            F.P->Wave<6||F.Left!=Slot(F.P->Wave)||F.Foundry.Heat.Work()||
            Wildhunt::New(B.Type)||FParse::Param(FCommandLine::Get(),TEXT("ClassicPatrol")))return false;
-        K=Appointment(uint32(F.Seed),F.P->Wave,F.P->SkyvaultWave!=F.P->Wave,F.P->CisternWave!=F.P->Wave,F.P->CanopyWave!=F.P->Wave,F.P->ZephyrWave!=F.P->Wave,F.P->CausewayWave!=F.P->Wave,F.P->RainfrontWave==F.P->Wave);
+        K=Appointment(uint32(F.Seed),F.P->Wave,F.P->SkyvaultWave!=F.P->Wave,F.P->CisternWave!=F.P->Wave,F.P->CanopyWave!=F.P->Wave,F.P->ZephyrWave!=F.P->Wave,F.P->CausewayWave!=F.P->Wave,F.P->RainfrontWave==F.P->Wave,F.P->BreakshoreWave==F.P->Wave);
         if(!K||FVector::DistSquared2D(B.Pos,F.GetActorLocation())<1325.*1325.)return false;
         F.VanguardSpent=true;
     }

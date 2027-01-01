@@ -1,4 +1,6 @@
 #include "OperatorPowers.h"
+#include "OperatorSignals.h"
+#include "OperatorWakeRules.h"
 #include "OperatorShapes.h"
 #include "OperatorModels.h"
 #include "Field.h"
@@ -6,6 +8,7 @@
 #include "FluxWeakspot.h"
 #include "AudioFX.h"
 #include "Camera/CameraComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -82,7 +85,7 @@ static FVector Center(AField& F,const KitType& K)
     const double Range=K.Range;
     // Ground-facing reticle for a support field. Keep a spring or dome
     // within a step of its owner on a level cast.
-    const bool Aid=Form==E::Spring||Form==E::Catch;
+    const bool Aid=Form==E::Spring||Form==E::Catch||Form==E::Aquifer;
     const int Mark=Aid?INDEX_NONE:Crosshair(F,K);
     if(Mark>=0)return Body(F.Bots[Mark]);
     const double Height=A.Z-F.Nav.OnFloor(Here).Z;
@@ -108,6 +111,7 @@ static void Link(AField& F,FVector A,FVector B,int H,float Width=2.65f,float Lif
 {
     if(FVector::DistSquared(A,B)<12.||!Open(F,A,B))return;
     const bool Full=Detail(F);
+    if(H>=Crew::Aris){F.OperatorArt.Trace(F,A,B,H,Width,Life);return;}
     F.TraceLight(A,B,Hue(H),Full?Width:1.15f,Full?Life:.105f);
 }
 static void Mark(AField& F,FVector P,int H,float Radius=47.f,FVector Direction=FVector::UpVector)
@@ -118,17 +122,20 @@ static void Mark(AField& F,FVector P,int H,float Radius=47.f,FVector Direction=F
         Cue::Shear,Cue::Anvil,Cue::Bloom,Cue::Bank,Cue::Fence,Cue::Shear,Cue::Parry,
         Cue::Vent,Cue::Ice,Cue::Press,Cue::Ice,Cue::Shear,Cue::Shatter,Cue::Mote,
         Cue::Crit,Cue::Coal,Cue::Press,Cue::Thorn,Cue::Parry,Cue::Spark,Cue::Ice,
-        Cue::Anvil,Cue::Brine,Cue::Skip,Cue::Bank,Cue::Bloom};
+        Cue::Anvil,Cue::Brine,Cue::Skip,Cue::Bank,Cue::Bloom,
+        Cue::Sun,Cue::Anvil,Cue::Bloom,Cue::Shear,Cue::Brine,Cue::Mote,
+        Cue::Parry,Cue::Press,Cue::Spark,Cue::Bloom,Cue::Fence,Cue::Brine};
     static_assert(UE_ARRAY_COUNT(Flight)==OperatorRules::Total);
     F.Motes.Emit(F,Flight[H-OperatorRules::First],P,Direction);
-    F.Flare(P,Crew::Color(H)*2.f,Radius,.20f,1,1.31f);
+    if(H>=Crew::Aris)Radius=FMath::Min(Radius,float(FVector::Dist(P,Eye(F))*.067));
+    F.Flare(P,Crew::Color(H)*(H>=Crew::Aris?1.24f:2.f),Radius,.20f,1,1.31f);
 }
 static void Rim(AField& F,FVector C,double R,const KitType& K,int I)
 {
     if(!Detail(F))return;
     const auto Form=OperatorRules::At(K.Hero).Form;
-    const bool Inward=Form==E::Still||Form==E::Tide;
-    const bool Petals=Form==E::Spring||Form==E::Bloom;
+    const bool Inward=Form==E::Still||Form==E::Tide||Form==E::Pressure||Form==E::Vortex;
+    const bool Petals=Form==E::Spring||Form==E::Bloom||Form==E::Aquifer||Form==E::MoonPool;
     const bool Hard=OperatorRules::Heavy(Form);
     const int Segments=Hard?8:Petals?6:10;
     const auto Floor=F.Nav.OnFloor(C);
@@ -196,7 +203,24 @@ struct FPlan
     {
         const FVector End=Clip(F,A,B);
         if((End-A).SizeSquared()<16.)return;
-        Link(F,A,End,K.Hero,4.5f,.21f);
+        if(K.Hero==Crew::Aris)
+        {
+            // Begin on the projected wrist, not the camera axis. Perspective
+            // collapses a straight ray from the eye to a single screen pixel.
+            const FVector Ray=End-A;
+            const FVector Base=Hand(F);
+            const auto Root=Clip(F,A,A+(Base-A)*2.29);
+            if(Detail(F)&&Ray.SizeSquared()>470.*470.)
+            {
+                const auto Elbow=FMath::Lerp(Root,End,.11)-FVector(0,0,36.);
+                const auto Tip=FMath::Lerp(Root,End,.35)+FVector(0,0,22.);
+                Link(F,Root,Elbow,K.Hero,4.8f,.18f);
+                Link(F,Elbow,Tip,K.Hero,4.4f,.20f);
+                Link(F,Tip,End,K.Hero,3.3f,.22f);
+            }
+            else Link(F,Root,End,K.Hero,2.f,.12f);
+        }
+        else Link(F,A,End,K.Hero,4.5f,.21f);
         for(const auto& Bot:F.Bots)
         {
             if(!Visible(Bot))continue;
@@ -304,6 +328,43 @@ static void Move(AField& F,FHostile& B,FVector Destination,double Strength)
 }
 }
 
+void FOperatorDrive::Trace(AField& F,FVector StartPoint,FVector EndPoint,int Hero,float Width,float Life)
+{
+    if(Running&&Hero==Kit.Hero&&Wake.Ready())
+    {
+        Wake.Trace(StartPoint,EndPoint,Width,Life,Elapsed);
+        return;
+    }
+    if(!F.Eye||F.Sparks.Num()>=282||!Crew::Valid(Hero))return;
+    const bool Full=OperatorEngine::Detail(F);
+    const FVector Origin=F.Eye->GetComponentLocation(),Forward=F.GetControlRotation().Vector();
+    const auto Stroke=SignalCrew::Stroke((StartPoint-Origin)|Forward,(EndPoint-Origin)|Forward,Width,Full);
+    if(!Stroke.Visible())return;
+    const auto A=FMath::Lerp(StartPoint,EndPoint,Stroke.First);
+    const auto B=FMath::Lerp(StartPoint,EndPoint,Stroke.Last);
+    const FVector Line=B-A;
+    if(Line.SizeSquared()<17.)return;
+    auto* Ink=TrailInk.Get();
+    if(!Ink)
+    {
+        // M_Corona is the existing additive, soft-edged optics material.
+        // The shared pool resets materials on reuse. Keep only a weak cache.
+        auto* Surface=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Finish/M_Corona.M_Corona"));
+        if(!Surface)return;
+        Ink=UMaterialInstanceDynamic::Create(Surface,&F);
+        if(!Ink)return;
+        Ink->SetScalarParameterValue(TEXT("Kind"),3.f);
+        TrailInk=Ink;
+    }
+    const float Exposure=FluxOutput::Corona(F.OutputCab.Applied.Flash,false,false);
+    Ink->SetVectorParameterValue(TEXT("Color"),Crew::Color(Hero)*((Full?.86f:.47f)*Exposure));
+    auto* Part=F.Sprite(OperatorEngine::Hue(Hero),(A+B)*.5,FVector(Line.Size(),Stroke.Thickness,Stroke.Thickness));
+    Part->SetWorldRotation(Line.Rotation());
+    Part->SetMaterial(0,Ink);
+    const float Duration=Full?FMath::Min(Life,.185f):.095f;
+    F.Sparks.Add({Part,FVector(0,0,Duration*286.),Duration});
+}
+
 bool FOperatorDrive::Live(const AField& F)const
 {
     return Running&&F.P&&F.P->Hero==Kit.Hero&&F.ActiveCrew.Hero==Kit.Hero&&F.ActiveCrew.Stamp==Kit.Stamp&&
@@ -314,8 +375,24 @@ int FOperatorDrive::Gesture(int Hero)
     using E=OperatorRules::ESkill;
     const auto Form=OperatorRules::At(Hero).Form;
     if(OperatorRules::Planted(Form)||OperatorRules::Blocks(Form)||Form==E::Drone)return FFluxHandRig::Cup;
+    if(Form==E::Scissor||Form==E::Outriders||Form==E::DawnFan)return FFluxHandRig::Point;
     if(Form==E::Hook||Form==E::Comb||Form==E::Wire||Form==E::Mirror||Form==E::Rivet||Form==E::Scope)return FFluxHandRig::Point;
     return FFluxHandRig::CastOpen;
+}
+float FOperatorDrive::GestureTime(const AField& Field,float Remaining,bool FreeHand)
+{
+    if(!HoldGesture||!Running)return Remaining;
+    // A newer action or grip change cancels the extension for the rest
+    // of this cast, even if the player immediately swaps back.
+    if(!FreeHand||!Field.P||Field.P->Hero!=Kit.Hero||Field.P->Equipped!=CastWeapon||
+        Field.Swap>0.f||Field.Reload>0.f||Field.Aim>.075f||Field.Firing||Field.Fire>0.f||
+        Field.Slide>0.f||Field.Evade>0.f||Field.Dead||Field.Clear||Field.SpellAim||
+        (Remaining>0.f&&Remaining+Elapsed>.47f))
+    {
+        HoldGesture=false;
+        return Remaining;
+    }
+    return SignalCrew::Wake::DisplayPose(Remaining,Kit.Duration-Elapsed);
 }
 FString FOperatorDrive::Status()const
 {
@@ -327,6 +404,8 @@ FString FOperatorDrive::Status()const
 }
 void FOperatorDrive::End(AField& F,bool Complete)
 {
+    Wake.End();
+    HoldGesture=false;
     if(auto* Part=Device.Get())Part->DestroyComponent();
     Device.Reset();
     Lamp.Reset();
@@ -358,6 +437,9 @@ void FOperatorDrive::Begin(AField& F)
     Kit=F.ActiveCrew;
     Level=F.P->Level;
     Running=true;
+    HoldGesture=Kit.Hero>=Crew::Aris;
+    CastWeapon=F.P->Equipped;
+    Wake.Begin(F,Kit.Hero);
     F.PowerTime=Kit.Duration;
     Start=Wheel=Foot=Touch=F.GetActorLocation();
     Front=Flat(F);
@@ -422,7 +504,19 @@ void FOperatorDrive::Payout(AField& F,bool Successful)
     if(Choice==Style::Restore)Heal(F,.015f);
     const float Mana=(Choice==Style::Capacitor?3.f:0.f)+(Successful?Kit.Mana:0.f);
     if(Mana>0)F.Magic.Mana=FMath::Min(F.Magic.MaxMana,F.Magic.Mana+Mana);
-    if(ProcId==Proc::Mend&&FVector::DistSquared(Site,Here)<=Kit.Radius*Kit.Radius&&Open(F,Site,Here))Heal(F,Kit.Regen);
+    if(OperatorRules::At(Kit.Hero).Form==E::Aquifer)
+    {
+        const FVector Side=FVector::UpVector^Front;
+        for(int J=0;J<3;++J)
+        {
+            if(Pulses<Kit.Shots&&(Pulses-1)%3!=J)continue;
+            const auto Spring=Clip(F,Site,Site+Side*(SignalCrew::Well(J)*Kit.Radius));
+            if(FVector::DistSquared(Spring,Here)>FMath::Square(.75*Kit.Radius)||!Open(F,Spring,Here))continue;
+            Heal(F,Kit.Regen);
+            break;
+        }
+    }
+    else if(ProcId==Proc::Mend&&FVector::DistSquared(Site,Here)<=Kit.Radius*Kit.Radius&&Open(F,Site,Here))Heal(F,Kit.Regen);
     if(!Successful)return;
     if(ProcId==Proc::Repair)Heal(F,Kit.Regen);
     if(ProcId==Proc::Haste)F.Turbo=FMath::Max(F.Turbo,Kit.Lift);
@@ -462,7 +556,7 @@ void FOperatorDrive::Apply(AField& F,FHostile& B,bool Final)
     {
         const auto Axis=(B.Pos-Site).GetSafeNormal2D();
         const auto Out=(Axis.IsNearlyZero()?Front:Axis)*434.;
-        const auto Goal=Profile.Form==E::Hook?F.GetActorLocation():Final?B.Pos+Out:Site;
+        const auto Goal=Profile.Form==E::Hook?F.GetActorLocation():Final&&Profile.Form==E::Tide?B.Pos+Out:Site;
         Move(F,B,Goal,Kit.Dash);
     }
     if(Effect==Proc::Shove)Move(F,B,B.Pos+Front*434.,Kit.Dash);
@@ -473,10 +567,12 @@ void FOperatorDrive::Intercept(AField& F)
     const auto& Profile=OperatorRules::At(Kit.Hero);
     if(!OperatorRules::Blocks(Profile.Form)||Blocks>=Kit.Capacity)return;
     const auto Here=F.GetActorLocation();
-    const auto CenterPoint=Profile.Form==E::Catch?Site:Here;
+    const bool Convoy=Profile.Form==E::Convoy;
+    const auto CenterPoint=Profile.Form==E::Catch?Site:Convoy?
+        Clip(F,Wheel,FMath::Lerp(Start,Site,SignalCrew::Convoy(Shape::Travel(Kit,Elapsed)))):Here;
     const bool Near=FVector::DistSquared(CenterPoint,Here)<=Kit.Radius*Kit.Radius&&Open(F,CenterPoint,Here);
-    const bool Screen=Profile.Form==E::Glass;
-    const auto Direction=Flat(F);
+    const bool Screen=Profile.Form==E::Glass||Profile.Form==E::Breakwater||Convoy;
+    const auto Direction=Convoy?Front:Flat(F);
     for(int J=F.Bolts.Num()-1;J>=0&&Blocks<Kit.Capacity;--J)
     {
         const auto& Bolt=F.Bolts[J];
@@ -484,9 +580,10 @@ void FOperatorDrive::Intercept(AField& F)
         const auto Point=Bolt.Pos;
         const auto D=Point-CenterPoint;
         if(D.SizeSquared()>Kit.Radius*Kit.Radius||!Open(F,CenterPoint,Point))continue;
-        if(Screen&&(D|Direction)<0.)continue;
+        if(Screen&&(D|Direction)<(Convoy?-96.:0.))continue;
         Link(F,Point,CenterPoint+FVector(0,0,44),Kit.Hero,2.3f);
         if(Blocks<3)Mark(F,Point,Kit.Hero,52.f);
+        if(Wake.Ready())Wake.Contact(Point,Direction,true,Elapsed);
         F.Recycle(Bolt.Orb);
         F.Bolts.RemoveAtSwap(J);
         ++Blocks;
@@ -521,6 +618,7 @@ void FOperatorDrive::Build(AField& F,int I,OperatorEngine::FPlan& Work)
     // The queued impact is valid independently of where a decorative
     // muzzle sits. A hidden muzzle falls back to a clear eye socket.
     const auto Source=[&](FVector P){return Open(F,Muzzle,P)?Muzzle:A;};
+#include "OperatorSignals.inl"
     if(OperatorRules::Planted(Form))
     {
         const auto Offset=Front.RotateAngleAxis(Shape::Twist(Kit,I),FVector::UpVector)*Shape::Offset(Kit,I);
@@ -737,6 +835,7 @@ void FOperatorDrive::Pulse(AField& F,int I)
         if(Form==E::Comb){Touch=P;Lock=Pick.Subject;}
         Link(F,Pick.Source,P,Kit.Hero,Charged?5.f:J==0?3.4f:2.f);
         if(J<2)Mark(F,P,Kit.Hero,Charged?96.f:50.f,(P-Pick.Source).GetSafeNormal());
+        if(J<2&&Wake.Ready())Wake.Contact(P,Front,Charged||I+1==Kit.Shots,Elapsed);
         ++Hits;
         Apply(F,B,I+1==Kit.Shots);
         F.Damage(Index,Force);
@@ -792,8 +891,12 @@ void FOperatorDrive::Pose(AField& F)
     if(OperatorRules::Swept(Form))
     {
         const double T=Shape::Travel(Kit,D);
-        const auto Target=Form==E::Saw&&T>.5?FMath::Lerp(Site,Here,2.*T-1.):
+        auto Target=Form==E::Saw&&T>.5?FMath::Lerp(Site,Here,2.*T-1.):
             FMath::Lerp(Start,Site,Form==E::Saw?T*2.:T);
+        if(Form==E::Bell)Target=FMath::Lerp(T<=.5?Start:Here,Site,SignalCrew::BellLeg(T))+
+            (FVector::UpVector^Front)*(Kit.Radius*.91*SignalCrew::BellSide(T));
+        if(Form==E::Convoy)Target=FMath::Lerp(Start,Site,SignalCrew::Convoy(T));
+        if(Form==E::Scissor)Target=FMath::Lerp(Start,Site,SignalCrew::RailJoint(T));
         Place=Clip(F,Wheel,Target,20.);
         if(Form==E::Drill)Place=Clip(F,Place,Place-FVector(0,0,58),24.);
         Remote=true;
@@ -812,6 +915,24 @@ void FOperatorDrive::Pose(AField& F)
         Place=Clip(F,Here,Here+Facing.RotateAngleAxis(Turn,FVector::UpVector)*Radius+FVector(0,0,4.*Lift),27.);
         Remote=true;
         Scale=1.83;
+    }
+    if(Form==E::MoonPool||Form==E::Vortex)
+    {
+        const double T=Shape::Bound((D-OperatorRules::At(Kit.Hero).Charge)/(Kit.Duration-.27));
+        const bool Orbiting=Form==E::MoonPool;
+        const auto Anchor=Orbiting?Here:Site;
+        const auto Axis=(Orbiting?Facing:Front).RotateAngleAxis(T*(Orbiting?360.:513.),FVector::UpVector);
+        const double RadiusNow=Orbiting?Kit.Range*.62:Kit.Radius*SignalCrew::Spiral(T);
+        Place=Clip(F,Anchor,Anchor+Axis*RadiusNow+FVector(0,0,56.+Lift*8.),22.);
+        Remote=true;
+        Scale=1.84;
+    }
+    if(Form==E::Outriders||Form==E::Breakwater)
+    {
+        const double Arc=Form==E::Outriders?147.*FMath::Cos(S*4.):0.;
+        Place=Clip(F,EyePoint,EyePoint+Facing*188.+(FVector::UpVector^Facing)*Arc+FVector(0,0,-45.),18.);
+        Remote=true;
+        Scale=1.31;
     }
     if(Remote&&Form!=E::Drone)
     {
@@ -865,4 +986,5 @@ void FOperatorDrive::Update(AField& F,float Dt)
     if(!Live(F)){Reset(F);return;}
     if(Elapsed>=Kit.Duration){End(F,true);return;}
     Pose(F);
+    Wake.Draw(F,Elapsed);
 }

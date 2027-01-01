@@ -15,7 +15,8 @@ namespace
 {
 // The exact CPU-side section names requested by these district finales.
 // No materials, actors, PMCs or high-resolution inspector assets are made.
-bool Finale(int Type,int& Cursor)
+template<typename Visit>
+bool WalkFinale(int Type,int& Cursor,bool DedicatedOnly,Visit&& PieceName)
 {
     static const TCHAR* const Root[]={TEXT("rootwake_hull"),TEXT("rootwake_ring"),TEXT("rootwake_eye"),
         TEXT("rootwake_petal"),TEXT("rootwake_arm"),TEXT("rootwake_whip"),TEXT("rootwake_leg"),TEXT("rootwake_foot")};
@@ -29,7 +30,7 @@ bool Finale(int Type,int& Cursor)
         TEXT("orrery_starboard"),TEXT("orrery_iris"),TEXT("orrery_horizon"),TEXT("orrery_orbit")};
     auto Read=[&](auto& Names)
     {
-        while(Cursor<int(UE_ARRAY_COUNT(Names)))if(Piece(Names[Cursor++]))return true;
+        while(Cursor<int(UE_ARRAY_COUNT(Names)))if(PieceName(Names[Cursor++]))return true;
         return false;
     };
     if(Type==Rootwake::Type)return Read(Root);
@@ -40,12 +41,17 @@ bool Finale(int Type,int& Cursor)
         static const bool Old=FParse::Param(FCommandLine::Get(),TEXT("ClassicTitan"));
         return !Old&&Read(Lamps);
     }
-    if(Type!=6&&(Type<22||Type>26))return false;
+    if(DedicatedOnly||(Type!=6&&(Type<22||Type>26)))return false;
     static const TCHAR* const Prefix[]={TEXT("regent"),TEXT("eclipse"),TEXT("citadel"),TEXT("carapace"),TEXT("nimbus")};
     static const TCHAR* const Limb[]={TEXT("_leg"),TEXT("_arm"),TEXT("_body"),TEXT("_core")};
     const TCHAR* Base=Type==6?TEXT("seraph"):Prefix[Type-22];
-    while(Cursor<(Type==6?3:4))if(Piece(*(FString(Base)+Limb[Cursor++])))return true;
+    while(Cursor<(Type==6?3:4))if(PieceName(*(FString(Base)+Limb[Cursor++])))return true;
     return false;
+}
+
+bool Finale(int Type,int& Cursor)
+{
+    return WalkFinale(Type,Cursor,false,Piece);
 }
 
 bool Ordinary(const AField& F)
@@ -93,6 +99,14 @@ void Spend(FOrder& Order,const AField& F)
     if(!K||NextHunt(K,Order.Hunt[K-1]))return;
     if(Thunder::Converges(uint32(P.CampaignSeed),W,First,P.JourneyId))NextHunt(3-K,Order.Hunt[2-K]);
 }
+}
+
+void DedicatedParts(int Type,TArray<FString>& Names)
+{
+    check(IsInGameThread());
+    Names.Reset();
+    int Cursor=0;
+    WalkFinale(Type,Cursor,true,[&Names](const TCHAR* Name){Names.Emplace(Name);return false;});
 }
 
 void FOrder::Tick(const AField& F,float Dt,double Since)

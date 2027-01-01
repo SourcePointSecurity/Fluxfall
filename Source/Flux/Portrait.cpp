@@ -1,5 +1,6 @@
 #include "Portrait.h"
 #include "PortraitMotion.h"
+#include "OperatorModels.h"
 #include "Field.h"
 #include "Hero.h"
 #include "Components/PointLightComponent.h"
@@ -26,6 +27,10 @@ void FStudioPortrait::Hide()
 void FStudioPortrait::Load(AField& F,int32 Pilot,const FString& Asset)
 {
  Hide();
+ if(Afterimage::Keel(Pilot)){
+  FluxLoadMesh(F.DisplayGun.Get(),OperatorModels::Key(Pilot,Afterimage::Body));
+  return;
+ }
  if(Pilot>=0&&Pilot<PortraitMotion::Count&&!Classic()){
   static const TCHAR* const Suffix[]={TEXT("_chest"),TEXT("_head"),TEXT("_left"),TEXT("_right"),TEXT("_tool")};
   static_assert(UE_ARRAY_COUNT(Suffix)==Count);

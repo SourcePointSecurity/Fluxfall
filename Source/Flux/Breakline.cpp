@@ -1,4 +1,5 @@
 #include "Breakline.h"
+#include "SurfContact.h"
 #include "Field.h"
 #include "FluxWeakspot.h"
 #include "ShotCredit.h"
@@ -8,6 +9,8 @@
 #include "ProceduralMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
+#include "Misc/App.h"
 #include "Engine/World.h"
 
 namespace FluxLine {
@@ -42,30 +45,81 @@ void FBreakline::Equip(AField& F){
  Cancel();AudioDelay=0;Hint=F.P->Gun().Model>=22?3.6f:0.f;
 }
 void FBreakline::Reset(AField& F){
+ StopFeedback();
  CloseSite(F);
  for(auto& R:Grenades)if(R.Body.IsValid())F.Recycle(R.Body.Get());
  for(auto& K:Cables)if(K.Line.IsValid())F.Recycle(K.Line.Get());
  *this=FBreakline{};
 }
-void FBreakline::Feedback(AField& F,float Strength,float Duration,bool Heavy){
- // Never vibrate a connected gamepad during automated runs or mouse play.
- if(!ControllerInput||F.Test||F.Automation||F.Menu||F.Tune[7]<=0||(!Heavy&&HapticDelay>0))return;
+void FBreakline::StopFeedback(){
+ // Cancel only our own two actions. Reusing handles avoids stacking a
+ // stream of identical pulses on top of one another during automatic fire.
+ if(auto* Owner=MotorOwner.Get()){
+  for(uint64 Handle:{LowMotor,HighMotor})if(Handle)
+   Owner->PlayDynamicForceFeedback(0.f,0.f,false,false,false,false,EDynamicForceFeedbackAction::Stop,Handle);
+ }
+ MotorOwner.Reset();LowMotor=HighMotor=0;HapticDelay=0;WeaponPad={};
+}
+void FBreakline::ReadFeedback(AField& F,APlayerController& PC){
+ const auto Down=[&](FKey K){return PC.IsInputKeyDown(K)||PC.WasInputKeyJustPressed(K);};
+ const bool Trigger=PC.GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis)>.12f||Down(EKeys::Gamepad_RightTrigger);
+ const bool Aim=PC.GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis)>.12f||Down(EKeys::Gamepad_LeftTrigger);
+ const bool PadAttack=Trigger||Down(EKeys::Gamepad_RightThumbstick)||Down(EKeys::Gamepad_DPad_Left)||Down(EKeys::Gamepad_RightShoulder);
+ const bool Mouse=Down(EKeys::LeftMouseButton)||Down(EKeys::RightMouseButton)||Down(EKeys::MiddleMouseButton)||Down(EKeys::X);
+ const bool Stick=Aim||F.PadFeel.LookRaw.Radius()>.26||F.PadFeel.MoveRaw.Radius()>.26;
+ const bool Keys=Down(EKeys::W)||Down(EKeys::A)||Down(EKeys::S)||Down(EKeys::D);
+ if(Mouse)ControllerInput=false;
+ else if(PadAttack)ControllerInput=true;
+ else if(Keys)ControllerInput=false;
+ else if(Stick)ControllerInput=true;
+ const bool Live=F.PadLink.Observed==FluxRoute::EState::Ready&&!F.PadLink.PreviewGuard&&
+  F.Rejoin.Foreground&&!F.Rejoin.BlockPad&&!F.Test&&!F.Automation&&!F.PadLink.Simulated&&
+  !GIsAutomationTesting&&!IsRunningCommandlet()&&!FApp::IsUnattended();
+ if(!Live){StopFeedback();return;}
+ // Ignore a held attack during reconnect until a neutral sample, then
+ // accept the very next press. A mouse or keyboard hit overrides stick drift.
+ WeaponPad.Read(Live,!PadAttack&&!Aim,PadAttack,Mouse,Stick,Keys);
+ if((!WeaponPad.Pad||F.Menu||!F.Ready||F.Dead||F.Clear||F.Tune[7]<=0)&&MotorOwner.IsValid()){
+  const auto Input=WeaponPad;
+  StopFeedback();WeaponPad=Input;
+ }
+}
+void FBreakline::Motors(AField& F,ArsenalFeel::FPair Pair,bool Priority){
+ const bool Muted=F.Menu||!F.Ready||F.Dead||F.Clear||F.Tune[7]<=0||!F.Rejoin.Foreground||F.Rejoin.BlockPad;
+ const bool Simulated=F.Test||F.Automation||F.PadLink.Simulated||GIsAutomationTesting;
+ if(!WeaponPad.Send(F.PadLink.ActiveDevice>=0,Muted,Simulated)||(!Priority&&HapticDelay>0)||!Pair.Any())return;
  auto* PC=Cast<APlayerController>(F.GetController());
- if(!PC||!PC->IsLocalController())return;
- const float Level=FMath::Clamp(F.Tune[7]*Strength,0.f,1.f);
- PC->bForceFeedbackEnabled=true;
- PC->PlayDynamicForceFeedback(Level,Duration,Heavy,false,Heavy,true,EDynamicForceFeedbackAction::Start,0);
- HapticDelay=Duration*.8f;
+ if(!PC||!PC->IsLocalController()||!PC->bForceFeedbackEnabled)return;
+ const auto Device=FInputDeviceId::CreateFromInternalId(F.PadLink.ActiveDevice);
+ if(IPlatformInputDeviceMapper::Get().GetInputDeviceConnectionState(Device)!=EInputDeviceConnectionState::Connected){
+  StopFeedback();return;
+ }
+ if(MotorOwner.Get()!=PC&&(LowMotor||HighMotor)){StopFeedback();return;}
+ MotorOwner=PC;
+ const auto Shape=ArsenalFeel::Scale(Pair,F.Tune[7]);
+ if(Shape.Low>0)LowMotor=PC->PlayDynamicForceFeedback(Shape.Low,Shape.Body,true,false,true,false,EDynamicForceFeedbackAction::Start,LowMotor);
+ if(Shape.High>0)HighMotor=PC->PlayDynamicForceFeedback(Shape.High,Shape.Edge,false,true,false,true,EDynamicForceFeedbackAction::Start,HighMotor);
+ HapticDelay=FMath::Max(Shape.Body,Shape.Edge)*.8f;
+}
+void FBreakline::Feedback(AField& F,float Strength,float Duration,bool Heavy){
+ Motors(F,{Heavy?Strength:0.f,Strength,Duration,Duration},Heavy);
+}
+void FBreakline::Recoil(AField& F,float Strength,float Duration,bool Heavy,float Interval){
+ if(!F.P||!WeaponPad.Pad)return;
+ const auto& G=F.P->Gun();
+ const float Gap=Interval>0?Interval:F.Fire>0?F.Fire:G.Interval;
+ const bool Last=(Interval>0?F.Ammo<=1:F.Ammo<=0)&&G.Mag>1;
+ Motors(F,ArsenalFeel::Shot(Gap,G.Pellets,Strength,Duration,Heavy,Last),true);
 }
 float FBreakline::BeginShot(AField& F,int Model,float Interval){
  if(Model>=22&&Model<26)++Fired[Model-22];
  if(Model!=22)Burst=0;
  if(Model==24){
   if(AudioDelay<=0){FluxSound(F.GetWorld(),24);AudioDelay=.20f;}
-  Feedback(F,.13f+.14f*Charge,.085f);
+  Recoil(F,.13f+.14f*Charge,.085f,false,Interval);
  }else{
   const bool Heavy=Model==23||Model==25||Model==2||Model==14||Model==19||Model==20;
-  Feedback(F,Heavy?.7f:.30f,Heavy?.115f:.052f,Heavy);
+  Recoil(F,Heavy?.7f:.30f,Heavy?.115f:.052f,Heavy,Model==22&&Burst!=1?Interval*.5f:Interval);
  }
  return Model==22?FluxLine::BurstDelay(Burst,Interval):Interval;
 }
@@ -180,7 +234,8 @@ void FBreakline::AdvanceGrenades(AField& F,float Dt){
    Round.At+=Dir*Limit;Round.Range+=float(Limit);
    Ended=Wall||Victim!=INDEX_NONE||Crate!=INDEX_NONE||Round.Flight>=MaxFlight;
    if(Ended){
-    if(Wall && Crate<0 && Victim<0)FluxWorldImpact(F.GetWorld(),Round.At,Hit.ImpactNormal,2.3f);
+    if(Wall && Crate<0 && Victim<0&&!Hit.bStartPenetrating&&
+       !Breakshore::Spray(F,Hit.ImpactPoint,Hit.ImpactNormal,2.3f))FluxWorldImpact(F.GetWorld(),Round.At,Hit.ImpactNormal,2.3f);
     Resolve(F,Round,Round.At,Victim,Crate,Critical,BodySlot);
    }
   }

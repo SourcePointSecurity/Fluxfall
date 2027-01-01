@@ -1,5 +1,6 @@
 #include "Weatherline.h"
 #include "WeatherlinePrivate.h"
+#include "Breakshore.h"
 #include "Field.h"
 #include "AudioFX.h"
 #include "Fathom.h"
@@ -166,7 +167,7 @@ void FTraceCanvas::Audio(AField& F,const FMark& S)
         if(Now-LastPet<.41||Now-LastStep<.085||Now-LastSlide<.34||
             (At-F.GetActorLocation()).SizeSquared()>620.*620.)return;
         LastPet=Now;
-        const int Id=S.Pet==1?868:S.Pet==2?870:869;
+        const int Id=S.Pet==1?868:Weatherline::Tripod(S.Pet)?870:869;
         FluxWorldSound(F.GetWorld(),Id,At,S.Pet==1?.15f:.115f,920);
         return;
     }
@@ -207,13 +208,25 @@ void FTraceCanvas::Audio(AField& F,const FMark& S)
     }
 }
 
+namespace Weatherline
+{
+static void Transfer(FTraceCanvas& Surface,AField& F,FStamp& S)
+{
+    if(const auto* Coast=Breakshore::Find(F.GetWorld());Coast&&Coast->Ocean)
+    {
+        auto& Sole=S.Pet?Surface.Paws:Surface.Boots;
+        Sole.Contact(S,Coast->Soaked(Vector(S.Base)));
+    }
+}
+}
+
 void FTraceCanvas::Play(AField& F,const GroundPet::FHeels& Pet)
 {
     using namespace Weatherline;
     if(Age==F.Age)return;
     if(Age>F.Age)
     {
-        Step.Sleep();Stream={};
+        Step.Sleep();Stream={};Boots={};Paws={};
         LastStep=LastPet=LastSlide=LastAccent=-1;
     }
     Age=F.Age;
@@ -234,10 +247,13 @@ void FTraceCanvas::Play(AField& F,const GroundPet::FHeels& Pet)
 #endif
             return;
         }
+        Transfer(*this,F,S);
         Stream.Push(S);
         Audio(F,S);
 #if !UE_BUILD_SHIPPING
-        ++Stamps;++Beds[int(S.Bed)];++Prints[S.Pet];++Actions[int(S.Event)];
+        ++Stamps;++Beds[int(S.Bed)];++Actions[int(S.Event)];
+        if(ensureMsgf(S.Pet>=0&&S.Pet<int(UE_ARRAY_COUNT(Prints)),TEXT("Invalid footprint owner %d"),S.Pet))
+            ++Prints[S.Pet];
         if(S.N.Z<.992)
         {
             ++Climb;
@@ -256,6 +272,7 @@ void FTraceCanvas::Play(AField& F,const GroundPet::FHeels& Pet)
     const auto* Move=F.GetCharacterMovement();
     Step.Advance({Point(Feet),Heading(F.GetControlRotation().Yaw),F.Age,F.GetVelocity().Z,
         Move->IsMovingOnGround(),F.Slide>0},Plant);
+    if(Pet.Id!=Paws.Owner)Paws={};
     Step.Paws(Pet,F.Age,Plant);
     Draw(F);
 #if !UE_BUILD_SHIPPING
@@ -282,7 +299,7 @@ void FWeatherline::Tick(AField& F)
     }
     if(F.Menu||F.PetDesk.Active||F.Deck.Visible||F.Showcase||F.HeroPage||F.Wait>0||F.AirGate.Open)
     {
-        if(Canvas){Canvas->Hide();Canvas->Step.Sleep();}
+        if(Canvas){Canvas->Hide();Canvas->Step.Sleep();Canvas->Boots={};Canvas->Paws={};}
         Heels.Id=Heels.Mask=0;
         return;
     }
@@ -294,3 +311,7 @@ void FWeatherline::Tick(AField& F)
     Canvas->Play(F,Heels);
     Heels.Id=Heels.Mask=0;
 }
+
+#if !UE_BUILD_SHIPPING
+#include "SaltprintTrial.inl"
+#endif

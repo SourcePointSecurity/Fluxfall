@@ -17,20 +17,23 @@ constexpr int32 FluxWhitecapDistrictCount = 80;
 constexpr int32 FluxRailheadDistrictCount = 104;
 constexpr int32 FluxSkyvaultDistrictCount = 128;
 constexpr int32 FluxCanopyDistrictCount = 150;
-constexpr int32 FluxDistrictCount = 350;
+constexpr int32 FluxDistrictCount = 450;
 struct FFluxMapRect
 {
     FVector Center, Half;
     int32 Kind; // 0 cover, 1 wall, 2 accessible interior, 3 public square
 };
 const TArray<FFluxMapRect>& FluxMap(UWorld* World);
-FString FluxDistrictName(int32 Seed,bool Legacy=false,bool Breakline=false,bool HighlineEra=false,bool DriftEra=false,bool RelayEra=false,bool UndertowEra=false,bool LongreachEra=false,int32 FreshWave=0,bool RailEra=false,bool SkyEra=false,bool CisternEra=false,bool CanopyEra=false,bool ZephyrEra=false,bool Wide=false);
-FString FluxBiomeLabel(int32 Stage,int32 Seed,bool Legacy=false,bool Breakline=false,bool HighlineEra=false,bool DriftEra=false,bool RelayEra=false,bool UndertowEra=false,bool LongreachEra=false,int32 FreshWave=0,bool RailEra=false,bool SkyEra=false,bool CisternEra=false,bool CanopyEra=false,bool ZephyrEra=false,bool Wide=false);
+// Nonblocking fire bowls share a render batch. Borrow their world transforms
+// only for the current camera update, without changing physics or navigation.
+const TArray<FTransform>& FluxBraziers(UWorld* World);
+FString FluxDistrictName(int32 Seed,bool Legacy=false,bool Breakline=false,bool HighlineEra=false,bool DriftEra=false,bool RelayEra=false,bool UndertowEra=false,bool LongreachEra=false,int32 FreshWave=0,bool RailEra=false,bool SkyEra=false,bool CisternEra=false,bool CanopyEra=false,bool ZephyrEra=false,bool Wide=false,bool BreakshoreEra=false);
+FString FluxBiomeLabel(int32 Stage,int32 Seed,bool Legacy=false,bool Breakline=false,bool HighlineEra=false,bool DriftEra=false,bool RelayEra=false,bool UndertowEra=false,bool LongreachEra=false,int32 FreshWave=0,bool RailEra=false,bool SkyEra=false,bool CisternEra=false,bool CanopyEra=false,bool ZephyrEra=false,bool Wide=false,bool BreakshoreEra=false);
 TArray<FVector> FluxObjectiveSites(UWorld* World);
 TArray<FVector> FluxSurveySites(UWorld* World);
 FString FluxFreshDistrictName(int32 Campaign,int32 Wave);
 FVector FluxSpawn(UWorld* World,int32 Index);
-void BuildArena(UWorld* World, int32 Seed, int32 Stage,bool Legacy=false,bool Breakline=false,bool HighlineEra=false,bool DriftEra=false,bool RelayEra=false,bool UndertowEra=false,bool LongreachEra=false,int32 FreshWave=0,bool RailEra=false,bool SkyEra=false,bool CisternEra=false,int32 EndZone=-1,int32 VaultId=-1,bool Lighthouse=false,bool Estuary=false,int32 Theatre=-1,int32 Passage=-1,int32 Watch=-1,bool CanopyEra=false,bool ZephyrEra=false,bool Regional=false,int32 IslandChart=-1,bool Wide=false);
+void BuildArena(UWorld* World, int32 Seed, int32 Stage,bool Legacy=false,bool Breakline=false,bool HighlineEra=false,bool DriftEra=false,bool RelayEra=false,bool UndertowEra=false,bool LongreachEra=false,int32 FreshWave=0,bool RailEra=false,bool SkyEra=false,bool CisternEra=false,int32 EndZone=-1,int32 VaultId=-1,bool Lighthouse=false,bool Estuary=false,int32 Theatre=-1,int32 Passage=-1,int32 Watch=-1,bool CanopyEra=false,bool ZephyrEra=false,bool Regional=false,int32 IslandChart=-1,bool Wide=false,bool BreakshoreEra=false);
 FString FluxSummitName(int32 Zone);
 FString FluxBiomeName(int32 Stage);
 void TickArena(UWorld* World, float Dt);

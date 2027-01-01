@@ -1,6 +1,6 @@
-# The five ateliers
+# The first five ateliers
 
-The Armory now holds 1,120 firearms on 134 receiver families. New weapon IDs begin at 560. The Vault keeps the first page in its old order. Use LT and RT, Page Up and Page Down, or the two bottom buttons to turn pages. A gold heading selects an entire house. The other cells show one mechanism and its variants. A gold underline marks the active filter.
+The Armory holds 1,400 firearms across 168 receiver families. This guide covers IDs 560–1119 from the first five houses on Vault pages two and three. The [Ropewalk and Icehouse guide](ArsenalTide.md) covers IDs 1120–1399 on page four. The Vault keeps the first page in its old order. Use LT and RT, Page Up and Page Down, or the two bottom buttons to turn pages. A gold heading selects an entire house. The other cells show one mechanism and its variants. A gold underline marks the active filter.
 
 At the range, choose a practice loan to try any receiver. Watch the instrument beside the crosshair. The left phrase tells you which input builds a charge. The bright phrase identifies the effect. A technique needs a real hit before it grants credit. A motion cue measures actual travel, so pushing into a wall leaves the instrument still.
 

@@ -38,9 +38,9 @@ bool FFluxArchipelagoCatalog::RunTest(const FString&)
     namespace A=Archipelago;
     auto* P=NewObject<UFluxSave>();
     if(!TestTrue(TEXT("Full append-only inventory"),P->GunCount()==Arsenal::End&&Highwater::End==A::First&&
-        Highwater::ModelCount==134&&A::ModelCount==67&&LootGroupCount()==137&&A::First==512&&A::End==560))return false;
+        Highwater::ModelCount==168&&A::ModelCount==67&&LootGroupCount()==173&&A::First==512&&A::End==560))return false;
     auto* Kit=FProofRoom::MakeLoan();
-    if(!TestTrue(TEXT("Practice loan registered all 1,120 weapons"),Kit&&Kit->Bench.Loan&&
+    if(!TestTrue(TEXT("Practice loan registered the full firearm catalog"),Kit&&Kit->Bench.Loan&&
         Kit->ProfileSlot==INDEX_NONE&&Kit->Owned.Num()==Arsenal::End))return false;
     TSet<FString> Effects,Names,Signatures;
     for(int Id=0;Id<A::End;++Id){
@@ -64,7 +64,7 @@ bool FFluxArchipelagoCatalog::RunTest(const FString&)
             Kit->Equip(Id)&&Kit->GunLevel(Id)==3&&Kit->Rarity(Id)==2&&Kit->CanTemper(Id)&&
             Kit->ArtBudget(Id)>0&&Kit->SignatureTier(Id)>0&&Kit->DPSFor(Id)>0&&Kit->SpreadFor(Id)>0&&
             Kit->IntervalFor(Id)>0&&Kit->ReloadFor(Id)>0&&Kit->MagazineFor(Id)>=6))return false;
-        for(int Mode=0;Mode<3;++Mode){
+        for(int Mode=0;Mode<FluxJourney::Count;++Mode){
             P->JourneyId=Mode;P->Level=G.Unlock-1;
             if(!TestFalse(TEXT("No early drops"),P->CanFind(Id)))return false;
             ++P->Level;
@@ -88,7 +88,7 @@ bool FFluxArchipelagoDrops::RunTest(const FString&)
     namespace A=Archipelago;
     const auto* Serial=FindFProperty<FIntProperty>(UFluxSave::StaticClass(),TEXT("LootSerial"));
     if(!TestTrue(TEXT("Serial is a saved integer"),Serial!=nullptr))return false;
-    for(int Mode=0;Mode<3;++Mode){
+    for(int Mode=0;Mode<FluxJourney::Count;++Mode){
         for(int Family=0;Family<A::Models;++Family){
             auto* P=NewObject<UFluxSave>();
             P->JourneyId=Mode;P->Level=1200;

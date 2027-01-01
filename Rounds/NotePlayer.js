@@ -19,12 +19,24 @@
  function swap(){
   const key=stage.querySelector('button[aria-pressed=true][aria-keyshortcuts]')?.getAttribute('aria-keyshortcuts');
   show(current());
-  press(action(key||'4')||current().querySelector('button'));
+  press((current()===featured&&!key?null:action(key||'4'))||current().querySelector('button'));
  }
  function cycle(step){
   const count=chooser.options.length;
   chooser.selectedIndex=(chooser.selectedIndex+count+step)%count;
   swap();
+ }
+ // Vertical input stays inside a row, whether the current actions are
+ // live rehearsals or films. A held D-pad cannot skip the first frame.
+ function through(step,focus=false){
+  const list=[...current().querySelectorAll('button')];
+  const old=list.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+  const next=list[(Math.max(0,old)+step+list.length)%list.length];
+  if(next){
+   press(next);
+   if(focus)next.focus({preventScroll:true});
+   stage.scrollIntoView({block:'nearest'});
+  }
  }
  for(const b of buttons)b.onclick=()=>press(b);
  chooser.value='';
@@ -36,6 +48,9 @@
  }
  document.addEventListener('keydown',evt=>{
   if(evt.repeat||evt.ctrlKey||evt.altKey||evt.metaKey||evt.isComposing||!active())return;
+  if(evt.key==='['||evt.key===']'){
+   evt.stopImmediatePropagation();evt.preventDefault();through(evt.key===']'?1:-1,true);return;
+  }
   if(evt.target===chooser&&evt.key.length===1&&!/^[3456vrk]$/i.test(evt.key)){
    evt.stopImmediatePropagation();return;
   }
@@ -49,7 +64,7 @@
  // Only read a standard controller while this visible player has focus.
  // Reconnecting or returning from the gallery requires a neutral sample.
  let id='',before=null,armed=false,request=0,pending=null;
- const controls=[0,1,2,3,4,5,6,9,14,15];
+ const controls=[0,1,2,3,4,5,6,9,12,13,14,15];
  function disarm(){before=null;pending=null;armed=false;id='';padBar.hidden=true}
  function schedule(){if(!request)request=requestAnimationFrame(poll)}
  function poll(){
@@ -77,10 +92,12 @@
   }else if(!before[3]){
    // Wait for release on shared buttons. Starting a chord on X or a
    // shoulder cannot alter the previous film, even for a single frame.
-   const other=tap(0)||tap(1)||tap(9)||tap(14)||tap(15);
+   const directions=[12,13,14,15].filter(n=>keys[n]);
+   const other=tap(0)||tap(1)||tap(9)||directions.length>0;
    const down=[2,4,5].filter(n=>keys[n]);
    if(other||down.length>1)pending=null;
-   if(tap(14)!==tap(15))cycle(tap(14)?-1:1);
+   if(directions.length===1&&(tap(14)||tap(15)))cycle(tap(14)?-1:1);
+   else if(directions.length===1&&(tap(12)||tap(13)))through(tap(12)?-1:1);
    else if(tap(9))byId('clipRate').click();
    else if(tap(0)){
     if(media.paused)media.play().catch(()=>{});else media.pause();

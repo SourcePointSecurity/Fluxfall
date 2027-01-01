@@ -1,4 +1,5 @@
 #include "BladeView.h"
+#include "ArsenalBudget.h"
 #include "ChasingFinish.h"
 #include "Field.h"
 #include "OutputRules.h"
@@ -202,28 +203,44 @@ const TCHAR* FFluxBladeView::Asset(int32 Id)
  if(EdgeLaw::Armature(Id))return Armature::Preview(Id);
  return TackleView::Valid(Id)?Files[Id/4]:TEXT("");
 }
-bool FFluxBladeView::Bind(AField& Field,int32 Id)
+bool FFluxBladeView::Bind(AField& Field,int32 Id,bool OnePiece)
 {
  if(!Field.Eye||!Field.Weapon||!TackleView::Valid(Id))return false;
  if(Current==Id&&Body.IsValid()&&Fist.IsValid()&&Cuff.IsValid()&&Wake.IsValid()&&Links.Ready(Id))return true;
- if(!Links.Bind(Field,Id)){Current=INDEX_NONE;return false;}
+ if(Preparing!=Id){
+  // An interrupted preparation invalidates the whole hidden assembly.
+  // Never keep a hand from a partially prepared, differently dyed item.
+  ReplaceHands=!Fist.IsValid()||!Cuff.IsValid()||Current<0||Current%4!=Id%4||
+    EdgeLaw::Armature(Id)||EdgeLaw::Armature(Current);
+  Preparing=Id;PrepareStep=0;Current=INDEX_NONE;
+ }
+ if(PrepareStep==0){
+  const bool Joint=!Links.Ready(Id)&&EdgeLaw::Armature(Id);
+  if(!Links.Bind(Field,Id,OnePiece))return false;
+  PrepareStep=ReplaceHands?1:3;
+  if(OnePiece&&Joint)return false;
+ }
+ if(PrepareStep==1){
+  if(!Fist.IsValid())Fist=TackleView::Piece(Field);
+  FluxLoadMesh(Fist.Get(),TackleView::Hand(Id,false));
+  GloveLight=TackleView::Finish(Fist.Get(),Id);
+  PrepareStep=2;
+  if(OnePiece)return false;
+ }
+ if(PrepareStep==2){
+  if(!Cuff.IsValid())Cuff=TackleView::Piece(Field);
+  FluxLoadMesh(Cuff.Get(),TackleView::Hand(Id,true));
+  CuffLight=TackleView::Finish(Cuff.Get(),Id);
+  PrepareStep=3;
+  if(OnePiece)return false;
+ }
  if(!Body.IsValid())Body=TackleView::Piece(Field);
  if(!Wake.IsValid())Wake=TackleView::Piece(Field);
- if(!Fist.IsValid()||!Cuff.IsValid()||Current%4!=Id%4||EdgeLaw::Armature(Id)||EdgeLaw::Armature(Current)){
-  if(!Fist.IsValid())Fist=TackleView::Piece(Field);
-  if(!Cuff.IsValid())Cuff=TackleView::Piece(Field);
-  FluxLoadMesh(Fist.Get(),TackleView::Hand(Id,false));
-  FluxLoadMesh(Cuff.Get(),TackleView::Hand(Id,true));
-  GloveLight=TackleView::Finish(Fist.Get(),Id);
-  CuffLight=TackleView::Finish(Cuff.Get(),Id);
- }
  if(EdgeLaw::Armature(Id))FluxLoadMesh(Body.Get(),FString::Printf(TEXT("armbody%d"),Id));
  else FluxLoadMesh(Body.Get(),Asset(Id));
  Lamp=TackleView::Finish(Body.Get(),Id);
- if(!Body->GetNumSections()||!Fist->GetNumSections()||!Cuff->GetNumSections()){
-  Current=INDEX_NONE;
-  return false;
- }
+ Preparing=INDEX_NONE;PrepareStep=0;
+ if(!Body->GetNumSections()||!Fist->GetNumSections()||!Cuff->GetNumSections())return false;
  if(!Trail.IsValid()){
   auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Finish/M_Signal.M_Signal"));
   if(Base)Trail=UMaterialInstanceDynamic::Create(Base,Wake.Get());
@@ -231,6 +248,36 @@ bool FFluxBladeView::Bind(AField& Field,int32 Id)
  }
  Current=Id;
  return true;
+}
+void FFluxBladeView::Prepare(AField& Field,float Dt)
+{
+ if(Dt<=0.f||!Field.P||!Field.Ready||Field.Dead||Field.Clear||Field.HP<=0||Field.Wait>0||
+    Field.Menu||Field.Quick.Active||Field.Proof.Console||Field.Swap>0||Field.Reload>0||
+    Field.Firing||Field.Fire>0||Field.Aim>.05f||Field.Blades.Active()||Drawn||Dt>.052f)return;
+#if !UE_BUILD_SHIPPING
+ static const bool Classic=FParse::Param(FCommandLine::Get(),TEXT("ClassicBladeDraw"));
+ if(Classic)return;
+#endif
+ const int32 Id=Field.P->Edges.Worn();
+ if(Watch!=Id){
+  Watch=Id;Quiet=0;
+  if(Preparing!=INDEX_NONE&&Preparing!=Id){
+   Preparing=INDEX_NONE;PrepareStep=0;
+#if !UE_BUILD_SHIPPING
+   ++Cancelled;
+#endif
+  }
+ }
+ if(Current==Id||!TackleView::Valid(Id))return;
+ Quiet+=Dt;
+ if(Quiet<.075f)return;
+#if !UE_BUILD_SHIPPING
+ const double Start=ArsenalBudget::Measure()?FPlatformTime::Seconds():0.;
+#endif
+ Bind(Field,Id,true);
+#if !UE_BUILD_SHIPPING
+ if(Start>0){PrepareMS=(FPlatformTime::Seconds()-Start)*1000.;++Prepared;}
+#endif
 }
 void FFluxBladeView::RestoreWeapon(AField& Field)
 {
@@ -327,14 +374,25 @@ void FFluxBladeView::RenderWake(int32 Id,float Phase,int32 Combo,bool Heavy,floa
  Trail->SetVectorParameterValue(TEXT("Color"),TackleView::Swatch(Id,9)*Intensity);
  Wake->SetVisibility(true);
 }
-void FFluxBladeView::Tick(AField& Field,float,int32 Id,float Playback,int32 ComboIndex,bool Heavy,bool Active)
+void FFluxBladeView::Tick(AField& Field,float Dt,int32 Id,float Playback,int32 ComboIndex,bool Heavy,bool Active)
 {
- if(!Active||!Field.Ready||Field.Dead||Field.Clear||Field.Menu||!Field.Weapon||
+ if(!Active){
+  Hide(Field);
+  Prepare(Field,Dt);
+  return;
+ }
+#if !UE_BUILD_SHIPPING
+ const double BindStart=ArsenalBudget::Measure()?FPlatformTime::Seconds():0.;
+#endif
+ if(!Field.Ready||Field.Dead||Field.Clear||Field.Menu||!Field.Weapon||
     (!Drawn&&!Field.Weapon->IsVisible())||!FMath::IsFinite(Playback)||!Bind(Field,Id)){
   Hide(Field);return;
  }
  const auto& Strike=Field.Blades;
  if(!Drawn||Strike.Serial!=Serial){
+#if !UE_BUILD_SHIPPING
+  if(BindStart>0)FirstMS=(FPlatformTime::Seconds()-BindStart)*1000.;
+#endif
   Linked=Drawn;
   FirstHits=Strike.Hits;
   Serial=Strike.Serial;

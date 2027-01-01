@@ -1,4 +1,5 @@
 #include "Relics.h"
+#include "HighcourtRules.h"
 #include "Field.h"
 #include "Campaign.h"
 #include "Type.h"
@@ -355,7 +356,8 @@ void FFluxRelics::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
  Text(Grade&&!Max?FString::Printf(TEXT("Rank %d     /     %s"),Grade+1,*CarillonRack::Info(FluxRelic::Rule(Row,Grade+1)).Gain):
   Complete?TEXT("All 15 relics are at maximum rank."):Max?TEXT("Extra copies go to your lowest-ranked relics."):TEXT("Unlock the first rank with a single copy."),549,442,17,Gold);
  if(Loan){
-  Text(Confirm?FString::Printf(TEXT("Restart now against %s?"),CarillonRack::Boss(Row)):TEXT("Try all 45 wardens and 9 Summit fights."),549,492,21,Confirm?Gold:Pale);
+  Text(Confirm?FString::Printf(TEXT("Restart now against %s?"),CarillonRack::Boss(Row)):
+   FString::Printf(TEXT("Try all %d Warden encounters."),Highcourt::Encounters),549,492,21,Confirm?Gold:Pale);
   Text(Confirm?TEXT("Current fight resets. Your campaign stays unchanged."):TEXT("Your kit is on loan. Practice grants no campaign rewards."),549,525,17,Grey);
  }else if(Complete){
   Text(TEXT("Collection complete"),549,492,21,Ice);
@@ -378,7 +380,7 @@ void FFluxRelics::Draw(AFluxHUD* HUD,AField& F,UCanvas* Canvas)const
  Text(TEXT("LB RB / Q E    Page"),254,653,17,Pale);
  if(!F.Proof.Active){
   Text(Confirm?TEXT("A / ENTER    Restart"):Grafting?(P.Scion==Row?TEXT("A / ENTER   Remove"):TEXT("A / ENTER   Graft")):P.Relic==Row?TEXT("A / ENTER    Remove"):Grade?TEXT("A / ENTER    Equip"):TEXT("A / ENTER    Locked"),471,653,17,Ice);
-  if(!Confirm)Text(Loan?TEXT("Y / C    54 bosses"):P.RelicFocus==Row?TEXT("Y / C    Clear target"):Max?TEXT("Max rank"):TEXT("Y / C    Target bonus"),721,653,17,Gold);
+  if(!Confirm)Text(Loan?TEXT("Y / C    72 bosses"):P.RelicFocus==Row?TEXT("Y / C    Clear target"):Max?TEXT("Max rank"):TEXT("Y / C    Target bonus"),721,653,17,Gold);
  }
  Text(Confirm?TEXT("B / ESC    Cancel"):TEXT("B / ESC    Armory"),1053,653,17,Pale);
 }

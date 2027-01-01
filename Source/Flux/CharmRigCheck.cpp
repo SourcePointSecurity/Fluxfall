@@ -2,6 +2,7 @@
 
 #if !UE_BUILD_SHIPPING
 #include "Field.h"
+#include "ArsenalBook.h"
 #include "Chasing.h"
 #include "SilverLayer.h"
 #include "GameFramework/PlayerController.h"
@@ -128,9 +129,9 @@ void FluxCharmRigCheck(AField& F,APlayerController& PC,float Before)
   if(!Check(Live.Visible()&&!S.Gallery.Visible(),TEXT("hide leaves first person live")))return;
   if(S.Model<8)Snap(FString::Printf(TEXT("Model%02d"),S.Model));
   ++S.Seats;
-  if(S.Model<133){Equip(S.Model+1,1+(S.Model+1)%8);return;}
+  if(S.Model+1<Arsenal::ModelCount){Equip(S.Model+1,1+(S.Model+1)%8);return;}
   S.Gallery.Close();
-  if(!Check(!S.Gallery.Visible()&&!S.Gallery.Mesh[0].IsValid()&&S.Seats==134,TEXT("studio release")))return;
+  if(!Check(!S.Gallery.Visible()&&!S.Gallery.Mesh[0].IsValid()&&S.Seats==Arsenal::ModelCount,TEXT("studio release")))return;
   if(!Equip(0,5))return;
   F.Tune[6]=1;
   S.Begin=Time;S.Stage=1;

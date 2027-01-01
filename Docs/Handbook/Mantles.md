@@ -2,7 +2,7 @@
 
 A mantle gives your operator a new look and a combat technique. You can mix them. Try the antlers of **Hartguard** with **Ignition** to recover health after a dash and reload. Keep your usual helmet, armor rarity, free dyes, skill ranks and set bonuses.
 
-![Five fitted operator models in Ember Crown, Hartguard, Tideclaw, Rainkite and Starwarden armor](../Images/121/Mantles.png)
+![Five fitted operator models in Ember Crown, Hartguard, Tideclaw, Rainkite and Starwarden armor](../Images/130/Mantles.png)
 
 ## Wear your first mantle
 
@@ -16,7 +16,7 @@ To undo a choice, press **RT / Delete** on the Mantles page to highlight **Origi
 
 ## Earn the five sets
 
-Each character keeps its own record. Existing characters receive credit for qualifying victories they already have. The Warden column works in all three modes. In PvE Expedition you can also clear the matching [Brass Isles](BrassIsles.md) guardian room. Either route unlocks the corresponding look and technique.
+Each character keeps its own record. Existing characters receive credit for qualifying victories they already have. The Warden column works in Campaign, Expedition and Swarm. In PvE Expedition you can also clear the matching [Brass Isles](BrassIsles.md) guardian room. Either route unlocks the corresponding look and technique.
 
 | Mantle | Credited Wardens | Alternate Expedition victory | Moving details |
 |---|---:|---|---|

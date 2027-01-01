@@ -214,6 +214,7 @@
    <strong id="artControl"></strong><span id="artLock"></span>
    <p id="artGuide"></p>
    <p id="artAfter"></p>
+   <div id="artRepeat" hidden></div>
   </div>
  </div>
  <div id="baseNumbers"></div>
@@ -261,7 +262,8 @@
  <p>At mode selection, press <kbd>L3</kbd> or <kbd>L</kbd> to open the Field Guide. Use left and right to reach <b>Class powers</b>. Switch classes with the triggers or <kbd>Q</kbd> and <kbd>E</kbd>. Pick a power with up or down, then press <kbd>A</kbd> or <kbd>Enter</kbd>. You can also press <kbd>3</kbd> for the signature or <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd> for a branch.</p>
  <p>In a full replay, <kbd>View</kbd> or <kbd>3</kbd> returns to the class signature. <kbd>RB</kbd> or <kbd>V</kbd> pauses at the signature highlight or skill effect. Use left and right to step through the footage. Press <kbd>Menu</kbd> or <kbd>K</kbd> to change speed. Tilt the right stick left or right to seek. Press <kbd>X</kbd> or <kbd>R</kbd> to replay and <kbd>B</kbd> or <kbd>Esc</kbd> to return. When the 11 skill icons appear, up and down change the skill and the triggers or <kbd>Q</kbd> and <kbd>E</kbd> show alternate forms.</p>
  <p>On the next page, <b>Enemy tactics</b>, open a clip and press <kbd>RB</kbd> or <kbd>V</kbd> to pause on the attack. You can also open the <a href="Contacts.html" target="_blank" rel="noopener">offline enemy guide</a> in another tab.</p>
- <p>At operator selection, choose <b>Classes</b> with <kbd>Start</kbd> or <kbd>C</kbd>. In Skills or the Armory, use <kbd>Y</kbd> or <kbd>C</kbd>. Select any of the 96 classes with <kbd>A</kbd> or <kbd>Enter</kbd>. Each keeps a separate training plan in that save slot.</p>
+ <p>At operator selection, choose <b>Classes</b> with <kbd>Start</kbd> or <kbd>C</kbd>. In Skills or the Armory, use <kbd>Y</kbd> or <kbd>C</kbd>. Select any of the 120 classes with <kbd>A</kbd> or <kbd>Enter</kbd>. Each keeps a separate training plan in that save slot.</p>
+ <p>Open <b>High Seas</b> to try 24 classes with three-stage path arts. In combat, hold <kbd>Y</kbd> and tap <kbd>LB</kbd>, <kbd>X</kbd> or <kbd>RB</kbd> three times on the same path. You can also press <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd> three times. The second move adds a trained echo and powers up the finisher when it hits.</p>
  <p>Watch a class signature from the roster or a skill from the tree with <kbd>L3</kbd> or <kbd>J</kbd>. In the tree, <kbd>R3</kbd> or <kbd>P</kbd> shows the selected form of the branch. Its sample focus uses row 1 for the base form, row 3 for the first alternate and row 5 for the second.</p>
   <h3>In this offline planner</h3>
   <p>Select a level milestone to see its point budget. A fresh class opens with a sample route. Press <kbd>/</kbd> to search by class, skill, effect or equipment. Type <b>form Zero hour</b> to open an alternate form directly. Jump to a sheet by name or use <kbd>Page Up</kbd> and <kbd>Page Down</kbd> to keep the same position. Press <kbd>G</kbd> to test gear matches and see the crest bonus. Use <b>Clear</b> to start from scratch. The first 23 classes use range recordings. From Corsair onward, the player renders each 3D rehearsal locally. Both show a sample rank. With reduced motion, playback starts paused. Your draft can use a different rank, focus or form.</p>

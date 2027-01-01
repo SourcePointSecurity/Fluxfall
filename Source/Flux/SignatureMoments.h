@@ -103,7 +103,8 @@ namespace FluxSignatures
   {FluxClasses::Bombsmith,45,"Hit > Nova"},
   {FluxClasses::Automaton,45,"Reload > Cast"},
   {FluxClasses::Clockmaker,45,"Reload > Evade"},
-  {FluxClasses::Shipwright,45,"Reload > Strike"}
+  {FluxClasses::Shipwright,45,"Reload > Strike"},
+#include "VocationSeasMoments.inl"
  };
  constexpr bool InOrder(){
   if(sizeof(Highlights)/sizeof(*Highlights)!=FluxClasses::Count)return false;

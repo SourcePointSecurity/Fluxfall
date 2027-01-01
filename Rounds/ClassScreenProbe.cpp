@@ -63,14 +63,14 @@ int main()
    }
   }
  }
- if(Count!=3139)return 1;
+ if(Count!=4171)return 1;
  // Exercise the full export and the first and last entries in each bank.
  for(int Frame:{0,20,45,60,83}){
-  for(int Id:{23,24,25,26,72,79,95})if(!Sample("power",Id,2,Frame,V::Width))return 1;
-  for(int N:{69,287})if(!Sample("path",N,2,Frame,V::Width))return 1;
-  for(int N:{138,575})if(!Sample("form",N,3,Frame,V::Width))return 1;
-  for(int N:{414,1727})if(!Sample("skill",N,3,Frame,V::Width))return 1;
-  for(int N:{345,1439})if(!Sample("echo",N,3,Frame,V::Width))return 1;
+  for(int Id:{23,24,25,26,72,79,95,96,100,119})if(!Sample("power",Id,2,Frame,V::Width))return 1;
+  for(int N:{69,287,288,359})if(!Sample("path",N,2,Frame,V::Width))return 1;
+  for(int N:{138,575,576,719})if(!Sample("form",N,3,Frame,V::Width))return 1;
+  for(int N:{414,1727,1728,2159})if(!Sample("skill",N,3,Frame,V::Width))return 1;
+  for(int N:{345,1439,1440,1799})if(!Sample("echo",N,3,Frame,V::Width))return 1;
  }
  return 0;
 }

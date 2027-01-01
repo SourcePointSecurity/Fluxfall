@@ -148,10 +148,16 @@
 #include "TrainingDesk.h"
 #include "Rainfront.h"
 #include "ImpactCue.h"
+#include "Outlands.h"
+#include "Lifeline.h"
+#include "BreakshorePosts.h"
+#include "BreakshoreReads.h"
+#include "BreakshoreSignals.h"
 #include "Field.generated.h"
 class UProceduralMeshComponent;
 namespace ShellBeasts { struct FRig; }
 namespace Highcourt { struct FFight; }
+namespace HighcourtArt { struct FLookahead; }
 struct FHostile {
  FluxLife::FUnit Maneuver;
  TSharedPtr<Wildsignal::FRig> Wildlife;
@@ -190,6 +196,7 @@ struct FHostile {
  TSharedPtr<SummitVisual::FRig> CrownRig;
  TSharedPtr<SummitCombat::FState> CrownFight;
  TSharedPtr<Highcourt::FFight> Diadem;
+ BreakshoreReads::FImpact ArmorImpact;
  float CrownOpen=0,CrownTimer=0,CrownTellTime=0;
  int32 CrownPhase=0,CrownTell=0,CrownLit=0,CrownBroken=0;
  FVector Pos;
@@ -211,6 +218,7 @@ struct FHostile {
  bool OrderWind=false,RearTell=false;
  DoorPlay::FUnit Door;
  FFlankAction Signals;
+ TSharedPtr<BreakshoreSignals::FCast> Ambush;
  Breakaway::FMember Pack;
  float Turbine=0,Panel=0,Wheel=0;
  int32 Discharges=0;
@@ -219,7 +227,7 @@ struct FHostile {
  bool StitchProtected=false;
  bool Boss() const {return Type==5||Type==6||(Type>=11&&Type<=14)||(Type>=21&&Type<=26)||Type==DriftOrrery::Type||Type==Carillon::Type||Type==32||SummitDuel::Boss(Type);}
  bool Principal() const {return Boss()&&!Pursuit.Kind;}
- bool Flying() const {if(Maneuver.Custom())return Maneuver.Kind==FluxLife::EKind::Dart||Maneuver.Kind==FluxLife::EKind::Kite||Maneuver.Kind==FluxLife::EKind::Dreadwing||Maneuver.Kind==FluxLife::EKind::BlindSun;return Type==3||Type==6||Type==8||Type==14||Type==17||Type==20||Type==23||Type==26;}
+ bool Flying() const {if(Maneuver.Custom())return Maneuver.Aerial();return Type==3||Type==6||Type==8||Type==14||Type==17||Type==20||Type==23||Type==26;}
  FVector At(float Height) const {return Pos+FVector(0,0,Lift+Height*Scale);}
 };
 struct FSupply {
@@ -276,7 +284,8 @@ class AFluxMode : public AGameModeBase {
 public:
  AFluxMode();
 };
-UCLASS()
+// Keep the native class path stable. Editor scripting also exposes CoreUObject.Field.
+UCLASS(meta=(ScriptName="FluxField"))
 class AField : public ACharacter {
  GENERATED_BODY()
 public:
@@ -360,6 +369,8 @@ public:
  FFluxRibbons Ribbons;
  FSunforgeFX Pyro;
  FBossPact BossPact;
+ TSharedPtr<HighcourtArt::FLookahead> CourtLookahead;
+ int32 PendingCourtHost=INDEX_NONE;
  FBossBrands Brands;
  FBrandCharm Tally;
  TArray<FSpark> Sparks;
@@ -367,6 +378,8 @@ public:
  TArray<FSupply> Supplies;
  Heirloom::FDisplay Valises;
  Skystep::FTrail SkySteps;
+ BreakshorePosts::FPair FieldPosts;
+ TSharedPtr<BreakshoreReads::FBatch> ThreatMarks;
  void Scatter();
  void Trigger(int32 Index,int32 SourceGun=INDEX_NONE);
  void FillMag();
@@ -428,6 +441,8 @@ public:
  void Anim(FHostile& B,float Dt,float Speed);
  void EnemyAttack(FHostile& B);
  ImpactCue::FReport LastImpact;
+ FOutlands Outlands;
+ FLifeline Lifeline;
  void TakeHit(float Power,bool BossStrike=false,ImpactCue::FAttack From={});
  void Nova(FVector Point,float Factor,bool Routed=false);
  void Zone(FVector Point,float Radius,float Power,float Delay);

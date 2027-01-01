@@ -22,12 +22,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const text=fs.readFileSync(process.argv[1],'utf8');
 const body=k=>text.split('id="'+k+'">')[1].split('</script>')[0];
 new Function(body('app'));
-const {pets,check,threshold,gate,rank,spent,canon,upgrade,refund,plan,route,tier,prepare,simulate,charged}=
- Function(body('model')+';return {pets,check,threshold,gate,rank,spent,canon,upgrade,refund,plan,route,tier,prepare,simulate,charged}')();
-assert.deepEqual(pets.map(p=>p.name),['Faro','Gasket','Nori','Cirrus','Tock','Rime','Brim','Fin','Mica','Lux']);
-assert.equal(new Set(pets.flatMap(p=>p.perks.map(g=>g[0]))).size,30);
-assert.equal(new Set(pets.flatMap(p=>p.skills.map(s=>s[0]))).size,150);
-assert.equal(new Set(pets.flatMap(p=>p.techniques.map(t=>t[2]))).size,30);
+const {schools,pets,check,threshold,gate,rank,spent,canon,upgrade,refund,plan,route,tier,prepare,simulate,charged}=
+ Function(body('model')+';return {schools,pets,check,threshold,gate,rank,spent,canon,upgrade,refund,plan,route,tier,prepare,simulate,charged}')();
+assert.deepEqual(pets.map(p=>p.name),['Faro','Gasket','Nori','Cirrus','Tock','Rime','Brim','Fin','Mica','Lux','Nacre','Ora','Skip','Rasp','Chit','Flit','Pogo','Coil','Burr','Silt']);
+assert.deepEqual(schools,['Chain Lightning','Fireball','Ice Storm','Spirit Wolf','Undertide','Moon Gate','Thornwake','Sun Lens']);
+assert.equal(pets.filter(p=>p.affinity).length,15);
+assert.equal(new Set(pets.flatMap(p=>p.perks.map(g=>g[0]))).size,60);
+assert.equal(new Set(pets.flatMap(p=>p.skills.map(s=>s[0]))).size,300);
+assert.equal(new Set(pets.flatMap(p=>p.techniques.map(t=>t[2]))).size,60);
 for(const p of pets){
  assert.equal(p.techniques.length,3);
  for(const [order,effect,cue] of p.techniques){
@@ -38,7 +40,7 @@ const stats='Power Stun Echo Guard Screen Mend Chain Evade Mark Rounds Tempo Cur
 const reasons='Ready Invalid Full OtherFork NeedRoot NeedThree NeedFive NoPoint'.split(' ');
 const profiles=[
  {Winding:false,Dodged:false,Hurt:false,Crowd:false,Aimed:false,Loaded:false,Spell:false,Warden:false,HP:.5,Enemy:.41,Magazine:.36,Mana:.51,Distance:8},
- {Winding:true,Dodged:true,Hurt:true,Crowd:true,Aimed:true,Loaded:true,Spell:true,Warden:true,HP:.49,Enemy:.4,Magazine:.35,Mana:.5,Distance:7},
+ {Winding:true,Dodged:true,Hurt:true,Crowd:true,Aimed:true,Loaded:true,Spell:true,Warden:true,Plated:true,HP:.49,Enemy:.4,Magazine:.35,Mana:.5,Distance:7},
  {Winding:true,Dodged:false,Hurt:false,Crowd:true,Aimed:true,Loaded:false,Spell:true,Warden:false,HP:.8,Enemy:.8,Magazine:1,Mana:1,Distance:14}
 ];
 const expect=(a,b)=>assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=2e-6*Math.max(Math.abs(a),1),a+' vs '+b);
@@ -48,7 +50,7 @@ assert(!check('Low',profiles[0]));assert(check('Low',profiles[1]));assert(check(
 for(const k of ['Wounded','Dry','Spent','Close','Boss']){assert(!check(k,profiles[0]));assert(check(k,profiles[1]))}
 assert(check('Far',profiles[2]));
 let presets=0,checks=0;
-for(let id=1;id<=10;id++){
+for(let id=1;id<=20;id++){
  const p=pets[id-1];assert.equal(p.skills.length,15);assert.equal(p.perks.length,3);
  for(let lane=0;lane<3;lane++){
   const full=plan(id,lane,12),root=lane*5;
@@ -89,7 +91,7 @@ const tock=simulate(5,0,0,q);expect(tock.first,.265*500*(1+2*.65));assert.equal(
 const distant=simulate(1,0,0,{...q,distance:18.1});
 assert.equal(distant.targets,0);assert.equal(distant.first,0);
 assert(simulate(1,0,0,{...q,distance:18}).visible);
-for(let id=1;id<=10;id++){
+for(let id=1;id<=20;id++){
  assert.equal(pets[id-1].art.length,5);
  assert.equal(Object.keys(pets[id-1].effects).length,2);
  assert(!charged(id,0,1,q).ready);
@@ -103,6 +105,20 @@ for(let id=1;id<=10;id++){
   for(const [key,n] of Object.entries(pets[id-1].effects))expect(link.values[key],(base.values[key]||0)+n);
  }
 }
+let affinityCases=0,matchedSchools=0;
+for(let id=1;id<=20;id++){
+ const p=pets[id-1],base=simulate(id,0,0,{...q,link:true});
+ for(let school=-1;school<=schools.length;school++){
+  const match=simulate(id,0,0,{...q,link:true,school});
+  const bonus=!!p.affinity&&p.affinity.choices.includes(school);
+  assert.equal(match.matched,bonus);
+  assert.equal(simulate(id,0,0,{...q,link:false,school}).matched,false);
+  for(const key of stats)expect(match.values[key]||0,(base.values[key]||0)+(bonus&&key===p.affinity.stat?p.affinity.value:0));
+  affinityCases++;matchedSchools+=Number(bonus);
+ }
+}
+assert.equal(matchedSchools,30);
+console.log('PASS',affinityCases,'spell choices including invalid IDs and',matchedSchools,'bonus pairings.');
 expect(simulate(3,0,0,{...q,link:true,mana:0}).mana,23);
 assert.equal(simulate(5,0,0,{...q,link:true}).targets,4);
 expect(charged(1,0,2,{...q,shield:0}).guard,18);
@@ -118,8 +134,8 @@ expect(charged(9,0,2,{...q,armor:true}).damage,165.2);
 expect(charged(10,0,2,q).damage,112.5);
 expect(simulate(7,0,0,{...q,laneHold:true}).heat,48);
 expect(simulate(9,0,0,{...q,armor:true}).markPower,20);
-console.log('PASS 10 spell links, 30 branch enhancements and art forecasts.');
-console.log('PASS 10 portraits, 150 skills, '+presets+' preset budgets, '+checks+' medal and condition cases, gates, refunds and assist caps.');
+console.log('PASS 20 spell links, 60 branch enhancements and art forecasts.');
+console.log('PASS 20 portraits, 300 skills, '+presets+' preset budgets, '+checks+' medal and condition cases, gates, refunds and assist caps.');
 if(process.argv[2]){
  const counts={};
  for(const line of fs.readFileSync(process.argv[2],'utf8').trim().split(/\r?\n/)){
@@ -141,24 +157,30 @@ if(process.argv[2]){
    assert.equal(t.pair,pair);assert.equal(t.enabled,enabled);assert.equal(t.hits,hits);
    expect(t.period,period);expect(t.strength,strength);
    stats.forEach((name,i)=>expect(t.values[name]||0,a[i+9]));
+  }else if(k==='L'){
+   const [id,code,awards,index,school,matched]=a;
+   const t=prepare(id,code,awards,profiles[index],true,school);
+   assert.equal(t.matched,!!matched);
+   stats.forEach((name,i)=>expect(t.values[name]||0,a[i+6]));
   }else if(k==='P'){
    const [id,lane,bond,result,xp]=a;
    assert.equal(plan(id,lane,bond),result);assert.equal(threshold(bond),xp);
   }else assert.fail(line);
  }
- assert.equal(counts.P,360);assert(counts.B>4000&&counts.A>=10*counts.B);
+ assert.equal(counts.L,17280);assert.equal(counts.P,720);assert(counts.B>4000&&counts.A>=20*counts.B);
  console.log('PASS native C++ parity',counts);
 }
 """
 
 NATIVE = r"""
 #include "PetLaurel.h"
+#include "PetBond.h"
 #include <cstdio>
 #include <vector>
 using namespace FieldPet;
 static const FSignal Samples[]={
  {false,false,false,false,false,false,false,false,.5f,.41f,.36f,.51f,8},
- {true,true,true,true,true,true,true,true,.49f,.4f,.35f,.5f,7},
+ {true,true,true,true,true,true,true,true,.49f,.4f,.35f,.5f,7,true},
  {true,false,false,true,true,false,true,false,.8f,.8f,1,1,14}
 };
 static void action(int id,int code,int marks,int index){
@@ -172,6 +194,17 @@ int main(){
  for(int id=1;id<=Count;id++)for(int lane=0;lane<Trees;lane++)for(int bond=1;bond<=MaxBond;bond++){
   const int code=PetLaurel::Plan(id,lane,bond);
   std::printf("P %d %d %d %d %d\n",id,lane,bond,code,Threshold(bond));
+  for(int school=0;school<8;school++)for(int sample=0;sample<3;sample++){
+   const int marks=sample==0?0:sample==1?20:100;
+   auto result=Prepare(id,code,Samples[sample]);
+   PetLaurel::Apply(result,id,code,marks);
+   FSpellLink link;
+   float rest=9.f;
+   if(!link.Arm(id,rest,school)||!link.Answer(id,result)||link.Answer(id,result))return 1;
+   std::printf("L %d %d %d %d %d %d",id,code,marks,sample,school,int(Suits(id,school)));
+   for(float value:result.Values)std::printf(" %.9g",value);
+   std::puts("");
+  }
   for(int marks:{0,1,7,8,19,20,47,48,99,100})for(int s=0;s<3;s++)action(id,code,marks,s);
  }
  std::vector<int> column;
@@ -200,7 +233,7 @@ def verify():
     assert not re.search(r'\b(fetch|localStorage|sessionStorage|XMLHttpRequest)\b|https?://', page)
     assert len(re.findall(r' id="([^"]+)"', page)) == len(set(re.findall(r' id="([^"]+)"', page)))
     art = json.loads(page.split('id="portraits">')[1].split('</script>')[0])
-    assert len(art) == len(set(art)) == 10
+    assert len(art) == len(set(art)) == 20
     for i, img in enumerate(art):
         raw = base64.b64decode(img.split(',', 1)[1], validate=True)
         assert raw == (ROOT / 'Content/Portraits' / f'Pet{i+1}.png').read_bytes()

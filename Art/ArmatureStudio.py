@@ -1,4 +1,4 @@
-"""Build, reopen and evaluate 144 Blender 5.3 hand-weapon assemblies.
+"""Build, reopen and evaluate Blender 5.3 hand-weapon assemblies.
 
 Build after ArmatureProbe.cmd and ArmatureForge.py --write. Each scene has
 an isolated profile, the fitted glove, a freely following wrist and four
@@ -16,7 +16,9 @@ import AtelierStudio as craft
 import TackleForge
 import bpy,numpy as np
 from mathutils import Vector,Matrix
-BOOK=HERE/'ArmatureWorks.blend'
+TIDE='--tide' in sys.argv
+BOOK=HERE/('ArmatureTide.blend' if TIDE else 'ArmatureWorks.blend')
+INDICES=list(range(144,COUNT) if TIDE else range(144))
 DATA=motion()
 FRAMES=DATA.shape[1]
 SAMPLES=12
@@ -83,7 +85,8 @@ def gauntlet(d,kind,material):
 def frame(d,scene,p):
     direction=[(.26,-1.,.27),(.33,-1.,.2),(.24,-1.,.392),(.25,-1.,.27),
                (.29,-1.,.68),(.27,-1.,.35),(.17,-1.,.24),(.31,-1.,1.31),
-               (.342,-1.,.394),(.264,-1.,.23),(.35,-1.,.344),(.24,-1.,.29)][d.Family]
+               (.342,-1.,.394),(.264,-1.,.23),(.35,-1.,.344),(.24,-1.,.29),
+               (.42,-1.,.31),(.24,-1.,.42),(.23,-1.,.20),(.29,-1.,.36),(.61,-1.,.55),(.18,-1.,.26)][d.Family]
     rot=(-Vector(direction)).to_track_quat('-Z','Y').to_matrix()
     q=p@np.asarray(rot)*d.Scale
     a,b=q.min(0),q.max(0)
@@ -91,6 +94,7 @@ def frame(d,scene,p):
     span=float(max((b[0]-a[0])*1.127,(b[1]-a[1])*2.244))
     label=str(d.ID+FIRST)
     craft.lights(scene,label,center,span,direction,samples=SAMPLES)
+    if TIDE:scene.render.threads=1
     profile=scene.camera
     scene.timeline_markers.new('Assembly',frame=1).camera=profile
     lens=bpy.data.cameras.new(label+'   Strike lens')
@@ -161,7 +165,7 @@ def studio(d,scene):
 def check(which):
     checked=triangles=shared=0
     worst=0.
-    assert len(bpy.data.scenes)==COUNT
+    assert len(bpy.data.scenes)==len(INDICES)
     for die in craft.DIES[5:]:
         im=bpy.data.images.get('T_Atelier_'+die+'.tga')
         assert im and im.packed_file and tuple(im.size)==(2048,2048)
@@ -214,7 +218,7 @@ def render(scene,frames,stills,quality):
 
 def main():
     args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-    which=[int(n)-FIRST for n in args if n.isdigit()] or list(range(COUNT))
+    which=[int(n)-FIRST for n in args if n.isdigit()] or INDICES
     if '--check' in args:check(which);return
     if '--existing' not in args:
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -222,7 +226,7 @@ def main():
         for j,i in enumerate(which):
             studio(SPECS[i],bpy.context.scene if not j else bpy.data.scenes.new('Armature'))
         if '--quick' not in args:
-            assert len(which)==COUNT
+            assert which==INDICES
             bpy.ops.wm.save_as_mainfile(filepath=str(BOOK),compress=True)
     if '--render' in args or '--cards' in args:
         quality=next((int(a[6:]) for a in args if a.startswith('--spp=')),SAMPLES)

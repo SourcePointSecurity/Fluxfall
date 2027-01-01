@@ -1,4 +1,7 @@
 #include "FlightDeck.h"
+#include "StudioProjection.h"
+#include "DeploymentBrief.h"
+#include "Deckhands.h"
 #include "OperatorReels.h"
 #include "PetBond.h"
 #include "Engine/Texture2D.h"
@@ -24,21 +27,23 @@ void Wall(AField& F,bool Enable){
  }
 }
 void PoseDeck(AField& F,APlayerController& PC,float Yaw,float Settle,float Zoom){
- int32 Width=0,Height=0;PC.GetViewportSize(Width,Height);
- // Compensate for horizontal FOV, including non-16:9 windows. Frame inside
- // the same safe 1280x720 design area that the HUD uses for its controls.
- const double Unit=(Width>0&&Height>0)?FMath::Min(Width/1280.,Height/720.)/Width:1./1280.;
  constexpr double Depth=25.;
- const double Step=Depth*2.*FMath::Tan(FMath::DegreesToRadians(28.))*Unit;
+ const double Step=Depth*StudioProjection::Slope(F.Eye.Get(),&PC,56.);
  // Leave the reel and partner outside the torso. As the shoulder fills the
  // screen, move the pivot down so the operator's eye line stays in frame.
  const bool Figure=F.Deck.CastRig.Whole;
  const bool Soaring=F.Deck.Selected==Crew::Seya||F.Deck.Selected==Crew::Amra;
- const double Raise=Figure?169.-177.*Zoom-(Soaring?66.:25.)*F.Deck.CastRig.Performance:57.-65.*Zoom;
- const FVector Center(Depth,Step*316.,Step*(Raise-Settle*9.));
+ double Raise=Figure?169.-177.*Zoom-(Soaring?66.:25.)*F.Deck.CastRig.Performance:57.-65.*Zoom;
+ double Scale=Step*(Figure?2.03-.11*Settle+2.37*Zoom-(Soaring?.33:.24)*F.Deck.CastRig.Performance:3.37-.18*Settle+1.12*Zoom);
+ double Across=316.;
+ Raise-=Settle*9.;
+ if(Figure&&Deckhands::Accept(F.Deck.Selected)){
+  const auto Fit=Deckhands::Frame(F.Deck.Selected,Yaw,Settle,Zoom,F.Deck.CastRig.Performance);
+  Across=Fit.Across;Raise=Fit.Lift;Scale=Step*Fit.Size;
+ }
+ const FVector Center(Depth,Step*Across,Step*Raise);
  FRotator Rot=(-Center).Rotation();
  Rot.Pitch=0;Rot.Yaw+=Yaw+9.*Settle;
- const double Scale=Step*(Figure?2.03-.11*Settle+2.37*Zoom-(Soaring?.33:.24)*F.Deck.CastRig.Performance:3.37-.18*Settle+1.12*Zoom);
  F.DisplayGun->SetRelativeTransform(F.Deck.CastRig.StageRoot*FTransform(Rot,Center,FVector(Scale)));
  F.Bench->SetRelativeLocation(FVector(9,Center.Y-14.,13.));
 }
@@ -192,10 +197,8 @@ bool FFlightDeck::Look(AField& F,APlayerController& PC,float Dt)
   PlateX=Mouse.X;PlateY=Mouse.Y;FittingVelocity=0;
  }
  PlateFocus=F.Tune[6]>.5f?FMath::FInterpTo(PlateFocus,PlateZoom?1.f:0.f,Dt,13.f):PlateZoom?1.f:0.f;
- int32 Width=0,Height=0;PC.GetViewportSize(Width,Height);
- const double Unit=(Width>0&&Height>0)?FMath::Min(Width/1280.,Height/720.)/Width:1./1280.;
  constexpr double Depth=25.;
- const double Step=Depth*2.*FMath::Tan(FMath::DegreesToRadians(28.))*Unit;
+ const double Step=Depth*StudioProjection::Slope(F.Eye.Get(),&PC,56.);
  const FVector Center(Depth,Step*222.,Step*(Dressed?42.:16.));
  FRotator Rot=(-Center).Rotation();
  Rot.Pitch=FittingTilt;Rot.Yaw+=FittingYaw;
@@ -210,6 +213,7 @@ bool FFlightDeck::Look(AField& F,APlayerController& PC,float Dt)
 
 void FFlightDeck::Hide(AField& F,bool Reset)
 {
+ Roster={};
  if(Visible){
   Animate(F,INDEX_NONE);
   Suit(F,INDEX_NONE);Fitting=Dressed=false;
@@ -368,6 +372,7 @@ void FFlightDeck::Inspect(AField& F,APlayerController& PC,float Dt)
 }
 void FFlightDeck::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
 {
+ if(Roster.Open){Roster.Draw(HUD,F,Canvas);return;}
  const auto* P=F.P.Get();
  const int32 H=Crew::Valid(Selected)?Selected:P->Hero;
  const float U=FMath::Min(Canvas.SizeX/1280.f,Canvas.SizeY/720.f);
@@ -399,30 +404,48 @@ void FFlightDeck::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
   Stroke(59-6*J,Y-3,54-6*J,Y+13,J==2?Gold:Ice,11);
  }
  Label(TEXT("FLUXFALL"),145,49,81,White);
- Label(TEXT("1.2.1"),496,90,16,Soft,true);
+ Label(TEXT("1.3.0"),496,90,16,Soft,true);
+ // Fit real mission names rather than estimating width by character count.
+ auto Fit=[&](const FString& Text,float Y,float Size,FLinearColor Color,float Limit=452.f){
+  const float Measured=FluxTextWidth(Text,Size);
+  Label(Text,51,Y,Measured>Limit?Size*(Limit/Measured):Size,Color);
+ };
  const bool Trek=P->JourneyId==FluxJourney::Expedition,Swarm=P->JourneyId==FluxJourney::Swarm;
- Label(FString(FJourneyHub::Title(P->JourneyId)).ToUpper(),51,172,20,Trek?FLinearColor(.64f,.49f,1):Swarm?Gold:Ice);
- Box(52,205,452,1,Grid);
- const FString Heading=Trek?F.Trek.Title(F):Swarm?FString::Printf(TEXT("SURGE RUN    /    %02d"),P->Wave):FString(FluxRun::ChapterName(P->Wave)).ToUpper();
- Label(Heading,49,219,Heading.Len()>19?29.f:36.f,White);
- Label(F.District+TEXT("   /   ")+F.BiomeLabel,51,265,21,Soft);
- if(Trek&&F.Summit.Active()){
-  Label(TEXT("Resume your Summit fight."),51,297,19,Soft);
-  Label(TEXT("After defeat, B / Esc returns to contracts."),51,324,17,White);
- }else if(Trek){
-  const bool Signed=Driftbound::Signed(*P);
-  const int Step=Driftbound::Step(P->Wave);
-  Label(Signed?(Step==3?FString(TEXT("Resume your warden fight.")):
-   FString::Printf(TEXT("Resume district %d of 3."),Step+1)):
-   P->Wave==1?FString(F.Trek.Find>=0?TEXT("Try Discovery for a new gun."):TEXT("Try Mastery to train a gun.")):
-   FString(TEXT("Choose a contract or take a side trip.")),51,297,19,Soft);
-  Label(Signed?TEXT("Finish this keep to reopen the Atlas."):
-   TEXT("After deploying, open Menu / M for the Atlas."),51,324,17,White);
+ const bool Rescue=P->JourneyId==FluxJourney::Lifeline,Coast=P->JourneyId==FluxJourney::Outlands;
+ const auto Hue=Rescue?FLinearColor(1,.36f,.51f):Coast?FLinearColor(.78f,.92f,.30f):Trek?FLinearColor(.64f,.49f,1):Swarm?Gold:Ice;
+ Label(FString(FJourneyHub::Title(P->JourneyId)).ToUpper(),51,172,20,Hue);
+ if(Coast||Rescue){
+  const auto Brief=DeploymentBrief::Card(*P,F.LayoutSeed,F.District);
+  Fit(FString::Printf(TEXT("Slot %02d   /   %s"),P->ProfileSlot+1,*Brief.Status),143,17,Soft,271);
+  Box(52,205,452,3,Grid);
+  if(Brief.Fraction>0)Box(52,205,452*Brief.Fraction,3,Hue);
+  Fit(Brief.Heading,219,36,White);
+  Fit(Brief.Line,265,21,Soft);
+  Fit(Brief.Goal,297,19,Hue);
+  Fit(Brief.Hint,324,17,White);
  }else{
-  Label(Swarm?FString(TEXT("Survive the surges. Hunt the boss.")):FString(FluxRun::Story(P->Wave)),51,297,19,Soft);
-  if(P->Wave<=3)Label(TEXT("Clear the horde and boss. Keep every find."),51,324,17,White);
+  Box(52,205,452,1,Grid);
+  const FString Heading=Trek?F.Trek.Title(F):Swarm?FString::Printf(TEXT("SURGE RUN    /    %02d"),P->Wave):FString(FluxRun::ChapterName(P->Wave)).ToUpper();
+  Fit(Heading,219,Heading.Len()>19?29.f:36.f,White);
+  Fit(F.District+TEXT("   /   ")+F.BiomeLabel,265,21,Soft);
+  if(Trek&&F.Summit.Active()){
+   Label(TEXT("Resume your Summit fight."),51,297,19,Soft);
+   Label(TEXT("After defeat, B / Esc returns to contracts."),51,324,17,White);
+  }else if(Trek){
+   const bool Signed=Driftbound::Signed(*P);
+   const int Step=Driftbound::Step(P->Wave);
+   Label(Signed?(Step==3?FString(TEXT("Resume your warden fight.")):
+    FString::Printf(TEXT("Resume district %d of 3."),Step+1)):
+    P->Wave==1?FString(F.Trek.Find>=0?TEXT("Try Discovery for a new gun."):TEXT("Try Mastery to train a gun.")):
+    FString(TEXT("Choose a contract or take a side trip.")),51,297,19,Soft);
+   Label(Signed?TEXT("Finish this keep to reopen the Atlas."):
+    TEXT("After deploying, open Menu / M for the Atlas."),51,324,17,White);
+  }else{
+   Label(Swarm?FString(TEXT("Survive the surges. Hunt the boss.")):FString(FluxRun::Story(P->Wave)),51,297,19,Soft);
+   if(P->Wave<=3)Label(TEXT("Clear the horde and boss. Keep every find."),51,324,17,White);
+  }
+  Label(FString::Printf(TEXT("Slot %02d    /    Sector %02d"),P->ProfileSlot+1,P->Wave),51,143,17,Soft);
  }
- Label(FString::Printf(TEXT("Slot %02d    /    Sector %02d"),P->ProfileSlot+1,P->Wave),51,143,17,Soft);
  using TitleButton=FluxTitle::EAction;
  for(auto Item:{TitleButton::Modes,TitleButton::Guide,TitleButton::Practice,TitleButton::Range}){
   const auto R=FluxTitle::Bounds(Item);
@@ -453,12 +476,16 @@ void FFlightDeck::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
  Stroke(468,458,480,467,Ink,3);Stroke(480,467,468,477,Ink,3);
  Label(TEXT("Y  /  G"),73,523,21,Gold);
  Label(TEXT("Warden Gauntlet"),232,509,23,White);
- Label(TEXT("54 bosses   B, X, Y   /   Esc, R, C"),232,536,16,Soft);
+ Label(TEXT("72 bosses   B, X, Y   /   Esc, R, C"),232,536,16,Soft);
  Box(52,564,452,1,Grid);
  Label(TEXT("X  /  T"),73,583,21,Gold);
  Label(TEXT("Practice Range"),232,570,23,White);
  Label(TEXT("Inside   START / C    Class Lab"),232,598,16,Soft);
- if(F.SaveFail)Label(F.P->ReadOnly()?(F.P->SaveRevision()?TEXT("READ ONLY    B / ESC for help"):TEXT("NO SAVE LOADED    B / ESC for help")):TEXT("SAVE FAILED    B / ESC to retry"),51,408,16,FLinearColor(1,.33f,.19f));
+ if(F.SaveFail){
+  const TCHAR* Alert=P->ReadOnly()?(P->SaveRevision()?TEXT("READ ONLY    Checkpoint protected"):TEXT("NO SAVE LOADED    Files protected")):
+   F.GateClock>0?TEXT("SAVE FAILED    B / Esc to retry and return to slots"):TEXT("SAVE FAILED    B / Esc for save options");
+  Fit(Alert,408,16,FLinearColor(1,.33f,.19f));
+ }
  else if(F.P->Recovered())Label(TEXT("Backup loaded"),51,408,16,Gold);
 
  const auto Footer=[&](TitleButton Id,const TCHAR* Key,const TCHAR* Action,FLinearColor Accent,float Split){
@@ -481,7 +508,13 @@ void FFlightDeck::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
  }
 
  // Keep ticks outside the largest silhouette at all supported aspect ratios.
- Label(TEXT("SELECT OPERATOR"),590,19,21,White);
+ Label(TEXT("CREW"),585,20,19,White);
+ {
+  const auto R=FOperatorWall::Tab;
+  const bool Hot=F.Pointer.Over(R.X,R.Y,R.W,R.H);
+  Box(R.X,R.Y,R.W,R.H,Hot?Ice:Grid);
+  Label(TEXT("LB+RB / V   Roster"),R.Center(),R.Y+7,16,Hot?Ink:Ice,true);
+ }
  if(!F.PadLink.Hidden){
   const bool Linked=F.PadLink.Status.Ready()&&!F.PadLink.Status.Suspect;
   Box(837,19,244,33,Ink);
@@ -500,7 +533,7 @@ void FFlightDeck::Draw(AFluxHUD& HUD,AField& F,UCanvas& Canvas)const
   const bool Pick=J==H,Hot=J==Hover;
   Box(R.X,R.Y,R.W-1,R.H,Hot?Crew::Color(J):Pick?Tint:Ink);
   Label(FString::Printf(TEXT("%02d"),J+1),R.Center(),R.Y+1,14,Hot||Pick?Ink:Soft,true);
-  if(Pick)Box(R.X+8,R.Y+R.H,12,3,Tint);
+  if(Pick)Box(R.Center()-6,R.Y+R.H,12,3,Tint);
  }
  for(int Side:{-1,1}){
   const float X=916+Side*303;

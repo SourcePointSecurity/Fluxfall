@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "CrewRules.h"
+#include "OperatorWake.h"
 
 class AField;
 class AActor;
@@ -17,6 +18,7 @@ struct FOperatorDrive
     TWeakObjectPtr<UProceduralMeshComponent> Device;
     TWeakObjectPtr<UMaterialInstanceDynamic> Lamp;
     TWeakObjectPtr<AActor> Lock;
+    FOperatorWake Wake;
     int32 Pulses=0,Hits=0,Blocks=0,Beats=0;
     float Elapsed=0,Granted=0,Restored=0;
     bool Active()const{return Running;}
@@ -26,8 +28,13 @@ struct FOperatorDrive
     void Reset(AField& F);
     void Update(AField& F,float Dt);
     static int Gesture(int Hero);
+    float GestureTime(const AField& Field,float Remaining,bool FreeHand);
+    void Trace(AField& F,FVector StartPoint,FVector EndPoint,int Hero,float Width,float Life);
 private:
     bool Running=false;
+    bool HoldGesture=false;
+    int32 CastWeapon=INDEX_NONE;
+    TWeakObjectPtr<UMaterialInstanceDynamic> TrailInk;
     int32 Level=1,Stored=0;
     float Glow=0,NextSound=0;
     FVector Start=FVector::ZeroVector,Site=FVector::ZeroVector,Front=FVector::ForwardVector;

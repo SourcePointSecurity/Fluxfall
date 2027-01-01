@@ -12,7 +12,7 @@
 - **Loadouts** — [Glassworks](Glassworks.md), [Elemental guns](Lodestar.md), [Attachments](Prismforge.md), [Quickdraw and Foundry Hold](Ironwork.md)
 - **Encounters** — [Squad orders](Orders.md), [Whitecap](Whitecap.md), [Strongboxes](Galleria.md), [Railheads and the field dossier](Breakwater.md)
 - **Release guides** — [Pathfinder](Pathfinder.md), [Crosswind](Crosswind.md), [Solarium](Solarium.md), [Headwater](Headwater.md), [Heirloom](Heirloom.md), [Motion and clarity](Studio.md), [Launch](Launch.md)
-- **Offline** — [Gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#gallery), [Atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas), [Workshop](https://sourcepointsecurity.github.io/Fluxfall/guide/#workshop), [Crew](https://sourcepointsecurity.github.io/Fluxfall/guide/#operators), [Arsenal](https://sourcepointsecurity.github.io/Fluxfall/guide/#weapons), [Spellbook](https://sourcepointsecurity.github.io/Fluxfall/guide/#spells)
+- **Offline** — [Gallery](https://sourcepointsecurity.github.io/Fluxfall/guide/#screens), [Atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas), [Workshop](https://sourcepointsecurity.github.io/Fluxfall/guide/#workshop), [Crew](https://sourcepointsecurity.github.io/Fluxfall/guide/#operators), [Arsenal](https://sourcepointsecurity.github.io/Fluxfall/guide/#weapons), [Spellbook](https://sourcepointsecurity.github.io/Fluxfall/guide/#spells)
 - **Behind the scenes** — [Launch images](../Albums/Launch.md), [Development notes](../../Rounds/Launch.md)
 
 ## Flight deck and field routes
@@ -23,7 +23,7 @@ In the campaign open **Map** with D-pad right or M. From the main map use **L3 o
 
 **Skyvault** has 24 districts. Use A or Space on a launch pad while facing the destination. Land on both upper decks by powered launch in any order for the route stamp. Two different routes in the same region unlock that region's finish. Regular ramps remain available.
 
-Choose Campaign, PvE Expedition or Endless Swarm on the title screen. Use the stick, D-pad or arrows and confirm with **A or Enter**. Choose one of ten slots, then pick an operator. **B or Esc** goes back one screen. Each of the 30 slots keeps its own operators, build, inventory and progress. Slot 01 in each mode continues your existing save. Choose an empty slot to try a different build. See [Journeys](Outrider.md).
+Choose Campaign, PvE Expedition, Endless Swarm, [Outlands](Outlands.md) or [Lifeline](Lifeline.md) on the title screen. Use the stick, D-pad or arrows and confirm with **A or Enter**. Choose one of ten slots, then pick an operator. **B or Esc** goes back one screen. Each of the 50 slots keeps its own operators, build, inventory and progress. To continue a Highwater character, return to the same mode and slot. Saves from before numbered slots use slot 01. Lifeline and Outlands each start with ten empty slots. Choose an empty slot to try a different build. See [Journeys](Outrider.md).
 
 **Delete a character** by highlighting an occupied slot and pressing X on the controller or Delete on the keyboard. Check the mode, number, operator and level. A or Enter keeps the slot. Press X or Delete again after the prompt unlocks to clear the slot for a new character. You can also click the buttons. Both checkpoints are backed up under names starting with `Deleted_` in the SaveGames folder. There is no in-game undo.
 
@@ -63,7 +63,7 @@ Controller lab has a Y / G **Ring assist** toggle. The larger controller cone is
 
 **Menu / Tab → X / R** opens the boss relic collection while in the field. Use **A / Enter** to equip an owned relic or **Y / C** to aim the bonus every fourth boss kill at one specific drop. In the Gauntlet, **Y / C** lets you challenge a particular boss instead. Read the [relic guide](Relics.md) for ranks, effects and timing.
 
-**A / Space** deploys in your selected journey. **Y / G** starts Warden Gauntlet, a practice mode with all 1,120 guns, ten rank 8 armor sets, 12 standard finishes, 4,000 Alloy, six cores and nine personal talent points. Your level 300 operator has all five doctrine rows open and at least 24,000 mastery XP on each gun. Spend your points, open the armory and choose a gun. Gauntlet skips normal sectors and keeps the campaign separate. Close Skills, open Relics with **X / R** and press **Y / C** to choose one of [54 Warden fights](Wardens.md). Return to the title from the armory with **View / Backspace**. At the title, press **B / Esc** and then **A / Enter** to save and exit.
+**A / Space** deploys in your selected journey. **Y / G** starts Warden Gauntlet, a practice mode with all 1,400 guns, ten rank 8 [armor sets](#choose-an-armor-set), 12 standard finishes, 4,000 Alloy, six cores and nine personal talent points. Your level 300 operator has all five doctrine rows open and at least 24,000 mastery XP on each gun. Spend your points, open the armory and choose a gun. Gauntlet skips normal sectors and keeps the campaign separate. Close Skills, open Relics with **X / R** and press **Y / C** to choose one of [72 Warden fights](Wardens.md). Return to the title from the armory with **View / Backspace**. At the title, press **B / Esc** and then **A / Enter** to save and exit.
 
 ## Bring a pet
 
@@ -142,7 +142,7 @@ A technique hit earns one Temper mark on the gun that fired it. A full fan or bu
 
 ## Gunsmith
 
-In combat or the practice range, hold **LT** and press **D-pad right**, or press **N**. In the armory, highlight a gun and use **L** or click **Gunsmith**. Each of the 1,120 guns accepts **15 hardware sockets** plus free reticle, tint and charm slots. The range loan includes all 120 parts, all eight charms and 12 fitting points.
+In combat or the practice range, hold **LT** and press **D-pad right**, or press **N**. In the armory, highlight a gun and use **L** or click **Gunsmith**. Each of the 1,400 guns accepts **15 hardware sockets** plus free reticle, tint and charm slots. The range loan includes all 120 parts, all eight charms and 12 fitting points.
 
 1. Pick a socket with up or down. Press a bumper to jump three sockets. Use left or right to compare parts. Eight choices sit beside the factory setting.
 2. Press **A / Enter** to add the part to the draft. Press it again on a drafted part to remove it. If you need a part, **R3 / R** opens the crafting offer. Check the cost and remaining fitting points before you confirm.
@@ -156,7 +156,7 @@ Try **Open iron** and **Reflex** on the same rifle in the practice range. Keep t
 
 ## Melee
 
-Press **R3 / X** to strike. Chain three attacks for a heavy finisher, or dodge into a heavy attack. Open the melee locker with **LT + D-pad left / B**. Select a family with **LB / RB** or **Q / E**. Each of the 24 families starts with one weapon and has twelve variants, for 288 weapons in total. Press **RT / F** in the locker to compare the two [techniques](EdgeArts.md) for your family. Use **A / Enter** to equip a weapon and **Y** to see that family's skills. Hits, finishers and kills train the family.
+Press **R3 / X** to strike. Chain three attacks for a heavy finisher, or dodge into a heavy attack. Open the melee locker with **LT + D-pad left / B**. Select a family with **LB / RB** or **Q / E**. Each of the 30 families starts with one weapon and has twelve variants, for 360 weapons in total. Press **RT / F** in the locker to compare the two [techniques](EdgeArts.md) for your family. Use **A / Enter** to equip a weapon and **Y** to see that family's skills. Hits, finishers and kills train the family.
 
 Use **R3 / L** in the locker to switch the controller layout. **L3 / T** toggles single presses and hold-to-repeat. With the optional Quickdraw wheel enabled, **R3** opens the wheel. Hold **LT** and click **R3** for the action normally bound to the stick.
 
@@ -257,7 +257,7 @@ For lower-detail transit vehicles and kiosks, add **-LiteTransit** to the launch
 
 ## Try a build in the Proofroom
 
-Press **X / T** or click **Practice Range** on the three-mode home screen. You can try all 1,120 firearms before creating a save. On the operator screen, **X / T** gives you a choice between that level-100 loan kit and a disposable copy of your build. Both discard changes and scores when you exit.
+Press **X / T** or click **Practice Range** on the title screen. You can try all 1,400 firearms before creating a save. On the operator screen, **X / T** gives you a choice between that level-100 loan kit and a disposable copy of your build. Both discard changes and scores when you exit.
 
 1. Use up and down for the activity and left and right for distance. The bumpers or **Q / E** move between weapon families. Flick the left stick sideways or use Page Up and Page Down to skip eight families. Click the left stick or press **V** for the next variant. Release the trigger and press **A / Enter**.
 2. The first attack starts the clock. **Single**, **Strafe**, **Pierce** and **Cluster** measure ten seconds of damage including reloads. Try **Reflex** for quick pop-ups, **Headshot** for precision, **Pursuit** for tracking, **Horde** for five rushes or **Close** for melee. Each challenge lasts 20 seconds.
@@ -374,7 +374,7 @@ After 35 seconds of sustained attacks, look for **Hot armor**. Keep landing hits
 
 Every operator starts with Chain Lightning and Fireball. To try a different pair after deploying, hold **LT** and tap **D-pad up**, or press **G**. Release the trigger, flick the left stick or use **Q / C** to choose a school and tap **LT / U** or **RT / P** to bind it. **Y** advances one school. Press **B** twice to get back to combat. You can also return directly with **G**. In the spellbook, **A / Enter** buys a rank, **X / R** refunds it, **LB / Z** resets the school and **RB / V** cycles the catalysts you have found. Resets and refunds affecting dependent ranks ask for confirmation. Press **A / Enter** to return the displayed points or **B / Escape** to cancel.
 
-You can [use a mouse](Arcanum.md#using-a-mouse) to browse the spellbook, select talents and change equipment. During combat, open Settings with **View / O**, then the guide with **Y / L**. The fourth page explains pets, Bond Arts and spell combinations.
+You can [use a mouse](Arcanum.md#using-a-mouse) to browse the spellbook, select talents and change equipment. During combat, release **LT**, press **View / O** for Settings, then **Y / L** for the guide. In Lifeline, **LT + View** controls your squad. The fourth page explains pets, Bond Arts and spell combinations.
 
 Each school earns its own mastery. Under **Spell pairs**, compare your equipped pair with both ways to bind a new school. With the starting spells, highlight Ice Storm. **LT / U** keeps Fireball for Steam burst, which adds 25% damage and a one-second stun. **RT / P** keeps Chain Lightning for Conduction, which stuns for 1.2 seconds and restores 4 mana. Previewing costs nothing. The total covers one cast of each spell before regeneration or refunds. Binding a spell to the opposite side swaps the two slots and preserves their cooldowns.
 
@@ -423,7 +423,7 @@ Try a [Canticle](Arcanum.md#canticles) by casting **Chain Lightning**, activatin
 | Talents or advanced choices in crew | RB | K |
 | Reset talents or clear an advanced row | X | R |
 | Operator power | D-pad down | Z |
-| Controls from title or battle | View | O |
+| Controls from title or battle | Release LT, then View | O |
 | Sort weapons in armory | LB | V |
 | Filter weapon class | D-pad left/right | Left/right arrows |
 | Cycle sockets, Calibration and Engraving in Forge | LB | V |
@@ -488,7 +488,7 @@ At **level 5**, your first Waymark arrives fully charged. Spend it on **Heal** f
 
 ## Build your operator
 
-Switch between 48 operators sharing the same armory within a save slot. Each gets an independent pair of three-step talent paths with two ranks per talent. Start with one point, then earn up to eight more by defeating major wardens. Any operator can take any specialization.
+Switch between 60 operators sharing the same armory within a save slot. Each gets an independent pair of three-step talent paths with two ranks per talent. Start with one point, then earn up to eight more by defeating major wardens. Any operator can take any specialization.
 
 Press **RB / K** in Crew to open the advanced page. At 3, 6 and 9 warden shards, a new pair of choices opens for every operator. Choose one per row with **A / Enter**. Change your mind for free, or clear that row with **X / R**. Your next cast uses the new choice. An ability already in progress keeps its original effects.
 
@@ -523,7 +523,7 @@ Use the Control Room to tune both stick sensitivities, the dead zone, mouse sens
 
 In the [offline weapon archive](https://sourcepointsecurity.github.io/Fluxfall/guide/#weapons), set your level and select **Hide locked** to plan the next drop. Toggle **Elite roll** to see the odds for a boss or cache. Choose a signature tier to see the total mastery XP and available skill points at that milestone. This preview works without loading your save.
 
-Open Skills with D-pad Up or K. From the first page press L3 or T three times for Weapon Arts. Each of the **1,120 guns across 134 families** remembers its own build. Its model determines which 15-node tree appears. The first point arrives at MK 2. A different specialization can use the same trained gun.
+Open Skills with D-pad Up or K. From the first page press L3 or T three times for Weapon Arts. Each of the **1,400 guns across 168 families** remembers its own build. Its model determines which 15-node tree appears. The first point arrives at MK 2. A different specialization can use the same trained gun.
 
 | First drop level | Weapon family | Combat behavior |
 |---|---|---|
@@ -562,7 +562,11 @@ The armory shows damage per projectile, rate of fire, magazine size and reload t
 
 ## Sectors and wardens
 
-Trace a distress call through 30 ten-sector chapters. After sector 300 the story repeats while enemies keep scaling and maps continue generating. Read [Rainfront](Districts.md#rainfront) to plan around four active pools on each of the 158 new routes. The campaign uses procedural districts, with 350 district plans including overlapping floors, elevated routes and twelve rooftop districts with optional wind challenges. Your saved campaign seed reshuffles buildings, indoor caches, cover, scenery and enemies. On the original districts, a four-sector sequence visits Orbital Dock, Cinderworks, Frostline and Neon Ward. In the eight Breakline districts, those themes become Amber Reach, Copper Delta, Polar Dusk and Jade Night. Look for moving shutters and six-door atriums that connect neighboring streets. On Kestrel Dam, Star Loom, Saffron Viaduct and Orchid Reactor, follow chevrons up onto the raised lanes. Enemies can pursue you along the ramps. Use the edge to break line of sight or drop back into the street. Starting in sector three, regular sectors can have low gravity, targeted ion strikes, double Heal and Nova recovery on kills or a higher assassin count with healing on kills.
+Trace a distress call through 30 ten-sector chapters. After sector 300 the story repeats while enemies keep scaling and maps continue generating. The map rotation runs for **450 districts**. Your saved campaign seed reshuffles buildings, indoor caches, cover, scenery and enemies.
+
+Watch for [four rising pools](Districts.md#rainfront) on each of the 158 Rainfront layouts. The 100 [Breakshore districts](Breakshore.md#where-to-find-water) each have four wind relays. Thirty of them include a beach, ocean rig or tidal channel. Lure a ground enemy through the water and [follow up with an elemental effect](Breakshore.md#fight-in-the-shallows). Other districts include overlapping floors, elevated routes and twelve rooftop layouts with optional wind challenges.
+
+On the original districts, a four-sector sequence visits Orbital Dock, Cinderworks, Frostline and Neon Ward. In the eight Breakline districts, those themes become Amber Reach, Copper Delta, Polar Dusk and Jade Night. Look for moving shutters and six-door atriums that connect neighboring streets. On Kestrel Dam, Star Loom, Saffron Viaduct and Orchid Reactor, follow chevrons up onto the raised lanes. Enemies can pursue you along the ramps. Use the edge to break line of sight or drop back into the street. Starting in sector three, regular sectors can have low gravity, targeted ion strikes, double Heal and Nova recovery on kills or a higher assassin count with healing on kills.
 
 Learn the [eleven Rivet Guard silhouettes](RivetGuard.md) and their counters. Use the [Signal Works guide](SignalWorks.md) to read a muzzle, swing or jump. A machine's workshop finish stays with it as it moves through the district. Watch the visor and weapon shape to recognize the threat.
 
@@ -594,27 +598,45 @@ Press **LT / U** in the armory or on the Gunsmith parts screen to inspect finish
 
 ## Progress and saves
 
-Campaign, PvE Expedition and Endless Swarm have separate saves. Copy the complete SaveGames folder before updating or transferring between computers. To resume the right character and sector, check which journey is active. Each journey has ten separate slots.
+Campaign, PvE Expedition, Endless Swarm, Lifeline and Outlands have separate saves. Copy the complete SaveGames folder before updating or transferring between computers. To resume the right character and sector, check which journey is active. Each journey has ten separate slots.
 
 Older saves receive eight spell schools, two bindings and an initial point in each tree. Your unlocks, catalysts, ranks and slots stay with the campaign across operator changes. Each sector starts at full mana. Keep a backup before moving between versions. A previous build cannot retain the new spellbook fields if it resaves your campaign.
 
-A kill grants 20 operator XP and one Alloy. A non-melee kill also grants 20 weapon mastery XP. Melee hits and takedowns train the melee family. A launcher shell already in flight keeps its mastery credit if you swap weapons. The first mastery promotion takes four kills. Promotions improve damage, reload speed and eventually magazine capacity. Ordinary kills have a 22% base chance to roll loot. The sixth kill since the last roll guarantees a find. An ordinary kill on a multiple of 18 lifetime kills also gives an armor rack part, or eight Alloy if all ten suits have 40 parts. The Armor Shop has its own drop schedule. The first boss defeat and each indoor cache in a sector guarantee Rare or better. Retrying an unfinished sector still grants normal kill rewards on a repeat boss defeat. Sector clears add a roll. A duplicate improves the original gun, keeping its traits and your mastery. New guns enter the drop pool through level 1,200. Each of the 1,120 guns has a signature bonus. From MK 8, use [Gun Legacy](GunLegacy.md) to add a technique for that weapon. See [Skills](Skills.md) for build examples and upgrade details.
+A kill grants 20 operator XP and one Alloy. A non-melee kill also grants 20 weapon mastery XP. Melee hits and takedowns train the melee family. A launcher shell already in flight keeps its mastery credit if you swap weapons. The first mastery promotion takes four kills. Promotions improve damage, reload speed and eventually magazine capacity. Ordinary kills have a 22% base chance to roll loot. The sixth kill since the last roll guarantees a find. An ordinary kill on a multiple of 18 lifetime kills also gives an armor rack part, or eight Alloy if all ten suits have 40 parts. The Armor Shop has its own drop schedule. The first boss defeat and each indoor cache in a sector guarantee Rare or better. Retrying an unfinished sector still grants normal kill rewards on a repeat boss defeat. Sector clears add a roll. A duplicate improves the original gun, keeping its traits and your mastery. New guns enter the drop pool through level 1,200. Each of the 1,400 guns has a signature bonus. From MK 8, use [Gun Legacy](GunLegacy.md) to add a technique for that weapon. See [Skills](Skills.md) for build examples and upgrade details.
 
 Earlier standalone versions use the same save slots. Back up the pair before switching versions. An in-progress older sector keeps its layout and claimed cache locations until you advance. The next sector uses the expanded generator.
 
 The standalone version stores saves under `%LOCALAPPDATA%\Flux\Saved\SaveGames`. With the game closed, back up your entire save folder. Each journey uses different filenames. Consult the [transfer guide](README.md#save-quit-and-update) before moving a checkpoint.
 
-Development checkpoints are in Saved/SaveGames. The following filenames are for slot 01. Slots 02 to 10 add their number before the checkpoint letter. Campaign rotates Flux_A.sav and Flux_B.sav. Expedition rotates Flux_Expedition_A.sav and Flux_Expedition_B.sav. Swarm uses Flux_Swarm_A.sav and Flux_Swarm_B.sav. Death, returning to the title or relaunching restarts the current sector. Your level, armory, mastery, build, boss rewards and sector layout persist. Active enemies, health, magazines and cooldowns reset. Practice equipment never transfers to the campaign.
+Development checkpoints are in Saved/SaveGames. The following filenames are for slot 01. Slots 02 to 10 add their number before the checkpoint letter. Campaign rotates Flux_A.sav and Flux_B.sav. Expedition rotates Flux_Expedition_A.sav and Flux_Expedition_B.sav. Swarm uses Flux_Swarm_A.sav and Flux_Swarm_B.sav. Lifeline uses Flux_Lifeline_A.sav and Flux_Lifeline_B.sav. Outlands uses Flux_Outlands_A.sav and Flux_Outlands_B.sav. For example, the second Lifeline slot uses `Flux_Lifeline_02_A.sav` and `Flux_Lifeline_02_B.sav`.
 
-The loader checks both checkpoints and uses the latest readable supported revision. If a checkpoint cannot be safely decoded, the game may open read only. Keep the original files together and make a separate backup. Check free space and that the folder is writable, then retry from the title with A or Enter. Use the latest compatible version when a file comes from a newer build. If both copies are unusable, restore a matching backup with the game closed. Avoid opening an upgraded campaign in a previous build.
+In Campaign, death, returning to the title or relaunching restarts the current sector. Your level, armory, mastery, build, boss rewards and sector layout persist. Active enemies, health, magazines and cooldowns reset. Practice equipment never transfers to the campaign.
+
+The loader checks both checkpoints and uses the latest readable supported revision. A slot marked **LOCKED** or **Protected save** cannot be opened or deleted from the slot list. Keep the original files together and make a separate backup. Check free space and that the folder is writable, then retry from the title with A or Enter. Use the latest compatible version when a file comes from a newer build. If both copies are unusable, restore a matching backup with the game closed. Avoid opening an upgraded campaign in a previous build.
 
 In the main armory use View or Backspace to reach the title. Press B or Esc there, then A or Enter to save and quit. If that save fails, press B or Esc to cancel the exit. X or R at the failed confirmation exits without saving. Settings are kept separately from campaign checkpoints.
+
+## District battles in 1.3.0
+
+Standard Campaign and Expedition sectors now run for nine waves, rising to ten at sector 11 and eleven at sector 21. Reinforcements arrive in groups. Reload between groups and use the 15% health refill between waves to prepare for the next push. Allow roughly 5 to 15 minutes for a standard sector. Special missions use their own objectives and timing.
+
+Regular enemies have 25% more health. Bosses use a tenfold base health multiplier. The [opening district boss](#broadside) also scales to the gun you have equipped when it arrives. Bosses hit for ten times the previous damage in sector 1. That damage rises by 0.2 times the original per sector up to 15 times at sector 26. A boss hit that takes you from at least 80% health to 10% or less triggers Last Stand. You get 1.25 seconds to escape. A lethal hit leaves 1 HP. Heal to 80% to rearm it.
+
+Each ordinary kill has a 22% base weapon roll with a guaranteed roll by the sixth kill. An ordinary kill at a multiple of 18 lifetime kills gives one suit part for the armor rack. Missing suits come first. Once all ten suits have 40 parts, you receive eight Alloy instead. Wearable pieces for the Armor Shop roll separately at takedowns 3 and 8, every 19th takedown, on captains and on the first eligible boss of a sector.
 
 ## Development
 
 The playable implementation uses Unreal and Blender. An optional Unity importer in the source package reads the Blender mesh exports for reuse. The Unreal game and saves are independent of this utility.
 
-Open Flux.uproject with Unreal Engine 5.9. Press Play on the empty Entry map to generate the arena. Close the game before running Build.cmd. Play.cmd uses the local Unreal installation in game mode. PackageWindows.ps1 builds and checks a standalone release without launching it. Supply a fresh relative -Output directory for each build.
+Install Unreal Engine 5.9, the Visual Studio C++ build tools and the Windows SDK. Run `Build.cmd` from the source folder, then open `Flux.uproject` with Unreal Engine 5.9. Press Play on the empty Entry map to generate the arena.
+
+The Windows scripts look for Unreal under `%USERPROFILE%\Epic Games\UE_5.9\Engine`. If your installation is elsewhere, find its `Engine` folder and update these paths in your local copy before you compile or gather verification results. Keep the paths and scripts unchanged throughout a verification run.
+
+- In `Build.cmd` and `Play.cmd`, replace the path through `Engine` with your own, keeping the quotes and the rest of each path to `Build.bat` or `UnrealEditor.exe`.
+- For tests, point `$engine` in `Verify.ps1` to `Engine\Binaries\Win64\UnrealEditor-Cmd.exe` and in `Capture.ps1` to `Engine\Binaries\Win64\UnrealEditor.exe`. Set `engine` in `Rounds/VerifyTogether.py` to the same `Engine` folder. Search `Rounds` for `UE_5.9` before using other tests. Where available, pass the `-Editor`, `--editor` or `-Engine` argument for your installation.
+- In `PackageWindows.ps1`, set `$ue` to the full path of that `Engine` folder. In `VerifyPackage.ps1`, set `$pakTool` to the full path of `Engine\Binaries\Win64\UnrealPak.exe` in the same installation.
+
+Close the game before running `Build.cmd`. `Play.cmd` uses the local Unreal installation in game mode. `PackageWindows.ps1` builds and checks a standalone release without launching it. Supply a fresh relative `-Output` directory for each build.
 
 - Field.cpp handles the pawn, input, weapons and supplies. Encounter.cpp runs enemy movement, boss attacks, animations and effects.
 - Campaign.h determines the schedule. Arena.cpp generates the environment and navigation grid.
@@ -628,13 +650,4 @@ Open Flux.uproject with Unreal Engine 5.9. Press Play on the empty Entry map to 
 - Breakline.cpp handles bursts, shells, beams, harpoons and gamepad feedback. RelaySite.cpp handles optional objectives and rewards.
 - ArcCombat.cpp handles spell simulation and summoned creatures. SpellProgress.cpp handles permanent progression. SpellUI.cpp draws the spellbook and mana display. Resonance.cpp and SpellPairs.h connect all 28 school pairings with the on-screen preview. Canticle.cpp handles ordered spell and operator sequences.
 - [Art source guide](../../Art/ArtistIndex.md) covers the Blender scenes, export scripts and mesh validation.
-- Run Verify.ps1 in PowerShell for Unreal automation, controller events, combat effects and the 16-sector simulation. The checks use temporary profiles. See [release verification](../../Rounds/Launch.md) for coverage and remaining limits.
-
-
-## District battles in 1.2.1
-
-Standard Campaign and Expedition sectors now run for nine waves, rising to ten at sector 11 and eleven at sector 21. Reinforcements arrive in groups. Reload between groups and use the 15% health refill between waves to prepare for the next push. Allow roughly 5 to 15 minutes for a standard sector. Special missions use their own objectives and timing.
-
-Regular enemies have 25% more health. Bosses use a tenfold base health multiplier. The [opening district boss](#broadside) also scales to the gun you have equipped when it arrives. Bosses hit for ten times the previous damage in sector 1. That damage rises by 0.2 times the original per sector up to 15 times at sector 26. A boss hit that takes you from at least 80% health to 10% or less triggers Last Stand. You get 1.25 seconds to escape. A lethal hit leaves 1 HP. Heal to 80% to rearm it.
-
-Each ordinary kill has a 22% base weapon roll with a guaranteed roll by the sixth kill. An ordinary kill at a multiple of 18 lifetime kills gives one suit part for the armor rack. Missing suits come first. Once all ten suits have 40 parts, you receive eight Alloy instead. Wearable pieces for the Armor Shop roll separately at takedowns 3 and 8, every 19th takedown, on captains and on the first eligible boss of a sector.
+- Run Verify.ps1 in PowerShell for Unreal automation, controller events, combat effects and the 16-sector simulation. The checks use temporary profiles. See [Reproduce the checks](../../Rounds/Production.md#reproduce-the-checks) for the current build, dependencies and verification steps.

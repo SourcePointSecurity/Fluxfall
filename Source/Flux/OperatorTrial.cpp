@@ -1,4 +1,5 @@
 #include "OperatorPowers.h"
+#include "OperatorWakeRules.h"
 #if !UE_BUILD_SHIPPING
 #include "Field.h"
 #include "Hero.h"
@@ -126,7 +127,7 @@ struct FSession
             }
         }
         if(!Check(F,Upper&&Lower,TEXT("coat applied across torso and legs")))return false;
-        if((Hero-R::First)%5==0||Hero==Crew::Myra)Photo(F,TEXT("Deck"));
+        if((Hero-R::First)%5==0||Hero==Crew::Myra||Hero==Crew::Yara)Photo(F,TEXT("Deck"));
         ++Marks;
         return true;
     }
@@ -139,7 +140,7 @@ struct FSession
         auto& Save=*F.P;
         Save.Hero=Hero;
         const auto Form=R::At(Hero).Form;
-        const bool Close=Form==E::Mines||Form==E::Spring||Form==E::Orbit||Form==E::Catch;
+        const bool Close=Form==E::Mines||Form==E::Spring||Form==E::Orbit||Form==E::Catch||Form==E::Aquifer;
         const double Range=Blocked?629.:Close?284.:587.;
         for(int J=0;J<F.Bots.Num();++J)
         {
@@ -395,6 +396,7 @@ struct FSession
         auto& A=F.OperatorArt;
         F.HeroCast();
         const auto Component=A.Device;
+        if(!Check(F,A.Wake.Ready()==(Hero>=Crew::Aris),TEXT("only Signal Crew owns a contour layer")))return false;
         if(!Check(F,A.Active()&&A.Kit.Hero==Hero&&A.Kit.Mode==Mode&&A.Kit.Stamp==F.Age&&F.PowerTime==A.Kit.Duration&&
             F.HeroCD>0&&A.Device.IsValid()&&A.Device->GetNumSections()>1&&!A.Device->IsCollisionEnabled()&&
             !A.Status().IsEmpty()&&F.Paths.Window.Code==Code,TEXT("live activation, branch and accessory")))return false;
@@ -430,6 +432,9 @@ struct FSession
             A.Update(F,.005f);
             if(!Check(F,A.Pulses==1&&A.Active()&&A.Hits<=Snap.Targets&&A.Device.IsValid()&&
                 A.Lamp.IsValid(),TEXT("first pulse")))return false;
+            if(Hero>=Crew::Aris&&!Check(F,A.Wake.Ready()&&A.Wake.Signatures>0&&
+                A.Wake.Peak<=SignalCrew::Wake::Capacity&&A.Wake.PeakArea<=.0361f,
+                TEXT("first pulse authored stroke and screen bounds")))return false;
             if(A.Device->IsVisible())
             {
                 if(!Check(F,SignalColor(A,.91f+3.07f*(1.f-.5f*Mode)),TEXT("device pulse follows flash level")))return false;
@@ -448,6 +453,9 @@ struct FSession
             Last=A.Pulses;
         }
         const float Cool=F.HeroCD;
+        if(Hero>=Crew::Aris&&!Check(F,!A.Wake.Ready()&&A.Wake.Signatures>=Snap.Shots&&
+            A.Wake.Contacts>0&&A.Wake.PeakArea<=.0361f&&A.Wake.Peak<=SignalCrew::Wake::Capacity&&
+            (Mode!=0||A.Wake.VisibleFrames>0),TEXT("impact brackets, bounded ink and cleanup")))return false;
         if(!Check(F,!A.Active()&&!A.Device.IsValid()&&!A.Lamp.IsValid()&&!F.PowerTime&&A.Kit.Hero==Hero&&A.Hits>0&&A.Beats>0&&
             A.Pulses==Snap.Shots&&A.Blocks==Snap.Capacity&&A.Hits<=Snap.Targets*Snap.Shots&&
             F.Bots.ContainsByPredicate([](const FHostile& B){return B.HP<B.Max;}),TEXT("visible damage, release, and cleanup")))return false;
@@ -493,6 +501,16 @@ struct FSession
         F.HeroCast();
         auto& A=F.OperatorArt;
         if(!Check(F,A.Active()&&A.Device.IsValid(),TEXT("stale owner preparation")))return false;
+        if(Hero>=Crew::Aris)
+        {
+            TGuardValue<float> FreeAim(F.Aim,0.f),NoSlide(F.Slide,0.f),NoRoll(F.Evade,0.f),SwapTest(F.Swap,0.f);
+            TGuardValue<bool> NoFire(F.Firing,false),NoSpell(F.SpellAim,false);
+            if(!Check(F,A.Wake.Ready()&&A.GestureTime(F,0.f,true)>.16f,TEXT("hold an open hand during release")))return false;
+            F.Swap=.17f;
+            if(!Check(F,A.GestureTime(F,0.f,true)==0.f,TEXT("quick swap cancels hand hold")))return false;
+            F.Swap=0.f;
+            if(!Check(F,A.GestureTime(F,0.f,true)==0.f,TEXT("swapping back cannot replay a hand hold")))return false;
+        }
         if(Hero%3==0)
         {
             ++F.ActiveCrew.Stamp;
@@ -504,7 +522,7 @@ struct FSession
             A.Update(F,1.f);
         }
         else F.Mobility.Reset(F);
-        return Check(F,!A.Active()&&!A.Device.IsValid()&&!A.Lamp.IsValid()&&!A.Hits&&!A.Blocks,TEXT("interrupt cleanup and owner changes"));
+        return Check(F,!A.Active()&&!A.Device.IsValid()&&!A.Lamp.IsValid()&&!A.Wake.Ready()&&!A.Hits&&!A.Blocks,TEXT("interrupt cleanup and owner changes"));
     }
     bool PushWall(AField& F,APlayerController& PC)
     {
@@ -549,7 +567,7 @@ struct FSession
             if(!Cancel(F,PC))return;
             if(Hero==Crew::Brax&&!PushWall(F,PC))return;
             if(++Hero<=R::Last){Stage=6;return;}
-            Hero=Crew::Myra;
+            Hero=Crew::Yara;
             F.Mobility.Reset(F);F.Paths.Cancel();ClearShots(F);
             if(!Check(F,Marks==R::Total&&Controllers==R::Total/2&&Textures==7&&Surfaces>=Marks*2&&
                 Casts==R::Total*3&&Lamps==Casts&&LitPulses>0&&Hits>=Casts&&Guards>0&&Ready==Casts&&Follow==Casts&&Pauses==Casts&&Walls==R::Total&&

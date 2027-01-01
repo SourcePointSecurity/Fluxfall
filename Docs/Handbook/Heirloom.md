@@ -6,7 +6,7 @@ Look for a violet case with a gold compass. Come close and the clasp springs ope
 
 Every unique gun is yours for good. A duplicate can improve a gun's level, quality or traits and also gives 3 Alloy for a regular roll or 8 for an elite one. From operator level 10 it grants 40 or 80 weapon XP. You can select a favorite as Focus in the Forge. Every third duplicate then goes toward that gun.
 
-In **Recent weapons**, press **X / R** to switch to **Browse collection**. Use **LT / RT** or **Page Up / Page Down** to turn the page. Page two starts with five gold groups, from Bellworks to Star Court. Choose a group to browse all its guns or select one of the 67 individual families on that page. **LB / L** opens Loot priorities.
+In **Recent weapons**, press **X / R** to switch to **Browse collection**. Use **LT / RT** or **Page Up / Page Down** to turn the page. The opening page keeps your familiar filters. The next three pages group 101 families by house. Choose a gold heading to see every gun from that house or select a single family. Page four has the 34 [Ropewalk and Icehouse families](Gunsmith.md#ropewalk-and-icehouse). **LB / L** opens Loot priorities.
 
 ## Train your favorite
 
@@ -41,10 +41,10 @@ The grid shows earned, worn and locked progress. Select a card to see its exact 
 | Breaker | Defeat six campaign wardens |
 | Sixth sense | Reach MK 5 in any six of the eight spell schools |
 | Night watch | Collect the four Vanguard sigils |
-| Polyphony | Own a gun from each of the 134 firearm families. Two variants of one family count once |
+| Polyphony | Own a gun from each of the 168 firearm families. Two variants of one family count once |
 | Meridian | Own 200 weapons |
 | Sun lance | Reach MK 100 with one gun |
-| Crown jewel | Own all 1,120 guns. The last level requirement is 1,200. An Expedition collection also needs the three dungeon weapons |
+| Crown jewel | Own all 1,400 guns. The last level requirement is 1,200. An Expedition collection also needs the three dungeon weapons |
 
 Older characters keep their collection and ranks. Polyphony and Crown jewel stay earned if you completed those collections before the catalog grew. If your profile has no record of a cache or strongbox, open one on the next run to earn the matching badge. Wearing an insignia changes only its appearance.
 

@@ -11,12 +11,14 @@ For an interruptible full run, add --checkpoint-dir Saved/Release13/ProofRuns64.
 Repeat with the same directory and flags after a crash. Redirect each invocation
 to a new transcript outside that directory. Keep Saved/Verification intact.
 A new build or intentionally fresh run needs a new checkpoint directory.
+In checkpoint mode a failed trial is reported immediately. Other cases can
+still earn receipts, but any failed trial makes the run unsuccessful.
 """
 import argparse
 import base64, hashlib, json, os, stat, uuid
 from contextlib import contextmanager
 from collections import Counter
-from threading import Lock
+from threading import Event, Lock
 import concurrent.futures as cf
 import ctypes
 from pathlib import Path
@@ -197,9 +199,19 @@ def success(name,line):
 def invocation(name, isolated, ticket):
     require(re.fullmatch('[A-Za-z0-9_]+Check',name),'Invalid ID')
     call="& .\\Verify.ps1 -Only @('"+name+"')"+(' -IsolatedLogic' if isolated else '')
-    return ("$ErrorActionPreference='Stop'; $out=@("+call+"); "
+    # Capture the typed warning before PowerShell wraps or localizes it. Only
+    # the verifier's own single-case terminal throw can use the failure channel.
+    return ("$ErrorActionPreference='Stop'; $out=[Collections.Generic.List[object]]::new(); "
+            "try { "+call+" 3>&1 | ForEach-Object { $out.Add($_) } } catch { "
+            "if ($_.Exception.Message -ceq 'Unreal checks failed on "+name+"' -and "
+            "$out.Count -eq 1 -and $out[0] -is [System.Management.Automation.WarningRecord]) { "
+            "[Console]::Out.WriteLine('"+ticket+"'+'!'+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($out[0].Message))); "
+            "exit 23 }; throw }; "
             "if ($out.Count -ne 1 -or $out[0] -isnot [string]) {throw 'Expected one string result'}; "
             "[Console]::Out.WriteLine('"+ticket+"'+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($out[0])))")
+
+class TrialFailure(Exception):
+    """A named trial verdict. Never raised for a broken verifier or receipt."""
 
 def original(name,ticket,proc):
     # A warning, incidental stdout, a stringified object or a failed process
@@ -263,12 +275,15 @@ class Ledger:
         else:
             flags,patterns=self.rules[case]
             require(all(p.search(body) for p in patterns),'Incomplete report for '+case)
+        self.check_launch(name,case,path,body,flags)
+
+    def check_launch(self,name,case,path,body,flags):
         # A correctly hashed log from a different case, engine, adapter or
         # worker still cannot be reused. The editor normalizes quotes and -game.
         rendered=self.render.search(flags)
         mode='-windowed -ResX=1280 -ResY=720 -NoVSync -FluxPace=60' if rendered else '-NullRHI'
         sound='' if case=='SoundMixCheck' and '-DeterministicAudio' in flags else ' -NoSound'
-        command=(f'-Multiprocess -NoGamepad -DisablePlugins=XInputDevice {mode}{sound} '
+        command=(f'-Multiprocess -NoGamepad -DisablePlugins=XInputDevice -ini:EditorPerProjectUserSettings:[/Script/ModelContextProtocol.ModelContextProtocolSettings]:bAutoStartServer=False {mode}{sound} '
                  f'-NoLiveCoding -unattended -NoSplash -abslog={path} {flags}')
         if rendered and self.spec['adapter']:command+=' -graphicsadapter='+self.spec['adapter']
         normalized=lambda x:x.replace('"','').replace('\\','/')
@@ -316,6 +331,36 @@ class Ledger:
             if self.path(name).exists():print('Rechecking',name,'after',type(error).__name__,flush=True)
             return None
 
+    def trial_failure(self,name,ticket,proc,before,started):
+        from ReleaseChecks import decode, ERROR
+        prefix=ticket.encode()+b'!'
+        parts=proc.stdout.splitlines()
+        if proc.stderr or len(parts)!=1 or not parts[0].startswith(prefix):
+            return  # original() rejects any other nonzero exit
+        warning=base64.b64decode(parts[0][len(prefix):],validate=True).decode('utf-8')
+        flags,patterns=self.rules.get(name,('',[]))
+        require(name not in ('AutomationCheck','ResumeCheck') and '-FluxTrial' in flags.split(),
+                name+' verifier failure: '+warning)
+        path=self.logs/(name+'.log')
+        plain(self.logs,True)
+        meta,data=snapshot(path,True)
+        require(started<=meta['mtime']<=time.time_ns() and
+                (not before or meta['mtime']!=before.st_mtime_ns or meta['fileId']!=[before.st_dev,before.st_ino]),
+                'Stale failure report for '+name)
+        body=decode(data)
+        self.check_launch(name,name,path,body,flags)
+        # A missing PASS pattern is a trial verdict only when the verifier
+        # named that exact unmet rule. An abnormal process death, a bad
+        # launch, or an unrelated PowerShell exception is never recoverable.
+        missing=next((p.pattern for p in patterns if not p.search(body)),None)
+        detail=[s for s in body.splitlines() if re.search(r'LogTemp:.*\bFAIL(?:ED|URE)?\b',s,re.I)]
+        message=name+' failed. '
+        verdict=missing is not None and warning==message+f'Missing result {missing} in {path}'
+        clean_exit=detail and 'LogExit: Exiting.' in body and warning==message+f'Unreal exited with 1. See {path}'
+        require((verdict or clean_exit) and '\0' not in body and not ERROR.search(body),
+                name+' verifier failure: '+warning)
+        raise TrialFailure('\n'.join([warning]+[s[:600] for s in detail[-5:]]))
+
     def execute(self,name,ps):
         plain(self.directory,True)
         plain(self.logs,True)
@@ -327,6 +372,7 @@ class Ledger:
         started=time.time_ns()
         proc=subprocess.run([ps,'-NoProfile','-NonInteractive','-Command',cmd],cwd=self.root,
                             capture_output=True,creationflags=subprocess.CREATE_NO_WINDOW)
+        if proc.returncode==23:self.trial_failure(name,ticket,proc,before[name],started)
         line=original(name,ticket,proc)
         proof=self.receipt(name,line,started,time.time_ns())
         for case,old in before.items():
@@ -363,19 +409,31 @@ def checkpointed(root,ps,names,groups,path):
         prior={n:line for n in names if (line:=ledger.recover(n))}
         print('Resumed',len(prior),'of',len(names),'checks from verified markers',flush=True)
         output=Lock()
+        stop=Event()
+        failures=set()
         def worker(group):
             observed=[]
             for name in group:
-                line=prior.get(name) or ledger.execute(name,ps)
+                if stop.is_set():break
+                try:line=prior.get(name) or ledger.execute(name,ps)
+                except TrialFailure as error:
+                    with output:
+                        failures.add(name)
+                        print(error,flush=True)
+                    continue
+                except BaseException:
+                    stop.set()
+                    raise
                 with output:print(line,flush=True)
                 observed.append(name)
             return observed
         with cf.ThreadPoolExecutor(max_workers=min(len(groups),machine_cap())) as pool:
             observed=[n for group in pool.map(worker,groups) for n in group]
-        require(Counter(observed)==Counter(names),'Incomplete release run')
         require(ledger.spec==inputs(root,ps,groups) and read_record(ledger.index)[0]==ledger.run,
                 'Build inputs or run manifest changed during verification')
-        for name in names:ledger.verify(name)
+        for name in observed:ledger.verify(name)
+        if failures:raise SystemExit('Failed trials: '+', '.join(n for n in names if n in failures))
+        require(Counter(observed)==Counter(names),'Incomplete release run')
         elapsed=round((time.time_ns()-ledger.run['start'])/1e9,2)
         print('Completed',len(names),'checks and',sum(len(reports(n)) for n in names),
               'fresh reports in',elapsed,'s',flush=True)

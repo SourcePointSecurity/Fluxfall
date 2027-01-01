@@ -64,7 +64,7 @@ bool FFluxTacklePose::RunTest(const FString&)
  }
  TestEqual(TEXT("Melee silhouettes"),Models.Num(),36);
  TestEqual(TEXT("Matched glove and cuff parts"),Pairs.Num(),8);
- TestTrue(TEXT("Out of range returns no asset"),!*FFluxBladeView::Asset(-1)&&!*FFluxBladeView::Asset(288));
+ TestTrue(TEXT("Out of range returns no asset"),!*FFluxBladeView::Asset(-1)&&!*FFluxBladeView::Asset(EdgeLaw::Count));
  TestEqual(TEXT("Pose sweep"),Checks,523584);
  return !HasAnyErrors();
 }

@@ -4,7 +4,7 @@ from Editions import EDITION
 from hashlib import sha256
 from struct import unpack_from
 import argparse, re, mmap, sys
-from BundleWindows import check_target, collect, digest, MANIFEST, SHIP
+from BundleWindows import check_target, collect, digest, MANIFEST, SHIP, planner_payload
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,18 +44,32 @@ def artwork(folder):
 
 def verify(folder):
     from ClassFilms import delivery_files
+    from PartnerFilms import partner_files
+    from PilotFilms import operator_files
+    from WardenFilms import warden_files
     check((folder/'PvE'/'Playbook.html').is_file(),'Missing PvE playbook')
     movies=delivery_files(folder/'Handbook'/'ClassesMedia', ROOT)
+    for family,checker in [('Crew',operator_files),('Partner',partner_files),('Warden',warden_files)]:
+        films=checker(folder/'Handbook'/(family+'Media'),ROOT)
+        print(sum(item.suffix.lower()=='.mp4' for item in films),'verified movies for',family)
     check((folder/'Release Notes.html').is_file(),'Missing release notes')
-    for page in ('FirstSector.html','Checkpoint.html','Bearings.html'):
+    from StartBook import PLANNERS, UTILITIES
+    for page in (s+'.html' for s in (*PLANNERS,*UTILITIES)):
         tool=folder/'Handbook'/page
-        check(tool.is_file() and digest(tool)==digest(ROOT/'Previews'/page),'Missing or stale page '+page)
-    for name in ('Skystep.html','SkystepRun121.mp4','SkyRange121.mp4','ImpactShield121.png',
-                 'ImpactBolt121.png','ImpactGuard121.png','ImpactDefeat121.png','ScopeFixedEast121.png',
-                 'ScopeBoldEast121.png','CabinetComfort121.png'):
+        check(tool.is_file() and tool.read_bytes()==planner_payload(ROOT/'Previews'/page),'Missing or stale page '+page)
+    for name in ('DeckDrill.html','Skystep.html','SkystepRun121.mp4','SkyRange121.mp4','ImpactShield130.png',
+                 'ImpactBolt130.png','ImpactGuard130.png','ImpactDefeat130.png','ScopeFixedEast130.png',
+                 'ScopeBoldEast130.png','Docklight130.png','PetTracks130.png','LanceLaunch130.png'):
         resource=folder/'Handbook/Highlights'/name
         check(resource.is_file() and digest(resource)==digest(ROOT/'Previews'/name),'Missing or stale highlight '+name)
-    print(len(movies)-1,'offline class movies verified')
+    import FarShoreNotes
+    FarShoreNotes.require_release()
+    body, extras=FarShoreNotes.render(ROOT,windows=True)
+    check((folder/'Release Notes.html').read_bytes()==body.encode('utf8'),'Release notes changed')
+    for name in extras:
+        path=folder/'Handbook/Highlights'/name
+        check(path.is_file() and digest(path)==digest(ROOT/'Previews'/name),'Stale supplementary file '+name)
+    print(sum(item.suffix.lower()=='.mp4' for item in movies),'offline class movies verified')
     files=collect(folder)
     expected={}
     for row in (folder / MANIFEST).read_text(encoding='utf-8-sig').splitlines():

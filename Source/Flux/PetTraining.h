@@ -116,7 +116,57 @@ namespace Rules
   // Lux
   {E::Assist,E::Melee,"Assist > melee hit","Heal 6%, excess shields + 7 mana","SIPHON",FGain{}.Give(S::Cure,6).Convert().Give(S::Mana,7)},
   {E::Cast,E::Crit,"Cast > gun crit","4m hit stun (0.7s) + block 2 bolts","BLIND",FGain{}.Shock(4,.7f,true).Give(S::Screen,2)},
-  {E::Melee,E::Cast,"Melee hit > cast","Assist timer -1.5s + 12 mana","MOON",FGain{}.Hasten(1.5f).Give(S::Mana,12)}
+  {E::Melee,E::Cast,"Melee hit > cast","Assist timer -1.5s + 12 mana","MOON",FGain{}.Hasten(1.5f).Give(S::Mana,12)},
+
+  // Nacre
+  {E::Assist,E::Melee,"Assist > melee hit","12% shield + block 2 bolts","SHELL",FGain{}.Give(S::Guard,12).Give(S::Screen,2)},
+  {E::Melee,E::Cast,"Melee hit > cast","Next pulse +35% + 0.5s stun","BREAK",FGain{}.Prime(.35f,.5f)},
+  {E::Cast,E::Aim,"Cast > aimed gun hit","Heal 6%, excess shields + 4 mana","TEND",FGain{}.Give(S::Cure,6).Convert().Give(S::Mana,4)},
+
+  // Ora
+  {E::Cast,E::Other,"Cast > different school","4m stun (0.6s) + 9 mana","BRINE",FGain{}.Shock(4,.6f).Give(S::Mana,9)},
+  {E::Aim,E::Assist,"Aimed gun hit > assist","Assist timer -1.6s + 8% shield","SHINE",FGain{}.Hasten(1.6f).Give(S::Guard,8)},
+  {E::Assist,E::Crit,"Assist > gun crit","Mark +18% for 5s + block 1 bolt","GLASS",FGain{}.Paint(.18f,5).Give(S::Screen,1)},
+
+  // Skip
+  {E::Melee,E::Aim,"Melee hit > aimed gun hit","18% mag refill + 8 mana","CATCH",FGain{}.Give(S::Rounds,18).Give(S::Mana,8)},
+  {E::Cast,E::Shot,"Cast > gun hit","Next dive +20% and 1 extra foe","FLOE",FGain{}.Prime(.2f,0,1)},
+  {E::Assist,E::Cast,"Assist > cast","Heal 5% + Evade timer -1.7s","RAISE",FGain{}.Give(S::Cure,5).Give(S::Evade,1.7f)},
+
+  // Rasp
+  {E::Crit,E::Melee,"Gun crit > melee hit","Mark +22% for 4s + heal 4%","FANG",FGain{}.Paint(.22f,4).Give(S::Cure,4)},
+  {E::Aim,E::Cast,"Aimed gun hit > cast","Next bite +45% and 0.25s stun","BITE",FGain{}.Prime(.45f,.25f)},
+  {E::Assist,E::Crit,"Assist > gun crit","Heal 7%, excess shields + 5% ammo","FEED",FGain{}.Give(S::Cure,7).Convert().Give(S::Rounds,5)},
+
+  // Chit
+  {E::Assist,E::Melee,"Assist > melee hit","3m hit stun (0.9s) + 7% shield","TRAP",FGain{}.Shock(3,.9f,true).Give(S::Guard,7)},
+  {E::Shot,E::Cast,"Gun hit > cast","Block 3 bolts + Evade timer -2s","HULL",FGain{}.Give(S::Screen,3).Give(S::Evade,2)},
+  {E::Cast,E::Crit,"Cast > gun crit","Assist timer -1.6s + Nova -1s","DRUM",FGain{}.Hasten(1.6f).Give(S::Nova,1)},
+
+  // Flit
+  {E::Cast,E::Aim,"Cast > aimed gun hit","Mark +19% for 5s + 9% ammo","PERCH",FGain{}.Paint(.19f,5).Give(S::Rounds,9)},
+  {E::Crit,E::Assist,"Gun crit > assist","4m stun (0.6s) + Nova timer -1.4s","SWOOP",FGain{}.Shock(4,.6f).Give(S::Nova,1.4f)},
+  {E::Melee,E::Shot,"Melee hit > gun hit","Evade timer -2.2s + 7 mana","TAIL",FGain{}.Give(S::Evade,2.2f).Give(S::Mana,7)},
+
+  // Pogo
+  {E::Assist,E::Aim,"Assist > aimed gun hit","5m hit stun (0.6s) + block 2 bolts","PUNCH",FGain{}.Shock(5,.6f,true).Give(S::Screen,2)},
+  {E::Melee,E::Crit,"Melee hit > gun crit","Mark +24% for 4s + 6% ammo","PRISM",FGain{}.Paint(.24f,4).Give(S::Rounds,6)},
+  {E::Cast,E::Melee,"Cast > melee hit","Nova timer -2s + 10% shield","PRESS",FGain{}.Give(S::Nova,2).Give(S::Guard,10)},
+
+  // Coil
+  {E::Melee,E::Cast,"Melee hit > cast","Heal 5%, excess shields + 10 mana","DRAW",FGain{}.Give(S::Cure,5).Convert().Give(S::Mana,10)},
+  {E::Aim,E::Crit,"Aimed gun hit > gun crit","4m hit stun (0.75s) + 7% shield","MIST",FGain{}.Shock(4,.75f,true).Give(S::Guard,7)},
+  {E::Cast,E::Other,"Cast > different school","Next siphon +28% and 1 extra foe","GYRO",FGain{}.Prime(.28f,0,1)},
+
+  // Burr
+  {E::Aim,E::Melee,"Aimed gun hit > melee hit","Mark +16% for 5s + Nova -1.6s","COAL",FGain{}.Paint(.16f,5).Give(S::Nova,1.6f)},
+  {E::Assist,E::Cast,"Assist > cast","Next flare +40% and 0.35s stun","EMBER",FGain{}.Prime(.4f,.35f)},
+  {E::Crit,E::Shot,"Gun crit > gun hit","Heal timer -2s + 12% ammo","SOLAR",FGain{}.Give(S::Mend,2).Give(S::Rounds,12)},
+
+  // Silt
+  {E::Crit,E::Cast,"Gun crit > cast","Next arc +24% and 1 extra foe","VOLT",FGain{}.Prime(.24f,0,1)},
+  {E::Cast,E::Melee,"Cast > melee hit","4m hit stun (0.8s) + Evade -1.2s","EDDIES",FGain{}.Shock(4,.8f,true).Give(S::Evade,1.2f)},
+  {E::Assist,E::Aim,"Assist > aimed gun hit","9% shield + heal 5% HP","PORT",FGain{}.Give(S::Guard,9).Give(S::Cure,5)}
  };
  static_assert(sizeof(List)/sizeof(*List)==FieldPet::Count*FieldPet::Trees);
 }

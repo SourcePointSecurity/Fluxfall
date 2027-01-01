@@ -51,6 +51,6 @@ inline constexpr float Draw(float Distance)
     return Distance<Stand?0.f:Distance>Stand+Pull?Pull:Distance-Stand;
 }
 inline constexpr float Ease(float T){return T<=0.f?0.f:T>=1.f?1.f:T*T*(3.f-2.f*T);}
-static_assert(EdgeArts::Forms==48&&EdgeLaw::Classic*2==Keel+1&&sizeof(Table)/sizeof(FRule)==Keel-Skip+1);
+static_assert(EdgeArts::Forms==2*EdgeLaw::Families&&EdgeLaw::Classic*2==Keel+1&&sizeof(Table)/sizeof(FRule)==Keel-Skip+1);
 static_assert(EdgeLaw::Dawnwheel*2==Skip&&EdgeLaw::Rook*2==Line&&EdgeLaw::Lash*2==Reel);
 }

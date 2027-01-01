@@ -248,6 +248,12 @@ static void Route(const AField& F,FBoard& B)
         B.Task(Valve.Stand[I],ERole::Waypoint);
         return;
     }
+    const int Post=G.PostPin(F);
+    if(Post>=0)
+    {
+        B.Task(F.FieldPosts.Site[Post].Approach(),ERole::Waypoint);
+        return;
+    }
     const auto& Box=F.Cabinet;
     if(G.Mode==Focus::Strongbox&&Box.Wave==Wave&&Box.Stand.IsValid())
     {
@@ -369,7 +375,8 @@ void Gather(const AField& F,FGoals& Out)
     Out.Reset();
     if(!F.P||!F.Ready||F.Dead||F.Clear||F.HP<=0||F.Wait>0||F.Practice||F.Proof.Active||F.Menu||F.Chart)return;
     Detail::FBoard Board{Out,F.GetActorLocation(),!F.Guideway.Classic&&F.Guideway.Mode!=FBreadcrumbs::EFocus::Off};
-    if(!Detail::Excursion(F,Board))
+    if(F.Lifeline.Active())Board.Task(F.Lifeline.Target(F),ERole::Mission);
+    else if(!Detail::Excursion(F,Board))
     {
         Detail::Route(F,Board);
         Detail::Events(F,Board);

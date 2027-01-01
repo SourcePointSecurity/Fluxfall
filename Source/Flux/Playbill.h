@@ -5,7 +5,7 @@
 // receipt but can never block an exit or make a collected item disappear.
 namespace Playbill
 {
- constexpr int Houses=3,Acts=4,Finale=3,Chest=4,First=5,Cap=100000000,Models=134;
+ constexpr int Houses=3,Acts=4,Finale=3,Chest=4,First=5,Cap=100000000,Models=168;
  constexpr bool Variant(int X){return X>=0&&X<Houses;}
  constexpr bool Mode(int X){return X==0||X==1;}
  constexpr int Flag(int X){return X>=0&&X<Acts?1<<X:0;}

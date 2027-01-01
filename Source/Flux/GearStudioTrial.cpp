@@ -15,7 +15,7 @@
 #include "UnrealClient.h"
 
 // Transient-only input replay. Add -FluxGearCatalog to exercise every gun,
-// all 288 melee items and every plate both on and off the operator.
+// all 360 melee items and every plate both on and off the operator.
 void FluxGearTrial(AField& F,float Previous)
 {
  struct FRun {

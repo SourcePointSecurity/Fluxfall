@@ -40,14 +40,16 @@ bool FLightGuideTest::RunTest(const FString&)
  Guide First;
  for(int Mode=0;Mode<FluxJourney::Count;++Mode){
   for(int Slot=0;Slot<FluxJourney::ProfilesPerMode;++Slot){
-   J.Enter(First,Mode,true,1,0,1,2,Slot,111);
+   J.Enter(First,Mode,true,1,0,1,2+Slot,Slot,111);
+   TestTrue(TEXT("Weapon journal is keyed by both profile and mode"),!J.NewGun(2+Slot)&&J.NewGun(3+Slot));
    TestTrue(TEXT("Fresh slot"),First.Teaching(1)&&!First.Seen);
    First.Seen=Bit(Tip::Partner);
   }
  }
  for(int Mode=0;Mode<FluxJourney::Count;++Mode){
   for(int Slot=0;Slot<FluxJourney::ProfilesPerMode;++Slot){
-   J.Enter(First,Mode,true,1,3,1,2,Slot,111);
+   J.Enter(First,Mode,true,1,3,1,2+Slot,Slot,111);
+   TestTrue(TEXT("Reloaded weapons stay with the current operator"),!J.NewGun(2+Slot)&&J.NewGun(3+Slot));
    TestTrue(TEXT("Visit retains own lesson state"),First.Seen==Bit(Tip::Partner));
    J.Enter(First,Mode,true,1,0,1,2,Slot,112);
    TestTrue(TEXT("Replacement gets lessons"),First.Teaching(1)&&!First.Seen);

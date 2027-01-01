@@ -4,7 +4,9 @@ ROLES=[
  'Duelist','Breaker','Life medic','Arc diver','Dock hunter','Bladedancer','Night guard',
  'Rivet ace','Tide keeper','Shock driver','Wire runner','Twin marshal','Glass guard',
  'Drone chief','Observer','Flare caller','Mine layer','Hive tender','Shield hand',
- 'Lancer','Saw pilot','Bore chief','Tide anchor','Pathfinder','Mirror scout','Repair pilot'
+ 'Lancer','Saw pilot','Bore chief','Tide anchor','Pathfinder','Mirror scout','Repair pilot',
+ 'Sun scout','Bell striker','Spring keeper','Rail cutter','Pressure diver','Outrider',
+ 'Harbor guard','Wave drummer','Pin spotter','Moon medic','Freight marshal','Vortex pilot'
 ]
 INTENT={
  'Focus':('022441305','121','Keep the center of the pattern on one elite.'),
@@ -44,8 +46,10 @@ def profiles(text,strings,section,crew,panel):
         hue=['#ffad74','#66ecff','#b8f579','#7dfff5','#ceadff','#ffe28e'][int(stats['Hue'])]
         bonus=re.search(r'if\(Skill==ESkill::'+form+r'&&LastHit\)return ([0-9.]+)f;',rules)
         if form=='Still':bonus=re.search(r'if\(Form==F::Still&&Core&&I\+1==K.Shots\)return ([0-9.]+)f;',shapes)
-        assert 'if(Form==F::Glass&&Charged)return 1.46f;' in shapes
-        c['drive']=dict(**stats,Form=form,Effect=effect,Modes=['Normal',a,b],Finish=float(bonus[1]) if bonus else 1.)
+        core=re.search(r'if\(Form==F::'+form+r'&&Core\)return ([0-9.]+)f;',shapes)
+        catch=re.search(r'if\(Form==F::'+form+r'&&Charged\)return ([0-9.]+)f;',shapes)
+        c['drive']=dict(**stats,Form=form,Effect=effect,Modes=['Normal',a,b],Finish=float(bonus[1]) if bonus else 1.,
+                        Center=float(core[1]) if core else 1.,Charged=float(catch[1]) if catch else 1.)
         c['kits']=[ROLES[i],hue,guide[i],*presets]
     assert len({c['drive']['Form'] for c in crew[base:]})==len(rows)
     # The same flat tuning expressions are valid JavaScript once the enum
@@ -54,7 +58,9 @@ def profiles(text,strings,section,crew,panel):
     s=re.sub(r'(?<=[0-9.])f\b','',s)
     s=re.sub(r'\b(M|EProc)::(\w+)',r"'\2'",s)
     s=s.replace('S.Rank(','rank(').replace('int(Mode','Number(Mode')
-    s=s.replace('Blocks(P.Form)',"['Eclipse','Glass','Catch'].includes(P.Form)")
+    blockers=re.findall(r'S==ESkill::(\w+)',section(rules,'constexpr bool Blocks(ESkill S)','}'))
+    assert len(blockers)==5
+    s=s.replace('Blocks(P.Form)',str(blockers)+'.includes(P.Form)')
     s=s.replace('Clamp(','Bound(').replace('MaxCatches','7')
     assert '::' not in s and s.count(';')==17, s.count(';')
     return s

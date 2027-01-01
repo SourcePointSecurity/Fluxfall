@@ -40,7 +40,7 @@ python Art/validate.py
 & $blender --background --factory-startup -P Art/roundtrip.py
 ```
 
-The validator uses the Python standard library to check all 191 active meshes, their triangle areas, color ranges, winding by signed volume, foot height, prop envelopes, spell sizes, emissive colors, Arcanum triangle budgets and magazine placement. The three legacy Sentinel exports remain for reference.
+These steps rebuild the early packs. For the full collection, start with the [artist index](ArtistIndex.md). In Far Shore, `validate.py` expects 10,829 exported meshes. It checks geometry and color ranges, with additional checks for winding, foot height, prop envelopes, spell sizes, emissive colors, Arcanum triangle budgets and magazine placement. The three legacy Sentinel exports remain for reference.
 
 ## Mesh interface
 

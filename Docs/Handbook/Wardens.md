@@ -2,13 +2,26 @@
 
 ## Rehearse a boss before you deploy
 
-Open [Warden drills](https://sourcepointsecurity.github.io/Fluxfall/guide/#wardens) to watch the attack and test a route around it. The 15 field families have 45 encounters between them. The three Summit families bring another nine. Start with the original form to learn the basic tell. Each alternate adds three phases with its own timing. Watch where the first strike lands, then try for a clean escape on the next one.
+Open [Warden drills](https://sourcepointsecurity.github.io/Fluxfall/guide/#wardens) to watch the attack and test a route around it. The 15 field lineups have 60 encounters between them. The three Summit lineups bring another twelve. Start with the original form to learn the basic tell. Each alternate adds three phases with its own timing. Watch where the first strike lands, then try for a clean escape on the next one.
+
+On any fourth form, select **Show route** or press **R / View** in the offline guide. The white target shows a counter route. The pale overlay marks the final attack area. The Warden stands below the diagram, so move down to approach and up to retreat. Try [Gravemast](https://sourcepointsecurity.github.io/Fluxfall/guide/#wardens) for a side step, [Pendrake](https://sourcepointsecurity.github.io/Fluxfall/guide/#wardens) for a two-hit rhythm or [Dark Nautilus](https://sourcepointsecurity.github.io/Fluxfall/guide/#wardens) for a return run. The [Breakshore guide](Breakshore.md) lists all six new counters.
 
 To fight the boss yourself, press **Y or G** on the operator screen for the Warden Gauntlet. Close Skills with **B or Esc**, open Relics with **X or R**, then press **Y or C** to choose an opponent. The Gauntlet creates a temporary level 300 loan kit for the selected operator. To rehearse a build from one of your saves, use Train my operator on the home screen.
 
 - Move up or down for a family and left or right for a form. Skip a page with **LB / RB** or **Q / E**.
 - Press **Y or C** on an alternate to review its next phase. Press **R3 or H** for a larger film.
 - Press **A or Enter** to start the fight. Retry to face the same form. Practice awards no loot and leaves your save alone.
+
+## Read the two warnings on Bellows Rex
+
+Watch the text below the boss health bar. [Bellows Rex](https://sourcepointsecurity.github.io/Fluxfall/guide/#wardens) uses both warnings, one at a time.
+
+- **Wait for B / Ctrl.** Steer toward open ground and save your dodge. When the cue changes to **Dodge now**, tap **B** on Xbox or **Ctrl** on keyboard. If your dodge is recharging, get behind solid cover before impact. Fire when **Counter** appears for 25% extra damage.
+- **Shoot the bracketed lens.** Aim at the marked lens with **LT** or right mouse and fire with **RT** or left mouse. When you see **Lens out**, shoot the hull. If the beam starts, use the left stick or the **A/D** keys to keep moving sideways.
+
+In the offline drill, wait for **Dodge now**, then press **RT** on Xbox, hit **Space** on the keyboard or tap **Dodge**. Each attack gives you one dodge. If you spend it early, move the white dot clear of the colored area. Use the Warden Gauntlet to practice the lens shot.
+
+For movement counters, the metres beside the cue show how far you still have to go. On **Strafe**, move left or right across the attack line. On **Return**, turn back toward the original mark. For **Stand still**, watch the remaining seconds and stay outside the colored area.
 
 ## Compare the next two Wardens
 

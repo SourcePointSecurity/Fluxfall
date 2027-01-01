@@ -1,6 +1,6 @@
 # Whitecap • ice lanes and surveys
 
-New campaigns draw from 350 district plans. Sixteen of them have ice lanes and heaters. Each deck has every plan once. Your current sector keeps its old layout until you move on. The [atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas) lets you compare two sample routes.
+New campaigns draw from 450 district plans. Sixteen of them have ice lanes and heaters. The deck draws each plan once per rotation. A special destination can replace a regular visit. Your current sector keeps its old layout until you move on. The [atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas) lets you compare two sample routes.
 
 ## Moving on ice
 

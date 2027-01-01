@@ -1,12 +1,16 @@
 #include "Field.h"
+#include "StudioProjection.h"
 #include "Highcourt.h"
+#include "HighcourtArt.h"
 #include "Rainfront.h"
+#include "Breakshore.h"
 #include "TrainingMap.h"
 #include "Standard.h"
 #include "FluxWeakspot.h"
 #include "ShellBeasts.h"
 #include "ConvoyGiants.h"
 #include "Chasing.h"
+#include "ArsenalDraw.h"
 #include "DistrictProbe.h"
 #include "Causeway.h"
 #include "Wildcoast.h"
@@ -35,6 +39,7 @@ namespace FluxResume { bool Requested(); void Step(AField&,float); void Store(AF
 #include "Cistern.h"
 #include "ProofroomArena.h"
 #include "ShotCredit.h"
+#include "FrameProbe.h"
 #include "SustainRate.h"
 #include "StormWarden.h"
 #include "FocusRules.h"
@@ -79,9 +84,9 @@ UMaterialInstanceDynamic* Paint(UObject* Outer,FLinearColor C,bool Glow=false){
  if(M) M->SetVectorParameterValue(TEXT("Color"),C);
  return M;
 }
-FluxShapeData::FParts& ShapeList(const FString& Name,bool* Cold=nullptr){
+FluxShapeData::FParts& ShapeList(const FString& Name,bool* Cold=nullptr,const AActor* Body=nullptr){
  check(IsInGameThread());
- static TMap<FString,TUniquePtr<FluxShapeData::FParts>> Cache;
+ auto& Cache=ArsenalDraw::Shapes();
  auto& Entry=Cache.FindOrAdd(Name);
  if(!Entry)Entry=MakeUnique<FluxShapeData::FParts>();
  auto& Parts=*Entry;
@@ -90,19 +95,20 @@ FluxShapeData::FParts& ShapeList(const FString& Name,bool* Cold=nullptr){
 #if defined(UE_BUILD_SHIPPING) && !UE_BUILD_SHIPPING
   DistrictProbe::FScope TraceLegacy(DistrictProbe::Shape,-1,&Name);
 #endif
-  const FString Path=FPaths::ProjectContentDir()/TEXT("Models")/(Name+TEXT(".tri"));
-  TUniquePtr<FArchive> Reader(IFileManager::Get().CreateFileReader(*Path,FILEREAD_Silent));
-  if(Reader&&Reader->TotalSize()>0&&Reader->TotalSize()<=FluxShapeData::MaxBytes){
-   FString Data;
-   if(FFileHelper::LoadFileToString(Data,*Reader)&&!Data.IsEmpty())
-    FluxShapeData::Read(Data.GetCharArray().GetData(),Data.Len(),Parts);
-  }
+#if !UE_BUILD_SHIPPING
+  ArsenalDraw::FSectionTime ReadTime(false);
+#endif
+  if(!HighcourtArt::FHostBind::Take(Body,Name,Parts)&&!ArsenalDraw::Take(Name,Parts))
+   ArsenalDraw::Decode(FPaths::ProjectContentDir()/TEXT("Models")/(Name+TEXT(".tri")),Parts);
   UE_LOG(LogTemp,Display,TEXT("Flux mesh %s : %d sections"),*Name,Parts.Num());
  }
  return Parts;
 }
 void Shape(UProceduralMeshComponent* Mesh,FString Name,int32 Finish=-1,FFluxHandRig* Gloves=nullptr,UMaterialInstanceDynamic** OutLamp=nullptr,UMaterialInstanceDynamic** OutTrim=nullptr){
- auto& Parts=ShapeList(FluxChasing::File(Name));
+#if !UE_BUILD_SHIPPING
+ ArsenalDraw::FSectionTime BindTime(true,&Name);
+#endif
+ auto& Parts=ShapeList(FluxChasing::File(Name),nullptr,Mesh->GetOwner());
  // Retain scratch capacity across game-thread binds. Synchronous material
  // loading may re-enter Shape, so nested callers get private buffers.
  static FluxShapeData::FBuffers Shared;
@@ -218,6 +224,7 @@ void PrismHardware::FModule::Change(UProceduralMeshComponent* Component,int32 Id
  Shape(Component,FString::Printf(TEXT("prism%d"),Id),-1,nullptr,&Lamp,&Trim);
  Beacon=Lamp;Edge=Trim;
 }
+const FluxShapeData::FParts& FluxModelParts(const FString& Name){return ShapeList(FluxChasing::File(Name));}
 void FluxLoadMesh(UProceduralMeshComponent* Mesh,FString Name){Shape(Mesh,Name);}
 UMaterialInstanceDynamic* FluxLoadTread(UProceduralMeshComponent* Mesh){
  UMaterialInstanceDynamic* Lamp=nullptr;
@@ -360,6 +367,8 @@ void AField::BeginPlay(){
 #endif
  if(Test){P->Owned={0,1,2};P->GunXP.SetNumZeroed(P->GunCount());}
 #if !UE_BUILD_SHIPPING
+ if(Test&&TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxOutlands")))P->JourneyId=FluxJourney::Outlands;
+ if(Test&&TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxLifeline"))){P->JourneyId=FluxJourney::Lifeline;P->Wave=1;}
  if(Test&&TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxStronghold")))P->JourneyId=FluxJourney::Expedition;
  if(Test&&TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxSwarmRun")))P->JourneyId=FluxJourney::Swarm;
 #endif
@@ -437,6 +446,10 @@ void AField::RetuneChallenge(int32 NewTier){
  ChallengeTier=NewTier;
 }
 void AField::Sector(){
+ HighcourtArt::Reset(*this);
+ FieldPosts.Clear();
+ Outlands.Reset(*this);
+ Lifeline.Reset(*this);
  WaterLinks={};
  GearStudio.End(*this);
  Arts.Reset();
@@ -567,9 +580,11 @@ void AField::Sector(){
  if(Anomaly){Toast=FluxRun::Rule(Anomaly);ToastTime=3.8f;}
  Biome=FluxRun::Biome(Seed,P->Wave);
  LayoutSeed=Dice.GetCurrentSeed();
+ LayoutSeed=Lifeline.Layout(*this,LayoutSeed);
+ Outlands.Plan(*this);
  // An active sector owns the same plan and ordered cache candidates up to
  // the next transition. Missing stamps distinguish the three earlier selectors.
- const bool Pinned=P->CacheWave==P->Wave;
+ const bool Pinned=P->CacheWave==P->Wave&&(Practice||P->JourneyId!=FluxJourney::Outlands);
  const bool Legacy=Pinned&&P->DistrictWave!=P->Wave;
  const bool Breakline=Pinned&&!Legacy&&P->HighlineWave!=P->Wave;
  const bool HighlineEra=Pinned&&!Legacy&&!Breakline&&P->DriftWave!=P->Wave;
@@ -579,7 +594,7 @@ void AField::Sector(){
  const bool LongreachEra=Pinned&&!Legacy&&!Breakline&&!HighlineEra&&!DriftEra&&!RelayEra&&!UndertowEra&&P->WhitecapWave!=P->Wave;
  // A negative fresh selector requests the 80-plan lineage. The physical
  // layout seed is never remapped, including across exact old reloads.
- const int MapCard=Pinned&&P->RailheadWave!=P->Wave?-P->Wave:P->Wave;
+ const int MapCard=Lifeline.Card(*this,Outlands.Card(*this,Pinned&&P->RailheadWave!=P->Wave?-P->Wave:P->Wave));
  const bool RailEra=Pinned&&P->RailheadWave==P->Wave&&P->SkyvaultWave!=P->Wave;
  const bool SkyEra=Pinned&&P->SkyvaultWave==P->Wave&&P->CisternWave!=P->Wave;
  const bool CisternEra=Pinned&&P->CisternWave==P->Wave&&P->CanopyWave!=P->Wave;
@@ -587,11 +602,13 @@ void AField::Sector(){
  const bool ZephyrEra=Pinned&&P->ZephyrWave==P->Wave&&P->CausewayWave!=P->Wave;
  const bool Regional=!Practice&&Wildcoast::Enabled(!Pinned,P->Wave,P->WildcoastWave);
  const bool Wide=!Practice&&Rainfront::Current(Pinned,P->Wave,P->RainfrontWave);
- if(!Pinned&&Wide)P->RainfrontWave=P->Wave;
+ if(!Pinned&&Wide)P->BreakshoreWave=P->RainfrontWave=P->Wave;
+ const bool BreakshoreEra=Wide&&P->BreakshoreWave==P->Wave;
  if(!Pinned)P->WildcoastWave=P->CausewayWave=P->ZephyrWave=P->CanopyWave=P->CisternWave=P->SkyvaultWave=P->RailheadWave=P->WhitecapWave=P->LongreachWave=P->UndertowWave=P->RelayfallWave=P->DriftWave=P->HighlineWave=P->DistrictWave=P->Wave;
- District=FluxDistrictName(LayoutSeed,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,MapCard,RailEra,SkyEra,CisternEra,CanopyEra,ZephyrEra,Wide);
- BiomeLabel=FluxBiomeLabel(Biome,LayoutSeed,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,MapCard,RailEra,SkyEra,CisternEra,CanopyEra,ZephyrEra,Wide);
- const int32 EndZone=Aviary.Active()?5:(Dungeon.Active()||Lantern.Active()||Estuary.Active()||Opera.Active()||Passage.Active()||Redoubt.Active())?-1:SummitPlan::Resolve(FSummit::Zone(*this),HasBoss?BossType:-1);
+ District=FluxDistrictName(LayoutSeed,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,MapCard,RailEra,SkyEra,CisternEra,CanopyEra,ZephyrEra,Wide,BreakshoreEra);
+ BiomeLabel=FluxBiomeLabel(Biome,LayoutSeed,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,MapCard,RailEra,SkyEra,CisternEra,CanopyEra,ZephyrEra,Wide,BreakshoreEra);
+ const bool OwnsDistrict=!Practice&&(P->JourneyId==FluxJourney::Lifeline||P->JourneyId==FluxJourney::Outlands);
+ const int32 EndZone=Aviary.Active()?5:(OwnsDistrict||Dungeon.Active()||Lantern.Active()||Estuary.Active()||Opera.Active()||Passage.Active()||Redoubt.Active())?-1:SummitPlan::Resolve(FSummit::Zone(*this),HasBoss?BossType:-1);
  if(EndZone>=0){District=FluxSummitName(EndZone%3);BiomeLabel=District;}
  if(Aviary.Active()){District=TEXT("Moon Court");BiomeLabel=TEXT("The Aviary");}
  if(Dungeon.Active()){
@@ -606,7 +623,7 @@ void AField::Sector(){
 #if defined(UE_BUILD_SHIPPING) && !UE_BUILD_SHIPPING
  DistrictProbe::FScope TraceYard(DistrictProbe::Yard);
 #endif
- if(Proof.Active)Proof.Build(*this);else BuildArena(GetWorld(),LayoutSeed,Biome,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,MapCard,RailEra,SkyEra,CisternEra,EndZone,Dungeon.Venue(),Lantern.Active(),Estuary.Active(),Opera.Venue(),Passage.Venue(),Redoubt.Venue(),CanopyEra,ZephyrEra,Regional,IsleRun.Chart,Wide);
+ if(Proof.Active)Proof.Build(*this);else BuildArena(GetWorld(),LayoutSeed,Biome,Legacy,Breakline,HighlineEra,DriftEra,RelayEra,UndertowEra,LongreachEra,MapCard,RailEra,SkyEra,CisternEra,EndZone,Dungeon.Venue(),Lantern.Active(),Estuary.Active(),Opera.Venue(),Passage.Venue(),Redoubt.Venue(),CanopyEra,ZephyrEra,Regional,IsleRun.Chart,Wide,BreakshoreEra);
  if(Regional&&!Proof.Active)if(const auto* Coast=Wildcoast::Find(GetWorld()))
   BiomeLabel=ANSI_TO_TCHAR(Wildcoast::Names[Coast->SitesPlan.Kind()]);
  if(IsleRun.Active()){
@@ -628,7 +645,7 @@ void AField::Sector(){
  Revived=Menu=Tree=false;Arc=0;FlashLight->SetIntensity(0);
  Nav.Init(GetWorld());
  Slip.Deploy(*this);
- if(!Proof.Active&&!Summit.Active()&&!Dungeon.Active()&&!Lantern.Active()&&!Estuary.Active()&&!Opera.Active()&&!Passage.Active()&&!Redoubt.Active()){
+ if(!Proof.Active&&(Practice||P->JourneyId!=FluxJourney::Outlands)&&!Summit.Active()&&!Dungeon.Active()&&!Lantern.Active()&&!Estuary.Active()&&!Opera.Active()&&!Passage.Active()&&!Redoubt.Active()){
   if(!Aviary.Active()){
   Scatter();IndoorLoot();LineOps.Deploy(*this);
   if(P->BeaconWave==P->Wave)Courier.Offer(*this);
@@ -659,6 +676,8 @@ void AField::Sector(){
  Doorways.Reset(*this);
  Packs.Reset();
  Guideway.Reset();
+ if(Lifeline.Begin(*this)){HighcourtArt::Prepare(*this,BossType);Swap=0;return;}
+ if(Outlands.Begin(*this))return;
  if(Proof.Active){Proof.Arm(*this);return;}
  if(Aviary.Active()){Aviary.Deploy(*this);Swap=0;return;}
  if(!Summit.Active()&&!Dungeon.Active()&&!Lantern.Active()&&!Estuary.Active()&&!Opera.Active()&&!Passage.Active()&&!Redoubt.Active()){
@@ -666,6 +685,7 @@ void AField::Sector(){
   Cabinet.Build(*this);
   Sluice.Build(*this);
   Roofline.Begin(*this);
+  FieldPosts.Begin(*this);
  }else if(Summit.Active())Summit.Start(*this);
  if(HasBoss&&Trek.Mode(*this))Trek.Crown.Enter(*this);
  if(Vigil.Active&&!HasBoss)Vigil.Lead(*this);
@@ -687,6 +707,9 @@ void AField::Sector(){
   Opening.Begin(*this);
  }
  Swap=0;
+ // Swarm and the campaign siege both have a delayed guardian even in
+ // districts where the major-boss reward flag is off.
+ if(BossPending)HighcourtArt::Prepare(*this,BossType);
  Opening.Pressure.Build(*this);
  UE_LOG(LogTemp,Display,TEXT("Flux sector %d active"),P->Wave);
 }
@@ -700,14 +723,18 @@ void AField::WearFocus(){
  FocusMesh->SetVisibility(BoundFocus!=INDEX_NONE&&Weapon->IsVisible()&&HandParts[FFluxHandRig::LeftSleeve]->IsVisible());
 }
 void AField::BadgeSwap(){
- static const TCHAR* Names[]={TEXT("vega"),TEXT("moss"),TEXT("lux"),TEXT("flint"),TEXT("nyx"),TEXT("sol"),TEXT("rook"),TEXT("iris"),TEXT("tern"),TEXT("briar"),TEXT("lyra"),TEXT("beryl"),TEXT("echo"),TEXT("ferris"),TEXT("kora"),TEXT("vale"),TEXT("juno"),TEXT("cairn"),TEXT("rill"),TEXT("orris"),TEXT("suri"),TEXT("kest"),TEXT("ziva"),TEXT("garr"),TEXT("ione"),TEXT("hexa"),TEXT("omar"),TEXT("seya"),TEXT("nox"),TEXT("tycho"),TEXT("oona"),TEXT("brax"),TEXT("tala"),TEXT("orin"),TEXT("vexa"),TEXT("ulix"),TEXT("zeno"),TEXT("amra"),TEXT("ivo"),TEXT("reko"),TEXT("opia"),TEXT("wren"),TEXT("neve"),TEXT("doro"),TEXT("suko"),TEXT("jada"),TEXT("voss"),TEXT("myra")};
+ static const TCHAR* Names[]={TEXT("vega"),TEXT("moss"),TEXT("lux"),TEXT("flint"),TEXT("nyx"),TEXT("sol"),TEXT("rook"),TEXT("iris"),TEXT("tern"),TEXT("briar"),TEXT("lyra"),TEXT("beryl"),TEXT("echo"),TEXT("ferris"),TEXT("kora"),TEXT("vale"),TEXT("juno"),TEXT("cairn"),TEXT("rill"),TEXT("orris"),TEXT("suri"),TEXT("kest"),TEXT("ziva"),TEXT("garr"),TEXT("ione"),TEXT("hexa"),TEXT("omar"),TEXT("seya"),TEXT("nox"),TEXT("tycho"),TEXT("oona"),TEXT("brax"),TEXT("tala"),TEXT("orin"),TEXT("vexa"),TEXT("ulix"),TEXT("zeno"),TEXT("amra"),TEXT("ivo"),TEXT("reko"),TEXT("opia"),TEXT("wren"),TEXT("neve"),TEXT("doro"),TEXT("suko"),TEXT("jada"),TEXT("voss"),TEXT("myra"),TEXT("aris"),TEXT("beck"),TEXT("ceto"),TEXT("dian"),TEXT("enzo"),TEXT("faye"),TEXT("goro"),TEXT("hali"),TEXT("ivar"),TEXT("lumi"),TEXT("pax"),TEXT("yara")};
  static_assert(UE_ARRAY_COUNT(Names)==Crew::Count);
  const int32 BadgeId=Crew::Valid(P->Hero)?P->Hero:0;
- Shape(Badge,FString(Names[BadgeId])+(BadgeId<8?TEXT("_pin"):TEXT("")));
+ Shape(Badge,Afterimage::Keel(BadgeId)?FString(OperatorModels::Key(BadgeId,19)):
+   FString(Names[BadgeId])+(BadgeId<8?TEXT("_pin"):TEXT("")));
  Hands.Tint(BadgeId);GlassView.Badge(*this);
 }
 void AField::RefreshSkin(){
  const int32 Model=P->Gun().Model;
+#if !UE_BUILD_SHIPPING
+ ArsenalDraw::FMeasure MeasureDraw(Model);
+#endif
  const FString Name(FFluxVectorRig::Asset(Model));
  const int32 Finish=Enamel::Index(P,P->Equipped);
  const bool Mechanical=Enamel::ServiceReady(Model);
@@ -722,6 +749,9 @@ void AField::RefreshSkin(){
  ReloadMag->ClearAllMeshSections();
  if(Model!=1&&(Model!=2||Mechanical))Shape(ReloadMag,Name+TEXT("_mag"),Finish);
  if(Model==1&&!Gunplay::Classic()&&Enamel::HeroReady(1))Shape(ReloadMag,TEXT("courier_mag"),Finish);
+#if !UE_BUILD_SHIPPING
+ MeasureDraw.Receiver();
+#endif
  VectorView.Bind(*this,Model,Finish,ActionMesh);
  KilnView.Bind(*this,Model,Finish,ActionMesh);
  GlassView.Bind(*this,Model,Finish,ActionMesh);
@@ -730,6 +760,9 @@ void AField::RefreshSkin(){
  BrassView.Bind(*this,Model,Finish,ActionMesh,ServiceLamp);
  AuroraView.Bind(*this,Model,Finish,ActionMesh,ServiceLamp);
  AfterstormView.Bind(*this,Model,Finish,ActionMesh,ServiceLamp);
+#if !UE_BUILD_SHIPPING
+ MeasureDraw.Rig();
+#endif
  RivetFX.Bind(*this,Model,ActionMesh);
  Hardware.Equip(*this);
  Sights.Equip(*this,Model);
@@ -763,13 +796,11 @@ void AField::HideStyle(){
 namespace {
 void PoseStudio(AField* Owner){
  auto* Model=Owner->DisplayGun.Get();
- int Width=0,Height=0;
- if(auto* Controller=Cast<APlayerController>(Owner->GetController()))Controller->GetViewportSize(Width,Height);
- const double Aspect=Height?double(Width)/Height:16./9.;
- const double H=.79*FMath::Tan(FMath::DegreesToRadians(40.)),V=.61*FMath::Tan(FMath::DegreesToRadians(40.))/Aspect;
+ const double Step=StudioProjection::Slope(Owner->Eye.Get(),Cast<APlayerController>(Owner->GetController()),80.);
+ const double H=.79*640.*Step,V=.61*360.*Step;
  auto Bounds=Model->CalcBounds(FTransform::Identity);
  FRotator Pose(0,90+Owner->InspectYaw+6*FMath::Sin(Owner->Clock*.88f),Owner->VectorView.BenchTilt+7*FMath::Sin(Owner->Clock*.72f));
- const double Depth=23,Offset=.046*Depth/Aspect;
+ const double Depth=23,Offset=Depth*Step*(.046*360./FMath::Tan(FMath::DegreesToRadians(40.)));
  double Scale=Depth*.69/FMath::Max(1.,Bounds.BoxExtent.X);
  for(int Corner=0;Corner<8;Corner++){
   FVector D=Pose.RotateVector(Bounds.BoxExtent*FVector(Corner&1?1:-1,Corner&2?1:-1,Corner&4?1:-1));
@@ -862,7 +893,10 @@ void AField::AddBot(int32 Override){
  auto* R=NewObject<USceneComponent>(B.Actor); B.Actor->SetRootComponent(R); R->RegisterComponent();
  B.Actor->SetActorLocationAndRotation(B.At(85),FRotator(0,180,0));
  B.Actor->SetActorScale3D(FVector(B.Scale));
- if(IsleRun.Recruit(*this,B)){
+ HighcourtArt::FHostBind HostBind(*this,B);
+ if(Lifeline.Recruit(*this,B,BaseHP[B.Type])){
+  // Extraction patrols own the entire enemy rig, including its combat role.
+ }else if(IsleRun.Recruit(*this,B)){
   // A chart guardian inherits challenge, siege health and the boss pact.
  }else if(OpalCourt::Bind(*this,B,PatrolOverride)){
   // The two dancers own their own parts and already include challenge scaling.
@@ -920,6 +954,7 @@ void AField::Damage(int32 Index,float Amount,bool Crit,int32 SourceGun){
     (!Bots.IsValidIndex(Index)||Bots[Index].Pos.Z< -1400.))return;
  const bool DuetContact=Duets.Match(*this,Bots[Index]);
  const bool GunContact=GunTrack.Match(*this,Bots[Index]);
+ const bool StationShot=FieldPosts.ContactTime>=0&&FieldPosts.Match(*this,Bots[Index]);
  const uint8 CapeTicket=Ward.Kit.Weave.Mark(*this,Bots[Index],Amount);
  Amount=Pets.Amplify(Bots[Index],Amount);
  if(Bots[Index].Diadem&&Bots[Index].Diadem->Run.Open())Amount*=1.25f;
@@ -938,6 +973,7 @@ void AField::Damage(int32 Index,float Amount,bool Crit,int32 SourceGun){
  if(Dungeon.Active())Dungeon.Damage(*this,Amount,Crit);
  if(Vigil.Active)Vigil.Hit(*this,Bots[Index],Amount,Crit);
  auto& B=Bots[Index];
+ if(Lifeline.Active())Amount=Lifeline.Screen(*this,B,Amount,Crit);
  if(Swarm.Linked&&B.Boss())Amount=Swarm.Screen(*this,B,Amount);
  if(B.Variant==3&&!Crit&&B.Stun<=0)Amount*=.75f;if(!B.CrownFight&&B.Boss()&&HasBoss&&!B.Enraged&&P->Wave>=24&&B.HP>B.Max*.5f)Amount=FMath::Min(Amount,B.HP-B.Max*.5f);
  if(B.CrownFight){
@@ -961,6 +997,12 @@ void AField::Damage(int32 Index,float Amount,bool Crit,int32 SourceGun){
   Proof.Exercise.LastLoss=Amount;
  }else B.HP-=Amount;
  if(B.Diadem)Highcourt::Strike(B,BeforeContact-B.HP,Crit);
+ if(B.Boss()&&B.HP>0&&BeforeContact>B.HP)BreakshoreReads::Hurt(B,Age,BeforeContact-B.HP,Crit);
+ if(StationShot)FieldPosts.Hit(*this,B,BeforeContact,Crit);
+ if(B.Ambush){
+  if(B.HP<=0)BreakshoreSignals::Drop(B); // wrecks can outlive their combat slot
+  else if(Crit&&BeforeContact>B.HP)BreakshoreSignals::Critical(*this,B);
+ }
  if(CapeTicket)Ward.Kit.Weave.Settle(*this,B,CapeTicket,BeforeContact-B.HP);
  if(DuetContact||Duets.Issuing)Duets.Receive(*this,B,BeforeContact,Amount,Crit,DuetContact);
  if(GunContact||GunTrack.Resolving)GunTrack.Receive(*this,B,BeforeContact,Amount,GunContact);
@@ -1041,6 +1083,7 @@ void AField::Damage(int32 Index,float Amount,bool Crit,int32 SourceGun){
  if(Redoubt.Active())Redoubt.Down(*this,B);
  if(Passage.Active())Passage.Down(*this,B);
  if(Vigil.Active)Vigil.Down(*this,B,Crit);
+ Lifeline.Down(*this,B);
  Rescue.Down(*this,B);
  AdvanceContract(3);
  if(P->Hero==3)HeroCD-=Crew::Rank(P,5);
@@ -1208,7 +1251,7 @@ void AField::Shoot(){
  FVector Tip(KilnGun?0.:Lengths[G.Model],0,G.Model==18?2.:G.Model==19?4.9:2.5);
  if(Service.Active()){Tip.X=Service.Tip();Service.Shot(*this,Delay);}
  if(G.Model==21)Tip=FVector(Lengths[21],0,5.1).RotateAngleAxis(BarrelAngle,FVector::ForwardVector);
- FVector Muzzle=KilnGun?Kiln.TipAt:Weapon->GetComponentTransform().TransformPosition(Tip);
+ FVector Muzzle=KilnGun?Kiln.TipAt:Outlands.FlashSocket(*this,Weapon->GetComponentTransform().TransformPosition(Tip));
  if(!KilnGun){
   if(G.Model>=26)Vector.Report(*this,Muzzle,Cadence);
   else GunFX(Muzzle,GetControlRotation().Vector(),G.Model);
@@ -1336,17 +1379,22 @@ void AField::Tick(float Dt){
  }
 #endif
  BladeView.RestoreWeapon(*this);
+ ArsenalDraw::Tick(*this,Dt);
  const double RehearsalStart=FPlatformTime::Seconds();
 #if defined(UE_BUILD_SHIPPING) && !UE_BUILD_SHIPPING
  DistrictProbe::Frame(*this);
  DistrictProbe::FScope TraceGame(DistrictProbe::Game);
 #endif
  Super::Tick(Dt);
+ if(PendingCourtHost!=INDEX_NONE&&Ready&&!GateEnabled&&Wait<=0.f&&!Clear&&!Dead)
+  HighcourtArt::Start(*this);
  Tideplate::Sync(*this,LastTideLight);
  auto* PC=::Cast<APlayerController>(Controller);
+ if(PC&&OutputCab.Viewport.Applied)OutputCab.ResizeIfNeeded(*this,*PC);
 #if !UE_BUILD_SHIPPING
  if(PadDiagnostic::Selected()){PadDiagnostic::Sample(*this,PC);return;}
 #endif
+ ON_SCOPE_EXIT { if(PC&&P)Outlands.Frame(*this,*PC,Dt); };
  ON_SCOPE_EXIT { if(PC)Rehearsal.Tick(*this,Dt,RehearsalStart); };
  ON_SCOPE_EXIT {
   if(P&&PC)BenchFX.Tick(*this,Dt);
@@ -1383,6 +1431,10 @@ void AField::Tick(float Dt){
  float Before=Clock; Clock+=Dt;
  auto Tap=[&](float T){return Before<T && Clock>=T;};
 #if !UE_BUILD_SHIPPING
+ // All editor-only routes, including direct Lifeline and Outlands trials,
+ // share the same gated offscreen instrumentation and frame index.
+ FluxRunMetrics::Tick(*this,Before);
+ const FFluxMotionReview MotionReview{*this};
  if(FluxResume::Requested())FluxResume::Step(*this,Before);
  else if(TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxSkyRange"))){
   extern void FluxSkyRangeTrial(AField&,APlayerController&,float);
@@ -1537,6 +1589,24 @@ void AField::Tick(float Dt){
   extern void FluxGuideGalleryTrial(AField&,APlayerController&,float);
   FluxGuideGalleryTrial(*this,*PC,Before);
  }
+ else if(TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxShoulderKit"))){
+  Outlands.KitTrial(*this,*PC,Before);
+ }
+ else if(TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxMainsail"))){
+  Outlands.SailTrial(*this,*PC,Before);
+ }
+ else if(TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxOutlands"))){
+  Outlands.Trial(*this,*PC,Before);
+ }
+ else if(TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxLifeline"))){
+  FluxLifelineTrial(*this,*PC,Before);
+ }
+ else if(TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxBreakshoreFauna"))){
+  FluxBreakshoreFaunaTrial(*this,Before);
+ }
+ else if(TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxBreakshoreTrial"))){
+  FluxBreakshoreTrial(*this,Before);
+ }
  else if(TrialMode&&FParse::Param(FCommandLine::Get(),TEXT("FluxLaunchGate"))){
   extern void FluxLaunchGateTrial(AField&,APlayerController&,float);
   FluxLaunchGateTrial(*this,*PC,Before);
@@ -1588,10 +1658,14 @@ void AField::Tick(float Dt){
  PadFeel.Read(*this,*PC,FVector2D(SourceAxis(EKeys::Gamepad_LeftX),SourceAxis(EKeys::Gamepad_LeftY)),
                FVector2D(SourceAxis(EKeys::Gamepad_RightX),SourceAxis(EKeys::Gamepad_RightY)));
  if(PadLink.Poll(*this,*PC)){
+  Lifeline.InterruptRadio(*this);
+  LineOps.StopFeedback();
   Arts.Grip.Cancel();
+  if(FieldPosts.Live)FieldPosts.Decision.Interrupt();
   if(!Test)Clock=Before;
   return;
  }
+ LineOps.ReadFeedback(*this,*PC);
  auto Axis=[&](FKey Key)->float{
   if(PadFeel.BlockLeft&&Key==EKeys::Gamepad_LeftTriggerAxis)return 0.f;
   if(PadFeel.BlockRight&&Key==EKeys::Gamepad_RightTriggerAxis)return 0.f;
@@ -1600,8 +1674,11 @@ void AField::Tick(float Dt){
  };
  Quick.Release(*PC);
  Pointer.Update(*this,*PC);
+ if(FieldPosts.Live&&(Menu||Chart||Quick.Active||Classes.Active||Rejoin.BlockPad||Rejoin.LensBlocked||(!Test&&!Rejoin.Foreground)))
+  FieldPosts.Decision.Interrupt();
  if(!Ready||Menu||Dead||Clear||Wait>0||HP<=0||Quick.Active||Proof.Console||Reel.Active||
-   Classes.Active||Rejoin.BlockPad||!Rejoin.Foreground)Arts.Grip.Cancel();
+   Classes.Active||!FluxPathKeys::LivePad(Rejoin.Foreground,Rejoin.BlockPad,Rejoin.LensBlocked,
+     PadLink.PreviewGuard,PadLink.Status.Suspect))Arts.Grip.Cancel();
  if(Reel.Active){Reel.Input(*this,*PC);return;}
  using TitleAction=FluxTitle::EAction;
  if(GateEnabled&&!Ready&&!Menu&&!Settings&&!ConfirmQuit){
@@ -1613,6 +1690,8 @@ void AField::Tick(float Dt){
   bool ReadHeld=!Test;
 #if !UE_BUILD_SHIPPING
   if(TrialMode&&Quick.TrialModifiers&&(Key==EKeys::LeftShift||Key==EKeys::RightShift||Key==EKeys::RightMouseButton))ReadHeld=true;
+  if(TrialMode&&Quick.TrialModifiers&&Outlands.RollTest&&
+     (Key==EKeys::W||Key==EKeys::A||Key==EKeys::S||Key==EKeys::D))ReadHeld=true;
 #endif
   return ReadHeld&&PC->IsInputKeyDown(Key);
  };
@@ -1659,6 +1738,7 @@ void AField::Tick(float Dt){
  if(!Menu||Tree||HeroPage||Settings||StyleView>=0||ForgeRow>=0||Chart||Workshop.Active){Vector.PinReady=false;Vector.PageHeld=0;}
  if(Classes.Active){Classes.Input(*this,*PC,Accept);return;}
  if(GearStudio.Active){GearStudio.Input(*this,*PC,Dt,Accept);return;}
+ if(Lifeline.Input(*this,*PC,Dt))return;
  if(AirGate.Input(*this,*PC))return;
  if(IsleRun.Open&&IsleRun.Input(*this,*PC,Dt))return;
  if(Trek.Hunts.Input(*this,*PC))return;
@@ -1683,6 +1763,7 @@ void AField::Tick(float Dt){
  if(Settings&&OutputCab.Active){OutputCab.Input(*this,*PC,Accept);return;}
  const bool OperatorDesk=!Ready&&!Settings&&!ConfirmQuit&&!Menu&&!Practice&&!Proof.Active&&!Proof.Picker&&!Proof.Console&&
   !Proof.TitleLatch&&!Proof.Leaving&&!Quick.Active&&!Deck.Fitting&&!Lighthouse.Book.Active()&&!Journey.Screen.Open;
+ if(OperatorDesk&&Deck.Visible&&Deck.Roster.Input(*this,*PC,Accept))return;
  if(OperatorDesk){
   const auto R=OperatorCards::ClassButton;
   if(Press(EKeys::Gamepad_Special_Right,EKeys::C)||Pointer.Hit(R.X,R.Y,R.W,R.H)){Classes.Open(*this);return;}
@@ -1692,6 +1773,10 @@ void AField::Tick(float Dt){
   if(Modes||Press(EKeys::Gamepad_FaceButton_Right,EKeys::Escape)||Pointer.Hit(548,659,184,48)){
    GateEnabled=true;GatePage=Modes?0:1;GateMode=P->JourneyId;GateSlot=FMath::Max(0,P->ProfileSlot);
    Journey.StickReady=false;Journey.Notice.Reset();Deck.Hide(*this,true);
+   if(SaveFail&&!P->ReadOnly()){
+    Store();
+    Journey.Notice=SaveFail?TEXT("Still unsaved. Check storage, then reopen this slot to retry."):TEXT("Checkpoint saved.");
+   }
    Quick.Fence(*this,*PC);FluxSound(GetWorld(),13);return;
   }
  }
@@ -1737,7 +1822,8 @@ void AField::Tick(float Dt){
    Tune[4]=Tune[4]<0.f?1.f:-1.f;Options(true);FenceDeploy();FluxSound(GetWorld(),13);return;
   }
  }
- if(!Settings&&!Menu&&(Press(EKeys::Gamepad_Special_Left,EKeys::O)||Pointer.Click(TitleAction::Settings))){
+ if(!Settings&&!Menu&&((PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)&&!Lifeline.HoldsView())||
+    PC->WasInputKeyJustPressed(EKeys::O)||Pointer.Click(TitleAction::Settings))){
   Deck.Hide(*this);
   PadFeel.Page=PadFeel.ConfirmReset=PadFeel.Sprinting=false;
   Settings=Menu=true;FlashLight->SetIntensity(0);GetCharacterMovement()->StopMovementImmediately();return;
@@ -1806,8 +1892,6 @@ void AField::Tick(float Dt){
  }
  const bool StyleKey=ShelfAction(ShelfKey::Skins)||(PressLT&&!OpenTrigger)||(!PadFeel.BlockLeft&&PC->WasInputKeyJustPressed(EKeys::Gamepad_LeftTrigger))||PC->WasInputKeyJustPressed(EKeys::U);
  OpenTrigger=PressLT;
- if(PressLT||Axis(EKeys::Gamepad_RightTriggerAxis)>.2f||FMath::Abs(Axis(EKeys::Gamepad_RightX))>.01f||FMath::Abs(Axis(EKeys::Gamepad_LeftY))>.01f)LineOps.ControllerInput=true;
- if(Held(EKeys::LeftMouseButton)||Held(EKeys::RightMouseButton)||Held(EKeys::W))LineOps.ControllerInput=false;
  const bool PressRT=TriggerDepth>.45f;
  const bool RightBind=ShelfAction(ShelfKey::Workshop)||(PressRT&&!BindTrigger)||(!Rejoin.BlockPad&&!PadFeel.BlockRight&&PC->WasInputKeyJustPressed(EKeys::Gamepad_RightTrigger))||PC->WasInputKeyJustPressed(EKeys::P);
  BindTrigger=PressRT;
@@ -1937,6 +2021,7 @@ void AField::Tick(float Dt){
  bool Back=Press(EKeys::Gamepad_Special_Right,EKeys::Tab)||PC->WasInputKeyJustPressed(EKeys::Escape);
  bool Cancel=Press(EKeys::Gamepad_FaceButton_Right,EKeys::I);
  bool ViewTree=Menu?(ShelfAction(ShelfKey::Skills)||Press(EKeys::Gamepad_RightShoulder,EKeys::K)):((!PadFeel.BlockLeft&&PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up))||PC->WasInputKeyJustPressed(EKeys::K));
+ if(Outlands.MapInput(*this,*PC,Dt))return;
  if(Chart){
   const bool CloseMap=Back||Cancel||Press(EKeys::Gamepad_DPad_Right,EKeys::M);
   if(!CloseMap&&Dossier.TryOpen(*this,*PC))return;
@@ -1946,7 +2031,7 @@ void AField::Tick(float Dt){
   if(Soundings.Input(*this,*PC,Accept,CloseMap)){
    if(BeforeTrack!=Soundings.Track){
     if(Soundings.Track)Sluice.Pin=-1;
-    if(Soundings.Track&&(Guideway.Mode==FBreadcrumbs::EFocus::Strongbox||Guideway.Mode==FBreadcrumbs::EFocus::Ascent)){
+    if(Soundings.Track&&(Guideway.Mode==FBreadcrumbs::EFocus::Strongbox||Guideway.Mode==FBreadcrumbs::EFocus::Ascent||Guideway.TrackingPost())){
      Guideway.Mode=FBreadcrumbs::EFocus::Auto;Guideway.Climb=-1;
     }
     Guideway.Tick(*this,0,true);
@@ -1956,6 +2041,7 @@ void AField::Tick(float Dt){
   if(!TrailHunt.Details&&Foundry.Input(*this,Press(EKeys::Gamepad_FaceButton_Top,EKeys::C),Accept,CloseMap,
        int(Press(EKeys::Gamepad_DPad_Right,EKeys::Right))-int(Press(EKeys::Gamepad_DPad_Left,EKeys::Left))))return;
   if(TrailHunt.Input(ViewTree,CloseMap,Accept))return;
+  if(!CloseMap&&!Accept&&!ToolKey&&Press(EKeys::Gamepad_DPad_Left,EKeys::Left)&&Guideway.CyclePost(*this))return;
   if(ToolKey&&!CloseMap&&!Accept&&!TrailHunt.Details&&!Foundry.Panel&&!Soundings.Panel){
    Sluice.Pin=-1;
    Guideway.Cycle(*this);return;
@@ -2124,6 +2210,8 @@ void AField::Tick(float Dt){
       P->Hero==Crew::Briar||P->Hero==Crew::Lyra||P->Hero==7||P->Hero==Crew::Rill?FFluxHandRig::Point:
       P->Hero==Crew::Orris?FFluxHandRig::Cup:FFluxHandRig::CastOpen,Spellhand::Operator);
  }
+ // Taking cover or vaulting consumes A before any jump-only power can fire.
+ if(Outlands.Traverse(*this,*PC,Accept))Accept=false;
  const bool StartJump=Accept&&CanJump();
  if(StartJump&&(Axis(EKeys::Gamepad_LeftTriggerAxis)>.2f||Held(EKeys::RightMouseButton)))Glasshouse::Jump(*this);
  if(Accept) Jump(); else StopJumping();
@@ -2175,9 +2263,10 @@ void AField::Tick(float Dt){
  Ward.Kit.Weave.Tick(*this);
  Ward.Update(*this,Dt);
  Vault.Update(*this);
- if(DashCD<=0 && (Cancel || PC->WasInputKeyJustPressed(EKeys::LeftControl) || PC->WasInputKeyJustPressed(EKeys::RightControl))){
+ if(DashCD<=0 && !Outlands.Rolling() && (Cancel || PC->WasInputKeyJustPressed(EKeys::LeftControl) || PC->WasInputKeyJustPressed(EKeys::RightControl))){
   FVector Dir=Heading.RotateVector(FVector(X,Y,0)).GetSafeNormal2D();
-  if(Dir.IsNearlyZero())Dir=Heading.Vector();
+  const bool CoverTransfer=P->JourneyId==FluxJourney::Outlands&&Outlands.TryRoll(*this,Heading.RotateVector(FVector(X,Y,0)));
+  if(Dir.IsNearlyZero())Dir=P->JourneyId==FluxJourney::Outlands?Outlands.Dodge(*this,Heading.Vector()):Heading.Vector();
   // Dodging during Last Stand, a revive or a class effect must preserve
   // the longer grace period. A normal dash still grants just .27 s.
   DashCD=P->Relic==3?P->RelicLaw().Span:3.4f;
@@ -2192,9 +2281,12 @@ void AField::Tick(float Dt){
   IsleRun.Heart.Dash(*this);
   Trek.Wake.Dash(*this);
   Spillway.Dash();
+  FieldPosts.Merit.Dash();
   Paths.Signal(*this,SlipPaths::EGoal::Dash);
   Technique.Act(*this,Lens::Dash);
-  LaunchCharacter(Dir*2300+FVector(0,0,104),true,true);FluxSoundAtGain(GetWorld(),FluxAcoustic::Dash,.46f);
+  if(P->JourneyId==FluxJourney::Outlands)Outlands.CommitDash(CoverTransfer);
+  if(!CoverTransfer)LaunchCharacter(Dir*2300+FVector(0,0,104),true,true);
+  FluxSoundAtGain(GetWorld(),FluxAcoustic::Dash,.46f);
   if(P->Spec==0&&P->Rank(14)) Shield=FMath::Max(Shield,25.f);
   if(P->Spec==2&&P->Rank(13))for(auto& B:Bots)if(FVector::Dist2D(B.Pos,GetActorLocation())<700){
    B.Stun=B.Boss()?.4f:2;Burst(B.At(120),5,true);
@@ -2213,7 +2305,7 @@ void AField::Tick(float Dt){
  const bool AirTravel=AirStep.State.Path>=0&&(Slip.IsTethered()||Slip.Traveling());
  if(!Sailing)Slip.Move(*this,Dt,Accept,HoldingJump,PadJump,Slide>0,Wish);
  if(Accept&&!Sailing&&!PadADS&&!MouseADS)WatchPlan::Spring(*this,Wish);
- if(!Sailing&&!Slip.IsTethered()&&!Slip.Riding()){AddMovementInput(Heading.Vector(),X);AddMovementInput(Heading.RotateVector(FVector::RightVector),Y);}
+ if(!Outlands.Move(*this,*PC,Wish,Dt)&&!Sailing&&!Slip.IsTethered()&&!Slip.Riding()){AddMovementInput(Heading.Vector(),X);AddMovementInput(Heading.RotateVector(FVector::RightVector),Y);}
  Eye->SetFieldOfView(Optic.View+Slip.View(*this)+float(FocusPad::DashLens(Evade,Tune[6])));
  if(GetCharacterMovement()->IsMovingOnGround() && LastZ<-150)Landing=FMath::Min(1.f,-LastZ/500);
  LastZ=GetVelocity().Z;
@@ -2224,6 +2316,7 @@ void AField::Tick(float Dt){
  AirStep.Move(*this,Dt,StartJump,Accept,HoldingJump,AirTravel||Sailing,Wish);
  Roofline.Step(*this,Dt,StartJump);
  Causeway::Visit(*this);
+ if(auto* Shore=Breakshore::Find(GetWorld()))Shore->Touch(*this);
  if(auto* Tide=Rainfront::Find(GetWorld()))Tide->Touch(*this);
  WaterLinks.Step(*this);
  Wildcoast::Visit(*this,Dt);
@@ -2489,6 +2582,7 @@ void AField::Tick(float Dt){
  if(!Firing&&P->Gun().Model==24)LineOps.Cancel();
  Dungeon.Sight=(PadADS||MouseADS)&&!PadFeel.BlockLeft&&!Rejoin.LensBlocked&&!Quick.Blocked(EKeys::RightMouseButton);
  Summit.Pair.Sight=Dungeon.Sight;
+ FieldPosts.Step(*this,Dt,Dungeon.Sight,Firing);
  Magic.LensInput(PadADS||MouseADS,Reload<=0&&Swap<=0&&!Menu&&!Dead&&!Clear&&!PadFeel.BlockLeft&&!Rejoin.LensBlocked&&!Quick.Blocked(EKeys::RightMouseButton));
  Calling.Flush(*this);
  IsleRun.Heart.Tick(*this,Dt);

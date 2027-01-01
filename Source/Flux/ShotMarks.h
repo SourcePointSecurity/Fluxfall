@@ -13,6 +13,7 @@ struct FFluxShotMarks
  FTechnique::FShot LensHit;
  bool BenchPaid=false;
  bool LegacyUsed=false;
+ bool MeritUsed=false;
  bool PrismUsed=false;
  bool BrandUsed=false;
  float BrandBoost=1.f;

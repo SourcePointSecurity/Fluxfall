@@ -1,6 +1,8 @@
 #include "Field.h"
 #include "Hero.h"
 #include "OperatorReels.h"
+#include "OperatorModels.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Camera/CameraComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -13,6 +15,45 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRosterNavigationTest,"Flux.Studio.RosterNavigation",
+ EAutomationTestFlags::EditorContext|EAutomationTestFlags::ClientContext|
+ EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter)
+bool FRosterNavigationTest::RunTest(const FString&)
+{
+ using Wall=FOperatorWall;
+ int Picks=0;
+ // Pointer conversion must agree with the HUD including letterboxed bars.
+ for(FIntPoint Screen:{FIntPoint(1024,768),FIntPoint(1280,720),FIntPoint(1280,800),
+     FIntPoint(1366,768),FIntPoint(1600,900),FIntPoint(1920,1080),FIntPoint(1920,1200),
+     FIntPoint(2560,1080),FIntPoint(2560,1440),FIntPoint(3440,1440),FIntPoint(3840,2160),FIntPoint(5120,1440)}){
+  const float U=FMath::Min(Screen.X/1280.f,Screen.Y/720.f);
+  for(int H=0;H<Crew::Count;++H){
+   const auto Z=Wall::Cell(H);
+   if(Z.X<330||Z.Y<70||Z.X+Z.W>1250||Z.Y+Z.H>638)return TestTrue(TEXT("Cell in bounds"),false);
+   for(float DX:{2.f,Z.W*.5f,Z.W-2.f})for(float DY:{2.f,Z.H*.5f,Z.H-2.f}){
+    FluxTitle::FPointer P;
+    P.Locate(FMath::RoundToInt(Screen.X*.5f+(Z.X+DX-640)*U),FMath::RoundToInt(Screen.Y*.5f+(Z.Y+DY-360)*U),
+      Screen.X,Screen.Y,true,false,false,false);
+    for(int J=0;J<Crew::Count;++J){
+     const auto T=Wall::Cell(J);
+     if(P.Hit(T.X,T.Y,T.W,T.H)!=(H==J))return TestTrue(TEXT("ambiguous portrait hit"),false);
+    }
+    ++Picks;
+   }
+  }
+ }
+ TestEqual(TEXT("12 resolutions, 60 operators, 9 picks"),Picks,6480);
+ for(int H=0;H<Crew::Count;++H){
+  for(int X=-1;X<=1;++X)for(int Y=-2;Y<=2;++Y){
+   const int Next=Wall::Step(H,X,Y);
+   if(!Crew::Valid(Next)||H!=Wall::Step(Next,-X,-Y))return TestTrue(TEXT("reversible bumper and stick wrapping"),false);
+  }
+  bool Reached[Crew::Count]={};
+  for(int Y=0;Y<Wall::Rows;++Y)for(int X=0;X<Wall::Columns;++X)Reached[Wall::Step(H,X,Y)]=true;
+  for(bool B:Reached)if(!B)return TestTrue(TEXT("all operators reachable from any starting point"),false);
+ }
+ return true;
+}
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOperatorStudyTest,"Flux.Studio.OperatorCards",
  EAutomationTestFlags::EditorContext|EAutomationTestFlags::ClientContext|
  EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter)
@@ -60,7 +101,8 @@ bool FOperatorStudyTest::RunTest(const FString&)
   return true;
  };
  for(int H=0;H<Crew::Count;++H)
-  if(!Free(OC::Index(H)))return TestTrue(TEXT("Direct selection hit area"),false);
+  if(!Free(OC::Index(H))||OC::Index(H).Y+OC::Index(H).H>OC::Model.Y)
+   return TestTrue(TEXT("Direct selection clear of the turntable and preview reel"),false);
  TestTrue(TEXT("Title inspection hit zones leave title navigation intact"),Free(OC::DeckClip)&&
    Free(OC::Model)&&Free(OC::PrevSkill)&&Free(OC::NextSkill)&&Free(OC::Pet)&&Free(OC::ClassButton));
  return true;
@@ -103,6 +145,198 @@ void FluxFlightTest(AField& F,float Prev)
   return Ok;
  };
  if(Prev<=0){Seen=Views=0;F.P->Hero=0;}
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxDeckHands"))){extern void FluxDeckhandsFlightTest(AField&,APlayerController&,float);FluxDeckhandsFlightTest(F,*PC,Prev);return;}
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxDeckKeels"))){
+  using namespace Afterimage;
+  constexpr float Stride=9.24f,Final=12*Stride;
+  static int32 Verified=0,Shaded=0;
+  static TWeakObjectPtr<UProceduralMeshComponent> Pool[JointCount+1];
+  static FTransform Rest[4];
+  static double Reach=0.,StrideDistance=0.;
+  constexpr int Limbs[]={HandL,HandR,BootL,BootR};
+  static TArray<uint8> Original;
+  auto Snapshot=[&](){
+   TArray<uint8> Bytes;UGameplayStatics::SaveGameToMemory(F.P.Get(),Bytes);return Bytes;
+  };
+  if(Prev<=0){F.Tune[6]=1;Verified=Shaded=0;Original=Snapshot();for(auto& T:Pool)T.Reset();}
+  const auto& Suit=F.Deck.CastRig;
+  auto Part=[&](int J){
+   return J==Body?F.DisplayGun.Get():J==Head?F.Deck.Drive.Get():Suit.Part[J].Get();
+  };
+  for(int I=0;I<12;++I){
+   const float Start=Stride*I;
+   if(I)Press(I&1?EKeys::Gamepad_DPad_Right:EKeys::Gamepad_RightShoulder,Start+.16f);
+   // Check the real transforms through the whole gesture. A cast can
+   // pivot around one wrist (Lux) or lead on the opposite side. Measure
+   // fingertips and boots in chest space so a moving stand cannot pass.
+   if(Now>Start+1.f&&Now<=Start+9.f&&Suit.Last==I&&Suit.Performance>.98){
+    const bool Sprint=Now>=Start+7.8f;
+    double& Peak=Sprint?StrideDistance:Reach;
+    for(int K=Sprint?2:0;K<(Sprint?4:2);++K){
+     const auto* Piece=Part(Limbs[K]);
+     if(!Check(Piece&&Piece->IsVisible(),TEXT("limb visible during motion")))return;
+     const auto& Pose=Piece->GetRelativeTransform();
+     for(const FVector& Tip:{FVector::ZeroVector,FVector(0.,0.,-9.),FVector(8.,0.,0.)})
+      Peak=FMath::Max(Peak,FVector::Dist(Rest[K].TransformPosition(Tip),Pose.TransformPosition(Tip)));
+    }
+   }
+   for(int M=0;M<3;++M){
+    if(!Due(Start+(M==0?.76f:M==1?3.76f:8.64f)))continue;
+    if(!Check(Keel(I)&&F.Deck.Selected==I&&F.Deck.Shown==I&&Suit.Last==I&&Suit.Whole&&
+      F.Deck.Visible&&!F.Ready&&!F.Deck.Fitting&&F.Deck.Portrait.Active==INDEX_NONE&&
+      F.Deck.Mechanism==I&&Original==Snapshot(),TEXT("first watch isolation or binding")))return;
+    if(!Check((M?Suit.Performance>.98:Suit.Performance==0)&&!Suit.StageRoot.ContainsNaN()&&
+      FMath::Abs(Suit.StandOffset+89.)<1.4,TEXT("cast or sprint blend")))return;
+    int32 Triangles=0,Coated=0;
+    for(int J=0;J<=JointCount;++J){
+     auto* C=Part(J);
+     if(I==0&&M==0)Pool[J]=C;
+     if(!Check(C&&C==Pool[J].Get()&&C->IsVisible()&&C->IsRegistered()&&!C->IsCollisionEnabled()&&
+       !C->GetComponentTransform().ContainsNaN()&&C->GetComponentTransform().GetRotation().IsNormalized()&&
+       (J==Body||C->GetAttachParent()==F.DisplayGun.Get())&&C->GetNumSections()>0,TEXT("articulated node or material")))return;
+     if(!Check(OperatorModels::ModelId(OperatorModels::Key(I,J))==I,TEXT("chassis key")))return;
+     for(int N=0;N<C->GetNumSections();++N){
+      const auto* S=C->GetProcMeshSection(N);
+      if(!Check(S&&S->ProcIndexBuffer.Num()>0,TEXT("empty surface")))return;
+      Triangles+=S->ProcIndexBuffer.Num()/3;
+      auto* Mat=Cast<UMaterialInstanceDynamic>(C->GetMaterial(N));
+      if(!Check(Mat!=nullptr,TEXT("missing instance")))return;
+      if(auto* Tile=Cast<UTexture2D>(Mat->K2_GetTextureParameterValue(TEXT("LacquerTile")))){
+       if(!Check(!Tile->SRGB&&Tile->GetSizeX()==4096&&Tile->GetSizeY()==4096&&
+          Tile==OperatorModels::Cloth(),TEXT("weave dimensions or binding")))return;
+       ++Coated;
+      }
+     }
+     ++Verified;
+    }
+    if(!Check(Triangles>17500&&Coated>35&&F.Reel.Playing==FReel::Hero(I)&&
+       F.Reel.Frame>=0&&F.Reel.Surface.IsValid(),TEXT("wearable coverage or replay")))return;
+    Shaded+=Coated;
+    if(M==0){
+     for(int K=0;K<4;++K)Rest[K]=Part(Limbs[K])->GetRelativeTransform();
+     Reach=StrideDistance=0.;
+    }
+    if(M==2){
+     UE_LOG(LogTemp,Display,TEXT("Keelworks movement id=%d reach=%.3f stride=%.3f"),I,Reach,StrideDistance);
+     if(!Check(Reach>8.&&StrideDistance>20.,TEXT("gesture and stride displacement")))return;
+    }
+    FVector2D Brow=FVector2D::ZeroVector,Toe=FVector2D::ZeroVector;
+    if(!Check(PC->ProjectWorldLocationToScreen(Part(Head)->GetComponentLocation(),Brow)&&
+       PC->ProjectWorldLocationToScreen(Part(BootL)->GetComponentLocation(),Toe)&&
+       Toe.Y>Brow.Y,TEXT("camera sees the whole rig")))return;
+    UE_LOG(LogTemp,Display,TEXT("Keelworks hero=%d clip=%d triangles=%d coated=%d brow=%.2f,%.2f toe=%.2f,%.2f"),
+     I,M,Triangles,Coated,Brow.X,Brow.Y,Toe.X,Toe.Y);
+    ++Seen;
+    Shot(FString::Printf(TEXT("Keel%02d%s"),I,M==0?TEXT("Stand"):M==1?TEXT("Cast"):TEXT("Step")));
+   }
+  }
+  // Keep zoom separate from full-height animation and verify the close-up.
+  if(Now>Final-.15f&&Now<Final+1.1f){
+   const float Axis=Now>Final&&Now<Final+.87f?.96f:0.f;
+   PC->InputKey(FInputKeyEventArgs(nullptr,Device,EKeys::Gamepad_RightY,Axis,Now-Prev,1,FPlatformTime::Cycles64()));
+  }
+  if(Due(Final+1.16f)){
+   if(!Check(F.Deck.Study.Zoom>.94&&Suit.Performance==0&&Original==Snapshot(),TEXT("zoom suppresses gesture")))return;
+   Shot(TEXT("KeelLook"));
+  }
+  Press(EKeys::Gamepad_FaceButton_Bottom,Final+1.39f);
+  if(Due(Final+1.83f)){
+   if(!Check(F.Ready&&F.P->Hero==11&&!F.Deck.Visible&&!Suit.Whole&&Suit.Last==INDEX_NONE&&
+     !F.DisplayGun->IsVisible()&&Seen==36&&Views==37&&Verified==684,TEXT("operator deploy cleanup")))return;
+   UE_LOG(LogTemp,Display,TEXT("Keelworks complete PASS founders=12 clips=36 meshes=%d shaded=%d shots=%d zoom=1 equipped=11"),
+     Verified,Shaded,Views);
+   FPlatformMisc::RequestExit(false);
+  }
+  return;
+ }
+ if(FParse::Param(FCommandLine::Get(),TEXT("FluxDeckWall"))){
+  using Wall=FOperatorWall;
+  const auto& Panel=F.Deck.Roster;
+  const auto Back=EKeys::Gamepad_FaceButton_Right,Select=EKeys::Gamepad_FaceButton_Bottom;
+  static TArray<uint8> Draft;
+  auto Snapshot=[&](){
+   TArray<uint8> Bytes;
+   UGameplayStatics::SaveGameToMemory(F.P.Get(),Bytes);
+   return Bytes;
+  };
+  auto Click=[&](OperatorCards::FZone R,float T){
+   if(!Due(T))return;
+   F.Pointer.Synthetic=true;F.Pointer.Px=R.Center();F.Pointer.Py=R.Middle();F.Pointer.Inject=true;
+  };
+  auto Axis=[&](FKey K,float Low,float High,float Value){
+   PC->InputKey(FInputKeyEventArgs(nullptr,Device,K,Now>=Low&&Now<High?Value:0.f,Now-Prev,1,FPlatformTime::Cycles64()));
+  };
+  auto At=[&](int I){return Panel.Open&&Panel.Focus==I&&!F.Menu&&!F.Ready&&!F.ConfirmQuit&&
+   !F.Reel.Active&&F.Deck.Selected==0&&F.P->Hero==0&&F.P->SaveRevision()==0;};
+  auto Picture=[&](int I){return F.Reel.Playing==FReel::Hero(I)&&F.Reel.Count()>=2&&
+   F.Reel.Frame>=0&&F.Reel.Surface.IsValid();};
+  if(Due(.25f)){
+   Draft=Snapshot();
+   if(!Check(Draft.Num()>0&&F.Deck.Visible&&!Panel.Open&&F.Deck.Selected==0,TEXT("pristine deck")))return;
+   Shot(TEXT("RosterEntry"));
+  }
+  Press(EKeys::Gamepad_LeftShoulder,.35f);
+  Press(EKeys::Gamepad_RightShoulder,.39f);
+  if(Due(.65f)){
+   if(!Check(At(0)&&Wall::ArtReady()&&Picture(0),TEXT("split bumper chord or wall sheet")))return;
+   Shot(TEXT("RosterHome"));
+  }
+  Press(EKeys::Gamepad_DPad_Up,.7f);Press(EKeys::Gamepad_DPad_Left,.88f);
+  if(Due(1.07f)){
+   if(!Check(At(59)&&Picture(59),TEXT("wrap both directions")))return;
+   Shot(TEXT("RosterYara"));
+  }
+  Axis(EKeys::Gamepad_LeftTriggerAxis,1.18f,1.91f,.83f);
+  if(Due(1.48f)){
+   if(!Check(Panel.Open&&F.Reel.Active&&F.Reel.Chosen==FReel::Hero(59)&&F.Deck.Selected==0,TEXT("watch focused power")))return;
+   Shot(TEXT("RosterReel"));
+  }
+  Press(Back,1.62f);
+  if(Due(1.84f)&&!Check(At(59),TEXT("held LT after movie")))return;
+  Press(EKeys::Gamepad_RightShoulder,2.f);
+  if(Due(2.17f)&&!Check(At(19),TEXT("two rows down")))return;
+  Press(EKeys::Gamepad_FaceButton_Top,2.22f);
+  if(Due(2.35f)&&!Check(At(0),TEXT("back to current")))return;
+  Axis(EKeys::Gamepad_LeftX,2.41f,2.57f,.88f);
+  if(Due(2.64f)&&!Check(At(1),TEXT("stick across")))return;
+  Axis(EKeys::Gamepad_LeftY,2.69f,2.82f,-.86f);
+  if(Due(2.9f)&&!Check(At(11),TEXT("stick down")))return;
+  Press(Back,2.96f);
+  if(Due(3.09f)&&!Check(!Panel.Open&&F.Deck.Selected==0&&!F.Ready&&!F.ConfirmQuit&&Snapshot()==Draft,TEXT("restore selection on cancel")))return;
+  Click(Wall::Tab,3.17f);
+  constexpr float Base=3.36f,Stride=.19f;
+  for(int I=0;I<Crew::Count;++I){
+   const float T=Base+Stride*I;
+   Click(Wall::Cell(I),T);
+   if(Due(T+.145f)){
+    if(!Check(At(I)&&Picture(I)&&Snapshot()==Draft,TEXT("wall click, media or profile changed")))return;
+    if(I==24||I==48||I==57)Shot(FString::Printf(TEXT("Roster%02d"),I+1));
+    ++Seen;
+   }
+  }
+  constexpr float Finish=Base+Stride*Crew::Count;
+  Press(Select,Finish+.04f);
+  if(Due(Finish+.27f)){
+   if(!Check(!Panel.Open&&F.Deck.Selected==59&&F.Deck.Shown==59&&F.Deck.Study.Hero==59&&
+     F.P->Hero==0&&!F.Ready&&Snapshot()==Draft,TEXT("inspect without deploying")))return;
+   Shot(TEXT("RosterChoice"));
+  }
+  Press(EKeys::V,Finish+.36f);
+  Press(EKeys::Left,Finish+.54f);
+  if(Due(Finish+.70f)&&!Check(Panel.Open&&Panel.Focus==58&&F.Deck.Selected==59&&Picture(58),TEXT("keyboard draft")))return;
+  Click(Wall::Apply,Finish+.81f);
+  if(Due(Finish+1.06f)){
+   if(!Check(!Panel.Open&&!F.Ready&&F.Deck.Selected==58&&F.Deck.Shown==58&&
+     F.P->Hero==0&&Snapshot()==Draft,TEXT("pointer inspect, save isolation")))return;
+  }
+  Press(Select,Finish+1.19f);
+  if(Due(Finish+1.51f)){
+   if(!Check(F.Ready&&F.P->Hero==58&&!F.Deck.Visible&&!Panel.Open&&!F.Firing&&Seen==60&&Views==8,TEXT("deploy confirmed operator")))return;
+   UE_LOG(LogTemp,Display,TEXT("OperatorWall complete PASS portraits=%d clips=%d views=%d xbox=1 stick=1 mouse=1 keyboard=1 isolated=1 deployed=58"),Seen,Seen,Views);
+   FPlatformMisc::RequestExit(false);
+  }
+  return;
+ }
  for(int32 I=0;I<Crew::Count;I++){
   const float Start=I*.43f;
   if(I>=16&&!Check(Afterimage::Available(I),TEXT("Furnace rig available")))return;
@@ -119,7 +353,8 @@ void FluxFlightTest(AField& F,float Prev)
    if(Afterimage::Available(I)){
     if(I>=14){
      using namespace Afterimage;
-     static const TCHAR* const DeckIds[]={TEXT("deck_kora"),TEXT("deck_vale"),TEXT("deck_juno"),TEXT("deck_cairn"),TEXT("deck_rill"),TEXT("deck_orris"),TEXT("deck_suri"),TEXT("deck_kest"),TEXT("deck_ziva"),TEXT("deck_garr"),TEXT("deck_ione"),TEXT("deck_hexa"),TEXT("deck_omar"),TEXT("deck_seya"),TEXT("deck_nox"),TEXT("deck_tycho"),TEXT("deck_oona"),TEXT("deck_brax"),TEXT("deck_tala"),TEXT("deck_orin"),TEXT("deck_vexa"),TEXT("deck_ulix"),TEXT("deck_zeno"),TEXT("deck_amra"),TEXT("deck_ivo"),TEXT("deck_reko"),TEXT("deck_opia"),TEXT("deck_wren"),TEXT("deck_neve"),TEXT("deck_doro"),TEXT("deck_suko"),TEXT("deck_jada"),TEXT("deck_voss"),TEXT("deck_myra")};
+     static const TCHAR* const DeckIds[]={TEXT("deck_kora"),TEXT("deck_vale"),TEXT("deck_juno"),TEXT("deck_cairn"),TEXT("deck_rill"),TEXT("deck_orris"),TEXT("deck_suri"),TEXT("deck_kest"),TEXT("deck_ziva"),TEXT("deck_garr"),TEXT("deck_ione"),TEXT("deck_hexa"),TEXT("deck_omar"),TEXT("deck_seya"),TEXT("deck_nox"),TEXT("deck_tycho"),TEXT("deck_oona"),TEXT("deck_brax"),TEXT("deck_tala"),TEXT("deck_orin"),TEXT("deck_vexa"),TEXT("deck_ulix"),TEXT("deck_zeno"),TEXT("deck_amra"),TEXT("deck_ivo"),TEXT("deck_reko"),TEXT("deck_opia"),TEXT("deck_wren"),TEXT("deck_neve"),TEXT("deck_doro"),TEXT("deck_suko"),TEXT("deck_jada"),TEXT("deck_voss"),TEXT("deck_myra"),
+        TEXT("deck_aris"),TEXT("deck_beck"),TEXT("deck_ceto"),TEXT("deck_dian"),TEXT("deck_enzo"),TEXT("deck_faye"),TEXT("deck_goro"),TEXT("deck_hali"),TEXT("deck_ivar"),TEXT("deck_lumi"),TEXT("deck_pax"),TEXT("deck_yara")};
      static_assert(UE_ARRAY_COUNT(DeckIds)==Crew::Count-14);
      if(!Check(I-14<int32(UE_ARRAY_COUNT(DeckIds)),TEXT("operator coverage")))return;
      const TCHAR* Expected=DeckIds[I-14];

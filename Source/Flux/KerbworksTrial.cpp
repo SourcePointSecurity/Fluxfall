@@ -54,7 +54,7 @@ static bool Compose(AField& F,FKerbSurvey& S,const FView& V)
     F.P->BeaconWave=0;F.P->Equip(0);F.Sector();
     if(S.Prior.IsValid()&&S.Prior->IsRegistered())return false;
     if(F.LayoutSeed!=757+7919*F.P->Wave)return false;
-    if(!V.Wave&&Rainfront::Card(uint32(F.LayoutSeed),F.P->Wave)!=V.Card)return false;
+    if(!V.Wave&&Breakshore::Card(uint32(F.LayoutSeed),F.P->Wave)!=V.Card)return false;
     F.GetCharacterMovement()->StopMovementImmediately();
     F.GetCharacterMovement()->DisableMovement();
     F.Spawn=999;F.Left=20;F.Anomaly=0;F.HasBoss=false;F.BossPending=false;

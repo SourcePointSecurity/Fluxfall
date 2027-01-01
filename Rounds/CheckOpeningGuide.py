@@ -17,6 +17,7 @@ from playwright.sync_api import sync_playwright
 
 from CrewTours import ROOT, SRC, roster
 from OpeningStudy import validate
+from OperatorPortraits import roster_art, verify_portrait
 
 MODES = ('Campaign', 'PvE Expedition', 'Endless Swarm')
 KEYS = ('Y + LB / 4', 'Y + X / 5', 'Y + RB / 6')
@@ -42,7 +43,7 @@ def static_checks(file, source, draft):
     raw = (file.parent/'Classes.html').read_text('utf-8-sig')
     planner = json.JSONDecoder().raw_decode(raw.split('const data=', 1)[1].lstrip())[0]
     roles = planner['roles']
-    assert len(roles) == 96 and planner['studio']['original'] == 23
+    assert len(roles) == 120 and planner['studio']['original'] == 23
     cues = (file.parent/'ClassesMedia/cues.js').read_text('utf-8-sig')
     cues = json.loads(cues.split('=', 1)[1].strip().rstrip(';'))
     assert len(cues) == 989
@@ -51,11 +52,11 @@ def static_checks(file, source, draft):
         chunk = pilots.split(f'* {name}(int H)', 1)[1].split('};', 1)[0]
         return re.findall(r'TEXT\("([^"]+)"\)', chunk)
     names, powers = table('Name'), table('Power')
-    assert len(names) == len(set(names)) == len(powers) == 48
+    assert len(names) == len(set(names)) == len(powers) == 60
     prompts = ''.join((SRC/'ProofroomUI.cpp').read_text('utf-8-sig').split())
     assert all(k.replace(' ', '') in prompts for k in KEYS + (SIGNATURE,))
     schedule = {(r['id'], r['branch']): r for rot in range(3) for r in roster(rot)}
-    assert len(schedule) == 288
+    assert len(schedule) == 360
     assets = {'Classes.html', 'ClassesMedia/cues.js'}
     for i, row in enumerate(rows):
         slot, branch = divmod(i, 3)
@@ -91,10 +92,13 @@ def static_checks(file, source, draft):
         kit = role['kit']
         assert info['gear'] == [kit['guns'][0], kit['melee'][0], kit['plate'], kit['spells'][0]], role['name']
         assert all(info[k] == role[k] for k in ('color', 'style', 'summary')), role['name']
-        assert info['lanes'] == [dict(name=lane['name'], first=role['nodes'][b]['name'], tone=lane['cast']['tone'])
+        assert info['lanes'] == [dict(name=lane['name'], first=role['nodes'][b]['name'], tone=lane['cast']['tone'],
+                                      cooldown=lane['cast']['cd'], span=lane['cast']['span'], chain=lane.get('sequence', []))
                                  for b, lane in enumerate(role['lanes'])], role['name']
     portraits = json.loads(doc.select_one('script#portraits').string)
-    assert len(portraits) == len(set(portraits)) == 48
+    assert len(portraits) == len(set(portraits)) == 60
+    for art, image in zip(roster_art(ROOT, names).values(), portraits):
+        verify_portrait(art, image)
     assert not doc.select('base, iframe, object, embed, form[action], [srcset], meta[http-equiv=refresh]')
     assert not re.search(r'(?i)(?:https?:|file:|[a-z]:[/\\]|@import\b|\b(?:fetch|import)\s*\()', html)
     ids = [el['id'] for el in doc.select('[id]')]
@@ -162,6 +166,9 @@ SNAPSHOT = r"""async hero => {
             el.querySelector('use').getAttribute('href')]),
         crest:get('#crest').getAttribute('href'),
         pending:!!get('#pending').getClientRects().length,
+        chain:get('#chain').hidden?null:text('#chain'),
+        timing:text('#timing'),
+        attempt:get('#attempts').hidden?null:text('#attempts'),
         links:all('a[href]').map(el=>el.getAttribute('href')),
         targets:['Path','Power','Pilot'].map(name=>{
             const a=get('#watch'+name);
@@ -201,6 +208,15 @@ def check_build(page, file, row, catalog, assets):
     values = None if m is None else {name: display(name, m[name]) for name in
                                     ('seconds', 'bossSeconds', 'kills', 'earned', 'armor', 'parts')}
     assert state['stats'] == values, (i, b, state['stats'], values)
+    lane=info['lanes'][b]
+    assert (state['chain'] is not None)==(i>=96)
+    assert all(step['name'] in state['chain'] for step in lane['chain'])
+    assert f"{lane['cooldown']:g} s" in state['timing']
+    if m:
+        defeats=m['deaths']+3*m['previous']
+        assert ('first attempt' if not defeats else f'attempt {defeats+1} ') in state['attempt']
+    else:
+        assert state['attempt'] is None
     return [target[1] for target in state['targets']]
 
 
@@ -208,7 +224,7 @@ def layout(page, rows, screens):
     for width in WIDTHS:
         height = {1440: 960, 1280: 720, 320: 568}.get(width, 844)
         page.set_viewport_size(dict(width=width, height=height))
-        for idx in (0, 10, 68, 161, 287):
+        for idx in (0, 10, 68, 161, 287, 288, 319, 359):
             page.goto(page.url.partition('#')[0] + hash_for(rows[idx]))
             result = page.evaluate("""async () => {
                 await document.fonts.ready;
@@ -238,7 +254,7 @@ def layout(page, rows, screens):
 
 def planner_links(page, films, pilots, cues, studio):
     """Use the URLs read from the browser, including its escaping of Windows paths."""
-    assert len(films) == 384 and len(pilots) == 48
+    assert len(films) == 480 and len(pilots) == 60
     for url, (key, title, prompt) in films.items():
         page.goto(url)
         wait(page, """k=>player.key===k&&document.querySelector('#screen').dataset.status==='loaded'""", key)
@@ -309,7 +325,7 @@ def controls(page, file, rows):
     districts = loc('#district option').evaluate_all('a=>a.map(o=>o.value)')
     assert districts[0] == '' and sorted(districts[1:]) == sorted({r['district'] for r in rows})
 
-    # Native buttons, keyboard shortcuts, and the history stack. A 96-class
+    # Native buttons, keyboard shortcuts, and the history stack. A 120-class
     # roster should consume only one step in the keyboard tab order.
     loc('#district').focus()
     press('Tab')
@@ -338,9 +354,9 @@ def controls(page, file, rows):
     for key, slot in [('ArrowDown', 4), ('ArrowDown', 5), ('ArrowUp', 4)]:
         press(key)
         assert chosen()[0] == slot and loc(classes+f'[data-id="{slot}"]:focus').count() == 1
-    loc(classes+'[data-id="95"]').focus()
+    loc(classes+'[data-id="119"]').focus()
     press('Enter')
-    assert chosen()[0] == 95
+    assert chosen()[0] == 119
 
     # Typing into fields must not fire a shortcut or move keyboard focus.
     search = loc('#search')
@@ -379,19 +395,19 @@ def controls(page, file, rows):
         loc('#district').select_option('')
     loc('#clear').click()
     matches()
-    search.fill('Anchor rupture')
-    at(95, 2)
+    search.fill(rows[-1]['action'])
+    at(119, 2)
     loc(branches+'[data-branch="2"]').focus()
     press('4')
-    at(95, 2)
+    at(119, 2)
     loc('#clear').click()
     matches()
-    at(95, 2)
+    at(119, 2)
     search.fill('Paladin')
-    page.goto(uri+'#try/95/2')
+    page.goto(uri+'#try/119/2')
     matches()
-    at(95, 2)
-    for invalid in ('#try/96/0', '#try/2/3', '#try/-1/0', '#try/NaN/1', '#try/5/1/more', '#broken'):
+    at(119, 2)
+    for invalid in ('#try/120/0', '#try/2/3', '#try/-1/0', '#try/NaN/1', '#try/5/1/more', '#broken'):
         page.goto(uri+invalid)
         at(0, 0)
 
@@ -513,15 +529,15 @@ def touch(page, file):
     page.set_viewport_size({'width': 320, 'height': 568})
     page.goto(file.as_uri() + '#try/0/0')
     page.locator('#classes [data-id="0"]').focus()
-    for key, expected in [('ArrowLeft', 95), ('ArrowRight', 0), ('End', 95), ('Home', 0)]:
+    for key, expected in [('ArrowLeft', 119), ('ArrowRight', 0), ('End', 119), ('Home', 0)]:
         page.keyboard.press(key)
         assert page.locator(f'#classes [data-id="{expected}"][aria-pressed=true]:focus').count() == 1
-    page.locator('#classes [data-id="95"]').tap()
+    page.locator('#classes [data-id="119"]').tap()
     page.locator('#branches [data-branch="2"]').tap()
     page.locator('#watchPath').tap()
-    page.wait_for_url((file.parent/'Classes.html').as_uri() + '#play/path287')
+    page.wait_for_url((file.parent/'Classes.html').as_uri() + '#play/path359')
     page.go_back()
-    assert page.url == file.as_uri() + '#try/95/2'
+    assert page.url == file.as_uri() + '#try/119/2'
     wait(page, "document.activeElement===document.querySelector('#watchPath')")
     page.set_viewport_size({'width': 1440, 'height': 960})
 
@@ -553,7 +569,7 @@ def exercise(browser, file, screens, rows, catalog, assets, cues, studio):
         films[power] = (signature, row['signature'], SIGNATURE)
         pilots.add(pilot)
         assert not errors, errors
-    print('Mapped 288 branch links, 96 signatures, 48 operators and every displayed score.', flush=True)
+    print('Mapped 360 branch links, 120 signatures, 60 operators and every displayed score.', flush=True)
     controls(page, file, rows)
     assert not errors, errors
     layout(page, rows, screens)
@@ -594,8 +610,8 @@ def main():
             exercise(browser, file, screens, *checked)
         finally:
             browser.close()
-    print('DRAFT' if args.draft else 'PASS', f'{file.name} | {completed}/288 verified results | '
-          f'54 district/mode filters, keyboard, history, touch, pad, {len(WIDTHS)} widths, all 432 previews')
+    print('DRAFT' if args.draft else 'PASS', f'{file.name} | {completed}/360 verified results | '
+          f'54 district/mode filters, keyboard, history, touch, pad, {len(WIDTHS)} widths, all 540 previews')
 
 
 if __name__ == '__main__':

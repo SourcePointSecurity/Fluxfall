@@ -76,6 +76,17 @@ static bool Supported(const FString& Name)
             if(Part.Equals(Trim,ESearchCase::CaseSensitive))return true;
         return false;
     }
+    // First Watch uses the same animated jewel and palette channels as the
+    // later pilots. Admit only the twelve fitted badges from KeelModels.inl.
+    if(Name.StartsWith(TEXT("keel"),ESearchCase::CaseSensitive)){
+        static constexpr const TCHAR* Crests[]={
+            TEXT("keel00_fitting"),TEXT("keel01_fitting"),TEXT("keel02_fitting"),TEXT("keel03_fitting"),
+            TEXT("keel04_fitting"),TEXT("keel05_fitting"),TEXT("keel06_fitting"),TEXT("keel07_fitting"),
+            TEXT("keel08_fitting"),TEXT("keel09_fitting"),TEXT("keel10_fitting"),TEXT("keel11_fitting")
+        };
+        for(auto* Key:Crests)if(Name.Equals(Key,ESearchCase::CaseSensitive))return true;
+        return false;
+    }
     if(Name.StartsWith(TEXT("suit_"),ESearchCase::CaseSensitive)){
         static constexpr const TCHAR* Fittings[]={
             TEXT("suit_hips"),TEXT("suit_spine"),TEXT("suit_chest"),TEXT("suit_neck"),
@@ -94,6 +105,7 @@ static bool Supported(const FString& Name)
             TEXT("suit_pilot_38"),TEXT("suit_pilot_39"),TEXT("suit_pilot_40"),TEXT("suit_pilot_41"),
             TEXT("suit_pilot_42"),TEXT("suit_pilot_43"),TEXT("suit_pilot_44"),TEXT("suit_pilot_45"),
             TEXT("suit_pilot_46"),TEXT("suit_pilot_47"),
+            TEXT("suit_pilot_48"),TEXT("suit_pilot_49"),TEXT("suit_pilot_50"),TEXT("suit_pilot_51"),TEXT("suit_pilot_52"),TEXT("suit_pilot_53"),TEXT("suit_pilot_54"),TEXT("suit_pilot_55"),TEXT("suit_pilot_56"),TEXT("suit_pilot_57"),TEXT("suit_pilot_58"),TEXT("suit_pilot_59"),
             TEXT("suit_gear_000"),
             TEXT("suit_gear_001"),TEXT("suit_gear_002"),TEXT("suit_gear_003"),TEXT("suit_gear_004"),
             TEXT("suit_gear_005"),TEXT("suit_gear_006"),TEXT("suit_gear_007"),TEXT("suit_gear_008"),
@@ -159,6 +171,22 @@ static bool Supported(const FString& Name)
             TEXT("suit_gear_244"),TEXT("suit_gear_245"),TEXT("suit_gear_246"),TEXT("suit_gear_247"),
             TEXT("suit_gear_248"),TEXT("suit_gear_249"),TEXT("suit_gear_250"),TEXT("suit_gear_251"),
             TEXT("suit_gear_252"),TEXT("suit_gear_253"),TEXT("suit_gear_254"),TEXT("suit_gear_255"),
+            TEXT("suit_gear_256"),TEXT("suit_gear_257"),TEXT("suit_gear_258"),TEXT("suit_gear_259"),
+            TEXT("suit_gear_260"),TEXT("suit_gear_261"),TEXT("suit_gear_262"),TEXT("suit_gear_263"),
+            TEXT("suit_gear_264"),TEXT("suit_gear_265"),TEXT("suit_gear_266"),TEXT("suit_gear_267"),
+            TEXT("suit_gear_268"),TEXT("suit_gear_269"),TEXT("suit_gear_270"),TEXT("suit_gear_271"),
+            TEXT("suit_gear_272"),TEXT("suit_gear_273"),TEXT("suit_gear_274"),TEXT("suit_gear_275"),
+            TEXT("suit_gear_276"),TEXT("suit_gear_277"),TEXT("suit_gear_278"),TEXT("suit_gear_279"),
+            TEXT("suit_gear_280"),TEXT("suit_gear_281"),TEXT("suit_gear_282"),TEXT("suit_gear_283"),
+            TEXT("suit_gear_284"),TEXT("suit_gear_285"),TEXT("suit_gear_286"),TEXT("suit_gear_287"),
+            TEXT("suit_gear_288"),TEXT("suit_gear_289"),TEXT("suit_gear_290"),TEXT("suit_gear_291"),
+            TEXT("suit_gear_292"),TEXT("suit_gear_293"),TEXT("suit_gear_294"),TEXT("suit_gear_295"),
+            TEXT("suit_gear_296"),TEXT("suit_gear_297"),TEXT("suit_gear_298"),TEXT("suit_gear_299"),
+            TEXT("suit_gear_300"),TEXT("suit_gear_301"),TEXT("suit_gear_302"),TEXT("suit_gear_303"),
+            TEXT("suit_gear_304"),TEXT("suit_gear_305"),TEXT("suit_gear_306"),TEXT("suit_gear_307"),
+            TEXT("suit_gear_308"),TEXT("suit_gear_309"),TEXT("suit_gear_310"),TEXT("suit_gear_311"),
+            TEXT("suit_gear_312"),TEXT("suit_gear_313"),TEXT("suit_gear_314"),TEXT("suit_gear_315"),
+            TEXT("suit_gear_316"),TEXT("suit_gear_317"),TEXT("suit_gear_318"),TEXT("suit_gear_319"),
         };
         for(auto* Key:Fittings)if(Name.Equals(Key,ESearchCase::CaseSensitive))return true;
         return false;

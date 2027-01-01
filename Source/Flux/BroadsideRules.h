@@ -95,7 +95,7 @@ struct FDrive
     }
 };
 static_assert(Eligible(1,0,true,false)&&Eligible(1,1,true,false));
-static_assert(Eligible(1,2,true,false)&&!Eligible(1,3,true,false)&&!Eligible(1,0,true,true)&&!Eligible(2,0,true,false));
+static_assert(Eligible(1,2,true,false)&&Eligible(1,FluxJourney::Lifeline,true,false)&&Eligible(1,FluxJourney::Outlands,true,false)&&!Eligible(1,FluxJourney::Count,true,false)&&!Eligible(1,0,true,true)&&!Eligible(2,0,true,false));
 // Shipping can contract the frame calculation with fast floating-point math.
 // At 100k HP one float ULP is 0.0078125. Check to 0.01 HP in both builds.
 constexpr bool MatchesHull(float Actual,float Expected){

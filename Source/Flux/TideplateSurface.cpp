@@ -30,7 +30,7 @@ struct FAnchor
 static constexpr FAnchor Anchors[]={
 #include "TideplateFit.inl"
 };
-static_assert(UE_ARRAY_COUNT(Anchors)==139);
+static_assert(UE_ARRAY_COUNT(Anchors)==173);
 static const FAnchor* Locate(const FString& Name)
 {
     if(!Name.EndsWith(TEXT("_frame"))&&!Name.EndsWith(TEXT("_preview")))return nullptr;

@@ -26,7 +26,13 @@ DESIGN=(
     (938,4810,37,.259,.278),    # slotted bell with paired strikers
     (1380,6390,71,.246,.229),   # a hooked stone cutter
     (438,3140,25,.261,.237),    # hydraulic jaws
-    (2340,9950,131,.163,.171))  # thin sprung foil
+    (2340,9950,131,.163,.171),  # thin sprung foil
+    (382,4110,72,.231,.236),    # pressure exhaust, staggered locks
+    (1680,7750,37,.248,.221),   # five tines scrape across shale
+    (1165,8260,54,.204,.217),   # swivel catch and hollow pole
+    (628,5600,115,.252,.251),   # four tether stops
+    (1910,9420,204,.169,.176),  # three wings stutter
+    (1250,8520,47,.264,.233))   # spring hinge and a trailing edge
 
 def joint(i,a,t,x,scale,contact,heavy):
     f=DESIGN[i][0]*scale
@@ -74,6 +80,36 @@ def joint(i,a,t,x,scale,contact,heavy):
         a.hiss(t,.145*x,107,937,.74,.016,.52,25.)
         a.zip(t,.132*x,f*.94,f*.34,.79,74.,.159,.013)
         a.strike(t+.074*x,.119*x,f*.83,1.42,1.37,.32)
+    elif i==12:
+        a.hiss(t,.193*x,116,2020,.74,.008,.33,58.)
+        for j in range(3):
+            a.strike(t+x*j*.019,.096*x,f*(1.62-.41*j),1.16,.84,.49)
+        a.hiss(t+.066*x,.128*x,48.,648.,.68,.002,.28)
+    elif i==13:
+        for j in range(5):
+            a.strike(t+.017*x*j,.114*x,f*(.8+j*.139),.63,.68,.72)
+        a.grit(t+.014,.165*x,23 if contact else 9,f*.78,.37)
+        a.hiss(t+.038,.155*x,410.,4570.,.37,.011,.69,34.)
+    elif i==14:
+        a.zip(t,.104*x,f*.58,f*1.36,.48,93.,.038,.006)
+        a.strike(t+.045*x,.107*x,f*.55,1.14,.9,.72)
+        a.strike(t+.079*x,.086*x,f*1.51,.64,.48,.62)
+        a.hiss(t+.041,.11*x,641,7110,.42,.007,.62)
+    elif i==15:
+        for j,r in enumerate((1.73,.64,2.83,1.096)):
+            a.strike(t+x*.023*j,.138*x,f*r,.88/(1.+.17*j),.51,.88)
+        a.zip(t+.017,.165*x,f*.34,f*.67,.47,134.,.091,.019)
+        a.hiss(t+.035,.14*x,247.,4450.,.32,.014,.39,83.)
+    elif i==16:
+        a.ratchet(t,.119*x,9 if contact else 6,f*.87,.35,1)
+        for j in range(3):
+            a.hiss(t+.033*x*j,.079*x,1340.,8170.,.5,.004,.34,153.)
+        a.zip(t,.114*x,f*.66,f*.18,.57,174.,.21,.004)
+    elif i==17:
+        a.strike(t,.092*x,f*.76,.97,.65,.91)
+        a.hiss(t+.009,.182*x,930.,8220.,.79,.033,.5,44.)
+        a.strike(t+.059*x,.148*x,f*1.41,.83,.38,.86)
+        a.grit(t+.062*x,.138*x,11 if contact else 4,f*1.4,.35)
     else:
         a.zip(t,.106*x,f*.638,f*(.37 if contact else 1.09),.45,231.,.041,.0023)
         a.strike(t+.008,.106*x,f,.89,.28,.93)
@@ -85,7 +121,7 @@ def render(i,k):
     x=1.27 if heavy else 1.
     scale=.814 if heavy else 1.
     duration=x*(hit if contact else wind)
-    a=audio.Foley(FIRST+4*i+k,duration)
+    a=audio.Foley((FIRST+4*i if i<12 else 2814+4*(i-12))+k,duration)
     if contact:
         a.zip(.0001,duration*.73,(146+f*.069)*scale,65.*scale,1.56,51.,.132,.00057,.26)
         a.hiss(.0005,.061*x,350.,air,.76,.0006,.22)
@@ -102,9 +138,13 @@ def render(i,k):
     return a
 
 def main():
+    if '--tide' not in sys.argv:batch(0,12,FIRST,'ArmatureVoices')
+    if '--classic' not in sys.argv:batch(12,18,2814,'ArmatureTideVoices')
+
+def batch(start,end,first,name):
     book=audio.Bank('--write' in sys.argv,'--preview' in sys.argv)
-    for i,_ in enumerate(DESIGN):
+    for i in range(start,end):
         for k in range(4):
             book.record(render(i,k),(.068,.077,.103,.115)[k],.71)
-    book.finish(FIRST,48,range(len(DESIGN)),'ArmatureVoices')
+    book.finish(first,(end-start)*4,range(end-start),name)
 if __name__=='__main__':main()

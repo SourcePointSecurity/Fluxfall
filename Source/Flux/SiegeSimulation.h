@@ -36,7 +36,7 @@ constexpr bool ExerciseSwarm(int Sector,bool Warden)
  Endless::FClock Clock;
  int Left=3*Front(Sector),Chiefs=0,Breaks=0;
  bool Pending=true;
- for(int I=0;I<300;++I)
+ for(int I=0;I<3*Front(Sector)+5;++I)
  {
   if(Clearable(Pending,Left,0,false))
    return Chiefs==1&&Breaks==2&&Clock.Finale&&Clock.Issued==Front(Sector);

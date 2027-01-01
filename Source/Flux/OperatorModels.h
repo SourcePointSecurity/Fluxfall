@@ -3,8 +3,9 @@
 class UTexture2D;
 namespace OperatorModels
 {
- constexpr int Start=22,Last=47,Faces=Last-Start+1;
- constexpr bool Has(int Pilot){return Pilot>=Start&&Pilot<=Last;}
+ constexpr int Start=22,Last=59,Faces=Last-Start+1;
+ constexpr bool FirstWatch(int Pilot){return Pilot>=0&&Pilot<12;}
+ constexpr bool Has(int Pilot){return FirstWatch(Pilot)||(Pilot>=Start&&Pilot<=Last);}
  const TCHAR* Key(int Pilot,int Piece);
  int ModelId(const FString& Name);
  bool Signal(int Hero,FColor Ink);

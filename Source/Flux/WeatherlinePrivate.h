@@ -8,6 +8,7 @@ struct FTraceCanvas
     using FMark=Weatherline::FStamp;
     using FFace=Weatherline::FCard;
     Weatherline::FStride Step;
+    Weatherline::FSole Boots,Paws;
     Weatherline::FStream Stream;
     TWeakObjectPtr<UProceduralMeshComponent> Mesh;
     TArray<FVector> Points;
@@ -26,7 +27,7 @@ struct FTraceCanvas
     void Play(AField& F,const GroundPet::FHeels& Pet);
 #if !UE_BUILD_SHIPPING
     int32 Frames=0,Stamps=0,Samples=0,Reject=0,Climb=0,Peak=0,Maximum=0,Reduced=0;
-    int32 Prints[6]{},Beds[4]{},Shape[10]{},Actions[4]{};
+    int32 Prints[Weatherline::Species+1]{},Beds[4]{},Shape[10]{},Actions[4]{};
     double WorkUS=0,HighestTilt=0,WorstHeel=0,PlayerGap=0;
     FVector Heel=FVector::ZeroVector;
     FVector Touchdown=FVector::ZeroVector,Trail=FVector::ZeroVector;

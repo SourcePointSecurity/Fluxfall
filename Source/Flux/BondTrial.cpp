@@ -35,7 +35,7 @@ void FluxBondTrial(AField& F,float Previous)
  };
  if(!F.Test||!F.TrialMode||F.Automation||F.Practice||F.Proof.Active||F.Story||!F.P||!PC||!F.Eye||
     F.P->GetOuter()!=GetTransientPackage()||F.P->ReadOnly()||F.P->SaveRevision()||F.SaveFail||F.Dead||
-    F.TrialFail||F.Clock>45||!FParse::Param(Flags,TEXT("FluxBondArts"))||
+    F.TrialFail||F.Clock>6.f+3.48f*FieldPet::Count||!FParse::Param(Flags,TEXT("FluxBondArts"))||
     !FParse::Param(Flags,TEXT("NoGamepad"))||!FParse::Param(Flags,TEXT("RenderOffscreen")))
  {End(false);return;}
  auto& P=*F.P;
@@ -86,7 +86,8 @@ void FluxBondTrial(AField& F,float Previous)
   F.Sector();F.Spawn=999;F.Anomaly=0;F.ToastTime=0;F.Aim=F.Fire=F.Swap=F.Reload=F.Kick=0;
   PC->SetControlRotation(FRotator::ZeroRotator);
   if(!Check(F.Bots.Num()>=1&&Team.Id==Id&&!Art.Active()&&!Art.Meter.Points&&!Art.Releases,TEXT("clean sector")))return false;
-  if(Id==FieldPet::Tock||Id==FieldPet::Rime||Id==FieldPet::Fin)
+  if(Id==FieldPet::Tock||Id==FieldPet::Rime||Id==FieldPet::Fin||
+     Id==FieldPet::Ora||Id==FieldPet::Flit||Id==FieldPet::Silt)
   {
    for(int J=F.Bots.Num();J<4;++J)F.AddBot(0);
    if(!Check(F.Bots.Num()>=4,TEXT("target cluster")))return false;
@@ -192,7 +193,8 @@ void FluxBondTrial(AField& F,float Previous)
   }
   if(At(Start+3.14f))
   {
-   const int Expected=I==Tock||I==Fin?4:I==Cirrus?1:I==Mica?2:3;
+   const int Expected=I==Tock||I==Fin||I==Silt||I==Coil?4:I==Cirrus?1:
+     I==Mica||I==Rasp||I==Chit?2:3;
    if(!Check(Art.Beats==Expected&&Art.Releases==1&&!Art.Active()&&!Marks(),TEXT("settled and hidden")))return;
    if(I==Gasket&&!Check(Art.Hits==3&&F.Ammo>4&&F.Ammo<=P.Magazine(),TEXT("three timed charges restore magazine")))return;
    if(I==Nori&&!Check(F.HP>=Case.Injured+P.MaxHP()*.102f&&F.Magic.Mana>=23,TEXT("three heals and mana")))return;
@@ -204,6 +206,15 @@ void FluxBondTrial(AField& F,float Previous)
    if(I==Fin&&!Check(Team.SoakedHits==4&&F.Magic.Mana>=18,TEXT("four separate soaked targets")))return;
    if(I==Mica&&!Check(Team.MarkScale>=.199f&&Team.MarkTime>0&&F.Shield>0,TEXT("drill mark and shield")))return;
    if(I==Lux&&!Check(Team.Siphoned>P.MaxHP()*.089f&&Team.Blinded>=3,TEXT("three bright drains")))return;
+   if(I==Nacre&&!Check(F.Shield>0,TEXT("pearl guard")))return;
+   if(I==Ora&&!Check(Team.SoakedHits==3&&Team.Blinded>=3,TEXT("soak and blind on three bounces")))return;
+   if(I==Skip&&!Check(Team.FrostHits==3&&F.Ammo>4&&F.Ammo<=P.Magazine(),TEXT("three frost dives replenish magazine")))return;
+   if(I==Rasp&&!Check(Team.Siphoned>P.MaxHP()*.059f&&Team.MarkTime>0,TEXT("two bites feed and expose")))return;
+   if(I==Flit&&!Check(Team.MarkTime>0&&Team.MarkScale>=.149f,TEXT("flight marks")))return;
+   if(I==Pogo&&!Check(Team.MarkTime>0,TEXT("three pressure punches mark")))return;
+   if(I==Coil&&!Check(Team.Siphoned>P.MaxHP()*.079f&&Team.Blinded>=4&&F.Magic.Mana>=18,TEXT("four siphon pulses")))return;
+   if(I==Burr&&!Check(Team.Scorched>0,TEXT("solar fire lane")))return;
+   if(I==Silt&&!Check(Team.SoakedHits==4&&F.Shield>0,TEXT("four arcs and guard")))return;
    ++Case.Pets;
    const double Recovery=Art.Meter.Recovery;
    P.PetSlot=0;Team.Sync(F);

@@ -16,7 +16,7 @@ inline constexpr FPort Ports[]={
 #include "RivetPorts.inl"
 };
 inline constexpr int Families=sizeof(Ports)/sizeof(Ports[0]);
-static_assert(Families==134);
+static_assert(Families==168);
 inline constexpr bool Valid(int Id){return Id>=0&&Id<Families;}
 inline constexpr bool Gas(int Id){return Valid(Id)&&Ports[Id].Feed>=EFeed::Steam;}
 inline constexpr int PoolSize=16;

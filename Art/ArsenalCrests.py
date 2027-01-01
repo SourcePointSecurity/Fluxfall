@@ -73,7 +73,8 @@ def bow(frame,m,b,c,i):
         x=station_x
         y=6.62*s
         reach={'Chancery':12.8,'Briar':14.36,'Petrel':10.91,'Nightshade':13.65,
-               'Oarfish':12.66,'Serpentis':13.42}[q]
+               'Oarfish':12.66,'Serpentis':13.42,
+               'Bowline':11.87,'Sailmaker':13.18,'Nunatak':12.25}[q]
         sign=-1 if f.twist<0 else 1
         for h in sides:
             path=[]
@@ -125,7 +126,62 @@ def gallery(frame,m,b,c,i):
         wing('Scalloped blade',mat,[(x-dx,z+1.84),(x+dx+.26,z+.81),(x+dx*frac,z-height*.48),
             (x+dx*.28,z-height),(x-dx*.859,z-height*.749)],2.419,s,.463)
         beam('Front line',b,(x+dx+.16,s*2.827,z+.77),(x+dx*frac,s*2.843,z-height*.47),.176,.123)
-    if n in ('Tocsin','Caroler','Campana','Nectar','Morel','Cruet','Kettle','Orison','Murex'):
+    if house(i)==5:
+        # Tackle hangs below the yoke. Offset pair, number of sheaves,
+        # weighted tail and cable crossover are set by each physical rig.
+        span=(2.37 if short else 3.54)+.143*f.heel
+        r=(.78 if short else 1.03)+.053*k
+        shift=.021*f.twist
+        pair=f.cut in ('Ladder','Ring','Rail','Reef','Harp')
+        for s in sides:
+            y=s*(2.14 if short else 2.33)
+            a=(x+shift,y,z-span)
+            top=(x-1.12-shift,y,z+.13)
+            other=(x+1.28-shift,y,z+.22)
+            beam('Block hanger','gun',top,a,.62,.42,7)
+            beam('Fore cheek',m,other,a,.49,.31,7)
+            arc(b,a,r,.57*r,.77,16,1,lip=.066,label='Running sheave')
+            tube('steel',a,r*.31,.94,1,10,'Tackle axle')
+            tube(c,add(a,(0,s*.51,0)),r*.213,.15,1,10,'Bearing witness')
+            arc(c,add(a,(0,s*.39,0)),r*.899,r*.806,.107,15,1,201,345,label='Haul line')
+            for d in sides:
+                start=(x-d*1.47,y+s*.43,z+.38)
+                end=(a[0]+d*r*.846,y+s*.438,a[2]-.23)
+                beam('Crossed shroud',b,start,end,.141,.136,6)
+            if pair:
+                at=(x-shift,y+s*.28,z-span*.27)
+                arc(m,at,r*.662,r*.284,.52,12,1,label='Standing pulley')
+                tube(c,at,.181,.69,1,8,'Upper axle')
+            else:
+                tip=(a[0]-.33*shift,y,a[2]-r-1.1)
+                beam('Counterweight',m,add(a,(0,0,-r*.62)),tip,.191,.511,7)
+                tube(c,tip,.422,.19,2,8,'Stop')
+        beam('Drum',m,(x+shift,-2.14,z-span),(x+shift,2.14,z-span),.67*r,.67*r,12)
+        for u in range(k):
+            y=3.5*(u/(k-1)-.5)
+            arc(b,(x+shift,y,z-span),r*.779,r*.593,.196,10,1,label='Hemp turn')
+    elif house(i)==6:
+        # Four-sided crystal sections have a separate bevel and luminous
+        # fracture. Their root remains under the service plate for all poses.
+        fins=2+int(k>5)+int(k>8)
+        sign=1 if f.twist>0 else -1
+        span=(3.19 if short else 4.83)+f.heel*.217
+        for s in sides:
+            for j in range(fins):
+                a=j/(fins-1)
+                dx=(a-.5)*(3.07 if short else 4.25)
+                z1=span*(1.-.46*abs(a-((k%4)+.5)/4.))
+                y=(2.359+.182*j)*s
+                u=(x+dx,y,z+.53)
+                v=(x+dx+sign*(.43+.17*a),y+.36*s,z-.28*z1)
+                w=(x+dx+f.twist*.029+(a-.5)*1.56,y+.65*s,z-z1)
+                beam('Facet socket','gun',u,v,.471,.681,6)
+                beam('Ice wedge',m if j%2 else b,v,w,.737,.071,4)
+                point=add(v,(0,.675*s,-.024))
+                beam('Refraction',c,point,add(w,(0,.057*s,.07)),.142,.046,4)
+                beam('Facet edge',b,add(v,(.534,0,0)),w,.085,.041,5)
+            beam('Rail tie','steel',(x-1.96,2.43*s,z-.31),(x+2.05,2.43*s,z-.31),.293,.23,6)
+    elif n in ('Tocsin','Caroler','Campana','Nectar','Morel','Cruet','Kettle','Orison','Murex'):
         q={'Tocsin':(5.34,2.19),'Caroler':(3.63,1.59),'Campana':(7.69,2.926),
            'Nectar':(4.72,1.649),'Morel':(5.867,2.527),'Cruet':(6.898,2.406),
            'Kettle':(6.071,2.311),'Orison':(5.893,2.138),'Murex':(4.85,1.811)}[n]

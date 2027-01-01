@@ -60,7 +60,19 @@ inline constexpr FAlternative Second[Heroes]={
  {TEXT("Tidal fan"),TEXT("Clear the lane"),TEXT("Push 4 foes away from impact."),TEXT("Aim within 24 m. Chill for 2s.")},
  {TEXT("Short track"),TEXT("Cross two rays"),TEXT("Cross two rays through 5 foes."),TEXT("Aim within 24 m. Sprint for 2s.")},
  {TEXT("Keen eye"),TEXT("Arc to neighbors"),TEXT("Chain a hit across 3 foes."),TEXT("Aim within 24 m. Gain 14 mana.")},
- {TEXT("Royal seed"),TEXT("Detonate a field"),TEXT("Blast 5 foes within 5 m of impact."),TEXT("Aim within 24 m. Gain 14 mana.")}
+ {TEXT("Royal seed"),TEXT("Detonate a field"),TEXT("Blast 5 foes within 5 m of impact."),TEXT("Aim within 24 m. Gain 14 mana.")},
+ {TEXT("Flare line"),TEXT("Pierce a lane"),TEXT("Pierce up to 4 foes in one line."),TEXT("Aim within 24 m. Chill for 2s.")},
+ {TEXT("Deep chime"),TEXT("Cover a large area"),TEXT("Strike 6 foes in a 7 m circle."),TEXT("Aim within 24 m. Stun for 0.8s.")},
+ {TEXT("Mineral bed"),TEXT("Detonate a field"),TEXT("Blast 5 foes within 5 m of impact."),TEXT("Aim within 24 m. Chill for 2s.")},
+ {TEXT("Flux nail"),TEXT("Pick one target"),TEXT("Focus a heavy shot on one foe."),TEXT("Aim within 24 m. Chill for 2s.")},
+ {TEXT("Sea vent"),TEXT("Clear the lane"),TEXT("Push 4 foes away from impact."),TEXT("Aim within 24 m. Gain 14 mana.")},
+ {TEXT("Paired flares"),TEXT("Arc to neighbors"),TEXT("Chain a hit across 3 foes."),TEXT("Aim within 24 m. Gain 8% shield.")},
+ {TEXT("Iron spray"),TEXT("Fan out"),TEXT("Fan three lines through 5 foes."),TEXT("Aim within 24 m. Heal 5% HP.")},
+ {TEXT("Carry wave"),TEXT("Cover a large area"),TEXT("Strike 6 foes in a 7 m circle."),TEXT("Aim within 24 m. Refill 20% of a mag.")},
+ {TEXT("Signal flare"),TEXT("Pick one target"),TEXT("Focus a heavy shot on one foe."),TEXT("Aim within 24 m. Refill 20% of a mag.")},
+ {TEXT("Refuge"),TEXT("Pierce a lane"),TEXT("Pierce up to 4 foes in one line."),TEXT("Aim within 24 m. Heal 5% HP.")},
+ {TEXT("Supply run"),TEXT("Draw foes together"),TEXT("Pull 4 foes toward impact."),TEXT("Aim within 24 m. Refill 20% of a mag.")},
+ {TEXT("Whirlpool"),TEXT("Draw foes together"),TEXT("Pull 4 foes toward impact."),TEXT("Aim within 24 m. Mark for 3s.")},
 };
 inline constexpr const TCHAR* ActionName(int H,int Code)
 {

@@ -28,13 +28,20 @@ const BearingsModel = (() => {
     [[2,-8,0,3,38],[3,-8,1,6,4],[3,5,-9,31,3],[0,16,9,7,4],
      [0,21,-21,5,7],[0,-21,-19,6,8],[0,-23,17,6,11],[1,1,15,1,4],[1,3,-16,3,1]],
     [[3,0,-8,39,4],[2,2,20,37,3],[3,-8,19,3,8],[0,-20,8,12,5],
-     [0,-12,-20,7,5],[0,18,-20,7,7],[0,24,6,5,9],[1,8,-5,1,3],[1,1,12,3,1]]
+     [0,-12,-20,7,5],[0,18,-20,7,7],[0,24,6,5,9],[1,8,-5,1,3],[1,1,12,3,1]],
+    // Spindle Delta. Approximate the visible piers, paired posts and
+    // low rails from the three native views, in metres from the player.
+    [[0,24.5,24.25,3.4,1.05],[0,15.4,15.75,3.35,.95],
+     ...[-1,1].flatMap(d=>[[0,23.7,d*7.35,.95,.9],[0,20,d*7.5,.85,.85],
+       [0,14.5,d*6.7,.9,.9],[0,6.5,d*6.75,.78,1.2],[0,-6.5,d*6.75,.63,2.15]]),
+     ...[-1,1].flatMap(d=>[[0,-20+d*6.1,20,.6,2.5],[0,-20+d*6.3,13.5,.65,.7],
+       [0,-20+d*6.3,26.5,.65,.7]]),[0,-4.7,-36.2,.96,1.25]]
   ];
 
-  // ScopeMap::Trial, seed 757, sector four. The north-up chart in
-  // Art/ScopeMapQA.py gives the launch direction in image pixels and its
-  // range in metres. Buildings are practice scenery, not a district export.
-  const launchScale = 39 / Math.hypot(99, 19);
+  // ScopeMap::Trial, seed 757, sector four. The launch is measured from
+  // the trial's world origin. The painted leg turns just outside the map.
+  const climb = pin('jump',26.20,47.35);
+  const approach = point(36*.64,73*.64); // visible slope ~.493, 64 cm nav cells
   const staging = [
     contact('left',10.70,-2.94), contact('right',9.40,6.08),
     contact('rear',-13.40,-9.97), contact('flyer',16.50,11.30,2.83),
@@ -165,10 +172,10 @@ const BearingsModel = (() => {
     },
     {
       title:'The climb', task:'Face the gold diamond with a white angle inside.',
-      hint:'Seven contacts surround the route. Follow the gold line out to the pinned climb on the rim.',
-      success:'The line leads to the run-up. In the game, press A or Space to jump to the first landing.',
-      yaw:0, target:'pin', tolerance:5, layout:3,
-      contacts:staging, goals:[pin('jump',-99*launchScale,-19*launchScale)], via:[]
+      hint:'Aim at the small gold pointer beyond the diamond. The line shows the approach.',
+      success:'At the run-up, press A or Space to jump to the first landing.',
+      yaw:0, target:'pin', tolerance:5, layout:4,
+      contacts:staging, goals:[climb,local('supply',7.33,1.67)], via:[approach]
     }
   ];
   const lessons = freeze(drills.map(({title,task,hint,success,fixedTask=task,fixedHint=hint}) =>
@@ -193,6 +200,11 @@ const BearingsModel = (() => {
     const route = drill.via ? [point(0,0), ...drill.via.map(move), point(goals[0].n,goals[0].e)] : [];
     const {target, tolerance} = drill;
     const scene = {index,seed,...lessons[index],yaw:drill.yaw,target,tolerance,contacts,goals,blocks,route};
+    if (index===11 && seed===0) {
+      scene.task='Face the gold climb diamond, 54 metres away. Watch for the blast on the route.';
+      scene.fixedTask='Point your arrow at the gold climb diamond, 54 metres away. Watch for the blast on the route.';
+      scene.success='Wait for the blast to clear. Follow the line to the run-up, then press A or Space to jump.';
+    }
     if (seed) {
       const offset = (random() < .5 ? -1 : 1) * (46 + random()*120);
       scene.yaw = Math.round(wrap(heading(scene) + offset)) % 360;

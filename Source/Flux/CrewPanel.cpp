@@ -111,7 +111,19 @@ namespace Crew
         {{TEXT("Rip tide"),TEXT("37% wider effect. Deal 80% damage.")},{TEXT("Deep pull"),TEXT("One extra pulse. 8% slower at 89% damage.")}},
         {{TEXT("Handoff"),TEXT("26% more damage. Lose 20% of your range.")},{TEXT("Mercy run"),TEXT("Restore 1.5% HP per pulse. Deal 81% damage.")}},
         {{TEXT("Silver ray"),TEXT("35% more range with a 12% narrower effect.")},{TEXT("Needle beam"),TEXT("31% more damage. Narrow the effect by 28%.")}},
-        {{TEXT("Late bloom"),TEXT("One extra pulse. 8% slower at 89% damage.")},{TEXT("Seed bank"),TEXT("Gain 3 mana per pulse. Deal 83% damage.")}}
+        {{TEXT("Late bloom"),TEXT("One extra pulse. 8% slower at 89% damage.")},{TEXT("Seed bank"),TEXT("Gain 3 mana per pulse. Deal 83% damage.")}},
+        {{TEXT("High dawn"),TEXT("35% more range with a 12% narrower effect.")},{TEXT("Hot hinge"),TEXT("23% faster pulses at 86% damage.")}},
+        {{TEXT("Low tenor"),TEXT("22% more damage with 17% more time between hits.")},{TEXT("Ringing mile"),TEXT("35% more range with a 12% narrower effect.")}},
+        {{TEXT("Rain pool"),TEXT("37% wider effect. Deal 80% damage.")},{TEXT("Spring cell"),TEXT("Gain 3 mana per pulse. Deal 83% damage.")}},
+        {{TEXT("Exact cut"),TEXT("31% more damage. Narrow the effect by 28%.")},{TEXT("Long jaws"),TEXT("37% wider effect. Deal 80% damage.")}},
+        {{TEXT("Long descent"),TEXT("One extra pulse. 8% slower at 89% damage.")},{TEXT("Crush depth"),TEXT("22% more damage with 17% more time between hits.")}},
+        {{TEXT("Jockey"),TEXT("23% faster pulses at 86% damage.")},{TEXT("Rescue wing"),TEXT("Restore 1.5% HP per pulse. Deal 81% damage.")}},
+        {{TEXT("Safe harbor"),TEXT("37% wider effect. Deal 80% damage.")},{TEXT("Front gate"),TEXT("26% more damage. Lose 20% of your range.")}},
+        {{TEXT("Flood plain"),TEXT("37% wider effect. Deal 80% damage.")},{TEXT("Drum line"),TEXT("23% faster pulses at 86% damage.")}},
+        {{TEXT("High throw"),TEXT("35% more range with a 12% narrower effect.")},{TEXT("Cloud burst"),TEXT("One extra pulse. 8% slower at 89% damage.")}},
+        {{TEXT("First tide"),TEXT("Restore 1.5% HP per pulse. Deal 81% damage.")},{TEXT("Long orbit"),TEXT("35% more range with a 12% narrower effect.")}},
+        {{TEXT("Freight train"),TEXT("One extra pulse. 8% slower at 89% damage.")},{TEXT("Iron canopy"),TEXT("Gain 2.5% shield per pulse, up to 35%. Deal 79%.")}},
+        {{TEXT("Narrow eye"),TEXT("31% more damage. Narrow the effect by 28%.")},{TEXT("Live current"),TEXT("Gain 3 mana per pulse. Deal 83% damage.")}},
     };
     static_assert(UE_ARRAY_COUNT(Styles)==Count);
     static const FPairInfo& Detail(int H,int Node)
@@ -147,14 +159,26 @@ namespace Crew
             TEXT("Draw enemies into a pool, then push them away."),
             TEXT("Alternate two parallel lanes. Finish across both."),
             TEXT("Strike a visible foe and bank the ray off its armor."),
-            TEXT("Sweep petals around a site and detonate the center.")
+            TEXT("Sweep petals around a site and detonate the center."),
+            TEXT("Sweep upwards to mark a group. Steer between volleys."),
+            TEXT("Stun on the outward swing. Move to guide the return."),
+            TEXT("Three wells take turns. Stand in one to recover."),
+            TEXT("Two rails cross. Score a heavier hit near the joint."),
+            TEXT("The cage tightens. Keep enemies inside for the collapse."),
+            TEXT("Aim twins at one target and its flanks. Hits boost speed."),
+            TEXT("Face ordinary shots. Each catch charges a wide return."),
+            TEXT("Roll a swelling shockwave down a lane to push foes."),
+            TEXT("Pins close around your aim. Burning foes keep taking damage."),
+            TEXT("Two healing lights circle you. Lead them through a crowd."),
+            TEXT("Follow a moving screen. Hits reload your magazine."),
+            TEXT("Twin currents spiral inwards and pull ordinary foes."),
             };
             static_assert(UE_ARRAY_COUNT(Guide)==OperatorRules::Total);
             return Guide[S.Hero-OperatorRules::First];
         }
         switch(S.Hero)
         {
-            case 0:return FString::Printf(TEXT("Fill your magazine. Fire at %.0f%% interval for %.0fs."),S.ShotInterval*100,S.Duration);
+            case 0:return FString::Printf(TEXT("Refill your magazine. Fire %.0f%% faster for %.0fs."),(1.f/FMath::Max(.01f,S.ShotInterval)-1.f)*100.f,S.Duration);
             case 1:return FString::Printf(TEXT("Restore %.1f%% HP/s for %.0fs. Initial barrier of %.0f%s."),
                 S.Regen*100,S.Duration,S.Mode?S.Shield*100:55.f+15*S.Rank(2),S.Mode?TEXT("% HP"):TEXT(" HP"));
             case 2:return TEXT("Pull visible enemies together and stun them.");
@@ -216,8 +240,9 @@ namespace Crew
         if(!Valid(H))return nullptr;
         static TStrongObjectPtr<UTexture2D> Faces[4];
         static int Owner[4]={-1,-1,-1,-1};
-        static const TCHAR* Files[]={TEXT("Vega.png"),TEXT("Moss.png"),TEXT("Lux.png"),TEXT("Flint.png"),
-            TEXT("Nyx.png"),TEXT("Sol.png"),TEXT("Rook.png"),TEXT("Iris.png"),TEXT("Tern.png"),TEXT("Briar.png"),TEXT("Lyra.png"),TEXT("Beryl.png"),TEXT("Echo.png"),TEXT("Ferris.png"),TEXT("Kora.png"),TEXT("Vale.png"),TEXT("Juno.png"),TEXT("Cairn.png"),TEXT("Rill.png"),TEXT("Orris.png"),TEXT("Suri.png"),TEXT("Kest.png"),TEXT("Ziva.png"),TEXT("Garr.png"),TEXT("Ione.png"),TEXT("Hexa.png"),TEXT("Omar.png"),TEXT("Seya.png"),TEXT("Nox.png"),TEXT("Tycho.png"),TEXT("Oona.png"),TEXT("Brax.png"),TEXT("Tala.png"),TEXT("Orin.png"),TEXT("Vexa.png"),TEXT("Ulix.png"),TEXT("Zeno.png"),TEXT("Amra.png"),TEXT("Ivo.png"),TEXT("Reko.png"),TEXT("Opia.png"),TEXT("Wren.png"),TEXT("Neve.png"),TEXT("Doro.png"),TEXT("Suko.png"),TEXT("Jada.png"),TEXT("Voss.png"),TEXT("Myra.png")};
+        static const TCHAR* Files[]={TEXT("KeelVega.png"),TEXT("KeelMoss.png"),TEXT("KeelLux.png"),TEXT("KeelFlint.png"),
+            TEXT("KeelNyx.png"),TEXT("KeelSol.png"),TEXT("KeelRook.png"),TEXT("KeelIris.png"),TEXT("KeelTern.png"),TEXT("KeelBriar.png"),TEXT("KeelLyra.png"),TEXT("KeelBeryl.png"),TEXT("Echo.png"),TEXT("Ferris.png"),TEXT("Kora.png"),TEXT("Vale.png"),TEXT("Juno.png"),TEXT("Cairn.png"),TEXT("Rill.png"),TEXT("Orris.png"),TEXT("Suri.png"),TEXT("Kest.png"),TEXT("Ziva.png"),TEXT("Garr.png"),TEXT("Ione.png"),TEXT("Hexa.png"),TEXT("Omar.png"),TEXT("Seya.png"),TEXT("Nox.png"),TEXT("Tycho.png"),TEXT("Oona.png"),TEXT("Brax.png"),TEXT("Tala.png"),TEXT("Orin.png"),TEXT("Vexa.png"),TEXT("Ulix.png"),TEXT("Zeno.png"),TEXT("Amra.png"),TEXT("Ivo.png"),TEXT("Reko.png"),TEXT("Opia.png"),TEXT("Wren.png"),TEXT("Neve.png"),TEXT("Doro.png"),TEXT("Suko.png"),TEXT("Jada.png"),TEXT("Voss.png"),TEXT("Myra.png"),
+            TEXT("Aris.png"),TEXT("Beck.png"),TEXT("Ceto.png"),TEXT("Dian.png"),TEXT("Enzo.png"),TEXT("Faye.png"),TEXT("Goro.png"),TEXT("Hali.png"),TEXT("Ivar.png"),TEXT("Lumi.png"),TEXT("Pax.png"),TEXT("Yara.png")};
         static_assert(UE_ARRAY_COUNT(Files)==Count);
         const int Slot=H%4;
         auto& Pic=Faces[Slot];

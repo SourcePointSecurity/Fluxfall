@@ -54,4 +54,3 @@ A completed heat creates two physical sockets. Walk off an already occupied sock
 | 3 | 21 s | 2 | 110 | 132 | 510 | Standard gear roll |
 
 The top tier grants a stock non-elite roll with normal ownership, upgrade and duplicate behavior. It cannot spend an elite order. Settlement first consumes the stamp and credits the currently equipped gun, then displays the prize. It requires no living source actor. Simultaneous lethal damage or stale profiles reject the claim.
-

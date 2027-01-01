@@ -37,6 +37,19 @@ bool FFluxPathKeys::RunTest(const FString&)
  const auto Right=G.Step({true,false,false,true,false,false,false,true});
  TestTrue(TEXT("A single poll can contain both edges"),Tap.Swap&&Left.Branch==0&&Middle.Branch==1&&Right.Branch==2&&!Right.Swap&&!G.Open());
  TestEqual(TEXT("Tap, hold, disconnect, signature, conflict permutations"),N,1344);
+ for(int Flags=0;Flags<32;++Flags){
+  const bool Live=LivePad(!(Flags&1),(Flags&2)!=0,(Flags&4)!=0,(Flags&8)!=0,(Flags&16)!=0);
+  for(int Chord=-1;Chord<3;++Chord){
+   FGrip Cut;
+   Cut.Step({true,true,true});
+   const auto Edge=Cut.Step({Live,false,false,true,false,Chord==0,Chord==1,Chord==2});
+   if(Cut.Armed||Edge.Swap!=(Flags==0&&Chord<0)||Edge.Branch!=(Flags?-1:Chord)||
+      Edge.Mask!=(Flags==0&&Chord>=0)||Edge.Signature)
+    return TestTrue(TEXT("Lost-packet release must not execute an action or switch firearms"),false);
+   if(Cut.Step({true,false,false,true}).Swap||!Cut.Step({true,true,false,true}).Swap)
+    return TestTrue(TEXT("Only a fresh top-button tap may switch firearms"),false);
+  }
+ }
  return true;
 }
 #endif

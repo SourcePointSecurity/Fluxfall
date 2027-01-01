@@ -34,16 +34,16 @@ void FPetTeam::Shot(AField& F,const FHostile& B,bool Critical,unsigned Effects)
 {
  if(!PetSupport::Allowed(F,*this)||B.HP<=0||!IsValid(B.Actor)||B.Cloaked||PetSupport::Protected(F,B))return;
  F.Duets.Note(F,B);
- Observe(F,{PetTraining::EStep::Shot,-1,Critical,F.Aim>.5f},&B);
+ Observe(F,{PetTraining::EStep::Shot,-1,Critical,F.Aim>.5f},B.Actor,Wildhunt::Body(B));
  // A confirmed shot only schedules effects. No recursive damage while the
  // projectile pipeline still holds an enemy reference or a temporary gun ID.
  if(Art.Aiming()&&Art.Subject.Get()==B.Actor&&Art.Time<Art.Life())Art.Confirmed=Art.Time;
  if(Critical||PetSupport::Catalyst(Effects))ArmArt(F,FieldPet::Arts::ECause::Shot);
 }
 
-void FPetTeam::Strike(AField& F)
+void FPetTeam::Strike(AField& F,AActor* Contact,FVector Point)
 {
- Observe(F,{PetTraining::EStep::Melee});
+ Observe(F,{PetTraining::EStep::Melee},Contact,Point);
  ArmArt(F,FieldPet::Arts::ECause::Strike);
 }
 
@@ -94,7 +94,16 @@ void FPetTeam::ArtHit(AField& F,int Beat)
  Art.Last=End;
  Art.Visited.Add(B.Actor);
  if(FieldPet::Newcomer(Id)){
-  if(Deliver(F,Chosen,Power,Origin,Impact,true)){++Art.Hits;++Contacts;}
+  if(Deliver(F,Chosen,Power,Origin,Impact,true)){
+   ++Art.Hits;++Contacts;
+   if(Id==FieldPet::Skip&&F.P&&Art.Gun==F.P->Equipped&&F.Swap<=0&&F.Reload<=0){
+    const int Mag=F.P->Magazine();
+    const int Share=FMath::Max(1,FMath::RoundToInt(Mag*(Art.Plan.Gift(0)?.18f:.09f)));
+    const auto Quota=[&](int N){return (Share*N+2)/3;};
+    F.Ammo=FMath::Min(Mag,F.Ammo+Quota(Art.Hits)-Quota(Art.Hits-1));
+    F.Mags.Add(Art.Gun,F.Ammo);
+   }
+  }
   return;
  }
  ++Art.Hits;

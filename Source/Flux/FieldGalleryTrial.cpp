@@ -1,4 +1,5 @@
 #include "Field.h"
+#include "BreakshoreCrestRules.h"
 #if !UE_BUILD_SHIPPING
 #include "GameFramework/PlayerController.h"
 #include "InputKeyEventArgs.h"
@@ -16,6 +17,8 @@ void FluxGuideGalleryTrial(AField& F,APlayerController& PC,float Before)
  auto& G=F.Lighthouse;auto& Book=G.Book;auto& Video=F.Reel;
  constexpr int Last=FluxClasses::Count-1;
  constexpr float Stride=.19f,SheetTour=2.2f;
+ constexpr int Contacts=BreakshoreCrest::FirstFilm+BreakshoreCrest::Kinds;
+ constexpr float CoastTour=(Contacts-5)*.57f;
  constexpr float Added=4*Stride*(FluxClasses::Count-FluxClasses::Original);
  float Offset=0;
  const auto At=[&](float T){return Before<T+Offset&&F.Clock>=T+Offset;};
@@ -47,7 +50,7 @@ void FluxGuideGalleryTrial(AField& F,APlayerController& PC,float Before)
  auto Snap=[&](const TCHAR* Name){
   if(FParse::Param(Args,TEXT("FluxShots")))FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("Screenshots")/(FString(Name)+TEXT(".png")),false,false);
  };
- if(!Test(F.Test&&F.TrialMode&&!F.Automation&&!F.TrialFail&&!F.SaveFail&&F.P&&!F.P->SaveRevision()&&F.Clock<36+Added+SheetTour&&
+ if(!Test(F.Test&&F.TrialMode&&!F.Automation&&!F.TrialFail&&!F.SaveFail&&F.P&&!F.P->SaveRevision()&&F.Clock<36+Added+SheetTour+CoastTour&&
    FParse::Param(Args,TEXT("RenderOffscreen"))&&FParse::Param(Args,TEXT("NoGamepad")),TEXT("isolated trial")))return;
  const auto A=EKeys::Gamepad_FaceButton_Bottom,B=EKeys::Gamepad_FaceButton_Right,Down=EKeys::Gamepad_DPad_Down;
  const auto Right=EKeys::Gamepad_RightShoulder,Left=EKeys::Gamepad_LeftShoulder;
@@ -58,7 +61,7 @@ void FluxGuideGalleryTrial(AField& F,APlayerController& PC,float Before)
  Tap(EKeys::Gamepad_LeftThumbstick,.55f);
  if(At(.78f)&&!Test(F.Menu&&Book.Page==0&&!F.Ready&&!F.Proof.Active,TEXT("stick shortcut")))return;
  Tap(Left,.90f);
- for(int I=0;I<5;++I){
+ for(int I=0;I<Contacts;++I){
   const float Start=1.03f+.57f*I;
   if(I>0)Tap(I%2?Down:EKeys::Down,Start);
   if(At(Start+.19f)){
@@ -66,9 +69,10 @@ void FluxGuideGalleryTrial(AField& F,APlayerController& PC,float Before)
    ++R.Foes;Snap(*FString::Printf(TEXT("GuideFoe%d"),I));
   }
  }
+ Offset=CoastTour;
  Tap(A,3.98f);Tap(Right,4.24f);
  if(At(4.45f)){
-  if(!Test(Video.Active&&Video.Chosen==FReel::Foe(4)&&(!Render||(Video.Paused&&FMath::Min(Video.Cue+1,Video.Count()-1)==Video.Frame))&&Book.Page==BeaconGuide::EnemyPage,TEXT("attack marker")))return;
+  if(!Test(Video.Active&&Video.Chosen==FReel::Foe(Contacts-1)&&(!Render||(Video.Paused&&FMath::Min(Video.Cue+1,Video.Count()-1)==Video.Frame))&&Book.Page==BeaconGuide::EnemyPage,TEXT("attack marker")))return;
   Snap(TEXT("GuideFreeze"));
  }
  Tap(B,4.61f);Tap(Left,4.93f);
@@ -92,7 +96,7 @@ void FluxGuideGalleryTrial(AField& F,APlayerController& PC,float Before)
    }
   }
  }
- Offset=Added;
+ Offset=Added+CoastTour;
  // An even roster ends on row zero. Wrap to the third path for the title inspection.
  if(Last%2)Tap(EKeys::Up,22.87f);
  Tap(EKeys::Enter,23.12f);
@@ -153,8 +157,10 @@ void FluxGuideGalleryTrial(AField& F,APlayerController& PC,float Before)
  if(At(31.99f)&&!Test(G.Browse==Last&&G.Ability==3&&!Video.Active,TEXT("return without opening a replay")))return;
  Offset+=SheetTour;
  Click(30.20f,1050,95);
- if(At(30.38f)&&!Test(!Video.Active&&Book.Page==5&&G.Foe==4,TEXT("click enemy tab and retain selection")))return;
- Click(30.50f,258,146);
+ if(At(30.38f)&&!Test(!Video.Active&&Book.Page==5&&G.Foe==Contacts-1,TEXT("click enemy tab and retain selection")))return;
+ Click(30.44f,543,485);
+ if(At(30.55f)&&!Test(G.Foe==0,TEXT("last page wraps to first entry")))return;
+ Click(30.59f,258,146);
  Click(30.74f,710,235);
  if(At(30.97f)&&!Test(Video.Active&&Video.Chosen==FReel::Foe(0),TEXT("click enemy clip")))return;
  Tap(B,31.13f);Tap(B,31.39f);
@@ -166,7 +172,7 @@ void FluxGuideGalleryTrial(AField& F,APlayerController& PC,float Before)
  Tap(B,32.85f);
  if(At(33.09f)){
   TArray<uint8> Final;UGameplayStatics::SaveGameToMemory(F.P.Get(),Final);
-  if(!Test(!F.Menu&&!Video.Active&&!F.Ready&&!F.ConfirmQuit&&!F.GatePage&&Final==R.Bytes&&R.Classes==FluxClasses::Count&&R.Paths==FluxArts::Count&&R.Foes==5,TEXT("byte-identical title record")))return;
+  if(!Test(!F.Menu&&!Video.Active&&!F.Ready&&!F.ConfirmQuit&&!F.GatePage&&Final==R.Bytes&&R.Classes==FluxClasses::Count&&R.Paths==FluxArts::Count&&R.Foes==Contacts,TEXT("byte-identical title record")))return;
   End(true,TEXT("complete"));
  }
 }

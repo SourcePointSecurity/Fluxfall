@@ -1,4 +1,4 @@
-"""Bake one standalone Atlas.html using the installed 350-district verifier.
+"""Bake one standalone Atlas.html using the installed 450-district verifier.
 python -B Rounds/Atlas.py [optional-directory-for-native-coordinate-dump]
 Uses MSVC or c++20. No engine, game profile or network required.
 """
@@ -15,6 +15,11 @@ hook=r"""
     std::ofstream out(std::string("plan")+std::to_string(yard.District)+".txt");
     out.precision(12);
     out<<s<<' '<<yard.District<<"\n";
+    if(yard.District<BreakshoreLandmarks::Coverage){
+       const auto site=BreakshoreLandmarks::Design(yard.District,0,false);
+       out<<"north "<<site.Kind<<' '<<BreakshoreLandmarks::NorthX<<' '<<site.Offset<<' '
+          <<site.Rise<<' '<<site.Half<<' '<<site.Ribs<<"\n";
+    }
     auto dot=[&](char type,FVector p){out<<type<<' '<<p.X<<' '<<p.Y<<"\n";};
     auto lane=[&](char type,FVector a,FVector b,double width){
       out<<type<<' '<<a.X<<' '<<a.Y<<' '<<b.X<<' '<<b.Y<<' '<<width<<"\n";};
@@ -25,6 +30,13 @@ hook=r"""
     for(auto& p:yard.Sites)dot('S',p);
     for(auto& p:placed)dot('C',p);
     for(auto& p:detours)dot('Q',p);
+    for(auto& p:yard.Crosswinds.Pad)dot('n',p);
+    out<<"s "<<int(Breakshore::Wind(yard.District))<<"\n";
+    if(const int water=Breakshore::Coast(yard.District)){
+      out<<"q "<<water<<"\n";
+      for(const auto& arm:yard.Crosswinds.Channels)
+        lane('o',arm.At(-Breakshore::Reach,0.),arm.At(Breakshore::Reach,0.),2.*Breakshore::Bank(water,1000.,0));
+    }
     if(yard.Weatherworks.Active()){
       const auto& plan=yard.Weatherworks;
       for(auto p:plan.Lake)dot('h',p);
@@ -120,10 +132,12 @@ def survey():
     anchor='    (target / "check.cpp").write_text(adapter'
     if code.count(anchor)!=1 or code.count('  int stairs=0;')!=1:
         raise RuntimeError('Check Atlas export hook against VerifyFrontiers.py')
-    code=code.replace(anchor, '    main=main.replace("  int stairs=0;",hook+"  int stairs=0;")\n    (target / "check.cpp").write_text("#include <fstream>\\n"+adapter')
+    code=code.replace(anchor, '    main=main.replace("  int stairs=0;",hook+"  int stairs=0;")\n    (target / "check.cpp").write_text("#include <fstream>\\n"+landmark_include(root)+adapter')
     code+='\n    files=[(target/("plan"+str(n)+".txt")).read_text() for n in range(len(names))]\n'
     saved=sys.argv
-    ctx={'__file__':str(verifier),'__name__':'__main__','hook':hook}
+    def landmark_include(root):
+        return '#include "'+(root/'BreakshoreLandmarkRules.h').as_posix()+'"\n'
+    ctx={'__file__':str(verifier),'__name__':'__main__','hook':hook,'landmark_include':landmark_include}
     try:
         sys.argv=[str(verifier),'1296','757','wildatlas']
         exec(compile(code,str(verifier),'exec'),ctx)
@@ -139,6 +153,7 @@ def zone(n):
     if n<52:return ['Abyssal Reach','Salt Expanse','Bloom Caverns','Caldera Rim'][(n-44)//2]
     if n<64:return ['Canopy Aqueduct','Mountain Driver','Summit Monastery'][(n-52)//4]
     if n<80:return ['Floe Harbor','Aurora Array','Thermal Rift','Kite Stations'][(n-64)//4]
+    if n>=350:return ['Sailmaker Strand','Sulphur Barrens','Kelp Ice','Thunder Opera','Pelican Reaches','Vermilion Glaze','Night Parliament','Shiver Orchards','Spindle Delta','Radio Heights'][(n-350)%10]
     if n>=192:return ['Azure Baths','Rift Kilns','Monsoon Steps','Sunveil Dunes','Blueglass Dam','Skyhook League','Helios Abbey','Midnight Shoal','Rain Bazaar','Lodestone Range'][(n-192)%10]
     if n>=180:return ['Switchback Depot','Glassfen','Signal Cliffs'][(n-180)//4]
     if n>=162:return ['Solar Cloisters','Tidal Machines','Night Orchard'][(n-162)//6]
@@ -158,9 +173,16 @@ def convert(i,name,raw):
         vals=list(map(float,s))
         assert all(map(isfinite,vals))
         groups[k].append([int(x) if x.is_integer() else round(x,2) for x in vals])
-    for k,size in [('C',8),('e',3*int(i<24)),('t',int(i<24)),('Z',3*int(128<=i<162)),('Y',int(128<=i<162)),('j',3*int(162<=i<180)),('r',2*int(180<=i<192)),('f',2*int(180<=i<192)),('h',4*int(i>=192)),('m',4*int(i>=192)),('u',int(i>=192)),('l',2*int(i>=192)),('S',5),('Q',3),('A',int(80<=i<104)),('F',2*int(80<=i<104)),('J',2*int(104<=i<128)),('K',2*int(104<=i<128)),
+    for k,size in [('n',4),('s',1),('C',8),('e',3*int(i<24)),('t',int(i<24)),('Z',3*int(128<=i<162)),('Y',int(128<=i<162)),('j',3*int(162<=i<180)),('r',2*int(180<=i<192)),('f',2*int(180<=i<192)),('h',4*int(192<=i<350)),('m',4*int(192<=i<350)),('u',int(192<=i<350)),('l',2*int(192<=i<350)),('S',5),('Q',3),('A',int(80<=i<104)),('F',2*int(80<=i<104)),('J',2*int(104<=i<128)),('K',2*int(104<=i<128)),
                    ('B',2*int(64<=i<80)),('I',2*int(64<=i<80)),('V',180*int(40<=i<44))]:
         assert len(groups.get(k,[]))==size,(i,k,len(groups[k]))
+    assert 0<=groups['s'][0][0]<=3
+    assert bool(groups.get('north'))==(i<350)
+    if i>=350:assert len(groups['D'])==3
+    if i>=350 and i%10 in (0,4,8):
+        assert groups['q']==[[i%10//4+1]]
+        assert len(groups['o'])>=5 and all(abs(hypot(x-u,y-v)-2000)<.02 for x,y,u,v,_ in groups['o'])
+    else:assert 'q' not in groups and 'o' not in groups
     if 180<=i<192:
         one,two=groups['r']
         for key,start,finish in [('a',[0,0],one),('b',one,[5000,0]),('c',[0,0],two),('d',two,[5000,0])]:
@@ -182,7 +204,7 @@ def convert(i,name,raw):
     if i<24:
         assert len(groups['p'])>=2 and len(groups['y'])>=2
         assert 0<=groups['t'][0][0]<6
-    route='WELLS' if i<24 else 'FLOW' if i>=192 else 'PADS' if i>=180 else 'BELLS' if i>=162 else 'WIND' if i>=150 else 'E' if i>=138 else next((k for k in 'UJAIVWLD' if groups.get(k)),'N')
+    route='WELLS' if i<24 else 'PAIR' if i>=350 else 'FLOW' if i>=192 else 'PADS' if i>=180 else 'BELLS' if i>=162 else 'WIND' if i>=150 else 'E' if i>=138 else next((k for k in 'UJAIVWLD' if groups.get(k)),'N')
     return dict(id=i,name=name,sector=wave,zone=COAST[groups['t'][0][0]] if i<24 else zone(i),route=route,g=groups)
 
 def data():
@@ -191,7 +213,9 @@ def data():
         dump.mkdir(exist_ok=True,parents=True)
         for n,f in enumerate(files):(dump/f'plan{n}.txt').write_bytes(f.encode())
     plans=[convert(i,label,raw) for i,(label,raw) in enumerate(zip(names,files))]
-    assert len(plans)==350 and sorted(p['sector'] for p in plans)==list(range(1,351))
+    assert len(plans)==450 and sorted(p['sector'] for p in plans)==list(range(1,451))
+    assert {p['g']['north'][0][0] for p in plans[:350]}==set(range(12))
+    assert len({tuple(p['g']['north'][0][2:]) for p in plans[:350]})==350
     print('Route groups:',Counter(p['route'] for p in plans))
     print('Grove trunks:',sum(len(p['g'].get('G',[])) for p in plans))
     return json.dumps(plans,separators=(',',':')).replace('<','\\u003c')
@@ -221,14 +245,21 @@ footer{padding-top:10px;border-top:1px solid var(--line);gap:16px;font-size:13px
 [data-top=false] [data-k=X]{fill-opacity:.1}[data-top=false] .rim{stroke-dasharray:126 116;stroke-opacity:.85}[data-top=true] [data-kind]{opacity:.1}[data-top=true] [data-k=Y]{opacity:.35}
 [data-k=U]{stroke:#ffbc46;opacity:.82}[data-k=U]+path{stroke:#503715;stroke-width:69}[data-k=U]+path+path{fill:#2a1705;stroke:#ffe188;stroke-width:32}
 button.decks[aria-pressed]{background:#0c1c28;color:#dfeaf2;border-color:#448d8a;font-weight:500}button.decks[aria-pressed]:hover{border-color:#66fbee}
+.northjump{display:flex;align-items:center;text-align:left;gap:9px;padding:7px 9px;min-width:0;width:100%;border:1px solid #5a523e;background:#24292d;color:#ffe4ad}
+.double .detail .northjump{order:2;width:auto}
+.northjump:hover,.northjump[aria-pressed=true]{background:#403627;border-color:#ffc470;color:#fff0d1}
+.northjump svg{width:36px;height:36px;color:#ffc470;flex:none}
+.northjump strong,.northjump small{display:block;white-space:normal;line-height:1.35;letter-spacing:0;text-transform:none}
+.northjump strong{font-size:15px}.northjump small{color:#efd3a1;font-size:12px}
+.plot.located .heading{top:auto;bottom:6px;right:6px;color:#bad2e3;padding:3px 6px;border-radius:4px;background:#0c1a29d9}
 </style></head>
-<body><header><div class="row"><svg class="mark" viewBox="0 0 32 34" aria-hidden="true"><path fill="currentColor" d="M16 0 31 32 16 23 1 32Z"/><path fill="#102534" d="M16 9 21 23 16 20 11 23Z"/></svg><div><span class="eyebrow">Fluxfall &nbsp;/&nbsp; Highwater</span><h1>District Atlas</h1></div><div class="tag"><small>Field survey &nbsp; 757</small><div class="note">350 districts · Offline</div></div></div>
+<body><header><div class="row"><svg class="mark" viewBox="0 0 32 34" aria-hidden="true"><path fill="currentColor" d="M16 0 31 32 16 23 1 32Z"/><path fill="#102534" d="M16 9 21 23 16 20 11 23Z"/></svg><div><span class="eyebrow">Fluxfall &nbsp;/&nbsp; Far Shore</span><h1>District Atlas</h1></div><div class="tag"><small>Field survey &nbsp; 757</small><div class="note">450 districts · Offline</div></div></div>
 <div class="actions"><button id="help">Controls</button><button class="prime" id="pin">Compare +</button></div></header>
 <main><aside aria-label="District index"><div class="filters"><input id="q" type="search" placeholder="District or sector" aria-label="Search district, region or sector"><select id="zone" aria-label="Region"><option value="">All regions</option></select><select id="route" aria-label="Feature"><option value="">All routes</option></select><select id="order" aria-label="Sort"><option value="wave">Sector no.</option><option value="key">A to Z</option><option value="near">Cache dist.</option><option value="scan">Scan dist.</option></select></div>
 <div class="sub"><span id="results" aria-live="polite"></span><button id="clear">Clear filters</button></div><nav id="index" aria-label="Choose district"></nav></aside>
 <section id="work" aria-label="Survey desk"><div class="tools" id="toolbar"><div class="row"><button id="prev" aria-label="Previous district">←</button><button id="next" aria-label="Next district">→</button><span class="note" id="hint">Browse</span></div>
 <div class="row"><button id="less" aria-label="Zoom out">−</button><button id="zoom" title="Reset zoom and center">1×</button><button id="more" aria-label="Zoom in">+</button><button id="home">Reset view</button></div></div>
-<div id="empty" class="empty card" hidden><div><h2>No matching district</h2><p>Try a shorter name or clear the route and region filters.</p><button id="restart">Show all 350</button></div></div>
+<div id="empty" class="empty card" hidden><div><h2>No matching district</h2><p>Try a shorter name or clear the route and region filters.</p><button id="restart">Show all 450</button></div></div>
 <div id="cards"></div>
 <div class="legend" id="layers" aria-label="Map layers"></div>
 <div id="announce" role="status" class="sr"></div></section></main>
@@ -237,6 +268,8 @@ button.decks[aria-pressed]{background:#0c1c28;color:#dfeaf2;border-color:#448d8a
 <h3>Find a district</h3><p>Search by district, region or sector number. <kbd>/</kbd> focuses search. Arrow keys browse. <kbd>C</kbd> pins the current plan beside another, even across filters. Select the pinned row to swap sides. Press C again to close comparison. Both maps share a scale and center.</p>
 <h3>Explore</h3><p>Drag or use <kbd>W A S D</kbd> to pan after zooming. Use the wheel or <kbd>+ −</kbd> to zoom, <kbd>0</kbd> to center, <kbd>1–6</kbd> for layers. Scrub a time slider or use <kbd>[ ]</kbd> on the active map. <kbd>Esc</kbd> backs out.</p>
 <h3>Standard gamepad</h3><p>Press a button to connect. Use the right stick to scroll this guide. D-pad left/right browses, up/down changes route filter. A compares, B backs out. Triggers zoom, right stick pans, R3 centers. X cycles layer presets, Y resets filters, bumpers step the active timeline. L3 previews a reversed rail sweep. Menu opens this guide. Browser gamepad support varies.</p>
+<h3>North wall</h3><p>The 350 earlier districts have a gold landmark beyond the north wall and a letter on each gate. Match the silhouette on the map to the object above the wall. Select the landmark in the side panel or press G or View to zoom in. Repeat to return. The two maps stay at the same scale in Compare.</p>
+<h3>Field stations</h3><p>In Campaign, Expedition and Swarm, press D-pad right or M to find the A and B stations on a live district map. These sites depend on space around the current pickups and objectives. Stand within 3.5 m and aim at the emblem with LT or right mouse. Hold for one perk, or release after the chime and aim at the other emblem within 16 seconds to link both. Guard catches bolts, Spotter marks enemies and Stride refunds a dash.</p>
 <h3>Wildcoast wells</h3><p>In the field, press right on the D-pad or M to locate three wells marked W. Numbered squares are survey sites. In this preview the wells have numbers so you can follow each pulse. Enter each blue ring in any order. A narrowing amber ring gives 2.4 seconds of warning. Dodge the red pulse or stay outside it. Each well has its own 14-second cycle. Scrub the preview to see all three together. The timer pauses while your in-game map is open.</p>
 <h3>Rainfront currents</h3><p>Four pools pulse at different speeds. Follow the small rings or scrub the first 45 seconds to plan your opening. Step inside a bright ring while your feet are on the ground. You can claim one bonus per pool per pulse. The twin raised walks still provide cover between bursts.</p>
 <h3>Foyer tactics</h3><p>Crossrail starts with two pads. Pick one per wave by stepping inside its ring. Use V or L3 to preview the other choice. The colored box marks where the effect works. The route continues into the four-door hall where the field ends.</p>
@@ -253,7 +286,7 @@ button.decks[aria-pressed]{background:#0c1c28;color:#dfeaf2;border-color:#448d8a
 
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const data=JSON.parse($('#native').textContent), fmt=n=>String(n).padStart(2,'0');
-const routes={FLOW:'Pulsing pools',U:'Twin valves',E:'Seed beds',WIND:'Gyres',BELLS:'Waybells',PADS:'Foyer tactics',J:'Sky Circuit',A:'Rail sweep',I:'Ice lanes',V:'Shield transit',W:'Wind streets',L:'Pressure lanes',D:'Overlooks',N:'Street level',WELLS:'Wildcoast wells'};
+const routes={FLOW:'Pulsing pools',U:'Twin valves',E:'Seed beds',WIND:'Gyres',BELLS:'Waybells',PADS:'Foyer tactics',J:'Sky Circuit',A:'Rail sweep',I:'Ice lanes',V:'Shield transit',W:'Wind streets',L:'Pressure lanes',D:'Overlooks',N:'Street level',WELLS:'Wildcoast wells',PAIR:'Wind relays'};
 const trophies=[['Festival Kite','1.2 s off evade'],['Pearl Tide','6% shield up to 15%'],['Sun Pear','10 mana'],['Orbits in Ink','1.5 s off your longest spell timer']];
 const prize=p=>trophies[Math.floor((p.id-104)/6)];
 const flows=[
@@ -262,13 +295,23 @@ const flows=[
  ['Frost','#99c4ff','Raise your shield to at least 15.5% of maximum health and chill enemies.'],
  ['Gale','#b6f889','Refresh dodge immediately. The pulse staggers lighter enemies, so dash out and counter.']
 ];
-const family=i=>i<24?'Wildcoast':i>=192?'Rainfront':i>=180?'Crossrail':i>=162?'Causeway':i>=150?'Zephyr':i>=138?'Furnace':i>=128?'Cistern':i>=104?'Skyvault':i>=80?'Railhead':i>=64?'Whitecap':i>=52?'Longreach':i>=44?'Undertow':'';
+const coasts=['','Beach · Run across a breaking wave to recover dodge.','Open ocean · Pass a lit buoy pair for at least 12% shield.','Tidal channels · Follow the current arrows for 2.1 s of haste.'];
+const winds=[
+ ['Spray','refresh dodge and soak nearby enemies'],
+ ['Heat','trim 2.85 s from the hero timer and mark nearby enemies'],
+ ['Frost','raise shields to at least 17% and chill nearby enemies'],
+ ['Charge','recover up to 23 mana and prime nearby enemies for lightning']
+];
+const family=i=>i>=350?'Breakshore':i<24?'Wildcoast':i>=192?'Rainfront':i>=180?'Crossrail':i>=162?'Causeway':i>=150?'Zephyr':i>=138?'Furnace':i>=128?'Cistern':i>=104?'Skyvault':i>=80?'Railhead':i>=64?'Whitecap':i>=52?'Longreach':i>=44?'Undertow':'';
 const nearest=points=>Math.min(...points.map(([x,y])=>Math.hypot(x,y)/100));
 for(const p of data){
  p.near=nearest(p.g.C);p.scan=p.sector<3?Infinity:nearest(p.g.Q);
- p.words=[p.name,p.zone,family(p.id),routes[p.route],...(prize(p)||[]),p.id<24?'mana shield pulse hazard bridges ramps '+['lava volcanic','water flood','island palms','desert dunes','stadium arena','hills pine'][p.g.t[0][0]]:p.id>=192?'pools flow towers channels overpass '+flows[p.g.u[0][0]].join(' '):p.id>=180?'crossrail switchback pads slow screen shield bolt foyer suppress gate':p.id>=162?'causeway bells waybells mana dodge shield health recharge':p.id>=150?'aerial gyres wind seals rings upper lower gallery ramp sprint jump flight':p.id>=138?'seed bed pellets harvest pressure upper lower canopy furnace glasshouse aim jump shield mana':p.g.U?'inlet gilded pearl tome spell starshard alloy gun weapon upper lower ramp sluice':''].join(' ').toLowerCase();
+ const shore=p.g.q?['','sandbar beach surf ocean','open ocean rig atoll buoys','water tidal channel currents'][p.g.q[0][0]]:'';
+ p.words=[p.name,p.zone,shore,family(p.id),routes[p.route],...(prize(p)||[]),p.id<24?'mana shield pulse hazard bridges ramps '+['lava volcanic','water flood','island palms','desert dunes','stadium arena','hills pine'][p.g.t[0][0]]:p.id>=350?'haste pair high streets wind relays '+winds[p.g.s[0][0]].join(' '):p.id>=192?'pools flow towers channels overpass '+flows[p.g.u[0][0]].join(' '):p.id>=180?'crossrail switchback pads slow screen shield bolt foyer suppress gate':p.id>=162?'causeway bells waybells mana dodge shield health recharge':p.id>=150?'aerial gyres wind seals rings upper lower gallery ramp sprint jump flight':p.id>=138?'seed bed pellets harvest pressure upper lower canopy furnace glasshouse aim jump shield mana':p.g.U?'inlet gilded pearl tome spell starshard alloy gun weapon upper lower ramp sluice':''].join(' ').toLowerCase();
 }
 const key={
+ o:['≈','Tidal route','#64e3f1'],
+ n:['»','Relays','#ffde7b'],
  h:['1234','Pools','#80f5dd'],m:['◆','Towers','#ffa858'],l:['━','Walks','#d3bc68'],
  e:['123','Wells','#8de4ff'],p:['◆','Landmarks','#92c5c7'],w:['≈','Shallows','#58d9eb'],y:['━','Ridges','#d6ba83'],
  r:['12','Tactic pads','#ffcf88'],
@@ -299,7 +342,7 @@ function filter(reset=true){
  items=data.filter(p=>(!q||(sector?+sector[1]===p.sector:p.words.includes(q)))&&(!z||z===p.zone)&&(!k||(k==='G'?p.g.G:p.route===k)));
  items.sort((a,b)=>(order==='key'?a.name.localeCompare(b.name):order==='wave'?0:a[order]-b[order])||a.sector-b.sector);
  if(!items.some(p=>p.id===focus)||reset||(focus===pin&&items.length>1))focus=(items.find(p=>p.id!==pin)||items[0])?.id??null;
- text('#results',items.length+' / 350');
+ text('#results',items.length+' / '+data.length);
  $('#index').innerHTML=items.map(p=>'<button class="entry" data-id="'+p.id+'"><span class="num">'+fmt(p.sector)+'</span><span><b>'+p.name+'</b><small>'+p.zone+'</small></span></button>').join('');
  render();
 }
@@ -327,20 +370,40 @@ function updateLayers(){
  all('[data-layer]').forEach(b=>attr(b,'aria-pressed',!off.has(b.dataset.layer)));
  all('[data-group]').forEach(g=>g.style.display=off.has(g.dataset.group)?'none':'');
 }
+// The northern structure stands outside the playable wall. Leave a narrow
+// margin in both views during comparisons to keep their scales identical.
+function radius(){return stage.querySelector('[data-landmark]')?11850:10500}
+// Leave space for the N plate even in a square 320 px phone viewport.
+function northCenter(p){return p.g.north[0][2]*.82}
 function recenter(){mag=1;cx=cy=0;project()}
+function onNorth(p){
+ if(!p?.g.north)return false;
+ return mag===2.4&&Math.abs(cx-northCenter(p))<.1&&Math.abs(cy+radius()*(1-1/mag))<.1
+}
+function seekNorth(id=focus){
+ const p=data[id];if(!p?.g.north)return;
+ if(onNorth(p)){recenter();return}
+ mag=2.4;cx=northCenter(p);cy=-radius();project();
+ const map=$('article[data-plan="'+id+'"] .plot');
+ if(map)map.scrollIntoView({block:'nearest'});
+ text('#announce',p.name+' · '+northNames[p.g.north[0][0]]+' · north wall')
+}
 function project(){
- const s=10500/mag,lim=10500-s;
+ const edge=radius(),s=edge/mag,lim=edge-s;
  cx=Math.min(lim,Math.max(-lim,cx));cy=Math.min(lim,Math.max(-lim,cy));
  all('.chart').forEach(el=>{el.querySelector('.fine').classList.toggle('on',mag>2);attr(el,'viewBox',[cx-s,cy-s,2*s,2*s].join(' '));
    el.style.setProperty('--scale',Math.max(.32,1/Math.pow(mag,.75)));
-   el.closest('.plot').querySelector('.heading').textContent='↑ START  ·  '+(mag>2?'5':'20')+' m GRID';
+   const plot=el.closest('.plot'),site=el.querySelector('[data-landmark]');
+   plot.classList.toggle('located',!!site);
+   plot.querySelector('.heading').textContent=(site?'':'↑ NORTH  ·  ')+(mag>2?'5':'20')+' m GRID';
  });
+ for(const b of all('.northjump'))attr(b,'aria-pressed',onNorth(data[+b.closest('article').dataset.plan]));
  text('#zoom',Number(mag.toFixed(2))+'×');$('#less').disabled=mag<=1;$('#more').disabled=mag>=5;
 }
 function zoom(by,sx=0,sy=0){
- const before=10500/mag;
+ const edge=radius(),before=edge/mag;
  mag=Math.min(5,Math.max(1,mag*by));if(mag<1.001)mag=1;
- cx+=sx*(before-10500/mag);cy+=sy*(before-10500/mag);project()
+ cx+=sx*(before-edge/mag);cy+=sy*(before-edge/mag);project()
 }
 const decks=new Set();
 function swapFloor(id=focus){
@@ -382,6 +445,7 @@ function valves(p){
 }
 const point=([a,b])=>b+','+(-a);
 const sym={
+ n:'<circle r="274" fill="#352617" stroke-width="50"/><path d="M-154 96 0-47 154 96 M-154-76 0-219 154-76" stroke-width="56" fill="none"/>',
  p:'<path d="M0-209 181-104 181 104 0 209 -181 104 -181-104Z" fill="#17313b"/><path d="M-78 0H78"/>',
  Y:'<path d="M0-254 254 0 0 254 -254 0Z" fill="#122b35"/>',
  J:'<path d="M0-300 81-96 301-96 126 50 185 270 0 142 -185 270 -126 50 -301-96 -81-96Z" stroke="#201614" stroke-width="44" fill="currentColor"/>',
@@ -397,9 +461,40 @@ function marker(k,xy){
  const icon=sym[k]||'<circle r="219" fill="#122b35"/><circle r="65" fill="currentColor"/>';
  return '<g data-k="'+k+'" transform="translate('+point(xy)+')" color="'+key[k][2]+'"><title>'+key[k][1]+' · '+nearest([xy]).toFixed(1)+' m from start</title><g style="transform:scale(var(--scale))" stroke="currentColor" stroke-width="71" fill="currentColor" stroke-linejoin="round">'+icon+'</g></g>'
 }
+const northNames=['Sun observatory','Skiff gantry','Sluice tower','Rooftop garden','Train bridge','Triple chimney','Belfry','Wind chimes','Tracking dish','Winged arch','Moon dial','Glass spire'];
+const northOutlines=[
+ 'M2 15H30M16 1V26M8 7L24 23M24 7L8 23M27 15A11 11 0 1 0 5 15A11 11 0 0 0 27 15M9 29H23',
+ 'M3 29V8L16 4L29 8V29M9 7V18M23 7V18M6 18H26L22 23H11ZM16 18V2H22',
+ 'M3 29V9L6 3L9 9V29M23 29V9L26 3L29 9V29M9 11H23M9 27H23M16 16V23M12 19.5H20M20 19.5A4 4 0 1 0 12 19.5A4 4 0 0 0 20 19.5',
+ 'M2 12L16 4L30 12M5 10V28H27V10M16 28V19M16 24Q9 24 9 16Q16 16 16 24M16 20Q16 12 24 12Q24 20 16 20',
+ 'M2 18H30M6 18V29M26 18V29M6 27L14 18M26 27L18 18M3 15V7H14L19 15ZM22 15V7H29V15ZM7 10H11',
+ 'M2 29H30M5 29V12H10V29M14 29V4H19V29M23 29V12H28V29M3 12H12M12 4H21M21 12H30M3 20H29',
+ 'M3 10L16 3L29 10ZM6 11V28M26 11V28M12 15Q16 9 20 15L22 22H10ZM15 25H17',
+ 'M4 27V13M10 24V8M16 29V3M22 24V8M28 27V13M3 13H6M8 8H12M14 3H18M20 8H24M26 13H29M3 29H29',
+ 'M4 6A12 12 0 0 0 28 6ZM16 6V2M16 18V25M8 29L16 24L24 29ZM8 10H24',
+ 'M3 28V14L16 6L29 14V28M8 28V19A8 8 0 0 1 24 19V28M4 28H11M21 28H28M4 5L12 9M28 5L20 9',
+ 'M22 4A12 12 0 1 0 26 22M10 17A8 8 0 1 0 26 17A8 8 0 1 0 10 17M18 17L23 8M18 17L12 22',
+ 'M16 2L24 11L16 21L8 11ZM16 2V21M8 11H24M4 10L7 28H25L28 10M9 24H23'
+];
+function profile(kind){
+ return '<path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="'+northOutlines[kind]+'"/>'
+}
+function northBadge(p){
+ if(!p.g.north)return '';
+ const [kind,,y]=p.g.north[0],side=y<0?'west':'east';
+ const label='Locate '+northNames[kind]+', '+Math.abs(y/100).toFixed(1)+' metres '+side+' of the north gate';
+ return '<button class="northjump" aria-pressed="false" title="'+label+' · G or View" aria-label="'+label+'"><svg aria-hidden="true" viewBox="0 0 32 32">'+profile(kind)+'</svg><span><strong>'+northNames[kind]+'</strong><small>North wall · G / View</small></span></button>'
+}
+function crowns(p){
+ if(!p.g.north)return '';
+ const [kind,x,y]=p.g.north[0];
+ const points=[[0,-11174],[11174,0],[0,11174],[-11174,0]];
+ const gates=points.map(([a,b],i)=>'<text data-gate="'+'NESW'[i]+'" x="'+a+'" y="'+b+'" text-anchor="middle" dominant-baseline="central" style="font-size:940px;font-weight:800" fill="'+(i?'#bcd4e6':'#ffcd7c')+'">'+'NESW'[i]+'</text>').join('');
+ return '<g data-compass="">'+gates+'<g data-landmark="'+kind+'" color="#ffd48a" transform="translate('+y+' '+(-x)+')"><title>North wall · '+northNames[kind]+'</title><circle r="575" stroke="#ceab6d" fill="#2c2930" stroke-width="47"/><g transform="translate(-445 -445) scale(27.8125)">'+profile(kind)+'</g></g></g>'
+}
 function chart(p){
  const id=p.id,g=p.g;
- let out='<svg class="chart" tabindex="0" role="img" aria-label="'+p.name+', plan facing forward" viewBox="-10500 -10500 21000 21000"><defs><pattern id="grid'+id+'" width="2000" height="2000" patternUnits="userSpaceOnUse"><path d="M0 2000V0H2000" fill="none" stroke="#416179" stroke-width="26"/></pattern><pattern id="fine'+id+'" width="500" height="500" patternUnits="userSpaceOnUse"><path d="M0 500V0H500" fill="none" stroke="#29495e" stroke-width="12"/></pattern></defs>';
+ let out='<svg class="chart" tabindex="0" role="img" aria-label="'+p.name+', plan facing north" viewBox="-10500 -10500 21000 21000"><defs><pattern id="grid'+id+'" width="2000" height="2000" patternUnits="userSpaceOnUse"><path d="M0 2000V0H2000" fill="none" stroke="#416179" stroke-width="26"/></pattern><pattern id="fine'+id+'" width="500" height="500" patternUnits="userSpaceOnUse"><path d="M0 500V0H500" fill="none" stroke="#29495e" stroke-width="12"/></pattern></defs>';
  out+='<rect class="fine" x="-10500" y="-10500" width="21000" height="21000" fill="url(#fine'+id+')"/><rect x="-10500" y="-10500" width="21000" height="21000" fill="url(#grid'+id+')"/>';
  for(const t of [2,3,1,0]){
   let d='';
@@ -409,10 +504,11 @@ function chart(p){
  if(g.U)out+=plate(p);
  if(g.J)out+='<g data-group="D">'+g.D.map(xy=>marker('D',xy)).join('')+'</g>';
  out+='<g data-group="R">';
- for(const k of 'ULWIA')for(const [x,y,a,b,width] of (g[k]||[])){
+ for(const k of 'ULWIAo')for(const [x,y,a,b,width] of (g[k]||[])){
    const d='M'+point([x,y])+'L'+point([a,b]),ink=key[k][2];
    const deg=Math.atan2(x-a,b-y)*180/Math.PI;
    out+='<path data-k="'+k+'" d="'+d+'" stroke="'+ink+'" stroke-width="'+(width||350)+'" opacity=".38"/><path d="'+d+'" stroke="'+ink+'" stroke-width="66" stroke-dasharray="144 108"/>';
+   if(k==='o'&&g.q[0][0]!==3)continue;
    if(k==='A'||k==='I')out+='<g transform="translate('+point([x,y])+') rotate('+deg+')" stroke="'+ink+'" stroke-width="35"><path d="M0 '+width/2+'h'+Math.hypot(x-a,y-b)+'M0 '+(-width/2)+'h'+Math.hypot(x-a,y-b)+'"/></g>';
    else out+='<path transform="translate('+point([a,b])+') rotate('+deg+')" d="M0 0 -380 -178V178Z" fill="'+ink+'"/>';
  }
@@ -429,7 +525,7 @@ function chart(p){
  }
  if(g.V)out+='<polygon data-k="V" points="'+g.V.map(point).join(' ')+'" fill="none" stroke="#80deff" stroke-width="70" stroke-dasharray="205 155"/>';
  if(g.J)out+='<path d="M'+point(g.J[0])+'L'+point(g.J[1])+'" stroke="#ffcf78" stroke-dasharray="115 95" stroke-width="50"/>';
- for(const k of 'MOPHTBFKJY')for(const xy of g[k]||[])out+=marker(k,xy);
+ for(const k of 'MOPHTBFKJYn')for(const xy of g[k]||[])out+=marker(k,xy);
  out+='<g class="moving"></g></g>';
  for(const k of 'GDSCQ'){
    if(k==='D'&&g.J)continue;
@@ -472,7 +568,7 @@ function chart(p){
    });
    out+='</g>'
  }
- return out+'<path class="start" d="M0 -342L274 230 0 142 -274 230Z" stroke="#071521" stroke-width="68" fill="white" stroke-linejoin="round" style="transform:scale(var(--scale))"/></svg>'
+ return out+crowns(p)+'<path class="start" d="M0 -342L274 230 0 142 -274 230Z" stroke="#071521" stroke-width="68" fill="white" stroke-linejoin="round" style="transform:scale(var(--scale))"/></svg>'
 }
 function wells(p){
  const gifts=['4 s off Nova','4 s off Heal','9% health','a ready dodge','5 s off your hero timer','5 s off your pet timer'];
@@ -506,17 +602,22 @@ function selector(p){
 function sluice(){
  return '<b>Two valves, one reward</b><p>Start at <em>I · Inlet</em> downstairs. To turn a wheel, stand still and hold aim for 1.1 s.</p><p><strong>G · Lower</strong> gives your gun 180–450 XP and 12 alloy.</p><p><strong>P · Upper</strong> grants a legendary tome, +4 rank and 80–200 XP for your left spell.</p>';
 }
+function windTip(p){
+ const [type,reward]=winds[p.g.s[0][0]];
+ const sea=p.g.q?'<p>'+coasts[p.g.q[0][0]]+'</p>':'';
+ return '<b>'+type+' · Pair two wind relays</b>'+sea+'<p>Run through a ring for 2.4 s of haste. Reach a gold ring within 14 s to '+reward+'.</p><p>Leave and return after 8 s to reuse a ring.</p>';
+}
 function card(p,fixed){
  const g=p.g,k=p.route,period=k==='FLOW'?45:k==='WELLS'?14:k==='PADS'?6:k==='BELLS'?9:k==='J'?4.8:k==='A'?32:k==='I'?22:k==='V'?g.E[0][0]:0;
  const head=(fixed?'PINNED':'SECTOR')+' '+fmt(p.sector)+' &nbsp;/&nbsp; '+routes[k];
  const familyName=family(p.id),sub=(familyName?familyName+' · ':'')+p.zone;
- const legend=[...'hmlepwyrjUXYJKAIVLWFPTBHOM'].filter(t=>g[t]).map(t=>'<span class="item">'+(t==='w'&&g.t[0][0]===0?'<i aria-hidden="true" style="color:#f6814c">≈</i>Lava grates':glyph(t))+'</span>').join('');
+ const legend=[...'onhmlepwyrjUXYJKAIVLWFPTBHOM'].filter(t=>g[t]).map(t=>'<span class="item">'+(t==='w'&&g.t[0][0]===0?'<i aria-hidden="true" style="color:#f6814c">≈</i>Lava grates':glyph(t))+'</span>').join('');
  let clock='';
  if(period){
   if(clocks[p.id]===undefined)clocks[p.id]=k==='FLOW'||k==='WELLS'||k==='BELLS'||k==='PADS'?0:k==='J'?0.1:k==='A'?6:k==='I'?13:5;
   clock='<div class="clock"><span class="phase"></span><output></output><input type="range" min="0" max="'+(period-.1).toFixed(1)+'" step=".1" value="'+clocks[p.id]+'" aria-label="'+p.name+' cycle in seconds"><button class="play">Play</button>'+(k==='A'||k==='J'||k==='BELLS'||k==='PADS'?'<button class="reverse" aria-pressed="'+!!reversed[p.id]+'" title="Switch direction">'+(k==='PADS'?'Other pad':k==='BELLS'?'Swap order':k==='J'?'Other side':'Reversed')+'</button>':'<span class="note">Loop '+period+' s</span>')+'</div>'
  }
- return '<article class="card" data-top="'+decks.has(p.id)+'" data-plan="'+p.id+'"><div class="plot">'+chart(p)+'<span class="heading"></span></div><div class="detail"><div><span class="eyebrow">'+head+'</span><h2>'+p.name+'</h2><p class="region">'+sub+'</p>'+selector(p)+'</div><div class="metrics"><span><b>'+p.near.toFixed(1)+' m</b><small>Nearest cache</small></span><span><b>'+(isFinite(p.scan)?p.scan.toFixed(1)+' m':'From S3')+'</b><small>Nearest scan</small></span></div><div class="tip">'+(k==='FLOW'?flowTip(p):k==='U'?sluice():k==='WELLS'?wells(p):k==='J'?reward(p):'<b>'+tips[k][0]+'</b><p>'+tips[k][1]+'</p>')+'</div>'+clock+'<div class="key">'+legend+'</div><div class="note">▲ Start faces up &nbsp; · &nbsp; 20 m main grid<br>Pale walls &nbsp; · &nbsp; Shaded rooms</div></div></article>'
+ return '<article class="card" data-top="'+decks.has(p.id)+'" data-plan="'+p.id+'"><div class="plot">'+chart(p)+'<span class="heading"></span></div><div class="detail"><div><span class="eyebrow">'+head+'</span><h2>'+p.name+'</h2><p class="region">'+sub+'</p>'+selector(p)+'</div>'+northBadge(p)+'<div class="metrics"><span><b>'+p.near.toFixed(1)+' m</b><small>Nearest cache</small></span><span><b>'+(isFinite(p.scan)?p.scan.toFixed(1)+' m':'From S3')+'</b><small>Nearest scan</small></span></div><div class="tip">'+(k==='PAIR'?windTip(p):k==='FLOW'?flowTip(p):k==='U'?sluice():k==='WELLS'?wells(p):k==='J'?reward(p):'<b>'+tips[k][0]+'</b><p>'+tips[k][1]+'</p>')+'</div>'+clock+'<div class="key">'+legend+'</div><div class="note">▲ Start faces north &nbsp; · &nbsp; 20 m main grid<br>Pale walls &nbsp; · &nbsp; Shaded rooms</div></div></article>'
 }
 function render(){
  const none=focus===null,dual=pin!==null&&pin!==focus&&!none;
@@ -529,6 +630,7 @@ function render(){
  for(const b of all('.entry')){attr(b,'aria-current',+b.dataset.id===focus);b.tabIndex=+b.dataset.id===focus?0:-1;b.classList.toggle('pinned',+b.dataset.id===pin)};
  keepSelectedInView();
  for(const b of all('.decks'))b.onclick=()=>swapFloor(+b.closest('article').dataset.plan);
+ for(const b of all('.northjump'))b.onclick=()=>seekNorth(+b.closest('article').dataset.plan);
  for(const c of all('.clock')){const toggle=c.querySelector('.reverse');if(toggle)toggle.onclick=()=>flip(c)}
  setupClocks();
  for(const svg of all('.chart'))bindPan(svg);
@@ -665,7 +767,7 @@ function bindPan(svg){
  svg.onlostpointercapture=()=>held=null;
  svg.onpointermove=e=>{
   if(!held||e.pointerId!==held[2]||!svg.hasPointerCapture(e.pointerId))return;
-  const mul=21000/mag/Math.min(svg.clientWidth,svg.clientHeight);
+  const mul=2*radius()/mag/Math.min(svg.clientWidth,svg.clientHeight);
   cx+=(held[0]-e.clientX)*mul;cy+=(held[1]-e.clientY)*mul;
   held=[e.clientX,e.clientY,e.pointerId];project()
  };
@@ -677,7 +779,7 @@ function bindPan(svg){
   e.preventDefault();zoom(e.deltaY<0?1.25:.8,x,y)
  },{passive:false})
 }
-function pan(dx,dy){cx+=dx*21000/mag;cy+=dy*21000/mag;project()}
+function pan(dx,dy){cx+=dx*2*radius()/mag;cy+=dy*2*radius()/mag;project()}
 function back(){if(guide.open)guide.close();else if(mag>1)recenter();else if(pin!==null)compare();else clearFilters()}
 function help(){if(guide.open)guide.close();else guide.showModal()}
 $('#help').onclick=$('#close').onclick=help;
@@ -698,7 +800,8 @@ document.addEventListener('keydown',e=>{
  const actions={arrowleft:()=>browse(-1),arrowright:()=>browse(1),arrowup:()=>browse(-1),arrowdown:()=>browse(1),
  n:()=>swapFloor(),v:()=>flip($('article:last-child .clock')),c:compare,escape:back,'+':()=>zoom(1.25),'=':()=>zoom(1.25),'-':()=>zoom(.8),'0':recenter,'/':()=>$('#q').focus(),
  w:()=>pan(0,-.12),s:()=>pan(0,.12),a:()=>pan(-.12,0),d:()=>pan(.12,0),'[':()=>stepClock(-.5),']':()=>stepClock(.5),'?':help};
- if(actions[k]){e.preventDefault();if(!e.repeat||!['n','c','escape'].includes(k))actions[k]()}
+ actions.g=()=>seekNorth();
+ if(actions[k]){e.preventDefault();if(!e.repeat||!['n','c','escape','g'].includes(k))actions[k]()}
  if(/^[1-6]$/.test(k)&&!e.repeat)layer(sets[k-1]);
 });
 function route(d){
@@ -709,13 +812,14 @@ function cycle(){
  preset=(preset+1)%4;off=new Set(['','SDG','CSQG','CQSGD'][preset].split(''));updateLayers()
 }
 const padMap={0:compare,1:back,2:cycle,3:clearFilters,4:()=>stepClock(-.5),5:()=>stepClock(.5),6:()=>zoom(.8),7:()=>zoom(1.25),9:help,10:()=>data[focus]?.g.U?swapFloor():flip($('article:last-child .clock')),11:recenter,12:()=>route(-1),13:()=>route(1),14:()=>browse(-1),15:()=>browse(1)};
+padMap[8]=()=>seekNorth();
 let last=0,device=null,repeat={},arm=false;
 function pad(time,dt){
  const gp=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.connected&&g.mapping==='standard');
  if(!gp){if(device!==null){device=null;$('#keys').innerHTML=keyboard}return}
  if(device!==gp.index){
   device=gp.index;arm=false;repeat={};
-  text('#keys','D-pad browse / routes · A compare · B back · X layers · LT/RT zoom · RS pan · Menu help')
+  text('#keys','D-pad browse / routes · A compare · B back · X layers · LT/RT zoom · RS pan · View north · Menu help')
  }
  const down=Object.keys(padMap).filter(i=>gp.buttons[i]?.pressed);
  const x=gp.axes[2]||0,y=gp.axes[3]||0,len=Math.hypot(x,y);
@@ -749,4 +853,4 @@ filter(false);requestAnimationFrame(frame);
 '''
     output.parent.mkdir(exist_ok=True,parents=True)
     output.write_bytes(template.replace('@@DATA@@',data()).encode())
-    print('Atlas 350 · wrote',output)
+    print('Atlas 450 · wrote',output)

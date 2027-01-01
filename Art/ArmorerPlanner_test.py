@@ -93,7 +93,7 @@ with tempfile.TemporaryDirectory(prefix='armor-qa-',dir=args.views or ROOT/'Save
        const slots=packedList.slice(0,-1).split(',').map(s=>{
         if(s==='0')return null;
         const [p,tier,lv]=s.split(':').map(Number);
-        records++;return piece((p&255)-1+((p>>18)&1)*128,tier,lv,(p>>12)&63,(p>>8)&15);
+        records++;return piece((p&255)-1+((p>>18)&3)*128,tier,lv,(p>>12)&63,(p>>8)&15);
        });
        const bag={hero:count%D.heroes.length,slots},code=encode(bag);
        if(!decode(code)||encode(decode(code))!==code)throw Error('Round trip '+count);
@@ -113,7 +113,7 @@ with tempfile.TemporaryDirectory(prefix='armor-qa-',dir=args.views or ROOT/'Save
       const list=[bad([[14,piece(112)],[16,piece(112)]]),bad([[3,piece(0)]]),
                   bad([[6,piece(48,6)]]),bad([[0,piece(1,0,12)]]),bad([[0,piece(0,1,0,1)]]),
                   bad([[0,piece(0,2,11,63)]]),bad([[0,piece(0,0,0,0,9)]]),
-                  bad([],48),plan+'-x','',plan.replace('AP1','AP3'),plan.replace('-0-','-00-'),'<script>alert(1)</script>'];
+                  bad([],60),plan+'-x','',plan.replace('AP1','AP3'),plan.replace('-0-','-00-'),'<script>alert(1)</script>'];
       return list.filter(v=>decode(v)!==null)
     }""")
     assert not invalid,invalid
@@ -213,17 +213,42 @@ with tempfile.TemporaryDirectory(prefix='armor-qa-',dir=args.views or ROOT/'Save
       draft=copy(current);render();
       return {models:drawn.size,heroes:heroes.size,frames,peak,low}
     }""")
-    assert model_stats['models']==256 and model_stats['heroes']==48 and model_stats['low']>30000
+    assert model_stats['models']==320 and model_stats['heroes']==60 and model_stats['low']>30000
     print('PASS full native fitting library',model_stats)
-    for plan in ('guard','caster','rifle','blank','starter'):
+    for plan in ('guard','caster','rifle','surf','rescue','blank','starter'):
         select('examples',plan)
         assert js('decode(encode(draft))!==null')
         if plan not in ('blank','starter'):
             assert js('benefits(draft.slots).bonus.filter(x=>x===2).length>=2')
+        if plan in ('surf','rescue'):
+            assert js('draft.slots.filter(Boolean).every(p=>p.id>=256)&&find(319)>=0')
+            assert js('cape(draft.slots[12].id)')==(8 if plan=='surf' else 11)
+            assert js("""()=>{
+              const copyBag=copy(draft);
+              copyBag.hero=59;
+              copyBag.mantle=5;
+              copyBag.move=4;
+              const copyCode=encode(copyBag);
+              if(!decode(copyCode)||encode(decode(copyCode))!==copyCode)return false;
+              copyBag.slots[14]=piece(119,5,11,15,8);
+              if(!decode(encode(copyBag)))return false;
+              copyBag.slots[14]=piece(319);
+              return decode(encode(copyBag))===null;
+            }""")
+            if plan=='rescue':
+                select('hero',59)
+                select('where',23)
+                select('item',319)
+                assert js('find(319)===23&&which().tree===11&&!draft.slots[20]')
+                shot('Squall',1390,980,'.studio')
+                select('where',12)
+                click('match18')
+                assert js('which().id===306&&cape(which().id)===10')
+                shot('Foamlark',1390,980,'.scene')
     click('match6')
     assert js('which().id%8===6')
     click('discard')
-    print('PASS presets and set-matching actions')
+    print('PASS seven presets, third-page capes, 40th ring, AP1/AP2 and set matching')
     # Analog and digital hot-plug edges are sampled in a deterministic
     # controller shim. Held buttons must not alter the kit on connect.
     page.evaluate("scrollTo(0,0);document.activeElement.blur()")
@@ -333,7 +358,7 @@ with tempfile.TemporaryDirectory(prefix='armor-qa-',dir=args.views or ROOT/'Save
     result=js("""async()=>{
       const original=encode(current), extended=original.replace('AP1','AP2');
       const previous=copy(draft),seen=new Set(), stats=JSON.stringify(benefits(draft.slots));
-      if(D.mantles.length!==6||D.meshes.length!==450)throw Error('catalog count');
+      if(D.mantles.length!==6||D.meshes.length!==538)throw Error('catalog count');
       const invalid=['0-0','6-1','1-6','0-01','5-0-0','5','-1-0'];
       if(invalid.some(q=>decode(extended+'-'+q)))throw Error('Invalid AP2 read');
       let combos=0;

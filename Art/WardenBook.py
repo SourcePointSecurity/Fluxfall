@@ -12,29 +12,29 @@ def strings(text):
 def native(file):
     return (SRC/file).read_text(encoding='utf-8-sig')
 def keyshot(n):
-    data=(ROOT/'Content'/'Reels'/f'warden{n:02}.ffr').read_bytes()
-    sizes=struct.unpack_from('<48I',data,20)
-    frame=struct.unpack_from('<I',data,len(data)-4)[0]+1
-    start=212+sum(sizes[:frame])
-    image=data[start:start+sizes[frame]]
-    assert image[:2]==b'\xff\xd8' and image[-2:]==b'\xff\xd9'
+    image=Films.keyframe(ROOT,n)
     return 'data:image/jpeg;base64,'+base64.b64encode(image).decode('ascii')
 def data(draft):
     doc=json.loads((ROOT/'Rounds'/'WardenStudy.json').read_text('ascii'))
-    roster=list(map(int,re.search(r'Original\[18\]=\{([0-9,]+)\}',native('HighcourtRules.h')).group(1).split(',')))
+    rules=native('HighcourtRules.h')
+    reply=rules.split('namespace Reply',1)[1].split('}',1)[0]
+    limits={name.lower():float(value) for name,value in re.findall(r'(\w+)\s*=\s*([\d.]+)f?(?=[,;\s])',reply)}
+    if doc.get('reply')!=limits or not {'away','side','forward','back','beyond','turn','home','late','hold'}<=limits.keys():
+        raise ValueError('Refresh counter thresholds with Rounds/WardenStudy.cmd --update')
+    roster=list(map(int,re.search(r'Original\[18\]=\{([0-9,]+)\}',rules).group(1).split(',')))
     names=strings(native('Campaign.h').split('TCHAR* Name(int32 Type)',1)[1].split('};')[0])
     ss=native('WardenBoard.cpp')
     lessons=strings(ss.split('static const TCHAR* Lesson(',1)[1].split('};')[0])
     risks=strings(ss.split('static const TCHAR* Risk(',1)[1].split('};')[0])
     labels=strings(native('Highcourt.cpp').split('TCHAR* Call(EStrike Strike)',1)[1].split('};')[0])
     demo=Films.illustrated()
-    assert len(lessons)==len(roster)==18 and len(names)>=36 and len(risks)==6 and len(labels)==13 and len(demo)==36
-    assert len(doc['shapes'])==78 and len(doc['forms'])==36 and sum(x['landed'] for x in doc['shapes'])==117684
+    assert len(lessons)==len(roster)==18 and len(names)>=36 and len(risks)==6 and len(labels)==19 and len(demo)==54
+    assert len(doc['shapes'])==114 and len(doc['forms'])==54 and sum(x['landed'] for x in doc['shapes'])==169854
     elements=['Cinder','Arc','Brine','Sun','Void','Rime']
     fam=[]
     for i,host in enumerate(roster):
         faces=[f['id'] for f in doc['forms'] if f['host']==host]
-        assert len(faces)==2
+        assert len(faces)==3 and faces[-1]==36+i
         fam.append(dict(name=names[host].title(),tip=lessons[i],host=host,faces=[-1]+faces))
         for j in faces:
             x=doc['forms'][j]
@@ -42,9 +42,10 @@ def data(draft):
             for p,phase in enumerate(x['phase']):
                 assert len(phase['turns'])==6 and {turn//6 for turn in phase['turns']}==set(x['moves'])
                 assert all(k//2%3==p for k in phase['turns'])
+                assert len(phase.get('motion',[]))==(6 if j>=36 else 0)
     if draft:
         films=[]
-        for n in range(54):
+        for n in range(Films.CLIPS):
             path=Films.MEDIA/f'warden{n:02}.mp4'
             if not path.exists():films.append(None);continue
             _,source,cue=Films.capture(ROOT,n)
@@ -54,11 +55,11 @@ def data(draft):
             films.append([path.name,Films.info(path),int(row['id']),row['name']] if path.is_file() else None)
     else:
         films=Films.index()
-        assert len(films)==90 and all(films)
+        assert len(films)==Films.TOTAL and all(films)
     stills=[keyshot(n*3) if films[n*3] else None for n in range(18)]
     return dict(doc,families=fam,elements=elements,risks=risks,labels=labels),films,stills
 def build(draft=False,check=False):
-    dest=ROOT/'Saved'/'Release13'/'WardensTest'/'Wardens.html' if draft else WEB/'Wardens.html'
+    dest=ROOT/'Saved'/'Release14'/'WardensTest'/'Wardens.html' if draft else WEB/'Wardens.html'
     doc,media,pictures=data(draft)
     body=(HERE/'WardenBook.html.in').read_text(encoding='utf-8-sig')
     js=(HERE/'WardenBoard.js').read_text(encoding='utf-8-sig')

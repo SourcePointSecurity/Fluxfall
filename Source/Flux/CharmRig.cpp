@@ -1,5 +1,6 @@
 #include "CharmRig.h"
 #include "ChasingFinish.h"
+#include "ArsenalBook.h"
 #include "Field.h"
 #include "OutputRules.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -13,7 +14,7 @@ struct FSeat {double X,Y,Z,Reach;};
 static constexpr FSeat Seats[]={
 #include "TrinketSeats.inl"
 };
-static_assert(UE_ARRAY_COUNT(Seats)==134);
+static_assert(UE_ARRAY_COUNT(Seats)==Arsenal::ModelCount);
 static constexpr uint32 Hues[]={0xff993c,0x8bf4ff,0xf36e4d,0x62e3a4,0xff5953,0x84b6ff,0xffda74,0xffb960};
 static FLinearColor Signal(int32 Item)
 {
@@ -81,7 +82,12 @@ bool FCharmRig::Bind(AField& F,int32 Item,UProceduralMeshComponent* Studio)
   }
   auto* M=Mesh[I].Get();
   if(!M){
-   M=NewObject<UProceduralMeshComponent>(&F,NAME_None,RF_Transient);
+   // A world-space rifle travels with the third-person body. Its charm
+   // must share that lifetime and become hidden along with its parent.
+   auto* Owner=Parent->GetOwner();
+   if(!Owner)return false;
+   M=NewObject<UProceduralMeshComponent>(Owner,NAME_None,RF_Transient);
+   if(Owner!=&F)M->ComponentTags.Add(FName(TEXT("FluxFieldKit")));
    M->SetupAttachment(Parent);
    M->SetCanEverAffectNavigation(false);
    M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -114,9 +120,10 @@ void FCharmRig::Tick(AField& F,float Dt,int32 Model,int32 Item,UProceduralMeshCo
  const auto& Base=Seats[Model];
  const float Step=FMath::Clamp(Dt,0.f,.075f);
  const auto Gun=(Studio?Studio:F.Weapon.Get())->GetComponentTransform();
- const float Kick=Studio?0.f:FMath::Clamp(F.Kick,0.f,1.f);
+ const bool Inspecting=Studio&&Studio->GetOwner()==&F;
+ const float Kick=Inspecting?0.f:FMath::Clamp(F.Kick,0.f,1.f);
  const double Heading=Gun.Rotator().Yaw;
- const bool Motion=Studio||F.Tune[6]>.01f;
+ const bool Motion=Inspecting||F.Tune[6]>.01f;
  if(!Primed||Family!=Model){
   Primed=true;Family=Model;Facing=Heading;LastKick=Kick;
   Angle=Speed=Light=Wheel=Time=0;
@@ -126,13 +133,13 @@ void FCharmRig::Tick(AField& F,float Dt,int32 Model,int32 Item,UProceduralMeshCo
  Time=FMath::Fmod(Time+Step,20.f*PI);
  const float Report=FMath::Max(0.f,Kick-LastKick);
  LastKick=Kick;
- const float Aim=Studio?0.f:FMath::Clamp(F.Aim,0.f,1.f);
+ const float Aim=Inspecting?0.f:FMath::Clamp(F.Aim,0.f,1.f);
  Light=FMath::FInterpTo(Light,Powered?1.f:0.f,Step,9.f);
  // A damped hinge, integrated at capped substeps. Hard stops keep the
  // gravity-driven swing within the lower side of the sight at every pitch.
  const float Turn=float(FMath::FindDeltaAngleDegrees(Facing,Heading));
  Facing=Heading;
- const float G=Studio?0.f:float(Gun.InverseTransformVectorNoScale(FVector::UpVector).Y);
+ const float G=Inspecting?0.f:float(Gun.InverseTransformVectorNoScale(FVector::UpVector).Y);
  const float Limit=16.f-10.f*Aim;
  const float Goal=FMath::Clamp(15.f*G+FMath::Sin(Time*3.1f)*(1.1f+Light),-Limit,Limit);
  Speed+=Motion?FMath::Clamp(Report*148.f-Turn*1.58f,-139.f,139.f):0.f;
@@ -158,7 +165,7 @@ void FCharmRig::Tick(AField& F,float Dt,int32 Model,int32 Item,UProceduralMeshCo
  case 4:One.Yaw=Wheel;Two.Yaw=-Wheel*2.f;break;
  case 5:One.Pitch=39.-75.*Light-(Motion?78.*Kick:0.)+B;Two.Pitch=Wheel;break;
  case 6:One.Yaw=-Wheel*2.f;Two.Yaw=Wheel;break;
- case 7:One.Pitch=Studio?Wheel:(Motion?Heading:0.);Two.Pitch=-B;break;
+ case 7:One.Pitch=Inspecting?Wheel:(Motion?Heading:0.);Two.Pitch=-B;break;
  case 8:One.Pitch=Angle*.54f;Two.Pitch=-A*1.35f+B;break;
  default:break;
  }

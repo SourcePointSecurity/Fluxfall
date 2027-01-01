@@ -16,10 +16,12 @@ enum class EPattern
 using P=EPattern;
 constexpr P First[]={P::Fan,P::Heal,P::Burst,P::Cone,P::Step,P::Pair,P::Stop,P::Burst,P::Burst,P::Burst,P::Focus,
  P::Burst,P::Burst,P::Stop,P::Slice,P::Gate,P::Slice,P::Lob,P::Line,P::Cone,P::Pair,P::Burst,
- P::Cross,P::Burst,P::Burst,P::Links,P::Pull,P::Push,P::Fan,P::Needle,P::Burst,P::Push,P::Links,P::Cross,P::Fan,P::Links,P::Needle,P::Burst,P::Push,P::Fan,P::Burst,P::Line,P::Cross,P::Line,P::Pull,P::Fan,P::Needle,P::Burst};
+ P::Cross,P::Burst,P::Burst,P::Links,P::Pull,P::Push,P::Fan,P::Needle,P::Burst,P::Push,P::Links,P::Cross,P::Fan,P::Links,P::Needle,P::Burst,P::Push,P::Fan,P::Burst,P::Line,P::Cross,P::Line,P::Pull,P::Fan,P::Needle,P::Burst,
+ P::Fan,P::Push,P::Links,P::Cross,P::Pull,P::Burst,P::Burst,P::Push,P::Links,P::Pull,P::Burst,P::Cross};
 constexpr P Second[]={P::Needle,P::Plant,P::Pin,P::Burn,P::Decoy,P::Cross,P::Return,P::Pull,P::Glide,P::Wire,P::Links,
  P::Needle,P::Guard,P::Pull,P::Stop,P::Gate,P::Disc,P::Burst,P::Decoy,P::Notes,P::Links,P::Push,
- P::Fan,P::Line,P::Fan,P::Needle,P::Line,P::Cross,P::Burst,P::Cross,P::Pull,P::Line,P::Needle,P::Burst,P::Burst,P::Needle,P::Line,P::Cross,P::Pull,P::Links,P::Line,P::Pull,P::Push,P::Needle,P::Push,P::Cross,P::Links,P::Burst};
+ P::Fan,P::Line,P::Fan,P::Needle,P::Line,P::Cross,P::Burst,P::Cross,P::Pull,P::Line,P::Needle,P::Burst,P::Burst,P::Needle,P::Line,P::Cross,P::Pull,P::Links,P::Line,P::Pull,P::Push,P::Needle,P::Push,P::Cross,P::Links,P::Burst,
+ P::Line,P::Burst,P::Burst,P::Needle,P::Push,P::Links,P::Fan,P::Burst,P::Needle,P::Line,P::Pull,P::Pull};
 static_assert(UE_ARRAY_COUNT(First)==SlipPaths::Heroes&&UE_ARRAY_COUNT(Second)==SlipPaths::Heroes);
 
 struct FStrokes

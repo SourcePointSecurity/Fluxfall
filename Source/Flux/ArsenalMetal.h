@@ -8,20 +8,26 @@
 namespace ArsenalMetal
 {
 // Local projected UVs remain fixed on the moving springs and scales.
-// The last three dies are reserved for the twelve hand weapon families.
+// Ropewalk and Icehouse share the knot and flint dies with the edge workshops.
+inline constexpr const TCHAR* const Keys[]={
+    TEXT("Bell"),TEXT("Ivy"),TEXT("Coal"),TEXT("Nacre"),TEXT("Astral"),
+    TEXT("Knot"),TEXT("Flint"),TEXT("Wing")
+};
+inline constexpr int32 DieCount=UE_ARRAY_COUNT(Keys);
+inline FString DiePath(int32 Index)
+{
+    return Index>=0&&Index<DieCount?
+        FString::Printf(TEXT("/Game/Finish/T_Atelier_%s.T_Atelier_%s"),Keys[Index],Keys[Index]):FString();
+}
 inline UTexture2D* Die(int32 Index)
 {
-    static const TCHAR* const Keys[]={
-        TEXT("Bell"),TEXT("Ivy"),TEXT("Coal"),TEXT("Nacre"),TEXT("Astral"),
-        TEXT("Knot"),TEXT("Flint"),TEXT("Wing")
-    };
-    constexpr int32 Size=UE_ARRAY_COUNT(Keys);
+    constexpr int32 Size=DieCount;
     static TWeakObjectPtr<UTexture2D> Cached[Size];
     static bool Missing[Size]{};
     static const bool Classic=FParse::Param(FCommandLine::Get(),TEXT("ClassicAtelier"));
     if(Index<0||Index>=Size||Missing[Index]||Classic)return nullptr;
     if(!Cached[Index].IsValid()){
-        const FString Path=FString::Printf(TEXT("/Game/Finish/T_Atelier_%s.T_Atelier_%s"),Keys[Index],Keys[Index]);
+        const FString Path=DiePath(Index);
         auto* Texture=LoadObject<UTexture2D>(nullptr,*Path,nullptr,LOAD_Quiet|LOAD_NoWarn);
 #if WITH_EDITOR
         if(Texture)Texture->BlockOnAnyAsyncBuild();

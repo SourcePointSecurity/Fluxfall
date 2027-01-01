@@ -1,5 +1,6 @@
 #include "SkystepCorridors.h"
 #include "Skystep.h"
+#include "RelayTransit.h"
 #include "Field.h"
 #include "Crossrail.h"
 #include "Longreach.h"
@@ -8,6 +9,7 @@
 #include "Undertow.h"
 #include "Whitecap.h"
 #include "Wildcoast.h"
+#include "Breakshore.h"
 
 namespace Skystep
 {
@@ -95,6 +97,29 @@ bool KeepsLanes(AField& F,const FFlight& R)
     };
 #endif
 
+    // The stops and their shelter rings do not have physical floor blockers.
+    // Reserve both approaches in the same grid as the jump pads. A generic
+    // connectivity test alone would allow a detour around a blocked platform.
+    if(FluxTraffic(World))for(int Stop=0;Stop<2;++Stop){
+        const FVector Center=RelayTransit::FLine::Station(Stop);
+        constexpr double Margin=RelayTransit::Radius+65.;
+        const FVector Along(976.,0.,0.),AcrossStop(0.,936.,0.);
+        if(!Free(Center-Along,Center+Along,Margin)||!Free(Center-AcrossStop,Center+AcrossStop,Margin))
+            return false;
+    }
+
+    if(const auto* Shore=Breakshore::Find(World)){
+        const int Water=Breakshore::Coast(Shore->Sites.District);
+        for(const auto& Lane:Shore->Sites.Channels){
+            // The authored banks undulate by at most 102 cm. Include the
+            // outside bend as well as the center of the fast current.
+            const double Width=Breakshore::Bank(Water,Breakshore::Reach,0)+102.;
+            if(!Free(Lane.At(-Breakshore::Reach,0.),Lane.At(Breakshore::Reach,0.),Width))return false;
+#if !UE_BUILD_SHIPPING
+            if(InspectGrid&&!Probe(Lane,-940.,940.,40.,188.))return false;
+#endif
+        }
+    }
     // Slipstream commits these sites before climbs are planned. Protect
     // each run-up, both steering extremes and the post-release braking room.
     const auto& Layout=F.Slip.Layout;

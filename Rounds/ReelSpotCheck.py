@@ -12,13 +12,16 @@ ROOT=Path(__file__).resolve().parents[1]
 DEFAULT=ROOT/'Content/Reels'
 import StageReels
 GROUPS=StageReels.LAYOUT
-CUES={'path','skill','foe','echo','form','power'}
+CUES={'path','skill','foe','echo','form','power','warden'}
 cv2.setNumThreads(2)
 
 def resolve():
     source=(ROOT/'Source/Flux/VocationArts.inl').read_text(encoding='utf-8')
     parts=re.split(r'\bPower\("',source)[1:]
-    assert len(parts)==69
+    assert len(parts)==288
+    # Only the original paths are delivered as recordings. The remaining
+    # rehearsals are live in the game and the local WebAssembly viewer.
+    parts=parts[:GROUPS['path']]
     events=[]
     for p in parts:
         title=p.split('"',1)[0]
@@ -57,18 +60,18 @@ def inspect(path,events):
     assert marked==(group in CUES) and offset+sum(lengths)+(4 if marked else 0)==len(data),stem
     cue=struct.unpack_from('<i',data,len(data)-4)[0] if marked else -1
     info={'group':group,'size':[w,h],'rate':rate,'total':total,'cue':cue}
-    if group=='foe':
+    if group in ('foe','warden'):
         assert 0<=cue<total-1,stem
-        info['at']='Hostile attack'
+        info['at']='Hostile attack' if group=='foe' else 'Warden attack'
         start=cue+1
     elif group in ('power','form','echo'):
         assert 0<=cue<total-1,stem
         start=cue+1
         info['at']={'power':'Class signature','form':'Alternate cast','echo':'Second press'}[group]
         if group=='power':
-            src=(ROOT/'Source/Flux/SignatureMoments.h').read_text()
+            src=(ROOT/'Source/Flux/SignatureMoments.h').read_text(encoding='utf-8-sig')
             chosen=re.findall(r'[{]FluxClasses::\w+,(\d+),',src)
-            assert len(chosen)==23 and int(chosen[n])==start and rate==18 and total==84,stem
+            assert len(chosen)==96 and n<GROUPS['power'] and int(chosen[n])==start and rate==18 and total==84,stem
     elif marked:
         assert 0<=cue<total-1,stem
         index=n if group=='path' else 3*(n//18)+n%3

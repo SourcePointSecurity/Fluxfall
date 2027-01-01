@@ -62,7 +62,7 @@ FVector FNightglassRender::Muzzle(AField& F,int32 Hand) const
 {
     const FVector Local=Nightglass::Display::Port(F.P->Gun().Model);
     const FVector Point=Hand&&Paired()?OffHand.TransformPosition(Local):Local;
-    return F.Weapon->GetComponentTransform().TransformPosition(Point);
+    return F.Outlands.FlashSocket(F,F.Weapon->GetComponentTransform().TransformPosition(Point),Hand&&Paired()?-11.:0.);
 }
 
 FTransform FNightglassRender::Support() const
@@ -74,7 +74,8 @@ void FNightglassRender::Badge(AField& F)
 {
     if(!Paired())return;
     static const TCHAR* Names[]={TEXT("vega_pin"),TEXT("moss_pin"),TEXT("lux_pin"),TEXT("flint_pin"),
-        TEXT("nyx_pin"),TEXT("sol_pin"),TEXT("rook_pin"),TEXT("iris_pin"),TEXT("tern"),TEXT("briar"),TEXT("lyra"),TEXT("beryl"),TEXT("echo"),TEXT("ferris"),TEXT("kora"),TEXT("vale"),TEXT("juno"),TEXT("cairn"),TEXT("rill"),TEXT("orris"),TEXT("suri"),TEXT("kest"),TEXT("ziva"),TEXT("garr"),TEXT("ione"),TEXT("hexa"),TEXT("omar"),TEXT("seya"),TEXT("nox"),TEXT("tycho"),TEXT("oona"),TEXT("brax"),TEXT("tala"),TEXT("orin"),TEXT("vexa"),TEXT("ulix"),TEXT("zeno"),TEXT("amra"),TEXT("ivo"),TEXT("reko"),TEXT("opia"),TEXT("wren"),TEXT("neve"),TEXT("doro"),TEXT("suko"),TEXT("jada"),TEXT("voss"),TEXT("myra")};
+        TEXT("nyx_pin"),TEXT("sol_pin"),TEXT("rook_pin"),TEXT("iris_pin"),TEXT("tern"),TEXT("briar"),TEXT("lyra"),TEXT("beryl"),TEXT("echo"),TEXT("ferris"),TEXT("kora"),TEXT("vale"),TEXT("juno"),TEXT("cairn"),TEXT("rill"),TEXT("orris"),TEXT("suri"),TEXT("kest"),TEXT("ziva"),TEXT("garr"),TEXT("ione"),TEXT("hexa"),TEXT("omar"),TEXT("seya"),TEXT("nox"),TEXT("tycho"),TEXT("oona"),TEXT("brax"),TEXT("tala"),TEXT("orin"),TEXT("vexa"),TEXT("ulix"),TEXT("zeno"),TEXT("amra"),TEXT("ivo"),TEXT("reko"),TEXT("opia"),TEXT("wren"),TEXT("neve"),TEXT("doro"),TEXT("suko"),TEXT("jada"),TEXT("voss"),TEXT("myra"),
+        TEXT("aris"),TEXT("beck"),TEXT("ceto"),TEXT("dian"),TEXT("enzo"),TEXT("faye"),TEXT("goro"),TEXT("hali"),TEXT("ivar"),TEXT("lumi"),TEXT("pax"),TEXT("yara")};
     static_assert(UE_ARRAY_COUNT(Names)==Crew::Count);
     const int H=Crew::Valid(F.P->Hero)?F.P->Hero:0;
     FFluxVectorRig::Load(F.VectorParts[4].Get(),Names[H],-1);

@@ -33,7 +33,7 @@ bool FSummit::Settle(UFluxSave& P,const SummitRules::FOrder& Attempt,int32 Marks
  P.GrantAlloy(Receipt.Metal);
  // Sign and consume the first-clear bonus in the same payout. Both the
  // victory card and Recent now use this exact receipt, even on a replay.
- if(Highcourt::Peak(Diadem)&&Diadem==Highcourt::Summit(Z,Attempt.Threat)&&P.HighcourtTicket==Diadem+1&&
+ if(Highcourt::Peak(Diadem)&&Diadem==Highcourt::SignedSummit(Z,Attempt.Threat,P.HighcourtTicket)&&
     !P.Bench.Loan&&!P.ReadOnly())Receipt.Metal+=Highcourt::Collect(P,Diadem,Medal);
  P.HighcourtTicket=0;
  P.XP+=Receipt.OperatorXP;

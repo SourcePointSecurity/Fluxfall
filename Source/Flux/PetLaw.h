@@ -5,10 +5,13 @@
 // alone. Each record owns its own experience and a 30-bit tree.
 namespace FieldPet
 {
-enum ESpecies : int { Alone=0,Faro=1,Gasket,Nori,Cirrus,Tock,Rime=6,Brim,Fin,Mica,Lux };
-constexpr int Count=Lux,Trees=3,Rows=5,Nodes=Trees*Rows,MaxBond=12;
-constexpr bool Newcomer(int Id){return Id>=Rime&&Id<=Lux;}
-constexpr int MechanicalCue(int Id,int Event){return Newcomer(Id)&&Event>=0&&Event<4?1660+(Id-Rime)*4+Event:-1;}
+enum ESpecies : int { Alone=0,Faro=1,Gasket,Nori,Cirrus,Tock,Rime=6,Brim,Fin,Mica,Lux,
+ Nacre=11,Ora,Skip,Rasp,Chit,Flit,Pogo,Coil,Burr,Silt };
+constexpr int Count=Silt,Trees=3,Rows=5,Nodes=Trees*Rows,MaxBond=12;
+constexpr bool Shore(int Id){return Id>=Nacre&&Id<=Silt;}
+constexpr bool Newcomer(int Id){return Id>=Rime&&Id<=Count;}
+constexpr int MechanicalCue(int Id,int Event){return Newcomer(Id)&&Event>=0&&Event<4?
+ (Shore(Id)?2774+(Id-Nacre)*4:1660+(Id-Rime)*4)+Event:-1;}
 constexpr bool Valid(int Id){return Id>Alone&&Id<=Count;}
 constexpr bool Node(int Index){return Index>=0&&Index<Nodes;}
 constexpr int Clamp(int V,int A,int B){return V<A?A:V>B?B:V;}
@@ -115,8 +118,9 @@ constexpr int Pick(int Id,int D)
 struct FTab {float X,Y,W,H;};
 constexpr FTab RosterTab(int Id)
 {
- constexpr float Pitch=1190.f/Count;
- return Valid(Id)?FTab{46.f+(Id-1)*Pitch,88.f,Pitch-5.f,65.f}:FTab{};
+ constexpr int Columns=10;
+ constexpr float Pitch=1190.f/Columns;
+ return Valid(Id)?FTab{46.f+(Id-1)%Columns*Pitch,84.f+((Id-1)/Columns)*36.f,Pitch-5.f,33.f}:FTab{};
 }
 static_assert(RosterTab(Count).X+RosterTab(Count).W<=1236.f&&RosterTab(Count).W>=110.f);
 static_assert(Nodes*2<31&&MaxXP==1408&&Threshold(2)==48&&Level(111)==2);
@@ -132,10 +136,11 @@ template<class T> int Code(const T& P,int Id)
 }
 template<class T> void Repair(T& P)
 {
- // Old saves had five records. An out-of-range slot in a damaged old
+ // Old saves had five or ten records. An out-of-range slot in a damaged old
  // profile cannot select a newly appended companion on its own.
- const bool Old=P.PetXP.Num()==Tock&&P.PetTrees.Num()==Tock;
- if(!Valid(P.PetSlot)||(Old&&Newcomer(P.PetSlot)))P.PetSlot=Alone;
+ const int Records=P.PetXP.Num();
+ const bool Prior=(Records==Tock||Records==Lux)&&P.PetTrees.Num()==Records;
+ if(!Valid(P.PetSlot)||(Prior&&P.PetSlot>Records))P.PetSlot=Alone;
  P.PetXP.SetNumZeroed(Count);
  P.PetTrees.SetNumZeroed(Count);
  for(int Id=1;Id<=Count;Id++){

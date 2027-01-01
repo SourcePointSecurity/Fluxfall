@@ -4,8 +4,9 @@
 namespace CallingPages
 {
  namespace C=FluxClasses;
- inline constexpr int Across=4,Down=6,TabY=83,TabH=27,TabWidth=181;
- inline constexpr const char* Names[]={"Origins","Elements","Weapons","Allies and craft"};
+ inline constexpr int Across=4,Down=6,TabY=83,TabH=27,TabWidth=142;
+ inline constexpr const char* Names[]={"Origins","Elements","Weapons","Allies and craft","High Seas"};
+ constexpr int TabLeft(int Sheet){return 48+153*Sheet;}
  static_assert(Across*Down==C::PageSize&&C::Pages==sizeof(Names)/sizeof(*Names));
  constexpr int Page(int Id){return C::Valid(Id)?Id/C::PageSize:-1;}
  constexpr int Cell(int Id){return C::Valid(Id)?Id%C::PageSize:-1;}
@@ -20,6 +21,7 @@ namespace CallingPages
  }
  constexpr bool Visible(int Id,int Candidate){return C::Valid(Id)&&Page(Id)==Page(Candidate);}
  constexpr bool Audit(){
+  for(int P=0;P<C::Pages;++P)if(TabLeft(P)<48||TabLeft(P)+TabWidth>802||(P&&TabLeft(P-1)+TabWidth>=TabLeft(P)))return false;
   if(Turn(-1,1)>=0||Turn(C::Count,-1)>=0||On(0,-1)>=0||On(0,C::Pages)>=0)return false;
   for(int Id=0;Id<C::Count;++Id){
    if(Turn(Turn(Id,-1),1)!=Id||Turn(Turn(Id,1),-1)!=Id||Turn(Id,C::Pages)!=Id)return false;

@@ -17,8 +17,8 @@ namespace ImpactCue
         EKind Kind=EKind::Other;
         FVector Toward=FVector::ZeroVector;
         bool Boss=false,ShieldOnly=false,Protected=false,Lethal=false;
-        float Lost=0,Blocked=0;
-        void Record(const FAttack& From,bool BossStrike,float Before,float After,float Absorbed,bool Saved)
+        float Lost=0,Blocked=0,PriorHP=0,PriorShield=0;
+        void Record(const FAttack& From,bool BossStrike,float Before,float After,float Absorbed,bool Saved,float ShieldLeft=0.f)
         {
             *this=FReport{};
             if(Before<=0.f||(After>=Before&&Absorbed<=0.f))return;
@@ -29,6 +29,8 @@ namespace ImpactCue
             Protected=Saved&&!Lethal;
             Lost=FMath::Clamp(Before-After,0.f,Before);
             Blocked=FMath::Max(0.f,Absorbed);
+            PriorHP=Before;
+            PriorShield=FMath::Max(0.f,ShieldLeft)+Blocked;
             if(!From.Toward.ContainsNaN()&&From.Toward.SizeSquared2D()>1.e-6)
                 Toward=From.Toward.GetSafeNormal2D();
         }

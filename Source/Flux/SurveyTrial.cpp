@@ -1,4 +1,5 @@
 #include "ZephyrCards.h"
+#include "BreakshoreRules.h"
 #include "CausewayRules.h"
 #include "CisternCards.h"
 #include "Field.h"
@@ -67,10 +68,12 @@ void FluxSurveyTrial(AField& F,float Previous)
  };
  if(At(.14f)){
   P.CampaignSeed=F.Seed=757;P.Level=100;P.Equip(0);P.CacheWave=0;
-  for(Sector=11;Sector<=80;Sector++)
-   if(const int Card=Rainfront::Card(uint32(F.Seed)+7919u*uint32(Sector),Sector);Card>=Whitecap::First&&Card<Railhead::First&&
+  // Deal the complete active deck. The first 80 cards of some campaigns
+  // no longer contain a polar survey between two non-summit sectors.
+  for(Sector=11;Sector<=Breakshore::Count;Sector++)
+   if(const int Card=Breakshore::Card(uint32(F.Seed)+7919u*uint32(Sector),Sector);Card>=Whitecap::First&&Card<Railhead::First&&
       FluxRun::SummitSlot(F.Seed,Sector)==INDEX_NONE&&FluxRun::SummitSlot(F.Seed,Sector+1)==INDEX_NONE)break;
-  if(Sector>80){Stop(false);return;}
+  if(Sector>Breakshore::Count){Check(false,TEXT("Eligible polar survey in campaign deck"));Stop(false);return;}
   P.Wave=Sector;auto& R=P.Rolls[0];R.Quality=4;R.Primary=1;R.Secondary=3;R.FirstValue=15;R.SecondValue=8;
   F.Sector();Still();OldSite=Q.Site[0];Earlier=Q.Rig[0];
   Check(Q.Count==3&&!Q.Track&&!P.SurveyMask&&!P.SurveyPaid,TEXT("Three optional stations on a fresh polar district"));

@@ -1,4 +1,4 @@
-"""Check all 384 class previews and the featured player in a local Fluxfall changelog."""
+"""Check all 480 class previews and the featured player in a local Fluxfall changelog."""
 import argparse
 import json
 import os
@@ -8,9 +8,9 @@ from bs4 import BeautifulSoup
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FEATURED = ('path09', 'path10', 'path11', 'echo045', 'power03', 'pilot11',
-            'pilot14', 'pilot17', 'power09', 'power11')
-PILOTS = {'pilot11': 27, 'pilot14': 43, 'pilot17': 39}
+from FarShoreNotes import PILOTS, MOVIES
+FIELD={m[0]:m for m in MOVIES}
+FEATURED=(*FIELD,'path09','path10','path11','power03','pilot48','pilot59')
 CHORDS = ('LT + Y', 'Y + LB', 'Y + X', 'Y + RB')
 
 
@@ -29,19 +29,20 @@ def reference(file):
     roles = planner['roles']
     body = (tools/'ClassesMedia/cues.js').read_text(encoding='utf-8-sig')
     cues = json.loads(body.partition('=')[2].strip().removesuffix(';'))
-    assert len(cues) == 989 and len(roles) == len({r['name'] for r in roles}) == 96
-    cues.update({k: (f + .1) / 18 for k, f in PILOTS.items()})
+    assert len(cues) == 989 and len(roles) == len({r['name'] for r in roles}) == 120
+    cues.update(PILOTS)
+    cues.update({m[0]:(m[4]+.1)/m[5] for m in MOVIES})
     assert (tools/'Crew.html').is_file()
     assert [b['data-take'] for b in doc.select('#featured [data-take]')] == list(FEATURED)
-    assert [o['value'] for o in doc.select('#watchClass option')] == [''] + list(map(str, range(96)))
+    assert [o['value'] for o in doc.select('#watchClass option')] == [''] + list(map(str, range(120)))
     assert [o.get_text(strip=True) for o in doc.select('#watchClass option')] == [
         'Featured clips', *(r['name'] for r in roles)]
-    assert len(doc.select('figure [data-slot]')) == 96 and len(doc.select('[data-reel]')) == 384
+    assert len(doc.select('figure [data-slot]')) == 120 and len(doc.select('[data-reel]')) == 480
     urls = {}
     for b in doc.select('figure [data-reel], figure [data-take]'):
         k = b.get('data-reel', b.get('data-take'))
         highlights = 'Highlights/' if prefix == 'Handbook/' else ''
-        url = prefix + (f'{highlights}Reel-{k}-121.mp4' if k in PILOTS else f'ClassesMedia/{k}.mp4')
+        url = prefix + (f'{highlights}Shore-{k}-130.mp4' if k in FIELD else f'CrewMedia/{k}.mp4' if k in PILOTS else f'ClassesMedia/{k}.mp4')
         stage=int(b.parent.get('data-slot',-1))>=planner['studio']['original']
         assert b.has_attr('data-stage')==stage,k
         if stage:
@@ -88,6 +89,16 @@ window.feed = async ([keys, event])=>{
 """
 
 
+def chapter_landing(prefix, logical):
+    name, marker, fragment = logical.partition('#')
+    if prefix == 'Handbook/':
+        if name == 'Expedition.html':
+            return 'PvE/Playbook.html'+marker+fragment
+        if name in {'DeckDrill.html', 'Skystep.html'}:
+            prefix += 'Highlights/'
+    return prefix + name + marker + fragment
+
+
 def check(browser, file, prefix, urls, cues):
     errors = []
     page = browser.new_page(viewport={'width': 1440, 'height': 1000}, device_scale_factor=1,
@@ -103,7 +114,8 @@ def check(browser, file, prefix, urls, cues):
 
     def current(k, role=None):
         slot = '' if role is None else str(role)
-        landing = prefix + ('Crew.html' if k in PILOTS else 'Classes.html#play/' + k)
+        landing = chapter_landing(prefix, FIELD[k][6] if k in FIELD else 'Crew.html' if k in PILOTS else 'Classes.html#play/' + k)
+        assert (file.parent / landing.partition('#')[0]).is_file(), landing
         state = js("""()=>{
           const get=s=>document.querySelector(s);
           const picks=[...document.querySelectorAll('figure button[aria-pressed=true]')];
@@ -115,6 +127,10 @@ def check(browser, file, prefix, urls, cues):
             get('#take').hidden?media.currentSrc:get('#take').getAttribute('src'),get('#tryClip').getAttribute('href')];
         }""")
         assert state == [slot, 1, k, slot, True, 1, True, True, urls[k], landing], (k, role, state)
+        if k in FIELD:
+            assert q('#tryClip').inner_text().strip() == FIELD[k][7]+' ↗', (k, landing)
+        if q('#pinTake').count():
+            assert q('#pinTake').get_attribute('href') == ('#clip/' if role is None else '#action/')+k
 
     def at_cue(k, role=None):
         current(k, role)
@@ -144,9 +160,57 @@ def check(browser, file, prefix, urls, cues):
         page.wait_for_function("""()=>{const v=media;
           return !v.paused&&!v.seeking&&v.currentTime>.025&&v.currentTime<1}""")
 
-    # Reduced motion initially holds the first marked frame. Try all ten old
-    # buttons, including pilots that link to Crew rather than a class clip.
-    at_cue('path09')
+    if q('#pinTake').count():
+        # Distinguish a featured preview from the class action for the
+        # same key. A deep link must open paused on its actual cue.
+        def go_mark(value):
+            js('(key)=>{location.hash=key}',value)
+            page.wait_for_function('k=>location.hash===k',arg=value)
+        for k,r in [('power03',3),('path09',None),('path09',3),('path359',119),
+                    ('power23',23),('path68',22),('pilot59',None),*( (t,None) for t in FIELD )]:
+            mark=('#clip/' if r is None else '#action/')+k
+            go_mark(mark)
+            page.wait_for_function('m=>document.querySelector("#pinTake").hash===m',arg=mark)
+            at_cue(k,r)
+        go_mark('#action/path359')
+        page.wait_for_function('()=>document.querySelector("#watchClass").value==="119"')
+        at_cue('path359',119)
+        page.reload(wait_until='load')
+        at_cue('path359',119)
+        # Correctly quoted, malformed and traversal-like fragments are
+        # data, never markup, selectors or network destinations.
+        for mark in ('#clip/%2e%2e%2f', '#action/path360','#still/Absent'):
+            go_mark(mark)
+            at_cue('path359',119)
+            assert not q('#gallery').is_visible()
+        still_names=js("""()=>stills.map(u=>u.split('/').pop().slice(0,-4))""")
+        assert len(still_names)==len(set(still_names))>=60
+        for name in still_names:
+            mark='#still/'+name
+            go_mark(mark)
+            page.wait_for_function("""([name,mark])=>{
+                const im=document.querySelector('#still');
+                return document.querySelector('#gallery').open&&im.complete&&im.naturalWidth===1920&&
+                  im.naturalHeight===1080&&im.src.endsWith('/'+name+'.png')&&
+                  document.querySelector('#pinStill').hash===mark
+            }""",arg=[name,mark])
+        key('ArrowRight')
+        page.wait_for_function('k=>location.hash==="#still/"+k',arg=still_names[0])
+        key('Escape')
+        page.wait_for_function('()=>!document.querySelector("#gallery").open&&location.hash==="#screens"')
+        go_mark('#clip/'+FEATURED[0])
+        page.wait_for_function('()=>document.querySelector("#watchClass").value===""')
+        at_cue(FEATURED[0])
+        # Clear the bookmark before testing the original keyboard/gamepad flow.
+        go_mark('#features')
+        print(f'PASS {len(still_names)} gallery links, featured and class bookmarks, reload and safe unknown fragments', flush=True)
+
+    # Reduced motion holds the first marked frame. Visit every field clip.
+    at_cue(FEATURED[0])
+    key('[')
+    current(FEATURED[-1])
+    key(']')
+    current(FEATURED[0])
     for k in FEATURED:
         q(f'[data-take="{k}"]').click()
         key('v')
@@ -156,21 +220,21 @@ def check(browser, file, prefix, urls, cues):
         q('#focus').click()
         at_cue(k)
     # A pilot has no class shortcut. The next class defaults to its first path.
-    q('[data-take="pilot17"]').click()
+    q('[data-take="pilot59"]').click()
     q('#castNext').click()
     current('path00', 0)
     q('#castPrev').click()
     current('path09')
     q('#castPrev').click()
-    current('path285', 95)
+    current('path357', 119)
     q('#castNext').click()
     current('path09')
-    print('PASS 10 featured clips, Crew fallback, wraparound and four original shortcuts', flush=True)
+    print(f'PASS {len(FEATURED)} featured clips, Crew fallback, wraparound and four original shortcuts', flush=True)
 
     # Class changes keep the same button index. Always decode the intended
     # file before accepting its cue, including paths that share a timestamp.
     q('#clipRate').click()
-    for i in range(96):
+    for i in range(120):
         chooser.select_option(str(i))
         current(action(i, 3 if i else 1), i)
         for j in range(4):
@@ -184,7 +248,7 @@ def check(browser, file, prefix, urls, cues):
                 key('v')
             at_cue(k, i)
             assert js('media.playbackRate') == .5, k
-    print('PASS all 96 signatures and 288 actions rendered at their own cues, captions and class links', flush=True)
+    print('PASS all 120 signatures and 360 actions rendered at their own cues, captions and class links', flush=True)
 
     q('#replayStage button').click()
     playing()
@@ -195,7 +259,7 @@ def check(browser, file, prefix, urls, cues):
     key('k')
     assert js('media.playbackRate') == .25
     key('v')
-    at_cue('path287',95)
+    at_cue('path359',119)
     chooser.select_option('22')
     key('v')
     at_cue('path68', 22)
@@ -233,6 +297,15 @@ def check(browser, file, prefix, urls, cues):
     assert q('#classPad').is_visible()
     frame()
     at_cue('path10', 3)
+    frame(12)
+    frame(12)
+    current('path09', 3)
+    frame()
+    tap(13)
+    current('path10', 3)
+    frame(12,13)
+    frame()
+    current('path10', 3)
     frame(15)
     frame(15)
     frame()
@@ -304,11 +377,11 @@ def check(browser, file, prefix, urls, cues):
     at_cue('power03')
     tap(15)
     current('power00', 0)
-    chooser.select_option('95')
+    chooser.select_option('119')
     for i, button in enumerate((6,4,2,5)):
         tap(3,button)
         tap(5)
-        at_cue(action(95,i),95)
+        at_cue(action(119,i),119)
     frame(event='gamepaddisconnected')
     print('PASS mouse and keyboard playback, standard gamepad, chord orders, reconnect, blur and modal guards', flush=True)
 
@@ -350,7 +423,7 @@ def main():
     if not __debug__:
         raise RuntimeError('This test requires assertions.')
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('file', type=Path, nargs='?', default=ROOT/'Previews/Highwater.html')
+    cli.add_argument('file', type=Path, nargs='?', default=ROOT/'Previews/FarShore.html')
     file = cli.parse_args().file.resolve(strict=True)
     expected = reference(file)
     from playwright.sync_api import sync_playwright

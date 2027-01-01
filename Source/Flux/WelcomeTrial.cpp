@@ -29,7 +29,7 @@ void FluxWelcomeTrial(AField& F,float Previous)
  };
  auto* PC=Cast<APlayerController>(F.GetController());
  if(!F.Test||!F.TrialMode||F.Automation||F.Practice||F.Story||F.Proof.Active||!PC||!F.P||
-    F.P->GetOuter()!=GetTransientPackage()||F.P->ReadOnly()||F.SaveFail||F.TrialFail||Time>17||
+    F.P->GetOuter()!=GetTransientPackage()||F.P->ReadOnly()||F.SaveFail||F.TrialFail||Time>20||
     !FParse::Param(FCommandLine::Get(),TEXT("FluxWelcome"))||
     !FParse::Param(FCommandLine::Get(),TEXT("NoGamepad"))||
     !FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"))){Stop(false);return;}
@@ -80,72 +80,86 @@ void FluxWelcomeTrial(AField& F,float Previous)
  Key(2.83f,Up);Key(3.11f,Left);Key(3.39f,A);
  if(At(3.73f))Check(F.P.Get()==Run.Original.Get()&&!Book.Fresh&&Book.Muted&&!Book.Queue&&!Book.Seen&&
   !F.Lighthouse.Lessons.NewGun(F.P->Owned.Num()),TEXT("Original profile excludes the Expedition pickup"));
+ // Visit both ends of the expanded mode strip. Neither can consume
+ // the Expedition journal or unmute the guide while browsing.
  Key(3.90f,Up);Key(4.18f,Left);Key(4.46f,A);
- if(At(4.82f))Check(F.P->JourneyId==Swarm&&Book.Fresh&&Book.Muted&&!Book.Seen&&!Book.Queue,
-  TEXT("Swarm starts separately and respects mute"));
+ if(At(4.82f)){
+  Check(F.P->JourneyId==Outlands&&F.Deck.Visible&&Book.Fresh&&Book.Muted&&!Book.Seen&&!Book.Queue,
+   TEXT("Outlands starts separately and respects mute"));
+  Capture(TEXT("Outlands"));
+ }
  Key(5.f,Up);Key(5.28f,Left);Key(5.56f,A);
- if(At(5.92f))Check(F.P.Get()==Run.Trip.Get()&&Book.Fresh&&Book.Muted&&
+ if(At(5.92f)){
+  Check(F.P->JourneyId==Lifeline&&F.Deck.Visible&&Book.Fresh&&Book.Muted&&!Book.Seen&&!Book.Queue,
+   TEXT("Lifeline starts separately and respects mute"));
+  Capture(TEXT("Lifeline"));
+ }
+ Key(6.10f,Up);Key(6.38f,Left);Key(6.66f,A);
+ if(At(7.02f))Check(F.P->JourneyId==Swarm&&Book.Fresh&&Book.Muted&&!Book.Seen&&!Book.Queue,
+  TEXT("Swarm starts separately and respects mute"));
+ Key(7.20f,Up);Key(7.48f,Left);Key(7.76f,A);
+ if(At(8.12f))Check(F.P.Get()==Run.Trip.Get()&&Book.Fresh&&Book.Muted&&
   Book.Queue==BeaconGuide::Bit(BeaconGuide::Tip::Find)&&
   Book.Seen==(BeaconGuide::Bit(BeaconGuide::Tip::Walk)|BeaconGuide::Bit(BeaconGuide::Tip::Aim)),
   TEXT("Expedition restores its seen tips and pending find"));
- Key(6.08f,Down);Key(6.36f,X);Key(6.64f,B);Key(6.94f,A);
- if(At(7.32f)){
+ Key(8.28f,Down);Key(8.56f,X);Key(8.84f,B);Key(9.14f,A);
+ if(At(9.52f)){
   Check(F.Trek.Choosing(F)&&Book.Teaching(1)&&F.Trek.Neutral,TEXT("Deploy reaches unsigned board"));
   Capture(TEXT("Board"));
  }
- Key(7.55f,A);Key(7.92f,Right);
- if(At(8.25f)){
+ Key(9.75f,A);Key(10.12f,Right);
+ if(At(10.45f)){
   Check(F.Chart&&F.Menu&&Driftbound::Signed(*F.P)&&F.Trek.Plan.Room==0,TEXT("District map after signing"));
   Capture(TEXT("District"));
  }
- Key(8.50f,B);
- if(At(8.82f)){
+ Key(10.70f,B);
+ if(At(11.02f)){
   if(F.Menu||F.Chart||!F.Ready||!Driftbound::Signed(*F.P)||F.P.Get()!=Run.Trip.Get()){Stop(false);return;}
   // Skip the intervening fights and use the ordinary warden clear and receipt.
   F.P->Wave=4;F.Sector();
  }
- Key(9.18f,Right);
- if(At(9.48f)){
+ Key(11.38f,Right);
+ if(At(11.68f)){
   Check(F.Chart&&F.HasBoss&&F.Trek.Plan.Room==3,TEXT("Warden map and break action"));
   Capture(TEXT("Warden"));
  }
- Key(9.70f,B);
- if(At(10.f)){
+ Key(11.90f,B);
+ if(At(12.20f)){
   if(F.Menu||!F.Ready||!F.HasBoss||!F.Bots.Num()||!Driftbound::Signed(*F.P)){Stop(false);return;}
   F.Left=0;
   for(int I=0;I<50&&F.Bots.Num();++I)F.Damage(0,100000.f,true);
  }
- if(At(10.4f)){
+ if(At(12.60f)){
   Check(F.Clear&&F.P->Wave==5&&SpellLoom::Keeps(*F.P)==1&&!F.Trek.Receipt.IsEmpty(),TEXT("First Loom unlock"));
   Capture(TEXT("Reward"));
  }
- if(At(10.71f))F.Wait=.05f;
- if(At(11.09f))Check(F.Trek.Choosing(F)&&F.Trek.Neutral,TEXT("Next contract remains unsigned"));
- Key(11.24f,EKeys::Gamepad_Special_Right);
- if(At(11.59f)){
+ if(At(12.91f))F.Wait=.05f;
+ if(At(13.29f))Check(F.Trek.Choosing(F)&&F.Trek.Neutral,TEXT("Next contract remains unsigned"));
+ Key(13.44f,EKeys::Gamepad_Special_Right);
+ if(At(13.79f)){
   Check(Atlas.Open&&!Hub.Nav.Open&&Confluence::Preview(*F.P).Live,TEXT("Atlas offers three Confluence choices"));
   Capture(TEXT("Atlas"));
  }
- Key(11.86f,EKeys::Gamepad_LeftTrigger);
- if(At(12.18f)){
+ Key(14.06f,EKeys::Gamepad_LeftTrigger);
+ if(At(14.38f)){
   Check(Hub.Nav.Open&&Hub.Nav.Neutral,TEXT("Fresh LT opens Departures"));
   Run.Start=Hub.Nav.Place;
  }
  // The starting suggestion depends on the recent reward. Follow the 3 by 3 grid.
- if(Run.Start>=0&&Run.Start%3!=2)Key(12.40f,Run.Start%3==0?Left:Right);
- if(Run.Start>=0&&Run.Start/3!=2)Key(12.70f,Run.Start/3==0?Up:Down);
- if(At(13.04f)){
+ if(Run.Start>=0&&Run.Start%3!=2)Key(14.60f,Run.Start%3==0?Left:Right);
+ if(Run.Start>=0&&Run.Start/3!=2)Key(14.90f,Run.Start/3==0?Up:Down);
+ if(At(15.24f)){
   Check(Hub.Nav.Place==Departure::Builds,TEXT("Find Loadouts with D-pad"));Capture(TEXT("Loadouts"));
  }
- Key(13.27f,A);
- if(At(13.63f))Check(Hub.Dressing&&Hub.Release&&F.Builds.Active,TEXT("Open Loadouts without signing"));
- Key(13.81f,EKeys::Gamepad_RightThumbstick);
- if(At(14.14f)){
+ Key(15.47f,A);
+ if(At(15.83f))Check(Hub.Dressing&&Hub.Release&&F.Builds.Active,TEXT("Open Loadouts without signing"));
+ Key(16.01f,EKeys::Gamepad_RightThumbstick);
+ if(At(16.34f)){
   Check(F.Loom.Board.Active&&F.P->Wave==5&&!Driftbound::Signed(*F.P),TEXT("R3 opens Spell Loom from the board"));
   Capture(TEXT("Loom"));
  }
- Key(14.43f,B);Key(14.74f,B);Key(15.08f,B);Key(15.42f,B);
- if(At(15.83f))Stop(Run.Views==9&&F.Trek.Choosing(F)&&!Atlas.Open&&!F.Loom.Board.Active&&
+ Key(16.63f,B);Key(16.94f,B);Key(17.28f,B);Key(17.62f,B);
+ if(At(18.03f))Stop(Run.Views==11&&F.Trek.Choosing(F)&&!Atlas.Open&&!F.Loom.Board.Active&&
   F.P.Get()==Run.Trip.Get()&&Run.Original.IsValid()&&Run.Original->Kills==75&&!Driftbound::Signed(*F.P));
 }
 #endif

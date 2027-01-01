@@ -1,4 +1,5 @@
 #include "Brassline.h"
+#include "SurfContact.h"
 #include "Field.h"
 #include "FluxWeakspot.h"
 #include "ShotCredit.h"
@@ -198,7 +199,7 @@ void FBrassline::Shoot(AField& F)
     static constexpr float Kick[]={.18f,.49f,.77f,1.f,.29f,.74f};
     const float Force=Kick[Mode];
     F.Kick=Force;F.Rebound=Force;F.BankSpeed+=Force*((Fired[Model-Bobbin]&1)?-16.f:16.f);
-    F.LineOps.Feedback(F,Force*.65f,Model==Ratchet?.092f:.048f,Solid);
+    F.LineOps.Recoil(F,Force*.65f,Model==Ratchet?.092f:.048f,Solid);
     static constexpr int Report[]={318,319,321,322,324,327};
     F.BenchFX.Report(F,Report[Mode]);
     Flash(F,Mode);
@@ -243,7 +244,8 @@ void FBrassline::Shot(AField& F,FBrassLedger& L,FVector Eye,FVector Muzzle,int M
         {
             if(C.Kind==EKind::Panel){++Blocked;F.PanelImpact(End,L.Power*(Mode==3?7.5f:1.f));}
             else if(C.Kind==EKind::Supply)F.Trigger(C.Index,L.Id);
-            else if(C.Kind==EKind::Surface&&J<2)F.Burst(End,2,M==Accord);
+            else if(C.Kind==EKind::Surface&&!C.Inside&&
+                    !Breakshore::Spray(F,End,C.Normal)&&J<2)F.Burst(End,2,M==Accord);
             continue;
         }
         const auto& B=F.Bots[C.Index];
@@ -434,7 +436,10 @@ bool FBrassline::Advance(AField& F,FMissile& R,float Dt)
     R.Age=Next;
     if(C.Kind!=EKind::Air||Next>=Expiry)
     {
-        if(C.Kind==EKind::Surface&&!C.Inside)R.At+=C.Normal*1.5;
+        if(C.Kind==EKind::Surface&&!C.Inside){
+            Breakshore::Spray(F,R.At-C.Normal*2.5,C.Normal,1.37f);
+            R.At+=C.Normal*1.5;
+        }
         Burst(F,R,C,false);
         return false;
     }

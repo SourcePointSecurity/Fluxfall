@@ -17,15 +17,14 @@ bool FVanguardRulesTest::RunTest(const FString&)
 {
     using namespace Vanguard;
     bool ValidRoster=true;
-    // Check both the 192-plan schedule preserved by existing profiles and
-    // the 350-plan schedule selected for a previously unvisited sector.
-    for(const bool Wide : {false,true})
+    // Both pinned routes and the new, unvisited district selector.
+    for(int Era : {0,1,2})
     for(int S=0;S<128;++S)
     {
         int Seen=0;
         for(int W=1;W<=213;++W)
         {
-            const int Job=Appointment(S,W,false,false,false,false,false,Wide);
+            const int Job=Appointment(S,W,false,false,false,false,false,Era>=1,Era==2);
             if(Job)
             {
                 ValidRoster&=W>=6&&Valid(Job)&&Slot(W)>=6&&(Slot(W)-2)%(W<9?9:6)!=0;
@@ -35,10 +34,12 @@ bool FVanguardRulesTest::RunTest(const FString&)
             if(W>=21&&(W-5)%16==0){ValidRoster&=Seen==15;Seen=0;}
         }
     }
-    TestTrue(TEXT("all trades in each safe cycle in both district sets"),ValidRoster);
+    TestTrue(TEXT("all trades in each safe cycle on all district sets"),ValidRoster);
     TestEqual(TEXT("pinned district 47 sends Loom"),Appointment(757,7),int(Loom));
     TestEqual(TEXT("Rainfront district 281 sends Zenith"),
         Appointment(757,7,false,false,false,false,false,true),int(Zenith));
+    TestEqual(TEXT("Breakshore district 429 sends Haven"),
+        Appointment(757,7,false,false,false,false,false,true,true),int(Haven));
     double T=0;
     TestTrue(TEXT("moving opposite direction"),Touch(145,42,98,-161,12,98,32,55,158,T));
     TestFalse(TEXT("feet clear before wave"),Touch(185,42,98,-12,12,211,32,55,158,T));
@@ -134,28 +135,30 @@ void FluxVanguardTrial(AField& F,float Previous)
     {
         F.Ready=true;F.Seed=F.P->CampaignSeed=757;
         F.P->Wave=Vanguard::Visit(F.Seed,0);
-        // This seed deliberately draws different patrols from the two
+        // This seed deliberately draws different patrols from the three
         // district sets. Expect literal jobs rather than calling the same
         // selector as the production code to compute the answer.
         Check(F.P->Wave==7,TEXT("patrol visit sector"));
-        for(const bool Wide : {true,false})
+        for(int Era : {2,1,0})
         {
-            F.P->CacheWave=Wide?0:F.P->Wave;
-            F.P->RainfrontWave=0;
+            F.P->CacheWave=Era==2?0:F.P->Wave;
+            F.P->BreakshoreWave=0;
+            F.P->RainfrontWave=Era==1?F.P->Wave:0;
             F.Sector();
-            const int Expected=Wide?Vanguard::Zenith:Vanguard::Loom;
-            if(Wide)R.Job=Expected;
+            const int Expected=Era==2?Vanguard::Haven:Era==1?Vanguard::Zenith:Vanguard::Loom;
+            if(Era==2)R.Job=Expected;
             Check(!F.HasBoss&&F.BossPending&&!F.Bots.IsEmpty(),TEXT("unmodified warden schedule"));
-            Check(F.P->CausewayWave==F.P->Wave&&(F.P->RainfrontWave==F.P->Wave)==Wide,
+            Check(F.P->CausewayWave==F.P->Wave&&(F.P->RainfrontWave==F.P->Wave)==(Era>=1)&&
+                (F.P->BreakshoreWave==F.P->Wave)==(Era==2),
                 TEXT("current or preserved district stamp"));
             F.Left=Vanguard::Slot(F.P->Wave);
             F.AddBot();
             const int Seen=F.Bots.Last().Patrol.Kind;
-            Check(Seen==(Legacy?0:Expected),Wide?TEXT("Rainfront appointment"):TEXT("pinned appointment"));
+            Check(Seen==(Legacy?0:Expected),Era==2?TEXT("Breakshore appointment"):Era==1?TEXT("Rainfront appointment"):TEXT("pinned appointment"));
             F.Left=Vanguard::Slot(F.P->Wave);
             F.AddBot();Check(!F.Bots.Last().Patrol.Kind,TEXT("no repeat"));
             UE_LOG(LogTemp,Display,TEXT("Vanguard sector=%d wide=%d trade=%d duplicate=%d"),
-                F.P->Wave,int(Wide),Seen,int(F.Bots.Last().Patrol.Kind));
+                F.P->Wave,Era,Seen,int(F.Bots.Last().Patrol.Kind));
         }
         if(Legacy||F.TrialFail){Finish();return;}
         // Repeat the combat scenes on a neutral sector, without seasonal zones.

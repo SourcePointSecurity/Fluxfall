@@ -92,7 +92,7 @@ void AField::ProofroomTest(float Previous)
  Button(.70f,EKeys::Gamepad_FaceButton_Bottom);
  if(Tap(.96f)){
   Check(Proof.Active&&Proof.Console&&Menu&&Practice&&Story.Get()==Profile.Get()&&P.Get()!=Profile.Get(),TEXT("isolated loan object"));
-  Check(P->Owned.Num()==1120&&P->GunLevel(1119)==3&&P->Rarity(1119)==2&&P->GunLevel(559)==3&&P->Rarity(559)==2&&P->GunLevel(183)==3&&P->Rarity(183)==2&&P->GunLevel(223)==3&&P->Rarity(223)==2&&P->GunLevel(271)==3&&P->Rarity(271)==2&&P->GunLevel(335)==3&&P->Rarity(335)==2&&P->GunLevel(447)==3&&P->Rarity(447)==2&&P->GunLevel(399)==3&&P->Rarity(399)==2&&P->SpellMK(0)==12&&P->RitualOwned(3)&&P->RitualOwned(4)&&P->RitualOwned(5),TEXT("uniform kit and all foci"));
+  Check(P->Owned.Num()==1400&&P->GunLevel(1399)==3&&P->Rarity(1399)==2&&P->GunLevel(1119)==3&&P->Rarity(1119)==2&&P->GunLevel(559)==3&&P->Rarity(559)==2&&P->GunLevel(183)==3&&P->Rarity(183)==2&&P->GunLevel(223)==3&&P->Rarity(223)==2&&P->GunLevel(271)==3&&P->Rarity(271)==2&&P->GunLevel(335)==3&&P->Rarity(335)==2&&P->GunLevel(447)==3&&P->Rarity(447)==2&&P->GunLevel(399)==3&&P->Rarity(399)==2&&P->SpellMK(0)==12&&P->RitualOwned(3)&&P->RitualOwned(4)&&P->RitualOwned(5),TEXT("uniform kit and all foci"));
   FString Error;const bool Valid=ProofroomOwner(GetWorld())&&VerifyProofroom(GetWorld(),Error);
   Check(Valid,TEXT("real deck, bank and target sightlines"));
   if(!Valid){UE_LOG(LogTemp,Error,TEXT("Proofroom world error %s"),*Error);}

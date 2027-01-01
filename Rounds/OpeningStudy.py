@@ -17,7 +17,7 @@ import CrewTours as tours
 from ReleaseChecks import check
 
 ROOT = tours.ROOT
-DRAFT_DIRS = tuple(ROOT/'Saved'/'Release13'/f'ToursFinalR{i}' for i in range(3))
+DRAFT_DIRS = tuple(ROOT/'Saved'/'Release14'/f'ToursFinalR{i}' for i in range(3))
 COUNTS = ('kills', 'level', 'earned', 'casts', 'signatures', 'shots', 'armor', 'parts')
 LABELS = ('role', 'operator', 'action', 'detail', 'signature', 'district')
 
@@ -32,7 +32,7 @@ def planner(page, declaration):
     return json.JSONDecoder().raw_decode(data.lstrip())[0]
 
 
-def registry():
+def registry(draft=False):
     """Read the live C++ tables and check the IDs used by both planner links."""
     def source(file):
         return (ROOT/'Source'/'Flux'/file).read_text('utf-8-sig')
@@ -44,18 +44,22 @@ def registry():
 
     heroes, powers = hero_table('Name'), hero_table('Power')
     crew = planner('Crew.html', 'const crew=')
-    check(len(heroes) == len(set(heroes)) == len(powers) == 48 and
-          heroes == [h['name'] for h in crew] and powers == [h['power'] for h in crew],
+    size=len(crew)
+    check(len(heroes) == len(set(heroes)) == len(powers) == tours.OPERATORS and
+          size==tours.OPERATORS and
+          heroes[:size] == [h['name'] for h in crew] and powers[:size] == [h['power'] for h in crew],
           'operator registry mismatch')
     roster = source('VocationRules.h').split('FRole Roster[]={', 1)[1].split('};', 1)[0]
+    roster = roster.replace('#include "VocationSeasRoster.inl"',source('VocationSeasRoster.inl'))
     roles = re.findall(r'\{\s*"([^"]+)","([^"]+)","([^"]+)","([^"]+)",\w+,0x([\da-fA-F]+),', roster)
     # The first Body node is the single point spent through the menu in
     # HarborRun. Verify both that choice and the corresponding base cast.
-    roots = re.findall(r'\{"([^"]+)","[^"]+",\{\s*Body\("([^"]+)"', source('VocationTree.inl'))
+    tree=source('VocationTree.inl')+'\n'+source('VocationSeasTree.inl')
+    roots = re.findall(r'\{"([^"]+)","[^"]+",\{\s*Body\("([^"]+)"',tree)
     actions = re.findall(r'^Power\("([^"]+)",\s*"([^"]+)",\s*"[^"]+",\s*F::\w+,T::(\w+),',
-                         source('VocationArts.inl'), re.M)
+                         source('VocationArts.inl')+'\n'+source('VocationSeasArts.inl'), re.M)
     classes = planner('Classes.html', 'const data=')['roles']
-    check(len(roles) == len(classes) == 96 and len(roots) == len(actions) == 288, 'class table size')
+    check(len(roles) == len(classes) == tours.CLASSES and len(roots) == len(actions) == tours.PATHS, 'class table size')
     for i, role in enumerate(classes):
         check(roles[i][:4] == (role['name'], role['power'], role['style'], role['summary']) and
               '#'+roles[i][4].lower() == role['color'].lower() and len(role['lanes']) == 3,
@@ -91,7 +95,7 @@ def score(report):
     return dict(seconds=clear['time'], bossSeconds=report['duel']['active'],
                 kills=clear['kills'], level=clear['level'], earned=report['earned'],
                 casts=report['casts'], signatures=report['signatures'], shots=clear['shots'],
-                armor=loot['armor'], parts=loot['parts'])
+                armor=loot['armor'], parts=loot['parts'], deaths=clear['deaths'], previous=len(report['earlier']))
 
 
 def verified(folder, rotation, roster, editor, runner, draft):
@@ -127,8 +131,8 @@ def validate(data):
     """Check the serialized public schema independently of the private logs."""
     check(type(data) is dict and set(data) == {'draft', 'rows'} and type(data['draft']) is bool, 'guide fields')
     rows = data['rows']
-    check(type(rows) is list and len(rows) == 288, 'incorrect row count')
-    tables = registry()
+    check(type(rows) is list and len(rows) == tours.PATHS, 'incorrect row count')
+    tables = registry(data['draft'])
     passes = [tours.roster(rotation) for rotation in range(3)]
     for index, row in enumerate(rows):
         i, k = divmod(index, 3)
@@ -139,28 +143,37 @@ def validate(data):
         check(all(type(row[k]) is int for k in ('id', 'hero', 'branch', 'mode')) and
               (row['id'], row['branch']) == (i, k), 'class and branch order')
         check(all(row[key] == value for key, value in expected.items()), f'wrong build for action {index}')
-        check(all(re.fullmatch(r"[A-Za-z0-9 %',.\-]{1,128}", row[k]) for k in LABELS),
+        check(all(re.fullmatch(r"[A-Za-z0-9 +%',.\-]{1,128}", row[k]) for k in LABELS),
               'unexpected guide text')
         m = row['metrics']
         if m is None and data['draft']:
             continue
-        check(type(m) is dict and set(m) == {'seconds', 'bossSeconds', *COUNTS}, 'missing or extra metrics')
+        check(type(m) is dict and set(m) == {'seconds', 'bossSeconds', 'deaths','previous', *COUNTS}, 'missing or extra metrics')
+        check(type(m['deaths']) is int and 0<=m['deaths']<=2 and
+              type(m['previous']) is int and m['previous']>=0,'invalid attempt count')
         check(all(type(m[k]) is int and 0 < m[k] <= 2**31-1 for k in COUNTS), 'invalid score')
         check(8 <= m['level'] <= 1200 and m['shots'] > 20 and m['kills'] >= 185, 'missing combat or progression')
         check(all(type(m[k]) in (int, float) and math.isfinite(m[k]) for k in ('seconds', 'bossSeconds'))
               and 300 <= m['seconds'] <= 900 and 20 <= m['bossSeconds'] <= m['seconds'], 'invalid clock')
-    for field, total in (('role', 96), ('signature', 96), ('action', 288), ('operator', 48), ('district', 18)):
+    for field, total in (('role',tours.CLASSES), ('signature',tours.CLASSES), ('action',tours.PATHS),
+                         ('operator',tours.OPERATORS), ('district',18)):
         check(len({r[field] for r in rows}) == total, 'incomplete '+field)
-    for i in range(96):
+    for i in range(tours.CLASSES):
         group = rows[3*i:3*i+3]
         check({r['mode'] for r in group} == {0, 1, 2} and len({r['hero'] for r in group}) == 3,
               f'incomplete class {i}')
-    for hero in range(48):
-        check(sum(r['hero'] == hero for r in rows) == 6, 'missing operator')
+    for hero in range(tours.OPERATORS):
+        assignments = [r for r in rows if r['hero'] == hero]
+        check(len(assignments) == 6 and
+              all(len({r[k] for r in assignments}) == 6 for k in ('id', 'district')),
+              f'missing or repeated class or district for operator {hero}')
+        for key in ('branch', 'mode'):
+            check(all(sum(r[key] == slot for r in assignments) == 2 for slot in range(3)),
+                  f'uneven {key} for operator {hero}')
 
 
 def assemble(folders, draft=False):
-    tables = registry()
+    tables = registry(draft)
     folders = [Path(p).resolve() for p in folders]
     check(len(folders) == len(set(folders)) == 3, 'provide three different tour directories')
     editor = tours.digest(tours.DLL) if not draft or tours.DLL.is_file() else None
@@ -173,10 +186,11 @@ def assemble(folders, draft=False):
             worlds.add(spec['world'])
             report = reports.get(spec['id'])
             if report:
-                check(report['sha256'] not in logs, 'duplicate playthrough')
-                logs.add(report['sha256'])
+                for record in [report,*report['earlier']]:
+                    check(record['sha256'] not in logs, 'duplicate playthrough')
+                    logs.add(record['sha256'])
             rows.append(dict(**display(spec, tables), metrics=score(report) if report else None))
-    check(len(worlds) == 288, 'missing independent starts')
+    check(len(worlds) == tours.PATHS, 'missing independent starts')
     check(not editor or editor == tours.digest(tours.DLL), 'editor changed during verification')
     check(runner == tours.digest(Path(tours.__file__)), 'tour runner changed during verification')
     data = dict(draft=draft, rows=sorted(rows, key=lambda r:(r['id'], r['branch'])))
@@ -212,7 +226,7 @@ def main():
     dest = args.output.resolve()
     if dest.suffix.lower() != '.json' or args.output.is_symlink() or any(p in dest.parents for p in folders):
         parser.error('choose a JSON output outside the tour directories')
-    if args.draft and dest == Path(__file__).with_suffix('.json').resolve():
+    if args.draft and (ROOT/'Saved').resolve() not in dest.parents:
         parser.error('use a separate draft file, leaving OpeningStudy.json for verified results')
     try:
         data = assemble(folders, args.draft)
@@ -220,7 +234,7 @@ def main():
     except (OSError, ValueError, LookupError, TypeError) as exc:
         parser.error(str(exc))
     count = sum(row['metrics'] is not None for row in data['rows'])
-    print('DRAFT' if args.draft else 'PASS', f'{count}/288 verified results across 96 classes and 48 operators')
+    print('DRAFT' if args.draft else 'PASS', f'{count}/{tours.PATHS} verified results across {tours.CLASSES} classes and {tours.OPERATORS} operators')
 
 
 if __name__ == '__main__':

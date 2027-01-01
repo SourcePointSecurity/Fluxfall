@@ -1,0 +1,82 @@
+<details class="renderlog" id="renderlog">
+<summary>Compare frame times across five modes</summary>
+<p>These measurements come from <strong>Unreal Editor</strong> running offscreen on a single %%CARD%%. Each replay uses Detail lighting and TSR. The simulation advances at 30 Hz with sound and VSync off. The bars show real time between ticks. Shorter is faster.</p>
+<div class="render-controls">
+<label>Output and scale<select id="benchSize">%%SIZES%%</select></label>
+<label>Measure<select id="benchScene">
+<option value="play">During play</option>
+<option value="contact">With enemies present</option>
+<option value="all">Full run, including menus</option>
+</select></label></div>
+<div class="bench-legend"><span>Median</span><span>95th percentile</span><span>Milliseconds</span></div>
+<div id="benchRows" role="group" aria-describedby="benchNote" aria-label="Time per tick"></div>
+<p id="benchNote" aria-live="polite"></p>
+<p class="bench-foot">The amber line ends at the time that 95% of sampled ticks met or beat. The two play samples omit the first 30 ticks after each sector or state change. Scale estimates apply to both dimensions of the 3D picture. Auto is a target. The display and HUD keep their output size.</p>
+<p class="bench-foot">Campaign, Expedition and Swarm cover an opening sector. Outlands includes a long ferry route. Lifeline runs through the first extraction. Timing will vary with your system, and the packaged game can perform differently.</p>
+</details>
+<style>
+.renderlog{margin-top:20px;border-block:1px solid var(--rule);padding:0 0 3px}
+.renderlog summary{padding:15px 0;color:var(--cyan);font-weight:650;cursor:pointer}
+.renderlog summary:hover{text-decoration:underline}
+.renderlog p{font-size:15px;margin:0 0 15px}
+.render-controls{display:flex;flex-wrap:wrap;gap:14px;padding-bottom:20px}
+.render-controls label{flex:1 1 13em;min-width:0;color:#e2f1f9;font-size:14px}
+.render-controls select{font:inherit;color:#fff;background:#102431;padding:10px 7px;display:block;width:100%;border:1px solid #5c798b;border-radius:4px;min-height:45px;margin-top:5px}
+.renderlog :is(select,summary):focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.bench-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;color:#c2d9e6;font-size:14px}
+.bench-legend span:first-child:before,.bench-legend span:nth-child(2):before{content:'';display:inline-block;width:20px;background:var(--cyan);height:6px;margin-right:6px;vertical-align:middle}
+.bench-legend span:nth-child(2):before{height:3px;background:var(--amber)}
+.bench-legend span:last-child{margin-left:auto}
+.bench-band{display:grid;gap:0 10px;grid-template-columns:minmax(105px,auto) 1fr auto auto;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.bench-band b{font-size:16px}.bench-band span{font-size:15px;font-weight:700;min-width:6ch;text-align:right;color:var(--cyan)}
+.bench-band span:last-of-type{color:var(--amber)}
+.bench-band small{margin-top:6px;color:var(--soft);font-size:13px;grid-column:1/-1}
+.bench-band i{height:12px;background:linear-gradient(90deg,var(--cyan) var(--med),#22394b var(--med)) left top / 100% 6px no-repeat,linear-gradient(90deg,var(--amber) var(--long),#22394b var(--long)) left bottom / 100% 3px no-repeat}
+.renderlog #benchNote{margin-top:16px;font-weight:650}
+.renderlog .bench-foot{font-size:14px}
+@media(max-width:1080px) and (min-width:866px),(max-width:585px){
+.bench-band{grid-template-columns:1fr auto auto;gap:8px 6px}
+.bench-band i{grid-column:1/-1;grid-row:2}
+.bench-band small{margin:0}
+.bench-legend span:last-child{margin:0}
+}
+@media print{.renderlog{display:none}}
+</style>
+<script>
+(()=>{
+  const data=%%MEASURES%%;
+  const lookup=k=>document.getElementById(k);
+  const menu=lookup('benchSize'), scene=lookup('benchScene'), list=lookup('benchRows'), note=lookup('benchNote');
+  const label=n=>n.toLocaleString('en-US');
+  const scale=(r,p)=>{
+    if(!r.dynamic)return p==='Detail'?'Auto off':'No scale samples';
+    const {low,high}=r.dynamic;
+    return (low===high?low:low+'–'+high)+'% scale';
+  };
+  function paint(){
+    const item=data[menu.selectedIndex], group=scene.value;
+    const axis=Math.max(5,5*Math.ceil(Math.max(...data.flatMap(b=>b.modes.map(m=>m[group].p95)))/5));
+    let ticks=0,slow=0;
+    list.replaceChildren();
+    for(const m of item.modes){
+      const r=m[group];
+      const row=document.createElement('div');
+      row.className='bench-band';
+      row.style.setProperty('--med',(100*r.median/axis)+'%');
+      row.style.setProperty('--long',(100*r.p95/axis)+'%');
+      const words=[['b',m.mode],['i',''],['span',r.median.toFixed(2)],['span',r.p95.toFixed(2)],['small',label(r.ticks)+' ticks · '+scale(r,item.preset)+' · '+label(r.over50)+' over 50 ms']];
+      for(const [tag,t] of words){
+        const el=document.createElement(tag);
+        el.textContent=t;
+        if(tag==='i')el.setAttribute('aria-hidden','true');
+        if(tag==='span')el.setAttribute('aria-label',(row.children.length===2?'median ':'95th percentile ')+t+' milliseconds');
+        row.append(el);
+      }
+      list.append(row);ticks+=r.ticks;slow+=r.over50;
+    }
+    note.textContent=label(slow)+' of '+label(ticks)+' ticks took over 50 ms. The scale runs from 0 to '+axis+' ms for every output size in this view.';
+  }
+  for(const el of [menu,scene])el.addEventListener('change',paint);
+  paint();
+})();
+</script>

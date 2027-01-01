@@ -28,7 +28,7 @@ void FluxLessonDesk(AField& F,APlayerController& PC,float Before)
   FPlatformMisc::RequestExit(false);
  };
  auto Check=[&](bool OK,const TCHAR* Text){++R.Checks;if(!OK)Finish(false,Text);return OK;};
- if(!Check(F.Test&&F.TrialMode&&!F.Automation&&!F.Showcase&&F.P&&F.Clock<32&&
+ if(!Check(F.Test&&F.TrialMode&&!F.Automation&&!F.Showcase&&F.P&&F.Clock<17.f+1.05f*FieldPet::Count&&
      !F.TrialFail&&!F.SaveFail&&!F.P->SaveRevision()&&F.P->GetOuter()==GetTransientPackage()&&
      FParse::Param(Args,TEXT("NoGamepad"))&&FParse::Param(Args,TEXT("RenderOffscreen"))&&
      !FReel::Filming(),TEXT("isolated menu trial required")))return;

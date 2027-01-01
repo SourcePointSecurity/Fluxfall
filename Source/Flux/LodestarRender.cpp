@@ -170,7 +170,7 @@ FVector Tip(AField& F,int Side)
 {
     const int M=F.P->Gun().Model;
     const double X=M==Sundog?57.:M==Chasm?64.:M==Bellvine?63.:75.;
-    return F.Weapon->GetComponentTransform().TransformPosition({X,M==Chasm?2.25*Side:0.,2.5});
+    return F.Outlands.FlashSocket(F,F.Weapon->GetComponentTransform().TransformPosition({X,M==Chasm?2.25*Side:0.,2.5}),M==Chasm?2.25*Side:0.);
 }
 UMaterialInstanceDynamic* Projectile(UProceduralMeshComponent* Part,int Model)
 {

@@ -10,12 +10,84 @@ namespace PetSupport
  {
   const auto Up=FVector::UpVector;
   const auto Wing=F.Eye->GetRightVector();
-  const int Tone=Id==FieldPet::Brim?2:Id==FieldPet::Rime?1:Id==FieldPet::Fin?4:Id==FieldPet::Mica?0:3;
+  const int Tone=(PartnerCombat::Fires(Id)||Id==FieldPet::Chit||Id==FieldPet::Pogo)?2:
+   (Id==FieldPet::Rime||Id==FieldPet::Skip)?1:
+   (PartnerCombat::Conducts(Id)||Id==FieldPet::Rasp||Id==FieldPet::Flit||Id==FieldPet::Nacre)?4:Id==FieldPet::Mica?0:3;
   if(F.OutputCab.Applied.Flash<=0)return;
   if(!Detail(F)){F.TraceLight(Start,End,Tone,1.20f,.13f);return;}
   const float Weight=Bond?2.8f:1.9f;
   F.Flare(End,FPetTeam::Ink(Id),Bond?109.f:80.f,.16f,1);
   switch(Id){
+   case FieldPet::Nacre:case FieldPet::Ora:case FieldPet::Pogo:{
+    const bool Dome=Id==FieldPet::Nacre,Shock=Id==FieldPet::Pogo;
+    F.TraceLight(Start,End,Shock?2:4,Weight,.17f);
+    // Flattened pearl shield, trailing jelly tentacles or a shock ring.
+    const int Segments=Dome?6:10;
+    const double Size=Bond?72.:47.;
+    FVector Last=End+Wing*Size;
+    for(int I=1;I<=Segments;++I){
+     const double A=2.*PI*I/Segments;
+     const auto Point=End+Wing*(Size*FMath::Cos(A))+Up*(Size*(Dome?.82:1.)*FMath::Sin(A));
+     F.TraceLight(Last,Point,Shock?I%2?2:4:Dome?4:3,Weight,.13f+.012f*I);Last=Point;
+     if(!Dome&&!Shock&&I%2==1)
+      F.TraceLight(Point,Point-Up*48.+Wing*(I*5.-25.),4,1.6f,.23f);
+    }
+    if(Shock)F.Pyro.Arc(F,Start,End,.74f,false);
+    break;
+   }
+   case FieldPet::Rasp:case FieldPet::Chit:{
+    // Reverse the jaw orientation for the hammerhead and pincer.
+    const auto Across=Id==FieldPet::Rasp?Up:Wing;
+    const auto Axis=Id==FieldPet::Rasp?Wing:Up;
+    F.TraceLight(Start,End,Tone,Weight,.13f);
+    for(int Side:{-1,1}){
+     const auto Jaw=End+Across*(Side*(Bond?66.:48.));
+     for(int Edge:{-1,1}){
+      const auto Corner=Jaw+Axis*(Edge*59.);
+      F.TraceLight(Jaw,Corner,Tone,Weight,.19f);
+      F.TraceLight(Corner,Corner-Across*(Side*34.),2,Weight,.23f);
+     }
+    }
+    break;
+   }
+   case FieldPet::Flit:case FieldPet::Skip:{
+    const bool Sky=Id==FieldPet::Flit;
+    const auto Arc=FMath::Lerp(Start,End,.58)+Up*(Sky?156.:-63.);
+    if(Clear(F,Start,Arc)&&Clear(F,Arc,End)){
+     F.TraceLight(Start,Arc,4,Weight,.12f);
+     F.TraceLight(Arc,End,Sky?3:1,Weight,.20f);
+    }else F.TraceLight(Start,End,4,Weight,.16f);
+    for(int Side:{-1,1})for(int I=0;I<3;++I){
+     const auto Root=End+Up*(I*13.);
+     const auto Tip=Root+(Wing*Side+Up*(Sky?.51:.25))*(64.-13.*I);
+     F.TraceLight(Root,Tip,Sky?4:1,Weight,.14f+.037f*I);
+    }
+    break;
+   }
+   case FieldPet::Coil:{
+    FVector Prev=End;
+    for(int I=1;I<=16;++I){
+     const double U=I/16.;
+     const auto Next=FMath::Lerp(End,Start,U)+(Up*FMath::Sin(4.*PI*U)+Wing*FMath::Cos(4.*PI*U))*(49.*FMath::Sin(PI*U));
+     F.TraceLight(Prev,Next,(I%4<2)?3:4,Weight,.08f+.012f*I);Prev=Next;
+    }
+    break;
+   }
+   case FieldPet::Burr:
+    F.Pyro.Fire(F,End,Bond?49.f:36.f,Up,false);
+    F.TraceLight(Start,End,2,Weight,.15f);
+    for(int I=1;I<=7;++I){
+     const auto Stem=FMath::Lerp(Start,End,I/8.);
+     F.TraceLight(Stem,Stem+Up*(16.+6.*I)+Wing*(I%2?24.:-24.),2,Weight,.09f+.013f*I);
+    }
+    break;
+   case FieldPet::Silt:
+    F.Pyro.Arc(F,Start,End,Bond?1.12f:.88f,false);
+    for(int I=0;I<3;++I){
+     const auto Node=End+Up*(57.*FMath::Cos(I*2.*PI/3.))+Wing*(57.*FMath::Sin(I*2.*PI/3.));
+     F.TraceLight(End,Node,4,Weight,.19f);
+    }
+    break;
    case FieldPet::Rime:{
     // A low arch ends in three splayed claw marks. If a low ceiling
     // blocks that arc, use the already validated straight line.
@@ -118,7 +190,7 @@ bool FPetTeam::Deliver(AField& F,int Index,float Amount,FVector From,PartnerComb
   if(Impact.Arc>0)B.ArcUntil=FMath::Max(B.ArcUntil,F.Age+Impact.Arc);
   if(Impact.Mark>0){
    Paint(B.Actor,Impact.Mark,Impact.Time);
-   if(Pet==FieldPet::Mica&&Plated)++ArmoredHits;
+   if(PartnerCombat::Splits(Pet)&&Plated)++ArmoredHits;
   }
   if(PetSupport::Surface(F,B).Ordinary){
    if(Impact.Stun>0)B.Stun=FMath::Max(B.Stun,Impact.Stun);
@@ -156,7 +228,7 @@ void FPetTeam::Embers(AField& F,float Dt)
  for(auto& Lane:Trails){
   Lane.Fire.Advance(Dt);
   for(int Beat=Lane.Fire.Take();Beat>=0;Beat=Lane.Fire.Take()){
-   if(!Playing(F)||Id!=FieldPet::Brim)return;
+   if(!Playing(F)||!PartnerCombat::Fires(Id))return;
    const auto Ray=Lane.To-Lane.From;
    const double Span=Ray.SizeSquared();
    TArray<PetSupport::FHit,TInlineAllocator<16>> Cast;
@@ -174,7 +246,7 @@ void FPetTeam::Embers(AField& F,float Dt)
    TGuardValue<bool> Scoped(Releasing,true);
    int Counted=0;
    for(const auto& Recipient:Cast){
-    if(!Playing(F)||Id!=FieldPet::Brim||Counted>=TrailTargets)break;
+    if(!Playing(F)||!PartnerCombat::Fires(Id)||Counted>=TrailTargets)break;
     const int I=PetSupport::Locate(F,Recipient.Actor);
     if(I==INDEX_NONE)continue;
     const auto& B=F.Bots[I];

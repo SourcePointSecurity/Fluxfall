@@ -121,7 +121,7 @@ namespace BeaconGuide
     Book.Seen=Page.Seen;Book.Queue=Page.Queue;
    }
    Book.Sector(true,Wave,Kills,Level,Book.Started&&NewGun(Guns));
-   Notes[Id].Guns=Guns;
+   Notes[Key].Guns=Guns;
   }
  };
 }

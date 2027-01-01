@@ -2,6 +2,9 @@
 #include "VocationArts.h"
 #include "VocationShapes.h"
 #include "VocationEchoes.h"
+#include "VocationSeas.h"
+#include "VocationCinema.h"
+#include "VocationKeys.h"
 #include <cctype>
 #include <array>
 #include <cmath>
@@ -49,6 +52,11 @@ static void Catalog(){
    <<'\t'<<A::FormName(Art.Form)<<'\t'<<A::ToneName(Art.Tone)<<'\t'<<Art.Motif<<'\t'<<Art.Guide
    <<'\t'<<Art.Count<<'\t'<<Art.Reach<<'\t'<<Art.Radius<<'\t'<<Art.Span<<'\t'<<Art.CD<<'\t'<<Art.Scale
    <<'\t'<<A::EventText(Art.After)<<'\n';
+  if(FluxSeas::Active(Id)){
+   const auto& Chain=FluxSeas::Read(A::Icon(Id,Col));
+   std::cout<<"sequence\t"<<Chain.Second<<'\t'<<FluxSeas::Effect(Chain.Action)<<'\t'
+      <<Chain.Third<<'\t'<<FluxSeas::Effect(Chain.End)<<'\n';
+  }
   for(int Row=0;Row<C::Rows;++Row){
    int N=Row*C::Cols+Col;
    std::cout<<"focus\t"<<N<<'\t'<<A::FocusName(Id,N)<<'\t'<<A::FocusText(Id,N,1)
@@ -77,6 +85,76 @@ static void Catalog(){
  }
 }
 static void Validate(){
+ namespace Sea=FluxSeas;
+ std::set<std::string> Additional;
+ std::set<int> Effects,Sequences;
+ int Runs=0,Labels=0,Ticks=0;
+ for(int I=0;I<FluxArts::Count;++I){
+  for(int Frame=CallingCinema::Frames-1;Frame>=0;--Frame){
+   const int Step=Sea::PreviewStep(I,Frame,CallingCinema::Frames);
+   Check(Step==(I<288?-1:Frame<39?0:Frame<59?1:2),"rehearsal in reverse",I,Frame);
+   if(Step>0)Check(*Sea::Read(I).Title(Step-1)&&*Sea::Effect(Sea::Read(I).Move(Step-1)),"move overlay",I,Frame);
+   ++Labels;
+  }
+ }
+ Check(Sea::PreviewStep(359,CallingCinema::Cue+1,CallingCinema::Frames)==1&&
+  Sea::PreviewStep(360,0,84)<0&&Sea::PreviewStep(288,84,84)<0&&Sea::PreviewStep(288,0,1)<0,"seek and invalid frames");
+ for(int I=Sea::FirstPath;I<FluxArts::Count;++I){
+  const auto& Pair=Sea::Read(I);
+  Additional.insert(Pair.Second);Additional.insert(Pair.Third);
+  Effects.insert(Sea::Sound(I,0));Effects.insert(Sea::Sound(I,1));
+  const int Col=I%3;
+  Sequences.insert(int(A::Art(I/3,Col).Form)*10000+int(Pair.Action)*100+int(Pair.End));
+  for(int J=0;J<3;++J){
+   const auto& Form=FluxEvolution::Read(I/3,Col,J);
+   Check(Form.Form!=A::EForm::Recall,"travel input must not consume a reply",I,J);
+   for(int Ms=0;Ms<=int(Form.Span*1000)+1;++Ms){
+    Sea::FWindow Timing;
+    const float Elapsed=Ms/1000.f;
+    const auto Press=Timing.Offer(I,Elapsed,Form.Span);
+    Check(Press.Ready()==Timing.Open(I,Elapsed,Form.Span),"prompt and playable time",I,Ms);
+    if(Press.Pending()){
+     const float Error=.1f*Press.Left-(Form.Span-Elapsed);
+     Check(Press.Left>0&&Error>-.0001f&&Error<.1001f,"positive active time",I,Ms);
+    }
+    if(Timing.Spend(I,Elapsed,Form.Span)!=0)continue;
+    ++Ticks;
+    Timing.Contact(0,1);
+    const auto Cool=Timing.Offer(I,Elapsed,Form.Span);
+    const auto Next=Timing.Offer(I,Timing.Next,Form.Span);
+    const bool Reachable=Timing.Spend(I,Timing.Next,Form.Span)==1;
+    Check(Cool.Pending()==Reachable&&!Cool.Ready()&&(!Reachable||Cool.Wait==3),"follow-up wait",I,Ms);
+    Check(Next.Ready()==Reachable&&Next.Charged==Reachable&&Press.Finisher==Reachable&&
+     Press.ReplyOnly()!=Reachable&&!Timing.Offer(I,Form.Span,Form.Span).Pending(),"third press legality",I,Ms);
+   }
+  }
+  for(int J=0;J<3;++J)for(int Hz:{20,30,60,90,120,240})for(bool Hit:{false,true}){
+   const auto& Form=FluxEvolution::Read(I/3,Col,J);
+   Sea::FWindow Timing;
+   FluxPathKeys::FGrip Grip;
+   int Accepted=0;
+   for(int Frame=0;Frame<=Hz;++Frame){
+    FluxPathKeys::FFrame Input;
+    Input.Available=true;Input.Delta=1.f/Hz;
+    const bool Press=Frame==0||Frame==Hz/4||Frame==Hz*2/3||Frame==Hz-1;
+    Input.TopHeld=Frame<Hz;Input.TopPressed=Frame==0;Input.TopReleased=Frame==Hz;
+    Input.Left=Press&&Col==0;Input.Middle=Press&&Col==1;Input.Right=Press&&Col==2;
+    const auto Command=Grip.Step(Input);
+    Check(!Command.Swap&&!Command.Signature&&Command.Branch==(Press?Col:-1),"held Y controller input",I);
+    if(!Press)continue;
+    const int Paid=Timing.Spend(I,Input.Delta*Frame,Form.Span);
+    if(Paid<0)continue;
+    Check(Paid==Accepted++,"stage order",I);
+    Timing.Contact(Paid,Hit);
+   }
+   Check(Accepted==2&&Timing.Done==2&&Timing.Charged==Hit&&!Grip.Armed&&
+    (Timing.Force(1)>.4f)==Hit,"two manual stages under one timer",I);
+   ++Runs;
+  }
+ }
+ Check(Additional.size()==144&&Effects.size()==144&&Sequences.size()==72&&Runs==2592,"manual chain library");
+ std::cout<<"PASS path indicators: "<<Labels<<" frame labels and "<<Ticks<<" reply timings.\n";
+ std::cout<<"High Seas: "<<Sequences.size()<<" combos and "<<Runs<<" timed Xbox chains.\n";
  std::set<std::string> Powers,First,Names,Guides,Motifs;
  std::set<std::tuple<A::EForm,A::ETone,A::ESeal>> Profiles;
  std::set<std::tuple<B,S,K>> Mains;

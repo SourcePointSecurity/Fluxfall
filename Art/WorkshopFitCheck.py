@@ -71,7 +71,7 @@ def part(slot,k):return w.geo('fit_'+slot,str(k))
 stock_min=min(part('stock',k)[:,0].min() for k in range(1,9))
 muzzle_max=max(part('muzzle',k)[:,2].max() for k in range(1,9))
 barrel_max=max(part('barrel',k)[:,2].max() for k in range(1,9))
-assert len(rows)==len(w.N)==134
+assert len(rows)==len(w.N)==168
 for i in range(len(rows)):
  assert rows[i][16]+stock_min*rows[i][18]>-34.5
  assert rows[i][1]+muzzle_max*rows[i][4]<9.5
@@ -112,4 +112,5 @@ for s in range(6):
         y,x=np.where(alpha[s*160:(s+1)*160,t*300:(t+1)*300]>20)
         assert min(x)>8 and max(x)<291 and min(y)>5 and max(y)<154,(s,t,min(x),max(x),min(y),max(y))
         assert .81<max(np.ptp(x)/300,np.ptp(y)/160)<.92
-print('PASS 48 RGBA atlas cells, 48 unique meshes, 804 physical seats, 6,432 fits')
+print(f'PASS 48 RGBA atlas cells, {len(seen)} unique meshes, {len(rows)} families, '
+      f'{len(kits)} frames, {len(kits)*6:,} physical seats, {len(kits)*len(seen):,} fits')

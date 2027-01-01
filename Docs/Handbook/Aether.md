@@ -35,4 +35,3 @@ Starting at sector 13, look for these machines on patrol. **Hit the center of th
 - **Vesper** raises ivory forks to project a fence. Move around the ends.
 - **Piledriver** lifts two red shoulder blocks. Move sideways before both rams land.
 - **Harrier** spreads violet fins before a fast dive. Leave the marked lane.
-

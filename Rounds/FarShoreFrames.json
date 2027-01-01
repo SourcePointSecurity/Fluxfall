@@ -1,0 +1,982 @@
+{
+  "briefings": [
+    {
+      "height": 1080,
+      "minContrast": 11.101,
+      "mode": "Outlands",
+      "rows": 6,
+      "sha256": "9ebba0944c10fa6b7a51e7f00e46a3427349cb18b2921cfe1b8910e709e1cb02",
+      "width": 1920
+    },
+    {
+      "height": 1080,
+      "minContrast": 9.192,
+      "mode": "Lifeline",
+      "rows": 6,
+      "sha256": "bdd2bd225dfee9bbfad779fea2be2ecf12e1c665dee3bf519039a1e54a381b1d",
+      "width": 1920
+    },
+    {
+      "height": 720,
+      "minContrast": 10.548,
+      "mode": "Outlands",
+      "rows": 6,
+      "sha256": "395912ec20803292071dd97333e65902f4466777bf8f274bca3ca717da9573a9",
+      "width": 1280
+    },
+    {
+      "height": 720,
+      "minContrast": 9.322,
+      "mode": "Lifeline",
+      "rows": 6,
+      "sha256": "8fbc7a2516b58af9ad363354cf67970de5f3cbe3ab1d67a900febfab0d383f9b",
+      "width": 1280
+    },
+    {
+      "height": 900,
+      "minContrast": 10.657,
+      "mode": "Outlands",
+      "rows": 6,
+      "sha256": "b2bc42494d6a8197f5b95337403f1fca446acd3f5c84cee8d2e21afa3218fe93",
+      "width": 1600
+    },
+    {
+      "height": 900,
+      "minContrast": 9.261,
+      "mode": "Lifeline",
+      "rows": 6,
+      "sha256": "18cd9b9c71656a6b433cb9b1b08ec456fdf38c8c2d5950382dad209ac120b458",
+      "width": 1600
+    },
+    {
+      "height": 1200,
+      "minContrast": 10.657,
+      "mode": "Outlands",
+      "rows": 6,
+      "sha256": "834cae343e0fd533294a0ddfb72f279ab9bf8fdbdf68e00d9434adda31b9650c",
+      "width": 1600
+    },
+    {
+      "height": 1200,
+      "minContrast": 9.261,
+      "mode": "Lifeline",
+      "rows": 6,
+      "sha256": "19a54c9ac7c5700733bcdeac4023badd67b650204a32c9097fcd3c4d6455d01d",
+      "width": 1600
+    },
+    {
+      "height": 720,
+      "minContrast": 10.548,
+      "mode": "Outlands",
+      "rows": 6,
+      "sha256": "e199e9b51ee5d98544c24816fe174dd8f26d6e466c2f84ebb86fb7af91df16df",
+      "width": 1680
+    },
+    {
+      "height": 720,
+      "minContrast": 9.322,
+      "mode": "Lifeline",
+      "rows": 6,
+      "sha256": "8dc163ae12469ba83ea89a955fd6b1f68ddec4ee59129f06bd023a81d46ff39d",
+      "width": 1680
+    }
+  ],
+  "editorSha256": "87973c806fb0ebdad3fd5e531d8bfa83af24810ca5e7854927be0e4337b5db88",
+  "frames": {
+    "BankCattails130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxBanksTrial -NoSound -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "BanksCheck",
+      "frame": "Banks3Close.png",
+      "sha256": "a506a839df454224a013351a913fc5adee75fe2a84182e73c3fe923dd28032d9"
+    },
+    "BankDunes130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxBanksTrial -NoSound -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "BanksCheck",
+      "frame": "Banks1Close.png",
+      "sha256": "5a0a6ca470b2feec2f466111a6a02bd8281d0822873b599e9208a098fdb579d6"
+    },
+    "BankKelp130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxBanksTrial -NoSound -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "BanksCheck",
+      "frame": "Banks2Close.png",
+      "sha256": "930225b366463e287820f1010b6c398bc5efc1e22146ca8481a20df4b6397d55"
+    },
+    "Cistern130.png": {
+      "args": "-FluxTrial -FluxCistern -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "HeadwaterCheck",
+      "frame": "Cistern130.png",
+      "sha256": "92cc76dcb81c6c8951f74cb9e6444ae1df04eb0435b4c507a1c9e849c72824e1"
+    },
+    "CommonsBell130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxLandmarkTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LandmarkCheck",
+      "frame": "Landmark06_002.png",
+      "sha256": "4c9ab7d36517c34fc8a47f391fa4f2f1842d486545f305a6fa1b16b5b86c96f7"
+    },
+    "Deckhands12Stand.png": {
+      "args": "-FluxTrial -FluxDeck -FluxDeckReview -FluxDeckHands -RenderOffscreen -UseFixedTimeStep -FPS=30 -FluxShots",
+      "case": "DeckhandsCheck",
+      "frame": "Deckhands12Stand.png",
+      "sha256": "12082b42356f2d5607140988ae88dcfa1528ef5a318e0b4c51bf584c1ad22901"
+    },
+    "Deckhands16Step.png": {
+      "args": "-FluxTrial -FluxDeck -FluxDeckReview -FluxDeckHands -RenderOffscreen -UseFixedTimeStep -FPS=30 -FluxShots",
+      "case": "DeckhandsCheck",
+      "frame": "Deckhands16Step.png",
+      "sha256": "308b32d42a87c21fda59b5d6fed112379b2b9f2f64f336a3b03f93d866e797aa"
+    },
+    "DockInterrupted130.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxDocklight -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "DocklightCheck",
+      "frame": "OutlandsLosing.png",
+      "sha256": "49b443c3d4d41bd4f1c65b753a8027313abfacdac4f7048ad7fe38ab3f4d6b15"
+    },
+    "DockLock130.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxDocklight -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "DocklightCheck",
+      "frame": "OutlandsLocked.png",
+      "sha256": "64dc3d936abde9ab4c3800a8a22d69c986d46b0dbb96aca173d7263daf446e57"
+    },
+    "DockSteady130.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxDocklight -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "DocklightCheck",
+      "frame": "OutlandsCharging.png",
+      "sha256": "0846f51a6fb5b719acae2f820e06c50b64f14a38e650bcdd2691a5b73961cfa7"
+    },
+    "Docklight130.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxDocklight -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "DocklightCheck",
+      "frame": "OutlandsDocklight.png",
+      "sha256": "bc1d95b4fced2341a31c1304d4840ec95e3374198ba9d81027df9784aaee64e1"
+    },
+    "Erase130.png": {
+      "args": "-FluxTrial -FluxLaunchGate -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LaunchGateCheck",
+      "frame": "ScreenShot00003.png",
+      "sha256": "c908fb322a9de8a4b6797a7d5ce3adb7bd6e153acb5aebb3d69e302fe0c9379d"
+    },
+    "FarShoreTitle130.png": {
+      "args": "-FluxTrial -FluxTrainSlot -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "TrainSlotCheck",
+      "frame": "TrainTitle.png",
+      "sha256": "c76e23cdd9e754d3eff77b8766db5e233c4ffd457d5143ce8873db8ed3e498a5"
+    },
+    "GardenRoof130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxLandmarkTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LandmarkCheck",
+      "frame": "Landmark03_035.png",
+      "sha256": "5652412bafc24597d6238da77c17275e8085ed8008d986bf436724726bc57379"
+    },
+    "GravemastCast130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxReadTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ReadCheck",
+      "frame": "Read11.png",
+      "sha256": "ae179b3fc68a88f8de72186132de11b5007ee6fb28db7ede0e96442821f44276"
+    },
+    "GravemastHit130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxReadTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ReadCheck",
+      "frame": "Read12.png",
+      "sha256": "0274a851471a8f7d9272c1d06f510f5f93b783e93ff26d5f88662563ed281e1b"
+    },
+    "Hangar130.png": {
+      "args": "-FluxTrial -FluxJourney -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutriderCheck",
+      "frame": "JourneyTitle.png",
+      "sha256": "860176ceb497bb8a1cd539c30cbca2138a560bdc471e9c39c9c01eac3856a028"
+    },
+    "ImpactBolt130.png": {
+      "args": "-FluxTrial -FluxImpactCue -FluxSiege -FluxShots -RenderOffscreen -UseFixedTimeStep -FPS=60",
+      "case": "ImpactCueCheck",
+      "frame": "ImpactBolt.png",
+      "sha256": "11601f94b1f9aab55fcbeb424b47952c2609239fa4a6a8380c9def60c8907c03"
+    },
+    "ImpactDefeat130.png": {
+      "args": "-FluxTrial -FluxImpactCue -FluxSiege -FluxShots -RenderOffscreen -UseFixedTimeStep -FPS=60",
+      "case": "ImpactCueCheck",
+      "frame": "ImpactDefeat.png",
+      "sha256": "e0d21e0c695eeeb494ea2d0c54282fd59ba89eeb2be39d9e03354bef1023f6ea"
+    },
+    "ImpactGuard130.png": {
+      "args": "-FluxTrial -FluxImpactCue -FluxSiege -FluxShots -RenderOffscreen -UseFixedTimeStep -FPS=60",
+      "case": "ImpactCueCheck",
+      "frame": "ImpactGuard.png",
+      "sha256": "5f6fafe98874ed7e1650cc1425f31c5d932f93410de620cf33776967d9dec275"
+    },
+    "ImpactShield130.png": {
+      "args": "-FluxTrial -FluxImpactCue -FluxSiege -FluxShots -RenderOffscreen -UseFixedTimeStep -FPS=60",
+      "case": "ImpactCueCheck",
+      "frame": "ImpactShield.png",
+      "sha256": "b439df14c2f723c4b712b7842d32bd3862e4db46c4e30984f4725d89ec1ab065"
+    },
+    "LanceLaunch130.png": {
+      "args": "-FluxTrial -FluxTest -FluxLifeline -FluxLanceShots -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LanceOrderCheck",
+      "frame": "Lifeline-20-Launch.png",
+      "sha256": "9365f783b8ea4695d10a726acd44a2822908d524c8c1ff6445140ab1d4ea1412"
+    },
+    "LanceOrder130.png": {
+      "args": "-FluxTrial -FluxTest -FluxLifeline -FluxLanceShots -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LanceOrderCheck",
+      "frame": "Lifeline-19-Lances.png",
+      "sha256": "e036e2b290c7246fc9823ed6862a8f61cd416f472aeebd656aecd840320cf371"
+    },
+    "LifelineBrief130.png": {
+      "args": "-FluxTrial -FluxLaunchGate -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LaunchGateCheck",
+      "frame": "LaunchLifeline.png",
+      "sha256": "bdd2bd225dfee9bbfad779fea2be2ecf12e1c665dee3bf519039a1e54a381b1d"
+    },
+    "LifelineDepot.png": {
+      "args": "-FluxTrial -FluxTest -FluxLifeline -FluxAllGuests -FluxLifelineSweep -FluxAssistShots -FluxTenderShots -FluxLifelineBudget -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LifelineSweepCheck",
+      "frame": "Lifeline-14-Depot.png",
+      "sha256": "023c93dc143a45e84e69e29d27ab0afae1bf428765351d4a43bd1c7f9a7c1fd6"
+    },
+    "LifelineMedic.png": {
+      "args": "-FluxTrial -FluxTest -FluxLifeline -FluxAllGuests -FluxLifelineSweep -FluxAssistShots -FluxTenderShots -FluxLifelineBudget -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LifelineSweepCheck",
+      "frame": "Lifeline-07b-Medic.png",
+      "sha256": "0a71d7a1667d21f8c4b69155aaf356dbd80707586c58fea0bbe57beb55320748"
+    },
+    "LifelineReceipt.png": {
+      "args": "-FluxTrial -FluxTest -FluxLifeline -FluxAllGuests -FluxLifelineSweep -FluxAssistShots -FluxTenderShots -FluxLifelineBudget -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LifelineSweepCheck",
+      "frame": "Lifeline-06-Receipt.png",
+      "sha256": "b126a87666ec49f3a42889e75da16a8b2dda3edda19298c7590e794d363134d8"
+    },
+    "LifelineTender.png": {
+      "args": "-FluxTrial -FluxTest -FluxLifeline -FluxAllGuests -FluxLifelineSweep -FluxAssistShots -FluxTenderShots -FluxLifelineBudget -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LifelineSweepCheck",
+      "frame": "Lifeline-13-Skiff.png",
+      "sha256": "967cee0aac86bc62d036007fdb5fe7d7fba7f64796c89a4b330f0b60fa68a854"
+    },
+    "NacreGuard130.png": {
+      "args": "-FluxTrial -FluxPetEscort -FluxShoreEscort -FluxShots -RenderOffscreen -UseFixedTimeStep -FPS=60",
+      "case": "ShoreEscortCheck",
+      "frame": "Escort03Assist.png",
+      "sha256": "2f7db04964ebc47a0c36485fa9f79e8d3c59619f7f3d8a44fd1d8da230962832"
+    },
+    "NorthGate130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxLandmarkTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LandmarkCheck",
+      "frame": "Landmark12_034.png",
+      "sha256": "313df163c705315b04a77bf9f57693753868ec0d9d35743d249d90e74391adec"
+    },
+    "Outlands03District.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsCheck",
+      "frame": "Outlands03District.png",
+      "sha256": "7bd26c25c0b326c51918fcbf18c8d67712033c9bb8ffe19db1864f839a730ee6"
+    },
+    "Outlands04Cover.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsCheck",
+      "frame": "Outlands04Cover.png",
+      "sha256": "81bc0c5cd8a3bd18961190fa259ed165124b47f9962d1e97a7806f6deb9d210e"
+    },
+    "Outlands05Guardian.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsCheck",
+      "frame": "Outlands05Guardian.png",
+      "sha256": "e56fc251a4b543428bf7c50ff842f43aa3be4d1d490e5b88877856f1491c4ded"
+    },
+    "Outlands07Arrival.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsCheck",
+      "frame": "Outlands07Arrival.png",
+      "sha256": "320e72e752bae8ea216c6bd53db3b6e79c2b5ba1477259acb096a6cb28c8ec3c"
+    },
+    "Outlands14Chase.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsCheck",
+      "frame": "Outlands14Chase.png",
+      "sha256": "1e2c72a1436e73f8bbe4b92d9e3d78752b285f5432bdedb93f3e9594a67e39fe"
+    },
+    "Outlands15Critical.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsCheck",
+      "frame": "Outlands15Critical.png",
+      "sha256": "b78d5497bda2465e8fec6757cc8c07f7e916f1dad51a033defd96eb5350d1cd4"
+    },
+    "Outlands20Incoming.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsCheck",
+      "frame": "Outlands20Incoming.png",
+      "sha256": "780867081ee165c183b9a6543ee5fd37f91aee61c4bc395cb0f74a10ea821e79"
+    },
+    "Outlands23CapeCast.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsCheck",
+      "frame": "Outlands23CapeCast.png",
+      "sha256": "9def2efc6fc08ba623f53f02c01df463cda5e2a97f7195209633bd346b11e7c7"
+    },
+    "Outlands24Spells.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsCheck",
+      "frame": "Outlands24Spells.png",
+      "sha256": "ae50cc7eeddb6b0a229d5b767404de24d93a72b7bbbc7d511235679562bdc108"
+    },
+    "Outlands25DockWarning.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsCheck",
+      "frame": "Outlands25DockWarning.png",
+      "sha256": "6b6be4a4eebd7e6d03172290706b086766a1e356578a3a4a384f4c99a6b62cb0"
+    },
+    "Outlands26DockFight.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsCheck",
+      "frame": "Outlands26DockFight.png",
+      "sha256": "c2a3275dfec2011222b7a0b32b3066d6eae014e96666e81fd5319033b8d3e762"
+    },
+    "Outlands27RollReady.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxCoverRoll -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "CoverRollCheck",
+      "frame": "Outlands27RollReady.png",
+      "sha256": "768fd6a26abad673e1fffff06d2d303e91f61791243018c6791731c74f3d493e"
+    },
+    "Outlands28RollTurn.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxCoverRoll -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "CoverRollCheck",
+      "frame": "Outlands28RollTurn.png",
+      "sha256": "6c70808898e8b2c0c544a3351834a1429af62a1e2de182bcb13ca8a88b8d0689"
+    },
+    "Outlands29RollLand.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxCoverRoll -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "CoverRollCheck",
+      "frame": "Outlands29RollLand.png",
+      "sha256": "c1f3380aa0ab989ab97cb2dd1e7a0362f8c0a0246600c6760b9a47ac429b36b5"
+    },
+    "Outlands30Dockcraft.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxDockTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "CinderCheck",
+      "frame": "Outlands30Dockcraft.png",
+      "sha256": "c8189db530038dbe314339dc7f43308f7423986977f377547454983e59cc35da"
+    },
+    "Outlands31CinderPass.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxDockTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "CinderCheck",
+      "frame": "Outlands31CinderPass.png",
+      "sha256": "1ce897e9ecf8d8d1efec16058a1df57704f22ae7f961313313df70a7dd0ca408"
+    },
+    "Outlands32CinderArrival.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxDockTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "CinderCheck",
+      "frame": "Outlands32CinderArrival.png",
+      "sha256": "124e1fa62252c70e44892f1d16e3893243a4d1ef5a684ac3f7cab5121d34e410"
+    },
+    "Outlands33CinderChart.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxDockTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "CinderCheck",
+      "frame": "Outlands33CinderChart.png",
+      "sha256": "b8f2689e8e8876859eab481fa045b24024b2f7bf88244547e51bc860de14f5ae"
+    },
+    "Outlands34CinderValve.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxDockTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "CinderCheck",
+      "frame": "Outlands34CinderValve.png",
+      "sha256": "f686b680d1bf69313dd6a45a9345d7c80d7e53033bd82d829ed888b41210a87c"
+    },
+    "Outlands35CompactWave.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxDockTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "CinderCheck",
+      "frame": "Outlands35CompactWave.png",
+      "sha256": "5325d09debce8ad9c482429841aea44211a99aeeecce8a05927d4c547ea991af"
+    },
+    "Outlands36LanternPass.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxDockTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "CinderCheck",
+      "frame": "Outlands36LanternPass.png",
+      "sha256": "e153aa14a2a8448c9b72935eb385c53e96edc251478536fe0b75d08f1a2ef407"
+    },
+    "OutlandsBrief130.png": {
+      "args": "-FluxTrial -FluxLaunchGate -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LaunchGateCheck",
+      "frame": "LaunchOutlands.png",
+      "sha256": "9ebba0944c10fa6b7a51e7f00e46a3427349cb18b2921cfe1b8910e709e1cb02"
+    },
+    "OutlandsLine05Ferry.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxOutlandsLine -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsLineCheck",
+      "frame": "OutlandsLine05Ferry.png",
+      "sha256": "e13b5414bc657ece8ecfd5eac7e0f529b2f4736e08bbaa2e89506449b20fefd4"
+    },
+    "OutlandsLine06Storm.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxOutlandsLine -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsLineCheck",
+      "frame": "OutlandsLine06Storm.png",
+      "sha256": "1ec64e6a745cf7006aca163014f8ea5d0315004895131deda9723519109e901d"
+    },
+    "OutlandsLine08Complete.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxOutlandsLine -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsLineCheck",
+      "frame": "OutlandsLine08Complete.png",
+      "sha256": "0b6edad621e252fd1320845cb8389451cc69e3c3e89ca4976341b4eb61df9835"
+    },
+    "OutlandsYard02.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxYardSweep -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsYardCheck",
+      "frame": "OutlandsYard02.png",
+      "sha256": "58e01fe4317b1d5e54751b413bc0f77bab1eba81d10b982330997f52557e20d8"
+    },
+    "OutlandsYard07.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxYardSweep -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsYardCheck",
+      "frame": "OutlandsYard07.png",
+      "sha256": "dd9d2dfb97d86e0aef1bb5cf16fff48d69cb5f94c304391692946181028a3038"
+    },
+    "OutlandsYard12.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxYardSweep -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsYardCheck",
+      "frame": "OutlandsYard12.png",
+      "sha256": "c9e24183ba4e5e4cd4c8c8d7c16cb058d5d2d689b5eb3d1aa704195cb5773cf2"
+    },
+    "OutlandsYard17.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxYardSweep -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsYardCheck",
+      "frame": "OutlandsYard17.png",
+      "sha256": "daf6247a98f9c7d1a3df49bfb85bbe07149ffa0d0784365f40cce038dc772663"
+    },
+    "OutlandsYard22.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxYardSweep -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsYardCheck",
+      "frame": "OutlandsYard22.png",
+      "sha256": "a0dad551f5fbda6d52e60f721267c976de8736dd1f919524fa7a0b32678c835a"
+    },
+    "OutlandsYard27.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxYardSweep -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsYardCheck",
+      "frame": "OutlandsYard27.png",
+      "sha256": "39c6aabc1515b3b01f3332209b6d6af52552c4842a95d712d6eb64f9f15111df"
+    },
+    "OutlandsYard32.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxYardSweep -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsYardCheck",
+      "frame": "OutlandsYard32.png",
+      "sha256": "1e15efa7b2dd8ed09ede309e4296c7a25175603474f30d4255ff7e92ed9c40a8"
+    },
+    "OutlandsYard37.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxYardSweep -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsYardCheck",
+      "frame": "OutlandsYard37.png",
+      "sha256": "2c96f952d13db6add0050cddd442a03fde02ac28e78f7ec930ad9375619750af"
+    },
+    "OutlandsYard42.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxYardSweep -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsYardCheck",
+      "frame": "OutlandsYard42.png",
+      "sha256": "d42939b93266252684a8eb3012f4320255468061efd5e5fc302e42a645c49629"
+    },
+    "OutlandsYard47.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxYardSweep -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "OutlandsYardCheck",
+      "frame": "OutlandsYard47.png",
+      "sha256": "70c8316d0bff5415229bc903d95032276c58aa79b35ca316777ce8fd80d79b3b"
+    },
+    "PelicanReaches130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxVistaRoute -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "VistasCheck",
+      "frame": "BreakshoreVista394.png",
+      "sha256": "c4a26b9fb038ca20a26ef8a268c496d05faa7cdcd0d13362f9f93a4adf10b8ad"
+    },
+    "PetTracks130.png": {
+      "args": "-FluxTrial -FluxPetEscort -FluxShoreTracks -FluxShots -RenderOffscreen -UseFixedTimeStep -FPS=60",
+      "case": "ShoreTracksCheck",
+      "frame": "ShoreTracks13.png",
+      "sha256": "71c3231915c9122c3343d73219d11b6396ba0a83b363fdc8e15103cb510eebfa"
+    },
+    "PicketCaller130.png": {
+      "args": "-FluxTrial -FluxTest -FluxOutlands -FluxPicket -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "PicketCheck",
+      "frame": "OutlandsSignal.png",
+      "sha256": "41dcf57e8b29f7428dda7b18bbb7129f52f2d5f94ba57c25d1098b76df56fe4a"
+    },
+    "SailmakerStrand130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxVistaRoute -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "VistasCheck",
+      "frame": "BreakshoreVista350.png",
+      "sha256": "5ea2633c702ad798dee581ea82a3d5f16e6fefeab7e27a96733528755dc3041e"
+    },
+    "ScopeBoldEast130.png": {
+      "args": "-FluxTrial -FluxCombatHUD -FluxScopeMap -FluxScopeBold -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ScopeBoldCheck",
+      "frame": "ScopeBoldEast.png",
+      "sha256": "f53dba25db33708db6e37c1d1e2296f84e24b2e8355f4d24c5280bad7394053b"
+    },
+    "ScopeBoldFixedEast130.png": {
+      "args": "-FluxTrial -FluxCombatHUD -FluxScopeMap -FluxScopeBold -FluxScopeFixed -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ScopeBoldFixedCheck",
+      "frame": "ScopeBoldFixedEast.png",
+      "sha256": "faa8766b86a7f81313401082397c94a6ced1420106a0c3a8dbbb106f26faf8d9"
+    },
+    "ScopeBoldFixedNorth130.png": {
+      "args": "-FluxTrial -FluxCombatHUD -FluxScopeMap -FluxScopeBold -FluxScopeFixed -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ScopeBoldFixedCheck",
+      "frame": "ScopeBoldFixedNorth.png",
+      "sha256": "38dac5c5909c6f3cdde8a6d2cb7ffc88330bc24324be7f11fe8cefa1f89625dc"
+    },
+    "ScopeBoldFixedNotices130.png": {
+      "args": "-FluxTrial -FluxCombatHUD -FluxScopeMap -FluxScopeBold -FluxScopeFixed -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ScopeBoldFixedCheck",
+      "frame": "ScopeBoldFixedNotices.png",
+      "sha256": "946ea24bb6533f414dbc115db5b6c19a38c1154db50f4482b559a62c0931275b"
+    },
+    "ScopeBoldNorth130.png": {
+      "args": "-FluxTrial -FluxCombatHUD -FluxScopeMap -FluxScopeBold -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ScopeBoldCheck",
+      "frame": "ScopeBoldNorth.png",
+      "sha256": "a2f11beb8e11524feebbdcbce257a8473c45479309fa81afd562dfbc6874e24f"
+    },
+    "ScopeBoldNotices130.png": {
+      "args": "-FluxTrial -FluxCombatHUD -FluxScopeMap -FluxScopeBold -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ScopeBoldCheck",
+      "frame": "ScopeBoldNotices.png",
+      "sha256": "45615fd35b987559014ff1a0b1c75905b92f583e437f560003d32eedbb6635e0"
+    },
+    "ScopeEast130.png": {
+      "args": "-FluxTrial -FluxCombatHUD -FluxScopeMap -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ScopeMapCheck",
+      "frame": "ScopeEast.png",
+      "sha256": "3f7ed925158ee318dbac1cd5eb6a7965d444767fb825496571dbe5106fd255da"
+    },
+    "ScopeFixedEast130.png": {
+      "args": "-FluxTrial -FluxCombatHUD -FluxScopeMap -FluxScopeFixed -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ScopeMapFixedCheck",
+      "frame": "ScopeFixedEast.png",
+      "sha256": "aadedae054fee539d9056de4b5f779f3cf5e6a70113417b40671cc7df1bf5a29"
+    },
+    "ScopeFixedNorth130.png": {
+      "args": "-FluxTrial -FluxCombatHUD -FluxScopeMap -FluxScopeFixed -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ScopeMapFixedCheck",
+      "frame": "ScopeFixedNorth.png",
+      "sha256": "b10b8ffc891cb7c76411f56fc31a7359db2a77ce320643cbad4a516c75b53e81"
+    },
+    "ScopeFixedNotices130.png": {
+      "args": "-FluxTrial -FluxCombatHUD -FluxScopeMap -FluxScopeFixed -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ScopeMapFixedCheck",
+      "frame": "ScopeFixedNotices.png",
+      "sha256": "a31f1da0a85478aa1b78a0422bdbfedac00303d6a8eba4f4cc76ed9ecb1d7e7c"
+    },
+    "ScopeNorth130.png": {
+      "args": "-FluxTrial -FluxCombatHUD -FluxScopeMap -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ScopeMapCheck",
+      "frame": "ScopeNorth.png",
+      "sha256": "f8347c5d467bca16c3ca39cfa1ce182a3e8ede127a503fe3d784ed0ff75fdb92"
+    },
+    "ScopeNotices130.png": {
+      "args": "-FluxTrial -FluxCombatHUD -FluxScopeMap -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "ScopeMapCheck",
+      "frame": "ScopeNotices.png",
+      "sha256": "a86a75361eeb00a37b413751dd2a99f6e1308ea51bb7c892f4f98c9d62ec93bf"
+    },
+    "SequenceFinish130.png": {
+      "args": "-FluxTrial -FluxClasses96 -FluxSequenceViews -FluxSiege -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "SequenceViewsCheck",
+      "frame": "SequenceFinish.png",
+      "sha256": "187647bb5992f523f5dda752bf3db1efcadfe2374d4f9277342bd96dd6b1166d"
+    },
+    "SequenceForms130.png": {
+      "args": "-FluxTrial -FluxClasses96 -FluxSequenceViews -FluxSiege -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "SequenceViewsCheck",
+      "frame": "SequenceForms.png",
+      "sha256": "305ef85fe4005d0f5525cd5c7f1fb17bd84e8ebe2b45bfdb6c9b5802846843e0"
+    },
+    "SequenceReply130.png": {
+      "args": "-FluxTrial -FluxClasses96 -FluxSequenceViews -FluxSiege -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "SequenceViewsCheck",
+      "frame": "SequenceReply.png",
+      "sha256": "874dc716549d77d9e0972613908cc117a84f296eeecf351385eb05f438030a8c"
+    },
+    "SignalCut130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxSignalsTrial -NoSound -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "SignalsCheck",
+      "frame": "Signals0Cut.png",
+      "sha256": "babfa6592bbc92bc0aaac4f6e2b69d59036883f0d4c719faf77bde0ca842a5d1"
+    },
+    "SignalEcho130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxSignalsTrial -NoSound -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "SignalsCheck",
+      "frame": "Signals0Echo.png",
+      "sha256": "19daa144c75bc0af76f4b42a681d13017a3baee07c946f992919e859ae706ace"
+    },
+    "SignalLine130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxSignalsTrial -NoSound -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "SignalsCheck",
+      "frame": "Signals0Line.png",
+      "sha256": "486a54246b7305efe718b820763a5b787d01f2eee92b1ddffcbd85a28f427ed1"
+    },
+    "SkiffGantry130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxLandmarkTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LandmarkCheck",
+      "frame": "Landmark01_001.png",
+      "sha256": "fc5d12d2eb2af97d89fc7677214b0b8f8d6c299ecdfe81d6626e774992a538a5"
+    },
+    "Slots130.png": {
+      "args": "-FluxTrial -FluxLaunchGate -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "LaunchGateCheck",
+      "frame": "ScreenShot00001.png",
+      "sha256": "65a5ad21d62ad067c8933c08c0157dc56afdcd409df4bf8b1298c0b0ea0c1010"
+    },
+    "SpindleDelta130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxVistaRoute -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "VistasCheck",
+      "frame": "BreakshoreVista438.png",
+      "sha256": "9182450a7cf6a0f31126b6332cc20dc71e8ad3937f79b98f183800bcb1199c10"
+    },
+    "StationBonus130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxMeritTrial -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "MeritCheck",
+      "frame": "Merit2Report.png",
+      "sha256": "54d608ebeb11e91bbd39942638252f96140197fdf9a7da52da29900930c2c9f3"
+    },
+    "SurfConduct130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxSpray -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "SurfCheck",
+      "frame": "Surf1Flow.png",
+      "sha256": "bdca32e1f796f8d1ca850acd0d52ecff695494314e0495a32559c5a8de373887"
+    },
+    "SurfCrown130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxSpray -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "SurfCheck",
+      "frame": "Surf3Crown.png",
+      "sha256": "90bc8a5ad5d7fc832ed75ff364e266ec823afbe8dfc59d64e79c75a3af990780"
+    },
+    "SurfWildlife130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxSpray -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "SurfCheck",
+      "frame": "Surf2Wild.png",
+      "sha256": "6e204942680216fc952c02ffe1afe0e44e084fd712617c155b1dc6b714e250c1"
+    },
+    "WetBoots130.png": {
+      "args": "-FluxTrial -FluxTest -FluxBreakshoreTrial -FluxSaltprintTrial -NoSound -RenderOffscreen -UseFixedTimeStep -FPS=60 -FluxShots",
+      "case": "SaltprintCheck",
+      "frame": "Saltprint1.png",
+      "sha256": "fb273b0f1d93708f3b568a1f717d1728ab73ea0fb032ee95d27ca28907df97dd"
+    }
+  },
+  "framing": [
+    {
+      "bootSpacing": 47.62,
+      "bounds": [
+        862.33,
+        124.33,
+        1084.33,
+        492.33
+      ],
+      "centerX": 957.09,
+      "height": 1080,
+      "highlights": {
+        "antennae": 13.045,
+        "belt": 13.152,
+        "bootL": 5.305,
+        "bootR": 5.242,
+        "chest": 13.039,
+        "hips": 6.589,
+        "platform": 6.954,
+        "shinL": 13.14,
+        "shinR": 13.047,
+        "shoulderL": 5.958,
+        "shoulderR": 6.425,
+        "visor": 13.135
+      },
+      "leftBootY": 460.02,
+      "mode": "Outlands",
+      "platformY": 488.68,
+      "rightBootY": 457.51,
+      "sha256": "9ebba0944c10fa6b7a51e7f00e46a3427349cb18b2921cfe1b8910e709e1cb02",
+      "visorY": 159.5,
+      "width": 1920
+    },
+    {
+      "bootSpacing": 45.08,
+      "bounds": [
+        863.67,
+        124.33,
+        1083.0,
+        493.0
+      ],
+      "centerX": 958.25,
+      "height": 1080,
+      "highlights": {
+        "antennae": 13.05,
+        "belt": 13.102,
+        "bootL": 5.172,
+        "bootR": 4.413,
+        "chest": 13.031,
+        "hips": 6.513,
+        "platform": 6.949,
+        "shinL": 13.055,
+        "shinR": 13.05,
+        "shoulderL": 5.382,
+        "shoulderR": 6.723,
+        "visor": 13.05
+      },
+      "leftBootY": 460.63,
+      "mode": "Lifeline",
+      "platformY": 488.92,
+      "rightBootY": 458.75,
+      "sha256": "bdd2bd225dfee9bbfad779fea2be2ecf12e1c665dee3bf519039a1e54a381b1d",
+      "visorY": 159.45,
+      "width": 1920
+    },
+    {
+      "bootSpacing": 47.95,
+      "bounds": [
+        862.5,
+        124.5,
+        1084.5,
+        491.5
+      ],
+      "centerX": 957.45,
+      "height": 720,
+      "highlights": {
+        "antennae": 13.007,
+        "belt": 13.152,
+        "bootL": 5.213,
+        "bootR": 5.13,
+        "chest": 12.946,
+        "hips": 6.48,
+        "platform": 6.916,
+        "shinL": 13.14,
+        "shinR": 13.043,
+        "shoulderL": 6.128,
+        "shoulderR": 6.455,
+        "visor": 13.131
+      },
+      "leftBootY": 459.95,
+      "mode": "Outlands",
+      "platformY": 488.61,
+      "rightBootY": 457.61,
+      "sha256": "395912ec20803292071dd97333e65902f4466777bf8f274bca3ca717da9573a9",
+      "visorY": 159.45,
+      "width": 1280
+    },
+    {
+      "bootSpacing": 45.07,
+      "bounds": [
+        863.5,
+        124.5,
+        1082.5,
+        492.5
+      ],
+      "centerX": 959.18,
+      "height": 720,
+      "highlights": {
+        "antennae": 13.065,
+        "belt": 13.157,
+        "bootL": 5.275,
+        "bootR": 4.396,
+        "chest": 13.06,
+        "hips": 6.432,
+        "platform": 6.903,
+        "shinL": 13.076,
+        "shinR": 13.065,
+        "shoulderL": 5.45,
+        "shoulderR": 6.818,
+        "visor": 13.071
+      },
+      "leftBootY": 460.73,
+      "mode": "Lifeline",
+      "platformY": 488.57,
+      "rightBootY": 458.79,
+      "sha256": "8fbc7a2516b58af9ad363354cf67970de5f3cbe3ab1d67a900febfab0d383f9b",
+      "visorY": 159.68,
+      "width": 1280
+    },
+    {
+      "bootSpacing": 47.66,
+      "bounds": [
+        862.8,
+        124.4,
+        1084.4,
+        492.4
+      ],
+      "centerX": 957.13,
+      "height": 900,
+      "highlights": {
+        "antennae": 13.043,
+        "belt": 13.152,
+        "bootL": 5.215,
+        "bootR": 5.181,
+        "chest": 13.035,
+        "hips": 6.552,
+        "platform": 6.96,
+        "shinL": 13.14,
+        "shinR": 13.047,
+        "shoulderL": 5.906,
+        "shoulderR": 6.4,
+        "visor": 13.131
+      },
+      "leftBootY": 460.03,
+      "mode": "Outlands",
+      "platformY": 488.68,
+      "rightBootY": 457.59,
+      "sha256": "b2bc42494d6a8197f5b95337403f1fca446acd3f5c84cee8d2e21afa3218fe93",
+      "visorY": 159.43,
+      "width": 1600
+    },
+    {
+      "bootSpacing": 44.94,
+      "bounds": [
+        863.6,
+        124.4,
+        1082.8,
+        493.2
+      ],
+      "centerX": 958.53,
+      "height": 900,
+      "highlights": {
+        "antennae": 13.071,
+        "belt": 13.123,
+        "bootL": 5.135,
+        "bootR": 4.414,
+        "chest": 12.976,
+        "hips": 6.492,
+        "platform": 6.956,
+        "shinL": 13.076,
+        "shinR": 13.071,
+        "shoulderL": 5.359,
+        "shoulderR": 6.731,
+        "visor": 13.071
+      },
+      "leftBootY": 460.74,
+      "mode": "Lifeline",
+      "platformY": 488.84,
+      "rightBootY": 458.48,
+      "sha256": "18cd9b9c71656a6b433cb9b1b08ec456fdf38c8c2d5950382dad209ac120b458",
+      "visorY": 159.46,
+      "width": 1600
+    },
+    {
+      "bootSpacing": 46.32,
+      "bounds": [
+        863.6,
+        123.6,
+        1080.4,
+        489.2
+      ],
+      "centerX": 957.38,
+      "height": 1200,
+      "highlights": {
+        "antennae": 13.029,
+        "belt": 13.144,
+        "bootL": 5.183,
+        "bootR": 4.917,
+        "chest": 13.016,
+        "hips": 6.684,
+        "platform": 6.905,
+        "shinL": 13.117,
+        "shinR": 13.061,
+        "shoulderL": 5.902,
+        "shoulderR": 6.284,
+        "visor": 13.117
+      },
+      "leftBootY": 459.17,
+      "mode": "Outlands",
+      "platformY": 486.89,
+      "rightBootY": 456.87,
+      "sha256": "834cae343e0fd533294a0ddfb72f279ab9bf8fdbdf68e00d9434adda31b9650c",
+      "visorY": 161.04,
+      "width": 1600
+    },
+    {
+      "bootSpacing": 43.69,
+      "bounds": [
+        864.4,
+        124.4,
+        1078.8,
+        492.4
+      ],
+      "centerX": 958.77,
+      "height": 1200,
+      "highlights": {
+        "antennae": 13.05,
+        "belt": 13.174,
+        "bootL": 4.824,
+        "bootR": 4.39,
+        "chest": 12.956,
+        "hips": 6.777,
+        "platform": 6.949,
+        "shinL": 13.145,
+        "shinR": 13.05,
+        "shoulderL": 5.383,
+        "shoulderR": 6.483,
+        "visor": 13.061
+      },
+      "leftBootY": 459.97,
+      "mode": "Lifeline",
+      "platformY": 486.87,
+      "rightBootY": 457.47,
+      "sha256": "19a54c9ac7c5700733bcdeac4023badd67b650204a32c9097fcd3c4d6455d01d",
+      "visorY": 161.3,
+      "width": 1600
+    },
+    {
+      "bootSpacing": 47.8,
+      "bounds": [
+        862.5,
+        124.5,
+        1084.5,
+        491.5
+      ],
+      "centerX": 957.89,
+      "height": 720,
+      "highlights": {
+        "antennae": 13.117,
+        "belt": 13.152,
+        "bootL": 5.297,
+        "bootR": 5.234,
+        "chest": 13.021,
+        "hips": 6.566,
+        "platform": 7.256,
+        "shinL": 13.122,
+        "shinR": 13.116,
+        "shoulderL": 6.118,
+        "shoulderR": 6.649,
+        "visor": 13.122
+      },
+      "leftBootY": 459.86,
+      "mode": "Outlands",
+      "platformY": 488.72,
+      "rightBootY": 457.56,
+      "sha256": "e199e9b51ee5d98544c24816fe174dd8f26d6e466c2f84ebb86fb7af91df16df",
+      "visorY": 159.48,
+      "width": 1680
+    },
+    {
+      "bootSpacing": 45.24,
+      "bounds": [
+        863.5,
+        124.5,
+        1082.5,
+        492.5
+      ],
+      "centerX": 959.0,
+      "height": 720,
+      "highlights": {
+        "antennae": 13.029,
+        "belt": 13.168,
+        "bootL": 5.266,
+        "bootR": 4.506,
+        "chest": 13.023,
+        "hips": 6.531,
+        "platform": 6.938,
+        "shinL": 13.129,
+        "shinR": 13.034,
+        "shoulderL": 5.463,
+        "shoulderR": 6.944,
+        "visor": 13.129
+      },
+      "leftBootY": 460.64,
+      "mode": "Lifeline",
+      "platformY": 489.24,
+      "rightBootY": 458.88,
+      "sha256": "8dc163ae12469ba83ea89a955fd6b1f68ddec4ee59129f06bd023a81d46ff39d",
+      "visorY": 159.5,
+      "width": 1680
+    }
+  ],
+  "impactViews": 16,
+  "mapViews": 60,
+  "version": "1.3.0"
+}

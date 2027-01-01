@@ -127,6 +127,9 @@ select{padding-right:5px}
 .power p{font-size:14px;line-height:1.45;color:#d3e3ec}
 .power .learn{margin:2px 0 0;color:var(--muted);font-size:13px}
 .power .learn b{color:var(--white)}
+#chain{font-size:13px;color:var(--mint);line-height:1.45}
+#timing{font-size:13px;color:var(--muted)}
+#attempts{margin-bottom:7px;color:var(--white)}
 .go{margin-top:auto;padding-top:8px;align-self:stretch}
 #watchPath{background:var(--mint);color:#071d22}
 #watchPath:hover{background:#a9ffe8}
@@ -391,6 +394,8 @@ select{padding-right:5px}
         <div class="label">Path action <span id="tone"></span></div>
         <h3 id="action"></h3>
         <p id="detail"></p>
+        <p id="chain" hidden></p>
+        <p id="timing"></p>
         <p class="learn">First point in <b id="first"></b></p>
         <div class="go"><a class="play" id="watchPath"><svg aria-hidden="true"><use href="#play"/></svg>Watch action</a></div>
       </section>
@@ -436,8 +441,9 @@ select{padding-right:5px}
         <div><dt>Gun parts</dt><dd data-stat="parts"></dd></div>
       </dl>
       <p id="pending" hidden>This test run is still pending.</p>
+      <p id="attempts" class="notes" hidden></p>
       <p class="notes">Each path has a separate simulated test run with scripted aim. Operators and maps vary.
-        Times cover one successful attempt. Random drops include repeats. These results can’t rank DPS or guarantee loot.</p>
+        Times cover the winning attempt. Random drops include repeats. These results can’t rank DPS or guarantee loot.</p>
     </section>
   </article>
   <p class="sr" role="status" id="announcement"></p>
@@ -583,6 +589,11 @@ function show(row, push = false) {
   text('first', lane.first);
   text('action', row.action);
   text('detail', row.detail);
+  const follows = lane.chain.length === 2;
+  byId('chain').hidden = !follows;
+  text('chain', follows ? 'Tap again for ' + lane.chain[0].name + ', then ' + lane.chain[1].name +
+    '. Finish all three presses within ' + lane.span + ' s.' : '');
+  text('timing', 'Base cooldown ' + lane.cooldown + ' s' + (follows ? ' from the first press' : ''));
   text('signature', row.signature);
   text('summary', profile.summary);
   byId('watchPath').href = 'Classes.html#play/path' + digits(3*id + branch);
@@ -594,6 +605,13 @@ function show(row, push = false) {
   text('runMode', modes[row.mode]);
   byId('pending').hidden = !!metrics;
   byId('stats').hidden = !metrics;
+  byId('attempts').hidden = !metrics;
+  if (metrics) {
+    const earlier = metrics.previous, defeats = metrics.deaths + 3 * earlier;
+    const label = defeats === 0 ? 'Cleared on the first attempt.' :
+      'Cleared on attempt ' + (defeats + 1) + ' after ' + defeats + (defeats === 1 ? ' defeat.' : ' defeats.');
+    text('attempts', label + (earlier ? ' Includes ' + earlier + (earlier === 1 ? ' earlier run' : ' earlier runs') + ' with three defeats each.' : ''));
+  } else text('attempts', '');
   for (const field of statFields) {
     const key = field.dataset.stat;
     field.textContent = !metrics ? '' : (key === 'seconds' || key === 'bossSeconds') ? clock(metrics[key]) : metrics[key];

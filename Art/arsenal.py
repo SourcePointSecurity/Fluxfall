@@ -38,14 +38,14 @@ quality=roll.split('const int32 Quality=')[1].split(';')[0]
 floor=roll.split('const int32 Floor=')[1].split(';')[0].replace('Gun(Pick).Unlock','g.level').replace('AuroraBook::Zone(Pick)>=0&&JourneyId==1','expedition&&g.dungeon>=0')
 assert 'Level/2' in roll and 'Elite?17:0' in roll and 'FMath::Min(30,Level/2)' in roll
 behaviors=quoted(block(s,'Behaviors[]'))
-assert len(models)==len(cats)==len(arts)==134 and len(terms)==len(targets)==85 and len(tiers)==16
+assert len(models)==len(cats)==len(arts)==168 and len(terms)==len(targets)==93 and len(tiers)==16
 assert len(behaviors)==31 and models[22:67]==['bullpup','breach','ion','harpoon','recurve','rampart','dynamo','skipper','cadence','bellows','cleaver','trident','pitch','duet','hailstone','shiver','diadem','sundog','chasm','bellvine','krait','bobbin','ratchet','accord','shrike','fanlight','tapper','stoker','longspur','cicada','tine','mainspring','turnstile','crosstie','palisade','gannet','killick','snowline','thresher','fulmar','catspaw','polestar','cutwater','helmsman','shearwater']
-assert len(catalog)==len(signs)==1120
+assert len(catalog)==len(signs)==1400
 after=file('AfterstormBook.h')
 styles=quoted(block(after.split(' TCHAR* Style(')[1],'Names[]'))
 effects=quoted(block(after.split(' TCHAR* Effect(')[1],'Help[]'))
 assert len(styles)==len(effects)==16 and 'Variant(Id)%4' in after
-assert len(set(cats))==118 and len(set(classes[i] for i in cats))==118
+assert len(set(cats))==152 and len(set(classes[i] for i in cats))==152
 high=quoted(block(file('HighwaterBook.h'),'Text[]'))
 assert len(high)==16
 isles=quoted(block(file('ArchipelagoBook.h'),'Text[]'))
@@ -60,8 +60,8 @@ fittings=[quoted(line) for line in file('ArsenalLabels.inl').splitlines() if 'TE
 ledger=[x.split('//')[0].strip(' {},').split(',') for x in file('ArsenalRegister.inl').splitlines() if 'EPump::' in x]
 with (root/'Rounds/AtelierPlayback.tsv').open(encoding='utf8') as f:
     actions=list(csv.DictReader(f,delimiter='\t'))
-assert len(actions)==len(hints)==560 and len(fittings)==len(ledger)==67
-assert len(classes)==137 and len(set(tuple(r[i] for i in [6,8,9]) for r in ledger))==67
+assert len(actions)==len(hints)==840 and len(fittings)==len(ledger)==101
+assert len(classes)==173 and len(set(tuple(r[i] for i in [6,8,9]) for r in ledger))==101
 guns=[]
 for i,(name,data) in enumerate(catalog):
     m,hit,rate,spread,reload,mag,pellets,level=map(lambda t:float(t.strip().rstrip('f')),data.split(','))
@@ -77,8 +77,8 @@ for i,(name,data) in enumerate(catalog):
     behavior=behaviors[m-22] if 22<=m<53 else ""
     if i>=560:
         j=i-560
-        row=j//9 if j<216 else 24+(j-216)//8
-        variant=j-8*row-min(24,row)
+        row=j//9 if j<216 else 24+(j-216)//8 if j<560 else 67+(j-560)//9 if j<632 else 75+(j-632)//8
+        variant=j-8*row-min(24,row)-min(8,max(0,row-67))
         assert m==67+row
         label,prefix,idle,ready,flight=fittings[row]
         d=ledger[row]
@@ -145,7 +145,7 @@ for name in models+['fanlight_sunspoke','stoker_counterflow','cicada_lockwing']:
     meshes.append(encoded)
 assert all(meshes)
 page="""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fluxfall · Highwater weapon archive</title>
+<title>Fluxfall · Weapon archive</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:32px 5%;background:#07121d;color:#eaf1f5;font:16px system-ui;max-width:1610px;margin:auto}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}a,small,em{color:#52e6db;text-decoration:none;font-style:normal}small,em,header,nav,aside{font:bold 13px ui-monospace,Consolas,monospace;letter-spacing:.07em}h1{font-size:clamp(26px,4vw,52px);letter-spacing:-.04em;margin:12px 0 20px}header{border-bottom:1px solid #295064;padding:0 0 17px}nav{padding:20px 0;justify-content:left}input,select,button{border:1px solid #305066;background:#122537;color:#f4fafc;padding:11px 14px;border-radius:3px;font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffcc71}main{display:grid;grid-template-columns:minmax(278px,29%) 1fr;gap:26px}#rows{max-height:74vh;overflow:auto;scrollbar-color:#467083 #142435}#rows button{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;border:0;margin-bottom:3px;gap:8px}b{font-weight:680}#rows small{display:block;margin-top:5px;font-size:11px}#rows button:hover{background:#234056}#rows button[aria-current=true]{background:#55e1d8;color:#061927}#rows button[aria-current=true] small{color:#153b47}article{padding:22px 26px;background:#0e1e2c;border-top:3px solid #56dfd3;min-width:0;align-self:start}canvas{width:100%;height:auto;display:block;touch-action:none;cursor:grab;background:radial-gradient(ellipse at center,#536e81,#1d3549)}aside{color:#93b1c5;margin:10px 0 16px;font-size:12px}#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:9px}#stats div{background:#192e41;padding:12px 9px}#stats small{font-size:10px}strong{font-size:20px;display:block}#sign{color:#ffca70;font-size:22px}section{border-top:1px solid #295064;margin-top:19px;padding-top:16px}p{line-height:1.55;margin:12px 0}footer{color:#aac0d0;font-size:13px;margin-top:16px}#count{margin-left:auto}@media(max-width:760px){main{grid-template-columns:1fr}#rows{max-height:185px}article{padding:14px}body{padding:18px 3%}}
 #dungeon{margin:15px 0;background:linear-gradient(114deg,#233543,#111e35);border-left:4px solid #ffc06a;padding:14px 18px;line-height:1.5}
@@ -166,7 +166,7 @@ label{display:inline-flex;align-items:center;gap:6px}input[type=checkbox]{accent
 #cycle{padding:17px;background:linear-gradient(115deg,#122b3d,#15263a);border-left:3px solid #ffc974;margin:4px 0 14px;line-height:1.5}
 #cycle summary{color:#a6c3cc;font-size:14px;cursor:pointer}#cartridges{display:flex;gap:2px;height:15px;margin:13px 0}#cartridges i{flex:1;background:#486477;border-radius:2px}#cartridges i.hot{background:#ffc974}#atHit{font-size:14px;color:#d0eaf3;margin:8px 0}
 </style>
-<header><span>FLUXFALL　 /　 <em>HIGHWATER</em></span><span>WEAPON ARCHIVE　 /　 1,120 WEAPONS</span></header>
+<header><span>FLUXFALL　 /　 <em>ARSENAL</em></span><span>WEAPON ARCHIVE　 /　 1,400 WEAPONS</span></header>
 <nav><input type="search" id="q" placeholder="Gun, trim, skill or trigger" aria-label="Search weapons"><select id="cls" aria-label="Weapon class"></select><select id="sort" aria-label="Sort"><option>Unlock level</option><option>Fire rate</option><option>Damage per shot</option><option>Magazine</option><option>Sustained DPS</option><option>Ideal DPS</option></select><label><input type="checkbox" id="newOnly"> Vector</label><label><input type="checkbox" id="kilnOnly"> Kiln</label><label><input type="checkbox" id="glassOnly"> Glassworks</label><label><input type="checkbox" id="starOnly"> Lodestar</label><label><input type="checkbox" id="brassOnly"> Brassline</label><label><input type="checkbox" id="auroraOnly"> Aurora</label><label><input type="checkbox" id="afterOnly"> Afterstorm</label><label><input type="checkbox" id="highOnly"> Highwater</label><label><input type="checkbox" id="isleOnly"> Archipelago</label><label><input type="checkbox" id="atelierOnly"> Atelier</label><select id="house" aria-label="Atelier foundry"><option value="">All foundries</option></select><label><input type="checkbox" id="vaultOnly"> Dungeon rewards</label><button id="reset" hidden>Reset filters</button><small id="count"></small></nav>
 <div class="line" style="margin-bottom:16px;justify-content:flex-start"><small>LOOT PLANNER</small><label>Level <input type="number" id="level" value="30" min="1" max="99999" step="1" aria-label="Operator level"></label>
 <label><input type="checkbox" id="elite"> Elite roll</label><label><input type="checkbox" id="expedition"> PvE Expedition</label><label><input type="checkbox" id="eligible"> Hide locked</label></div>
@@ -214,7 +214,7 @@ label{display:inline-flex;align-items:center;gap:6px}input[type=checkbox]{accent
 <section><small>RARITY ON DROP</small>
 <p id="forecast" aria-live="polite"></p><div id="meter" aria-hidden="true"></div><div id="odds"></div><p id="advice"></p>
 <footer>Odds apply once this gun has been selected for a drop. Duplicates preserve any higher rarity you already own. Gear caches, beacons, gold hunts, bosses and chapter rewards use elite rolls. Reserve a weapon on the elite request board in the Armory. Elite rolls introduce missing eligible Breakline families first, then crossbows, slugs, charge coils and bank discs in that order. Any model you already own counts. An eligible request takes precedence over an unclaimed Kiln or Glassworks discovery. Other elite discoveries introduce missing Kiln models, then Duet, Hailstone, Shiver, Diadem, Sundog, Chasm, Bellvine, Krait, Bobbin, Ratchet, Accord and Shrike, followed by Aurora, Afterstorm, Highwater and Archipelago families in catalog order, leaving duplicate rolls intact. Every third drop position also gives a regular discovery priority for the first missing eligible Lodestar family. After the starter drop, positions 6, 11, 16 and so on also prioritize new Brassline families on regular discoveries, skipping Lodestar positions. On a new regular drop after the starter, Aurora reserves positions 2, 7 and 13 in each block of 15. Afterstorm uses 4 and 14 to introduce Mainspring, Turnstile, Palisade and Crosstie in that order as levels allow. Highwater reserves positions 5 and 10 under the same conditions. Archipelago looks for a missing family at position 8 of each 15 when the same rules apply. Special reward floors are excluded from these odds. If just one eligible gun remains undiscovered, the next elite roll grants it.</footer></section>
-<footer>Stats use the base model before rolls, training or operator bonuses. Sustained DPS includes reload time. For the five Atelier foundries, the ideal column uses the better of the two measured rhythms. Afterstorm uses a full magazine fired from the hip with no stored wind or stance change. Damage and RPM in the stat row are catalog values. Both projections count gold chambers, the Cold bore opener, Line drive cadence and Flare hip damage. Ideal DPS holds full wind on Mainspring, picks the faster damage cycle for Turnstile and primes Fold by changing stance before each volley. All nine Palisade pellets hit. Highwater base DPS uses unprimed damage. Archipelago compares a steady magazine with a technique cycle. Both include normal Fulmar triples. Ideal cycles switch Catspaw targets, rest Polestar between shots, link Cutwater stances, vent Helmsman or switch from aimed Shearwater bolts to all three hip tines. These estimates count one foe per shot and exclude critical hits. Its ideal DPS assumes body hits, full contact, repeated discharges, an aimed Killick and a fully drawn Snowline after each reload. Ideal DPS models Kiln, Glassworks, Lodestar, Brassline and Aurora techniques. Aurora assumes an aimed opening, repeated pumps, one release every eight heat shots, successful lever returns, tracking a ground target and complete pairs. Secondary hits and optional perks are excluded except for Counterflow’s extra stored pulse. Sundog fan shards strike other targets. The perfect Chasm pair assumes a 0.50 s hold. Bellvine ideal includes the bloom on a surviving direct target. Krait uses continuous central hits without pausing for arcs. Bobbin assumes linked hits, Ratchet alternates pellet and primed slug, Accord holds a boss for the eighth-hit transfer and Shrike assumes full direct splash. Older families use base DPS for both. Technique projections assume ideal timing and a single target, excluding signatures, armor, crits, secondary enemies, chain damage and misses. Shiver ideal DPS includes its 0.48 s hold per fan and delayed shatter on surviving targets. Burst RPM is the average cadence. Beam damage excludes sustained fire. Hailstone splash excludes its direct target. A drop level marks eligibility. Tuning is a preview. No save files are read or changed. Guns in a family share a Blender model.</footer></article></main>
+<footer>Stats use the base model before rolls, training or operator bonuses. Sustained DPS includes reload time. For the seven Atelier foundries, the ideal column uses the better of the two measured rhythms. Afterstorm uses a full magazine fired from the hip with no stored wind or stance change. Damage and RPM in the stat row are catalog values. Both projections count gold chambers, the Cold bore opener, Line drive cadence and Flare hip damage. Ideal DPS holds full wind on Mainspring, picks the faster damage cycle for Turnstile and primes Fold by changing stance before each volley. All nine Palisade pellets hit. Highwater base DPS uses unprimed damage. Archipelago compares a steady magazine with a technique cycle. Both include normal Fulmar triples. Ideal cycles switch Catspaw targets, rest Polestar between shots, link Cutwater stances, vent Helmsman or switch from aimed Shearwater bolts to all three hip tines. These estimates count one foe per shot and exclude critical hits. Its ideal DPS assumes body hits, full contact, repeated discharges, an aimed Killick and a fully drawn Snowline after each reload. Ideal DPS models Kiln, Glassworks, Lodestar, Brassline and Aurora techniques. Aurora assumes an aimed opening, repeated pumps, one release every eight heat shots, successful lever returns, tracking a ground target and complete pairs. Secondary hits and optional perks are excluded except for Counterflow’s extra stored pulse. Sundog fan shards strike other targets. The perfect Chasm pair assumes a 0.50 s hold. Bellvine ideal includes the bloom on a surviving direct target. Krait uses continuous central hits without pausing for arcs. Bobbin assumes linked hits, Ratchet alternates pellet and primed slug, Accord holds a boss for the eighth-hit transfer and Shrike assumes full direct splash. Older families use base DPS for both. Technique projections assume ideal timing and a single target, excluding signatures, armor, crits, secondary enemies, chain damage and misses. Shiver ideal DPS includes its 0.48 s hold per fan and delayed shatter on surviving targets. Burst RPM is the average cadence. Beam damage excludes sustained fire. Hailstone splash excludes its direct target. A drop level marks eligibility. Tuning is a preview. No save files are read or changed. Guns in a family share a Blender model.</footer></article></main>
 <script>
 const guns=GUNDATA,packed=MESHDATA,tiers=TIERDATA,el=k=>document.getElementById(k);
 // Decode one indexed model when selected. Keep just the three most recent turns.
@@ -236,7 +236,7 @@ function meshAt(id){
  cache.set(id,mesh);return mesh;
 }
 packed.forEach((_,id)=>Object.defineProperty(parts,id,{get:()=>meshAt(id)}));
-let chosen=560,yaw=-.27,tilt=.12;
+let chosen=1120,yaw=-.27,tilt=.12;
 const stage=el('stage'),ctx=stage.getContext('2d'),W=stage.width,H=stage.height;
 let lastView='';
 function draw(){

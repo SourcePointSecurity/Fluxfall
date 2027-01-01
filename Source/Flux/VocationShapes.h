@@ -17,6 +17,7 @@ namespace FluxEvolution
  }
  inline constexpr FFork Options[]={
 #include "VocationEvolutions.inl"
+#include "VocationSeasEvolutions.inl"
  };
  static_assert(sizeof(Options)/sizeof(*Options)==A::Count);
  struct FPattern

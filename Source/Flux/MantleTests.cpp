@@ -27,7 +27,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxMantleHistory,"Flux.Armor.Mantles.Entitlem
 bool FFluxMantleHistory::RunTest(const FString&)
 {
     namespace V=VictoryMantles;
-    static_assert(V::Styles==5&&FluxAttire::Body==14&&FluxAttire::Fingers==10&&FluxAttire::Count==256);
+    static_assert(V::Styles==5&&FluxAttire::Body==14&&FluxAttire::Fingers==10&&FluxAttire::Count==320);
     constexpr int32 Gates[]={1,3,6,10,18};
     TSet<FString> Looks,Moves;
     TSet<int32> Sounds;

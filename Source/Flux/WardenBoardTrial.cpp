@@ -12,13 +12,13 @@
 #include "Kismet/GameplayStatics.h"
 #include "UnrealClient.h"
 
-// Exercise the entry chord and all 54 real starts with a throwaway kit.
+// Exercise the entry chord and all 72 real starts with a throwaway kit.
 // The filming switch records the same arena and the same live attack code.
 void FluxWardenBoard(AField& F)
 {
     namespace H=Highcourt;
     struct FDeskProof{
-        int First=0,Take=54,N=0,State=0,Frames=0,Verified=0,Seen=0,Retried=0,Views=0,Checks=0,Crowns=0,Paint=0;
+        int First=0,Take=H::Encounters,N=0,State=0,Frames=0,Verified=0,Seen=0,Retried=0,Views=0,Checks=0,Crowns=0,Paint=0;
         int Hero=0,Blade=-1,Core=0,Item=-1;
         TArray<uint8> Original;
         TWeakObjectPtr<UFluxSave> Owner;
@@ -71,9 +71,9 @@ void FluxWardenBoard(AField& F)
     ++R.Frames;
     if(!R.State){
         FParse::Value(Args,TEXT("FluxFirst="),R.First);
-        R.Take=54-R.First;FParse::Value(Args,TEXT("FluxTake="),R.Take);
+        R.Take=H::Encounters-R.First;FParse::Value(Args,TEXT("FluxTake="),R.Take);
         R.N=R.First;R.Owner=F.P;R.Original=Image(F.P);
-        if(!Check(R.First>=0&&R.First<54&&R.Take>0&&R.Take<=54-R.First&&R.Original.Num()&&!F.Practice&&!F.Ready,
+        if(!Check(R.First>=0&&R.First<H::Encounters&&R.Take>0&&R.Take<=H::Encounters-R.First&&R.Original.Num()&&!F.Practice&&!F.Ready,
             TEXT("clean title and requested range")))return;
         Next(1);return;
     }
@@ -93,12 +93,12 @@ void FluxWardenBoard(AField& F)
     }
     if(R.State==5){
         if(!Tap(EKeys::Gamepad_DPad_Left))return;
-        if(!Check(V.Visage==2&&V.Dossier==0,TEXT("wrap forms backwards")))return;
+        if(!Check(V.Visage==3&&V.Dossier==0,TEXT("wrap forms backwards")))return;
         Next(6);return;
     }
     if(R.State==6){
         if(!Tap(EKeys::Gamepad_LeftShoulder))return;
-        if(!Check(V.Visage==2&&V.Dossier==12,TEXT("wrap page backwards")))return;
+        if(!Check(V.Visage==3&&V.Dossier==12,TEXT("wrap page backwards")))return;
         Next(7);return;
     }
     if(R.State==7){
@@ -108,7 +108,7 @@ void FluxWardenBoard(AField& F)
     }
     if(R.State==8){
         if(!Tap(EKeys::C))return;
-        if(!Check(V.Verse==1&&V.Visage==2&&V.Confirm,TEXT("second health phase preview")))return;
+        if(!Check(V.Verse==1&&V.Visage==3&&V.Confirm,TEXT("second health phase preview")))return;
         Next(9);return;
     }
     if(R.State==9){
@@ -121,9 +121,11 @@ void FluxWardenBoard(AField& F)
         if(!Check(V.TrialType<0&&V.TrialFace==0&&H::Select(F)<0,TEXT("new wave clears practice overrides")))return;
         F.ReturnHome();
         if(!Check(!F.Story&&!F.Practice&&F.P==R.Owner.Get()&&R.Original==Image(F.P),TEXT("byte exact return to original profile")))return;
-        End(R.Verified==R.Take&&R.Seen==(Only?0:R.Take));return;
+        const int Expected=Only?0:R.Take;
+        End(R.Verified==R.Take&&R.Seen==Expected);return;
     }
-    const int Family=R.N/3,Form=R.N%3,Host=H::Original[Family],Id=H::Ticket(Host,Form);
+    // Preserve the installed footage numbering and append the new drills.
+    const int Family=R.N<54?R.N/3:R.N-54,Form=R.N<54?R.N%3:3,Host=H::Original[Family],Id=H::Ticket(Host,Form);
     const FName Key(*FString::Printf(TEXT("warden%02d"),R.N));
     auto Matches=[&](){
         if(F.Menu||V.Active||!F.Practice||!F.P||F.Story!=R.Owner.Get()||F.P->Hero!=R.Hero||F.P->Relic!=R.Core||
@@ -131,7 +133,7 @@ void FluxWardenBoard(AField& F)
             F.BossType!=Host||H::Select(F)!=Id||F.Bots.Num()<1||F.Bots[0].Type!=Host)return false;
         auto& B=F.Bots[0];
         return B.Principal()&&bool(B.Diadem)==bool(Form)&&(!Form||(B.Diadem->Rig&&B.Diadem->Rig->Bound()&&
-            B.Diadem->Run.Id==Id))&&bool(B.CrownFight)==(Family>=15)&&(!B.CrownFight||B.CrownFight->Beat.Level==Form);
+            B.Diadem->Run.Id==Id))&&bool(B.CrownFight)==(Family>=15)&&(!B.CrownFight||B.CrownFight->Beat.Level==FMath::Min(Form,2));
     };
     if(R.State==10){
         F.Menu=true;F.Tree=false;
@@ -148,8 +150,9 @@ void FluxWardenBoard(AField& F)
                 TEXT("native display decoded the matching action")))return;
             ++R.Seen;
         }
-        if(!Film&&(R.N==R.First||R.N==2||R.N==21||R.N==34||R.N==45||R.N==49||R.N==53))Photo(TEXT("Card"));
-        if(!Film&&!Only&&R.N==R.First){Next(12);return;}
+        if(!Film&&(R.N==R.First||R.N==2||R.N==21||R.N==34||R.N==45||R.N==49||R.N==53||
+            R.N==54||R.N==62||R.N==71))Photo(TEXT("Card"));
+        if(!Film&&!Only&&(R.N==R.First||R.N==54)){Next(12);return;}
         Next(14);return;
     }
     if(R.State==12){

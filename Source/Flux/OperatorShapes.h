@@ -93,6 +93,10 @@ constexpr float LastBonus(const Crew::FCast& K,int I,bool Core,bool Charged)
 {
     const auto Form=OperatorRules::At(K.Hero).Form;
     if(Form==F::Glass&&Charged)return 1.46f;
+    if(Form==F::Breakwater&&Charged)return 1.42f;
+    if(Form==F::Convoy&&Charged)return 1.27f;
+    if(Form==F::Scissor&&Core)return 1.54f;
+    if(Form==F::Bell&&Core)return 1.31f;
     if(Form==F::Still&&Core&&I+1==K.Shots)return 1.51f;
     return OperatorRules::Flash(Form,I,K.Shots);
 }

@@ -41,6 +41,7 @@ static void Free(FEscortRuntime& R)
     if(auto* Sign=R.Emblem.Get())Sign->DestroyComponent();
     if(R.Ground)GroundPet::Release(*R.Ground);
     if(R.Air)SkyPet::Release(*R.Air);
+    if(R.Shore)ShoreRig::Free(*R.Shore);
     if(R.Actor.IsValid())R.Actor->Destroy();
     R=FEscortRuntime{};
 }
@@ -64,7 +65,8 @@ static bool Bind(AField& F,FEscortRuntime& R)
     A->SetRootComponent(Root);
     Root->RegisterComponent();
     A->SetActorLocation(F.GetActorLocation());
-    if(Sky(R.Species))R.Air=SkyPet::Bind(F,*A,R.Species);
+    if(ShoreRig::Known(R.Species))R.Shore=ShoreRig::Assemble(*A,R.Species,R.Tier);
+    else if(Sky(R.Species))R.Air=SkyPet::Bind(F,*A,R.Species);
     else R.Ground=GroundPet::Bind(F,*A,R.Species);
     return R.Live();
 }
@@ -108,9 +110,9 @@ struct FSceneQuery
         if(Sky(Id))return Clear(A+Lift(FlyingOffset),B+Lift(FlyingOffset+.05),Clearance(Id));
         const auto Front=Face(Heading);
         const auto Side=Right(Front);
-        const FVector Size=Id==FieldPet::Rime?FVector(61,33,50):
+        const FVector Size=ShoreRig::Known(Id)?FVector(Id==19?57.:48.,Id==15||Id==17?34.:24.,Id==11?27.:25.):Id==FieldPet::Rime?FVector(61,33,50):
             Id==FieldPet::Brim?FVector(62,37,25):FVector(61,33,42);
-        const FVector Center=Front*(Id==FieldPet::Brim?-11.:0.);
+        const FVector Center=Front*(Id==FieldPet::Brim||Id==19?-11.:0.);
         auto At=[&](FVector Base)
         {
             double Rise=0;
@@ -278,6 +280,7 @@ void FPetEscort::Tick(AField& F,float Dt)
     X.Look=F.GetControlRotation().Vector();
     X.Yaw=F.GetControlRotation().Yaw;
     X.Travel=Flat(F.GetVelocity());
+    X.CameraSide=F.Outlands.PetLane();
     X.Target=Team.Destination;
     X.Focusing=Team.Charge>0||Team.Flash>0;
     X.Armed=F.Aim>.07f||F.Firing||F.Fire>.01f;
@@ -307,9 +310,10 @@ void FPetEscort::Tick(AField& F,float Dt)
         P.ArtPulse=float(Bound(Art.Cue/.32,0,1));
         P.Flash=float(Bound(F.OutputCab.Applied.Flash*.01,0,1));
         R.Actor->SetActorLocationAndRotation(M.Root,FRotator(M.Pitch,M.Yaw,M.Roll));
-        if(R.Air)SkyPet::Pose(*R.Air,P);
+        if(R.Shore)ShoreRig::Drive(*R.Shore,P,Draw?&F.Weatherline.Heels:nullptr);
+        else if(R.Air)SkyPet::Pose(*R.Air,P);
         else GroundPet::Pose(*R.Ground,P,Draw?&F.Weatherline.Heels:nullptr);
-        if(Draw)R.Mouth=R.Air?SkyPet::Muzzle(*R.Air):GroundPet::Muzzle(*R.Ground);
+        if(Draw)R.Mouth=R.Shore?ShoreRig::Port(*R.Shore):R.Air?SkyPet::Muzzle(*R.Air):GroundPet::Muzzle(*R.Ground);
     }
     Hide(R,!Draw);
     // The first-sighting cue gets time on screen even after a long sprint,

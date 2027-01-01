@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from ExpeditionBook import ROOT, build, compose, read
+from OperatorPortraits import roster_art, verify_portrait
 
 def loadout(kit, action=0):
     suffix = '/' + kit['clips'][action]['kind'].lower() if action else ''
@@ -60,7 +61,13 @@ def checkpage(path, windows):
     assert content.count("const payload='") == 1 and "'wasm-unsafe-eval'" in content
     planner = read(assets/'Classes.html')
     raw = json.JSONDecoder().raw_decode(planner.split('const data=',1)[1])[0]
-    assert len(raw['roles']) == 96 and raw['studio'] == data['studio']
+    assert len(raw['roles']) == 120 and raw['studio'] == data['studio']
+    names = read(ROOT/'Source/Flux/Hero.h').split('* Name(int H)',1)[1].split('};',1)[0]
+    art = roster_art(ROOT, re.findall(r'TEXT\("([A-Z]+)"\)', names))
+    partners = read(assets/'Partners.html')
+    pets = json.JSONDecoder().raw_decode(partners.split('const pets=',1)[1])[0]
+    schools = json.JSONDecoder().raw_decode(partners.split('const schools=',1)[1])[0]
+    assert len(pets) == 20 and {p['name'] for p in pets} == {p['pet'] for k in kits for p in (k,k['shore'])}
     assert re.search(r"const payload='([^']+)'",content)[1] == re.search(r"const payload='([^']+)'",planner)[1]
     studio = raw['studio']
     media = assets/'ClassesMedia'
@@ -68,6 +75,12 @@ def checkpage(path, windows):
     times = json.loads(text[text.index('{'):text.rindex('}')+1])
     assert len(times) == 989
     for number,kit in enumerate(kits):
+        verify_portrait(art[kit['hero'].upper()], kit['image'])
+        alt = kit['shore']
+        pet = next(p for p in pets[10:] if p['name'] == alt['pet'])
+        assert alt['branch'] in pet['trees'] and pet['move'] in alt['assist'] and pet['art'][0] in alt['assist']
+        assert alt['trigger'] in kit['spell'] and schools.index(alt['trigger']) in pet['affinity']['choices']
+        assert pet['affinity']['benefit'] in alt['link'] and alt['trigger'] in alt['link']
         assert kit['first'] and kit['power'] and kit['crest'] in ids
         ident = int(kit['crest'].removeprefix('crest'))
         role, slot = raw['roles'][ident], kit['slot']
@@ -248,6 +261,19 @@ def browsercheck(path, kits, media, tmp, views, windows):
             assert all(kit[k] in loc('.setup').inner_text() for k in ('tile','sheet','position','first'))
             assert kit['branch'] in loc('#species').text_content()
             assert kit['pet'] == loc('.kit [data-put=pet]').inner_text()
+            href = where()
+            assert loc('#selector .portrait img').nth(n).evaluate('img => img.complete && img.naturalHeight > img.naturalWidth')
+            if n%2:press('p')
+            else:choose('partners',1)
+            alternate = kit['shore']
+            assert where() == href and alternate['pet'] in loc('#activeKit').text_content()
+            assert alternate['pet'] == loc('.setup [data-put=pet]').inner_text()
+            assert alternate['branch'] in loc('#species').inner_text()
+            assert alternate['assist'] == loc('#assist').inner_text() and alternate['link'] == loc('#partnerLink').inner_text()
+            assert loc('#partners button').nth(1).get_attribute('aria-pressed') == 'true'
+            if n==0:shot('shore',1440,960)
+            choose('partners',0)
+            assert kit['assist'] == loc('#assist').inner_text() and loc('#partnerLink').is_hidden()
             assert kit['power'] in loc('.chain').inner_text()
             assert kit['finish'] in loc('#combo').inner_text()
             assert kit['reaction'] in loc('#reaction').inner_text() and kit['bonus'] in loc('#reaction').inner_text()
@@ -313,6 +339,12 @@ def browsercheck(path, kits, media, tmp, views, windows):
         js('pad.buttons[0].pressed=false')
         page.wait_for_timeout(95)
         tap(0);assert js('document.querySelector("video").paused')
+        tap(10)
+        assert loc('#petKey').inner_text() == 'L3'
+        assert kits[0]['shore']['pet'] == loc('.kit [data-put=pet]').inner_text()
+        assert js('document.querySelector("video").paused')
+        tap(10)
+        assert kits[0]['pet'] == loc('.kit [data-put=pet]').inner_text()
         tap(15);assert where()==loadout(kits[1],3)
         assert loc('#clipTitle').inner_text()==kits[1]['clips'][3]['title']
         tap(7);tap(5);on(kits[1]['clips'][0])
@@ -437,7 +469,7 @@ if __name__=='__main__':
     path=args.file.resolve()
     data,directory=checkpage(path,args.windows)
     if not args.static:
-        base=ROOT/'Saved'/'Release13'/'KitExpansion'
+        base=ROOT/'Saved'/'HighSeas'/'Expedition'
         base.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='expedition-check-',dir=base) as scratch:
             browsercheck(path,data,directory,Path(scratch).resolve(),args.frames.split(','),args.windows)

@@ -6,11 +6,13 @@
 namespace Arsenal
 {
 constexpr int First=Archipelago::End, FirstModel=Archipelago::ModelCount;
-constexpr int Models=67, End=1120, ModelCount=FirstModel+Models, Houses=5;
+constexpr int Models=101, End=1400, ModelCount=FirstModel+Models, Houses=7;
+constexpr int Tide=1120,TideModel=134,TideRows=8;
 constexpr int LongRows=24, Wide=LongRows*9;
 enum class EPump:unsigned char { Beat,Run,Focus,Rest,Repeat,Change,Rise,Fade,Burst,Low,Opening,
-    Hit,Crit,Volley,Vent,Forward,Back,Brace,Land,Reverse };
-enum class EFlight:unsigned char { Line,Bore,Bank,Skip,Seed,Meteor,Spiral,Sine,Hook,Vault,Braid };
+    Hit,Crit,Volley,Vent,Forward,Back,Brace,Land,Reverse,
+    Hitch,Tack,Haul,Reef,Glide,Thaw,Scull,Crack };
+enum class EFlight:unsigned char { Line,Bore,Bank,Skip,Seed,Meteor,Spiral,Sine,Hook,Vault,Braid,Weft,Facet };
 enum class EGift:unsigned char { Pierce,Chain,Blast,Freeze,Scorch,Quick,Needle,Return,Stagger,Execute,Surge };
 enum class EMotion:unsigned char { Lyre,Gong,Crook,Piston,Wreath,Talon,Cage,Palm,Fin,Iris,Spire,Globe };
 struct FDesign
@@ -29,9 +31,19 @@ inline constexpr FDesign Designs[]={
 };
 constexpr bool Gun(int Id){return Id>=First&&Id<End;}
 constexpr bool Real(int I){return I>=0&&I<Models;}
-constexpr int FirstIn(int I){return Real(I)?First+8*I+(I<LongRows?I:LongRows):-1;}
-constexpr int Variants(int I){return Real(I)?8+int(I<LongRows):0;}
-constexpr int Family(int Id){return !Gun(Id)?-1:Id<First+Wide?(Id-First)/9:LongRows+(Id-First-Wide)/8;}
+constexpr int Split=TideModel-FirstModel;
+constexpr int FirstIn(int I){
+    if(!Real(I))return -1;
+    if(I<Split)return First+8*I+(I<LongRows?I:LongRows);
+    const int J=I-Split;
+    return Tide+8*J+(J<TideRows?J:TideRows);
+}
+constexpr int Variants(int I){return Real(I)?8+int(I<LongRows||(I>=Split&&I<Split+TideRows)):0;}
+constexpr int Family(int Id){
+    if(!Gun(Id))return -1;
+    if(Id<Tide)return Id<First+Wide?(Id-First)/9:LongRows+(Id-First-Wide)/8;
+    return Split+(Id<Tide+TideRows*9?(Id-Tide)/9:TideRows+(Id-Tide-TideRows*9)/8);
+}
 constexpr int Tune(int Id){return Gun(Id)?Id-FirstIn(Family(Id)):-1;}
 constexpr int ModelFor(int Id){return Gun(Id)?FirstModel+Family(Id):-1;}
 constexpr bool Handles(int M){return M>=FirstModel&&M<ModelCount;}
@@ -47,9 +59,12 @@ constexpr int Summit(int M){
 }
 constexpr int Socket(int M){return Handles(M)?Design(M).Port:M;}
 constexpr float Zoom(int M){return Handles(M)?float(Design(M).Zoom):0.f;}
-constexpr int Audio(int M,int Event){return Handles(M)&&Event>=0&&Event<4?2096+(M-FirstModel)*4+Event:-1;}
+constexpr int Audio(int M,int Event){
+    if(!Handles(M)||Event<0||Event>=4)return -1;
+    return (M<TideModel?2096+(M-FirstModel)*4:2600+(M-TideModel)*4)+Event;
+}
 constexpr int HouseFilter=65,Filter=HouseFilter+Houses,Groups=Filter+Models;
-constexpr int HouseStart[]={0,11,22,33,50,67};
+constexpr int HouseStart[]={0,11,22,33,50,67,84,101};
 constexpr bool Discovery(int Serial){return Serial>0&&(Serial%3)!=0;}
 constexpr bool Layout()
 {
@@ -65,8 +80,9 @@ constexpr bool Layout()
     }
     return true;
 }
-static_assert(sizeof(Designs)/sizeof(*Designs)==Models&&First==560&&FirstModel==67&&Groups==137);
-static_assert(Layout()&&End==FirstIn(66)+Variants(66)&&ModelCount==134&&Audio(133,3)==2363);
+static_assert(sizeof(Designs)/sizeof(*Designs)==Models&&First==560&&FirstModel==67&&Groups==173);
+static_assert(Layout()&&Tide==FirstIn(66)+Variants(66)&&ModelCount==168&&Audio(133,3)==2363);
+static_assert(End==FirstIn(Models-1)+Variants(Models-1)&&Audio(134,0)==2600&&Audio(167,3)==2735);
 
 #if defined(TEXT)
 struct FLabel {const TCHAR* Name;const TCHAR* Prefix;const TCHAR* Idle;const TCHAR* Ready;const TCHAR* Flight;};

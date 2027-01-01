@@ -14,7 +14,7 @@ here=Path(__file__).resolve().parent
 root=here.parent
 src=root/'Source/Flux'
 art=root/'Content/Models'
-work=root/'Saved/Release13'
+work=root/'Saved/Release14'
 cache=here/'FieldSuitCycle.z'
 if '--refresh' in sys.argv:
     cache.write_bytes(zlib.compress((work/'FieldSuitRig.txt').read_bytes().replace(b'\r\n',b'\n'),9))

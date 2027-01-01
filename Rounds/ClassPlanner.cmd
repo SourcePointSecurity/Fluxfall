@@ -7,7 +7,7 @@ if errorlevel 1 (
   call "%ProgramFiles(x86)%\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat" >nul
   if errorlevel 1 goto failed
 )
-set "out=Saved\Release13\ClassPlanner"
+set "out=Saved\HighSeas\ClassPlanner"
 if not exist "%out%" mkdir "%out%"
 if errorlevel 1 goto failed
 for %%i in (ClassTalentProbe ClassArtProbe) do (

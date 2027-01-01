@@ -73,8 +73,8 @@ static bool ComposeKit(AField& F,FPlazaSurvey& S,const FShot& V)
     if(F.LayoutSeed!=757+7919*F.P->Wave||F.Biome!=FluxRun::Biome(F.Seed,F.P->Wave))return false;
     const int Stamp=V.Wave>0&&V.District>=0?0:F.P->Wave;
     if(F.P->WildcoastWave!=Stamp||F.P->CausewayWave!=Stamp)return false;
-    if(!V.Wave&&Rainfront::Card(uint32(F.LayoutSeed),F.P->Wave)!=V.District)return false;
-    if(V.District<0&&Rainfront::Card(uint32(F.LayoutSeed),F.P->Wave)!=Causeway::First+3)return false;
+    if(!V.Wave&&Breakshore::Card(uint32(F.LayoutSeed),F.P->Wave)!=V.District)return false;
+    if(V.District<0&&Breakshore::Card(uint32(F.LayoutSeed),F.P->Wave)!=Causeway::First+3)return false;
     if(!V.Wave&&V.District==11&&F.BiomeLabel!=TEXT("Floodwater"))return false;
     if(!V.Wave&&V.District==20&&F.BiomeLabel!=TEXT("Cloud Hills"))return false;
     F.GetCharacterMovement()->StopMovementImmediately();
@@ -107,7 +107,7 @@ static bool VerifyKit(AField& F,FPlazaSurvey& S,const FShot& V)
     if(!F.Eye||!F.Weapon||!F.Weapon->IsVisible()||
        FVector::Dist(F.Eye->GetComponentLocation(),FVector(V.X,V.Y,166.))>12.)return false;
     if(F.Bots.Num()!=int32(V.Target))return false;
-    const int D=V.District<0?Rainfront::Card(uint32(F.LayoutSeed),F.P->Wave):V.District;
+    const int D=V.District<0?Breakshore::Card(uint32(F.LayoutSeed),F.P->Wave):V.District;
     // Each overriding palette is an independent expectation in Tour.
     // The unmodified Tideglass Terminal card uses the campaign weather.
     const int Theme=V.Theme<0?F.Biome-1:V.Theme;

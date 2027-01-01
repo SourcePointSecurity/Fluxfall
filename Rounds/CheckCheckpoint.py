@@ -9,6 +9,7 @@ browser scratch data, a mock folder, and test downloads. No ZIP is extracted.
 import argparse
 import io
 import os
+import re
 import struct
 import tempfile
 import zipfile
@@ -20,10 +21,31 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_pla
 
 ROOT = Path(__file__).resolve().parents[1]
 SAVED = ROOT / 'Saved'
-LAB = SAVED / 'Release13' / 'CheckpointTest'
+LAB = SAVED / 'Release14' / 'CheckpointTest'
 LIMIT = 16 * 1024 * 1024
-SLOTS = tuple(f'{m}-{s}' for m in range(3) for s in range(1, 11))
-WIDTHS = ((1440, 960), (1280, 720), (1024, 768), (768, 900), (390, 844), (320, 568))
+MODES = ('Campaign', 'PvE Expedition', 'Endless Swarm', 'Lifeline', 'Outlands')
+PREFIXES = ('Flux', 'Flux_Expedition', 'Flux_Swarm', 'Flux_Lifeline', 'Flux_Outlands')
+SLOTS = tuple(f'{m}-{s}' for m in range(len(MODES)) for s in range(1, 11))
+WIDTHS = ((1440, 960), (1280, 720), (1051, 768), (1024, 768), (776, 768),
+          (768, 900), (591, 780), (390, 844), (320, 568))
+
+
+def check_naming():
+    """Keep the independent test vectors tied to the live save system."""
+    source = ROOT / 'Source' / 'Flux'
+    rules = (source/'JourneyRules.h').read_text(encoding='utf-8-sig')
+    storage = (source/'Continuity.cpp').read_text(encoding='utf-8-sig')
+    progress = (source/'Progress.cpp').read_text(encoding='utf-8-sig')
+    for i, name in enumerate(('Campaign', 'Expedition', 'Swarm', 'Lifeline', 'Outlands')):
+        assert re.search(rf'\b{name}\s*=\s*{i}\b', rules)
+    assert re.search(r'\bCount\s*=\s*5\b', rules) and re.search(r'\bProfilesPerMode\s*=\s*10\b', rules)
+    local = storage.split('FString NameFor(')[1].split('EFluxRead Read(')[0]
+    assert 'Profile!=0' in local and '"%s_%02d_%s"' in local and 'Profile+1' in local
+    for prefix in PREFIXES:
+        assert f'"{prefix}"' in local
+        for side in 'AB':
+            assert f'"{prefix}_{side}"' in (progress if prefix == 'Flux' else local)
+    assert 'TEXT("Deleted_")' in storage and 'EGuidFormats::Digits' in storage
 
 
 def envelope(serial, issue='', size=0):
@@ -44,9 +66,9 @@ def envelope(serial, issue='', size=0):
     return data + struct.pack('<III4s', len(data)+int(issue == 'length'), crc, 2 if issue == 'future' else 1, b'FLXC')
 
 
-def game_names():
-    # Continuity.cpp::NameFor omits 01 on the pre-existing first profile.
-    for prefix in ('Flux', 'Flux_Expedition', 'Flux_Swarm'):
+def game_names(prefixes=PREFIXES):
+    # Continuity.cpp::NameFor omits 01 on every first profile.
+    for prefix in prefixes:
         for slot in range(1, 11):
             number = '' if slot == 1 else f'_{slot:02}'
             for side in 'AB':
@@ -72,7 +94,7 @@ def board(page, counts=None, *, review=(), ignored=0, archived=0, downloadable=N
     expected = {key: (str(counts.get(key, 0)), key in review) for key in SLOTS}
     rows = page.locator('[data-slot]').evaluate_all("""els => els.map(e =>
         [e.dataset.slot, e.dataset.count, e.hasAttribute('data-review')])""")
-    assert len(rows) == 30, (len(rows), message)
+    assert len(rows) == len(SLOTS), (len(rows), message)
     actual = {key: (copies, flag) for key, copies, flag in rows}
     assert actual == expected, (message, {k:(v, actual.get(k)) for k,v in expected.items() if actual.get(k) != v})
     for ident, value in (('ignored', ignored), ('archived', archived),
@@ -102,13 +124,14 @@ def visit(page, key, keyboard=True):
     selected = page.locator('[data-slot][aria-pressed=true]')
     assert selected.count() == 1 and selected.get_attribute('data-slot') == key
     mode, num = map(int, key.split('-'))
-    heading = ('Campaign', 'PvE Expedition', 'Endless Swarm')[mode] + f' · Slot {num:02}'
+    heading = MODES[mode] + f' · Slot {num:02}'
     assert page.locator('#details h3').inner_text() == heading, key
     assert target.get_attribute('aria-label').casefold().startswith(heading.replace(' ·', '').casefold())
     return page.locator('#details .fileline strong').all_text_contents()
 
 
 def layout(page, screens=None, name=None):
+    page.locator('details').evaluate('e => e.open = true')
     for width, height in WIDTHS:
         page.set_viewport_size(dict(width=width, height=height))
         problems = page.evaluate("""async () => {
@@ -123,6 +146,14 @@ def layout(page, screens=None, name=None):
             if(a.width<1 || a.height<1 || a.x < -1 || a.right > w+1 ||
                getComputedStyle(e).visibility==='hidden') errors.push('hidden '+id);
             if (e.scrollWidth>e.clientWidth+2) errors.push('overflow '+id);
+            if (e.hasAttribute('data-archive')){
+              const r=document.createRange(), mark=getComputedStyle(e,'::before');
+              r.selectNodeContents(e.firstChild);
+              const text=r.getBoundingClientRect();
+              const w=parseFloat(mark.width)+2;
+              const left=a.right-1-parseFloat(mark.right)-w*(1+Math.SQRT2)/2;
+              if(text.right>left)errors.push('archive mark near number '+id);
+            }
             for(let j=0;j<i;j++){
               const b=rects[j];
               if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1 &&
@@ -142,6 +173,7 @@ def layout(page, screens=None, name=None):
                 f.flush()
                 os.fsync(f.fileno())
     page.set_viewport_size(dict(width=1440, height=960))
+    page.locator('details').evaluate('e => e.open = false')
 
 
 def download(page, expected, scratch):
@@ -242,11 +274,12 @@ def check_verifier(page, scratch):
 
 def check_all(page, scratch, screens):
     names = list(game_names())
-    assert len(set(names)) == len(names) == 60
+    assert len(set(names)) == len(names) == 2*len(SLOTS)
     items = {name:envelope(i) for i,name in enumerate(names)}
     items.update({f'Deleted_{i+1:032X}_'+name.swapcase():envelope(i+100) for i,name in enumerate(names)})
     files(page, items)
-    board(page, dict.fromkeys(SLOTS, 2), archived=60)
+    board(page, dict.fromkeys(SLOTS, 2), archived=len(names))
+    assert page.locator('[data-slot][data-archive]').count() == len(SLOTS)
     for width in (1440, 320):
         page.set_viewport_size(dict(width=width, height=860))
         for i, key in enumerate(SLOTS):
@@ -256,7 +289,95 @@ def check_all(page, scratch, screens):
     if page.locator('#verify').count():
         verify(page, raw, 'good', 'all-active-and-archived')
     reset(page)
-    print('Checked all 60 active names and 60 archived copies across all 30 slots.', flush=True)
+    print(f'Checked all {len(names)} active names and {len(names)} archived copies across all {len(SLOTS)} slots.', flush=True)
+
+
+def check_old_backup(page):
+    """Independently construct a pre-expansion ZIP using the original stored-entry layout."""
+    names = list(game_names(PREFIXES[:3]))
+    assert len(names) == 60
+    old = {name:envelope(i) for i,name in enumerate(names)}
+    old.update({'Deleted_'+'b'*32+'_'+name:envelope(i+60) for i,name in enumerate(names)})
+    with io.BytesIO() as buf:
+        with zipfile.ZipFile(buf, 'w') as z:
+            for name in sorted(old):
+                f = zipfile.ZipInfo('SaveGames/'+name, (2025, 5, 4, 10, 32, 0))
+                f.create_system = 0
+                z.writestr(f, old[name])
+                f.external_attr = 0  # The original page wrote no file attributes.
+        raw = buf.getvalue()
+    verify(page, raw, 'good', 'original-30-slots-independent')
+    files(page, old)
+    board(page, dict.fromkeys(SLOTS[:30], 2), archived=60)
+    verify(page, raw, 'good', 'original-30-slots-exact')
+    for new in ('Flux_Lifeline_B.sav', 'Flux_Outlands_09_A.sav'):
+        files(page, {**old, new:envelope(123)})
+        status(page)
+        verify(page, raw, 'bad', 'old-zip-omits-'+new)
+    reset(page)
+    print('Checked an independent 30-slot legacy ZIP with 120 synthetic active and archived files.', flush=True)
+
+
+def check_navigation(page):
+    # Controller browsing is opt-in and never opens a picker or downloads a file.
+    pickers = []
+    def record(chooser):
+        pickers.append(chooser)
+    page.on('filechooser', record)
+    page.locator('#example').click()
+    board(page, {'0-1':2, '0-3':2, '1-1':2, '1-4':2, '1-5':1, '2-2':2, '3-1':2, '4-10':1},
+          review=('1-4',), downloadable=False)
+    page.locator('[data-slot="0-1"]').focus()
+    for direction, key in [('ArrowLeft', '0-10'), ('ArrowUp', '4-10'), ('ArrowUp', '3-10'),
+                           ('ArrowRight', '3-1'), ('Enter', '3-1'), ('ArrowDown', '4-1')]:
+        page.keyboard.press(direction)
+        assert page.locator('[data-slot][aria-pressed=true]:focus').get_attribute('data-slot') == key
+    states = page.evaluate("""async () => {
+      const q = id => document.getElementById(id);
+      const pad = {index:2, mapping:'standard', connected:true, buttons:Array.from({length:17},()=>({pressed:false}))};
+      const selected = () => document.querySelector('[data-slot][aria-pressed=true]')?.dataset.slot;
+      const samples = [];
+      const frame = () => new Promise(r=>requestAnimationFrame(r));
+      async function change(...held) {
+        pad.buttons.forEach((b,i) => b.pressed=held.includes(i));
+        await frame();await frame();await frame();
+      }
+      let calls=0;
+      Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{calls++;return [null,null,pad]}});
+      await change(12);
+      if(calls)throw Error('pad polling before opt-in');
+      q('pad').click();
+      await change(12);samples.push(selected());
+      await change();await change(12);samples.push(selected());
+      await change(12);samples.push(selected());
+      await change();await change(14);samples.push(selected());
+      await change();await change(13);samples.push(selected());
+      await change();await change(0);samples.push(selected());
+      const rect=q('details').getBoundingClientRect();
+      if(rect.top<0||rect.bottom>innerHeight+1)throw Error('details outside viewport');
+      await change();await change(15);samples.push(selected());
+      await change();await change(1);
+      if(q('pad').getAttribute('aria-pressed')!=='false')throw Error('cancel failed');
+      const stopped=calls;
+      await change(15);if(calls!==stopped)throw Error('pad polling after cancel');
+      await change();q('pad').click();
+      pad.connected=false;await change(15);
+      if(q('pad').getAttribute('aria-pressed')!=='false')throw Error('disconnect failed');
+      pad.connected=true;q('pad').click();
+      window.dispatchEvent(new Event('blur'));
+      if(q('pad').getAttribute('aria-pressed')!=='false')throw Error('blur failed');
+      Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{throw Error('disabled')}});
+      q('pad').click();
+      if(q('pad').getAttribute('aria-pressed')!=='false')throw Error('no fallback');
+      delete navigator.getGamepads;
+      return samples;
+    }""")
+    assert states == ['4-1','3-1','3-1','3-10','4-10','4-10','4-1'], states
+    page.remove_listener('filechooser', record)
+    assert not pickers
+    assert page.locator('#save').is_disabled()
+    reset(page)
+    print('Checked keyboard and simulated Xbox D-pad viewing, hold, cancel, unplug, blur and fallback.', flush=True)
 
 
 def check_folder(page, scratch, screens):
@@ -266,12 +387,21 @@ def check_folder(page, scratch, screens):
     active = {'fLuX_a.SAV':envelope(1), 'Flux_B.sav':envelope(2, 'header'),
               'Flux_02_B.sav':envelope(3, 'unsealed'), 'Flux_Expedition_A.sav':envelope(4, 'length'),
               'Flux_Expedition_10_B.sav':envelope(5), 'FLUX_SWARM_03_a.sav':envelope(6, 'crc'),
-              'Flux_Swarm_10_B.sav':envelope(7)}
-    archived = {'dElEtEd_'+'aF'*16+'_fLuX_04_A.sav':envelope(8, 'crc')}
+              'Flux_Swarm_10_B.sav':envelope(7), 'Flux_Lifeline_A.sav':envelope(9),
+              'fLuX_LiFeLiNe_05_B.sav':envelope(10, 'crc'), 'Flux_Outlands_B.sav':envelope(11),
+              'Flux_Outlands_10_A.sav':envelope(12, 'unsealed')}
+    archived = {'dElEtEd_'+'aF'*16+'_fLuX_04_A.sav':envelope(8, 'crc'),
+                'Deleted_'+'7'*32+'_Flux_Lifeline_A.sav':envelope(13),
+                'Deleted_'+'c'*32+'_Flux_Outlands_10_B.sav':envelope(14)}
     ignored = ('Flux_01_A.sav', 'Flux_1_B.sav', 'Flux_11_B.sav', 'Flux_00_A.sav', 'Flux_A.sav.bak',
                'Flux_Swarm_01_A.sav', 'Flux_A2.sav', 'settings.ini', 'Other.sav',
                'Deleted_'+'1'*31+'_Flux_A.sav', 'Deleted_'+'g'*32+'_Flux_B.sav',
-               'nested/Flux_09_A.sav', 'nested/Flux_B.sav')
+               'nested/Flux_09_A.sav', 'nested/Flux_B.sav', 'nested/Flux_Lifeline_B.sav',
+               'Flux_Lifeline_01_A.sav', 'Flux_Outlands_01_B.sav', 'Flux_Lifeline_11_A.sav',
+               'Flux_Outlands_7_A.sav', 'Flux_Outlands_09_A.sav.tmp', 'Flux_Lifeline_B.tmp',
+               'Flux_Lifeline_A.sav.bak', 'Temp_Flux_Outlands_B.sav', 'Flux_Outlands_Temp_A.sav',
+               'Flux_Future_A.sav', 'Flux_Outland_A.sav', 'Flux_Lifeline_Outlands_A.sav',
+               'Deleted_'+'d'*32+'_Flux_Lifeline_A.sav.tmp', 'Deleted_'+'a'*33+'_Flux_Outlands_B.sav')
     selected = {**active, **archived}
     for name, data in {**selected, **dict.fromkeys(ignored, envelope(0))}.items():
         (folder/name).write_bytes(data)
@@ -280,13 +410,19 @@ def check_folder(page, scratch, screens):
                 for p in folder.rglob('*') if p.is_file()}
     original = snapshot()
     page.locator('#folder').set_input_files(folder)
-    board(page, {'0-1':2, '0-2':1, '1-1':1, '1-10':1, '2-3':1, '2-10':1},
-          review=('0-1','0-2','1-1','2-3'), archived=1, ignored=len(ignored))
-    for key, reason in [('0-1', 'header'), ('0-2', 'footer'), ('1-1', 'length'), ('2-3', 'checksum')]:
+    board(page, {'0-1':2, '0-2':1, '1-1':1, '1-10':1, '2-3':1, '2-10':1,
+                 '3-1':1, '3-5':1, '4-1':1, '4-10':1},
+          review=('0-1','0-2','1-1','2-3','3-5','4-10'), archived=len(archived), ignored=len(ignored))
+    for key, reason in [('0-1', 'header'), ('0-2', 'footer'), ('1-1', 'length'), ('2-3', 'checksum'),
+                        ('3-5', 'checksum'), ('4-10', 'footer')]:
         visit(page, key)
         assert reason in page.locator('#details [data-state=review]').inner_text().casefold(), key
     assert visit(page, '0-4') == ['Flux_04_A.sav', 'Flux_04_B.sav']
     assert page.locator('#details [data-state=review]').count() == 0
+    assert '1 archived copy, 1 to review' in page.locator('#details .archive-note').inner_text()
+    assert visit(page, '3-1') == ['Flux_Lifeline_A.sav', 'Flux_Lifeline_B.sav']
+    assert '1 archived copy.' in page.locator('#details .archive-note').inner_text()
+    assert visit(page, '4-10') == ['Flux_Outlands_10_A.sav', 'Flux_Outlands_10_B.sav']
     assert visit(page, '0-1') == ['fLuX_a.SAV', 'Flux_B.sav']
     raw = download(page, selected, scratch)
     if page.locator('#verify').count():
@@ -295,9 +431,15 @@ def check_folder(page, scratch, screens):
     reset(page)
     assert original == snapshot(), 'the mock input folder changed'
     files(page, archived)
-    board(page, archived=1)
+    board(page, archived=len(archived))
+    assert page.locator('[data-slot][data-archive]').count() == len(archived)
+    assert page.locator('#details h3').inner_text().endswith('Slot 04')
+    assert visit(page, '4-10') == ['Flux_Outlands_10_A.sav', 'Flux_Outlands_10_B.sav']
+    assert '1 archived copy.' in page.locator('#details .archive-note').inner_text()
+    assert page.locator('#details').inner_text().count('No active file selected') == 2
     download(page, archived, scratch)
     reset(page)
+    assert not page.locator('[data-archive]').count()
     files(page, {'Flux_01_A.sav':envelope(3), 'notes.txt':b'ignored'})
     board(page, ignored=2)
     reset(page)
@@ -357,7 +499,9 @@ def check_limits(page, scratch):
         board(page)
         assert page.locator('#status').get_attribute('data-state') == 'bad'
 
-    for a, b in [('Flux_A.sav', 'flux_a.SAV'), ('Deleted_'+'1'*32+'_Flux_A.sav', 'deleted_'+'1'*32+'_Flux_A.sav')]:
+    for a in ('Flux_A.sav', 'Flux_Lifeline_B.sav', 'Flux_Outlands_02_A.sav',
+              'Deleted_'+'1'*32+'_Flux_A.sav', 'Deleted_'+'a'*32+'_Flux_Lifeline_10_B.sav'):
+        b = a.swapcase()
         files(page, valid)
         board(page, {'0-1':1})
         files(page, {a:envelope(1), b:envelope(2), 'Flux_B.sav':envelope(3)})
@@ -413,13 +557,12 @@ def exercise(browser, file, scratch, screens):
     assert page.locator('#files[type=file][multiple]').count() == 1
     assert page.locator('#folder[type=file][webkitdirectory]').count() == 1
     assert page.locator('#status[role=status]').count() == 1
+    assert page.locator('#view').inner_text() == f'Your {len(SLOTS)} slots'
+    assert page.locator('#rows h3').all_text_contents() == list(MODES)
     board(page)
-    if page.locator('#example').count():
-        page.locator('#example').click()
-        status(page)
-        assert page.locator('[data-slot]:not([data-count="0"])').count()
-        assert page.locator('#save').is_disabled() and not downloads
-        reset(page)
+    check_navigation(page)
+    assert not downloads
+    check_old_backup(page)
     check_all(page, scratch, screens)
     check_folder(page, scratch, screens)
     check_reads(page)
@@ -444,6 +587,7 @@ def exercise(browser, file, scratch, screens):
 def main():
     if not __debug__:
         raise RuntimeError('Run with assertions enabled.')
+    check_naming()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('file', type=Path, nargs='?', default=ROOT/'Previews'/'Checkpoint.html')
     parser.add_argument('--screens', type=Path, help='Optional folder under Saved for desktop and phone captures')
@@ -475,7 +619,7 @@ def main():
                 exercise(browser, file, scratch, screens)
             finally:
                 browser.close()
-    print(f'PASS {file.name} | synthetic fixtures only | 30 slots | {len(WIDTHS)} widths | no extra requests')
+    print(f'PASS {file.name} | synthetic fixtures only | {len(SLOTS)} slots | {len(WIDTHS)} widths | no extra requests')
 
 
 if __name__ == '__main__':

@@ -1,17 +1,26 @@
-# Rebuilding this release
+# Fluxfall 1.3.0 · Installation checks
 
-A clean checkout restored 18,957 files and kept the 3,675 that already matched. Every one of the 22,632 project entries matched the release archive by size and SHA-256. A second restore kept all files and added none. Blender 5.3 reopened the 201 source scenes without modifying them, and Unreal Engine 5.9 built the editor module from the restored project.
+[Project setup](BUILD_130.md) · [Gameplay and compatibility tests](Verification.md) · [Back to Fluxfall](../README.md)
 
-Each resolution below ran twice offscreen in Unreal Editor with a separate temporary profile. Both runs exercised mode selection, save slots, operator selection and the confirmation needed to delete a slot. All 28 screenshot pairs passed comparison. On a 4:3 screen, the operator portrait crops more tightly at the shoulder.
+Both checks used copies of the public setup scripts and the local release ZIPs on Windows. The ZIPs supplied the same bytes as the numbered downloads. This comparison covers installation, file integrity and compilation. It does not exercise the public download connection.
 
-| Resolution | Starts | Screen captures |
-| --- | ---: | ---: |
-| 1280 × 720 | 2 | 8 |
-| 1440 × 900 | 2 | 8 |
-| 1440 × 1080 | 2 | 8 |
-| 1600 × 900 | 2 | 8 |
-| 1920 × 1080 | 2 | 8 |
-| 2560 × 1080 | 2 | 8 |
-| 2560 × 1440 | 2 | 8 |
+| Test | Observed result |
+| --- | --- |
+| Clean Windows folder | Installed 1,456 files and compared the result with the Windows archive. The runtime dependency check passed. |
+| Fresh project checkout | The first restore added 22,154 files and kept 4,058 identical files. |
+| Second restore | Added zero files. All 26,212 already matched. |
+| Full source comparison | Checked the size and SHA-256 of every project file, including both original files under `Docs/Project`. The checkout retained the public README and ignore rules. |
+| Rebuild | Compiled FluxEditor for Win64 Development with Unreal Engine 5.9 from that restored checkout. |
 
-These runs used simulated input. They do not measure physical controller feel or test the Windows executable running on a second machine.
+The test left the Windows game closed. It verified the editor module on disk after compiling the restored project.
+
+## Archive identifiers
+
+The installer verifies each numbered part and then the entire ZIP. These hashes are for the assembled ZIPs. Use the [release checksums](https://github.com/SourcePointSecurity/Fluxfall/releases/download/v1.3.0/SHA256SUMS.txt) for individual downloads.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Fluxfall-1.3.0-Windows-x64.zip | 10,157,154,787 | `f37195956f97e20ee51423f1e2d97c81aafd956bdd5fa38bd3dffa70fb243cbf` |
+| Fluxfall-1.3.0-Source.zip | 15,426,010,698 | `e34243f82b341021d27133799719d57ea603cd361b81810c5c6a0863c5a02363` |
+| Install-Fluxfall.bat | 16,995 | `7f83a430e4ddfe34be4fe2af914bf0520ec1e754d266b636810bab3341e05eb2` |
+| Get-Fluxfall-Project.bat | 17,728 | `6738e15c27f5a8a6c3251d128bb8bbf39c9dde82382ce6ba5247c39972d49356` |

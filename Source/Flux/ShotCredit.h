@@ -171,6 +171,7 @@ struct FFluxShotCredit : FFluxShotMarks {
    if(Direct>0&&O.CraftTag&&InHands)F.Craft.Gun(F,Bot,O);
    if(Direct>0&&O.Hero==Crew::Orris&&Bot.HP>0)F.Firefly.Contact(F,O.RelicSent,Crit);
    if(Direct>0&&O.Hero==Crew::Suri&&Bot.HP>0)F.PilotRites.Contact(F,Bot,O.RelicSent);
+   if(Direct>0&&InHands&&F.FieldPosts.Merit.Active())F.FieldPosts.Mark(F,Bot,Crit,MeritUsed);
    if(Direct>0&&(O.Hero==Crew::Juno||O.Hero==Crew::Cairn)&&!FurnaceUsed)
     return Direct*F.Furnace.Contact(F,Bot,O.Hero,O.FurnaceSerial,FurnaceUsed);
    return Direct;

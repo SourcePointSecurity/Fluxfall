@@ -59,7 +59,19 @@ namespace OperatorCards
   {"Surge","Choose a spot in the open. Shoot the group before the last surge.",5},
   {"Courier","Line up foes on your flanks. The last relay bridges both lanes.",1},
   {"Prism","Sight a front foe. The beam bounces toward a nearby enemy behind it.",4},
-  {"Regent","Aim within a crowd. Petals orbit your mark before closing on its center.",5}
+  {"Regent","Aim within a crowd. Petals orbit your mark before closing on its center.",5},
+  {"Surveyor","Start low and turn with the rising fan. Fire at the marks to deal more damage.",5},
+  {"Bellfounder","Throw past a crowd. Sidestep after the turn to bring the hammer back through it.",4},
+  {"Wellkeeper","Cast near your feet. Hold a spring as it erupts, then move to the next one.",5},
+  {"Railwright","The crossing moves outwards. Look down a long lane to mark targets on both sides.",2},
+  {"Diver","Aim at the ground among a group. Its edges pull ordinary foes towards the center.",1},
+  {"Wing lead","Turn between beats. One rider tracks your aim while its twin attacks a flank.",5},
+  {"Gatekeeper","Point the guard into incoming fire. Caught bolts add shield and power your next fan.",5},
+  {"Drummer","Hit the front rank with the drum. Each bounce throws a wider ring through the pack.",5},
+  {"Signalman","Aim above a tight group. Watch the three impacts converge and finish with fire.",5},
+  {"Tide medic","Keep moving near an enemy. Your inner and outer lights restore health when they hit.",5},
+  {"Escort","Fire down a clear lane. The convoy catches ordinary shots and refills ammo on hits.",5},
+  {"Navigator","Cast on a choke point. The two currents close towards the center in opposite lanes.",1},
  };
  static_assert(sizeof(Notes)/sizeof(*Notes)==Crew::Count);
  constexpr const FNote& Note(int H){return Notes[Crew::Valid(H)?H:0];}
@@ -133,7 +145,7 @@ namespace OperatorCards
  inline constexpr FZone ClassButton{52,351,452,44};
  inline constexpr FZone Model{784,92,392,440},Pet{588,367,163,144};
  inline constexpr FZone PrevSkill{577,609,40,36},NextSkill{1201,609,40,36};
- constexpr FZone Index(int H){return {589.f+27.5f*(H%24),53.f+20.f*(H/24),27.f,18.f};}
+ constexpr FZone Index(int H){return {589.f+22.f*(H%30),53.f+20.f*(H/30),22.f,18.f};}
  inline constexpr FZone Before{643,41,144,37},After{794,41,147,37};
  inline constexpr FZone Armor{236,182,162,38},Loadouts{405,182,300,38},Paths{712,182,229,38};
  inline constexpr FZone Talents{48,248,213,39},Advanced{265,248,213,39};

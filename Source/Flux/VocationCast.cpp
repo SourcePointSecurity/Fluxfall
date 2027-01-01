@@ -10,6 +10,17 @@
 #include "ImageUtils.h"
 #include "Engine/Texture2D.h"
 #include "Misc/Paths.h"
+#include "VocationSeasCast.inl"
+
+FString FPathCast::FollowTag(bool ShowClock)const
+{
+ const auto Offer=FollowOffer();
+ if(!Offer.Pending())return FString();
+ if(!Offer.Ready())return ShowClock?FString::Printf(TEXT("in %d.%ds"),Offer.Wait/10,Offer.Wait%10):FString(TEXT("Wait"));
+ FString Stage=Offer.ReplyOnly()?TEXT("2 only"):Offer.Press==2?TEXT("2/3"):Offer.Charged?TEXT("3/3+"):TEXT("3/3");
+ if(ShowClock)Stage+=FString::Printf(TEXT("  %d.%ds"),Offer.Left/10,Offer.Left%10);
+ return Stage;
+}
 
 void FPathCombat::Cancel()
 {
@@ -83,12 +94,19 @@ bool FPathCombat::Launch(AField& F,int Col)
   Recent=Col;Notice=1.1f;Tip.Reset();
   return true;
  }
+ if(S.Up&&FluxSeas::Path(S.Plan.Icon)){
+  if(S.FollowReady())return S.FollowUp(F);
+  const auto Offer=S.FollowOffer();
+  if(Offer.Pending())return Fail(FString::Printf(TEXT("%s    in %d.%ds"),ANSI_TO_TCHAR(S.FollowName()),Offer.Wait/10,Offer.Wait%10));
+  if(S.Sea.Done==1)return Fail(TEXT("Too late for a third press"));
+ }
  if(S.Armed()&&S.Form()!=FluxArts::EForm::Recall)return S.Recast(F);
  if(S.Up||S.CD>0)return Fail(FString::Printf(TEXT("%s    %.1fs"),ANSI_TO_TCHAR(S.Art().Label),S.CD));
  if(S.Form()==FluxArts::EForm::Evade&&(F.Slip.Traveling()||F.Slip.IsTethered()||F.Mobility.Airborne||F.Mobility.Launch||F.Evade>0))
   return Fail(TEXT("Finish your move first"));
  if(F.Proof.Active)F.Proof.Start(F);
  S.Begin(F);
+ if(FluxSeas::Path(S.Plan.Icon))F.Calling.Signal(F,FluxTalents::EWhen::Opener);
  F.Duets.Arm(F,&S.Plan,Loan);
  Recent=Col;Notice=1.48f;Tip.Reset();if(EchoSlot!=Col)EchoTime=0;
  return true;
@@ -99,7 +117,8 @@ FluxPathKeys::FAction FPathCombat::Read(AField& F,APlayerController& PC,bool Aim
  auto Tap=[&](FKey K){return PC.WasInputKeyJustPressed(K)&&!F.Quick.Blocked(K);};
  FluxPathKeys::FFrame Poll;
  const auto Y=EKeys::Gamepad_FaceButton_Top;
- Poll.Available=!F.Rejoin.BlockPad&&F.Rejoin.Foreground&&!F.Quick.Blocked(Y)&&F.Calling.Valid(F);
+ Poll.Available=LivePad(F.Rejoin.Foreground,F.Rejoin.BlockPad,F.Rejoin.LensBlocked,
+    F.PadLink.PreviewGuard,F.PadLink.Status.Suspect)&&!F.Quick.Blocked(Y)&&F.Calling.Valid(F);
  Poll.Aiming=Aiming;Poll.TopPressed=Tap(Y);Poll.TopHeld=PC.IsInputKeyDown(Y);
  Poll.TopReleased=PC.WasInputKeyJustReleased(Y);
  Poll.Left=Tap(EKeys::Gamepad_LeftShoulder);Poll.Middle=Tap(EKeys::Gamepad_FaceButton_Left);
@@ -133,7 +152,7 @@ bool FPathCast::Recast(AField& F)
 }
 void FPathCast::Hide()
 {
- Up=Dismiss=false;GuardTime=0;Lock.Reset();Prior.Reset();
+ Up=Dismiss=false;GuardTime=0;Lock.Reset();Prior.Reset();Sea={};
  Plate.Hide();Body.Hide();
 }
 void FPathCast::Destroy(){Hide();Plate.Destroy();Body.Destroy();}

@@ -20,7 +20,7 @@ struct FAnchor
 static constexpr FAnchor Table[]={
 #include "WorkshopSeats.inl"
 };
-static_assert(UE_ARRAY_COUNT(Table)==134);
+static_assert(UE_ARRAY_COUNT(Table)==168);
 struct FPin {double X,Y,Z,Scale;};
 struct FRow {FPin Pivot[FWorkshopRig::AuxCount];};
 static constexpr FRow Moving[]={

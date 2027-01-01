@@ -8,7 +8,7 @@
 namespace FluxTalents
 {
  using Code=FluxClasses::Code;
- enum class EWhen:int {None,Shot,Crit,Melee,Assist,Cast,Dash,Reload,Kill,Hurt,Nova,Heal,Hero,Start,Finish,Count};
+ enum class EWhen:int {None,Shot,Crit,Melee,Assist,Cast,Dash,Reload,Kill,Hurt,Nova,Heal,Hero,Start,Finish,Opener,Answer,Finisher,Count};
  enum class EStat:int {None,Gun,Strike,Armor,Speed,Rate,Accuracy,Power,Life,Haste,Count};
  enum class EGain:int {None,HP,Guard,Ammo,Mana,Spell,Heal,Nova,Dash,Hero,Class,Pet,Damage,Stun,Burn,Chill,Arc,Impulse,Barrier,
                        Soak,Blind,Draw,Reload,Cape,Bond,Reply,Duet,Art,Count};
@@ -81,6 +81,7 @@ namespace FluxTalents
   }
   inline constexpr FLane Trees[][Columns]={
 #include "VocationTree.inl"
+#include "VocationSeasTree.inl"
   };
   static_assert(sizeof(Trees)/sizeof(*Trees)==FluxClasses::Count);
   inline constexpr FNode Missing{};
@@ -114,6 +115,9 @@ namespace FluxTalents
    case EWhen::Hero:return "Hero power";
    case EWhen::Start:return "Class start";
    case EWhen::Finish:return "Class end";
+   case EWhen::Opener:return "Path opener";
+   case EWhen::Answer:return "Path reply";
+   case EWhen::Finisher:return "Path finish";
    default:return "";
   }
  }
@@ -200,6 +204,9 @@ namespace FluxTalents
    case EWhen::Nova:return "Nova";
    case EWhen::Heal:return "Heal";
    case EWhen::Hero:return "a hero power";
+   case EWhen::Opener:return "the opening art";
+   case EWhen::Answer:return "a path reply";
+   case EWhen::Finisher:return "a path finisher";
    default:return "";
   }
  }
@@ -217,6 +224,9 @@ namespace FluxTalents
    case EWhen::Nova:return "use Nova";
    case EWhen::Heal:return "use Heal";
    case EWhen::Hero:return "use a hero power";
+   case EWhen::Opener:return "start a path art";
+   case EWhen::Answer:return "use a path reply";
+   case EWhen::Finisher:return "finish a path art";
    default:return "";
   }
  }
@@ -229,7 +239,8 @@ namespace FluxTalents
   }
   std::string Line;
   if(T.Kind==EKind::Bridge){
-   Line=T.First==EWhen::Start?"When the class power starts, ":"When the class power ends, ";
+   Line=T.First==EWhen::Start?"When the class power starts, ":T.First==EWhen::Finish?"When the class power ends, ":
+        T.First==EWhen::Opener?"On a path opener, ":T.First==EWhen::Answer?"On a path reply, ":"On a path finisher, ";
    return Line+GiftText(T.Prize)+". While active, "+StatText(T.Stat,T.Points)+".";
   }
   if(T.Kind==EKind::Chain)Line="After "+std::string(Cause(T.First))+", "+Action(T.Then)+" within 5s to ";

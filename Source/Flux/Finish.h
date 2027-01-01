@@ -123,7 +123,12 @@ inline const TCHAR* Model(int Id){
     TEXT("mackerel"),TEXT("corsair"),TEXT("cowrie"),TEXT("remora"),TEXT("paddle"),TEXT("trawler"),TEXT("narwhal"),
     TEXT("oarfish"),TEXT("orison"),TEXT("scarab"),TEXT("estrella"),TEXT("janus"),TEXT("lunette"),TEXT("obelisk"),
     TEXT("serpentis"),TEXT("sundial"),TEXT("nebula"),TEXT("gemina"),TEXT("analemma"),TEXT("khepri"),TEXT("equinox"),
-    TEXT("coronet"),TEXT("ananke"),TEXT("meteora"),TEXT("celestine")};
+    TEXT("coronet"),TEXT("ananke"),TEXT("meteora"),TEXT("celestine"),
+    TEXT("gantline"),TEXT("lanyard"),TEXT("hawser"),TEXT("marline"),TEXT("rigger"),TEXT("bowline"),TEXT("splice"),
+    TEXT("ratline"),TEXT("halyard"),TEXT("carrick"),TEXT("bower"),TEXT("shackle"),TEXT("deadeye"),TEXT("clipper"),
+    TEXT("bobstay"),TEXT("flemish"),TEXT("sailmaker"),TEXT("rimeguard"),TEXT("floe"),TEXT("albedo"),TEXT("moraine"),
+    TEXT("niveus"),TEXT("icefall"),TEXT("firn"),TEXT("nunatak"),TEXT("glissade"),TEXT("snowcap"),TEXT("vitrice"),
+    TEXT("rookery"),TEXT("facet"),TEXT("driftglass"),TEXT("halite"),TEXT("skater"),TEXT("whiteout")};
  return Models[FMath::Clamp(Id,0,int32(UE_ARRAY_COUNT(Models))-1)];
 }
 inline const TCHAR* Objective(int Id){

@@ -350,6 +350,7 @@ namespace WildDuet::Motion
    }
    break;
   }
+#include "ShoreDuetMotion.inl"
   default:break;
   }
   if(Scene.Strong){

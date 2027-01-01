@@ -31,4 +31,3 @@ If the posts are out of sight, follow the turn prompt. Move to another room or c
 The total appears on your clear screen. Spend the springs on parts or charms at the Gunsmith. If you fall before clearing the sector, try the gates again on your next run. Your earlier equipment stays with you. Wardens, special activities, Campaign, Swarm and the practice range use their own objectives.
 
 [Return to the Fieldbook](Fieldbook.md#hunt-the-specialists) · [Choose an Expedition](Compass.md) · [Train a reserve weapon](Reserve.md)
-

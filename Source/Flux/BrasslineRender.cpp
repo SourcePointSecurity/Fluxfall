@@ -203,7 +203,7 @@ FVector Tip(AField& F)
 {
     const int M=F.P->Gun().Model;
     constexpr double Exit[]={73.,66.,76.,34.};
-    return F.Weapon->GetComponentTransform().TransformPosition({Exit[FMath::Clamp(M-Bobbin,0,3)],0,2.5});
+    return F.Outlands.FlashSocket(F,F.Weapon->GetComponentTransform().TransformPosition({Exit[FMath::Clamp(M-Bobbin,0,3)],0,2.5}));
 }
 UMaterialInstanceDynamic* Projectile(UProceduralMeshComponent* Part)
 {

@@ -6,7 +6,7 @@
 // Opening, style and finish keep their original row numbers in saves.
 namespace SlipPaths
 {
- constexpr int Heroes=48,Rows=4,Nodes=8,ActionRow=3,Alternate=0x2D00;
+ constexpr int Heroes=60,Rows=4,Nodes=8,ActionRow=3,Alternate=0x2D00;
  constexpr int Need[Rows]={2,8,18,2};
  constexpr int Weight[3]={1,3,9};
  constexpr int Retain=-1;
@@ -255,7 +255,55 @@ namespace SlipPaths
   {TEXT("Thorn veil"),TEXT("Strike 6 foes in a 7 m circle."),TEXT("Aim within 24 m. Burn for 2s."),
    {{TEXT("Power hit"),EGoal::Pulse,2},{TEXT("Clean hit"),EGoal::Crit,1}},
    {{TEXT("Reservoir"),EGift::Mana},{TEXT("Light step"),EGift::Dash}},
-   {{TEXT("Fresh mag"),EGoal::Reload,EGift::Dash},{TEXT("Quick step"),EGoal::Dash,EGift::Mana}}}
+   {{TEXT("Fresh mag"),EGoal::Reload,EGift::Dash},{TEXT("Quick step"),EGoal::Dash,EGift::Mana}}},
+  {TEXT("Daybreak"),TEXT("Fan three lines through 5 foes."),TEXT("Aim within 24 m. Gain 8% shield."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Marked prey"),EGoal::Marked,1}},
+   {{TEXT("Reservoir"),EGift::Mana},{TEXT("Break away"),EGift::Sprint}},
+   {{TEXT("Fresh mag"),EGoal::Reload,EGift::Sprint},{TEXT("Quick step"),EGoal::Dash,EGift::Mana}}},
+  {TEXT("Rebound"),TEXT("Push 4 foes away from impact."),TEXT("Aim within 24 m. Gain 8% shield."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Dazed target"),EGoal::Stunned,1}},
+   {{TEXT("Brace"),EGift::Guard},{TEXT("Fresh clip"),EGift::Rack}},
+   {{TEXT("New grip"),EGoal::Swap,EGift::Rack},{TEXT("First burst"),EGoal::Hit,EGift::Guard}}},
+  {TEXT("Wet season"),TEXT("Chain a hit across 3 foes."),TEXT("Aim within 24 m. Heal 5% HP."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Spell spark"),EGoal::Spell,1}},
+   {{TEXT("Wound care"),EGift::Mend},{TEXT("Reservoir"),EGift::Mana}},
+   {{TEXT("Close ranks"),EGoal::Close,EGift::Mana},{TEXT("Quick step"),EGoal::Dash,EGift::Mend}}},
+  {TEXT("Blue shears"),TEXT("Cross two rays through 5 foes."),TEXT("Aim within 24 m. Burn for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Steady sights"),EGoal::Aimed,1}},
+   {{TEXT("Fresh clip"),EGift::Rack},{TEXT("Stun wave"),EGift::Flash}},
+   {{TEXT("Clean hit"),EGoal::Crit,EGift::Flash},{TEXT("New grip"),EGoal::Swap,EGift::Rack}}},
+  {TEXT("Dry chamber"),TEXT("Pull 4 foes toward impact."),TEXT("Aim within 24 m. Burn for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Close ranks"),EGoal::Close,1}},
+   {{TEXT("Quick nova"),EGift::Nova},{TEXT("Wound care"),EGift::Mend}},
+   {{TEXT("First burst"),EGoal::Hit,EGift::Mend},{TEXT("Quick step"),EGoal::Dash,EGift::Nova}}},
+  {TEXT("High draft"),TEXT("Strike 6 foes in a 7 m circle."),TEXT("Aim within 24 m. Sprint for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Running cast"),EGoal::MovingCast,1}},
+   {{TEXT("Break away"),EGift::Sprint},{TEXT("Quick weave"),EGift::Spell}},
+   {{TEXT("Quick step"),EGoal::Dash,EGift::Spell},{TEXT("Clean hit"),EGoal::Crit,EGift::Sprint}}},
+  {TEXT("Backstop"),TEXT("Blast 5 foes within 5 m of impact."),TEXT("Aim within 24 m. Refill 20% of a mag."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Guard up"),EGoal::Guarded,1}},
+   {{TEXT("Fresh clip"),EGift::Rack},{TEXT("Wound care"),EGift::Mend}},
+   {{TEXT("Spell spark"),EGoal::Spell,EGift::Mend},{TEXT("Fresh mag"),EGoal::Reload,EGift::Rack}}},
+  {TEXT("Foam line"),TEXT("Push 4 foes away from impact."),TEXT("Aim within 24 m. Mark for 3s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Close ranks"),EGoal::Close,1}},
+   {{TEXT("Stun wave"),EGift::Flash},{TEXT("Break away"),EGift::Sprint}},
+   {{TEXT("First burst"),EGoal::Hit,EGift::Sprint},{TEXT("New grip"),EGoal::Swap,EGift::Flash}}},
+  {TEXT("Watch flag"),TEXT("Chain a hit across 3 foes."),TEXT("Aim within 24 m. Stun for 0.8s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Live ember"),EGoal::Burn,1}},
+   {{TEXT("Fresh clip"),EGift::Rack},{TEXT("Quick weave"),EGift::Spell}},
+   {{TEXT("Clean hit"),EGoal::Crit,EGift::Spell},{TEXT("First burst"),EGoal::Hit,EGift::Rack}}},
+  {TEXT("Quiet glow"),TEXT("Pull 4 foes toward impact."),TEXT("Aim within 24 m. Sprint for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("First aid"),EGoal::Heal,1}},
+   {{TEXT("Wound care"),EGift::Mend},{TEXT("Brace"),EGift::Guard}},
+   {{TEXT("First burst"),EGoal::Hit,EGift::Guard},{TEXT("Fresh mag"),EGoal::Reload,EGift::Mend}}},
+  {TEXT("Pit lane"),TEXT("Blast 5 foes within 5 m of impact."),TEXT("Aim within 24 m. Sprint for 2s."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Fresh mag"),EGoal::Reload,1}},
+   {{TEXT("Fresh clip"),EGift::Rack},{TEXT("Light step"),EGift::Dash}},
+   {{TEXT("First burst"),EGoal::Hit,EGift::Dash},{TEXT("Spell spark"),EGoal::Spell,EGift::Rack}}},
+  {TEXT("Inner eye"),TEXT("Cross two rays through 5 foes."),TEXT("Aim within 24 m. Gain 14 mana."),
+   {{TEXT("Power hit"),EGoal::Pulse,1},{TEXT("Spell spark"),EGoal::Spell,1}},
+   {{TEXT("Reservoir"),EGift::Mana},{TEXT("Quick nova"),EGift::Nova}},
+   {{TEXT("Quick step"),EGoal::Dash,EGift::Nova},{TEXT("First burst"),EGoal::Hit,EGift::Mana}}},
  };
  static_assert(sizeof(Deck)/sizeof(Deck[0])==Heroes);
  inline constexpr const TCHAR* Goal(EGoal Kind){

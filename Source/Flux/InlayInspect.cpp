@@ -1,4 +1,5 @@
 #include "Inlay.h"
+#include "StudioProjection.h"
 #include "Field.h"
 #include "RailArt.h"
 #include "Camera/CameraComponent.h"
@@ -69,10 +70,8 @@ void FInlayViewer::Step(AField& F,APlayerController& PC,float Dt)
  Spin=FMath::FInterpTo(Spin,Released?145*Twist+Idle:0,StepTime,13);
  Yaw=FRotator::NormalizeAxis(Yaw+StepTime*Spin+FMath::Clamp(DX,-80.f,80.f)*.48f);
  Tilt=FMath::Clamp(Tilt+(Released?StepTime*Lift*80:0)-FMath::Clamp(DY,-75.f,75.f)*.32f,-67.f,67.f);
- int32 Width=0,Height=0;PC.GetViewportSize(Width,Height);
- const double Unit=(Width>0&&Height>0)?FMath::Min(Width/1280.,Height/720.)/Width:1./1280.;
  constexpr double Depth=25.;
- const double Step=Depth*2.*FMath::Tan(FMath::DegreesToRadians(28.))*Unit;
+ const double Step=Depth*StudioProjection::Slope(F.Eye.Get(),&PC,56.);
  const FVector Center(Depth,Step*228.,Step*10.);
  const FBoxSphereBounds Bounds=Mesh->CalcBounds(FTransform::Identity);
  // A sphere remains inside the visible aperture at every yaw and tilt.

@@ -4,6 +4,7 @@
 #include "Finish.h"
 #include "TideplateStudio.h"
 #include "AudioFX.h"
+#include "StudioProjection.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
@@ -50,11 +51,9 @@ void FBenchShowroom::Sync(AField& F)
  Pose(F,0);
 }
 
-FTransform BenchLayout::Frame(const FBox& Bounds,const FRotator& Rotation,int Width,int Height,bool Palette,float Zoom)
+FTransform BenchLayout::Frame(const FBox& Bounds,const FRotator& Rotation,double Step,bool Palette,float Zoom)
 {
  const auto& Pane=Palette?BenchLayout::Full:BenchLayout::Front;
- const double Unit=Width>0&&Height>0?FMath::Min(Width/1280.,Height/720.)/Width:1./1280.;
- const double Step=2.*FMath::Tan(FMath::DegreesToRadians(40.))*Unit;
  const double Depth=25.4,CX=(Pane.Center()-640.)*Step,CZ=(360.-Pane.Y-Pane.H*.5)*Step;
  const double HalfW=(Pane.W*.5-14.)*Step,HalfH=(Pane.H*.5-(Palette?46.:17.))*Step;
  const auto Origin=Bounds.GetCenter(),Extent=Bounds.GetExtent();
@@ -78,9 +77,8 @@ void FBenchShowroom::Pose(AField& F,float Dt)
  if(!Stage.Active||!Stage.Limits.IsValid||!F.DisplayGun||Gun<0)return;
  const bool Motion=F.Tune[6]>.5f;
  Zoom=Motion?FMath::FInterpTo(Zoom,Close?1.f:0.f,Dt,14.f):Close?1.f:0.f;
- int32 Width=0,Height=0;
- if(auto* PC=Cast<APlayerController>(F.GetController()))PC->GetViewportSize(Width,Height);
- const FTransform Framed=BenchLayout::Frame(Stage.Limits,FRotator(0,Yaw,Roll),Width,Height,Palette,Zoom);
+ const double Step=StudioProjection::Slope(F.Eye.Get(),Cast<APlayerController>(F.GetController()),80.);
+ const FTransform Framed=BenchLayout::Frame(Stage.Limits,FRotator(0,Yaw,Roll),Step,Palette,Zoom);
  if(!F.DisplayGun->GetRelativeTransform().Equals(Framed,.000001))F.DisplayGun->SetRelativeTransform(Framed);
  const int Charm=BenchRules::Read(Stage.Showing,BenchRules::Charm);
  Stage.Pendulum.Tick(F,Motion?Dt:0.f,F.P->Gun(Gun).Model,Charm,F.DisplayGun.Get(),false);

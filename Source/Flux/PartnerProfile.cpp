@@ -38,7 +38,7 @@ bool FFluxPartnerProfiles::RunTest(const FString&)
  using namespace FieldPet;
  using Board=FluxTraining::EBoard;
  int Checks=0,Slots=0;
- for(int Mode=0;Mode<FluxJourney::Count;++Mode)for(int Slot=0;Slot<FluxJourney::ProfilesPerMode;++Slot){
+ for(int Prior:{int(Tock),int(Lux)})for(int Mode=0;Mode<FluxJourney::Count;++Mode)for(int Slot=0;Slot<FluxJourney::ProfilesPerMode;++Slot){
   ++Slots;
   auto Check=[&](bool Good,const TCHAR* What,int Pet=0){
    ++Checks;
@@ -51,27 +51,30 @@ bool FFluxPartnerProfiles::RunTest(const FString&)
   Old->CampaignSeed=7350+Mode*100+Slot;
   // Serialize the actual legacy array lengths through the tagged codec,
   // including a formerly invalid slot on the last profile of each journey.
-  Old->PetSlot=Slot==FluxJourney::ProfilesPerMode-1?Lux:Slot%(Tock+1);
-  Old->PetXP.SetNum(Tock);Old->PetTrees.SetNum(Tock);Old->PetMedals.SetNum(Tock);
-  for(int Id=Faro;Id<=Tock;Id++){
+  Old->PetSlot=Slot==FluxJourney::ProfilesPerMode-1?Prior+1:Slot%(Prior+1);
+  Old->PetXP.SetNum(Prior);Old->PetTrees.SetNum(Prior);Old->PetMedals.SetNum(Prior);
+  for(int Id=Faro;Id<=Prior;Id++){
    const int Bond=MaxBond-Id+1;
    Old->PetXP[Id-1]=Threshold(Bond);
    Old->PetTrees[Id-1]=PetLaurel::Plan(Id,(Id+Slot)%Trees,Bond);
-   Old->PetMedals[Id-1]=Id*10+Mode;
+   // Exercise serialized values from zero to the cap. The final slot
+   // additionally carries a deliberately corrupt over-cap count.
+   Old->PetMedals[Id-1]=Slot==FluxJourney::ProfilesPerMode-1&&Id==Prior?
+    PetLaurel::Limit+1+Mode:Id==Prior?PetLaurel::Limit:Slot==0?0:Id*10+Mode;
   }
   if(!Check(FFluxContinuity::Store(*Old,Memory)&&Memory.Writes==1,TEXT("legacy checkpoint")))return false;
   auto* Up=FFluxContinuity::Load(Memory);
   if(!Check(Up&&!Up->ReadOnly()&&Up->SaveRevision()==1&&Up->PetXP.Num()==Count&&
       Up->PetTrees.Num()==Count&&Up->PetMedals.Num()==Count&&
-      Up->PetSlot==(Old->PetSlot>Tock?Alone:Old->PetSlot)&&!Enroll(*Up),TEXT("stable starter")))return false;
-  for(int Id=Faro;Id<=Tock;Id++)if(!Check(Up->PetXP[Id-1]==Old->PetXP[Id-1]&&
-     Up->PetTrees[Id-1]==Old->PetTrees[Id-1]&&Up->PetMedals[Id-1]==Old->PetMedals[Id-1],TEXT("legacy progress"),Id))return false;
-  for(int Id=Rime;Id<=Lux;Id++)if(!Check(!XP(*Up,Id)&&!Code(*Up,Id)&&!PetLaurel::Medals(*Up,Id),
+      Up->PetSlot==(Old->PetSlot>Prior?Alone:Old->PetSlot)&&!Enroll(*Up),TEXT("stable starter")))return false;
+  for(int Id=Faro;Id<=Prior;Id++)if(!Check(Up->PetXP[Id-1]==Old->PetXP[Id-1]&&
+     Up->PetTrees[Id-1]==Old->PetTrees[Id-1]&&Up->PetMedals[Id-1]==FMath::Min(Old->PetMedals[Id-1],PetLaurel::Limit),TEXT("legacy progress"),Id))return false;
+  for(int Id=Prior+1;Id<=Count;Id++)if(!Check(!XP(*Up,Id)&&!Code(*Up,Id)&&!PetLaurel::Medals(*Up,Id),
      TEXT("empty new record"),Id))return false;
 
-  const int Id=Rime+Slot%(Count-Tock);
+  const int Id=Prior+1+Slot%(Count-Prior);
   Up->PetSlot=Id;Up->PetXP[Id-1]=Threshold(2)-8;
-  Up->PetTrees[Id-1]=Upgrade(0,1,Mode*Rows);
+  Up->PetTrees[Id-1]=Upgrade(0,1,(Mode%Trees)*Rows);
   const FluxTraining::FGoal Goal{Board::Pet,Id,2};
   Up->TrainingGoal=FluxTraining::SaveKey(Goal);
   FTrainingMap Map;Map.Gather(*Up);

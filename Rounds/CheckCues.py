@@ -8,10 +8,32 @@ root=Path(__file__).resolve().parents[1]
 source=(root/'Source/Flux/AudioFX.cpp').read_text(encoding='utf-8-sig')
 if 'SoundCount=FluxAcoustic::Total' in source:
     bank=(root/'Source/Flux/AcousticBank.h').read_text(encoding='utf-8-sig')
-    marker=re.search(r'constexpr\s+int\s+Total\s*=\s*(\d+)',bank)
-    if not marker:
-        raise RuntimeError('Review FluxAcoustic::Total in the game cue table.')
-    source=source.replace('SoundCount=FluxAcoustic::Total','SoundCount='+marker.group(1))
+    # Far Shore sizes the last three banks from adjacent ranges. Resolve
+    # only the non-negative integer additions and products in this prefix.
+    # No expressions or macros from a source checkout are executed.
+    constants={}
+    for declaration in re.findall(r'constexpr\s+int\s+([^;{}()]+);',bank):
+        for assignment in declaration.split(','):
+            name,sep,expr=assignment.partition('=')
+            name=name.strip()
+            if not sep or not re.fullmatch(r'[A-Za-z_]\w*',name) or name in constants:
+                raise RuntimeError('Review cue constant '+name)
+            value=0
+            for term in expr.split('+'):
+                product=1
+                for atom in term.split('*'):
+                    atom=atom.strip()
+                    if atom.isdecimal():product*=int(atom)
+                    elif atom in constants:product*=constants[atom]
+                    else:raise RuntimeError('Unknown cue count term '+atom)
+                value+=product
+            constants[name]=value
+        if 'Total' in constants:break
+    total=constants.get('Total')
+    checks=re.findall(r'static_assert\s*\([^;]*?\bTotal\s*==\s*(\d+)\b',bank)
+    if not total or checks!=[str(total)]:
+        raise RuntimeError('Review FluxAcoustic::Total and its static assertion.')
+    source=source.replace('SoundCount=FluxAcoustic::Total','SoundCount='+str(total))
 match=re.search(r'SoundCount\s*=\s*(\d+),\s*Rate\s*=\s*(\d+)',source)
 if not match or 'NumChannels=1' not in source or '%02d.pcm' not in source:
     raise RuntimeError('Review the audio loader format before verifying these cues.')

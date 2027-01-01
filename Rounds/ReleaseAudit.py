@@ -31,13 +31,17 @@ def check_name(key):
 
 
 def game_version():
+    from FarShoreNotes import require_release
+    require_release()
     ini = (ROOT/'Config/DefaultGame.ini').read_text(encoding='utf-8-sig')
     rows = re.findall(r'^ProjectVersion=([0-9.]+)$',ini,re.M)
     require(re.fullmatch(r'\d+\.\d+(?:\.\d+)?', VERSION), 'Unexpected version')
     expected = VERSION + '.0' * (3 - VERSION.count('.'))
     require(rows == [expected] and 'ProjectName=Fluxfall' in ini, 'Incorrect project identity')
     readme=project_file(ROOT, 'README.md').read_text(encoding='utf-8-sig').splitlines()
-    require(readme[0] == '# Fluxfall ' + VERSION, 'README is from another build')
+    title = '# Fluxfall ' + VERSION + ' · Far Shore'
+    release = (ROOT / ('Fluxfall-' + VERSION + '-Release-Notes.md')).read_text(encoding='utf-8-sig').splitlines()
+    require(readme[:1] == [title] and release[:1] == [title], 'README or release notes are from another build')
     require("'Releases/"+EDITION+"'" in (ROOT/'PackageWindows.ps1').read_text(encoding='utf-8-sig'), 'Packaging directory')
     require("Releases\\"+EDITION+"\\Windows" in (ROOT/'VerifyPackage.ps1').read_text(encoding='utf-8-sig'), 'Verifier directory')
     return expected
@@ -96,6 +100,8 @@ def snapshot(mode, archive, unpack=None, installed=None):
                 finally:
                     if out:out.close()
             require(got.hexdigest()==wanted,'Changed bytes in '+rel)
+            if target is not None:
+                require(target.stat().st_size == size and digest(target) == wanted, 'Restored bytes differ for '+rel)
             total+=size
     if unpack is not None:
         base=(unpack/prefix).resolve()

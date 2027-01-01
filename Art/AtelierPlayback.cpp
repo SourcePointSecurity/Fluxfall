@@ -56,6 +56,12 @@ FTurn Play(int Id,bool Weave)
         if(Jump)Wait=std::max(Wait,.81);
         if(Reverse)Wait=std::max(Wait,.31);
         if(ChangeAim&&Turn.Count)Wait=std::max(Wait,.196);
+        const bool TideTechnique=Weave&&R.House>=5;
+        if(TideTechnique){
+            const bool Distance=Pump==EPump::Hitch||Pump==EPump::Haul;
+            const double Build=Distance?R.Cost/412.:Pump==EPump::Scull?.39:double(Time(Id));
+            Wait=std::max(Wait,Build+.152);
+        }
         In.Held=!(Beat||NeedsLift||Still);
         In.Aim=Weave&&(Pump==EPump::Focus||(ChangeAim&&((Turn.Count&1)==(Pump==EPump::Rise))))?1.f:0.f;
         In.Forward=Running?(Pump==EPump::Forward?470.f:Pump==EPump::Back?-470.f:0.f):0.f;
@@ -64,6 +70,21 @@ FTurn Play(int Id,bool Weave)
         for(int Tick=0;Tick<Steps;++Tick){
             In.Side=Running&&Pump==EPump::Run?470.f:Reverse?(Tick<Steps/2?290.f:-290.f):Still?0.f:115.f;
             In.Air=Jump&&Tick*6<Steps*5;
+            if(TideTechnique){
+                const bool EndStep=(Steps-Tick)*In.Dt<.119;
+                In.Side=In.Forward=0;
+                switch(Pump){
+                case EPump::Hitch:In.Forward=EndStep?0.f:412.f;break;
+                case EPump::Tack:In.Side=In.Forward=252.f;break;
+                case EPump::Haul:In.Forward=EndStep?341.f:-412.f;break;
+                case EPump::Reef:In.Aim=1;In.Side=193;break;
+                case EPump::Glide:In.Air=true;In.Side=290;break;
+                case EPump::Thaw:In.Aim=EndStep?0.f:1.f;break;
+                case EPump::Scull:In.Side=(Tick*3/Steps==1)?-210.f:210.f;break;
+                case EPump::Crack:In.Forward=EndStep?320.f:0.f;break;
+                default:break;
+                }
+            }
             Cycle.Step(Id,In);
         }
         const auto Plan=Cycle.Plan(Id,In.Aim);

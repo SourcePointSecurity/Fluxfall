@@ -25,3 +25,15 @@
     {ESkill::Relay,EProc::Haste,EStyle::Point,EStyle::Restore,4,4,0.390f,0.180f,1920.f,216.f,47.f,1}, // 45 Jada
     {ESkill::Mirror,EProc::Rack,EStyle::Reach,EStyle::Focus,3,3,0.580f,0.270f,2570.f,710.f,58.f,0}, // 46 Voss
     {ESkill::Bloom,EProc::Repair,EStyle::Long,EStyle::Capacitor,6,4,0.390f,0.290f,1860.f,352.f,39.f,3}, // 47 Myra
+    {ESkill::DawnFan,EProc::Expose,EStyle::Reach,EStyle::Drive,4,4,.34f,.19f,1820.f,151.f,46.f,1}, // 48 Aris
+    {ESkill::Bell,EProc::Stagger,EStyle::Heavy,EStyle::Reach,5,4,.32f,.23f,1540.f,245.f,54.f,0}, // 49 Beck
+    {ESkill::Aquifer,EProc::Mend,EStyle::Wide,EStyle::Capacitor,5,4,.42f,.25f,1240.f,392.f,43.f,4}, // 50 Ceto
+    {ESkill::Scissor,EProc::Expose,EStyle::Focus,EStyle::Wide,4,5,.40f,.21f,2040.f,171.f,48.f,1}, // 51 Dian
+    {ESkill::Pressure,EProc::Reel,EStyle::Long,EStyle::Heavy,4,5,.44f,.27f,1680.f,521.f,54.f,1}, // 52 Enzo
+    {ESkill::Outriders,EProc::Haste,EStyle::Drive,EStyle::Restore,4,4,.31f,.19f,1970.f,177.f,49.f,3}, // 53 Faye
+    {ESkill::Breakwater,EProc::Guard,EStyle::Wide,EStyle::Point,4,4,.43f,.21f,1500.f,474.f,51.f,4}, // 54 Goro
+    {ESkill::WakeDrum,EProc::Shove,EStyle::Wide,EStyle::Drive,5,4,.33f,.21f,1680.f,355.f,47.f,0}, // 55 Hali
+    {ESkill::PinRain,EProc::Fire,EStyle::Reach,EStyle::Long,4,5,.39f,.25f,2160.f,286.f,53.f,0}, // 56 Ivar
+    {ESkill::MoonPool,EProc::Repair,EStyle::Restore,EStyle::Reach,5,4,.38f,.19f,945.f,307.f,39.f,4}, // 57 Lumi
+    {ESkill::Convoy,EProc::Rack,EStyle::Long,EStyle::Aegis,5,4,.39f,.20f,1560.f,389.f,45.f,1}, // 58 Pax
+    {ESkill::Vortex,EProc::Reel,EStyle::Focus,EStyle::Capacitor,6,5,.34f,.24f,1820.f,446.f,41.f,3}, // 59 Yara

@@ -193,7 +193,7 @@ bool FFluxSalvageRouting::RunTest(const FString&)
  FSalvageFinder View;
  const auto Unchanged=FTestData::Bytes(Catalog);
  View.Start(*Catalog);
- if(!TestTrue(TEXT("All 134 families remain available including missing starter variants"),
+ if(!TestTrue(TEXT("All firearm families remain available including missing starter variants"),
     View.Open&&View.List.Num()==Arsenal::ModelCount&&View.Totals[FSalvageFinder::Missing]==Catalog->GunCount()-2&&
     View.Represented==2&&View.Totals[FSalvageFinder::Later]==0))return false;
  TSet<int32> Seen;
@@ -212,7 +212,8 @@ bool FFluxSalvageRouting::RunTest(const FString&)
  TestTrue(TEXT("Catalog wraps without selecting, equipping or spinning loot"),
    View.Family()==0&&Seen.Num()==Catalog->GunCount()-2&&FTestData::Bytes(Catalog)==Unchanged);
  View.Step(*Catalog,-1,true);
- TestTrue(TEXT("Last partial page is reachable"),View.FamilyRow==128);
+ const int32 LastRow=(View.List.Num()-1)/FSalvageFinder::Rows*FSalvageFinder::Rows;
+ TestTrue(TEXT("Previous from the first row reaches the final page"),View.FamilyRow==LastRow&&View.Family()==View.List[LastRow]);
  View.Step(*Catalog,1,true);
  TestTrue(TEXT("Page turn returns to first family"),View.Family()==0);
  View.Start(*Catalog,FSalvageFinder::Unseen);

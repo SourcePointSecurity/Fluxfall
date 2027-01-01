@@ -21,11 +21,21 @@
  <section class="intro" aria-labelledby="heading">
   <div>
    <h1 id="heading">Enemy tactics</h1>
-   <p>Study the warning before the attack. Pause to find the moment to move.</p>
+   <p>Watch the warning. Step through the attack to find your opening.</p>
   </div>
-  <button class="test" id="test">Test yourself <span aria-hidden="true">↗</span></button>
+  <div class="lessons">
+   <button id="readSignals" aria-haspopup="dialog">Warning signs <kbd>G</kbd></button>
+   <button id="openDrills" aria-haspopup="dialog">Counter drills <kbd>C</kbd></button>
+   <button class="test" id="test">Test yourself <span aria-hidden="true">↗</span></button>
+  </div>
  </section>
  <noscript>This offline player needs JavaScript. Open the Field Guide in Fluxfall to see the same enemies in a fight.</noscript>
+ <div id="shelves" role="group" aria-label="Choose an enemy group">
+  <button data-start="0">First contacts</button>
+  <button data-start="5">Breakshore</button>
+  <button data-start="9">Armored ranks</button>
+  <span id="number" aria-live="polite"></span>
+ </div>
  <div id="gallery" role="group" aria-label="Choose an enemy"></div>
  <section class="desk" aria-labelledby="contact">
   <div class="viewer">
@@ -76,7 +86,9 @@
    </div>
   </aside>
  </section>
- <div class="key"><p>Use <kbd>Space</kbd> to play or pause, <kbd>←</kbd> <kbd>→</kbd> to step and <kbd>V</kbd> to find the attack. The animations show poses. Windup times refer to combat.</p></div>
+ <div class="key"><p id="keyboard"><kbd>Space</kbd> Play or pause &nbsp; <kbd>←</kbd> <kbd>→</kbd> Step &nbsp; <kbd>V</kbd> Find attack &nbsp; <kbd>PgUp</kbd> <kbd>PgDn</kbd> Switch group</p>
+  <p id="gamepad" hidden></p>
+ </div>
  <div class="sectionline"><h2>Read the squad</h2></div>
  <section class="troops" aria-label="Foot troops">
   <article>
@@ -90,10 +102,64 @@
  </section>
  <section class="access" aria-label="In-game guide">
   <h2>Watch in game</h2>
-  <p>From the title screen, click <b>Field Guide</b> or press <kbd>L3</kbd> or <kbd>L</kbd>. Use the left and right arrows to choose <b>Enemy tactics</b>, then up or down to pick an enemy. Open the clip with <kbd>A</kbd> or <kbd>Enter</kbd>. Press <kbd>RB</kbd> or <kbd>V</kbd> to pause at the attack. Use <b>Class powers</b> to compare ways to respond.</p>
+  <p>From the title screen, click <b>Field Guide</b> or press <kbd>L3</kbd> or <kbd>L</kbd>. Choose <b>Enemy tactics</b>, then up or down to pick an enemy. Use <kbd>LT</kbd> and <kbd>RT</kbd> or <kbd>Page Up</kbd> and <kbd>Page Down</kbd> to turn pages. Open the clip with <kbd>A</kbd> or <kbd>Enter</kbd>. Press <kbd>RB</kbd> or <kbd>V</kbd> to pause at the attack.</p>
  </section>
 </main>
 <footer><span>Fluxfall · Field guide</span><a href="Classes.html">Plan a class →</a></footer>
+<dialog id="trainer" aria-labelledby="trainerTitle">
+ <div class="trainerHead">
+  <h2 id="trainerTitle">Read the warning</h2>
+  <button id="leaveSignals">Close</button>
+ </div>
+ <p class="explain">Look beside an attacker’s shoulder. The shape tells you what to expect. Three lit bars mean the attack is close.</p>
+ <div id="marks" role="group" aria-label="Choose a warning"></div>
+ <div class="studyMark">
+  <div id="bigMark" aria-hidden="true"></div>
+  <div aria-live="polite">
+   <h3 id="markName"></h3>
+   <p id="markAction"></p>
+   <p id="sample"></p>
+  </div>
+ </div>
+ <div class="timing">
+  <button id="runMark" aria-label="Play the warning at quarter speed">Play ¼×</button>
+  <div class="timetrack">
+   <div class="markline"><span id="markBeat" role="status"></span><span id="markTime"></span></div>
+   <input id="markPosition" aria-label="Warning progress" type="range" min="0" max="100" step="1" value="0">
+  </div>
+ </div>
+ <p class="markHelp" id="markHelp"></p>
+</dialog>
+<dialog id="drills" aria-labelledby="drillTitle" aria-describedby="drillTask">
+ <div class="trainerHead">
+  <h2 id="drillTitle">Counter drills</h2>
+  <button id="exitDrills">Close</button>
+ </div>
+ <div class="drillGrid">
+  <div class="drillMap">
+   <canvas id="plan" width="960" height="960" role="img" aria-label="Top-down arena" aria-describedby="drillLegend drillResult"></canvas>
+   <p id="drillLegend"><span><b>●</b> You</span><span><b>×</b> Blast</span><span><b>»</b> Exit</span></p>
+  </div>
+  <div class="drillSide">
+   <div id="drillModes" role="group" aria-label="Choose a counter drill">
+    <button id="drillEcho">Specter</button>
+    <button id="drillLine">Sapper</button>
+   </div>
+   <p id="drillTask"></p>
+   <div class="drillMetrics"><span id="drillPhase"></span><span id="drillTime"></span></div>
+   <div class="drillMeter" aria-hidden="true"><i id="drillBar"></i></div>
+   <div id="drillResult" role="status" aria-live="polite"></div>
+   <div class="drillButtons">
+    <button id="drillRun" class="test">Start</button>
+    <button id="drillCrit">Critical hit</button>
+    <button id="drillReset">Reset</button>
+    <button id="drillRate" aria-pressed="false">¼ speed</button>
+   </div>
+   <p id="drillHelp"></p>
+   <p class="drillNote">Practice uses the game’s timing on open ground. A critical hit assumes your shot lands on the weak point.</p>
+  </div>
+ </div>
+</dialog>
 <script id="data" type="application/json">%%DATA%%</script>
 <script>%%JS%%</script>
 </body>

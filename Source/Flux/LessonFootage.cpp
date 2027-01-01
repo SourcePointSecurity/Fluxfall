@@ -7,13 +7,13 @@
 #include "Kismet/GameplayStatics.h"
 #include "UObject/StrongObjectPtr.h"
 
-// Film eight real primary + recast sequences and ten charged companion
+// Film eight real primary + recast sequences and twenty charged companion
 // encounters. The only player state is a disposable unslotted test save.
 // A single sector and one enemy pool avoid repeated scene streaming.
 void FluxLessonFootage(AField& F,APlayerController& PC,float Before)
 {
  constexpr int Spells=UFluxSave::SchoolCount,Total=Spells+FieldPet::Count;
- static_assert(Spells==8&&Total==18);
+ static_assert(Spells==8&&Total==28);
  constexpr float Intro=.32f,Period=5.46f,Lead=.29f;
  struct FTake {
   int First=0,Last=Total-1,Index=-1,Done=0,Starts=0,Recasts=0,Replies=0,Arts=0,Live=0;

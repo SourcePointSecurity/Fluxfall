@@ -1,11 +1,14 @@
 #include "FieldSuit.h"
 #include "FieldSuitLens.h"
+#include "OperatorModels.h"
 #include "FittedCloth.h"
+#include "Mainsail.h"
 #include "FieldSuitPose.h"
 #include "Field.h"
 #include "Hero.h"
 #include "AttireRules.h"
 #include "RailArt.h"
+#include "StudioProjection.h"
 #include "Camera/CameraComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
@@ -25,7 +28,7 @@ namespace R=FieldSuitRig;
 using FPiece=FFieldSuit::FPiece;
 using FKit=FFieldSuit::FKit;
 static_assert(FluxAttire::Places==FFieldSuit::Slots&&FluxAttire::Fingers==10&&
-              FluxAttire::Cuts==16&&FluxAttire::Bands==32&&Crew::Count==48);
+              FluxAttire::Cuts==20&&FluxAttire::Bands==40&&Crew::Count==60);
 constexpr int DigitStart=17;
 constexpr int Stand=37,Badge=38,Wear=39,Pair=Wear+FFieldSuit::Slots,Meshes=Pair+6;
 constexpr int Paired[]={3,6,7,9,10,11};
@@ -33,7 +36,8 @@ constexpr int Mounts[]={R::Head,R::Head,R::Neck,R::UpperR,R::Spine,R::Chest,R::F
                         R::Pelvis,R::ThighR,R::CalfR,R::FootR,R::Cloak,R::Chain};
 constexpr int LeftMounts[]={R::UpperL,R::ForeL,R::PalmL,R::ThighL,R::CalfL,R::FootL};
 constexpr unsigned Enamel[]={0x267592,0x338769,0x7262ac,0xbc4633,0xaa6b3c,0xbc8b36,0x16717f,0x65799c,
- 0x963833,0x4c8dad,0x544b9c,0x157775,0x8b6327,0x405b7a,0x426842,0x744776};
+ 0x963833,0x4c8dad,0x544b9c,0x157775,0x8b6327,0x405b7a,0x426842,0x744776,
+ 0x126577,0xad3e32,0x75a5ab,0x523d83};
 static_assert(UE_ARRAY_COUNT(Enamel)==FluxAttire::Cuts);
 static_assert(UE_ARRAY_COUNT(Paired)==UE_ARRAY_COUNT(LeftMounts)&&UE_ARRAY_COUNT(Mounts)==FluxAttire::Body);
 static int Location(int N){return N<Wear?INDEX_NONE:N<Pair?N-Wear:Paired[N-Pair];}
@@ -54,6 +58,7 @@ static int PieceId(const FKit& Kit,int Slot){
 }
 static FString Source(const FKit& Kit,int N){
  if(N==R::Head){
+  if(Afterimage::Keel(Kit.Hero))return OperatorModels::Key(Kit.Hero,Afterimage::Head);
   // The original twelve portrait busts and the ten articulated characters
   // store their authored face models under different prefixes.
   return (Kit.Hero<12?FString(TEXT("deck_")):FString())+FString(Crew::Name(Kit.Hero)).ToLower()+TEXT("_head");
@@ -67,7 +72,10 @@ static FString Source(const FKit& Kit,int N){
  if(N<DigitStart)return FString(TEXT("suit_"))+Base[N];
  if(N<Stand)return (N-DigitStart)%2?TEXT("suit_tip"):TEXT("suit_digit");
  if(N==Stand)return TEXT("suit_stage");
- if(N==Badge)return FString::Printf(TEXT("suit_pilot_%02d"),Kit.Hero);
+ if(N==Badge){
+  if(Afterimage::Keel(Kit.Hero))return OperatorModels::Key(Kit.Hero,20);
+  return FString::Printf(TEXT("suit_pilot_%02d"),Kit.Hero);
+ }
  const int Id=PieceId(Kit,Location(N));
  if(Id>=0&&FluxAttire::Cape(Id)<0&&VictoryMantles::Coated(Kit.Mantle,Location(N)))
   return FString::Printf(TEXT("victor_%02d_%02d"),Kit.Mantle,Location(N));
@@ -107,10 +115,13 @@ static FVector HeadScale(int Hero){
   {.56,.59,.64},{.56,.59,.64},{.56,.59,.64},{.56,.59,.64},
   {.56,.59,.64},{.56,.59,.64},{.56,.59,.64},{.56,.59,.64},
   {.56,.59,.64},{.56,.59,.64},{.56,.59,.64},{.56,.59,.64},
-  {.56,.59,.64},{.56,.59,.64}
+  {.56,.59,.64},{.56,.59,.64},
+  {.56,.59,.64},{.56,.59,.64},{.56,.59,.64},{.56,.59,.64},
+  {.56,.59,.64},{.56,.59,.64},{.56,.59,.64},{.56,.59,.64},
+  {.56,.59,.64},{.56,.59,.64},{.56,.59,.64},{.56,.59,.64},
  };
  static_assert(UE_ARRAY_COUNT(Ratios)==Crew::Count);
- return Ratios[Hero];
+ return Afterimage::Keel(Hero)?FVector(.56,.59,.64):Ratios[Hero];
 }
 static FVector Proportion(int N,int Hero){
  const double Flip=Opposite(N)?-1.:1.;
@@ -206,6 +217,69 @@ static FStudy Study(const R::FPose& P,int Focus){
 }
 }
 
+// Dress the world rig with the very same source, tint, skill stitches and
+// animated gem used on the fitting stand. Collapse the clasp into this one
+// vertex stream so metal edging and fabric can never tear apart in motion.
+bool Mainsail::Assemble(UProceduralMeshComponent& Mesh,const UFluxSave& Profile,int32 Id,int32 Mantle,
+                         float& Length,bool& Woven,TWeakObjectPtr<UMaterialInstanceDynamic>& Shader)
+{
+    using namespace FittingStudio;
+    constexpr int Slot=FluxAttire::Cloak;
+    if(!FluxAttire::Fits(Slot,Id))return false;
+    const auto Kit=FluxDressing::Figure(Profile);
+    if(PieceId(Kit,Slot)!=Id||Mantle!=Profile.Attire.Mantle)return false;
+    const bool Trophy=VictoryMantles::Valid(Kit.Mantle);
+    const auto& Fabric=Kit.Slot[Slot];
+    const FString Model=Source(Kit,Wear+Slot);
+    const auto DyeTone=Trophy&&Fabric.Tint.A<=0?Linear(VictoryMantles::Spec(Kit.Mantle).Paint):Color(Fabric,Slot);
+    const auto Jewel=Gem(Fabric);
+    auto* Lamp=RailArt::Load(&Mesh,Model,Jewel*1.2f,0.f,true);
+    if(!Lamp||Mesh.GetNumSections()==0)return false;
+    Dye(Mesh,DyeTone,Fabric,Lamp);
+    Length=0.f;
+    for(int I=0;I<Mesh.GetNumSections();++I){
+        const auto* Section=Mesh.GetProcMeshSection(I);
+        if(!Section)return false;
+        for(const auto& V:Section->ProcVertexBuffer)Length=FMath::Max(Length,-float(V.Position.Z));
+    }
+    if(Length<=0||Length>165.f)return false;
+    const bool Cloth=!Trophy||FluxAttire::Cape(Id)>=0;
+    Woven=false;Shader.Reset();
+    if(!Cloth)return true;
+    auto* Master=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Finish/M_Mainsail.M_Mainsail"),nullptr,LOAD_NoWarn);
+    auto* Paint=Master?UMaterialInstanceDynamic::Create(Master,&Mesh):nullptr;
+    if(!Paint){
+        FittedCloth::Finish(Mesh,Lamp,Id,true);
+        return true;
+    }
+    FProcMeshSection Sheet;
+    for(int I=0;I<Mesh.GetNumSections();++I){
+        const auto* Section=Mesh.GetProcMeshSection(I);
+        const uint32 Start=uint32(Sheet.ProcVertexBuffer.Num());
+        const bool GemStone=Mesh.GetMaterial(I)==Lamp;
+        for(auto V:Section->ProcVertexBuffer){
+            if(GemStone){V.Color=Jewel.ToFColor(false);V.Color.A=248;}
+            const auto& P=V.Position;
+            V.UV0=FVector2D(.5+P.Y/69.,-P.Z/85.);
+            V.UV1=FVector2D(P.Y/37.,Mainsail::Weight(P.Z,Length));
+            auto Width=(FVector::RightVector-V.Normal*V.Normal.Y).GetSafeNormal();
+            if(!Width.IsNearlyZero())V.Tangent=FProcMeshTangent(Width,V.Normal.X>0.);
+            Sheet.SectionLocalBox+=P;
+            Sheet.ProcVertexBuffer.Add(V);
+        }
+        for(uint32 Index:Section->ProcIndexBuffer)Sheet.ProcIndexBuffer.Add(Start+Index);
+    }
+    Sheet.bEnableCollision=false;
+    Mesh.ClearAllMeshSections();
+    Mesh.EmptyOverrideMaterials();
+    Mesh.SetProcMeshSection(0,Sheet);
+    Mesh.SetMaterial(0,Paint);
+    Mesh.ComponentTags.AddUnique(FName(*Model));
+    Shader=Paint;
+    Woven=true;
+    return true;
+}
+
 void FFieldSuit::Show(AField& F,const FKit& Kit,int32 Focus,bool Zoom,float Yaw,float Pitch)
 {
  using namespace FittingStudio;
@@ -257,12 +331,10 @@ void FFieldSuit::Show(AField& F,const FKit& Kit,int32 Focus,bool Zoom,float Yaw,
  FrameHeight=FMath::Lerp(FrameHeight,float(Frame.Height),FocusBlend);
  Turn=FRotator::NormalizeAxis(Turn+FMath::FindDeltaAngleDegrees(Turn,Frame.Spin)*FocusBlend);
  ZoomTo=Zoom?Focus:INDEX_NONE;
- int32 Width=0,Height=0;
- if(auto* PC=Cast<APlayerController>(F.GetController()))PC->GetViewportSize(Width,Height);
- const double Unit=(Width>0&&Height>0)?FMath::Min(Width/1280.,Height/720.)/Width:1./1280.;
  constexpr double Depth=25.;
  const double Fov=FMath::Clamp(double(F.Eye->FieldOfView),30.,120.);
- const double Step=Depth*2.*FMath::Tan(FMath::DegreesToRadians(.5*Fov))*Unit;
+ const double Slope=StudioProjection::Slope(F.Eye.Get(),Cast<APlayerController>(F.GetController()),Fov);
+ const double Step=Depth*Slope;
  const bool Detail=Zoom&&SuitLoupe::FAssembly::Supported();
  const int LayoutId=SuitLoupe::FAssembly::Layout(Focus,F.Ward.Shop.Mantles.Active);
  const bool Exhibit=Detail&&PieceId(Kit,Focus)>=0;
@@ -370,7 +442,7 @@ void FFieldSuit::Show(AField& F,const FKit& Kit,int32 Focus,bool Zoom,float Yaw,
    if(!Loupe)Loupe=MakeShared<SuitLoupe::FAssembly>();
    const bool Woven=Focus==FluxAttire::Cloak&&Silk.IsValid();
    Displayed=Loupe->Present(F,*Worn,Kit.Slot[Focus],Focus,LayoutId,RefreshLens,Woven?Silk.Get():nullptr,
-                            Animate,Yaw,Pitch,Step/Depth);
+                            Animate,Yaw,Pitch,Slope);
    if(Displayed&&Woven)Silk->Twin=Loupe->Replica;
   }
  }
@@ -437,6 +509,19 @@ bool FFieldSuit::ClothProbe(int32& Frames,float& Swing,bool& Lit)const
  Lit=Mat&&Mat->GetName()==TEXT("M_Filament");
  if(Silk->Nodes[0].SizeSquared()!=0.f||Silk->Layers.IsEmpty())return false;
  for(auto& Pos:Silk->Nodes)if(!FMath::IsFinite(Pos.X)||!FMath::IsFinite(Pos.Y)||Pos.SizeSquared()>225.f||Pos.X>.36f)return false;
+ return true;
+}
+bool FFieldSuit::InspectOperator(int32 Pilot)const
+{
+ using namespace FittingStudio;
+ if(!Ready||!Crew::Valid(Pilot)||Current.Hero!=Pilot||Parts.Num()!=Meshes||Bones.Num()!=R::Count||
+    !Glows.IsValidIndex(Badge)||!Glows[Badge].IsValid())return false;
+ for(int32 Id:{int32(R::Head),int32(Badge)}){
+  const auto* C=Parts[Id].Get();
+  if(!C||!C->IsRegistered()||!C->IsVisible()||C->GetAttachParent()!=Bones[Hinge(Id)].Get()||
+     !C->ComponentHasTag(FName(*Source(Current,Id)))||C->GetNumSections()<=0||!C->GetMaterial(0)||
+     C->Bounds.SphereRadius<=0.||C->GetComponentTransform().ContainsNaN())return false;
+ }
  return true;
 }
 bool FFieldSuit::Inspect(int32 Slot,int32 Cut)const

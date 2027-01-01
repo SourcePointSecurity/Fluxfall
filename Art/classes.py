@@ -10,11 +10,14 @@ import json
 import re
 from pathlib import Path
 import subprocess
+from functools import lru_cache
+from HighSeas import BOOK
+from HighSeasForge import drafts
 
 ART = Path(__file__).resolve().parent
 ROOT = ART.parent
 OUT = ROOT / 'Previews' / 'Classes.html'
-BINARY = ROOT / 'Saved' / 'Release13' / 'ClassPlanner' / 'ClassTalentProbe.exe'
+BINARY = ROOT / 'Saved' / 'HighSeas' / 'ClassPlanner' / 'ClassTalentProbe.exe'
 MOMENTS = ROOT / 'Source' / 'Flux' / 'SignatureMoments.h'
 
 
@@ -27,7 +30,7 @@ def gear_labels():
     edges = table('EdgeCatalog.cpp','const TCHAR* Family(int Index)')
     spells = table('SpellProgress.cpp','const TCHAR* Names[]=')
     plates = table('Armor.cpp','const TCHAR* FFluxArmor::Name(int32 Id)')
-    assert len(edges) == 24 and len(spells) == 8 and len(plates) == 10
+    assert len(edges) == 30 and len(spells) == 8 and len(plates) == 10
     return edges,spells,plates
 
 
@@ -80,7 +83,7 @@ def catalog(exe: Path):
                               live=float(live), lanes=[], nodes=[]))
         elif key == 'kit':
             crest, primary, alt, plate, spell, partner, *families = parts
-            assert len(set(families)) == 3
+            assert len(set(families)) == 4
             roles[-1]['kit'] = dict(crest=crest, guns=[primary, alt], plate=plates[int(plate)],
                                     spells=[spells[int(spell)], spells[int(partner)]],
                                     melee=[edges[int(i)] for i in families])
@@ -104,17 +107,17 @@ def catalog(exe: Path):
     assert version == '4' and len(ranks) == 30 and manual == dict(steps=5, cap=10, roots=[0,2,4])
     assert len(routes) == 220 and [r['echo'] for r in ranks] == [n//3 for n in range(1,31)]
     manual['routes'] = routes
-    assert (len(rows), len(levels), len(stats), len(roles)) == (6, 20, 10, 96)
+    assert (len(rows), len(levels), len(stats), len(roles)) == (6, 20, 10, 120)
     assert studio == dict(original=23, hz=18, frames=84, cue=45, size=24,
-                          sheets=['Origins','Elements','Weapons','Allies and craft'])
+                          sheets=['Origins','Elements','Weapons','Allies and craft','High Seas'])
     assert len(roles) == studio['size'] * len(studio['sheets'])
     assert all('kit' in r and ('chain' in r) == (i >= studio['original']) for i,r in enumerate(roles))
     assert len({r['chain']['pattern'] for r in roles if 'chain' in r}) == 14
     assert all('damage' in r and 'armor' in r and 'crest' in r for r in ranks)
     assert {k for r in roles for k in r['kit']['melee']} == set(edges)
     assert all(len(role['lanes']) == 3 and len(role['nodes']) == 18 for role in roles)
-    assert len({s['name'] for r in roles for s in r['nodes']}) == 1728
-    assert sum(len(s['effects']) for r in roles for s in r['nodes']) == 2880
+    assert len({s['name'] for r in roles for s in r['nodes']}) == 2160
+    assert sum(len(s['effects']) for r in roles for s in r['nodes']) == 3600
     for i, step in enumerate(levels):
         assert len(step['paths']) == 3
         assert all(len(p) == 18 and sum(map(int,p)) == i+1 for p in step['paths'])
@@ -124,6 +127,8 @@ def catalog(exe: Path):
 def signature_highlights(roles):
     """Read the exact native captions. A reordered or incomplete import is a build error."""
     source = MOMENTS.read_text(encoding='utf-8-sig')
+    source = source.replace('#include "VocationSeasMoments.inl"',
+                            MOMENTS.with_name('VocationSeasMoments.inl').read_text(encoding='ascii'))
     block = re.search(r'\bHighlights\s*\[\s*\]\s*=\s*\{(.*?)\}\s*;', source, re.S)
     if not block:
         raise ValueError(f'No Highlights array in {MOMENTS}')
@@ -139,10 +144,26 @@ def signature_highlights(roles):
         role['highlight'] = dict(frame=int(frame),caption=caption)
 
 
+@lru_cache(maxsize=1)
+def sea_symbols():
+    """Use the actual manufacturing outlines for both atlas and offline viewer."""
+    icons=[]
+    for idx,name,_,layers,colors in drafts():
+        pieces=[]
+        for paint,points,edge in layers:
+            coords=' '.join(f'{x:.2f},{y:.2f}' for x,y in points)
+            tint='#%02x%02x%02x'%colors[paint]
+            pieces.append(f'<polygon fill="{tint}" points="{coords}" stroke="#08101d" stroke-width="{2*edge:.2f}" stroke-linejoin="round" paint-order="stroke"/>')
+        icons.append((name if idx<288 else str(idx),''.join(pieces)))
+    assert len(icons)==96
+    return icons
+
+
 def marks(roles):
     # Keep the same vector enamel artwork as the game without re-rasterizing it.
     art = (ART/'CallingMarks.svg').read_text(encoding='utf8')
     groups = re.findall(r'<g [^>]*id="(\w+)">([\s\S]*?)</g>', art)
+    groups.extend(sea_symbols()[:24])
     assert [name for name, _ in groups] == [r['name'] for r in roles]
     plates = []
     for i, (_, shapes) in enumerate(groups):
@@ -159,7 +180,8 @@ def powers(exe: Path, roles):
     assert len(artist) == 288
     art = (ART/'CallingGlyphs.svg').read_text(encoding='utf8')
     groups = re.findall(r'<g id="power-(\d+)" transform="translate\(\d+ \d+\)">([\s\S]*?)</g>', art)
-    assert [int(key) for key, _ in groups] == list(range(288))
+    groups.extend(sea_symbols()[24:])
+    assert [int(key) for key, _ in groups] == list(range(360))
     symbols = []
     badges = (ART/'CastActions.svg').read_text(encoding='utf8')
     fragments = re.findall(r'<g id="action-(\d+)" transform="translate\(\d+ \d+\)"><title>[^<]+</title>([\s\S]*?)</g>', badges)
@@ -174,8 +196,14 @@ def powers(exe: Path, roles):
             index, role, lane, name, form, tone, motif, guide, hits, reach, radius, span, cd, scale, after = parts
             assert count == int(index) and (count == 0 or row == 6)
             source_form = {'Counter':'Retaliate', 'Bombardment':'Bombard'}.get(form, form)
-            assert [index, role, lane, name, source_form, tone, motif] == artist[count].split('\t')
             hero, col = divmod(count, 3)
+            if count<288:
+                assert [index, role, lane, name, source_form, tone, motif] == artist[count].split('\t')
+            else:
+                cls=BOOK[hero-96]
+                rt=cls.routes[col]
+                assert (role,lane,name,source_form,tone)==(cls.name,rt.name,rt.art,rt.form,rt.tone)
+                assert motif.startswith(cls.motif+' ')
             assert role == roles[hero]['name'] and lane == roles[hero]['lanes'][col]['name']
             roles[hero]['lanes'][col]['cast'] = dict(id=count, name=name, form=form, tone=tone,
                 guide=guide, hits=int(hits), reach=float(reach)/100, radius=float(radius)/100,
@@ -187,6 +215,10 @@ def powers(exe: Path, roles):
             symbols.append(f'<symbol id="power{count}" viewBox="0 0 128 128">{shapes}</symbol>')
             count += 1
             row = 0
+        elif kind == 'sequence':
+            reply,move,finisher,end=parts
+            assert (reply,finisher)==(rt.reply,rt.end) and move and end
+            lane_data['sequence']=[dict(name=reply,effect=move),dict(name=finisher,effect=end)]
         elif kind == 'focus':
             n, name, first, second, action = parts
             assert int(n) == row*3 + col
@@ -212,10 +244,11 @@ def powers(exe: Path, roles):
                                             effects=[first,second], ink=marks))
         else:
             raise ValueError(f'Unknown native art record {kind}')
-    assert count == 288 and row == 6 and all('focus' in n for r in roles for n in r['nodes'])
+    assert count == 360 and row == 6 and all('focus' in n for r in roles for n in r['nodes'])
     lanes = [lane for role in roles for lane in role['lanes']]
-    assert len({e['name'] for lane in lanes for e in lane['forms']}) == 576
-    assert len({e['name'] for lane in lanes for e in lane['echoes']}) == 1440
+    assert len({e['name'] for lane in lanes for e in lane['forms']}) == 720
+    assert len({e['name'] for lane in lanes for e in lane['echoes']}) == 1800
+    assert len({e['name'] for lane in lanes for e in lane.get('sequence',[])}) == 144
     assert all((len(l['forms']),len(l['echoes'])) == (2,5) for l in lanes)
     return '\n'.join(symbols)
 
@@ -252,4 +285,4 @@ if __name__ == '__main__':
     else:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_bytes(binary)
-    print('Fluxfall class planner OK   96 classes   96 signature highlights   864 forms   1440 second casts   3168 skills   4128 previews  ', len(binary), 'bytes')
+    print('Fluxfall class planner OK   120 classes   120 signature highlights   1080 forms   1800 echoes   3960 skills   5160 previews  ', len(binary), 'bytes')

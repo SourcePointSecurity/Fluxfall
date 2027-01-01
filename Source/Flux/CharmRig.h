@@ -6,8 +6,8 @@ class APlayerController;
 class UMaterialInstanceDynamic;
 class UProceduralMeshComponent;
 
-// Reusable, local-only receiver pendant. One rig belongs to the first-person
-// receiver, a second to the private inspection model. Never share their pose.
+// Each receiver owns its pendant. First-person, third-person and inspection
+// views have different lifetimes and do not share poses or attachment points.
 struct FCharmRig
 {
  static constexpr int32 Count=8,Parts=4;

@@ -1,4 +1,7 @@
 #include "OutputCabinet.h"
+#include "AdaptiveLens.h"
+
+int32 FluxRenderEstimate();
 #include "Field.h"
 #include "Engine/Canvas.h"
 #include "GameFramework/PlayerController.h"
@@ -83,12 +86,12 @@ namespace OutputDesk
             Stored.BoldMap=1;
             Stored.SightFocus=0;
             Stored.Compact=1;
-            Stored.Flash=50;
+            Stored.Flash=50;Stored.Scale=-90;
             Config(Stored,true,File);
             return true;
         }
         Config(Stored,false,File);
-        return Stored.NorthUp==1&&Stored.BoldMap==1&&Stored.SightFocus==0&&Stored.Compact==1&&Stored.Flash==50;
+        return Stored.NorthUp==1&&Stored.BoldMap==1&&Stored.SightFocus==0&&Stored.Compact==1&&Stored.Flash==50&&Stored.Scale==-90;
     }
 #endif
 
@@ -99,6 +102,7 @@ namespace OutputDesk
         if(I==Lighting)return V==1?TEXT("Fast"):V==2?TEXT("Detail"):TEXT("Shafts");
         if(I==Limit)return V<0?FString(TEXT("Uncapped")):FString::Printf(TEXT("%d FPS"),V);
         if(I==Sync)return V==1?TEXT("Off"):TEXT("On");
+        if(I==Scale&&FluxLens::Automatic(V))return FString::Printf(TEXT("Auto %d"),-V);
         if(I==Flash && !V)return TEXT("Minimal");
         if(I<=Effects && !V)return TEXT("Muted");
         return FString::Printf(TEXT("%d%%"),V);
@@ -114,6 +118,8 @@ void FOutputCabinet::Init(AField& F)
         Applied={};
         FParse::Value(FCommandLine::Get(),TEXT("FluxEdges="),Applied.Edges);
         FParse::Value(FCommandLine::Get(),TEXT("FluxGrade="),Applied.Lighting);
+        int32 Hz=0;
+        if(FParse::Value(FCommandLine::Get(),TEXT("FluxAutoScale="),Hz)&&Hz>0&&FluxLens::Automatic(-Hz))Applied.Scale=-Hz;
         OutputDesk::Sanitize(Applied);
         FluxApplyOutput(F,Applied);
         return;
@@ -121,6 +127,8 @@ void FOutputCabinet::Init(AField& F)
 #endif
     if(OutputDesk::Isolated(F) || F.Proof.Active || F.Proof.Leaving)return;
     Applied={};
+    // A first run opts in. A saved native scale (0) or manual percentage wins.
+    Applied.Scale=-60;
     OutputDesk::Config(Applied,false);
     FluxApplyOutput(F,Applied);
 }
@@ -248,7 +256,7 @@ void FOutputCabinet::Draw(AFluxHUD& HUD,const AField& F,UCanvas* Canvas) const
         {TEXT("Fast trims light and shadows."),TEXT("Detail adds reflections."),TEXT("Shafts adds light in the mist.")},
         {TEXT("Lower caps can smooth pacing."),TEXT("Uncapped can increase heat."),TEXT("Sync may limit actual FPS.")},
         {TEXT("On can reduce tearing."),TEXT("Off can reduce input delay."),TEXT("Your driver can override it.")},
-        {TEXT("Lower for a lighter GPU load."),TEXT("3D edges may look softer."),TEXT("Menus keep their resolution.")}
+        {TEXT("Lower for a lighter GPU load."),TEXT("Go past 100% for Auto."),TEXT("Menus stay at full resolution.")}
     };
     static_assert(UE_ARRAY_COUNT(Copy)==OutputDesk::Count);
     Box(650,110,390,342,Panel);
@@ -259,14 +267,28 @@ void FOutputCabinet::Draw(AFluxHUD& HUD,const AField& F,UCanvas* Canvas) const
     Label(OutputDesk::Value(Row,OutputDesk::Get(Applied,Row)),676,231,22,White);
     Label(TEXT(">"),826,231,22,Soft);
     Label(OutputDesk::Value(Row,OutputDesk::Get(Draft,Row)),863,231,22,Gold);
-    for(int J=0;J<3;++J)Label(Copy[Row][J],676,293.f+J*29.f,19,White);
+    const bool Auto=FluxLens::Automatic(Draft.Scale);
+    if(Row==OutputDesk::Scale&&Auto)
+    {
+        const int Target=FluxLens::Target(Draft.Scale,Draft.Cap);
+        Label(FString::Printf(TEXT("Aim for %d FPS in combat."),Target),676,293,19,White);
+        Label(!Draft.Edges||Draft.Edges==3?TEXT("TSR rebuilds fine detail."):TEXT("Try TSR for sharper edges."),676,322,19,White);
+        Label(TEXT("Menus stay at full resolution."),676,351,19,White);
+    }
+    else for(int J=0;J<3;++J)Label(Copy[Row][J],676,293.f+J*29.f,19,White);
     Box(676,403,337,1,Cell);
     if(F.Clock<PreviewUntil)
         Label(IsPreview?TEXT("Sound test unavailable"):Draft.Master&&Draft.Effects?TEXT("Sound test"):TEXT("Muted at these levels"),676,426,19,Gold);
     else if(Row==OutputDesk::Lighting)
         Label(Draft.Lighting==3?TEXT("Highest cost. Needs high shadows."):TEXT("Default uses the district lighting."),676,426,17,Soft);
     else if(Row==OutputDesk::Edges)
-        Label(Draft.Edges==3?TEXT("TSR uses more GPU time."):TEXT("Game default is TAA."),676,426,18,Soft);
+        Label(Draft.Edges==3?TEXT("TSR uses more GPU time."):Auto?TEXT("Auto defaults to TSR."):TEXT("Game default is TAA."),676,426,18,Soft);
+    else if(Row==OutputDesk::Scale&&Auto)
+    {
+        const int LiveScale=FluxLens::Automatic(Applied.Scale)?FluxRenderEstimate():0;
+        Label(LiveScale?FString::Printf(TEXT("Current 3D scale    ~%d%%"),LiveScale):
+            FString(TEXT("Auto adapts on supported GPUs.")),676,426,17,Soft);
+    }
     else if(Row>=OutputDesk::Limit)
         Label(TEXT("Default uses game settings."),676,426,18,Soft);
     else if(Row==OutputDesk::Flash)

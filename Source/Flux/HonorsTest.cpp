@@ -21,7 +21,7 @@ bool FFluxHonorsTest::RunTest(const FString&)
  ++Chest->Wave;Chest->Normalize();
  TestTrue(TEXT("New sector keeps paid strongbox"),Heirloom::Inspect(*Chest).CanWear(3));
  auto* P=NewObject<UFluxSave>();
- P->Owned={0,1,1,1,-1,1120};
+ P->Owned={0,1,1,1,-1,1400};
  auto First=Heirloom::Inspect(*P);
  int Choice=0;
  TestTrue(TEXT("Duplicate and invalid IDs add no progress"),First.Have[0]==2&&!First.Toggle(1,Choice));
@@ -48,7 +48,7 @@ bool FFluxHonorsTest::RunTest(const FString&)
  for(int I=0;I<6;++I)P->AwardSpellXP(I,280);
  P->BossKills=6;P->SigilKnown=15;
  const auto All=Heirloom::Inspect(*P);
- TestTrue(TEXT("Complete collection"),All.Earned==12&&All.Next==0&&All.Have[8]==134);
+ TestTrue(TEXT("Complete collection"),All.Earned==12&&All.Next==0&&All.Have[8]==168);
  for(int I=1;I<=12;++I){
   TestTrue(TEXT("Wear"),All.Toggle(I,Choice)&&Choice==I);
   TestTrue(TEXT("Remove"),All.Toggle(I,Choice)&&Choice==0);

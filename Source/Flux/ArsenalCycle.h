@@ -130,6 +130,48 @@ struct FCycle
                 Stance=Side;Life=Window(K);
             }
             Primed=Meter>=1.f;Focus=Primed?1.f:Life>0?.5f:0.f;break;
+        case EPump::Hitch:case EPump::Haul:
+        {
+            // Build tension by covering ground, then catch the ratchet.
+            const bool Brake=K==EPump::Hitch;
+            const float Speed=Brake?In.Forward:-In.Forward;
+            if(!In.Air&&Speed>76.f&&Stance<2){
+                Meter=Unit(Meter+Dt*(Speed>950.f?950.f:Speed)/Cost);
+                Life=1.27f;
+                if(Meter>=.99999f)Stance=1;
+            }
+            const bool Stop=!Side&&Magnitude(In.Forward)<55.f;
+            if(Stance==1&&!In.Air&&(Brake?Stop:In.Forward>106.f)){Stance=2;Life=1.19f;}
+            Primed=Stance==2;Focus=Primed?1.f:.8f*Meter;break;
+        }
+        case EPump::Tack:case EPump::Reef:case EPump::Glide:
+        {
+            const bool Build=Side&&(K==EPump::Glide?In.Air:K==EPump::Reef?Aim:
+                (!In.Air&&Magnitude(In.Forward)>94.f));
+            if(Build)Meter=Unit(Meter+Dt/Time(Id));
+            else Meter=0;
+            Primed=Meter>=.99999f;Focus=Meter;break;
+        }
+        case EPump::Thaw:case EPump::Crack:
+        {
+            const bool Scope=K==EPump::Thaw;
+            const float Speed2=In.Side*In.Side+In.Forward*In.Forward;
+            const bool Build=Scope?Aim:!In.Air&&Speed2<2500.f;
+            if(Build&&Stance<2){
+                Meter=Unit(Meter+Dt/Time(Id));Life=1.15f;
+                if(Meter>=.99999f)Stance=1;
+            }
+            else if(!Stance)Meter=0;
+            if(Stance==1&&(Scope?In.Aim<.3f:Speed2>10201.f)){Stance=2;Life=1.35f;}
+            Primed=Stance==2&&(!Scope||In.Aim<.3f);
+            Focus=Primed?1.f:.8f*Meter;break;
+        }
+        case EPump::Scull:
+            if(Side&&Meter<.99999f){
+                if(Stance&&Side!=Stance)Meter=Unit(Meter+1.f/Cost);
+                Stance=Side;Life=1.41f;
+            }
+            Primed=Meter>=.99999f;Focus=Meter;break;
         }
         return !Was&&Primed;
     }
@@ -216,6 +258,11 @@ struct FCycle
         if(R.Pump==EPump::Rise&&Life>0&&!Primed)return TEXT("AIM NEXT");
         if(R.Pump==EPump::Fade&&Life>0&&!Primed)return TEXT("HIP NEXT");
         if(R.Pump==EPump::Land&&Airborne)return TEXT("LAND TO PRIME");
+        if(R.Pump==EPump::Hitch&&Stance==1)return TEXT("BRAKE");
+        if(R.Pump==EPump::Haul&&Stance==1)return TEXT("ADVANCE");
+        if(R.Pump==EPump::Crack&&Stance==1)return TEXT("MOVE NOW");
+        if(R.Pump==EPump::Thaw&&Stance&&!Primed)return TEXT("LOWER SIGHTS");
+        if(R.Pump==EPump::Scull&&Meter>0&&!Primed)return TEXT("SWAP AGAIN");
         return Primed?W.Ready:W.Idle;
     }
 #endif
@@ -236,6 +283,8 @@ inline AfterstormFrame::FPattern Pattern(const FPlan& V,int J)
     case 1: Angle=.39f*(V.Phase%8)+1.94f*Pair;Y=Side*(.45f+.55f*T);break;
     case 2: Z=Side*((Pair&1)?.298f:-.298f);Angle=(V.Phase&1)?.5f:-.5f;break;
     case 3: Angle=3.14159f*float(Pair)*2.f/float(V.Rays-1);Y=Side*(.89f-.08f*(Pair&1));break;
+    case 5: Angle=.13f*((V.Phase%7)-3);Z=.34f*Side*std::sin(T*5.7f);break;
+    case 6: Angle=.7854f*Pair+V.Aim*.3927f;Y=Side*(.61f+.39f*T);break;
     default:Angle=.7854f*(Pair+(V.Phase&1));Z=.15f*Side;break;
     }
     const float C=std::cos(Angle),S=std::sin(Angle);

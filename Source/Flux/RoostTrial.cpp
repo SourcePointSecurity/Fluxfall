@@ -62,7 +62,7 @@ namespace SkyPet::Show
     };
     static constexpr int32 Shots=sizeof(Views)/sizeof(Views[0]);
     static constexpr const TCHAR* NewNames[]={TEXT("Rime"),TEXT("Brim"),TEXT("Fin"),TEXT("Mica"),TEXT("Lux")};
-    static_assert(UE_ARRAY_COUNT(NewNames)==FieldPet::Count-5);
+    static_assert(UE_ARRAY_COUNT(NewNames)==FieldPet::Lux-FieldPet::Tock);
     struct FRun
     {
         TWeakObjectPtr<AField> Owner;

@@ -165,6 +165,12 @@ def clockwork(frame,skin,trim,light,i):
         elif house(i)==3:
             arc('steel',o,tip-.11,tip-.386,.311,4,0,t-174/k,t+121/k)
             beam('Current vane',light,polar(o,.27,t+57,-.21),q,.056,.123,6)
+        elif house(i)==5:
+            beam('Rope race','steel',polar(o,.31,t+91,-.144),q,.121,.089,6)
+            beam('Tension latch',light,polar(o,.49*tip,t-34,-.19),q,.131,.052,5)
+        elif house(i)==6:
+            beam('Ice tooth','steel',polar(o,.34,t,-.174),q,.183,.046,4)
+            beam('Crystal point',light,polar(o,.49*tip,t+118/k,-.227),q,.171,.039,4)
         else:
             beam('Star','steel',polar(o,.61*tip,t+137/k),q,.115,.072,6)
             beam('Orbit fiber',light,polar(o,.49,t),q,.073,.121,6)

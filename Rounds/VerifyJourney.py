@@ -19,11 +19,16 @@ body=cut(q,"namespace FieldPrizes"," void Repair(")+cut(p," static bool Pair"," 
 out=(h/'ExpeditionStudy.cpp').read_text('utf-8').replace('/*FieldPrizes*/',body)
 t=(src/'PetTeam.cpp').read_text(encoding="utf-8-sig")
 protect=cut(t," static bool Protected("," static bool Within(")
-score=cut(t,"  double Value=Dist+","  Picks.Add(")
-assert 'PetSupport::Protected(F,B)' in cut(t,'int32 FPetTeam::Target','void FPetTeam::Benefit')
+# Compile the same hostility and surface predicates used by the real selector.
+# Visibility and spatial queries stay with the Unreal integration tests.
+surface=cut(t," static bool Ordinary("," static bool Grouped(")
+target=cut(t,'int32 FPetTeam::Target','void FPetTeam::Benefit')
+score=cut(target,"  double Value=Dist+","  Picks.Add(")
+assert 'PetSupport::Protected(F,B)' in target and 'PetSupport::Surface(F,B)' in score
 assert 'Protected(F,B)' in cut(t," static bool Within("," static bool Grouped(")
+assert 'Protected(F,B)' in cut(t," static bool Grouped("," struct FHit")
 assert 'const int Ready=PetSupport::Protected(F,F.Bots[I])?Target(F):I;' in t
-out=out.replace('/*Protect*/',protect).replace('/*Score*/',score)
+out=out.replace('/*Protect*/',protect).replace('/*Surface*/',surface).replace('/*Score*/',score)
 roster=re.search(r'BossOrder\[\]=\{([0-9, ]+)\}',(src/'Campaign.h').read_text(encoding='utf-8-sig'))
 if not roster or len(set(int(x) for x in roster[1].split(',')))!=15:
     raise RuntimeError('Changed Warden roster. Check the mapping.')
@@ -42,7 +47,8 @@ with tempfile.TemporaryDirectory(prefix='flux-expedition-') as tmp:
     runenv=dict(env,TMP=tmp,TEMP=tmp)
     subprocess.run(build,env=runenv,cwd=tmp,check=True)
     result=subprocess.run([str(exe)],env=runenv,cwd=tmp,check=True,text=True,stdout=subprocess.PIPE,timeout=120)
-    for expected in ('PASS 17264 possible chapter transitions','PASS 96 Caravan targeting states','PASS 25912 scheduled Sliprace offers',
+    for expected in ('PASS 17264 possible chapter transitions','PASS 96 Caravan targeting states',
+                     'PASS 98 target surfaces and 20 companion priorities','PASS 25912 scheduled Sliprace offers',
                      'PASS 103680 synthetic progressions, 25920 signed keeps, 8632 prizewind flags'):
         if expected not in result.stdout:
             raise RuntimeError('Missing '+expected)

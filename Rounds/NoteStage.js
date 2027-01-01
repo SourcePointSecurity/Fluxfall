@@ -2,7 +2,7 @@
 // recorded footage. Render the later actions with the same module and the
 // same timeline as the class planner. Load at most one surface at a time.
 const noteScreen=(()=>{
- const data={studio:%%STUDIO%%},roles=Array(96).fill(true);
+ const data={studio:%%STUDIO%%},roles=Array(%%CLASSES%%).fill(true);
  %%RENDERER%%
  const video=document.getElementById('take'),wrap=document.getElementById('replayStage');
  const canvas=wrap.querySelector('canvas'),seek=wrap.querySelector('input');

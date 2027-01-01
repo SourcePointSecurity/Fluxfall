@@ -1,6 +1,9 @@
 #include "Field.h"
 #if !UE_BUILD_SHIPPING
 #include "FluxWeakspot.h"
+#include "PetLaurel.h"
+#include "ShotCredit.h"
+#include "ArsenalBudget.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
 #include "Engine/Texture2D.h"
@@ -17,11 +20,16 @@ void FluxArmatureTrial(AField& F,float Previous)
 {
  enum EStage:int {First,Second,Third,Cover,Release};
  struct FRun {
+  ArsenalBudget::FRun Timing;
+  int WarmItem=-1,Observed=0;
+  float WarmSince=0;
+  bool CancelProbe=false,Cancelled=false;
   TWeakObjectPtr<AField> Owner;
-  TWeakObjectPtr<AActor> Wall;
+  TWeakObjectPtr<AActor> Wall,FangTarget;
+  int PetXP=0,PetPlan=0;
   EStage Stage=First;
   FKey Button=EKeys::X;
-  int Start=12,Take=12,Items=0,Checks=0,Ordinary=0,Rebounds=0,Forms=0,Links=0,Layouts=0,Views=0;
+  int Start=12,Take=EdgeLaw::Families-EdgeLaw::Classic,Items=0,Checks=0,Ordinary=0,Rebounds=0,Forms=0,Links=0,Layouts=0,Views=0;
   int Serial=0,Hits=0,Marks=0,Paid=0,Credits=0,Drive=0,Casts=0,Passes=0,Contacts=0;
   int Ammo=0,Kills=0,Train=0,BeforeWall=0;
   bool Began=false,Running=false,Pressed=false,Seen=false,Captured=false,Shaded=true,All=false,Done=false;
@@ -31,6 +39,8 @@ void FluxArmatureTrial(AField& F,float Previous)
  if(R.Owner.Get()!=&F||Previous<=0.f){R=FRun{};R.Owner=&F;}
  if(R.Done)return;
  const TCHAR* Args=FCommandLine::Get();
+ const bool Budget=ArsenalBudget::Measure();
+ const bool ClassicDraw=FParse::Param(Args,TEXT("ClassicBladeDraw"));
  const float T=F.Clock;
  auto* PC=Cast<APlayerController>(F.GetController());
  auto& E=F.Blades;
@@ -39,6 +49,11 @@ void FluxArmatureTrial(AField& F,float Previous)
  auto& Echo=A.Reply;
  auto Stop=[&](bool OK){
   R.Done=true;
+  if(Budget){
+   R.Timing.Finish(TEXT("blade"),ClassicDraw,true);
+   UE_LOG(LogTemp,Display,TEXT("GearBudget blade draws=%d baseline=%d cancellations=%d prepared=%d"),
+    R.Items,int(ClassicDraw),F.BladeView.Cancelled,F.BladeView.Prepared);
+  }
   F.TrialFail|=!OK;
   if(R.Wall.IsValid())R.Wall->Destroy();
   UE_LOG(LogTemp,Display,TEXT("Armature complete %s start=%d items=%d links=%d forms=%d ordinary=%d walls=%d echoes=%d contacts=%d passes=%d blocks=%d layouts=%d checks=%d views=%d shaded=%d"),
@@ -93,7 +108,7 @@ void FluxArmatureTrial(AField& F,float Previous)
   F.Sector();
   F.Spawn=999;F.Anomaly=0;F.ToastTime=F.Aim=F.Swap=0;
   PC->SetControlRotation(FRotator::ZeroRotator);
-  if(!Check(!F.Bots.IsEmpty()&&B.Total()==24&&B.Worn()==0&&!E.Open&&B.Techniques.Num()==24,TEXT("one starter per family")))return;
+  if(!Check(!F.Bots.IsEmpty()&&B.Total()==EdgeLaw::Families&&B.Worn()==0&&!E.Open&&B.Techniques.Num()==EdgeLaw::Families,TEXT("one starter per family")))return;
   for(auto& Bot:F.Bots){Bot.Stun=999;Bot.Attack=999;Bot.HP=Bot.Max=500000;}
   R.Ammo=F.Ammo;R.Kills=P.Kills;R.Train=P.GunXP[P.Equipped];R.Began=true;
  }
@@ -105,27 +120,27 @@ void FluxArmatureTrial(AField& F,float Previous)
   Shot(TEXT("Locker"));
  }
  Click(.85f,1181,116);
- if(At(1.f)&&!Check(E.Choice==276&&E.Family==23,TEXT("final family reachable by pointer")))return;
+ if(At(1.f)&&!Check(E.Choice==276&&E.Family==23,TEXT("last family of second bank reachable by pointer")))return;
  Tap(EKeys::Gamepad_RightShoulder,1.09f);
- if(At(1.25f)&&!Check(E.Family==0&&E.Choice==0,TEXT("shoulder wraps to first family")))return;
- Tap(EKeys::Q,1.33f);
+ if(At(1.25f)&&!Check(E.Family==24&&E.Choice==288,TEXT("Xbox shoulder crosses onto third page")))return;
+ Click(1.33f,585,116);
  Tap(EKeys::Y,1.54f);
- if(At(1.69f)&&!Check(E.SkillPage&&E.Family==23&&E.Node==0,TEXT("new family shares skill controls")))return;
+ if(At(1.69f)&&!Check(E.SkillPage&&E.Family==29&&E.Node==0,TEXT("new family shares skill controls")))return;
  Tap(EKeys::F,1.78f);
  Tap(EKeys::PageUp,2.f);
- if(At(2.16f)&&!Check(A.Page&&E.Family==11&&E.Choice==132,TEXT("techniques preserve the column")))return;
+ if(At(2.16f)&&!Check(A.Page&&E.Family==17&&E.Choice==204,TEXT("techniques preserve the column")))return;
  Tap(EKeys::PageDown,2.25f);
  if(At(2.44f)){
-  if(!Check(E.Family==23&&A.Page&&A.Badges.IsValid()&&A.Badges->GetSizeX()==1024&&
-    A.Badges->GetSizeY()==3072&&B.Worn()==0,TEXT("last technique tile on the shared atlas")))return;
+  if(!Check(E.Family==29&&A.Page&&A.Badges.IsValid()&&A.Badges->GetSizeX()==1024&&
+    A.Badges->GetSizeY()==3840&&B.Worn()==0,TEXT("last technique tile on the shared atlas")))return;
   Shot(TEXT("Arts"));
  }
  Tap(EKeys::Escape,2.55f);
  Tap(EKeys::Escape,2.78f);
  Click(3.f,674,301);
  if(At(3.19f)){
-  if(!Check(F.GearStudio.Active&&F.GearStudio.Blade()&&F.GearStudio.HasArt&&F.GearStudio.Shown==276&&
-    F.DisplayGun&&F.DisplayGun->IsVisible()&&(!R.Shaded||Armature::Dressed(F.DisplayGun.Get(),276)),TEXT("physical inspection with stamped die")))return;
+  if(!Check(F.GearStudio.Active&&F.GearStudio.Blade()&&F.GearStudio.HasArt&&F.GearStudio.Shown==348&&
+    F.DisplayGun&&F.DisplayGun->IsVisible()&&(!R.Shaded||Armature::Dressed(F.DisplayGun.Get(),348)),TEXT("physical inspection with stamped die")))return;
   Shot(TEXT("Studio"));
  }
  Tap(EKeys::Escape,3.29f);
@@ -137,15 +152,46 @@ void FluxArmatureTrial(AField& F,float Previous)
   B.Repair();B.Repeat=false;
  }
  if(T<4.f)return;
+ if((F.LineOps.LowMotor||F.LineOps.HighMotor||F.LineOps.MotorOwner.IsValid())&&
+    !Check(false,TEXT("synthetic strikes must not vibrate a connected controller")))return;
  for(auto& Bot:F.Bots){Bot.Stun=999;Bot.Attack=999;}
  if(R.Pressed&&T-R.Since>.068f){Key(R.Button,false);R.Pressed=false;}
  const int Item=R.Start*EdgeLaw::Variants+R.Items;
  const int Kind=EdgeLaw::Family(Item),Style=EdgeLaw::Style(Item);
  const int Side=int(Style==EdgeLaw::Variants-1);
+ if(Budget){
+  R.Timing.Tick();
+  if(F.BladeView.Prepared>R.Observed){
+   R.Observed=F.BladeView.Prepared;
+   R.Timing.Prepare.Record(F.BladeView.PrepareMS);
+  }
+  if(!R.CancelProbe){
+   // Change the chosen weapon partway through the first hidden bind.
+   R.CancelProbe=true;R.WarmSince=T;
+   if(!Check(B.Equip(Item==348?336:348),TEXT("select cancellation probe")))return;
+   return;
+  }
+  if(!R.Cancelled){
+   if(T-R.WarmSince<.134f)return;
+   R.Cancelled=true;
+  }
+  if(!R.Running&&T>=R.Next&&R.Stage==First){
+   if(R.WarmItem!=Item){
+    R.WarmItem=Item;R.WarmSince=T;
+    if(!Check(B.Equip(Item),TEXT("pick worn edge before attack")))return;
+   }
+   if(!Check(!F.BladeView.Visible()&&!F.BladeView.Holstered()&&!E.Active(),
+      TEXT("preparing never hides the gun or begins an attack")))return;
+   // Both paths get the same controller pause and the same rendered ticks.
+   if(T-R.WarmSince<.55f)return;
+   if(!ClassicDraw&&!Check(F.BladeView.Cancelled>0&&F.BladeView.Model()==Item,
+      TEXT("cancelled selection replaced by a complete hidden rig")))return;
+  }
+ }
  const bool Art=R.Stage==Cover||R.Stage==Release;
  // Put a screen BEHIND the primary target for the powered Auger echo.
  // This 370 cm follow-through must reach the target first, then stop at
- // cover. Relying on scenery to clip one of the 12 echoes made this
+ // cover. Relying on scenery to clip one of the echoes made this
  // assertion depend on the district selected by the active route deck.
  const bool Behind=R.Stage==Release&&Side&&Kind==EdgeLaw::Auger;
  if(!R.Running){
@@ -161,6 +207,22 @@ void FluxArmatureTrial(AField& F,float Previous)
   V.HP=V.Max=500000;V.Armor=0;V.Turn=180;
   F.Anim(V,.016f,0);
   PC->SetControlRotation((FluxWeakspot::Center(V,108)-F.Eye->GetComponentLocation()).Rotation());
+  if(!R.Items&&R.Stage==First){
+   // Seed one critical gun contact through the normal shot-credit path.
+   // Only the simulated Xbox strike below may complete Rasp's FANG route.
+   constexpr int Pet=FieldPet::Rasp;
+   FieldPet::Repair(P);
+   if(!Check(P.PetXP.IsValidIndex(Pet-1)&&P.PetTrees.IsValidIndex(Pet-1),TEXT("Rasp training slots")))return;
+   R.PetXP=P.PetXP[Pet-1];R.PetPlan=P.PetTrees[Pet-1];
+   P.PetSlot=Pet;P.PetXP[Pet-1]=FieldPet::MaxXP;
+   P.PetTrees[Pet-1]=PetLaurel::Plan(Pet,0,12);
+   F.Pets.Reset(F);F.Pets.Cooldown=8.f;
+   R.FangTarget=V.Actor;
+   FFluxShotCredit Impact;
+   const float Gain=Impact.Multiplier(F,V,P.Equipped,true,0,154.f,F.Ammo,P.Skills());
+   if(!Check(Gain>0&&F.Pets.Training.Tracks[0].Left>0&&!F.Pets.Marked.IsValid(),
+        TEXT("Rasp gun crit primes FANG without a mark")))return;
+  }
   if(R.Stage==Cover||Behind){
    R.BeforeWall=Echo.Blocked;
    auto* Wall=F.GetWorld()->SpawnActor<AActor>();
@@ -178,6 +240,7 @@ void FluxArmatureTrial(AField& F,float Previous)
   R.Serial=E.Serial;R.Paid=A.Paid;R.Credits=A.Credits;R.Hits=E.Hits;
   R.Drive=Flow.Drive(Item);R.Marks=B.Marks(Kind);R.Casts=Echo.Casts;R.Passes=Echo.Passes;R.Contacts=Echo.Contacts;
   R.Seen=R.Captured=false;R.Running=R.Pressed=true;R.Since=T;
+  if(Budget)R.Timing.Pressed=FPlatformTime::Seconds();
   Key(R.Button,true);
   return;
  }
@@ -186,6 +249,12 @@ void FluxArmatureTrial(AField& F,float Previous)
   if(!Check(E.Serial==R.Serial+1&&E.Id==Item&&Flow.Swing.Live()==Art&&
      (!Art||(Flow.Swing.Mode()==Kind*2+Side&&E.Heavy)),TEXT("expected attack variant")))return;
   if(F.BladeView.Visible()){
+   if(Budget&&!R.Seen){
+    if(R.Stage==First){
+     R.Timing.First.Record(F.BladeView.FirstMS);
+     R.Timing.Response.Record((FPlatformTime::Seconds()-R.Timing.Pressed)*1000.);
+    }else R.Timing.Repeat.Record(F.BladeView.FirstMS);
+   }
    if(!Check(F.BladeView.CheckArmature(Item,R.Shaded),TEXT("finite articulated pose, die, wrist, cuff and anchors")))return;
    if(!R.Seen&&R.Stage==First)R.Links+=F.BladeView.LinkCount();
    R.Seen=true;
@@ -222,6 +291,15 @@ void FluxArmatureTrial(AField& F,float Previous)
  }else{
   if(!Check(!E.WallContact&&A.Paid==R.Paid&&A.Credits==R.Credits+1&&E.Hits>R.Hits&&
     B.Marks(Kind)>R.Marks,TEXT("ordinary contact grants mastery once")))return;
+  if(!R.Items&&R.Stage==First){
+   constexpr int Pet=FieldPet::Rasp;
+   const auto& Track=F.Pets.Training.Tracks[0];
+   if(!Check(R.FangTarget.IsValid()&&F.Pets.Marked==R.FangTarget&&Track.Rest>0&&!Track.Pending&&
+     F.Pets.MarkTime>2.f&&FMath::IsNearlyEqual(F.Pets.MarkScale,.22f),
+     TEXT("Rasp FANG marks the actual first melee victim after a gun crit")))return;
+   UE_LOG(LogTemp,Display,TEXT("Armature Rasp FANG PASS pet=%d tree=0 scale=%.2f timer=%.2f"),Pet,F.Pets.MarkScale,F.Pets.MarkTime);
+   P.PetSlot=0;P.PetXP[Pet-1]=R.PetXP;P.PetTrees[Pet-1]=R.PetPlan;F.Pets.Reset(F);
+  }
   ++R.Ordinary;
   if(R.Stage==First){
    if(!Style||Side)R.Stage=Second;else Next=true;

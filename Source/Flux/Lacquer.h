@@ -17,6 +17,7 @@ struct FPanel
     UMaterialInstanceDynamic* Apply(UProceduralMeshComponent* Part, FColor Swatch,
         const TArray<FVector>& Normals,TArray<FProcMeshTangent>& Basis) const;
 };
+FVector Coating(FColor Swatch);
 UTexture2D* Detail();
 }
 

@@ -95,7 +95,7 @@ def build(zig, work, target):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--zig", default="zig")
-    cli.add_argument("--work", type=Path, default=ROOT / "Saved/Release13/ClassPlanner/Wasm")
+    cli.add_argument("--work", type=Path, default=ROOT / "Saved/HighSeas/ClassPlanner/Wasm")
     cli.add_argument("--out", type=Path, default=CACHE)
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()

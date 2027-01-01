@@ -91,6 +91,9 @@ void FFluxEdgeFight::Recover(AField& F,int Count,bool Crit)
  if(Kind==EdgeLaw::Trident&&Count>=3)F.Shield=FMath::Max(F.Shield,.10f*Save.MaxHP());
  if(Kind==EdgeLaw::Vise&&Count==1)F.Pets.Cooldown=FMath::Max(0.f,F.Pets.Cooldown-1.f);
  if(Kind==EdgeLaw::Foil&&Crit&&F.Reload>0.f)F.Reload=FMath::Min(F.Reload,FMath::Max(.001f,F.Reload-.8f));
+ if(Kind==EdgeLaw::Harrow&&Count>=3)F.Pulse=FMath::Max(0.f,F.Pulse-1.8f);
+ if(Kind==EdgeLaw::Orrery&&Crit)for(float& Timer:F.Magic.Cooldown)Timer=FMath::Max(0.f,Timer-.65f);
+ if(Kind==EdgeLaw::Rotor&&Count>1)F.DashCD=FMath::Max(0.f,F.DashCD-.45f*(Count-1));
  if(Crit&&Trait==5)F.DashCD=FMath::Max(0.f,F.DashCD-1);
  if(Trait==8){F.Heal=FMath::Max(0.f,F.Heal-.35f);F.Pulse=FMath::Max(0.f,F.Pulse-.35f);}
  if(Heavy){
@@ -128,7 +131,8 @@ void FFluxEdgeFight::Hit(AField& F)
  EdgeArts::FCandidate Target;
  EdgeArts::FResult Result;
  RuneArms::FHitList Landed;
- FVector First=FVector::ZeroVector;
+ FVector First=FVector::ZeroVector,HitAt=FVector::ZeroVector;
+ TWeakObjectPtr<AActor> HitActor;
  bool Critical=false;
  int Count=0;
  while(Candidates.Next(F,Count,Target)){
@@ -166,6 +170,9 @@ void FFluxEdgeFight::Hit(AField& F)
   // Damage may remove an actor, swap two indices, advance a boss phase, or refill a target.
   FHostile* After=F.Bots.FindByPredicate(Match);
   if(After&&After->HP>=Before&&!F.Proof.Active)continue;
+  // A cleave pays once. Remember the first confirmed contact before
+  // other hits can invalidate the underlying hostile array.
+  if(!Count){HitActor=Target.Actor;HitAt=Target.At;}
   if(!Count)F.Craft.Land(F,FluxFieldcraft::Bladework,F.Craft.Token(F,FluxFieldcraft::Bladework),Id,Target.At);
   if(After&&!After->Boss()&&!F.Proof.Active&&!After->Pursuit.Kind)
    After->Stun=FMath::Max3(After->Stun,Stats.Stagger*(Heavy?1.3f:1.f)+Armature::Stagger(Kind,Heavy),Strike.FloorStagger());
@@ -188,10 +195,15 @@ void FFluxEdgeFight::Hit(AField& F)
  const bool Parry=WakeEngines::Deflect(F,Origin,Dir,Stats.Reach);
  const bool Mechanism=!Parry&&!Candidates.HasFront&&!Count&&F.Opening.Pressure.Swing(F,Origin,Dir,Stats.Reach,Threshold,Id,Heavy);
  if(!Parry&&!Mechanism&&!Count)WallContact=Armature::TapCover(F,Id,Origin,Dir,Heavy);
+ // Resolve the single contact after the full sweep, not once per victim.
+ using EAnswer=ArsenalFeel::EContact;
+ const EAnswer Answer=Count?EAnswer::Hit:Parry?EAnswer::Parry:Mechanism?EAnswer::Machine:
+    WallContact?EAnswer::Cover:EAnswer::Miss;
+ F.LineOps.Motors(F,ArsenalFeel::Blade(Id,Answer,Heavy,Strike.Live(),Strike.Counter(),Critical),true);
  if(!Count)Arts.Miss(F);
  if(Count){
   F.Calling.Signal(F,FluxTalents::EWhen::Melee);
-  F.Pets.Strike(F);
+  F.Pets.Strike(F,HitActor.Get(),HitAt);
   Flash=.32f;Chained=Count;F.BenchFX.CutUntil=F.Age+3.f;
   F.Shock=FMath::Max(F.Shock,Heavy?.37f:.16f);
   Recover(F,Count,Critical);

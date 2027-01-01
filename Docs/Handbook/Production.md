@@ -1,10 +1,12 @@
 # Start your first Expedition
 
-**Fluxfall 1.2.1** adds class actions, a larger Gunsmith and full-body armor fitting to the three journeys. If you are coming from a development build, back up the entire SaveGames folder with the game closed and extract the Windows ZIP to a fresh folder. Open Flux.exe with the Engine and Flux folders beside it.
+**Fluxfall 1.3.0** adds two ways to play. Choose [Outlands](Outlands.md) to fight from cover in a connected coastal region. Choose [Lifeline](Lifeline.md) to lead three computer-controlled allies through a rescue and extraction. If you are coming from a development build, back up the entire SaveGames folder with the game closed and extract the Windows ZIP to a fresh folder. Open Flux.exe with the Engine and Flux folders beside it.
 
-To check your saves, open the [checkpoint backup tool](https://sourcepointsecurity.github.io/Fluxfall/guide/#manual) while the game is closed. Pick the files, export a ZIP and select it again to verify its contents. The tool runs offline and leaves the originals in place.
+To back up all 50 slots, close the game and open the [checkpoint backup tool](https://sourcepointsecurity.github.io/Fluxfall/guide/#manual). Choose your SaveGames folder. Each journey has ten slots. Slot 01 uses the original A and B filenames without a number. Archived characters count separately. Select **Use controller** to browse with the D-pad. Press **A** for details or **B** to stop browsing. Your file selection determines what goes into the ZIP. Choose **Save a ZIP**, keep the files selected and use **Check ZIP** to compare every byte. The tool runs offline and leaves the originals in place.
 
-## New in 1.2.1
+## New in 1.3.0
+
+In the hangar, choose [one of the twelve new operators](Operators60.md), then turn to the **High Seas** page in Classes. Choose a path and try a [three-part move](HighSeas.md). For a first trip to the coast, follow [the ferry route](https://sourcepointsecurity.github.io/Fluxfall/guide/#outlands) from Compass Dock. To practice squad tactics, preview your [first rescue](https://sourcepointsecurity.github.io/Fluxfall/guide/#lifeline).
 
 Open **Field Guide** on the title screen with **L3 / L**. Go to **Class powers**, use **LT / RT** or **Q / E** to find Paladin and try **4**, **5** and **6**. Watch the shield counter an incoming shot, the lanterns pulse around your companion and the hammer set a target alight. No save slot is required. Press **3** to see the class signature. In the player, press **RB / V** to pause at a marked effect, then use left or right to step through the action.
 
@@ -13,16 +15,16 @@ Open **Field Guide** on the title screen with **L3 / L**. Go to **Class powers**
 | Combat minimap | Watch the top right for enemy dots, distant threats, cover and the active objective. Open the map with **D-pad right / M**. For north up, open **View / O → X / R**, press **R3 / N** and apply with **A / Enter**. [Read the symbols](Districts.md) |
 | Jump routes | On an ordinary district map press **R3 / N** to pin a Skystep reward. Leap from arrow to arrow with **A / Space**. On the last platform, look for a shortcut across the railing. |
 | Practice shooting from height | Choose **Single** in the [range](RangeHouse.md). Turn around and climb the steps behind the firing line. Land a direct hit from each step in order. |
-| 96 classes and 48 operators | Open [Classes](Classes.md). Each path now has six opening skills and five follow-ups. A second press can trigger a new effect during the cast. |
-| 4,128 class previews | Use the [class planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#skills) or the in-game viewer. Up and down cycle through 11 skills. **RB / V** pauses at the effect. |
-| A complete armor fitting | Visit the [Armorer](Armorer.md) to try 256 designs, train an item and inspect the outfit from head to toe. Ten finger slots take individual rings. |
+| 120 classes and 60 operators | Open [Classes](Classes.md). Each path now has six opening skills and five follow-ups. A second press can trigger a new effect during the cast. |
+| 360 class paths | Use the [class planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#skills) or the in-game viewer. Up and down cycle through 11 skills. **RB / V** pauses at the effect. |
+| A complete armor fitting | Visit the [Armorer](Armorer.md) to try 320 designs, train an item and inspect the outfit from head to toe. Ten finger slots take individual rings. |
 | 15 weapon sockets | Turn the gun in [Gunsmith](Gunsmith.md) and try a new trigger, sling, buffer spring, sensor or throw lever. Compare a skin before applying it. |
-| 1,120 firearms and 288 melee weapons | Bring a loan kit into the [Practice Range](RangeHouse.md). Try Gannet, Killick, Snowline and Thresher, then switch to a blade. |
+| 1,400 firearms and 360 melee weapons | Bring a loan kit into the [Practice Range](RangeHouse.md). Try Gannet, Killick, Snowline and Thresher, then switch to a blade. |
 | Three battlefield captains | Break the [captain’s signal](Captains.md) with a critical hit or the right element. Defeat the captain for a gear roll and a weapon part roll. |
-| 48 melee techniques | Learn the [Drive meter](EdgeArts.md) and its counter window on a loan weapon. |
-| Ten pets | Use [Wild Duets](WildDuets.md) to call a partner strike within four seconds of a class power. |
-| 54 Warden fights | Open the [Gauntlet](Wardens.md) on the operator screen to rehearse field or Summit encounters. |
-| 350 districts | Time a pool crossing in [Rainfront](Districts.md#rainfront) to restore mana, Evade or a shield. |
+| 60 melee techniques | Use the [technique trainer](https://sourcepointsecurity.github.io/Fluxfall/guide/#melee) to rehearse a counter. Fill your Drive meter with live hits during a run. |
+| Twenty pets | Use [Wild Duets](WildDuets.md) to call a partner strike within four seconds of a class power. |
+| 72 Warden fights | Open the [Gauntlet](Wardens.md) on the operator screen to rehearse field or Summit encounters. |
+| 450 districts | Time a pool crossing in [Rainfront](Districts.md#rainfront) to restore mana, Evade or a shield. |
 | Flying and transforming opponents | Watch [Enemy tactics](Contacts.md) for the tell before a leap, lightning pass or rocket attack. |
 | Six regions in 24 districts | On the [Wildcoast](Wildcoast.md), reach blue wells for mana and use the amber warning to move out before the surge. |
 
@@ -37,7 +39,7 @@ Open **Field Guide** on the title screen with **L3 / L**. Go to **Class powers**
 
 ## Choose how to play
 
-Choose Campaign, PvE Expedition or Endless Swarm on the title screen. Use the stick, D-pad or arrows and confirm with **A or Enter**. Choose one of ten slots, then pick an operator. **B or Esc** goes back one screen. Each of the 30 slots keeps its own operators, build, inventory and progress. Slot 01 in each mode continues your existing save. Choose an empty slot to try a different build.
+Choose Campaign, PvE Expedition, Endless Swarm, Lifeline or Outlands on the title screen. Use the stick, D-pad or arrows and confirm with **A or Enter**. Choose one of ten slots, then pick an operator. **B or Esc** goes back one screen. Each of the 50 slots keeps its own operators, build, inventory and progress. To continue a Highwater character, return to the same mode and slot. Saves from before numbered slots use slot 01. Lifeline and Outlands each start with ten empty slots. Choose an empty slot to try a different build.
 
 **Delete a character** by highlighting an occupied slot and pressing X on the controller or Delete on the keyboard. Check the mode, number, operator and level. A or Enter keeps the slot. Press X or Delete again after the prompt unlocks to clear the slot for a new character. You can also click the buttons. Both checkpoints are backed up under names starting with `Deleted_` in the SaveGames folder. There is no in-game undo.
 
@@ -46,6 +48,8 @@ Choose Campaign, PvE Expedition or Endless Swarm on the title screen. Use the st
 | Campaign | A straight path through changing districts. Defeat the boss, compare drops and try the next sector. |
 | PvE Expedition | A solo adventure with contracts, optional missions, dungeons and targeted rewards. |
 | Endless Swarm | A sustained fight against waves of enemies. Push for a higher personal best. |
+| Lifeline | Command a medic, scout and breacher. Decide when to bring your rescued crew and cargo to the windlift. |
+| Outlands | Fight from cover, secure docks and take ferries across two shores. |
 
 For the controls below, the controller button is first and the keyboard key follows it. The legends use Xbox labels. You can try the controls in the Proofroom with **X or T** on the operator screen. Practice uses a temporary character.
 
@@ -68,7 +72,7 @@ Early Campaign and Expedition districts open with a group of five. Watch for the
 
 - **Choose a [field partner](Partners.md).** Open Skills, then RT or P. Try Nori for healing and mana, or Tock if you like chain lightning. Press Y or C to call your choice.
 - **Train a [build](Builds.md).** In Skills, press LT or U. Try a path with Y or C, then RT or P to apply it. Your guns, two spells and partner can all train separately.
-- **Try the [four new operators](Daybreak.md).** Suri's lens rewards frequent spellcasting. Kest turns a running circuit into a series of attacks.
+- **Try [four operator builds](Daybreak.md).** Suri's lens rewards frequent spellcasting. Kest turns a running circuit into a series of attacks.
 - **Use the [Trip finder](TripFinder.md).** At an unsigned Expedition contract, press Menu or M for the Route Atlas. RT or H lists ready parcels, saved trips and featured rewards. R3 or T shows your [Warden crests](Wardens.md).
 - **Vary the hunt.** Bring an untrained gun through [Reserve](Reserve.md), look for a [storm brand](Afterstorm.md), or take on an optional [Sliprace](Districts.md).
 

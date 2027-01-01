@@ -21,6 +21,6 @@ DerivedDataCache/
 /.Fluxfall-*.transfer/
 /Fluxfall-*.zip*
 /Fluxfall-*.mp4
-/Fluxfall-1.2.1-Project/
+/Fluxfall-1.3.0-Project/
 __pycache__/
 *.pyc

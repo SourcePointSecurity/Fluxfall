@@ -44,7 +44,7 @@ void FSummit::Browse(AField& F,APlayerController& PC,int Site)
 {
  const auto& P=*F.P;
  Open=true;Warn=0;Pair.Review=false;
- Row=SummitRules::Valid(Site)?Site:FMath::Clamp(SummitRules::Chapters(P.Wave)-1,0,2);Risk=0;
+ Row=SummitRules::Valid(Site)?Site:FMath::Clamp(SummitRules::Chapters(P.Wave)-1,0,2);Risk=0;Rival=false;
  List(P);Fence(F,PC);
  FluxSound(F.GetWorld(),448);
 }
@@ -94,7 +94,7 @@ bool FSummit::Input(AField& F,APlayerController& PC,float Dt)
  if(Pair.Review){
   if(Tap(EKeys::Gamepad_FaceButton_Bottom,EKeys::SpaceBar)||PC.WasInputKeyJustPressed(EKeys::Enter)){
    if(TandemRun::Book(P,Row,Risk,Pick,true)){
-    P.HighcourtTicket=Highcourt::Summit(Row,Risk)+1;
+    P.HighcourtTicket=Highcourt::Summit(Row,Face())+1;
     F.Store();F.Sector();Fence(F,PC);FluxSound(F.GetWorld(),521);
    }else FluxSound(F.GetWorld(),13);
   }
@@ -113,8 +113,8 @@ bool FSummit::Input(AField& F,APlayerController& PC,float Dt)
   Centered=false;Repeat=0;Warn=0;
   if(DX||(!DY&&Horizontal)){
    Row=(Row+(DX?DX:X<0?-1:1)+3)%3;
-   Risk=0;List(P);
-  }else Risk=(Risk+(DY?DY:Y<0?-1:1)+3)%3;
+   Risk=0;Rival=false;List(P);
+  }else CycleFace(DY?DY:Y<0?-1:1);
   FluxSound(F.GetWorld(),13);return true;
  }
  const int HeldStep=int(Held(EKeys::Gamepad_RightShoulder,EKeys::E))-int(Held(EKeys::Gamepad_LeftShoulder,EKeys::Q));
@@ -151,7 +151,7 @@ bool FSummit::Input(AField& F,APlayerController& PC,float Dt)
    else Tell(TEXT("No eligible target. Return and continue the route."));
    return true;
   }
-  P.HighcourtTicket=Highcourt::Summit(Row,Risk)+1;
+  P.HighcourtTicket=Highcourt::Summit(Row,Face())+1;
   F.Store();F.Sector();Fence(F,PC);
   F.Message(TEXT("Optional seals   /   Stand in each for 0.8s"),450);
  }

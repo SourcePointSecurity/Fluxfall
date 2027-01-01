@@ -1,6 +1,6 @@
 # Armorer
 
-Open the [armorer planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#armor) to dress any of the 48 operators. Choose from 224 body pieces and 32 rings. The planner works offline, so you can try every grade, dye and skill before spending Alloy in the game.
+Open the [armorer planner](https://sourcepointsecurity.github.io/Fluxfall/guide/#armor) to dress any of the 60 operators. Choose from 280 body pieces and 40 rings. The planner works offline, so you can try every grade, dye and skill before spending Alloy in the game.
 
 ## Try on a build
 
@@ -12,22 +12,33 @@ Open the [armorer planner](https://sourcepointsecurity.github.io/Fluxfall/guide/
 
 Try **Bulwark** to stack defenses, **Eclipse** to restore mana as you cast, or **Hotshot** to feed rounds into the magazine on a takedown. These are example outfits. Their rarities and upgrade points depend on the gear you earn.
 
+Try **Surf** before a [coastal run](Breakshore.md) to see how Waveglass and Redwake work together. Dash to refill the magazine, then complete a reload for Haste. **Squall** pairs Foamlark healing with Stormfin's faster dash recovery. Hold a dash toward a group to jam their next shots, then cast a spell to heal as you move.
+
 ## Dress your operator in the game
 
 During a run, open **Crew** with **D-pad left** on the default layout or **H** on the keyboard. Choose **Armor** with **L3 / O**, then open **Armor Shop** with **RT / G**. Start with your helmet, mail and cuirass. The starter versions all belong to Breakwater, so equipping those three gives you a shield on a dash.
 
-- Use **LB / RB** or **Q / E** to change tabs. On Body or Rings, move up or down to choose a location and left or right to choose a design. **P** or the page button jumps to the other half of the designs. Apply or discard pending edits before moving on.
+- Use **LB / RB** or **Q / E** to change tabs. On Body or Rings, move up or down to choose a location and left or right to choose a design. **P** or the page button cycles through three pages. Page three holds the four coastal sets and their eight rings. Apply or discard pending edits before moving on.
 - Press **R3 / Z** to inspect the selected piece alongside the worn fit. Turn both views with the right stick or drag the model. Use **View / Space** to spin and **Home** to reset. **LT / U** compares against your equipped gear. If that socket is empty, the loupe closes until you switch back.
 - Read the brass rim while changing dye or training. The stone at the top shows the grade. Each lit mark below is one rank, in the same three groups as the training screen. Inspect a ring to see the chosen finger extend, or turn a cape to watch light follow the folds. Reduced motion keeps the close view steady.
 - Use **X / R** to forge an unowned piece or raise a grade, then check the Alloy cost before confirming. Each grade requires a minimum operator level. The planner shows the price of one step to the selected grade.
 - Change dye with **L3 / G** and open training with **Y / T**. In training, choose a branch, invest with **A / Enter**, refund with **X / R** or clear all ranks on this item with **RT / Delete**. Choose **Start / F** to apply from training.
 - In the parts view, **A / Enter** equips your draft. **RT / Delete** removes the equipped piece from that location. The collection keeps it.
 
-The [Practice Range](RangeHouse.md) loan kit lets you test a fully trained collection. Your normal save keeps its own earned items, grades and XP.
+The [Practice Range](RangeHouse.md) loan kit includes all 320 pieces at maximum grade and level. Equip the pieces you want and spend up to six training points on each one. Your normal save keeps its own earned items, grades and XP.
 
 ## Capes and mantles
 
-On **Body**, select **Cloak / Cape** and turn to page two. Each of these eight capes adds a move to your dash. Equip one, then hold **B / Ctrl** through a dash for at least 0.21 seconds. Tap instead to save the move. Try **Torch flight** to burn nearby enemies or **Sun guard** for a shield. A cape works on its own. Its recovery timer survives a swap.
+On **Body**, select **Cloak / Cape** and turn to page two or three. Each of these twelve capes adds a move to your dash. Equip one, then hold **B / Ctrl** through a dash for at least 0.21 seconds. A tap keeps the move in reserve. Try **Torch flight** to burn nearby enemies or **Sun guard** for a shield. A cape works on its own. Its recovery timer survives a swap.
+
+| Page three cape | Hold a dash to activate | Recovery |
+| --- | --- | --- |
+| Waveglass · Backwash | Intercept up to four incoming bolts within 5.3 m and refill 12% of your magazine. Boss strikes pass through. | 10 s |
+| Redwake · Wake sail | Gain 2.95 s of Haste and cut 2.2 s from the operator timer. | 11 s |
+| Foamlark · Lifebuoy | Heal 7% of max HP and bring your shield up to at least 8%. | 13 s |
+| Stormfin · Ground fork | Mark up to five foes within 12.8 m in front of you. Jam ordinary targets for 1.55 s. Boss signatures continue. | 12 s |
+
+For both Waveglass effects, let a reload or weapon swap finish before dashing to claim the ammunition.
 
 Open [Victory Mantles](Mantles.md) with **V** or the Mantles tab. Choose a look with **X / R** and a technique with **Y / T**, or equip both with **A / Enter**. Three worn body pieces activate the technique. Six at gear level 4 or higher unlock its stronger effect. Rings count toward sets but leave mantle rank unchanged.
 
@@ -45,7 +56,7 @@ A piece gains one point at every even level, up to six points at gear level 12. 
 
 ## Mix sets
 
-Each of the 16 sets includes 14 body pieces and two rings. Wear three matching pieces to activate the set effect and six to improve it. You can keep several sets active at once.
+Each of the 20 sets includes 14 body pieces and two rings. Wear three matching pieces to activate the set effect and six to improve it. You can keep several sets active at once.
 
 | Set | Trigger and effect | Three pieces | Six pieces | Cooldown |
 | --- | --- | --- | --- | --- |
@@ -65,6 +76,10 @@ Each of the 16 sets includes 14 body pieces and two rings. Wear three matching p
 | Nightjar | Reload to shorten the pet timer | 1.2 s | 2.4 s | 6 s |
 | Thornjaw | Dash to prime a melee hit | +18% | +36% | 6 s |
 | Moonglass | Score a takedown to shorten both spell timers | 0.4 s | 0.8 s | 5 s |
+| Waveglass | Dash to refill rounds | 6% of magazine | 12% of magazine | 6 s |
+| Redwake | Finish reloading to gain Haste | 1.25 s | 2.5 s | 7 s |
+| Foamlark | Cast to heal | 1.5% HP | 3% HP | 8 s |
+| Stormfin | Score a takedown to shorten the dash timer | 0.5 s | 1 s | 5 s |
 
 Use a primed hit within five seconds. A dash and a reload can prime the same gunshot with Rimeshell and Ashcoil. The combined damage bonus from primed hits caps at 36%.
 
@@ -91,5 +106,4 @@ The browser has its own controls. Press **?** for the complete reference. A stan
 
 The standalone page embeds the actual suit, face and crest meshes, a sampled 39-joint rig, native item contributions and the upgrade tables. Its browser lighting approximates the in-game fitting room. WebGL 2 handles the normal view. A software depth renderer supports browsers with graphics acceleration off. Motion starts paused on that path and when reduced motion is requested.
 
-Build Art/ArmorerPlanner.cpp as C++17 with Source/Flux on the include path. Run the probe for native checks. Pass its path with --probe to Art/ArmorerPlanner.py to regenerate the page and add --check to verify it. Art/ArmorerPlanner_test.py accepts the same probe and compares 384 mixed plans with the native bonus calculations. Pass --views and a scratch directory for screenshots.
-
+Run `Rounds\CompileArmorer.cmd` to build and test the C++20 rules and pose probes, then `python -B Art/ArmorerPlanner.py` to regenerate the page. Add `--check` to verify it. [Planner tests](../../Art/ArmorerPlanner_test.py) compare 384 mixed plans with the native bonus calculations. Pass `--views` and a scratch directory for screenshots.

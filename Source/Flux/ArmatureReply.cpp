@@ -157,6 +157,11 @@ namespace Armature
     auto& Survivor=F.Bots[J];
     if(Survivor.HP>=Before)continue;
     const int Kind=Attack.Family();
+    if(Kind==EdgeLaw::Harrow)Survivor.SoakedUntil=FMath::Max(Survivor.SoakedUntil,F.Age+2.1f);
+    if(Kind==EdgeLaw::Reaper)Survivor.ChilledUntil=FMath::Max(Survivor.ChilledUntil,F.Age+1.9f);
+    if(Kind==EdgeLaw::Orrery)Survivor.ArcUntil=FMath::Max(Survivor.ArcUntil,F.Age+1.8f);
+    if(!Major&&(Kind==EdgeLaw::Gaff||Kind==EdgeLaw::Shunt))
+     Survivor.Stun=FMath::Max(Survivor.Stun,Kind==EdgeLaw::Gaff?.54f:.72f);
     if(Kind==EdgeLaw::Gale)Survivor.ChilledUntil=FMath::Max(Survivor.ChilledUntil,F.Age+1.7f);
     if(Kind==EdgeLaw::Trident)Survivor.SoakedUntil=FMath::Max(Survivor.SoakedUntil,F.Age+1.6f);
     if(Kind==EdgeLaw::Chime)Survivor.ArcUntil=FMath::Max(Survivor.ArcUntil,F.Age+2.f);

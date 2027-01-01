@@ -18,7 +18,7 @@ expected.update(w + '_mag' for w in weapons if w not in ('pistol', 'shotgun'))
 expected.update(f'{b}_{part}' for b in bots for part in ('body', 'arm', 'leg'))
 expected.update(f'suit_{part}' for part in 'hips spine chest neck upper fore palm thigh calf foot digit tip stage'.split())
 expected.update(f'suit_pilot_{i:02d}' for i in range(22))
-expected.update(f'suit_gear_{i:03d}' for i in range(256))
+expected.update(f'suit_gear_{i:03d}' for i in range(320))
 
 arc_budget = {
     'wolf_body':1250,'wolf_head':820,'wolf_fore':410,'wolf_hind':430,'wolf_tail':330,
@@ -225,6 +225,11 @@ def verify_arc(path,count):
 def verify(path):
     stem = path.stem
     volume = 0.
+    # Lagoon.py exports a front and a reverse for each thin blade. A signed
+    # volume test on their union is identically zero. Require every corner
+    # of every reverse in order, including the three source color channels.
+    blades={'lagoon_bush':7*2*2*2,'lagoon_fan':14*3*2*2,'lagoon_rush':11*3*2*2}.get(stem)
+    paired=None
     lowest = float('inf')
     highest = -float('inf')
     count = 0
@@ -233,6 +238,11 @@ def verify(path):
             values = row.split()
             assert len(values) == 12, (path, i)
             assert all(0 <= int(c) <= 255 for c in values[:3]), (path, i)
+            if blades:
+                if i%2:paired=values[:6]+values[9:]+values[6:9]
+                else:
+                    assert values==paired,(path,i,'missing or mismatched reverse face')
+                    paired=None
             pos = list(map(float, values[3:]))
             assert all(isfinite(v) for v in pos), (path, i)
             x,y,z,bx,by,bz,cx,cy,cz = pos
@@ -265,7 +275,10 @@ def verify(path):
     elif stem == 'crumb_sill':
         assert count==72 and 3.64<lowest<3.66 and highest==131., path
     else:
-        assert count and volume > 0, path
+        if blades:
+            assert count==blades and paired is None and abs(volume)<1.e-5,(path,count,volume)
+        else:
+            assert count and volume > 0, path
     if stem in ('brazier','dish'):
         assert count <= 1200 and lowest==0, (path,count,lowest)
         assert 135<=highest<=141.1 if stem=='brazier' else 192<=highest<=210
@@ -1265,9 +1278,9 @@ if __name__ == '__main__':
     # It is intentionally independent of the files on disk.
     from AuditAssets import ARMATURE_LINKS, RECEIVERS, court_counts, highwater
     highwater_names = [Path(asset).stem for asset in highwater({}) if asset.endswith('.tri')]
-    assert len(highwater_names) == len(set(highwater_names)) == 5077
+    assert len(highwater_names) == len(set(highwater_names)) == 7159
     expected.update(highwater_names)
-    assert len(expected) == 8747, len(expected)
+    assert len(expected) == 10829, len(expected)
     disk = {f.stem for f in root.glob('*.tri')}
     assert expected == disk, (sorted(expected-disk),sorted(disk-expected))
     counts = {name: verify(root / (name+'.tri')) for name in sorted(expected)}

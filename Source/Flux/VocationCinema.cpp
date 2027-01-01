@@ -2,6 +2,7 @@
 #include "VocationAspects.h"
 #include "VocationEchoes.h"
 #include "VocationShapes.h"
+#include "VocationSeas.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -79,6 +80,7 @@ namespace CallingCinema
 #include "VocationProps.inl"
 #include "VocationDiorama.inl"
 #include "VocationPreviewFX.inl"
+#include "VocationSeasPreview.inl"
    void Paint(){
     Harbor();
     Target(Secondary,.84f,true);
@@ -91,6 +93,7 @@ namespace CallingCinema
      if(Take.Track==ETrack::Echo)Encore();
      Effect(First,Release,1);
      if(Second.Any())Effect(Second,Return,-1);
+     SeaMoves();
     }
    }
   };

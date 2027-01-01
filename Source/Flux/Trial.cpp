@@ -1,5 +1,4 @@
 #include "Field.h"
-#include "FrameProbe.h"
 #include "Whitecap.h"
 #include "BasinPlan.h"
 #include "SignalPlan.h"
@@ -59,12 +58,10 @@ void FluxSurfaceTrial(AField& F,float Previous);
 // Developer-only disposable profile. No writes to campaign slots.
 void AField::Trial(float Previous){
 #if !UE_BUILD_SHIPPING
- FluxRunMetrics::Tick(*this,Previous);
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxCaptains"))){
   extern void FluxStandardTrial(AField&,float);
   FluxStandardTrial(*this,Previous);return;
  }
- const FFluxMotionReview MotionReview{*this};
 #if !UE_BUILD_SHIPPING
  if(FParse::Param(FCommandLine::Get(),TEXT("FluxPrizewind"))){extern void FluxPrizewindTrial(AField&,float);FluxPrizewindTrial(*this,Previous);return;}
 #endif

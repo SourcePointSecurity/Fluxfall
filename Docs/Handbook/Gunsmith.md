@@ -1,6 +1,8 @@
 # Gunsmith
 
-Press **X / T** on the three-mode home screen to open the [Practice Range](RangeHouse.md). The loan kit gives you **1,120 firearms** across **134 families**, all **120 parts** and eight charms at Astral grade, with **12 fitting points** per gun. You can also try all four [Tideplates](Tideplates.md). Copy a design code before leaving if you want to keep the recipe.
+Press **X / T** on the home screen to open the [Practice Range](RangeHouse.md). The loan kit gives you **1,400 firearms** across **168 families**, all **120 parts** and eight charms at Astral grade, with **12 fitting points** per gun. You can also try all four [Tideplates](Tideplates.md). Copy a design code before leaving if you want to keep the recipe.
+
+Try [Xbox weapon feedback](#xbox-weapon-feedback) with a light carbine and a heavy scattergun before comparing attachments.
 
 For a quick experiment, tap and release **RT** or press **H** at the range desk to select [Glasswing](Glasswing.md). Choose **Start fresh**. Fit **First light** on the trigger and **Lead lamp** on the sensor. Start the study, reload and fire the opening round of a full magazine during a windup for the full 18% timing bonus. Try the same setup against a stationary plate and the opener earns 9%.
 
@@ -72,6 +74,33 @@ These eight effects add up to **18% extra damage** per hit. Watch how the situat
 Aim, landing and dodge windows are checked when the shot leaves the weapon. A slower projectile can still score by reaching an enemy during its windup. A pet mark or Fresnel mark also counts for the sensor.
 
 Two other effects help you survive. **Belleville** and **Safe harbor** give a shield worth at least 4% of maximum health when you finish reloading half a magazine or more. This has a six-second cooldown. **Blue shift** and **Reed switch** remove 0.6 seconds of evade cooldown on a critical hit against an already electrified enemy. Try Ion ammunition to set up that second hit. This recovery shares a short 0.85-second cooldown with other support perks on contact.
+
+## Ropewalk and Icehouse
+
+On Vault page four, choose **Ropewalk** for 144 guns or **Icehouse** for 136. Each house includes 17 families. Try Gantline by moving forward and releasing the left stick. Try Albedo by sweeping left, right, then left. In either house, an unsuppressed gun sounds hollow in the last fifth of the magazine.
+
+Use the left stick or movement keys, LT or right mouse to aim, and RT or the primary mouse button to shoot. Watch the meter on the fitted gun. The charge duration changes between models.
+
+| Action | How to earn it |
+| --- | --- |
+| Hitch | Build tension moving forward, then stop on the ground. |
+| Tack | Move diagonally on the ground, maintaining both components until the meter fills. |
+| Haul | Back up until the cue changes, then push forward before the charge fades. |
+| Reef | Hold aim and strafe continuously. |
+| Glide | Strafe in midair and shoot before landing. |
+| Thaw | Hold aim until charged, lower the sights and fire from the hip. |
+| Scull | Reverse the strafe twice within the charge window. |
+| Crack | Stand still on the ground to brace, then break into motion. |
+
+Weft weaves around the sight line through fourteen sample points. Facet connects nine points in alternating angular sections. The collision sweep follows each segment. Aim through openings wide enough for the entire arc. Existing shot patterns, hit effects and firearm skill choices also work on the new models.
+
+## Xbox weapon feedback
+
+Try a carbine burst, a scattergun and a slow precision receiver at the range. A quick pulse marks the shot. The lower motor carries the weight of the weapon. Pellet count, firing interval and recoil change the response. The last shot in a multi-round magazine adds a sharper click.
+
+Press **R3** on the default layout to test a foil, then a hammer. A heavy swing carries more weight. A counter adds a quick click. A sweep across several targets produces one main impact. A deflection feels sharper than a wall tap. A clean miss gives no contact pulse.
+
+Adjust the vibration setting or turn it off. Sound, hit markers and damage cues work independently. After reconnecting, release both triggers and the attack button once before pressing again.
 
 ## Parts and springs
 

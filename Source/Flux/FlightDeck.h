@@ -3,6 +3,7 @@
 #include "OperatorCardRules.h"
 #include "AfterimageRig.h"
 #include "Portrait.h"
+#include "OperatorWall.h"
 #include "Wardrobe.h"
 class AField;
 class APlayerController;
@@ -16,6 +17,7 @@ struct FFlightDeck
 {
  int32 Selected=INDEX_NONE,Shown=INDEX_NONE;
  OperatorCards::FStudy Study;
+ FOperatorWall Roster;
  // -1 leaves the loaded profile alone. 0 is an explicit solo deployment.
  int32 Partner=INDEX_NONE;
  float Yaw=0,Velocity=0,Pushed=0,Hold=0;

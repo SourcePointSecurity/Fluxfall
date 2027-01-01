@@ -4,6 +4,9 @@
 #include <cassert>
 #include <fstream>
 #include <chrono>
+#ifdef NDEBUG
+#error Escort regression requires assertions
+#endif
 using namespace Escort;
 using namespace FluxArena;
 namespace PetNative
@@ -47,7 +50,25 @@ struct World{
  const Obstructions& Blocks;
  int Queries=0;
  World(const FFluxNav& N,int I,const Obstructions& W):Nav(N),Id(I),Blocks(W){}
+ double HeadingNow=0.;
+ const FCourse* Motion=nullptr;
  bool Clear(FVector A,FVector B,double R){++Queries;return Blocks.Empty(A,B,R);}
+ bool BoxSweep(FVector A,FVector B,FVector Half,double Heading){
+  ++Queries;
+  const auto U=Face(Heading),V=Right(U);
+  for(const auto& Wall:Blocks.Shapes){
+   double Start=0.,End=1.;
+   bool Hit=true;
+   for(auto Axis:{FVector(1,0,0),FVector(0,1,0),U,V,FVector(0,0,1)}){
+    double R=std::abs(Dot(U,Axis))*Half.X+std::abs(Dot(V,Axis))*Half.Y+
+      std::abs(Axis.Z)*(Half.Z+Wall.Half.Z)+std::abs(Axis.X)*Wall.Half.X+std::abs(Axis.Y)*Wall.Half.Y;
+    if(!Obstructions::Slab(Dot(A-Wall.Pos,Axis),Dot(B-A,Axis),R,Start,End)){Hit=false;break;}
+   }
+   if(Hit)return false;
+  }
+  return true;
+ }
+ // HULL
  bool FloorHit(FVector P,double& Z){++Queries;Z=Nav.OnFloor(P).Z;return true;}
  bool Crowded(FVector)const{return false;}
  bool Obscures(FVector,double)const{return false;}
@@ -55,6 +76,19 @@ struct World{
  void Refresh(){}
  void Probe(FVector,double,double,double){}
  double Toe(int,FVector P){++Queries;return Nav.OnFloor(P).Z;}
+};
+// The historical survey charged a floor query for each foot every tick.
+// Newer rigs also sweep a lower hull and turn at rest. Follow the game's
+// actual foot sampling cadence and final hull check on the current deck.
+struct FootCache{
+ // CONTACT STATE
+};
+struct LiveWorld:World{
+ FootCache& Runtime;
+ bool ProbeNow=false;
+ LiveWorld(const FFluxNav& N,int I,const Obstructions& W,FootCache& Cache):
+   World(N,I,W),Runtime(Cache){}
+ // CONTACT PROBES
 };
 struct Stats{
  long long Frames=0,Shown=0,Placed=0,Sent=0,InView=0,Foot=0,Far=0,Near=0,Close=0,Lost=0,Armed=0,Jam=0,Blocked=0,Missed=0;
@@ -64,7 +98,8 @@ struct Stats{
   double Den=std::max<long long>(1,Frames);
   std::cout<<Label<<" n "<<Tot<<" ticks "<<Frames<<" placing "<<100*Placed/Den<<"% shown "<<100*Shown/Den<<"% field "<<100*InView/Den<<"% jams "<<100*Jam/Den<<"% rear "<<100*Far/Den<<"% near "<<100*Near/Den<<"% close "<<100*Close/Den<<"% resets "<<Teleports<<" missed starts "<<Missed<<" settle "<<Stayed<<" peak "<<Peak<<" queries "<<Sent/Den<<" max "<<MaxQueries<<" foot mean "<<Error/std::max<long long>(1,Foot)<<" max "<<Delta<<" swept errors "<<Blocked<<std::endl;
  }
- void Frame(FCourse& D,const FSense& X,TGround<World>& W,bool Prior,FVector Prev){
+ template<class Scene>
+ void Frame(FCourse& D,const FSense& X,TGround<Scene>& W,bool Prior,FVector Prev){
   ++Frames;Placed+=D.Placed;Shown+=D.Shown;Sent+=W.Queries;MaxQueries=std::max(MaxQueries,W.Queries);LastPeak=std::max(LastPeak,W.Queries);
   Jam+=D.Jam>0;
   if(!D.Placed)return;
@@ -114,15 +149,16 @@ struct Road{
    P.push_back(q);p=q;
   }
   Length=(P.size()-1)*16.;
-  assert((p-Destination).Size()<=64.);
+  assert(Length>0&&(p-Destination).Size()<=64.);
  }
  FVector At(double Dist)const{
   double r=std::clamp(Dist*.0625,0.,Length*.0625);
   size_t i=size_t(r);if(i+1>=P.size())return P.back();
   return P[i]+(P[i+1]-P[i])*(r-i);
  }
- void Run(Stats& S,int Id,int rate,const FFluxNav& N,const Obstructions& Blocks,bool Fast)const{
+ void Run(Stats& S,int Id,int rate,const FFluxNav& N,const Obstructions& Blocks,bool Fast,bool Live)const{
   FCourse D;FSense X;X.Dt=1./rate;
+  FootCache cache;
   double Dist=0,vel=0,Rest=0;
   X.Yaw=Bearing(At(100)-At(0));
   bool End=false;
@@ -144,35 +180,60 @@ struct Road{
    X.Look=Face(X.Yaw);
    X.Eye=X.Floor+Lift(161.);
    X.Target=X.Eye+X.Look*1400.;
-   TGround<World> W(N,Id,Blocks);
    auto P=D.Feet;auto Prior=D.Placed;
-   D.Tick(W,X,Id);
-   S.Frame(D,X,W,Prior,P);
+   if(Live){
+    TGround<LiveWorld> Query(N,Id,Blocks,cache);
+    auto& M=D;
+    Query.HeadingNow=M.Yaw;
+    Query.Motion=&M;
+    // CONTACT TICK
+    // The independent crossing audit replays the movement sweep at the
+    // pre-turn angle. Do not count it as a production scene query.
+    Query.Motion=nullptr;
+    assert(Draw==D.Shown);
+    if(Query.Queries>=36)
+     std::cerr<<"peak "<<Query.Queries<<" Id "<<Id<<" tick "<<k<<" rate "<<rate
+              <<" floor "<<X.Floor.X<<","<<X.Floor.Y<<" probe "<<Query.ProbeNow<<std::endl;
+    S.Frame(D,X,Query,Prior,P);
+   }else{
+    TGround<World> W(N,Id,Blocks);
+    D.Tick(W,X,Id);
+    S.Frame(D,X,W,Prior,P);
+   }
    Dist=st;
    if(End){
     Rest+=X.Dt;
     if(Rest>4.)break;
    }
   }
+  assert(End&&Rest>4.);
   S.Teleports+=D.Recoveries;
   S.Stayed+=(D.Placed&&D.Speed<22&&D.Pose.Settle>.8);
  }
 };
 }
 // FIELD TESTS
-int main(int argc,char**argv){
+// Keep the exact first 162 historical draws. Select the full live deck
+// independently so a district or species can't be missed in the totals.
+void Survey(bool current){
  using namespace PetNative;
- std::cout<<std::fixed<<std::setprecision(3);
- int count=argc>1?std::atoi(argv[1]):162,base=757;
- Stats stats[5];
- InclineFixture();
+ static_assert(Breakshore::Count==450&&FieldPet::Count==20);
+ constexpr int base=757;
+ const int count=current?Breakshore::Count:162;
+ const int species=current?FieldPet::Count:5;
+ const char* label=current?"Breakshore":"Historical";
+ Stats stats[FieldPet::Count];
  std::set<int> Used;
  auto start=std::chrono::steady_clock::now();
- std::ofstream Table("Routes.csv");
+ std::ofstream Table(current?"Breakshore.csv":"Routes.csv");
  Table<<"wave,district,species,route,ticks,shown,recoveries,jam,settled,blocked,mean_proxy_queries,peak_queries\n";
  for(int s=1;s<=count;++s){
-  FYard yard(nullptr,int(uint32(base)+7919u*s),Biome(base,s),false,false,false,false,false,false,false,s);
-  Used.insert(yard.District);
+  const uint32 seed=uint32(base)+7919u*s;
+  FYard yard(nullptr,int(seed),Biome(base,s),false,false,false,false,false,false,false,s,
+             false,false,false,false,false,current,current);
+  assert(!current||yard.District==Breakshore::Card(seed,s));
+  const bool fresh=Used.insert(yard.District).second;
+  assert(fresh);
   yard.Layout();yard.Perimeter();
   if(yard.SkyPlan.Present())for(int side=0;side<4;side++)yard.SkyStreets(side);
   if(yard.RailPlan.Present())for(int side=0;side<4;side++)yard.RailSidings(side);
@@ -184,7 +245,7 @@ int main(int argc,char**argv){
    const auto extent=t.GetRotation().RotateVector(t.GetScale3D()*50.).GetAbs();
    if(t.P.Z+extent.Z>1)W.Add({t.P,extent});
   }
-  if(s==1){
+  if(!current&&s==1){
     nav.Update({});
     Footsteps();
     TestInput(nav,W);
@@ -197,23 +258,37 @@ int main(int argc,char**argv){
   Road road,back;
   road.Load(nav,{},interiors[s%interiors.size()]);
   back.Load(nav,high,{});
-  for(int Id=1;Id<=5;++Id){
+  for(int Id=1;Id<=species;++Id){
    for(int Run=0;Run<2;++Run){
     auto& now=stats[Id-1];auto prev=now;now.LastPeak=0;
-    if(!Run)road.Run(now,Id,60,nav,W,false);
-    else back.Run(now,Id,(s%3==0?20:s%3==1?60:120),nav,W,true);
+    if(!Run)road.Run(now,Id,60,nav,W,false,current);
+    else back.Run(now,Id,(s%3==0?20:s%3==1?60:120),nav,W,true,current);
+    if(now.Missed!=prev.Missed||now.Blocked!=prev.Blocked||now.LastPeak>=36)
+     std::cerr<<label<<" draw "<<s<<" district "<<yard.District<<" species "<<Id
+              <<" route "<<Run<<" missed "<<now.Missed-prev.Missed<<" blocked "<<now.Blocked-prev.Blocked
+              <<" peak "<<now.LastPeak<<std::endl;
     Table<<s<<","<<yard.District<<","<<Id<<","<<Run<<","<<now.Frames-prev.Frames<<","<<now.Shown-prev.Shown<<","
        <<now.Teleports-prev.Teleports<<","<<now.Jam-prev.Jam<<","<<now.Stayed-prev.Stayed<<","<<now.Blocked-prev.Blocked<<","
        <<double(now.Sent-prev.Sent)/(now.Frames-prev.Frames)<<","<<now.LastPeak<<"\n";
    }
   }
  }
- assert(Used.size()==std::min(162,count));
- for(const auto& v:stats){
-  assert(v.Missed==0&&v.Blocked==0&&v.MaxQueries<36);
-  if(count>=162){assert(v.Teleports<v.Tot*.08&&v.Placed>v.Frames*.98&&v.Stayed>v.Tot*.95);}
- }
+ Table.close();
+ assert(Table.good()&&Used.size()==size_t(count));
  auto End=std::chrono::steady_clock::now();
- for(int i=1;i<=5;++i)stats[i-1].Log("Id "+std::to_string(i));
- std::cout<<"Distinct "<<Used.size()<<", wall "<<std::chrono::duration<double>(End-start).count()<<"s"<<std::endl;
+ for(int i=1;i<=species;++i)stats[i-1].Log(std::string(label)+" Id "+std::to_string(i));
+ std::cout<<label<<" distinct "<<Used.size()<<", wall "<<std::chrono::duration<double>(End-start).count()<<"s"<<std::endl;
+ for(int i=0;i<species;++i){
+  const auto& v=stats[i];
+  assert(v.Tot==count*2);
+  assert(v.Missed==0&&v.Blocked==0&&v.MaxQueries<36);
+  assert(v.Teleports<v.Tot*.08&&v.Placed>v.Frames*.98&&v.Stayed>v.Tot*.95);
+ }
+}
+int main(){
+ std::cout<<std::fixed<<std::setprecision(3);
+ InclineFixture();
+ ShoulderFixture();
+ Survey(false);
+ Survey(true);
 }

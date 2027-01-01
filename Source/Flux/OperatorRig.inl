@@ -25,3 +25,15 @@
     {0.960,3,7,3}, // 45 Jada Wind relay
     {1.020,7,3,7}, // 46 Voss Hot mirror
     {0.990,2,2,5}, // 47 Myra Crownflare
+    {0.945,0,2,0}, // 48 Aris Dawn fan
+    {1.170,1,8,1}, // 49 Beck Bell return
+    {0.910,2,5,3}, // 50 Ceto Wellspring
+    {1.035,6,3,7}, // 51 Dian Scissor rail
+    {1.115,9,4,2}, // 52 Enzo Bathysphere
+    {0.885,3,7,5}, // 53 Faye Outriders
+    {1.190,8,1,4}, // 54 Goro Breakwater
+    {0.975,5,9,6}, // 55 Hali Wake drum
+    {1.055,7,6,7}, // 56 Ivar Pin rain
+    {0.905,8,0,2}, // 57 Lumi Moon pool
+    {1.085,4,8,4}, // 58 Pax Long convoy
+    {0.985,2,3,6}, // 59 Yara Vortex

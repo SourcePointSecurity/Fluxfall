@@ -3,7 +3,10 @@
 #include "Misc/AutomationTest.h"
 #include "UObject/UnrealType.h"
 #include "ArsenalArc.h"
+#include "ArsenalDraw.h"
+#include "ArsenalFeelAudit.h"
 #include "Continuity.h"
+#include "JourneyRules.h"
 #include "Finish.h"
 #include "GearRehearsal.h"
 #include "Gunplay.h"
@@ -45,6 +48,53 @@ static constexpr auto Flags=EAutomationTestFlags::EditorContext|EAutomationTestF
     EAutomationTestFlags::CommandletContext|EAutomationTestFlags::ProductFilter;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxArsenalFeedback,"Flux.Arsenal.Atelier.ControllerFeedback",AtelierTests::Flags)
+bool FFluxArsenalFeedback::RunTest(const FString&)
+{
+    ArsenalFeel::FAudit Audit;
+    for(int Id=0;Id<UFluxSave::GunCount();++Id)
+    {
+        const auto& G=UFluxSave::Gun(Id);
+        if(!Audit.Gun(G.Interval,G.Pellets))return TestTrue(ANSI_TO_TCHAR(Audit.Why),false);
+    }
+    if(!Audit.Verify())return TestTrue(ANSI_TO_TCHAR(Audit.Why),false);
+    return TestTrue(TEXT("Every firearm and melee style, reconnect and overlap input"),
+                    Audit.Guns==40*UFluxSave::GunCount()&&Audit.Blades==16*EdgeLaw::Count&&Audit.Inputs==8704);
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxArsenalDraw,"Flux.Arsenal.Atelier.Draw",AtelierTests::Flags)
+bool FFluxArsenalDraw::RunTest(const FString&)
+{
+    if(!TestTrue(TEXT("Worker topology, component order, single claim and cancellation"),ArsenalDraw::AuditPacket()))return false;
+    auto* Save=NewObject<UFluxSave>();
+    const int Last=Arsenal::End-1;
+    Save->Rolls.SetNum(Arsenal::End);
+    Save->Owned={Last,0,Arsenal::Tide,1,Arsenal::First};
+    for(int Mask=0;Mask<32;++Mask)
+    {
+        TArray<int32> Pins;
+        for(int I=0;I<Save->Owned.Num();++I)
+        {
+            const int Id=Save->Owned[I];
+            Save->Rolls[Id].Favorite=((Mask>>I)&1)!=0;
+            if(Save->Rolls[Id].Favorite)Pins.Add(Id);
+        }
+        if(Pins.Num()<2)Pins=Save->Owned;
+        for(int Current:Save->Owned)for(int Step=-7;Step<=7;++Step)
+        {
+            Save->Equipped=Current;
+            const int At=Pins.IndexOfByKey(Current);
+            const int Want=Pins[At<0?0:(At+Step+Pins.Num()*8)%Pins.Num()];
+            const int Next=Save->CycleId(Step);
+            if(Next!=Want||Save->Equipped!=Current)return TestTrue(TEXT("Prediction does not equip or reorder pins"),false);
+            Save->Cycle(Step);
+            if(Save->Equipped!=Want)return TestTrue(TEXT("Cycle agrees with prediction"),false);
+        }
+    }
+    Save->Owned.Reset();
+    return TestTrue(TEXT("Empty collection leaves current item equipped"),Save->CycleId(1)==Save->Equipped);
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxAtelierCatalog,"Flux.Arsenal.Atelier.Catalog",AtelierTests::Flags)
 bool FFluxAtelierCatalog::RunTest(const FString&)
 {
@@ -82,7 +132,7 @@ bool FFluxAtelierCatalog::RunTest(const FString&)
            Kit->Equip(Id)&&Kit->GunLevel(Id)==3&&Kit->CanTemper(Id)&&Kit->ArtBudget(Id)>0&&
            Kit->SignatureTier(Id)>0&&Kit->DPSFor(Id)>0&&Kit->MagazineFor(Id)>=4&&Kit->ReloadFor(Id)>0&&
            Kit->Learn(45)&&Kit->ArtRank(Id,0)==1))return false;
-        for(int Journey=0;Journey<3;++Journey){
+        for(int Journey=0;Journey<4;++Journey){
             Gate->JourneyId=Journey;Gate->Level=G.Unlock-1;
             if(!TestFalse(TEXT("Closed before the tier"),Gate->CanFind(Id)))return false;
             ++Gate->Level;
@@ -108,7 +158,7 @@ bool FFluxAtelierDrops::RunTest(const FString&)
     if(!TestNotNull(TEXT("Serial remains integral"),Serial))return false;
     auto* P=NewObject<UFluxSave>();P->Level=1200;
     for(int Row=0;Row<A::Models;++Row){
-        P->JourneyId=Row%3;
+        P->JourneyId=Row%4;
         const int First=A::FirstIn(Row);
         P->Owned.Reset();
         for(int Id=0;Id<A::End;++Id)if(A::Family(Id)!=Row)P->Owned.Add(Id);
@@ -135,22 +185,24 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFluxAtelierPersistence,"Flux.Arsenal.Atelier.M
 bool FFluxAtelierPersistence::RunTest(const FString&)
 {
     namespace A=Arsenal;
-    constexpr int Old=A::First-1,New=A::End-1;
     const auto* Ranks=FindFProperty<FArrayProperty>(UFluxSave::StaticClass(),TEXT("WeaponRanks"));
     if(!TestTrue(TEXT("Byte art slots"),Ranks&&Ranks->Inner->IsA<FByteProperty>()))return false;
-    auto Prior=[Ranks](UFluxSave& P){
-        P.Rolls.SetNum(A::First);P.GunXP.SetNum(A::First);P.Skins.SetNum(A::First);
-        P.HuntFitted.SetNum(A::First);P.WeaponTraining.SetNum(A::First);P.PrismKits.SetNum(A::First);
-        P.Bench.Assembled.SetNum(A::First);P.Bench.Drawings.SetNum(A::First*BenchRules::Plans);
-        Ranks->ContainerPtrToValuePtr<TArray<uint8>>(&P)->SetNum(A::First*15);
+    auto Prior=[Ranks](UFluxSave& P,int Size){
+        P.Rolls.SetNum(Size);P.GunXP.SetNum(Size);P.Skins.SetNum(Size);
+        P.HuntFitted.SetNum(Size);P.WeaponTraining.SetNum(Size);P.PrismKits.SetNum(Size);
+        P.Bench.Assembled.SetNum(Size);P.Bench.Drawings.SetNum(Size*BenchRules::Plans);
+        Ranks->ContainerPtrToValuePtr<TArray<uint8>>(&P)->SetNum(Size*15);
     };
-    for(int Mode=0;Mode<3;++Mode){
+    constexpr int New=A::End-1;
+    constexpr int Boundaries[]={A::First,A::Tide};
+    for(int Size:Boundaries)for(int Mode=0;Mode<FluxJourney::Count;++Mode){
+        const int Old=Size-1,Mask=Size==A::First?768:3072;
         AtelierTests::FMemory Store;
         Store.Mode=Mode;
         auto* P=FFluxContinuity::Load(Store);
         if(!TestNotNull(TEXT("Fresh in-memory profile"),P))return false;
         P->Level=1200;P->CampaignSeed=8017;
-        for(int Id=2;Id<A::First;++Id)P->Owned.Add(Id);
+        for(int Id=2;Id<Size;++Id)P->Owned.Add(Id);
         P->PrismMask=255;P->Rolls[Old].Favorite=true;P->GunXP[Old]=28000;
         P->StyleBits|=3;P->Skins[Old]=1;P->FocusGun=Old;P->WornHonor=12;P->QuickEnabled=true;
         P->Bench.Collection.Init(BenchRules::Tiers,BenchRules::Inventory);
@@ -161,17 +213,28 @@ bool FFluxAtelierPersistence::RunTest(const FString&)
             P->Bench.Record(*P,Old,2,Code)&&P->QuickAssign(5,Old)))return false;
         P->Presets[2]=FLoadoutRules::Capture(*P,4);
         const auto Original=P->Presets[2];
-        Prior(*P);
-        P->Owned.Add(A::First);P->Owned.Add(New);
+        Prior(*P,Size);
+        P->Owned.Add(Size);P->Owned.Add(New);
         if(!FFluxContinuity::Store(*P,Store))return false;
         auto* Q=FFluxContinuity::Load(Store);
-        if(!TestTrue(TEXT("Grow all slots without granting unsaved entries or losing an earned seal"),
-            Q&&!Q->ReadOnly()&&Q->JourneyId==Mode&&Q->Owned.Num()==A::First&&!Q->Owned.Contains(A::First)&&
-            !Q->Owned.Contains(New)&&Q->GunXP.Num()==A::End&&Q->Rolls.Num()==A::End&&Q->Skins.Num()==A::End&&
-            Q->WeaponTraining.Num()==A::End&&Q->PrismKits.Num()==A::End&&Q->Bench.Assembled.Num()==A::End&&
-            Q->Bench.Drawings.Num()==A::End*BenchRules::Plans&&Q->PrismKit(New)==0&&Q->GunXP[New]==0&&
-            !Q->Bench.Get(New)&&!Q->ArtRank(New,0)&&Ranks->ContainerPtrToValuePtr<TArray<uint8>>(Q)->Num()==A::End*15&&
-            (Q->OriginalAwards&768)==768&&Q->WornHonor==12&&Heirloom::Inspect(*Q).CanWear(9)))return false;
+        const auto Check=[this,Size,Mode](const TCHAR* What,bool Good){
+            return TestTrue(*FString::Printf(TEXT("Migration guns=%d mode=%d %s"),Size,Mode,What),Good);
+        };
+        if(!Check(TEXT("Loaded writable bank"),Q&&!Q->ReadOnly()&&Q->JourneyId==Mode))return false;
+        bool Complete=true;
+        Complete&=Check(TEXT("No unsaved entries"),Q->Owned.Num()==Size&&!Q->Owned.Contains(Size)&&!Q->Owned.Contains(New));
+        Complete&=Check(TEXT("Inventory arrays"),Q->GunXP.Num()==A::End&&Q->Rolls.Num()==A::End&&Q->Skins.Num()==A::End);
+        Complete&=Check(TEXT("Training and prism"),Q->WeaponTraining.Num()==A::End&&Q->PrismKits.Num()==A::End);
+        Complete&=Check(TEXT("Bench and plans"),Q->Bench.Assembled.Num()==A::End&&Q->Bench.Drawings.Num()==A::End*BenchRules::Plans);
+        Complete&=Check(TEXT("No inherited upgrades"),!Q->PrismKit(New)&&Q->GunXP.IsValidIndex(New)&&Q->GunXP[New]==0&&!Q->Bench.Get(New)&&!Q->ArtRank(New,0));
+        Complete&=Check(TEXT("Weapon skill tree length"),Ranks->ContainerPtrToValuePtr<TArray<uint8>>(Q)->Num()==A::End*15);
+        Complete&=Check(TEXT("Retain all earned model and collection seals"),(Q->OriginalAwards&Mask)==Mask);
+        Complete&=Check(TEXT("Retain worn seal"),Q->WornHonor==12&&Heirloom::Inspect(*Q).CanWear(9));
+        if(!Complete){
+            AddInfo(FString::Printf(TEXT("Owned=%d training=%d prism=%d XP=%d awards=%d expected=%d worn=%d"),
+                Q->Owned.Num(),Q->WeaponTraining.Num(),Q->PrismKits.Num(),Q->GunXP.Num(),Q->OriginalAwards,Mask,Q->WornHonor));
+            return false;
+        }
         if(!TestTrue(TEXT("Old art, XP, favorite, optic, drawing and outfit remain exact"),
             Q->Equipped==Old&&Q->FocusGun==Old&&Q->QuickId(5)==Old&&Q->Roll(Old).Favorite&&Q->GunXP[Old]==28000&&
             Q->ArtRank(Old,0)==1&&Q->Skins[Old]==1&&Q->PrismKit(Old)==Rail&&Q->Bench.Pattern(Old,2)==Code&&
@@ -191,12 +254,12 @@ bool FFluxAtelierPersistence::RunTest(const FString&)
         Other.Mode=Mode;
         auto* Sparse=FFluxContinuity::Load(Other);
         Sparse->Owned={0,1,Old,Old,New};Sparse->CampaignSeed=7001;
-        Sparse->OriginalAwards=768;Sparse->WornHonor=12;
-        Prior(*Sparse);
+        Sparse->OriginalAwards=Mask;Sparse->WornHonor=12;
+        Prior(*Sparse,Size);
         if(!FFluxContinuity::Store(*Sparse,Other))return false;
         const auto* Low=FFluxContinuity::Load(Other);
         if(!TestTrue(TEXT("Duplicate rows cannot fabricate a legacy completion seal"),
-           Low&&Low->Owned.Num()==3&&!Low->WornHonor&&!(Low->OriginalAwards&768)))return false;
+           Low&&Low->Owned.Num()==3&&!Low->WornHonor&&!(Low->OriginalAwards&Mask)))return false;
     }
     return true;
 }

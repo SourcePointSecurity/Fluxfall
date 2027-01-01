@@ -1,4 +1,4 @@
-"""Build the portable Fluxfall 1.2.1 spellbook with standard-library Python 3.9+."""
+"""Build the portable Fluxfall 1.3.0 spellbook with standard-library Python 3.9+."""
 from pathlib import Path
 import argparse,base64,hashlib,json,re,struct
 here=Path(__file__).resolve().parent

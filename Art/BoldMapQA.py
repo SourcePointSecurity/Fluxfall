@@ -126,10 +126,8 @@ def landmarks(rgb, xy, playing, turn, angle, unit, north):
     scope.shape(rim, 33, 76, unit, "climb diamond")
     require(np.linalg.norm(rim.mean(axis=0)-pin) < 1., "climb diamond misplaced")
     scope.shape(points[paper & (np.linalg.norm(points-pin, axis=1) < 3.4)], 3, 16, unit, "climb chevron")
-    tip = pin + pin/np.linalg.norm(pin)*9.
-    arrow = points[gold & (dist >= 7.) & (np.linalg.norm(points-tip, axis=1) < 3.6)]
-    scope.shape(arrow, 6, 24, unit, "climb edge arrow")
-    scope.check_arrow(arrow, tip, unit, "climb edge arrow", 3.1)
+    scope.climb_arrow(points, gold, pin, turn, unit)
+    scope.check_route(points, colors, turn, pin, unit)
 
 
 def check(rgb, size, origin, unit, angle, north=False):
@@ -148,7 +146,8 @@ def check(rgb, size, origin, unit, angle, north=False):
     scope.shape(xy[counter], 43, 60, unit, "Bold counter")
     heading = header & (x[None, :] < -20) & (x[None, :] >= -72) & scope.near(rgb, (101, 252, 236), 30)
     scope.shape(xy[heading], 36, 180, unit, "heading")
-    return seen, ratio, heading
+    _, count, meters = scope.check_header(rgb, xy, unit, bold=True)
+    return seen, ratio, heading, count, meters
 
 
 def verify(folder, north=False):
@@ -158,10 +157,11 @@ def verify(folder, north=False):
         name = key.replace("Scope", prefix, 1)
         try:
             rgb, size, origin, unit = scope.read(folder / f"{name}.png")
-            seen, ratio, heading = check(rgb, size, origin, unit, angle, north)
+            seen, ratio, heading, count, meters = check(rgb, size, origin, unit, angle, north)
             minimum = min(minimum, ratio)
             if angle == 0:
                 initial, base, original = size, seen, heading
+                base_count, base_meters = count, meters
                 continue
             require(size == initial, "inconsistent image dimensions")
             # The offscreen marks clamp on each heading. Their direction and
@@ -171,6 +171,9 @@ def verify(folder, north=False):
             error = np.linalg.norm(seen[indices] - expected[indices], axis=1).max()
             require(error < 1.5, f"turn disagrees with north view by {error:.1f} pixels")
             require((heading ^ original).sum() > .15 * (heading | original).sum(), "stale compass text")
+            for label, current, reference in (("count", count, base_count), ("distance", meters, base_meters)):
+                require((current ^ reference).sum() <= .15 * (current | reference).sum(),
+                        f"unexpected change to Bold {label}")
             worst = max(worst, error)
         except ValueError as exc:
             raise ValueError(f"{name}: {exc}") from exc

@@ -1,4 +1,4 @@
-"""Build and verify 67 independent receiver assemblies for the actual game.
+"""Build and verify 101 independent receiver assemblies for the actual game.
 
 python -B Art/ArsenalForge.py --write
 python -B Art/ArsenalForge.py
@@ -97,7 +97,8 @@ def main():
     audit();write='--write' in sys.argv
     if write:TRI.mkdir(exist_ok=True,parents=True)
     names=[n for n in sys.argv[1:] if not n.startswith('--')]
-    models=sorted(NAMES.index(n) for n in names) if names else list(range(67))
+    if '--tide' in sys.argv:names=NAMES[67:]
+    models=sorted(NAMES.index(n) for n in names) if names else list(range(len(NAMES)))
     a=[];fingerprints=set();stems=[]
     for i in models:
         count,size,digest=verify(i,write)
@@ -105,7 +106,7 @@ def main():
         fingerprints.add(digest);a.append((count,size))
         stems.extend(NAMES[i]+'_'+s for s in SLOTS+('preview',))
     if not names:
-        body='\n'.join(native(i) for i in range(67))+'\n'
+        body='\n'.join(native(i) for i in range(len(NAMES)))+'\n'
         path=NATIVE/'ArsenalForms.inl'
         if write:path.write_text(body,encoding='utf-8',newline='\n')
         assert path.read_text()==body

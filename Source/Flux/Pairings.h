@@ -63,7 +63,19 @@ namespace CrewPairings
   {{Loom,Gale,Channel},{Reef,Quay,Scatter}},
   {{Gale,Quay,Volley},{Loom,Choir,Sidearm}},
   {{Choir,Kiln,Precision},{Loom,Quay,Volley}},
-  {{Loom,Choir,Channel},{Reef,Gale,Sidearm}}
+  {{Loom,Choir,Channel},{Reef,Gale,Sidearm}},
+  {{Kiln,Choir,Precision},{Gale,Quay,Volley}}, // Aris
+  {{Quay,Kiln,Siege},{Reef,Gale,Scatter}}, // Beck
+  {{Reef,Loom,Channel},{Choir,Quay,Volley}}, // Ceto
+  {{Quay,Choir,Precision},{Kiln,Loom,Sidearm}}, // Dian
+  {{Loom,Kiln,Channel},{Quay,Reef,Siege}}, // Enzo
+  {{Gale,Quay,Volley},{Choir,Reef,Sidearm}}, // Faye
+  {{Quay,Reef,Siege},{Gale,Kiln,Scatter}}, // Goro
+  {{Gale,Kiln,Scatter},{Reef,Quay,Volley}}, // Hali
+  {{Choir,Kiln,Precision},{Quay,Loom,Channel}}, // Ivar
+  {{Reef,Choir,Scatter},{Loom,Gale,Channel}}, // Lumi
+  {{Gale,Kiln,Volley},{Quay,Choir,Siege}}, // Pax
+  {{Loom,Quay,Channel},{Choir,Gale,Precision}}, // Yara
  };
  constexpr int Pilots=Crew::Count;
  static_assert(Pilots<=int(sizeof(Deck)/sizeof(Deck[0])));

@@ -3,8 +3,8 @@
 #include "Progress.h"
 #include "CrewRules.h"
 namespace Crew {
-inline const TCHAR* Name(int H){static const TCHAR* N[]={TEXT("VEGA"),TEXT("MOSS"),TEXT("LUX"),TEXT("FLINT"),TEXT("NYX"),TEXT("SOL"),TEXT("ROOK"),TEXT("IRIS"),TEXT("TERN"),TEXT("BRIAR"),TEXT("LYRA"),TEXT("BERYL"),TEXT("ECHO"),TEXT("FERRIS"),TEXT("KORA"),TEXT("VALE"),TEXT("JUNO"),TEXT("CAIRN"),TEXT("RILL"),TEXT("ORRIS"),TEXT("SURI"),TEXT("KEST"),TEXT("ZIVA"),TEXT("GARR"),TEXT("IONE"),TEXT("HEXA"),TEXT("OMAR"),TEXT("SEYA"),TEXT("NOX"),TEXT("TYCHO"),TEXT("OONA"),TEXT("BRAX"),TEXT("TALA"),TEXT("ORIN"),TEXT("VEXA"),TEXT("ULIX"),TEXT("ZENO"),TEXT("AMRA"),TEXT("IVO"),TEXT("REKO"),TEXT("OPIA"),TEXT("WREN"),TEXT("NEVE"),TEXT("DORO"),TEXT("SUKO"),TEXT("JADA"),TEXT("VOSS"),TEXT("MYRA")};static_assert(UE_ARRAY_COUNT(N)==Count);return N[Valid(H)?H:0];}
-inline const TCHAR* Power(int H){static const TCHAR* N[]={TEXT("Quickdraw"),TEXT("Sanctuary"),TEXT("Singularity"),TEXT("Firestorm"),TEXT("Phase step"),TEXT("Sun swarm"),TEXT("Aegis net"),TEXT("Tidal well"),TEXT("Updraft"),TEXT("Field Kite"),TEXT("Star Loom"),TEXT("Ward Bell"),TEXT("Backtrace"),TEXT("Lodestone"),TEXT("Sunsteel"),TEXT("Waystones"),TEXT("Slipcut"),TEXT("Tremor"),TEXT("Foxfire"),TEXT("Peal"),TEXT("Sunprint"),TEXT("Ramjet"),TEXT("Crosswind"),TEXT("Pile driver"),TEXT("Blue mercy"),TEXT("Hexcast"),TEXT("Brinehook"),TEXT("Gale crown"),TEXT("Blackout"),TEXT("Rivet gun"),TEXT("Stillwater"),TEXT("Crash rail"),TEXT("Frostwire"),TEXT("Moon twins"),TEXT("Glasshouse"),TEXT("Needler"),TEXT("Dead reckon"),TEXT("Flashfall"),TEXT("Wake mines"),TEXT("Fang mist"),TEXT("Suncatch"),TEXT("Pierce sky"),TEXT("Frost wheel"),TEXT("Bore line"),TEXT("Red tide"),TEXT("Wind relay"),TEXT("Hot mirror"),TEXT("Crownflare")};static_assert(UE_ARRAY_COUNT(N)==Count);return N[Valid(H)?H:0];}
+inline const TCHAR* Name(int H){static const TCHAR* N[]={TEXT("VEGA"),TEXT("MOSS"),TEXT("LUX"),TEXT("FLINT"),TEXT("NYX"),TEXT("SOL"),TEXT("ROOK"),TEXT("IRIS"),TEXT("TERN"),TEXT("BRIAR"),TEXT("LYRA"),TEXT("BERYL"),TEXT("ECHO"),TEXT("FERRIS"),TEXT("KORA"),TEXT("VALE"),TEXT("JUNO"),TEXT("CAIRN"),TEXT("RILL"),TEXT("ORRIS"),TEXT("SURI"),TEXT("KEST"),TEXT("ZIVA"),TEXT("GARR"),TEXT("IONE"),TEXT("HEXA"),TEXT("OMAR"),TEXT("SEYA"),TEXT("NOX"),TEXT("TYCHO"),TEXT("OONA"),TEXT("BRAX"),TEXT("TALA"),TEXT("ORIN"),TEXT("VEXA"),TEXT("ULIX"),TEXT("ZENO"),TEXT("AMRA"),TEXT("IVO"),TEXT("REKO"),TEXT("OPIA"),TEXT("WREN"),TEXT("NEVE"),TEXT("DORO"),TEXT("SUKO"),TEXT("JADA"),TEXT("VOSS"),TEXT("MYRA"),TEXT("ARIS"),TEXT("BECK"),TEXT("CETO"),TEXT("DIAN"),TEXT("ENZO"),TEXT("FAYE"),TEXT("GORO"),TEXT("HALI"),TEXT("IVAR"),TEXT("LUMI"),TEXT("PAX"),TEXT("YARA")};static_assert(UE_ARRAY_COUNT(N)==Count);return N[Valid(H)?H:0];}
+inline const TCHAR* Power(int H){static const TCHAR* N[]={TEXT("Quickdraw"),TEXT("Sanctuary"),TEXT("Singularity"),TEXT("Firestorm"),TEXT("Phase step"),TEXT("Sun swarm"),TEXT("Aegis net"),TEXT("Tidal well"),TEXT("Updraft"),TEXT("Field Kite"),TEXT("Star Loom"),TEXT("Ward Bell"),TEXT("Backtrace"),TEXT("Lodestone"),TEXT("Sunsteel"),TEXT("Waystones"),TEXT("Slipcut"),TEXT("Tremor"),TEXT("Foxfire"),TEXT("Peal"),TEXT("Sunprint"),TEXT("Ramjet"),TEXT("Crosswind"),TEXT("Pile driver"),TEXT("Blue mercy"),TEXT("Hexcast"),TEXT("Brinehook"),TEXT("Gale crown"),TEXT("Blackout"),TEXT("Rivet gun"),TEXT("Stillwater"),TEXT("Crash rail"),TEXT("Frostwire"),TEXT("Moon twins"),TEXT("Glasshouse"),TEXT("Needler"),TEXT("Dead reckon"),TEXT("Flashfall"),TEXT("Wake mines"),TEXT("Fang mist"),TEXT("Suncatch"),TEXT("Pierce sky"),TEXT("Frost wheel"),TEXT("Bore line"),TEXT("Red tide"),TEXT("Wind relay"),TEXT("Hot mirror"),TEXT("Crownflare"),TEXT("Dawn fan"),TEXT("Bell return"),TEXT("Wellspring"),TEXT("Scissor rail"),TEXT("Bathysphere"),TEXT("Outriders"),TEXT("Breakwater"),TEXT("Wake drum"),TEXT("Pin rain"),TEXT("Moon pool"),TEXT("Long convoy"),TEXT("Vortex")};static_assert(UE_ARRAY_COUNT(N)==Count);return N[Valid(H)?H:0];}
 inline FLinearColor Color(int H){
  if(OperatorRules::Valid(H)){
   static const FLinearColor Dye[]={
@@ -33,7 +33,19 @@ inline FLinearColor Color(int H){
   {1.000f,0.416f,0.506f},
   {0.384f,1.000f,0.974f},
   {1.000f,0.358f,0.265f},
-  {0.963f,0.638f,1.000f}
+  {0.963f,0.638f,1.000f},
+  {0.302f,1.000f,1.000f},
+  {0.259f,1.000f,0.851f},
+  {0.573f,1.000f,0.311f},
+  {0.276f,0.752f,1.000f},
+  {0.187f,1.000f,1.000f},
+  {1.000f,1.000f,0.311f},
+  {0.511f,1.000f,0.949f},
+  {0.983f,1.000f,0.164f},
+  {1.000f,0.349f,0.255f},
+  {0.488f,1.000f,0.459f},
+  {0.280f,0.966f,1.000f},
+  {0.316f,1.000f,0.805f},
   };
   static_assert(UE_ARRAY_COUNT(Dye)==OperatorRules::Total);
   return Dye[H-OperatorRules::First];
@@ -106,7 +118,20 @@ inline const TCHAR* Talent(int H,int I){
  {TEXT("First swell"),TEXT("Wide basin"),TEXT("Current"),TEXT("High surf"),TEXT("Undercurrent"),TEXT("Tidal force")},
  {TEXT("Start line"),TEXT("Two lanes"),TEXT("Relay charge"),TEXT("Splits"),TEXT("Spare leg"),TEXT("Second wind")},
  {TEXT("Polish"),TEXT("Bounce reach"),TEXT("Mirror heat"),TEXT("Quick flash"),TEXT("Extra glint"),TEXT("Feed tray")},
- {TEXT("Bud break"),TEXT("Petal width"),TEXT("Bright thorn"),TEXT("Blossom rate"),TEXT("Seventh petal"),TEXT("Sweet sap")}};
+ {TEXT("Bud break"),TEXT("Petal width"),TEXT("Bright thorn"),TEXT("Blossom rate"),TEXT("Seventh petal"),TEXT("Sweet sap")},
+ {TEXT("Sunrise cue"),TEXT("Wider rays"),TEXT("East light"),TEXT("Flip spring"),TEXT("Outer vane"),TEXT("Solar ink")},
+ {TEXT("Bell rope"),TEXT("Swing space"),TEXT("Bronze mass"),TEXT("Short return"),TEXT("Echo stroke"),TEXT("Bell shock")},
+ {TEXT("Well key"),TEXT("Spill basin"),TEXT("Silt spark"),TEXT("Valve turn"),TEXT("High spring"),TEXT("Clean source")},
+ {TEXT("Steel joint"),TEXT("Rail depth"),TEXT("Edge temper"),TEXT("Snap close"),TEXT("Second shear"),TEXT("Tong marks")},
+ {TEXT("Airlock"),TEXT("Diving room"),TEXT("Test depth"),TEXT("Bleed valve"),TEXT("Final gauge"),TEXT("Deep current")},
+ {TEXT("Launch clips"),TEXT("Crossdraft"),TEXT("Rider edge"),TEXT("Wing pulse"),TEXT("Tail guard"),TEXT("Split sprint")},
+ {TEXT("Door chain"),TEXT("Shield span"),TEXT("Bolted face"),TEXT("Guard beat"),TEXT("Spare catch"),TEXT("Hull plate")},
+ {TEXT("Skipper"),TEXT("Wide wake"),TEXT("Hard skin"),TEXT("Double beat"),TEXT("After roll"),TEXT("Surge wall")},
+ {TEXT("Bolt lever"),TEXT("Pin spread"),TEXT("Spike depth"),TEXT("Crank feed"),TEXT("Pin bundle"),TEXT("Spark oil")},
+ {TEXT("Tide watch"),TEXT("Halo reach"),TEXT("Bright water"),TEXT("Moonrise"),TEXT("Sister moon"),TEXT("Healing light")},
+ {TEXT("Truck key"),TEXT("Truck bed"),TEXT("Steel rim"),TEXT("Fast lane"),TEXT("Last wagon"),TEXT("Road kit")},
+ {TEXT("Spindle"),TEXT("Outer curl"),TEXT("Coil tension"),TEXT("Tight turn"),TEXT("Final coil"),TEXT("Inrush")},
+ };
  static_assert(UE_ARRAY_COUNT(T)==Count);
  return Valid(H)&&NodeValid(I)?T[H][I]:TEXT("");
 }
@@ -158,7 +183,20 @@ inline const TCHAR* Effect(int H,int I){
  {TEXT("2s faster Red tide"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+55cm pull on ordinary targets")},
  {TEXT("2s faster Wind relay"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.4s sprint on contact")},
  {TEXT("2s faster Hot mirror"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+4% magazine per successful pulse")},
- {TEXT("2s faster Crownflare"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+1% HP on a successful pulse")}};
+ {TEXT("2s faster Crownflare"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+1% HP on a successful pulse")},
+ {TEXT("2s faster Dawn fan"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.5s to the mark on each target")},
+ {TEXT("2s faster Bell return"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.12s stun on ordinary targets")},
+ {TEXT("2s faster Wellspring"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+1% HP per pulse inside a spring")},
+ {TEXT("2s faster Scissor rail"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.5s to the mark on each target")},
+ {TEXT("2s faster Bathysphere"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+55 cm pull on ordinary targets")},
+ {TEXT("2s faster Outriders"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.4s sprint on contact")},
+ {TEXT("2s faster Breakwater"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+2% shield on a catch, up to 35%")},
+ {TEXT("2s faster Wake drum"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+55 cm push on ordinary targets")},
+ {TEXT("2s faster Pin rain"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+0.4s burn on ordinary targets")},
+ {TEXT("2s faster Moon pool"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+1% HP on a successful pulse")},
+ {TEXT("2s faster Long convoy"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+4% magazine per successful pulse")},
+ {TEXT("2s faster Vortex"),TEXT("+12% base effect width"),TEXT("+14% base pulse damage"),TEXT("9% less base time between pulses"),TEXT("+1 pulse"),TEXT("+55 cm pull on ordinary targets")},
+ };
  static_assert(UE_ARRAY_COUNT(T)==Count);
  return Valid(H)&&NodeValid(I)?T[H][I]:TEXT("");
 }

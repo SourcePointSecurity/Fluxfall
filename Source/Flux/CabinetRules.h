@@ -8,7 +8,7 @@ namespace OutputDesk
         &FOutputSettings::Flash,&FOutputSettings::Edges,&FOutputSettings::Lighting,&FOutputSettings::Cap,&FOutputSettings::Sync,&FOutputSettings::Scale};
     inline int Get(const FOutputSettings& Config,int I) { return Config.*Keys[I]; }
     inline constexpr int Caps[]={0,30,45,60,75,90,120,144,165,240,-1};
-    inline constexpr int Scales[]={0,50,67,75,85,100};
+    inline constexpr int Scales[]={0,50,67,75,85,100,-60,-90,-120};
     inline int Steps(int I)
     {
         if(I==Limit) return sizeof(Caps)/sizeof(Caps[0]);

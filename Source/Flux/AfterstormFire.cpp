@@ -1,4 +1,5 @@
 #include "AfterstormFire.h"
+#include "SurfContact.h"
 #include "Field.h"
 #include "FluxWeakspot.h"
 #include "ShotCredit.h"
@@ -182,7 +183,7 @@ void FAfterstormFire::Shoot(AField& F)
  Phase=(Phase+1)%6;
  F.Kick=F.Rebound=V.Impulse;
  F.BankSpeed+=V.Impulse*((Phase&1)?-14.f:14.f);
- F.LineOps.Feedback(F,V.Impulse*.68f,Highwater::Socket(M)==Palisade?.081f:.045f,Highwater::Socket(M)==Palisade&&V.Boost);
+ F.LineOps.Recoil(F,V.Impulse*.68f,Highwater::Socket(M)==Palisade?.081f:.045f,Highwater::Socket(M)==Palisade&&V.Boost);
  #if !UE_BUILD_SHIPPING
  ++Shots;
  #endif
@@ -219,7 +220,8 @@ void FAfterstormFire::Shoot(AField& F)
   {
    if(Line.Stop.Kind==EKind::Panel)F.PanelImpact(Line.End,Power);
    else if(Line.Stop.Kind==EKind::Supply)F.Trigger(Line.Stop.Index,Id);
-   else if(Line.Stop.Kind==EKind::Surface&&J<2)F.Burst(Line.End,2,false);
+   else if(Line.Stop.Kind==EKind::Surface&&!Line.Stop.Inside&&
+           !Breakshore::Spray(F,Line.End,Line.Stop.Normal)&&J<2)F.Burst(Line.End,2,false);
    continue;
   }
   for(int I=0;I<Line.Count&&Live(F,Id);++I)

@@ -198,6 +198,24 @@ int32 FPetTeam::Target(const AField& F)const
    if(Id==FieldPet::Fin&&State.Wet)Value-=520.;
    if(Id==FieldPet::Mica&&State.Armor)Value-=1850.;
    if(Id==FieldPet::Lux&&State.Ordinary&&B.Wind>0)Value-=1450.;
+   // Pet priorities break ties within line of sight. Each result must
+   // still pass the same visibility, range and protected-enemy checks.
+   if(FieldPet::Shore(Id)){
+    const bool Tell=State.Ordinary&&B.Wind>0;
+    switch(Id){
+     case FieldPet::Nacre:if(Tell)Value-=1960.;break;
+     case FieldPet::Ora:Value+=B.Disrupt>0?720.:(Tell?-1770.:-Dist*.36);break;
+     case FieldPet::Skip:Value+=B.ChilledUntil>F.Age?760.:-Angle*760.;break;
+     case FieldPet::Rasp:Value-=1930.*(1.-FMath::Clamp(B.HP/FMath::Max(1.f,B.Max),0.f,1.f));break;
+     case FieldPet::Chit:if(Tell)Value-=2210.;else if(Dist<400.)Value-=525.;break;
+     case FieldPet::Flit:Value-=Dist*1.57+Angle*1550.;break;
+     case FieldPet::Pogo:if(State.Armor)Value-=2100.;break;
+     case FieldPet::Coil:Value+=B.Disrupt>0?850.:B.Boss()?480.:-Angle*520.;break;
+     case FieldPet::Burr:Value+=B.Burn>0?850.:-Dist*.56;break;
+     case FieldPet::Silt:if(State.Wet)Value-=1670.;break;
+     default:break;
+    }
+   }
   }
   Picks.Add(PetSupport::FHit{B.Actor,Value});
  }
@@ -296,7 +314,7 @@ void FPetTeam::Release(AField& F,int32 Lead,bool Echo)
  const float Power=Ceiling*FMath::Max(1.f,F.P->DPSFor(F.P->Equipped));
  TArray<PetSupport::FHit,TInlineAllocator<24>> List;
  List.Add(PetSupport::FHit{First.Actor,-1});
- if(HitLimit>1&&Id==FieldPet::Fin)PetSupport::Conduct(F,Point,Species.Range,HitLimit,List);
+ if(HitLimit>1&&PartnerCombat::Conducts(Id))PetSupport::Conduct(F,Point,Species.Range,HitLimit,List);
  else if(HitLimit>1){
   for(const FHostile& B:F.Bots){
    if(B.Actor==First.Actor||B.HP<=0||!IsValid(B.Actor)||B.Cloaked)continue;
@@ -324,9 +342,9 @@ void FPetTeam::Release(AField& F,int32 Lead,bool Echo)
   FHostile& B=F.Bots[Index];
   const auto End=Wildhunt::Body(B);
   const bool Secondary=Item.Range>=0;
-  const auto Start=Secondary&&Id!=FieldPet::Fin?Point:Previous;
+  const auto Start=Secondary&&!PartnerCombat::Conducts(Id)?Point:Previous;
   if(!PetSupport::Clear(F,Start,End,B.Actor))continue;
-  if(Secondary&&Id==FieldPet::Fin&&FVector::DistSquared(Start,End)>600.*600.)break;
+  if(Secondary&&PartnerCombat::Conducts(Id)&&FVector::DistSquared(Start,End)>600.*600.)break;
   // Every target passes through the existing damage accounting and boss
   // gates. Don't finish an unpaid carrier before its interrupt window.
   const bool Boss=B.Boss();
@@ -342,12 +360,12 @@ void FPetTeam::Release(AField& F,int32 Lead,bool Echo)
   if(!FieldPet::Newcomer(Id)&&!Echo&&!Secondary&&Trigger.Read(S::Mark)>0)
    Paint(B.Actor,Trigger.Read(S::Mark)*.01f,3.2f+Trigger.Read(S::Duration));
   if(FieldPet::Newcomer(Id)){
-   if(!Echo&&!Secondary&&Id!=FieldPet::Mica&&Trigger.Read(S::Mark)>0){
+   if(!Echo&&!Secondary&&Impact.Mark<=0&&Trigger.Read(S::Mark)>0){
     Impact.Mark=Trigger.Read(S::Mark)*.01f;Impact.Time=3.2f+Trigger.Read(S::Duration);
    }
    if(!Echo&&!Hit)F.Calling.Assist(F,B);
    if(Deliver(F,Index,Amount,Start,Impact,false)){++Contacts;++Hit;Previous=End;}
-   else if(Id==FieldPet::Fin)break;
+   else if(PartnerCombat::Conducts(Id))break;
    continue;
   }
   if(Id==FieldPet::Tock)F.Pyro.Arc(F,Secondary?Point:Origin,End,Secondary?.64f:.96f,true);

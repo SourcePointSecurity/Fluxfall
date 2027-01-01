@@ -7,7 +7,8 @@ namespace FluxSiege
 constexpr int Depth(int Sector){return Sector<=1?0:Sector>=26?25:Sector-1;}
 constexpr int Waves(int Sector){return 9+Depth(Sector)/10;}
 constexpr int Squad(int Sector,int Round){return 23+Depth(Sector)/6+(Round%3);}
-constexpr int Front(int Sector){return 3*(24+Depth(Sector)/6);}
+// Three Swarm surges, each containing three waves of 30 to 34 seats.
+constexpr int Front(int Sector){return 3*(30+Depth(Sector)/6);}
 constexpr float Delay(int Issued)
 {
  return Issued%4==0?3.5f:Issued%4==3?1.35f:.8f;

@@ -1,5 +1,6 @@
 #pragma once
 #include "EscortRig.h"
+#include "ShoreKinematics.h"
 
 // Feet and waypoints are world floor coordinates, including for flying species.
 // The field adapter alone knows about actors, traces, nav sheets and damage.
@@ -34,16 +35,21 @@ inline FVector Limit(FVector V,double N)
     const double Size=V.Size2D();
     return Size>N?V*(N/Size):V;
 }
-inline bool Sky(int Id){return Id==3||Id==4||Id==8||Id==10;}
-inline double Height(int Id){return Id==8?121.:Id==10?151.:Id==4?163.:Id==3?117.:0.;}
-inline double Clearance(int Id){return Id==6?73.:Id==7?75.:Id==8?69.:Id==9?68.:Id==10?65.:Id==4?70.:Id==3?53.:Id==1?80.:Id==2?64.:66.;}
-inline double EyeHeight(int Id){return Sky(Id)?Height(Id):Id==6?49.:Id==7?21.:Id==9?30.:Id==2?30.:Id==5?47.:52.;}
+inline bool Sky(int Id){return Id==3||Id==4||Id==8||Id==10||(ShoreRig::Known(Id)&&ShoreRig::Shape(Id).Legs==0);}
+inline double Height(int Id){return Id==12?135.:Id==14?151.:Id==16?161.:Id==18?138.:Id==20?127.:Id==8?121.:Id==10?151.:Id==4?163.:Id==3?117.:0.;}
+inline double Clearance(int Id){return ShoreRig::Known(Id)?(Id==20?78.:Id==16?63.:Id==12||Id==18?56.:69.):Id==6?73.:Id==7?75.:Id==8?69.:Id==9?68.:Id==10?65.:Id==4?70.:Id==3?53.:Id==1?80.:Id==2?64.:66.;}
+inline double EyeHeight(int Id){return Sky(Id)?Height(Id):ShoreRig::Known(Id)?ShoreRig::Shape(Id).Height+7.:Id==6?49.:Id==7?21.:Id==9?30.:Id==2?30.:Id==5?47.:52.;}
 inline double Pace(int Id,double Speed){return Bound(Speed/(Sky(Id)?175.:75.),0.,1.);}
-inline double Gait(int Id){return Id==6?67.:Id==7?38.:Id==9?46.:Id==1?63.:Id==2?41.:70.;}
+inline double Gait(int Id){return ShoreRig::Known(Id)&&!Sky(Id)?ShoreRig::Gait(Id):Id==6?67.:Id==7?38.:Id==9?46.:Id==1?63.:Id==2?41.:70.;}
 inline double PivotRadius(int Id){return Id==6?22.:Id==7?24.4:Id==9?19.7:Id==1?30.:Id==2?36.:24.;}
-inline int Legs(int Id){return Sky(Id)?0:Id==2?6:4;}
+inline int Legs(int Id){return ShoreRig::Known(Id)?ShoreRig::Shape(Id).Legs:Sky(Id)?0:Id==2?6:4;}
 inline FVector Sole(int Id,int I)
 {
+    if(ShoreRig::Known(Id))
+    {
+        const auto P=ShoreRig::Foot(Id,I);
+        return {P.X,P.Y,0.};
+    }
     const int Pair=I/2;
     if(Id==6||Id==7||Id==9)return {(Pair?-1.:1.)*(Id==6?18.:Id==7?13.6:14.),
         (I%2?1.:-1.)*(Id==6?12.75:Id==7?20.25:13.8),0};
@@ -65,6 +71,9 @@ struct FSense
     FVector Floor=FVector::ZeroVector,Look=FVector::ZeroVector,Eye=FVector::ZeroVector;
     FVector Target=FVector::ZeroVector,Travel=FVector::ZeroVector;
     bool Focusing=false,Armed=false,Reduced=false;
+    // Zero preserves the first-person lanes. In shoulder view the visible
+    // street is on the camera side, opposite the operator's silhouette.
+    int CameraSide=0;
     float Wind=0,Strike=0,Joy=0;
     double Yaw=0,Dt=0;
 };
@@ -75,7 +84,7 @@ struct FRoute
     // corners. Never updates the enemies' flood target or modifies collision.
     static constexpr int MaxSteps=18;
     FVector Trail[MaxSteps]={};
-    int Head=0,Count=0,Choice=0,Side=-1;
+    int Head=0,Count=0,Choice=0,Side=-1,CameraSide=0;
     FVector Destination=FVector::ZeroVector,Relative=FVector::ZeroVector;
     double Check=0,Parked=0,SideLock=0;
     void Leave(FVector Base)
@@ -91,11 +100,11 @@ struct FRoute
         const bool Bird=Sky(Id);
         const auto Forward=Face(X.Yaw);
         const auto Across=Right(Forward);
-        const int Preferred=SideLock>0?Side:-1;
+        const int Preferred=SideLock>0?Side:X.CameraSide!=0?X.CameraSide:-1;
         // Preserve the left sight margin without placing short pets behind
         // the health panel. Retain the tight-gap and rear alternatives.
         const double D=Bird?336.:468.;
-        const double Y=Bird?179.:164.;
+        const double Y=X.CameraSide?(Bird?214.:226.):(Bird?179.:164.);
         const bool Rushing=X.Travel.Size2D()>840.;
         const double Lead=Rushing?24.:0.;
         // Wide lane, shoulder, narrow doorway, and trail. Alternate sides
@@ -178,6 +187,12 @@ struct FCourse
         if(Placed&&((X.Floor-Previous).Size()>780.||FVector::DistSquared2D(Feet,X.Floor)>1650.*1650.))
             Depart(.16);
         Previous=X.Floor;
+        if(Route.CameraSide!=X.CameraSide)
+        {
+            Route.CameraSide=X.CameraSide;
+            Reached=false;
+            Route.Parked=Route.Check=Route.SideLock=0.;
+        }
         if(!Placed)
         {
             Stow-=Dt;
@@ -424,7 +439,7 @@ struct FCourse
         const FVector Lens=Sky(Id)?Root:Pivot;
         const double Radius=Clearance(Id)+12.;
         const bool Masked=(Lens-X.Eye).Size()<Radius+68.||
-            (Alert&&InSightline(Lens,X.Eye,X.Look,Radius))||W.Obscures(Lens,Radius);
+            ((Alert||(X.CameraSide&&Sky(Id)))&&InSightline(Lens,X.Eye,X.Look,Radius))||W.Obscures(Lens,Radius);
         Cover=Masked?.115:Bound(Cover-X.Dt,0.,1.);
         Shown=Cover<=0;
         return Shown;

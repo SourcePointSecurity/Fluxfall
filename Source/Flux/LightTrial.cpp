@@ -4,6 +4,10 @@
 #include "SilverLayer.h"
 #include "Engine/Texture2D.h"
 #include "Aperture.h"
+#include "AdaptiveLens.h"
+#include "GameFramework/PlayerController.h"
+#include "Engine/Engine.h"
+int32 FluxRenderEstimate();
 #include "HAL/IConsoleManager.h"
 #include "FrameSamples.h"
 #include "StormWarden.h"
@@ -309,6 +313,26 @@ void FluxLightingTrial(AField& F,float Previous)
             auto* Fog=IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog"));
             auto* Close=IConsoleManager::Get().FindConsoleVariable(TEXT("r.ContactShadows"));
             const int32 Edge=Policy?Policy->GetInt():-1;
+            int32 Hz=0;
+            if(FParse::Value(FCommandLine::Get(),TEXT("FluxAutoScale="),Hz))
+            {
+                auto* Budget=IConsoleManager::Get().FindConsoleVariable(TEXT("r.DynamicRes.FrameTimeBudget"));
+                auto* Bound=IConsoleManager::Get().FindConsoleVariable(TEXT("r.DynamicRes.MinScreenPercentage"));
+                const int32 LiveScale=FluxRenderEstimate();
+                int32 W=0,H=0;
+                if(auto* Player=Cast<APlayerController>(F.GetController()))Player->GetViewportSize(W,H);
+                const int Floor=FluxLens::Floor(W,H,S.Scale);
+                if(!Budget||!Bound||W<=0||H<=0||Bound->GetInt()!=Floor||F.OutputCab.Viewport.Applied!=Floor||
+                    S.Scale!=-Hz||!FluxLens::Automatic(S.Scale)||Edge!=4||
+                    !FMath::IsNearlyEqual(Budget->GetFloat(),float(FluxLens::BudgetMicros(S.Scale,S.Cap))*.001f,.005f)||
+                    LiveScale<Bound->GetInt()-1||LiveScale>100)
+                {
+                    UE_LOG(LogTemp,Error,TEXT("AutoScale FAIL requested=%d active=%d aa=%d scene=%d min=%d budget=%.3f"),
+                        Hz,S.Scale,Edge,LiveScale,Bound?Bound->GetInt():-1,Budget?Budget->GetFloat():0.f);
+                    Stop(TEXT("automatic scaling was not active"));return;
+                }
+                UE_LOG(LogTemp,Display,TEXT("AutoScale PASS target=%d scene=%d min=%d budget=%.3f viewport=%dx%d"),Hz,LiveScale,Bound->GetInt(),Budget->GetFloat(),W,H);
+            }
             const int32 Volume=Fog?Fog->GetInt():-1;
             const int32 Contact=Close?Close->GetInt():-1;
             UE_LOG(LogTemp,Display,TEXT("Aperture trial %s grade=%d aa=%d fog=%d close=%d"),Shot.Name,D,Edge,Volume,Contact);

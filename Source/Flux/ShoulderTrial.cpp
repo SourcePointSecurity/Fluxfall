@@ -52,11 +52,19 @@ void FluxShoulderTrial(AField& F,float Before)
         if(!Require(F.Proof.Active&&F.P!=F.Story&&F.P->Bench.Loan,TEXT("separate loan")))return;
     }
     constexpr int32 Count=Rivet::Families;
+    constexpr int32 Retained=[](){
+        int32 N=0;
+        for(const auto& Port:Rivet::Ports)if(Port.Feed==Rivet::EFeed::Hold)++N;
+        return N;
+    }();
+    // A cylinder holds its rounds for the manual reload. Keep this separate
+    // from the four direct magazine checks and the six shore optics.
+    static_assert(Retained==19);
     const int32 M=T.Gun;
     if(M>=Count){
         if(FScreenshotRequest::IsScreenshotRequested())return;
-        if(!Require(T.Strokes==Count&&T.Returns==19&&T.Wheels==15&&T.Sights==12&&T.Contacts>100&&
-           Rig.Peak<=Rivet::PoolSize&&Rig.Bounces>0&&T.Frames>=12,TEXT("measured every receiver")))return;
+        if(!Require(T.Strokes==Count&&T.Returns==Retained+4&&T.Wheels==Retained&&T.Sights==18&&T.Contacts>100&&
+           Rig.Peak<=Rivet::PoolSize&&Rig.Bounces>0&&T.Frames==27+Retained,TEXT("measured every receiver")))return;
         End(true);return;
     }
     auto Snap=[&](const TCHAR* Beat){
@@ -86,7 +94,8 @@ void FluxShoulderTrial(AField& F,float Before)
     const bool Wheel=Rivet::Ports[M].Feed==Rivet::EFeed::Hold;
     const bool Reload=Wheel||M==0||M==1||M==22||M==51;
     const bool Lens=M==5||M==9||M==13||M==33||M==50||M==59||
-                    M==67||M==71||M==85||M==99||M==117||M==132;
+                    M==67||M==71||M==85||M==99||M==117||M==132||
+                    M==134||M==138||M==148||M==151||M==157||M==167;
     const float TriggerEnd=M==40?.53f:M==28?.42f:.305f;
     Axis(EKeys::Gamepad_RightTriggerAxis,U>=.115f&&U<TriggerEnd);
     Axis(EKeys::Gamepad_LeftTriggerAxis,Lens&&U>.345f&&U<.92f);
@@ -106,7 +115,7 @@ void FluxShoulderTrial(AField& F,float Before)
     if(Lens&&!T.Registered&&U>.52f&&F.Aim>=.97f){
         if(!Require(!Rig.Support().Active(),TEXT("no added receiver pose at aligned ADS")))return;
         T.Registered=true;++T.Sights;
-        if(M==5||M==33||M==59||M==67||M==85||M==132)Snap(TEXT("Hold"));
+        if(M==5||M==33||M==59||M==67||M==85||M==132||M>=134)Snap(TEXT("Hold"));
     }
     if(Wheel&&U<.45f&&Rig.Launches!=T.StartingCases){
         Require(false,TEXT("retained brass escaped before reload"));return;

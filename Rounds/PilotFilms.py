@@ -1,11 +1,12 @@
 """Ship each operator and their first-person demonstration together."""
 from pathlib import Path
 import hashlib,json
+from Editions import OPERATORS
 def catalogue(folder):
     page=folder.parent/'Crew.html'
     raw=page.read_text(encoding='utf8')
     index=json.loads(raw.split('id="pilotFilms">',1)[1].split('</script>',1)[0])
-    assert len(index)==48 and len(set(x[2] for x in index))==48
+    assert len(index)==OPERATORS and len(set(x[2] for x in index))==OPERATORS
     return index
 def operator_files(folder,project=None):
     data=catalogue(folder)

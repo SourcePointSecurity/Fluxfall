@@ -2,7 +2,7 @@
 
 Defeat an island guardian to earn its Heart. At the next ordinary **PvE Expedition** board, flick the right stick vertically or press **I** for the [Brass Isles](BrassIsles.md). Click the **right stick** or press **R** to open Guardian Hearts.
 
-![Three original animated Heart medallions](../Images/121/GuardianHearts.png)
+![Three original animated Heart medallions](../Images/130/GuardianHearts.png)
 
 Choose a guardian with left and right, then a power with up and down. **A / Enter** equips it on this slot. **X** takes it off. **B / Esc** leaves the current choice alone. Switching is free and never spends marks. You can take one power into a regular district, an island hunt or the Warden fight. You can also use a Heart on the standard route.
 

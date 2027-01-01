@@ -51,7 +51,7 @@ function ArmorStage(canvas,D){
   return matrix[3].map((x,i)=>x+matrix[0][i]*point[0]+matrix[1][i]*point[1]+matrix[2][i]*point[2]);
  }
  function palette(mesh,piece,highlight,ornament){
-  const house=mantle&&piece&&piece.id%128<112&&!(piece.id>=224&&piece.id<232)?D.mantles[mantle].paint:piece?D.enamel[D.items[piece.id][0]]:0;
+  const house=mantle&&piece&&!D.list[14].includes(piece.id)&&D.list[12].indexOf(piece.id)<8?D.mantles[mantle].paint:piece?D.enamel[D.items[piece.id][0]]:0;
   const tint=piece?rgb(piece.paint?D.paint[piece.paint]:house):mul(rgb(D.colors[hero]),.81);
   const gem=rgb(ornament?D.mantles[mantle].light:piece?D.hue[piece.tier]:D.colors[hero]);
   const ink=new Float32Array(4*mesh.colors.length);
@@ -115,7 +115,7 @@ function ArmorStage(canvas,D){
    for(let tip=0;tip<2;tip++)part(10+tip,19+2*d+tip,-1,d<5?-1:1,[width,width,length/8]);
   }
   part(13+hero,2,-1,1,[1,1,1],kit[5]?6.41:3.2);
-  const k=mantle-1,first=13+2*D.heroes.length+256+k*17,phase=clock*PI/4;
+  const k=mantle-1,first=13+2*D.heroes.length+D.items.length+k*17,phase=clock*PI/4;
   function trim(n){
    // Keep origins and phase offsets aligned with MantleTrim.cpp and MantleStudio.py.
    const j=D.mount[n],t=phase;
@@ -129,7 +129,7 @@ function ArmorStage(canvas,D){
   }
   kit.forEach((v,n)=>{
    if(!v||showFace&&n<2)return;
-   const key=mantle&&n<14&&!(n===12&&v.id>=224)?first+n:13+2*D.heroes.length+v.id;
+   const key=mantle&&n<14&&!(n===12&&D.list[n].indexOf(v.id)>=8)?first+n:13+2*D.heroes.length+v.id;
    if(n>=14){
     const d=n-14,w=D.joints[2*(d%5)];
     part(key,19+2*d,n,d<5?-1:1,[w,w,w],0,d===0?thumbAngle:d===5?-thumbAngle:0);
@@ -381,7 +381,7 @@ function ArmorStage(canvas,D){
   get visible(){return drawList.length},
   get triangles(){return drawList.reduce((sum,t)=>sum+t.mesh.tris.length/4,0)},
   get limbs(){return drawList.map(x=>x.body)},
-  get shells(){return drawList.filter(x=>x.which>=13+2*D.heroes.length+256).map(x=>x.which)},
+  get shells(){return drawList.filter(x=>x.which>=13+2*D.heroes.length+D.items.length).map(x=>x.which)},
   get hinges(){return drawList.filter(x=>x.hinge).map(x=>[...x.matrix,...x.shift])},
   get clock(){return clock}
  };

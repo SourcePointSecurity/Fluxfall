@@ -1,6 +1,6 @@
 """Read-only animation and mesh check. With Blender 5.3, open
 Art/FieldSuit.blend in background and run --python Art/FieldSuitReopen.py.
-Supply -- --samples for extra local render angles in Saved/Release13.
+Supply -- --samples for extra local render angles in Saved/Release14.
 """
 from pathlib import Path
 from mathutils import Matrix,Vector,Quaternion
@@ -101,7 +101,7 @@ assert max_pos<.002 and max_orient<.0001 and max_surface<.002,(max_pos,max_orien
 print('FieldSuitReopen PASS objects=%d joints=%d visible=%d locations=%d frames=%d position=%.6f rotation=%.7f surface=%.6f'%(len(all_parts),len(joints),shown,len(locations),len(frames),max_pos,max_orient,max_surface))
 
 if '--samples' in sys.argv:
-    out=here.parent/'Saved/Release13'
+    out=here.parent/'Saved/Release14'
     out.mkdir(parents=True,exist_ok=True)
     samples=[
        ('Clasp',69,20,5,(0,0,91),(-310,97,128),218),

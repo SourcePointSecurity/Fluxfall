@@ -5,9 +5,10 @@
 // Save layout: 6 rank slots + 3 independent paired choices per operator.
 namespace Crew
 {
-    constexpr int Count=48, Nodes=6, Rows=3, RankSlots=Count*Nodes, ChoiceSlots=Count*Rows;
+    constexpr int Count=60, Nodes=6, Rows=3, RankSlots=Count*Nodes, ChoiceSlots=Count*Rows;
     constexpr int Tern=8, Briar=9, Lyra=10, Beryl=11, Echo=12, Ferris=13, Kora=14, Vale=15, Juno=16, Cairn=17, Rill=18, Orris=19, Suri=20, Kest=21;
     constexpr int Ziva=22, Garr=23, Ione=24, Hexa=25, Omar=26, Seya=27, Nox=28, Tycho=29, Oona=30, Brax=31, Tala=32, Orin=33, Vexa=34, Ulix=35, Zeno=36, Amra=37, Ivo=38, Reko=39, Opia=40, Wren=41, Neve=42, Doro=43, Suko=44, Jada=45, Voss=46, Myra=47;
+    constexpr int Aris=48, Beck=49, Ceto=50, Dian=51, Enzo=52, Faye=53, Goro=54, Hali=55, Ivar=56, Lumi=57, Pax=58, Yara=59;
     static_assert(OperatorRules::Last+1==Count&&OperatorRules::First==Kest+1);
     constexpr float SightGrace=1.5f;
     constexpr bool Valid(int H){return H>=0 && H<Count;}

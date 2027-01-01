@@ -87,23 +87,29 @@ namespace Armature
  {
   for(auto& Part:Parts)if(Part.IsValid())Part->SetVisibility(false);
  }
- bool FRig::Bind(AField& F,int Item)
+ bool FRig::Bind(AField& F,int Item,bool OnePiece)
  {
   if(Ready(Item))return true;
-  Hide();
-  Id=-1;Count=0;
-  if(!EdgeLaw::Armature(Item))return true;
+  if(Id!=Item||!EdgeLaw::Armature(Item)){
+   Hide();Id=-1;Count=0;
+   if(!EdgeLaw::Armature(Item))return true;
+   Id=Item;
+  }
   const int Need=Layout(Item).Links;
-  for(int I=0;I<Need;++I){
+  // Resume an idle bind on the actual draw. An invalidated component
+  // restarts its suffix, so no stale mesh from a prior item can appear.
+  for(int I=0;I<Count;++I)if(!Parts[I].IsValid()){Count=I;break;}
+  const int End=OnePiece?FMath::Min(Need,Count+1):Need;
+  for(int I=Count;I<End;++I){
    if(!Parts[I].IsValid())Parts[I]=TackleView::Piece(F);
    auto* Component=Parts[I].Get();
    if(!Component)return false;
    FluxLoadMesh(Component,FString::Printf(TEXT("armjoint%d_%d"),Item,I));
    if(Component->GetNumSections()<=0)return false;
    Glow[I]=TackleView::Finish(Component,Item);
+   ++Count;
   }
-  Id=Item;Count=Need;
-  return true;
+  return Count==Need;
  }
  void FRig::Tick(const FTransform& Grip,double Phase,int Combo,bool Heavy,double Motion,
                  bool Contacted,float Pulse,float Signal)

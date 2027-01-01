@@ -9,16 +9,27 @@
 namespace OperatorModels
 {
 #include "OperatorModels.inl"
+#include "KeelModels.inl"
+static_assert(UE_ARRAY_COUNT(Keels)==12&&UE_ARRAY_COUNT(KeelSignals)==12&&UE_ARRAY_COUNT(Keels[0])==21);
 static_assert(UE_ARRAY_COUNT(Keys)==Faces&&UE_ARRAY_COUNT(Signals)==Faces&&UE_ARRAY_COUNT(Complexion)==Faces);
 static_assert(OperatorKinetics::First==Start&&OperatorKinetics::Last==Last);
 static_assert(OperatorKinetics::Joints==int(Afterimage::JointCount));
 const TCHAR* Key(int Pilot,int Piece)
 {
-    return Has(Pilot)&&Piece>=0&&Piece<21?Keys[Pilot-Start][Piece]:TEXT("");
+    if(!Has(Pilot)||Piece<0||Piece>=21)return TEXT("");
+    return FirstWatch(Pilot)?Keels[Pilot][Piece]:Keys[Pilot-Start][Piece];
 }
 int ModelId(const FString& Name)
 {
     if(Name.IsEmpty()||Name.Len()>17)return INDEX_NONE;
+    if(Name.StartsWith(TEXT("keel"),ESearchCase::CaseSensitive)&&Name.Len()>=8&&Name[6]==TCHAR('_')&&
+       FChar::IsDigit(Name[4])&&FChar::IsDigit(Name[5])){
+        const int Id=int(Name[4]-TCHAR('0'))*10+int(Name[5]-TCHAR('0'));
+        if(FirstWatch(Id)){
+            for(const TCHAR* Part:Keels[Id])if(Name.Equals(Part,ESearchCase::CaseSensitive))return Id;
+        }
+        return INDEX_NONE;
+    }
     const bool Deck=Name.StartsWith(TEXT("deck_"),ESearchCase::CaseSensitive);
     const int Skip=Deck?5:0;
     const int N=Name.Len()-Skip;
@@ -37,13 +48,13 @@ static uint32 InkId(FColor C){return (uint32(C.R)<<16)|(uint32(C.G)<<8)|uint32(C
 bool Signal(int Hero,FColor Ink)
 {
     const auto Code=InkId(Ink);
-    return Has(Hero)&&(Code==0xfff3ce||Code==Signals[Hero-Start]);
+    return Has(Hero)&&(Code==0xfff3ce||Code==(FirstWatch(Hero)?KeelSignals[Hero]:Signals[Hero-Start]));
 }
 bool FaceInk(int Hero,FColor Ink)
 {
     if(!Has(Hero))return false;
     const auto Code=InkId(Ink);
-    for(const uint32 C:Complexion[Hero-Start])if(Code==C)return true;
+    if(!FirstWatch(Hero))for(const uint32 C:Complexion[Hero-Start])if(Code==C)return true;
     return Code==0xe6dfd1||Code==0x0b1120||Code==0x14313f;
 }
 static void PoseRig(const OperatorKinetics::FFrame& Pose,FTransform* Result)

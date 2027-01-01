@@ -11,9 +11,13 @@ EAL=u.EditorAssetLibrary
 TOOLS=u.AssetToolsHelpers.get_asset_tools()
 DEST='/Game/Finish'
 TILE='T_Lacquer'
-NAME='M_Lacquer'
+SQUAD=globals().get('LifelineWear',False)
+NAME='M_LifelineWear' if SQUAD else 'M_Lacquer'
 src=HERE/(TILE+'.tga')
-assert src.stat().st_size==67108882,src
+if SQUAD:
+    assert EAL.does_asset_exist(DEST+'/'+TILE),'Lifeline reuses the installed clothing tile'
+else:
+    assert src.stat().st_size==67108882,src
 assert not EAL.does_asset_exist(DEST+'/'+NAME),'Refusing to overwrite an existing Lacquer material'
 if EAL.does_asset_exist(DEST+'/'+TILE):
     tex=u.load_asset(DEST+'/'+TILE)
@@ -39,8 +43,11 @@ assert all(tex.get_editor_property(k)==u.TextureAddress.TA_WRAP for k in ('addre
 if hasattr(u, 'AssetCompilingManager'):
     cm=u.AssetCompilingManager
     if hasattr(cm,'get') and hasattr(cm,'finish_all_compilation'): cm.get().finish_all_compilation()
-u.log('FLUX LACQUER edge %d x %d'%(tex.blueprint_get_size_x(),tex.blueprint_get_size_y()))
-assert tex.blueprint_get_size_x()==tex.blueprint_get_size_y()==4096
+# A rendering commandlet may still be holding a 1x1 streaming placeholder.
+# Check the imported dimensions in the asset registry before runtime size.
+dims=str(u.AssetRegistryHelpers.create_asset_data(tex).get_tag_value('Dimensions')).replace(' ','')
+u.log('FLUX LACQUER source %s'%dims)
+assert dims=='4096x4096' or tex.blueprint_get_size_x()==tex.blueprint_get_size_y()==4096
 mat=TOOLS.create_asset(NAME,DEST,u.Material,u.MaterialFactoryNew())
 assert mat
 def node(cls,x,y,**attrs):
@@ -78,8 +85,20 @@ uv=node(u.MaterialExpressionMultiply,-1840,-785,const_b=.375)
 wire(texel,uv,'A')
 glaze=node(u.MaterialExpressionTextureSampleParameter2D,-1480,-785,parameter_name='LacquerTile',texture=tex,sampler_type=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
 wire(uv,glaze,'UVs')
-color=vector('Color',(.17,.24,.35),-245)
-params=vector('Surface',(.42,.0,.0),170)
+if SQUAD:
+    # Per-face constants use all four procedural UV sets. Every face has
+    # three independent vertices, so the values never bleed across panels.
+    def stream(index):
+        return node(u.MaterialExpressionTextureCoordinate,-2400,-400+index*195,coordinate_index=index)
+    first,second,third=stream(1),stream(2),stream(3)
+    flag=node(u.MaterialExpressionVertexColor,-2040,740)
+    color=custom('Linear garment tint',[('RG',first),('BRough',second)],
+                 'return float3(RG.xy,BRough.x);',-1610,-297)
+    params=custom('Per-face finish',[('BRough',second),('AlloyRubber',third)],
+                  'return float3(BRough.y,AlloyRubber.xy);',-1610,169)
+else:
+    color=vector('Color',(.17,.24,.35),-245)
+    params=vector('Surface',(.42,.0,.0),170)
 response=scalar('Relief',1.,471)
 data=[('UV0',texel),('Sheet',glaze),('Wear',(glaze,'A')),('Cut',params)]
 # A set of machine grooves, compressed seals or crosshatch is chosen in C++ by
@@ -104,6 +123,9 @@ float3 clean=Dye*(1.+breakup*close-.107*paint*visible);
 float3 exposed=lerp(float3(.255,.312,.341),Dye*.76,step(.5,Cut.g));
 return saturate(lerp(clean,exposed,Wear*.49*visible*(1.-rubber)));
 """,-920,-510)
+if SQUAD:
+    pigment=custom('Lamp has no diffuse response',[('BaseInk',pigment),('Lamp',(flag,'A'))],
+                    'return BaseInk*(1.-Lamp);',-484,-525)
 prop(pigment,u.MaterialProperty.MP_BASE_COLOR)
 normals=custom('Tactile grooves and sanding',data+[('Depth',response)],code+r"""
 float2 d=float2(0,0);
@@ -120,6 +142,9 @@ float glint=Wear*visible*(1.-rubber);
 float rough=Cut.r+(.5-Sheet.b)*.36*visible+(paint*.076+grip*.052-rake*.045)*close;
 return float2(clamp(rough-glint*.075,.19,.92),saturate(Cut.g+glint));
 """,-919,312,u.CustomMaterialOutputType.CMOT_FLOAT2)
+if SQUAD:
+    brdf=custom('Black metal masks specular on the unlit signal',[('Terms',brdf),('Lamp',(flag,'A'))],
+                'return lerp(Terms.xy,float2(1.,1.),Lamp);',-681,489,u.CustomMaterialOutputType.CMOT_FLOAT2)
 for red,p,y in [(True,u.MaterialProperty.MP_ROUGHNESS,260),(False,u.MaterialProperty.MP_METALLIC,497)]:
     mask=node(u.MaterialExpressionComponentMask,-455,y,r=red,g=not red,b=False,a=False)
     wire(brdf,mask,'')
@@ -128,7 +153,10 @@ for red,p,y in [(True,u.MaterialProperty.MP_ROUGHNESS,260),(False,u.MaterialProp
 fres=node(u.MaterialExpressionFresnel,-1510,868)
 edge=custom('Edge bounce',[('Dye',color),('EdgeLight',fres),('Cut',params)],
     'return Dye*.018+(float3(.021,.043,.067)+sqrt(max(Dye,0.))*.089)*EdgeLight*(1.-.69*Cut.b);',-901,828)
+if SQUAD:
+    edge=custom('Match the fourfold M_Signal lamp',[('Rim',edge),('Tint',color),('Lamp',(flag,'A'))],
+                'return lerp(Rim,Tint*4.,Lamp);',-435,892)
 prop(edge,u.MaterialProperty.MP_EMISSIVE_COLOR)
 LIB.recompile_material(mat)
 assert EAL.save_loaded_asset(mat,False)
-u.log('FLUX MATERIAL BUILT M_Lacquer')
+u.log('FLUX MATERIAL BUILT '+NAME)

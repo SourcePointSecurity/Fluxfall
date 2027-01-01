@@ -53,7 +53,7 @@ for model,port in enumerate(ATELIER_PORTS,67):
     for anchors in (STOPS,TORCH,GUIDE,CHIN):
         if port in anchors:anchors[model]=anchors[port]
     if port==54:
-        forward=N[model] in ('timbrel','quench','cowrie','scarab','sundial','khepri')
+        forward=N[model] in ('timbrel','quench','cowrie','scarab','sundial','khepri','carrick','bower')
         STOPS[model]=16.15 if forward else 19.65
     if port==56:GUIDE.pop(model,None) # single, individually measured muzzle
 
@@ -159,7 +159,7 @@ def socket(i):
     if i in (13,20):gs=1.17
     return [ports,center,sx,sy,sz,length,by,bz,gx,gz,gs,mx,my,foot,mw,md,ax,az,rx,lx,ly,lz,ls,tilt]+handstop(i,frame)
 def emit():
-    assert len(N)==len(tips)==134
+    assert len(N)==len(tips)==168
     data=[socket(i) for i in range(len(N))]
     for i,v in enumerate(data):
         assert len(v)==30 and all(np.isfinite(v))

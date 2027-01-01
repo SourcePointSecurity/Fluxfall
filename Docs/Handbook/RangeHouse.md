@@ -1,6 +1,6 @@
 # Practice Range
 
-Press **X / T** on the three-mode home screen or click **Practice Range**. You can start before creating an operator. The level 100 loan kit gives you all **1,120 guns** at MK 3, all **288 melee weapons** and a fully trained armor collection.
+Press **X / T** on the home screen or click **Practice Range**. You can start before creating an operator. The level 100 loan kit gives you all **1,400 guns** at MK 3, all **360 melee weapons** and all **320 armor pieces** at maximum grade and level. Equip a piece, then spend its six training points to try a build.
 
 For your own build, press **Y / R** or select **Train my operator** on the home screen. Change modes with **LB / RB** or **Q / E**, then select an occupied slot with **A / Enter**. From the regular slot screen, **Y / R** goes directly to practice with that character. Your original build stays in its slot. The practice picker cannot delete a save or create a new operator.
 
@@ -46,7 +46,7 @@ Tap **RT / H** once for [Glasswing](Glasswing.md) and twice for Bellwing. Select
 
 ## Spell Garden
 
-Choose **Spell Garden** at the loan desk with **R3 / G**. You can try all eight schools and ten partners before creating a character. The Garden makes a temporary copy of your current loan kit and parks both comparison records. It has no time limit, score or rewards.
+Choose **Spell Garden** at the loan desk with **R3 / G**. You can try all eight schools and all 20 partners before creating a character. The Garden makes a temporary copy of your current loan kit and parks both comparison records. It has no time limit, score or rewards.
 
 1. **Build a pair.** Use up and down to pick a row. Press left or right to change it, or click the arrows. **X** swaps the two spells. **Y / R** restores the default choices. Your partner starts at bond 12 with all three art upgrades active. Unused spell schools start with a full 12-point build.
 2. **Set the distance.** Cluster groups five targets for chains and splash attacks. Close brings them within reach of Moon Gate and melee weapons. Moving flanks keeps the middle target still while the others cross your aim.
@@ -60,9 +60,9 @@ To try a different opening spell, press **L** or flick the right stick down in t
 
 ## Class Lab
 
-From the main range desk, press **Start / C** to [compare class builds](Classes.md#compare-builds-in-the-class-lab). Choose from 96 classes, 48 operators and five target layouts. On the class or operator row, flick the left stick sideways or use **Page Up / Page Down** to skip eight at a time.
+From the main range desk, press **Start / C** to [compare class builds](Classes.md#compare-builds-in-the-class-lab). Choose from 120 classes, 60 operators and five target layouts. On the class or operator row, flick the left stick sideways or use **Page Up / Page Down** to skip eight at a time.
 
-**Sample A** starts with a rank 30 loan, 20 class points and ten pets at bond 12. **Sample B** uses your selected slot's class XP and gear, or starter equipment if you entered through the anonymous loan. Press **X** to switch samples. Each has a separate 15-second result. The regular range retains your completed comparisons.
+**Sample A** starts with a rank 30 loan, 20 class points and 20 pets at bond 12. **Sample B** uses your selected slot's class XP and gear, or starter equipment if you entered through the anonymous loan. Press **X** to switch samples. Each has a separate 15-second result. The regular range retains your completed comparisons.
 
 On the line, press **D-pad up / K** for Skills and **RT / P** for Pets. Pick **Y / C** to call a partner. Try a Beastmaster loan on Cluster. Cast Chain Lightning and follow your pet's strike with a burst to test its reply and build up a charged art.
 

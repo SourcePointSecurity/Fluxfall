@@ -42,6 +42,10 @@ void FClassDesk::Select(AField& F,int32 Class)
 void FClassDesk::LoadEffects()
 {
  if(!FApp::CanEverRender())return;
+ if(!SeaGlyphs.IsValid()){
+  const auto Atlas=FPaths::ProjectContentDir()/TEXT("Portraits/HighSeasGlyphs.png");
+  if(FPaths::FileExists(Atlas))SeaGlyphs.Reset(FImageUtils::ImportFileAsTexture2D(Atlas));
+ }
  if(!Glyphs.IsValid()){
   const auto Atlas=FPaths::ProjectContentDir()/TEXT("Portraits/CallingGlyphs.png");
   if(FPaths::FileExists(Atlas))Glyphs.Reset(FImageUtils::ImportFileAsTexture2D(Atlas));
@@ -62,12 +66,14 @@ void FClassDesk::Open(AField& F)
  Select(F,F.P->Calling());
  const auto File=FPaths::ProjectContentDir()/TEXT("Portraits/CallingMarks.png");
  if(FPaths::FileExists(File))Marks.Reset(FImageUtils::ImportFileAsTexture2D(File));
+ const auto Extra=FPaths::ProjectContentDir()/TEXT("Portraits/HighSeasMarks.png");
+ if(FPaths::FileExists(Extra))SeaMarks.Reset(FImageUtils::ImportFileAsTexture2D(Extra));
  LoadEffects();
  FluxSoundAtGain(F.GetWorld(),959,.5f);
 }
 void FClassDesk::Close(AField& F,APlayerController& PC)
 {
- Active=Editing=Compare=false;ClearWatch();FormPick=-1;F.Menu=PriorMenu;Prompt=EPrompt::None;Marks.Reset();
+ Active=Editing=Compare=false;ClearWatch();FormPick=-1;F.Menu=PriorMenu;Prompt=EPrompt::None;Marks.Reset();SeaMarks.Reset();
  F.PadFeel.Exit(F,PC);F.Quick.Fence(F,PC);F.PadFeel.TriggerHeld=false;
  F.BlockTrigger=true;F.Firing=false;
  F.Deck.BrowseArmed=false;F.Deck.BrowseDirection=0;
@@ -334,7 +340,7 @@ void FClassDesk::Input(AField& F,APlayerController& PC,bool Accept)
    if(Earlier!=Later){Select(F,CallingPages::Turn(Id,Later?1:-1));Sound();}
    return;
   }
-  for(int Page=0;Page<C::Pages;++Page)if(Hit(CallingPages::Left(Page),CallingPages::TabY,CallingPages::TabWidth,CallingPages::TabH)){
+  for(int Page=0;Page<C::Pages;++Page)if(Hit(CallingPages::TabLeft(Page),CallingPages::TabY,CallingPages::TabWidth,CallingPages::TabH)){
    if(Page!=CallingPages::Page(Id)){Select(F,CallingPages::On(Id,Page));Sound();}
    return;
   }

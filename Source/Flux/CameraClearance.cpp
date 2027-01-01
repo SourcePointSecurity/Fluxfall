@@ -19,6 +19,7 @@ static bool Intersects(const FHostile& Enemy,const FVector& Eye,bool Traveling)
 void AField::CalcCamera(float DeltaTime,FMinimalViewInfo& View)
 {
     Super::CalcCamera(DeltaTime,View);
+    Outlands.Camera(*this,View);
     auto* PC=::Cast<APlayerController>(GetController());
     if(!PC)return;
     // Relinquish only entries this pawn added to the player controller.

@@ -1,5 +1,5 @@
 #pragma once
-#include "RainfrontRules.h"
+#include "BreakshoreRules.h"
 
 namespace Vanguard
 {
@@ -42,7 +42,7 @@ inline constexpr uint8_t Guild[]={
     2,1,3,4, 3,4,1,2, 4,3,2,1
 };
 static_assert(sizeof(Guild)==Causeway::Count);
-inline int Appointment(uint32_t Seed,int Wave,bool Old=false,bool SkyEra=false,bool CisternEra=false,bool CanopyEra=false,bool ZephyrEra=false,bool Wide=false)
+inline int Appointment(uint32_t Seed,int Wave,bool Old=false,bool SkyEra=false,bool CisternEra=false,bool CanopyEra=false,bool ZephyrEra=false,bool Wide=false,bool BreakshoreEra=false)
 {
     if(Wave<6||Wave>2147483600)return 0;
     const int Index=(Wave-6)/8*2+((Wave-6)%8>=3?1:0);
@@ -51,8 +51,8 @@ inline int Appointment(uint32_t Seed,int Wave,bool Old=false,bool SkyEra=false,b
     int Home[4];
     for(int I=0;I<4;++I){
         const int W=Visit(Seed,Start+I);
-        const int Plan=(Old?Railhead::Card:SkyEra?Skyvault::Card:CisternEra?Waterway::Card:CanopyEra?Glasshouse::Card:ZephyrEra?Zephyr::Card:Wide?Rainfront::Card:Causeway::Card)(Seed+uint32_t(W)*7919u,W);
-        Home[I]=Rainfront::Present(Plan)?Rainfront::Guild(Plan):Guild[Plan];
+        const int Plan=(Old?Railhead::Card:SkyEra?Skyvault::Card:CisternEra?Waterway::Card:CanopyEra?Glasshouse::Card:ZephyrEra?Zephyr::Card:Wide&&BreakshoreEra?Breakshore::Card:Wide?Rainfront::Card:Causeway::Card)(Seed+uint32_t(W)*7919u,W);
+        Home[I]=Breakshore::Present(Plan)?Breakshore::Guild(Plan):Rainfront::Present(Plan)?Rainfront::Guild(Plan):Guild[Plan];
     }
     int Best=-1,Role=0;
     for(int A=1;A<=4;++A)for(int B=1;B<=4;++B)if(B!=A)

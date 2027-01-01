@@ -1,6 +1,9 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Progress.h"
+#include "ArsenalFeel.h"
+
+class APlayerController;
 
 class AField;
 class AFluxHUD;
@@ -29,6 +32,9 @@ struct FBreakline
  int32 Burst=0;
  float Charge=0,Lost=0,AudioDelay=0,HapticDelay=0,Hint=0;
  bool ControllerInput=false;
+ ArsenalFeel::FRoute WeaponPad;
+ TWeakObjectPtr<APlayerController> MotorOwner;
+ uint64 LowMotor=0,HighMotor=0;
  TWeakObjectPtr<AActor> Conductor;
  TArray<FRound> Grenades;
  TArray<FCable> Cables;
@@ -45,6 +51,10 @@ struct FBreakline
  void Deploy(AField& F);
  void Tick(AField& F,float Dt);
  void Feedback(AField& F,float Strength,float Duration,bool Heavy=false);
+ void StopFeedback();
+ void ReadFeedback(AField& F,APlayerController& PC);
+ void Motors(AField& F,ArsenalFeel::FPair Pair,bool Priority);
+ void Recoil(AField& F,float Strength,float Duration,bool Heavy=false,float Interval=0.f);
  float BeginShot(AField& F,int Model,float Interval);
  float Link(AField& F,AActor* Victim);
  void Cable(AField& F,FHostile& Enemy,FVector Muzzle);

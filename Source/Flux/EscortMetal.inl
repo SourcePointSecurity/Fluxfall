@@ -17,7 +17,7 @@ static bool NameOK(const FString& Name)
 {
     if(Name.IsEmpty()||Name.Len()>48)return false;
     for(TCHAR C:Name)if((C<'a'||C>'z')&&(C<'0'||C>'9')&&C!='_')return false;
-    for(const TCHAR* Prefix:{TEXT("den_faro_"),TEXT("den_gasket_"),TEXT("den_tock_"),TEXT("calling_actor_"),
+    for(const TCHAR* Prefix:{TEXT("shore_"),TEXT("den_faro_"),TEXT("den_gasket_"),TEXT("den_tock_"),TEXT("calling_actor_"),
         TEXT("partner_rime_"),TEXT("partner_brim_"),TEXT("partner_fin_"),TEXT("partner_mica_"),TEXT("partner_lux_"),
         TEXT("skypet_nori_"),TEXT("skypet_cirrus_"),TEXT("glyph_"),TEXT("mech_"),TEXT("wildsignal_")})
         if(Name.StartsWith(Prefix,ESearchCase::CaseSensitive))return true;

@@ -57,6 +57,7 @@ struct FClassDesk
  float NextStep=0;
  TStrongObjectPtr<UTexture2D> Marks;
  TStrongObjectPtr<UTexture2D> Glyphs,Actions;
+ TStrongObjectPtr<UTexture2D> SeaMarks,SeaGlyphs;
  void LoadEffects();
  FString Notice;
  void Open(AField& F);

@@ -1,6 +1,6 @@
 # Wildcoast field guide
 
-Look for six coastal regions across 24 of the 350 districts. Enter a fresh ordinary sector in Campaign, PvE Expedition or Endless Swarm. Watch for the region name when you land. The sequence depends on your save. Special destinations, training and an older sector already in progress retain their own layouts.
+Look for six coastal regions across 24 of the 450 districts. Enter a fresh ordinary sector in Campaign, PvE Expedition or Endless Swarm. Watch for the region name when you land. The sequence depends on your save. Special destinations, training and an older sector already in progress retain their own layouts.
 
 [Open the offline district atlas](https://sourcepointsecurity.github.io/Fluxfall/guide/#atlas) and choose **Wildcoast wells** under routes. Play a card or scrub its 14-second timeline to compare the three rings. The example sectors below use survey seed 757. Your own save can visit these districts in a different order.
 

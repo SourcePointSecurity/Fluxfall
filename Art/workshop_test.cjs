@@ -19,10 +19,10 @@ function Option(text,value){this.text=text;this.value=value}
 const dom=Object.fromEntries(ids.map(id=>[id,node()]));
 const document={getElementById(k){assert(dom[k],k);return dom[k]},createElement:node};
 vm.runInNewContext(source+String.raw`
- assert.equal(guns.length,1120);assert.equal(curve.length,6);assert.equal(el('gun').children.length,1032);
+ assert.equal(guns.length,1400);assert.equal(curve.length,6);assert.equal(el('gun').children.length,1277);
  assert.equal(state.level,968);assert.equal(state.gun,336);
  choose(479);assert.equal(state.gun,336);
- assert.equal(families.length,134);assert.equal(art.length,137);assert.equal(el('frame').children.length,135);
+ assert.equal(families.length,168);assert.equal(art.length,171);assert.equal(el('frame').children.length,169);
  assert.equal(families.slice(43,47).join('/'),'Bobbin/Ratchet/Accord/Shrike');
  const click=(key,i)=>el(key).children[i].onclick();
  const trial=i=>{el('trial').selectedIndex=i;el('trial').onchange()};
@@ -33,7 +33,7 @@ vm.runInNewContext(source+String.raw`
  action('buy');assert.equal(gear().active,first);assert.equal(state.sparks,0);
  el('gun').value=0;el('gun').onchange();assert.equal(gear().learned.length,0);
  el('gun').value=336;el('gun').onchange();assert.equal(gear().active,first);
- trial(4);assert.equal(state.level,1200);assert.equal(el('gun').children.length,1120);
+ trial(4);assert.equal(state.level,1200);assert.equal(el('gun').children.length,1400);
  assert.equal(families.slice(53,67).join('/'),'Mainspring/Turnstile/Crosstie/Palisade/Gannet/Killick/Snowline/Thresher/Fulmar/Catspaw/Polestar/Cutwater/Helmsman/Shearwater');
  for(const g of guns){
   choose(g.id);
@@ -62,15 +62,15 @@ vm.runInNewContext(source+String.raw`
   assert(el('roll').textContent.includes(['Polaris','Aurum','Aurora'][choice]));
  }
  const family=m=>{el('frame').value=m;el('frame').onchange()};
- for(let m=0;m<134;m++){
+ for(let m=0;m<168;m++){
   family(m);assert.equal(guns[state.gun].m,m);
   assert.equal(el('gun').children.length,guns.filter(g=>g.m===m).length);
   assert(el('gun').children.every(o=>guns[o.value].m===m));
-  if(m>=26){assert.equal(el('gun').children.length,m>=67&&m<91?9:m>=47?8:m>=39?16:m>=35?12:8);assert.equal(el('behavior').textContent,guns[state.gun].behavior)}
+  if(m>=26){assert.equal(el('gun').children.length,(m>=67&&m<91)||(m>=134&&m<142)?9:m>=47?8:m>=39?16:m>=35?12:8);assert.equal(el('behavior').textContent,guns[state.gun].behavior)}
  }
- family(-1);assert.equal(el('gun').children.length,1120);
+ family(-1);assert.equal(el('gun').children.length,1400);
  trial(1);
- assert(el('gun').children.length<1120);assert.equal(state.level,30);
+ assert(el('gun').children.length<1400);assert.equal(state.level,30);
  const beginner=state.gun;choose(183);assert.equal(state.gun,beginner);
  for(let m=26;m<30;m++){family(m);assert.equal(el('gun').children.length,m===60?1:2);assert(el('gun').children.every(o=>guns[o.value].level<=30))}
  click('tiers',5);assert(el('queue').disabled);action('queue');assert.equal(state.scheduled,0);
@@ -88,7 +88,7 @@ vm.runInNewContext(source+String.raw`
  action('clear');assert(el('log').textContent.includes('+0 Sparks'));assert.equal(state.sparks,limit);
  action('buy');action('dupe');assert.equal(state.sparks,limit-11);
  trial(1);assert.equal(state.level,30);
- for(let m=67;m<134;m++){
+ for(let m=67;m<168;m++){
   let visible=guns.filter(g=>g.m===m&&g.level<=30);
   assert.equal(el('frame').children.some(o=>+o.value===m),!!visible.length);
   if(!visible.length)continue;
@@ -116,4 +116,4 @@ vm.runInNewContext(source+String.raw`
  assert.equal(old,JSON.stringify(state));
  trial(0);assert.equal(state.sparks,12);assert.equal(gear().learned.length,0);
 `,{assert,Option,document,faceCount:()=>faces});
-console.log('Passed 1120 weapon previews across 134 families, Vector, Kiln and Glassworks level gates, capped payouts, six valid choices each, 5 trials, tier locks, downshift, Sparks, restore, practice and reset.');
+console.log('Passed 1400 weapon previews across 168 families, Vector, Kiln and Glassworks level gates, capped payouts, six valid choices each, 5 trials, tier locks, downshift, Sparks, restore, practice and reset.');

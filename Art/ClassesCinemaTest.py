@@ -1,4 +1,4 @@
-"""Cross-check 3D rehearsals against the native painter and exercise the 96-class roster.
+"""Cross-check 3D rehearsals against the native painter and exercise the 120-class roster.
 
 Build Rounds/ClassPlanner.cmd --check first. The browser runs headless and offline.
 Use --page with an extracted Handbook/Classes.html to verify the packaged page.
@@ -11,7 +11,7 @@ import subprocess
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-BIN = ROOT / 'Saved/Release13/ClassPlanner/ClassScreenProbe.exe'
+BIN = ROOT / 'Saved/HighSeas/ClassPlanner/ClassScreenProbe.exe'
 
 def require(ok,why):
     if not ok:
@@ -27,12 +27,12 @@ def compare_frames(page, native):
         entry = key, int(frame), int(width)
         require(entry not in samples and len(color)==96, f'Invalid native sample {entry}')
         samples[entry] = int(fingerprint), list(map(int,color))
-    require(len(samples)==3214, f'Expected 3,214 samples, got {len(samples)}')
+    require(len(samples)==4301, f'Expected 4,301 samples, got {len(samples)}')
     # Compare every marker. Also seek to both ends of the longest entries
     # and to demonstrated actions at full size. Opaque RGBA bytes, no PNGs.
     page.evaluate("""async()=>{
       await nativeCinema.load();
-      for(const key of ['power22','power96','power024','path68','path288','echo344','skill413','form137','x'])
+      for(const key of ['power22','power120','power024','path68','path360','echo344','echo1800','skill413','skill2160','form137','form720','x'])
        if(nativeCinema.view(key,45,640))throw Error('Accepted '+key);
       for(const [frame,width] of [[-1,640],[84,640],[45,639],[45,1279],[1.5,640]])
        if(nativeCinema.view('power24',frame,width))throw Error('Invalid camera input');
@@ -81,7 +81,7 @@ def compare_frames(page, native):
                 worst=max(worst,max(errors))
         if start and start%800==0:
             print('Matched',start+len(chunk),'frames',flush=True)
-    require(len(markers)==3139 and len(signatures)==3139,'Non-distinct live marker images')
+    require(len(markers)==4171 and len(signatures)==4171,'Non-distinct live marker images')
     print(f'PASS native vs browser {len(samples)} images, {exact} matching checksums, '
           f'{len(markers)} distinct action markers, peak cell error {worst:.4f}/255',flush=True)
 
@@ -100,7 +100,7 @@ def catalog(page):
         verify(r.chain.prompt===r.highlight.caption&&r.highlight.frame===45,'Incorrect transformation '+i);
         verify(r.chain.pet===[r.chain.first,r.chain.then].includes('Pet assist'),'Partner '+i);
        }
-       verify(kit.melee.length===3&&kit.guns.length===2&&kit.spells.length===2,'Equipment '+i);
+       verify(kit.melee.length===4&&kit.guns.length===2&&kit.spells.length===2,'Equipment '+i);
        marks.add(kit.crest);
        for(const edge of kit.melee){
         edges.set(edge,(edges.get(edge)||0)+1);
@@ -111,6 +111,10 @@ def catalog(page):
         verify(match.show&&match.n===n&&!match.mode,'Skill search '+i+'/'+n);skills++;
        }
        for(let k=0;k<3;k++){
+        const series=r.lanes[k].sequence||[];
+        verify(series.length===(i>=96?2:0),'Manual path steps '+i);
+        for(const [index,step] of series.entries())
+         verify(preview(i,(index?'finish ':'reply ')+hot(step.name),-1).n===k,'Follow-up search '+step.name);
         const tree=path(20,k),ext=nextMastery({m:30,p:20,n:30+k,forms:automatic()},tree,k);
         const max={op:20,m:30,p:20,r:tree,pins:Plan.pin(tree,automatic(),k),...ext};
         const code=Plan.encode(i,max),again=Plan.decode(code);
@@ -131,8 +135,8 @@ def catalog(page):
         }
        }
       }
-      verify(chains===73&&structures.size===14&&edges.size===24&&marks.size===96,'Class library incomplete');
-      verify(skills===3168&&paths===288&&forms===576&&kits===138240,'Search count');
+      verify(chains===97&&structures.size===14&&edges.size===30&&marks.size===120,'Class library incomplete');
+      verify(skills===3960&&paths===360&&forms===720&&kits===172800,'Search count');
       return {classes:roles.length,skills,forms,paths,chains,kits,families:edges.size};
     }""")
     print('PASS exact searches, signature sequences, equipment and codes',report,flush=True)
@@ -161,15 +165,15 @@ def controls(page,views):
         loaded(key)
     start=js('JSON.stringify(books)')
     button('#roles [data-id="3"]').focus()
-    for who in (27,51,75,3):
+    for who in (27,51,75,99,3):
         key('PageDown')
         require(js("id===+document.activeElement.dataset.id&&id")==who,f'Sheet {who}')
     key('PageUp')
-    require(js('id')==75,'Reverse sheet')
+    require(js('id')==99,'Reverse sheet')
     key('/')
-    page.keyboard.type('Shipwright')
+    page.keyboard.type('Stormpilot')
     key('Enter')
-    require(js('id===95&&document.activeElement.dataset.id==="95"'),'Search final class')
+    require(js('id===119&&document.activeElement.dataset.id==="119"'),'Search final class')
     button('#showAll').click()
     button('#classSheets button').nth(1).click()
     require(js("id===24&&$('chainOrder').textContent==='Spell → Gun hit'"),'Water sheet')
@@ -187,7 +191,12 @@ def controls(page,views):
     js("connected=true")
     wait('ready')
     press(8);press(8,13);press(8);press()
+    require(js("id===96&&role().lanes[0].sequence.length===2"),'Controller High Seas page')
+    screen('HighSeasDesk',1366,768)
+    press(8);press(8,13);press(8);press()
     require(js('id===0'),'Controller sheet wrap')
+    press(8);press(8,12);press(8);press()
+    require(js('id===96'),'Reverse High Seas page')
     press(8);press(8,12);press(8);press()
     require(js('id===72'),'Controller reverse sheet')
     # Releasing X after View + X must never refund a point.
@@ -245,7 +254,8 @@ def controls(page,views):
         require(js("film.paused&&film.frame===45&&player.atCue"),'Water cue')
     page.set_viewport_size(dict(width=1440,height=900))
     for item in ('power23','power25','power26','power48','power72','power79','power95',
-                 'path69','path287','form138','form575','skill414','skill1727','echo345','echo1439'):
+                 'path69','path287','form138','form575','skill414','skill1727','echo345','echo1439',
+                 'power96','path288','form576','skill1728','echo1440','power119','path359','form719','skill2159','echo1799'):
         change(item)
         require(js('film.paused&&film.currentTime===0'),'Reduced-motion switch '+item)
         button('#cueClip').click()
@@ -271,7 +281,7 @@ def controls(page,views):
     key('Escape')
     wait('!sheet.open&&film===video&&rehearsal.readyState===0&&rehearsal.canvas.hidden')
     remain(baseline)
-    print('PASS four sheets, controller shortcuts, crest preview, reduced motion, seeking, legacy fallback and unchanged drafts',flush=True)
+    print('PASS five sheets, controller shortcuts, crest preview, reduced motion, seeking, legacy fallback and unchanged drafts',flush=True)
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)

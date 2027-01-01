@@ -68,7 +68,7 @@ static void Catalog()
 // same 8 s cycle and checks quaternion signs before blending orientations.
 static void Poses()
 {
- for(int Hero=0;Hero<48;++Hero)for(int I=0;I<32;++I){
+ for(int Hero=0;Hero<60;++Hero)for(int I=0;I<32;++I){
   const auto P=R::Sample(Hero,R::Seconds*I/32.,true);
   for(const auto& Frame:P.World){
    const auto V=Frame.Origin,G=Frame.Facing.Imag;
@@ -114,7 +114,7 @@ static void Fixtures(bool Write)
  if(!Write)cout<<"Armorer PASS 384 mixed outfit fixtures / "<<Checked<<" legal equipment records\n";
 }
 int main(int argc,char** argv){
- static_assert(A::Count==256&&A::Places==24&&A::FirstRing==112&&R::Count==39);
+ static_assert(A::Count==320&&A::Places==24&&A::FirstRing==112&&R::Count==39);
  if(argc>1&&!std::strcmp(argv[1],"--catalog"))Catalog();
  else if(argc>1&&!std::strcmp(argv[1],"--poses"))Poses();
  else if(argc>1&&!std::strcmp(argv[1],"--fixtures"))Fixtures(true);

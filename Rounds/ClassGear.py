@@ -22,7 +22,7 @@ In the [offline class planner](Previews/Classes.html), choose **Gear matches** o
 
 ## Earn class ranks
 
-Each save slot tracks its own experience for all 96 classes. Change classes freely. Your training and class rank are still there when you come back. A gear preset can switch classes and restore a training plan, but it never overwrites earned class XP.
+Each save slot tracks its own experience for all 120 classes. Change classes freely. Your training and class rank are still there when you come back. A gear preset can switch classes and restore a training plan, but it never overwrites earned class XP.
 
 Each ordinary defeat gives the active class 5 XP. Elite variants give 10 and Wardens give 55. Takedowns during your class power are worth 2 extra. Practice grants no permanent progress. A new class reaches rank 2 at 60 XP and rank 3 at 143 XP. The cap is rank 30.
 
@@ -46,7 +46,7 @@ Any two matches activate your class crest starting at rank 5. It shortens the cl
 
 ## Match list
 
-The tables follow the four sheets in **Classes**. Any listed melee family counts as one match. A second compatible weapon in the same category gives no extra crest credit.
+The tables follow the five sheets in **Classes**. Each class has four compatible melee families. Any listed family counts as one match. A second compatible weapon in the same category gives no extra crest credit.
 
 """
     sheets = data["studio"]

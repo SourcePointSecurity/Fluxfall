@@ -78,7 +78,7 @@ void FluxPartnersTrial(AField& F,APlayerController& PC,float Previous)
  for(int Id=P::Rime;Id<=P::Lux;++Id){
   const float Time=1.27f+1.04f*(Id-P::Rime);
   const auto Tab=P::RosterTab(Id);
-  if(Id==P::Rime)Key(Time,EKeys::Gamepad_RightThumbstick);
+  if(Id==P::Rime)Click(Time,Tab.X+Tab.W*.5f,Tab.Y+Tab.H*.5f);
   else if(Id==P::Brim)Key(Time,EKeys::Gamepad_RightShoulder);
   else if(Id==P::Fin)Key(Time,EKeys::E);
   else Click(Time,Tab.X+Tab.W*.5f,Tab.Y+Tab.H*.5f);
@@ -102,14 +102,14 @@ void FluxPartnersTrial(AField& F,APlayerController& PC,float Previous)
    }
   }
  }
- Key(6.58f,EKeys::PageUp);
- if(At(6.76f)&&!Check(Menu.Pet==P::Tock&&Save.PetSlot==P::Lux,TEXT("back five")))return;
+ Key(6.58f,EKeys::Gamepad_RightThumbstick);
+ if(At(6.76f)&&!Check(Menu.Pet==P::Silt&&Save.PetSlot==P::Lux,TEXT("swap to shore companions")))return;
  Key(6.86f,EKeys::PageDown);
- if(At(7.07f)&&!Check(Menu.Pet==P::Lux,TEXT("forward five")))return;
+ if(At(7.07f)&&!Check(Menu.Pet==P::Lux,TEXT("swap back to previous partners")))return;
  Key(7.16f,EKeys::Gamepad_RightShoulder);
- if(At(7.34f)&&!Check(Menu.Pet==P::Faro,TEXT("wrap forward")))return;
+ if(At(7.34f)&&!Check(Menu.Pet==P::Nacre,TEXT("advance to shore roster")))return;
  Key(7.42f,EKeys::Gamepad_LeftShoulder);
- if(At(7.63f)&&!Check(Menu.Pet==P::Lux,TEXT("wrap backward")))return;
+ if(At(7.63f)&&!Check(Menu.Pet==P::Lux,TEXT("return to prior roster")))return;
  Key(7.73f,EKeys::Gamepad_Special_Right);
  if(At(8.02f)){
   if(!Check(!F.Menu&&!F.Tree&&!Menu.Active&&!F.Firing&&Team.Playing(F),TEXT("resume without firing")))return;

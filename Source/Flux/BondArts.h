@@ -28,7 +28,17 @@ inline constexpr FCard Catalog[]={
  {"Kiln spiral","Three blasts ignite a fire trail.",{"+2 trail pulses","Set a 10% shield floor","+25% blast damage"}},
  {"Reef relay","Carry a wave through three foes.",{"Arc to a fourth foe","Stun for 0.4s per hit","Gain 4 mana per hit"}},
  {"Quartz drill","Crack a seam with two strikes.",{"+8% damage to the mark","+25% strike damage","Set a 12% shield floor"}},
- {"Lantern drift","Three pulses drain and blind foes.",{"+1% drain per pulse","+0.5s blind per pulse","Block one bolt per pulse"}}
+ {"Lantern drift","Three pulses drain and blind foes.",{"+1% drain per pulse","+0.5s blind per pulse","Block one bolt per pulse"}},
+ {"Breakwater fan","Three pulses knock down incoming fire.",{"+4% shield per pulse","Stagger for 0.45s","Recover 0.5s of Heal"}},
+ {"Aurora bell","Bounce a blinding pulse between foes.",{"+1s soak","+0.4s blind","Block one bolt per bounce"}},
+ {"Diving run","Dive three times for rounds and frost.",{"+3% rounds per hit","+0.8s chill","Recover 0.4s of Evade"}},
+ {"Hammer turn","Circle back for two armor-breaking bites.",{"+20% hit power","+6% armor mark","Drain 3% health per bite"}},
+ {"Twin pincers","Catch a target between two claw strikes.",{"+0.5s stun","Block 2 bolts per hit","+25% second strike power"}},
+ {"Prism flight","Dive across three separate targets.",{"+2s mark","+20% dive power","Recover 0.6s of Evade"}},
+ {"Pressure drum","Three shock punches expose plated foes.",{"0.4s stun per hit","+7% mark on armor","Recover 0.5s of Nova"}},
+ {"Deep spiral","Four short pulses replenish your mana.",{"+1% drain per pulse","+0.35s blind","+2 mana per pulse"}},
+ {"Heat bloom","Burn a trail then stun its defenders.",{"+2 trail pulses","+0.4s stun","Recover 0.6s of Heal"}},
+ {"Living wire","Arc across three different enemies.",{"Jump to a fourth foe","+1s soak","Set a 9% shield floor"}}
 };
 static_assert(sizeof(Catalog)/sizeof(FCard)==Count);
 constexpr const FCard& Card(int Id){return Catalog[Valid(Id)?Id-1:0];}
@@ -39,9 +49,10 @@ struct FPlan
  constexpr bool Gift(int I)const{return Improved(Code,I);}
  constexpr int Count()const{
   if(Id==Cirrus)return 1;
-  if(Id==Mica)return 2;
+  if(Id==Mica||Id==Rasp||Id==Chit)return 2;
+  if(Id==Coil)return 4;
   if(Id==Rime)return 2+int(Gift(1));
-  return (Id==Tock||Id==Fin)&&Gift(0)?4:3;
+  return (Id==Tock||Id==Fin||Id==Silt)&&Gift(0)?4:3;
  }
  constexpr double Step()const{
   switch(Id){
@@ -53,6 +64,16 @@ struct FPlan
    case Fin:return .32;
    case Mica:return .58;
    case Lux:return .53;
+   case Nacre:return 0.54;
+   case Ora:return 0.29;
+   case Skip:return 0.43;
+   case Rasp:return 0.59;
+   case Chit:return 0.32;
+   case Flit:return 0.33;
+   case Pogo:return 0.37;
+   case Coil:return 0.36;
+   case Burr:return 0.57;
+   case Silt:return 0.27;
    default:return .78;
   }
  }
@@ -68,16 +89,28 @@ struct FPlan
    case Fin:return .155f;
    case Mica:return Gift(1)?.175f:.14f;
    case Lux:return .075f;
+   case Nacre:return .074f;
+   case Ora:return .141f;
+   case Skip:return .091f;
+   case Rasp:return Gift(0)?.18f:.15f;
+   case Chit:return .155f;
+   case Flit:return Gift(1)?.2136f:.178f;
+   case Pogo:return .096f;
+   case Coil:return .061f;
+   case Burr:return .079f;
+   case Silt:return .149f;
    default:return 0.f;
   }
  }
  constexpr float Limit(bool Boss)const{
   // Cap repeating pulses separately from attacks on distinct foes.
   if(Id==Gasket||Id==Brim||Id==Lux)return Boss?.0025f:.085f;
-  if(Id==Mica)return Boss?.0038f:.125f;
+  if(Id==Coil)return Boss?.0019f:.065f;
+  if(Id==Nacre||Id==Skip||Id==Pogo||Id==Burr)return Boss?.0025f:.085f;
+  if(Id==Mica||Id==Rasp||Id==Chit)return Boss?.0038f:.125f;
   return Id==Cirrus?(Boss?.009f:.32f):(Boss?.005f:.23f);
  }
- constexpr bool Jumps()const{return Id==Tock||Id==Rime||Id==Fin;}
+ constexpr bool Jumps()const{return Id==Tock||Id==Rime||Id==Fin||Id==Ora||Id==Flit||Id==Silt;}
 };
 struct FClock
 {

@@ -79,7 +79,7 @@ void FluxPetTrainingTrial(AField& F,float Previous)
  if(!F.Test||!F.TrialMode||F.Automation||F.Showcase||F.TrialFail||!PC||!F.P||
     F.P->ReadOnly()||F.P->SaveRevision()||F.P->GetOuter()!=GetTransientPackage()||F.SaveFail||
     !FParse::Param(Flags,TEXT("FluxPetTraining"))||!FParse::Param(Flags,TEXT("NoGamepad"))||
-    !FParse::Param(Flags,TEXT("RenderOffscreen"))||F.Clock>14){Finish(false);return;}
+    !FParse::Param(Flags,TEXT("RenderOffscreen"))||F.Clock>6.f+.21f*FieldPet::Count*FieldPet::Trees){Finish(false);return;}
  auto Check=[&](bool OK,const TCHAR* Text){
   ++Run.Checks;
   if(!OK){
@@ -162,7 +162,7 @@ void FluxPetTrainingTrial(AField& F,float Previous)
   const auto& T=Team.Training.Tracks[Tree];
   const auto& Gain=Skill.Gain;
   auto Event=[&](E Step){
-   if(Step==E::Melee)Team.Strike(F);
+   if(Step==E::Melee&&!F.Bots.IsEmpty())Team.Strike(F,F.Bots[0].Actor,Wildhunt::Body(F.Bots[0]));
    else if(Step==E::Assist){
     Team.Cooldown=0;Team.Tick(F,.01f);Team.Tick(F,.36f);
    }else if(Step==E::Cast||Step==E::Other)Team.LinkCast(F,Step==E::Other?7:1);
@@ -175,20 +175,31 @@ void FluxPetTrainingTrial(AField& F,float Previous)
   if(!Check(T.Left>0&&!T.Pending&&Team.Training.Knows((Tree+1)%3),TEXT("two-skill opener")))return;
   Event(Skill.End);
   if(!Check(T.Pending&&!T.Left&&T.Rest==PetTraining::Recovery,TEXT("one pending reward")))return;
-  const float Mana=F.Magic.Mana,Before=Team.Cooldown;
+  const float Mana=F.Magic.Mana,Before=Team.Cooldown,PriorShield=F.Shield;
+  const float Overflow=FMath::Min(PriorShield+P.MaxHP()*.01f*Gain.Gift.Read(S::Cure),P.MaxHP()*.24f);
   Team.Tick(F,.01f);
   if(!Check(!T.Pending&&T.Rest>11&&T.Loaded==Gain.Next.Any()&&
             (Gain.Gift.Read(S::Mana)<=0||F.Magic.Mana>Mana)&&
             (Gain.Gift.Read(S::Rounds)<=0||(F.Ammo>0&&F.Ammo<=P.Magazine()))&&
-            (Gain.Gift.Read(S::Guard)<=0||F.Shield>0)&&(!Gain.Surplus||F.Shield>P.MaxHP()*.17f)&&
+            (Gain.Gift.Read(S::Guard)<=0||F.Shield>0)&&(!Gain.Surplus||(F.Shield+.001f>=Overflow&&F.Shield<=P.MaxHP()*.24f+.001f))&&
             (Gain.Gift.Read(S::Evade)<=0||F.DashCD<8.f)&&
             (Gain.Gift.Read(S::Nova)<=0||F.Pulse<8.f)&&(Gain.Gift.Read(S::Mend)<=0||F.Heal<8.f)&&
             (Gain.Advance<=0||Team.Cooldown<Before-.1f)&&
             (Gain.Stagger<=0||F.Bots.ContainsByPredicate([&](const FHostile& B){return B.Stun>=Gain.Stagger;}))&&
             (Gain.Mark<=0||(Team.Marked.IsValid()&&Team.MarkScale>=Gain.Mark)),TEXT("effects applied within caps")))return;
   if(T.Loaded){
+   // Burr's first attack can schedule a delayed echo. Let that hit resolve
+   // before asking for another primary. It must leave the next boost intact.
+   if(Team.Follow>0){
+    const int BeforeEcho=Team.Contacts;
+    Team.Tick(F,Team.Follow+.001f);
+    if(!Check(Team.Follow<=0&&T.Loaded&&Team.Training.Boost().Any()&&Team.Contacts>BeforeEcho,
+              TEXT("echo lands without spending primary boost")))return;
+    UE_LOG(LogTemp,Display,TEXT("FluxPetTraining echo PASS pet=%d tree=%d"),Pet,Tree);
+   }
+   const int BeforePrimary=Team.Contacts;
    Event(E::Assist);
-   if(!Check(!T.Loaded&&Team.Contacts>0&&!Team.Training.Boost().Any(),TEXT("primary boost spent once")))return;
+   if(!Check(!T.Loaded&&Team.Contacts>BeforePrimary&&!Team.Training.Boost().Any(),TEXT("primary boost spent once")))return;
   }
   P.PetSlot=0;Team.Sync(F);P.PetSlot=Pet;Team.Sync(F);
   if(!Check(Team.Training.Tracks[Tree].Rest>10&&!Team.Training.Tracks[Tree].Left,TEXT("dismiss cannot erase debt")))return;

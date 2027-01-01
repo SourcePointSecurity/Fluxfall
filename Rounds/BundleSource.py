@@ -9,7 +9,7 @@ ROOT_FILES = ('QA/FluxSiege12.cpp', 'Build.cmd', 'Play.cmd', 'Flux.uproject', 'R
               'Arcanum.md', 'Starfall.md', 'Relics.md', 'Paths.md', 'Glassworks.md', 'Orders.md', 'Prismforge.md', 'Rootwake.md', 'Ironwork.md', 'Lens.md', 'Whitecap.md', 'Lodestar.md', 'Galleria.md', 'Afterimage.md', 'Breakwater.md', 'Pathfinder.md', 'Crosswind.md', 'Solarium.md', 'Headwater.md', 'Heirloom.md', 'Studio.md', 'Launch.md', 'Fieldbook.md', 'Start Here.html', 'Build/Windows/Application.ico', 'Verify.ps1', 'Capture.ps1', 'VerifyPackage.ps1',
               'PackageWindows.ps1', '.gitignore')
 ROOT_FILES += tuple(page+'.md' for _,page,_ in PAGES)
-ROOT_FILES += ('Fluxfall-1.2.1-Release-Notes.md',)
+ROOT_FILES += ('Fluxfall-1.3.0-Release-Notes.md', 'WeaponFeedback.md')
 ROOT_DIRS = ('Art', 'Source', 'Content', 'Config', 'Previews', 'Rounds', 'Unity')
 EXCLUDED = {'.dat', '.blend1', '.blend2', '.blend3', '.pyc', '.tmp', '.log', '.sav', '.pdb', '.dmp', '.bak'}
 EXCLUDED.update({'.exe', '.obj', '.o', '.ilk', '.idb', '.ipdb', '.iobj', '.pch', '.exp', '.lib'})
@@ -65,9 +65,9 @@ REQUIRED = ('Source/Flux/Expedition.cpp', 'Source/Flux/Resonance.cpp', 'Source/F
             'Art/OculusStudio.blend','Art/OculusQA.py','Art/Journeys.md','Content/Portraits/Journeys.png',
             'Source/Flux/JourneyHub.cpp','Source/Flux/Swarm.cpp','Source/Flux/Stronghold.cpp')
 REQUIRED += (
-    'Rounds/CheckEndurance.py', 'Rounds/Endurance.py', 'Rounds/VerifyJourney.py',
+    'Rounds/CheckEndurance.py', 'Rounds/Endurance.py', 'Rounds/CheckSurvey.py', 'Rounds/VerifyJourney.py',
     'Rounds/ExpeditionStudy.cpp', 'Rounds/ReleaseChecks.py', 'Rounds/ReleaseAudit.py',
-    'Rounds/ReserveTests/Settlement.inl', 'Rounds/VerifyTogether.py', 'Rounds/ObserveController.ps1',
+    'Rounds/ReserveTests/Settlement.inl', 'Rounds/VerifyTogether.py', 'Rounds/ObserveController.ps1', 'Rounds/CheckIdentity.ps1', 'Rounds/ControllerObservation.py',
     'Source/Flux/TraverseTrial.cpp', 'Source/Flux/StormWard.h', 'Source/Flux/WardenCrest.h',
     'Source/Flux/CrestDesk.cpp', 'Source/Flux/CrestLab.cpp', 'Source/Flux/CrestTrial.cpp',
     'Source/Flux/PetLaurel.h', 'Source/Flux/PetDesk.cpp', 'Source/Flux/TalentRules.h',
@@ -136,11 +136,23 @@ REQUIRED += ('Source/Flux/WardenBoard.cpp','Source/Flux/WardenBoardTrial.cpp',
              'Source/Flux/Highcourt.cpp','Source/Flux/HighcourtRules.h','Source/Flux/Highcourt.h',
              'Art/HighcourtArt.blend','Art/Operators48.blend','Art/HighcourtPortraits.tsv',
              'Art/WardenStudy.cpp','Art/WardenBook.py','Art/WardenBook.html.in','Art/WardenBoard.js',
-             'Art/WardenBookTest.py','Rounds/WardenStudy.json','Rounds/WardenFilms.py',
+             'Art/WardenBookTest.py','Art/WardenCueQA.py','Art/DepartureQA.py','Rounds/WardenStudy.json','Rounds/WardenFilms.py',
              'Previews/Wardens.html','Previews/EdgeArts.html','Rounds/PilotFilms.py')
 
 
 REQUIRED += ('Rounds/HighwaterFrames.py','Rounds/HighwaterFrames.json',
+             'Rounds/FarShoreNotes.py','Rounds/FarShoreNotes.html.in','Previews/FarShore.html',
+             'Rounds/CheckDeckDrill.py','Previews/DeckDrill.html','Rounds/HighwaterUpgrade.py',
+             'Rounds/FarShoreFrames.py','Rounds/FarShoreFrames.json','Rounds/ShoreFilms.py','Rounds/CheckShoreFilms.py',
+             'Previews/ScopeNorth130.png','Previews/ScopeEast130.png','Previews/ScopeFixedEast130.png',
+             'Previews/FarShoreTitle130.png','Previews/Hangar130.png','Previews/Slots130.png','Previews/Erase130.png',
+             'Rounds/BreakshoreBanks.py','Rounds/BreakshoreBanksStudy.cpp','Rounds/DocklightStudy.cpp','Previews/ShoreChart.html',
+             'Art/Docklight.py','Art/Docklight.blend','Source/Flux/Docklight.h','Source/Flux/Docklight.inl',
+             'Source/Flux/SaltprintTrial.inl','Rounds/BreakshoreTracks.py','Rounds/BreakshoreTracksStudy.cpp',
+             'Content/Models/docklight_foot.tri','Content/Models/docklight_drum.tri','Content/Models/docklight_cage.tri',
+             'Content/Models/docklight_vane.tri','Content/Models/docklight_finial.tri',
+             'Rounds/CheckWovenScene.py','Rounds/PadCutStudy.cpp',
+             'Rounds/ShoreChart.py','Rounds/ShoreChart.html.in','Rounds/ShoreChart.js','Rounds/ShoreChart.css','Rounds/ShoreChartProbe.cpp','Rounds/CheckShoreChart.py','Rounds/CheckShoreChart.js',
              'Rounds/PortableTextures.py','Rounds/TextureDelivery.json')
 REQUIRED += ('Previews/HighwaterTitle121.png','Previews/Slots121.png','Previews/Erase121.png')
 REQUIRED += ('Art/ImpactCueQA.py','Source/Flux/ImpactCue.h','Source/Flux/ImpactCueTrial.cpp',
@@ -162,12 +174,76 @@ REQUIRED += ('Art/Skystep.blend','Art/Skystep.py','Art/SkystepSigns.py',
              'Previews/SkyRangeClear121.png','Art/WildhuntForge.blend','Art/WildhuntForge.py')
 
 
+REQUIRED += ('Art/ArsenalTideFit.py','Art/ArsenalTide.md','Rounds/ArsenalFeel.py',
+             'Source/Flux/WingMap.h','Rounds/WingMapTest.cpp','Rounds/CheckShoreDuets.py',
+             'Rounds/BreakshoreSignals.json','Previews/NacreGuard130.png',
+             'Previews/NacreReplay130.png','Previews/SkipAmmo130.png',
+             'Source/Flux/LifelineDepth.inl','Source/Flux/LifelineTactics.h',
+             'Source/Flux/ArsenalDraw.cpp','Source/Flux/ArsenalBudget.h')
+REQUIRED += tuple('Rounds/'+path for path in """
+BreakshoreReadStudy.cpp BreakshoreReadStudy.cmd BreakshoreReadFrame.py OutlandsLines.py
+CoastalTours.py ShoreMotion.cpp ShoreAudit.cpp TidepoolTest.cpp LifelineCheck.py
+LifelineDepth.ps1 LifelineTours.py LifelineArmor.py VerifyGearBudget.ps1 GearRehearsalProbe.cpp
+CombatGaugeTest.cpp FairwindTest.cpp SaltwaterTest.cpp SpindriftTest.cpp SailMotionTest.cpp LifelineBriefing.py
+BreakshoreCrossing.py BreakshoreCrossingStudy.cpp OperatorPortraits.py
+""".split())
+REQUIRED += tuple('Art/'+path for path in """
+LacquerTile.py LacquerBake.py T_Lacquer.tga BreakshoreCrestStudio.py ShoreVoices.py
+ShoreStudio.py BakeShore.py ShorePets.py ShorePoses.z Tidepool.py Fairwind.py
+FairwindMaterial.py Lagoon.py LagoonMaterial.py CoastalGraph.py SpindriftMaterial.py CheckFinish.py MainsailMaterial.py HighSeasForge.py HighSeasStudio.py
+LifelineBatch.py Operators60.py Operators60Motion.py Frontier.md CrewWall.ps1 Keelworks.py Founders.py Keelworks.blend KeelAudit.py OperatorRigStudy.cpp
+""".split())
+REQUIRED += tuple('Source/Flux/'+path for path in """
+BreakshoreReadArt.h BreakshoreReadRules.h BreakshoreReads.cpp BreakshoreReads.h
+BreakshoreReadTrial.cpp BreakshoreSea.cpp SurfContact.h Saltwater.h SurfTrial.cpp Spindrift.h ChannelLife.cpp
+BreakshorePostPath.h SailMotion.h Mainsail.h Mainsail.cpp MainsailTrial.cpp
+ChannelLife.h TidepoolMotion.h Fairwind.cpp FairwindRules.h CombatGauges.h Outlands.cpp
+OutlandsCamera.cpp OutlandsDispatch.cpp OutlandsLinePilot.inl OutlandsLineTrial.inl
+OutlandsLines.h OutlandsHUD.cpp OutlandsTrial.cpp OutlandsWorld.cpp Lifeline.cpp
+LifelineArmor.cpp LifelineArt.cpp LifelineConvoy.cpp LifelineHarbor.cpp LifelineHUD.cpp
+LifelineSignals.cpp LifelineTeam.cpp LifelineTrial.cpp OperatorWall.cpp OperatorWall.h KeelModels.inl KeelMotion.inl BreakshoreCrossing.h BreakshoreCrossingTrial.cpp
+""".split())
+REQUIRED += tuple('Content/Portraits/'+path for path in """
+Frontier.png CrewWall.png HighSeasGlyphs.png HighSeasMarks.png
+""".split())
+
+REQUIRED += ('Source/Flux/BreakshoreMerit.h','Source/Flux/BreakshoreMeritTrial.cpp',
+             'Source/Flux/ShoulderKit.h','Source/Flux/ShoulderKit.cpp','Source/Flux/ShoulderKitTrial.cpp')
+REQUIRED += tuple('Source/Flux/'+f for f in """
+Deckhands.h DeckhandsSoles.inl DeckhandsTrim.inl DeckhandsTrial.cpp BraceReview.cpp PilotBrace.h SwarmFlow.h OutlandsPicket.h OutlandsPicket.inl OutlandsMarkers.h
+BreakshoreBankRules.h BreakshoreBanks.h BreakshoreBanks.cpp BreakshoreBanksTrial.cpp
+OperatorWake.cpp OperatorWake.h OperatorWakeRules.h
+BreakshoreSignals.cpp BreakshoreSignals.h BreakshoreSignalsRules.h BreakshoreSignalsTrial.cpp
+""".split())
+REQUIRED += tuple('Art/'+f for f in ('Deckhands.py','DeckhandsStudio.py','DeckhandsAudit.py','Deckhands.blend'))
+REQUIRED += tuple('Rounds/'+f for f in """
+DeckhandsProbe.cpp DeckhandsProbe.cmd Deckhands.md PilotBraceStudy.cpp PilotBraceStudy.py SwarmGateStudy.cpp PicketStudy.cpp MarkerStudy.cpp
+BreakshoreSignals.py BreakshoreSignalsStudy.cpp
+""".split())
+REQUIRED += ('Rounds/KeelGestureTest.cpp','Rounds/BreakshoreMeritStudy.cmd','Rounds/BreakshoreMeritStudy.cpp',
+             'Rounds/ProfileCampaign.ps1','Rounds/PlayMetrics.py','Rounds/RecordTake.py',
+             'Rounds/PilotRoll.py','Rounds/FrameReview.py','Rounds/BreakshoreMeritCheck.py',
+             'Rounds/FrameTable.py','Rounds/FrameTable.html.in','Rounds/CheckFrameTable.py',
+             'Rounds/AuroraTrips.py','Rounds/CheckAuroraTrips.py','Rounds/FieldTrials.py',
+             'Rounds/LifelineVoyage.py','Rounds/LifelineVoyageTest.py')
+REQUIRED += ('Previews/LifelineBriefing.html', 'Content/Finish/M_Mainsail.uasset', 'Content/Finish/M_Spindrift.uasset')
+REQUIRED += ('Rounds/PortableReadback.py','Rounds/PortableReadback.json')
+REQUIRED += ('Rounds/PartnerFilms.py','Art/PartnerMedia.js','Art/PartnerBrowserTest.py',
+             'Rounds/OutlandsLanes.py','Rounds/OutlandsLanes.inl','Rounds/OutlandsDepth.inl','Rounds/Escort/Shoulders.inl')
 REQUIRED += ('Rounds/OpeningStudy.py','Rounds/OpeningStudy.json',
              'Rounds/OpeningGuide.py','Rounds/OpeningGuide.html.in',
              'Rounds/CheckOpeningGuide.py','Previews/FirstSector.html',
              'Rounds/CheckCheckpoint.py','Previews/Checkpoint.html',
              'Rounds/Bearings.py','Rounds/Bearings.html.in','Rounds/BearingsPad.js',
              'Rounds/BearingsModel.js','Rounds/CheckBearings.py','Previews/Bearings.html')
+
+REQUIRED += tuple(f'Content/Models/outlands_yard_{i:02d}.tri' for i in range(50))
+REQUIRED += ('Art/OutlandsYard.py','Art/OutlandsYard.blend','Rounds/OutlandsYardCheck.py',
+             'Rounds/TideTours.py','Rounds/CheckTideTours.py','Rounds/OutlandsYardStudy.cpp','Source/Flux/OutlandsYard.h','Source/Flux/OutlandsYard.inl',
+             'Source/Flux/OutlandsLesson.inl','Source/Flux/OutlandsDepth.inl','Source/Flux/OutlandsWaves.h','Source/Flux/OutlandsWave.inl','Source/Flux/OutlandsWaveTest.inl',
+             'Source/Flux/OutlandsWaveHUD.inl','Source/Flux/OutlandsDockTrial.inl',
+             'Source/Flux/OutlandsTraining.inl','Source/Flux/OutlandsDockHUD.inl','Source/Flux/OutlandsCraft.inl',
+             'Source/Flux/OutlandsRoll.h','Source/Flux/OutlandsRoll.inl','Source/Flux/OutlandsRollTrial.inl')
 
 
 def project_file(folder, name):
@@ -205,6 +281,7 @@ def enumerate_files():
 def check_files(files):
     from ClassFilms import delivery_files
     from PilotFilms import operator_files
+    from PartnerFilms import partner_files
     from WardenFilms import warden_files
     import StageReels
     reels = {'Content/Reels/'+key+'.ffr' for group in StageReels.LAYOUT for key in StageReels.expected(group)}
@@ -213,9 +290,47 @@ def check_files(files):
         raise ValueError('Unexpected recording set in source '+str(sorted(selected ^ reels)[:5]))
     for p in (delivery_files(ROOT/'Previews'/'ClassesMedia', ROOT)
               +operator_files(ROOT/'Previews'/'CrewMedia',ROOT)
+              +partner_files(ROOT/'Previews'/'PartnerMedia',ROOT)
               +warden_files(ROOT/'Previews'/'WardenMedia',ROOT)):
         if p.relative_to(ROOT).as_posix() not in files:
             raise ValueError('Recording not selected for source '+p.name)
+    from FarShoreNotes import MOVIES, edition, MARKDOWN
+    release = edition((ROOT/MARKDOWN).read_text(encoding='utf-8-sig'))[0] == 'Release changelog'
+    if release:
+        # Regenerated pages can be wrong even when every file is present.
+        # Compare the same HTML that the player and a fresh checkout will use.
+        import FarShoreNotes, SceneGallery, StartBook
+        if files['Previews/FarShore.html'].read_bytes()!=FarShoreNotes.render(ROOT)[0].encode('utf8'):
+            raise ValueError('Outdated illustrated notes. Run python -B Rounds/FarShoreNotes.py')
+        if files['Previews/Gallery.html'].read_text(encoding='utf8')!=SceneGallery.render(ROOT):
+            raise ValueError('Outdated gallery. Run python -B Rounds/SceneGallery.py')
+        StartBook.build(ROOT,files['Start Here.html'],check=True)
+        import FrameTable
+        if 'Rounds/FrameTable.json' not in files:
+            raise ValueError('Missing portable profile table')
+        timings=FrameTable.published()
+        import FieldTrials
+        if not {'Rounds/AuroraTrips.json','Rounds/LifelineVoyage.json'}<=files.keys():
+            raise ValueError('Missing route studies')
+        editor = timings['sourceSha256']['UnrealEditor-Flux.dll']
+        FieldTrials.portable(editor)
+        from FlightPairs import read as flight_pairs, PUBLIC
+        import json
+        if not {'Rounds/FlightPairs.py','Rounds/FlightPairs.json','Rounds/CheckFlightDeck.py',
+                'Rounds/CoastalPages.py','Rounds/CheckCleanBuild.ps1','Art/StudioViewportQA.py',
+                'Art/FieldSuitCheck.py','Art/HangarFraming.py'}<=files.keys():
+            raise ValueError('Missing handbook or installation checks')
+        if json.loads(PUBLIC.read_bytes())['module'] != editor or sum(map(len,flight_pairs())) != 480:
+            raise ValueError('Incorrect operator evidence in the handbook')
+    if MOVIES or release:
+        import ShoreFilms
+        highlights = ShoreFilms.verify()
+        if 'Rounds/ShoreFilms.json' not in files:
+            raise ValueError('Missing native film index')
+        expected = {'Previews/'+r['file'] for r in highlights.values()}
+        actual = {p for p in files if re.fullmatch(r'Previews/Shore-.*-130\.mp4',p,re.I)}
+        if expected != actual:
+            raise ValueError('Unexpected 1.3 highlight set '+str(sorted(expected ^ actual)))
     errors = []
     for n in REQUIRED:
         if n not in files:
@@ -274,6 +389,9 @@ def portable_bytes(name, src):
 
 
 def bundle(dest, files):
+    if dest.name.casefold()==('Fluxfall-'+VERSION+'-Source.zip').casefold():
+        from FarShoreNotes import require_release
+        require_release()
     if dest.suffix.lower() != '.zip' or dest.parent.resolve() != ROOT:
         raise ValueError('Choose a project-root .zip')
     temp = dest.with_suffix('.zip.part')

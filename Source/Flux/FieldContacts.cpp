@@ -1,4 +1,5 @@
 #include "FieldContacts.h"
+#include "BreakshoreFauna.h"
 #include "Mech.h"
 #include "Field.h"
 #include "IronfoldRig.h"
@@ -77,10 +78,11 @@ namespace Stage
 
 // Combat sockets follow the same articulated parts as the visible model.
 // Slots 1 (torso) and 3 (critical) keep their meaning for all weapon solvers.
-FVector Lens(const FHostile& B){if(B.Maneuver.MachineRig)return Mech::Lens(B);return B.Walker?Ironfold::Lens(B):Wildsignal::Lens(B);}
-FVector Muzzle(const FHostile& B){if(B.Maneuver.MachineRig)return Mech::Muzzle(B);return B.Walker?Ironfold::Muzzle(B):Wildsignal::Muzzle(B);}
+FVector Lens(const FHostile& B){if(B.Maneuver.Coastal)return BreakshoreFauna::Lens(B);if(B.Maneuver.MachineRig)return Mech::Lens(B);return B.Walker?Ironfold::Lens(B):Wildsignal::Lens(B);}
+FVector Muzzle(const FHostile& B){if(B.Maneuver.Coastal)return BreakshoreFauna::Port(B,0);if(B.Maneuver.MachineRig)return Mech::Muzzle(B);return B.Walker?Ironfold::Muzzle(B):Wildsignal::Muzzle(B);}
 FVector Body(const FHostile& B)
 {
+ if(B.Maneuver.Coastal)return BreakshoreFauna::Body(B);
  if(B.Maneuver.MachineRig)return Mech::Body(B);
  const auto& U=B.Maneuver;
  if(U.Kind==EKind::Skitter)return Stage::Point(B,-5,0,37);
@@ -88,9 +90,10 @@ FVector Body(const FHostile& B)
  if(U.Kind==EKind::Kite)return B.At(85);
  return Ironfold::Chest(B);
 }
-int Samples(const FHostile& B){if(B.Maneuver.MachineRig)return Mech::Samples(B);return B.Walker?8:B.Maneuver.Kind==EKind::Skitter?6:7;}
+int Samples(const FHostile& B){if(B.Maneuver.Coastal)return BreakshoreFauna::Parts;if(B.Maneuver.MachineRig)return Mech::Samples(B);return B.Walker?8:B.Maneuver.Kind==EKind::Skitter?6:7;}
 Wildhunt::FBodySample Sample(const FHostile& B,int Slot)
 {
+ if(B.Maneuver.Coastal)return BreakshoreFauna::Sample(B,Slot);
  if(B.Maneuver.MachineRig)return Mech::Sample(B,Slot);
  const auto K=B.Maneuver.Kind;
  const float S=B.Scale;
@@ -121,6 +124,7 @@ Wildhunt::FBodySample Sample(const FHostile& B,int Slot)
 }
 float RoomHeight(const FHostile& B)
 {
+ if(B.Maneuver.Coastal)return BreakshoreFauna::Height(Number(B.Maneuver.Kind));
  if(B.Maneuver.MachineRig)return Mech::RoomHeight(B);
  switch(B.Maneuver.Kind){
   case EKind::Dart:return 148;
@@ -137,6 +141,7 @@ bool Deploying(const FHostile& B)
 }
 void Think(AField& F,FHostile& B,float Dt)
 {
+ if(B.Maneuver.Coastal)return BreakshoreFauna::Think(F,B,Dt);
  if(B.Maneuver.MachineRig)return Mech::Think(F,B,Dt);
  auto& U=B.Maneuver;
  const auto K=U.Kind;
@@ -201,6 +206,7 @@ void Think(AField& F,FHostile& B,float Dt)
 }
 void Follow(const AField& F,const FHostile& B,bool Pursuing,FVector& Heading,float& Rate)
 {
+ if(B.Maneuver.Coastal)return BreakshoreFauna::Follow(F,B,Pursuing,Heading,Rate);
  if(B.Maneuver.MachineRig)return Mech::Follow(F,B,Pursuing,Heading,Rate);
  const auto& U=B.Maneuver;
  if(Deploying(B)){Rate*=.09f;return;}
@@ -288,6 +294,7 @@ namespace Stage
 
 void Tell(AField& F,FHostile& B)
 {
+ if(B.Maneuver.Coastal)return BreakshoreFauna::Tell(F,B);
  if(B.Maneuver.MachineRig)return Mech::Tell(F,B);
  auto& U=B.Maneuver;
  U.Contact=false;
@@ -310,6 +317,7 @@ void Tell(AField& F,FHostile& B)
 
 void AimLine(AField& F,FHostile& B,float Before)
 {
+ if(B.Maneuver.Coastal)return BreakshoreFauna::AimLine(F,B,Before);
  if(B.Maneuver.MachineRig)return Mech::AimLine(F,B,Before);
  const auto K=B.Maneuver.Kind;
  if(B.Wind<=0||B.Stun>0||B.Disrupt>0)return;
@@ -351,6 +359,7 @@ void AimLine(AField& F,FHostile& B,float Before)
 
 void Attack(AField& F,FHostile& B)
 {
+ if(B.Maneuver.Coastal)return BreakshoreFauna::Attack(F,B);
  if(B.Maneuver.MachineRig)return Mech::Attack(F,B);
  auto& U=B.Maneuver;
  const auto K=U.Kind;
@@ -414,6 +423,7 @@ void Attack(AField& F,FHostile& B)
 
 bool Charge(AField& F,FHostile& B,float Dt)
 {
+ if(B.Maneuver.Coastal)return BreakshoreFauna::Charge(F,B,Dt);
  if(B.Maneuver.MachineRig)return Mech::Charge(F,B,Dt);
  auto& U=B.Maneuver;
  U.Run+=Dt;
@@ -462,11 +472,13 @@ void Flight(AField& F,FHostile& B,float Dt,float Speed)
  Frame.Lean=U.Bank;Frame.Pitch=FMath::Clamp(float(Direction.Pitch),-34.f,38.f);
  Frame.Stun=LineMotion::Saturate(FMath::Max(B.Stun,B.Disrupt)*2.f);
  Frame.Guard=LineMotion::Saturate(B.Guard);Frame.Still=F.Tune[6]<.5f;
- if(Machine(U.Kind))Ironfold::Pose(F,B,Frame);
+ if(U.Coastal)BreakshoreFauna::Pose(B,Frame);
+ else if(Machine(U.Kind))Ironfold::Pose(F,B,Frame);
  else Wildsignal::Pose(F,B,Frame);
 }
 float Hit(AField& F,FHostile& B,float Amount,bool Critical)
 {
+ if(B.Maneuver.Coastal)return BreakshoreFauna::Hit(F,B,Amount,Critical);
  if(B.Maneuver.MachineRig)return Mech::Hit(F,B,Amount,Critical);
  auto& U=B.Maneuver;
  const bool Robot=Machine(U.Kind);
@@ -486,6 +498,7 @@ float Hit(AField& F,FHostile& B,float Amount,bool Critical)
 }
 void Scatter(AField& F,const FHostile& B)
 {
+ if(B.Maneuver.Coastal)return BreakshoreFauna::Scatter(F,B);
  if(B.Maneuver.MachineRig)return Mech::Scatter(F,B);
  if(B.Walker)Ironfold::Scatter(F,B);
  else if(B.Wildlife)Wildsignal::Scatter(F,B);

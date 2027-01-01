@@ -248,7 +248,19 @@ namespace FluxTalent
    {TEXT("Foam crest"),TEXT("Red tide grants 3s off Nova and 2s off Heal.")},
    {TEXT("Tail draft"),TEXT("Wind relay grants 1.3s off Dash and 2s off Heal.")},
    {TEXT("Chrome link"),TEXT("Hot mirror grants 2s off Heal and 1.6s off both spells.")},
-   {TEXT("Flower bed"),TEXT("Crownflare grants 5% HP and 1.6s off both spells.")}
+   {TEXT("Flower bed"),TEXT("Crownflare grants 5% HP and 1.6s off both spells.")},
+   {TEXT("Solar charge"),TEXT("Dawn fan grants 15 mana and 3s off Nova.")},
+   {TEXT("Brass shield"),TEXT("Bell return grants a 9% shield and 2s off Heal.")},
+   {TEXT("Aqueduct"),TEXT("Wellspring grants 5% HP and 3s off Nova.")},
+   {TEXT("Weld line"),TEXT("Scissor rail grants 25% of a mag and 15 mana.")},
+   {TEXT("Pressure seal"),TEXT("Bathysphere grants a 9% shield and 2.5s off pet recovery.")},
+   {TEXT("Cloud race"),TEXT("Outriders grants 1.3s off Dash and 15 mana.")},
+   {TEXT("Lockdown"),TEXT("Breakwater grants a 9% shield and 25% of a mag.")},
+   {TEXT("Bass pulse"),TEXT("Wake drum grants 1.3s off Dash and 2s off Heal.")},
+   {TEXT("Signal relay"),TEXT("Pin rain grants 2.5s off pet recovery and 1.6s off both spells.")},
+   {TEXT("Silver tide"),TEXT("Moon pool grants 5% HP and 15 mana.")},
+   {TEXT("Roadside"),TEXT("Long convoy grants 25% of a mag and 2.5s off pet recovery.")},
+   {TEXT("Deep spiral"),TEXT("Vortex grants 1.6s off both spells and 3s off Nova.")},
   };
   constexpr FNote Awake[]={
    {TEXT("Thunderhead"),TEXT("+18% chain radius and 0.2s more stun per arc.")},
@@ -351,6 +363,18 @@ namespace FluxTalent
     case 45:Cut(F.DashCD,1.3f);Cut(F.Heal,2);break;
     case 46:Cut(F.Heal,2);Pair(F,1.6f);break;
     case 47:Mend(F,.05f);Pair(F,1.6f);break;
+    case 48:Mana(F,15);Cut(F.Pulse,3);break;
+    case 49:Guard(F,.09f);Cut(F.Heal,2);break;
+    case 50:Mend(F,.05f);Cut(F.Pulse,3);break;
+    case 51:Load(F,.25f);Mana(F,15);break;
+    case 52:Guard(F,.09f);Pet(F,2.5f);break;
+    case 53:Cut(F.DashCD,1.3f);Mana(F,15);break;
+    case 54:Guard(F,.09f);Load(F,.25f);break;
+    case 55:Cut(F.DashCD,1.3f);Cut(F.Heal,2);break;
+    case 56:Pet(F,2.5f);Pair(F,1.6f);break;
+    case 57:Mend(F,.05f);Mana(F,15);break;
+    case 58:Load(F,.25f);Pet(F,2.5f);break;
+    case 59:Pair(F,1.6f);Cut(F.Pulse,3);break;
    }
   }
   void Evolve(int Id,FFluxSpellStats& S){

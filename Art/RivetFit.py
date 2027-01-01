@@ -9,7 +9,7 @@ ROOT=next(p for p in HERE.parents if (p/'Content/Models/rifle_mag.tri').exists()
 SRC=ROOT/'Source/Flux'
 NAMES=re.findall(r'TEXT\("(\w+)"\)',(SRC/'Finish.h').read_text('utf-8-sig').split('Models[]={')[1].split('};')[0])
 NAMES[:5]=['kestrel','courier','reed','ox','kite']
-assert len(NAMES)==134
+assert len(NAMES)==168
 def locate(n):
     return ROOT/'Content/Models'/(n+'.tri')
 def geom(n):
@@ -123,5 +123,5 @@ def fit():
     data='\n'.join(lines)+'\n'
     if '--check' in sys.argv:assert dest.read_text()==data,'out-of-date ejection datums'
     else:dest.write_bytes(data.encode())
-    print('Measured 134 receiver datums')
+    print('Measured 168 receiver datums')
 if __name__=='__main__':fit()

@@ -62,7 +62,7 @@ namespace PartnerAudit
  {
   #define PARTNER_TEST(Condition) if(!R.Expect(bool(Condition),__LINE__,#Condition))return false
   static_assert(P::Faro==1&&P::Gasket==2&&P::Nori==3&&P::Cirrus==4&&P::Tock==5);
-  static_assert(P::Rime==6&&P::Brim==7&&P::Fin==8&&P::Mica==9&&P::Lux==10&&P::Count==10);
+  static_assert(P::Rime==6&&P::Brim==7&&P::Fin==8&&P::Mica==9&&P::Lux==10&&P::Nacre==11&&P::Silt==20&&P::Count==20);
   PARTNER_TEST(PetTraining::Checks::Verify()==0);
   PARTNER_TEST(!P::Valid(0)&&!P::Valid(-1)&&!P::Valid(P::Count+1));
   PARTNER_TEST(!P::RosterTab(0).W&&!P::RosterTab(P::Count+1).W);
@@ -83,10 +83,28 @@ namespace PartnerAudit
    if(Id>P::Tock)PARTNER_TEST(P::Credit(Old,true).Gain==0&&!Old.PetSlot);
    auto Copy=Next;Copy.PetSlot=Id;P::Repair(Copy);
    PARTNER_TEST(Copy.PetSlot==Id);
+   FProfile Highwater;Highwater.PetSlot=Id;
+   Highwater.PetXP.SetNumZeroed(10);Highwater.PetTrees.SetNumZeroed(10);Highwater.PetMedals.SetNumZeroed(10);
+   for(int I=0;I<10;++I){
+    Highwater.PetXP[I]=P::Threshold(I+2);
+    Highwater.PetTrees[I]=PetLaurel::Plan(I+1,(I+2)%3,I+2);
+    Highwater.PetMedals[I]=I*10;
+   }
+   auto Restored=Highwater;
+   P::Repair(Restored);PetLaurel::Repair(Restored);
+   PARTNER_TEST(Restored.PetSlot==(Id<=P::Lux?Id:P::Alone));
+   for(int I=1;I<=P::Count;++I){
+    PARTNER_TEST(P::XP(Highwater,I)==P::XP(Restored,I)&&P::Code(Highwater,I)==P::Code(Restored,I));
+    PARTNER_TEST(PetLaurel::Medals(Highwater,I)==PetLaurel::Medals(Restored,I));
+   }
    if(!Id)continue;
    const auto Tab=P::RosterTab(Id);
-   PARTNER_TEST(Tab.X>=46&&Tab.W>=110&&Tab.Y==88&&Tab.H==65&&Tab.X+Tab.W<=1236);
-   if(Id>1)PARTNER_TEST(P::RosterTab(Id-1).X+Tab.W<Tab.X);
+   PARTNER_TEST(Tab.X>=46&&Tab.W>=110&&Tab.Y==(P::Shore(Id)?120:84)&&Tab.H==33&&Tab.X+Tab.W<=1236);
+   for(int Other=1;Other<Id;++Other){
+    const auto First=P::RosterTab(Other);
+    PARTNER_TEST(First.X+First.W<Tab.X||First.Y+First.H<Tab.Y);
+   }
+   PARTNER_TEST(Tab.Y+Tab.H<168);
    PARTNER_TEST(P::Pick(P::Pick(Id,1),-1)==Id);
    PARTNER_TEST(P::Pick(P::Pick(Id,P::Count/2),P::Count/2)==Id);
    PARTNER_TEST(P::Card(Id).Name[0]&&P::Role(Id)[0]&&P::Reply(Id)[0]&&P::ReplyHelp(Id)[0]);
@@ -101,7 +119,7 @@ namespace PartnerAudit
     PARTNER_TEST(P::ArriveCue(Id)==P::MechanicalCue(Id,0)&&P::AnswerCue(Id)==P::MechanicalCue(Id,1));
     PARTNER_TEST(A::Sound(Id)==P::MechanicalCue(Id,2)&&P::Match(Id).Effect[0]);
     for(int K=-1;K<=4;++K)
-     PARTNER_TEST(P::MechanicalCue(Id,K)==((K<0||K>=4)?-1:1660+4*(Id-6)+K));
+     PARTNER_TEST(P::MechanicalCue(Id,K)==((K<0||K>=4)?-1:P::Shore(Id)?2774+4*(Id-11)+K:1660+4*(Id-6)+K));
    }else PARTNER_TEST(P::ArriveCue(Id)==945+Id&&P::AnswerCue(Id)==950+Id&&A::Sound(Id)==1163+Id);
    FProfile Save;P::Repair(Save);Save.PetSlot=Id;
    for(int K=0;K<300;++K){
@@ -160,6 +178,16 @@ namespace PartnerAudit
         if(Id==P::Fin)PARTNER_TEST(Main.Soak>=4.5f&&Main.Arc>0&&Main.Scale==(State.Wet?1.2f:1.f));
         if(Id==P::Mica)PARTNER_TEST(Main.Mark>=(State.Armor?.279f:.079f)&&Main.Time>=4.69f);
         if(Id==P::Lux)PARTNER_TEST(Main.Drain>=8&&(!State.Ordinary||Main.Blind>=1.54f));
+        if(Id==P::Nacre)PARTNER_TEST(Strike.Read(S::Guard)>=12&&Strike.Read(S::Screen)>=2&&(!State.Ordinary||Main.Stun>=.4f));
+        if(Id==P::Ora)PARTNER_TEST(Main.Soak>=4.5f&&Strike.Hits()>=3&&(!State.Ordinary||Main.Blind>=.8f));
+        if(Id==P::Skip)PARTNER_TEST(Main.Chill>=2.65f&&Strike.Read(S::Rounds)>=26);
+        if(Id==P::Rasp)PARTNER_TEST(Main.Drain>=6&&Main.Mark>=(State.Armor?.209f:.139f));
+        if(Id==P::Chit)PARTNER_TEST(Strike.Hits()>=2&&Strike.Read(S::Screen)>=1&&(!State.Ordinary||Main.Stun>=1.29f));
+        if(Id==P::Flit)PARTNER_TEST(Main.Mark>=.179f&&Main.Time>=3.19f&&Strike.Read(S::Evade)>=1.44f);
+        if(Id==P::Pogo)PARTNER_TEST(Main.Mark>=(State.Armor?.259f:.059f)&&Strike.Read(S::Nova)>=.95f);
+        if(Id==P::Coil)PARTNER_TEST(Main.Drain>=8&&Strike.Read(S::Mana)>=10&&(!State.Ordinary||Main.Blind>=1.049f));
+        if(Id==P::Burr)PARTNER_TEST(Main.Pulses>=5&&Main.Pulses<=C::MaxPulses);
+        if(Id==P::Silt)PARTNER_TEST(Main.Soak>=2.5f&&Main.Arc>0&&Strike.Hits()==4&&Main.Scale==(State.Wet?1.25f:1.f));
         const auto Splash=C::Assist(Id,Strike,State,false,true);
         PARTNER_TEST(!Splash.Drain&&!Splash.Mark&&!Splash.Pulses);
        }

@@ -1,6 +1,6 @@
 # Practice Range
 
-Press **X** on your controller or **T** on your keyboard on the three-mode home screen. You can also click **Practice Range** under the Swarm card. The home shortcut opens the range desk with an anonymous loan kit and all 512 guns. You can start here before creating an operator.
+Press **X** on your controller or **T** on your keyboard on the home screen. You can also click **Practice Range**. The home shortcut opens the range desk with a level 100 loan kit with all 1,400 guns and 360 melee weapons. You can start here before creating an operator.
 
 From the **operator screen**, the same shortcut offers the loan kit or a temporary copy of your own build. Expedition operators can also choose [The Rehearsal](../Rehearsal.md). That separate training room uses its own 35-second combat drills.
 

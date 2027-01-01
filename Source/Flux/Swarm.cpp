@@ -101,26 +101,33 @@ void FSwarmRun::Begin(AField& F)
     F.Spawn=District<=10?.62f:1.65f;
 }
 
-bool FSwarmRun::Mark(AField& F,bool Boss)
+bool FSwarmRun::Mark(AField& F,bool Boss,int32 Ahead)
 {
+    const int32 Slot=Emitted+Ahead;
     const FVector Here=F.GetActorLocation();
     const auto* Anchor=Clock.Finale?SwarmOps::BossOf(F):nullptr;
     const uint32 Ticket=Endless::Shuffle(uint32(F.Seed)^uint32(District)*107u^
-        uint32(Emitted+1)*131u^uint32(Routes)*23u);
+        uint32(Slot+1)*131u^uint32(Routes)*23u);
     const double Yaw=F.GetControlRotation().Yaw;
-    const double Side=(Clock.Issued&1)?1.:-1.;
+    const double Side=((Clock.Issued+Ahead)&1)?1.:-1.;
     const double Fan=Kind==Endless::Cross?64.:Kind==Endless::Wing?51.:Kind==Endless::Rush?21.:36.;
-    const bool Opener=!Boss&&District<=10&&Clock.Surge==0&&Emitted<5;
+    const bool Opener=!Boss&&District<=10&&Clock.Surge==0&&Slot<5;
     // Let the first arrivals show the player where the action is. Preserve
     // each front's spacing, then widen to its usual flanking routes.
     const double Spread=Kind==Endless::Rush?10.:Kind==Endless::Siege?9.:Kind==Endless::Wing?13.:12.;
-    const double Turn=Opener?(Emitted<3?Spread:Spread*2.):Fan;
-    const double Heading=Yaw+(Boss||Emitted==0?0.:Side*Turn);
+    const double Turn=Opener?(Slot<3?Spread:Spread*2.):Fan;
+    const double Heading=Yaw+(Boss||Slot==0?0.:Side*Turn);
     auto Try=[&](FVector Point,bool Clear,bool Relax=false)
     {
         Point.Z=0;
         Point=F.Nav.OnFloor(Point);
         if(!SwarmOps::Safe(F,Point,Boss,Relax))return false;
+        for(int32 Gate=0;Gate<Ahead;++Gate)
+        {
+            if(FVector::DistSquared2D(Gates[Gate],Point)<FMath::Square(355.))return false;
+            const double Facing=(Gates[Gate]-Here).GetSafeNormal2D()|(Point-Here).GetSafeNormal2D();
+            if(!Relax&&Facing>.997)return false;
+        }
         if(Clear&&!SwarmOps::Open(F,Here,Point+FVector(0,0,110)))return false;
         Portal=Point;
         return true;
@@ -189,6 +196,16 @@ void FSwarmRun::Release(AField& F)
     Issuing=true;
     F.AddBot(Chief||Escort?ActorType:-1);
     Issuing=false;
+    if(Flight.Pending()&&!Chief&&!Escort&&!F.Bots.IsEmpty())
+    {
+        auto& Line=F.Bots.Last();
+        if(!Line.Boss()&&!Line.Principal())
+        {
+            const float Ratio=SwarmFlow::LineStrength(Clock.Surge,District,F.P->Level);
+            Line.Max*=Ratio;
+            Line.HP*=Ratio;
+        }
+    }
     Pending=false;++Emitted;Routes=0;
     Peak=FMath::Max(Peak,F.Bots.Num());
     if(Chief)
@@ -378,6 +395,97 @@ void FSwarmRun::Rest(AField& F,float Dt)
     }
 }
 
+// Announce several safe portals in a single sight picture. Budget only
+// regular seats. Never queue past a wave boundary, an escort or a resupply.
+// A single game tick may spend at most one seat, even under a large hitch.
+bool FSwarmRun::Pack(AField& F,float Dt)
+{
+    const int Reserve=Endless::Escort(District,F.HasBoss);
+    const int Limit=Endless::Cap(District,Clock.Surge,false);
+    if(!Flight.Pending())
+    {
+        if(Clock.Finale||Clock.CallBoss(F.Left,Reserve))return false;
+        if(F.Spawn>SwarmFlow::Warning||F.Bots.Num()>=Limit)return true;
+        const int Want=SwarmFlow::Request(uint32(F.Seed),Kind,District,Clock.Surge,Clock.Issued,
+                                         F.Left,Limit,F.Bots.Num(),Reserve);
+        if(Want<=0)return false;
+        int Found=0;
+        // Speculative positions only. Each new gate must clear every earlier
+        // position, the player and the connected floor before the warning.
+        for(;Found<Want;++Found)
+        {
+            if(!Mark(F,false,Found))break;
+            Gates[Found]=Portal;
+        }
+        if(!Found){F.Spawn=.92f;return true;}
+        Flight.Begin(Found);
+        Pending=true;Chief=false;
+        Signal=SwarmFlow::Warning;Pulse=0;Arrivals+=Found;
+        Portal=Gates[0];
+#if !UE_BUILD_SHIPPING
+        ++Deployments;Largest=FMath::Max(Largest,Found);
+#endif
+        if(Found>=3)FluxSoundAtGain(F.GetWorld(),402,.19f);
+    }
+    else
+    {
+        const bool Due=Flight.Tick(Dt);
+        Signal=FMath::Max(0.f,SwarmFlow::Warning-Flight.Age);
+        if(Due&&F.Bots.Num()<Limit)
+        {
+            Portal=Gates[Flight.Next];
+            const bool Allowed=SwarmOps::Safe(F,Portal,false,true);
+            if(Allowed)
+            {
+#if !UE_BUILD_SHIPPING
+                Earliest=FMath::Min(Earliest,Flight.Age);
+                if(Flight.Accepted==0)++Leaders;
+#endif
+                Release(F);
+            }
+            else
+            {
+                ++Routes;
+#if !UE_BUILD_SHIPPING
+                ++Reroutes;
+#endif
+            }
+            Flight.Advance(Allowed,Kind);
+            Pending=Flight.Pending();
+            if(!Pending)
+            {
+                const int Batch=SwarmFlow::Rank(District);
+                const bool Boundary=Clock.Issued%Batch==0&&Clock.Issued<Batch*3;
+                F.Spawn=SwarmFlow::Interval(District,Kind,Flight.Accepted,Boundary);
+                if(Clock.CallBoss(F.Left,Reserve))F.Spawn=2.45f;
+                return true;
+            }
+            Portal=Gates[Flight.Next];
+        }
+    }
+    if(Pulse<=0)
+    {
+        const int Tone=Kind==Endless::Siege||Kind==Endless::Cross?3:0;
+        for(int I=Flight.Next;I<Flight.Count;++I)
+        {
+            const FVector Ring=Gates[I]+FVector(0,0,12);
+            const FVector View=(F.GetActorLocation()-Gates[I]).GetSafeNormal2D();
+            const FVector Right(View.Y,-View.X,0);
+            const double Wait=FMath::Max(0.,double(Signal))+(I-Flight.Next)*SwarmFlow::Spacing(Kind);
+            const double Radius=44.+Wait*31.;
+            for(double Side : {-1.,1.})
+            {
+                const FVector Hinge=Ring+Right*(Side*Radius);
+                const FVector Top=Hinge+FVector(0,0,94.+(I==Flight.Next?21.:0.));
+                F.TraceLight(Hinge,Top,Tone,4,.22f);
+                F.TraceLight(Top,Top-Right*(Side*26.)-FVector(0,0,18),Tone,3,.22f);
+            }
+        }
+        Pulse=.18f;
+    }
+    return true;
+}
+
 bool FSwarmRun::Step(AField& F,float Dt)
 {
     if(!Active(F))return false;
@@ -401,6 +509,8 @@ bool FSwarmRun::Step(AField& F,float Dt)
         return true;
     }
     if(Clock.Finale&&F.Left<=0)return true;
+    static const bool Original=FParse::Param(FCommandLine::Get(),TEXT("ClassicGatePacks"));
+    if(!Original&&F.Opening.Siege.Enabled&&!Clock.Finale&&Pack(F,Dt))return true;
     if(F.Bots.Num()>=Endless::Cap(District,Clock.Surge,Clock.Finale))return true;
     if(!Pending)
     {
@@ -453,6 +563,12 @@ void FSwarmRun::Award(AField& F)
        !Endless::Eligible(District,F.P->SwarmPaidWave))return;
     F.P->SwarmBest=FMath::Max(District,F.P->SwarmBest);
     F.P->SwarmPaidWave=District;
-    Gift=Endless::Pay(District,F.HasBoss);
-    F.P->GrantAlloy(Gift);
+    const int32 Before=F.P->Alloy;
+    F.P->GrantAlloy(Endless::Pay(District,F.HasBoss));
+#if !UE_BUILD_SHIPPING
+    if(Deployments>0)
+        UE_LOG(LogTemp,Display,TEXT("SwarmGates cleared sector=%d packs=%d largest=%d peak=%d started=%d moved=%d earliest=%.4f drops=%d left=%d"),
+               District,Deployments,Largest,Peak,Leaders,Reroutes,Earliest,Emitted,F.Left);
+#endif
+    Gift=F.P->Alloy-Before;
 }

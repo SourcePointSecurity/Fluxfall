@@ -36,9 +36,13 @@ assert len(names)==len(set(names))==len(powers)==len(styles)==count
 assert len(talents)==len(effects)==count*6 and len(common)==4
 indices=dict(re.findall(r'(\w+)=(\d+)',re.search(r'constexpr int Tern=[^;]+;',rules)[0]))
 assert all(names[int(i)]==key.upper() for key,i in indices.items())
+portrait_files=strings(section(p,'const TCHAR* Files[]={','};'))
+assert len(portrait_files)==len(set(portrait_files))==len(names)
+assert all(re.fullmatch('[A-Za-z0-9]+[.]png',n) for n in portrait_files)
 def portrait(name):
+    file=portrait_files[names.index(name.upper())]
     for root in [base,project]:
-        f=root/'Content/Portraits'/(name.title()+'.png')
+        f=root/'Content/Portraits'/file
         if f.is_file():
             data=f.read_bytes()
             assert data[:8]==b'\x89PNG\r\n\x1a\n'
@@ -273,8 +277,8 @@ main{gap:10px;margin-top:10px}.portrait{height:134px}.node{min-height:6em}.pair{
 @media(max-width:570px){#pathGrid,#pathBuilds{grid-template-columns:1fr}}
 @media(min-width:1600px){#roster button{font-size:12px;letter-spacing:0;gap:4px;padding-right:3px}#roster img{width:44px;height:44px}}
 #roster button{font-weight:700}#roster img{height:40px}
-@media(min-width:1059px) and (max-width:1450px){#roster{grid-template-columns:repeat(8,minmax(0,1fr));max-height:150px;overflow-y:auto;scrollbar-width:thin}}
-@media(max-width:1058px){#roster{max-height:155px;overflow-y:auto;scrollbar-width:thin}}
+@media(min-width:1031px) and (max-width:1450px){#roster{grid-template-columns:repeat(8,minmax(0,1fr));max-height:150px;overflow-y:auto;scrollbar-width:thin}}
+@media(max-width:1030px){#roster{max-height:155px;overflow-y:auto;scrollbar-width:thin}}
 #watchPower{position:absolute;right:10px;bottom:13px;display:inline-flex;align-items:center;gap:6px;font-weight:650;background:#aafbec;color:#072936;border:1px solid #eafff9;padding:7px 10px;box-shadow:0 0 0 3px #091b28c0}
 #watchPower:hover{background:#e9fffb}
 #pilotMovie{color:var(--ink);border:1px solid #38566e;border-radius:12px;background:#0b1722;color:#e2faf6;padding:16px;width:min(980px,96vw);max-height:96vh;overscroll-behavior:contain}
@@ -285,6 +289,7 @@ main{gap:10px;margin-top:10px}.portrait{height:134px}.node{min-height:6em}.pair{
 #pilotPlay{background:#aafbea;color:#072936;min-width:72px}
 #pilotMovie p{margin:10px 0 0}#pilotMovie .assist{font-size:.91em}#filmTitle{font-size:1.4em;margin-left:10px}
 @media(min-width:1059px) and (max-width:1220px){#watchPower{right:6px;font-size:12px;padding:5px;bottom:9px}.portrait strong{font-size:26px}}
+@media(min-width:671px) and (max-width:1059px){.portrait>div{padding-bottom:calc(var(--pad) + 48px)}#watchPower{left:var(--pad);right:auto;bottom:var(--pad)}}
 @media(max-width:390px){#watchPower{font-size:11px}.portrait strong{font-size:26px}#roster button{font-size:10px}}
 </style></head>
 <body><header><div class="row"><div class="mark"></div><span class="brand">Fluxfall</span><h1>Operator planner</h1></div>
@@ -589,7 +594,7 @@ function simulate(s,level,hp,shield,amount,targets,spells){
  const n=Bound(Math.floor(amount),0,releaseLimit(s)),charges=Bound(Math.floor(spells),0,2);
  const foes=Bound(Math.floor(targets),0,targetLimit(s,charges));
  if(s.Hero>=22){
-  const p=crew[s.Hero].drive,style=p.Modes[s.Mode],base=p.Force*(1+.05*Bound(level,1,1e8))*s.Hit;
+  const p=crew[s.Hero].drive,style=p.Modes[s.Mode],base=p.Force*(1+.05*Bound(level,1,1e8))*s.Hit*p.Center;
   const landed=n>0&&foes>0,full=landed&&n===s.Shots;
   const single=landed?base*(n+(full?p.Finish-1:0)):0;
   const guard=(style==='Aegis'?.025:0)+(p.Effect==='Veil'?s.Shield:0);
@@ -647,7 +652,7 @@ function payout(s,level,hp,shield,amount,variant=false){
 function preview(h,s,r,l,hp){
  if(h>=22){
   const p=crew[h].drive;
-  return [['Pulses',s.Shots+' × '+sec(s.Interval)],['First hit',sec(p.Charge)],['Reach',meters(s.Range/100)],['Per contact',fmt(p.Force*(1+.05*l)*s.Hit)]];
+  return [['Pulses',s.Shots+' × '+sec(s.Interval)],['First hit',sec(p.Charge)],['Reach',meters(s.Range/100)],[p.Center>1?'Center hit':'Per contact',fmt(p.Force*(1+.05*l)*s.Hit*p.Center)]];
  }
  const time=['Duration',sec(s.Duration)],pulse=Math.floor(s.Duration/(s.Interval||1));
  switch(h){
@@ -731,8 +736,19 @@ function pick(i,v){
  if(n<requires(i))return notice('Earn '+requires(i)+' shards to unlock this row.');
  const q=edit();q.choices[i]=v;apply(q,v?crew[h].options[i*2+v-1][0]+' selected.':'Original effect restored.');
 }
+function revealPilot(){
+ // Keep the selected tile visible after a film change or a column reflow.
+ // Scroll only the roster so closing a film preserves the workshop position.
+ const panel=$('roster'),tile=panel.children[h];
+ if(!tile||!panel.clientHeight||panel.scrollHeight<=panel.clientHeight)return;
+ const top=tile.getBoundingClientRect().top-panel.getBoundingClientRect().top;
+ const bottom=top+tile.offsetHeight-panel.clientHeight;
+ if(top<0)panel.scrollTop+=Math.floor(top);
+ else if(bottom>0)panel.scrollTop+=Math.ceil(bottom);
+}
+if(typeof window!=='undefined')window.addEventListener('resize',revealPilot);
 function selectHero(i){
- h=(i+crew.length)%crew.length;$('variant').checked=false;notice('');render();
+ h=(i+crew.length)%crew.length;$('variant').checked=false;notice('');render();revealPilot();
 }
 function grid(id,action){
  const el=$(id);
@@ -948,7 +964,9 @@ function render(){
  $('scenario').hidden=$('payload').hidden=h<10;
  $('driveHint').hidden=h<22;
  if(h>=22)$('driveHint').textContent='Against ordinary, visible foes in the center of each pulse. Boss damage per pulse is capped at '+fmt(3.8/s.Shots)+'% of boss HP.'+
-    (h===24?' Stay inside the pool for healing.':h===34?' A caught bolt empowers a return by 46%. The estimate assumes no catches.':'');
+    (crew[h].drive.Effect==='Mend'?' Stay inside the pool for healing.':'')+
+    (crew[h].drive.Center>1?' A center hit deals '+fmt(100*crew[h].drive.Center)+'% damage.':'')+
+    (crew[h].drive.Charged>1?' A caught bolt empowers a return by '+fmt(100*(crew[h].drive.Charged-1))+'%. The estimate assumes no catches.':'');
  $('targetRow').hidden=h<18;
  $('tempoRow').hidden=h!==19;
  $('spellRow').hidden=h!==20&&h!==21;

@@ -1,6 +1,6 @@
 """Audit the physical Gunsmith art and its editable source set.
 python -B Art/WorkshopInputs.py --source
-python -B Art/WorkshopInputs.py --archive Fluxfall-1.2.1-Source.zip
+python -B Art/WorkshopInputs.py --archive Fluxfall-1.3.0-Source.zip
 """
 from pathlib import Path
 import argparse,sys
@@ -44,6 +44,7 @@ def inputs():
     yield 'Art/Oculus.md'
     yield 'Art/ReceiverFittings.md'
 def run():
+    if not __debug__:raise SystemExit('Run without -O to retain source checks.')
     cli=argparse.ArgumentParser()
     cli.add_argument('--source',action='store_true')
     cli.add_argument('--archive',type=Path)
@@ -55,9 +56,10 @@ def run():
         assert p.is_file() and p.stat().st_size>0,key
         if key.endswith('.py'):compile(p.read_bytes(),key,'exec')
     print('PASS',len(anchors),'receiver source inputs including 195 meshes')
-    if options.source:
+    if options.source or options.archive:
         sys.path.insert(0,str(root/'Rounds'))
         import BundleSource
+    if options.source:
         files=BundleSource.enumerate_files()
         assert not set(anchors)-set(files),sorted(set(anchors)-set(files))
         print('PASS source bundle enumeration',len(anchors),'of',len(files))
@@ -67,6 +69,11 @@ def run():
             members=archive.namelist()
             for path in anchors:
                 found=[x for x in members if x==path or x.endswith('/'+path)]
-                assert len(found)==1 and archive.read(found[0])==(root/path).read_bytes(),path
+                if len(found)!=1:raise ValueError('Expected one archive member for '+path)
+                # Compare the exact release representation, including cleaned Blender scenes.
+                src=root/path
+                expected=BundleSource.portable_bytes(path,src)
+                if expected is None:expected=src.read_bytes()
+                if archive.read(found[0])!=expected:raise ValueError('Archive bytes differ for '+path)
         print('PASS archive byte comparison',len(anchors))
 if __name__=='__main__':run()

@@ -27,4 +27,3 @@ An amber rail on a shooter signals an incoming attack. Break sight before it clo
 ## Development
 
 [In-game gallery](../Albums/Galleria.md) · [Technical notes](../../Rounds/Galleria.md)
-

@@ -26,9 +26,22 @@ static const TCHAR* const Keys[][21]={
  {TEXT("deck_jada"),TEXT("jada_head"),TEXT("jada_upper_l"),TEXT("jada_lower_l"),TEXT("jada_hand_l"),TEXT("jada_upper_r"),TEXT("jada_lower_r"),TEXT("jada_hand_r"),TEXT("jada_panel_l"),TEXT("jada_panel_r"),TEXT("jada_device"),TEXT("jada_waist"),TEXT("jada_thigh_l"),TEXT("jada_shin_l"),TEXT("jada_boot_l"),TEXT("jada_thigh_r"),TEXT("jada_shin_r"),TEXT("jada_boot_r"),TEXT("jada_stand"),TEXT("jada"),TEXT("suit_pilot_45")},
  {TEXT("deck_voss"),TEXT("voss_head"),TEXT("voss_upper_l"),TEXT("voss_lower_l"),TEXT("voss_hand_l"),TEXT("voss_upper_r"),TEXT("voss_lower_r"),TEXT("voss_hand_r"),TEXT("voss_panel_l"),TEXT("voss_panel_r"),TEXT("voss_device"),TEXT("voss_waist"),TEXT("voss_thigh_l"),TEXT("voss_shin_l"),TEXT("voss_boot_l"),TEXT("voss_thigh_r"),TEXT("voss_shin_r"),TEXT("voss_boot_r"),TEXT("voss_stand"),TEXT("voss"),TEXT("suit_pilot_46")},
  {TEXT("deck_myra"),TEXT("myra_head"),TEXT("myra_upper_l"),TEXT("myra_lower_l"),TEXT("myra_hand_l"),TEXT("myra_upper_r"),TEXT("myra_lower_r"),TEXT("myra_hand_r"),TEXT("myra_panel_l"),TEXT("myra_panel_r"),TEXT("myra_device"),TEXT("myra_waist"),TEXT("myra_thigh_l"),TEXT("myra_shin_l"),TEXT("myra_boot_l"),TEXT("myra_thigh_r"),TEXT("myra_shin_r"),TEXT("myra_boot_r"),TEXT("myra_stand"),TEXT("myra"),TEXT("suit_pilot_47")},
+ {TEXT("deck_aris"),TEXT("aris_head"),TEXT("aris_upper_l"),TEXT("aris_lower_l"),TEXT("aris_hand_l"),TEXT("aris_upper_r"),TEXT("aris_lower_r"),TEXT("aris_hand_r"),TEXT("aris_panel_l"),TEXT("aris_panel_r"),TEXT("aris_device"),TEXT("aris_waist"),TEXT("aris_thigh_l"),TEXT("aris_shin_l"),TEXT("aris_boot_l"),TEXT("aris_thigh_r"),TEXT("aris_shin_r"),TEXT("aris_boot_r"),TEXT("aris_stand"),TEXT("aris"),TEXT("suit_pilot_48")},
+ {TEXT("deck_beck"),TEXT("beck_head"),TEXT("beck_upper_l"),TEXT("beck_lower_l"),TEXT("beck_hand_l"),TEXT("beck_upper_r"),TEXT("beck_lower_r"),TEXT("beck_hand_r"),TEXT("beck_panel_l"),TEXT("beck_panel_r"),TEXT("beck_device"),TEXT("beck_waist"),TEXT("beck_thigh_l"),TEXT("beck_shin_l"),TEXT("beck_boot_l"),TEXT("beck_thigh_r"),TEXT("beck_shin_r"),TEXT("beck_boot_r"),TEXT("beck_stand"),TEXT("beck"),TEXT("suit_pilot_49")},
+ {TEXT("deck_ceto"),TEXT("ceto_head"),TEXT("ceto_upper_l"),TEXT("ceto_lower_l"),TEXT("ceto_hand_l"),TEXT("ceto_upper_r"),TEXT("ceto_lower_r"),TEXT("ceto_hand_r"),TEXT("ceto_panel_l"),TEXT("ceto_panel_r"),TEXT("ceto_device"),TEXT("ceto_waist"),TEXT("ceto_thigh_l"),TEXT("ceto_shin_l"),TEXT("ceto_boot_l"),TEXT("ceto_thigh_r"),TEXT("ceto_shin_r"),TEXT("ceto_boot_r"),TEXT("ceto_stand"),TEXT("ceto"),TEXT("suit_pilot_50")},
+ {TEXT("deck_dian"),TEXT("dian_head"),TEXT("dian_upper_l"),TEXT("dian_lower_l"),TEXT("dian_hand_l"),TEXT("dian_upper_r"),TEXT("dian_lower_r"),TEXT("dian_hand_r"),TEXT("dian_panel_l"),TEXT("dian_panel_r"),TEXT("dian_device"),TEXT("dian_waist"),TEXT("dian_thigh_l"),TEXT("dian_shin_l"),TEXT("dian_boot_l"),TEXT("dian_thigh_r"),TEXT("dian_shin_r"),TEXT("dian_boot_r"),TEXT("dian_stand"),TEXT("dian"),TEXT("suit_pilot_51")},
+ {TEXT("deck_enzo"),TEXT("enzo_head"),TEXT("enzo_upper_l"),TEXT("enzo_lower_l"),TEXT("enzo_hand_l"),TEXT("enzo_upper_r"),TEXT("enzo_lower_r"),TEXT("enzo_hand_r"),TEXT("enzo_panel_l"),TEXT("enzo_panel_r"),TEXT("enzo_device"),TEXT("enzo_waist"),TEXT("enzo_thigh_l"),TEXT("enzo_shin_l"),TEXT("enzo_boot_l"),TEXT("enzo_thigh_r"),TEXT("enzo_shin_r"),TEXT("enzo_boot_r"),TEXT("enzo_stand"),TEXT("enzo"),TEXT("suit_pilot_52")},
+ {TEXT("deck_faye"),TEXT("faye_head"),TEXT("faye_upper_l"),TEXT("faye_lower_l"),TEXT("faye_hand_l"),TEXT("faye_upper_r"),TEXT("faye_lower_r"),TEXT("faye_hand_r"),TEXT("faye_panel_l"),TEXT("faye_panel_r"),TEXT("faye_device"),TEXT("faye_waist"),TEXT("faye_thigh_l"),TEXT("faye_shin_l"),TEXT("faye_boot_l"),TEXT("faye_thigh_r"),TEXT("faye_shin_r"),TEXT("faye_boot_r"),TEXT("faye_stand"),TEXT("faye"),TEXT("suit_pilot_53")},
+ {TEXT("deck_goro"),TEXT("goro_head"),TEXT("goro_upper_l"),TEXT("goro_lower_l"),TEXT("goro_hand_l"),TEXT("goro_upper_r"),TEXT("goro_lower_r"),TEXT("goro_hand_r"),TEXT("goro_panel_l"),TEXT("goro_panel_r"),TEXT("goro_device"),TEXT("goro_waist"),TEXT("goro_thigh_l"),TEXT("goro_shin_l"),TEXT("goro_boot_l"),TEXT("goro_thigh_r"),TEXT("goro_shin_r"),TEXT("goro_boot_r"),TEXT("goro_stand"),TEXT("goro"),TEXT("suit_pilot_54")},
+ {TEXT("deck_hali"),TEXT("hali_head"),TEXT("hali_upper_l"),TEXT("hali_lower_l"),TEXT("hali_hand_l"),TEXT("hali_upper_r"),TEXT("hali_lower_r"),TEXT("hali_hand_r"),TEXT("hali_panel_l"),TEXT("hali_panel_r"),TEXT("hali_device"),TEXT("hali_waist"),TEXT("hali_thigh_l"),TEXT("hali_shin_l"),TEXT("hali_boot_l"),TEXT("hali_thigh_r"),TEXT("hali_shin_r"),TEXT("hali_boot_r"),TEXT("hali_stand"),TEXT("hali"),TEXT("suit_pilot_55")},
+ {TEXT("deck_ivar"),TEXT("ivar_head"),TEXT("ivar_upper_l"),TEXT("ivar_lower_l"),TEXT("ivar_hand_l"),TEXT("ivar_upper_r"),TEXT("ivar_lower_r"),TEXT("ivar_hand_r"),TEXT("ivar_panel_l"),TEXT("ivar_panel_r"),TEXT("ivar_device"),TEXT("ivar_waist"),TEXT("ivar_thigh_l"),TEXT("ivar_shin_l"),TEXT("ivar_boot_l"),TEXT("ivar_thigh_r"),TEXT("ivar_shin_r"),TEXT("ivar_boot_r"),TEXT("ivar_stand"),TEXT("ivar"),TEXT("suit_pilot_56")},
+ {TEXT("deck_lumi"),TEXT("lumi_head"),TEXT("lumi_upper_l"),TEXT("lumi_lower_l"),TEXT("lumi_hand_l"),TEXT("lumi_upper_r"),TEXT("lumi_lower_r"),TEXT("lumi_hand_r"),TEXT("lumi_panel_l"),TEXT("lumi_panel_r"),TEXT("lumi_device"),TEXT("lumi_waist"),TEXT("lumi_thigh_l"),TEXT("lumi_shin_l"),TEXT("lumi_boot_l"),TEXT("lumi_thigh_r"),TEXT("lumi_shin_r"),TEXT("lumi_boot_r"),TEXT("lumi_stand"),TEXT("lumi"),TEXT("suit_pilot_57")},
+ {TEXT("deck_pax"),TEXT("pax_head"),TEXT("pax_upper_l"),TEXT("pax_lower_l"),TEXT("pax_hand_l"),TEXT("pax_upper_r"),TEXT("pax_lower_r"),TEXT("pax_hand_r"),TEXT("pax_panel_l"),TEXT("pax_panel_r"),TEXT("pax_device"),TEXT("pax_waist"),TEXT("pax_thigh_l"),TEXT("pax_shin_l"),TEXT("pax_boot_l"),TEXT("pax_thigh_r"),TEXT("pax_shin_r"),TEXT("pax_boot_r"),TEXT("pax_stand"),TEXT("pax"),TEXT("suit_pilot_58")},
+ {TEXT("deck_yara"),TEXT("yara_head"),TEXT("yara_upper_l"),TEXT("yara_lower_l"),TEXT("yara_hand_l"),TEXT("yara_upper_r"),TEXT("yara_lower_r"),TEXT("yara_hand_r"),TEXT("yara_panel_l"),TEXT("yara_panel_r"),TEXT("yara_device"),TEXT("yara_waist"),TEXT("yara_thigh_l"),TEXT("yara_shin_l"),TEXT("yara_boot_l"),TEXT("yara_thigh_r"),TEXT("yara_shin_r"),TEXT("yara_boot_r"),TEXT("yara_stand"),TEXT("yara"),TEXT("suit_pilot_59")},
 };
 static constexpr uint32 Signals[]={
- 0x75fff8,0xff9951,0x9affdb,0xffe866,0x88fcde,0xfdd69d,0xff508a,0xffad41,0xcfc6ff,0xff7e38,0x7aeaff,0x7ffbfa,0xffaade,0x9bfd84,0xff9668,0xffd349,0xc4ff71,0x9dff7e,0xffea84,0x6fe6ff,0xaeeafa,0xffe877,0xff8298,0x7afffa,0xff7359,0xf8b6ff
+ 0x75fff8,0xff9951,0x9affdb,0xffe866,0x88fcde,0xfdd69d,0xff508a,0xffad41,0xcfc6ff,0xff7e38,0x7aeaff,0x7ffbfa,0xffaade,0x9bfd84,0xff9668,0xffd349,0xc4ff71,0x9dff7e,0xffea84,0x6fe6ff,0xaeeafa,0xffe877,0xff8298,0x7afffa,0xff7359,0xf8b6ff,
+ 0x94ffff,0x8affed,0xc6ff96,0x8ee0ff,0x77ffff,0xffff96,0xbcfff9,0xfdff70,0xff9e89,0xb8ffb3,0x8ffbff,0x97ffe7
 };
 static constexpr uint32 Complexion[][7]={
  {0xb76c42,0x7c463d,0xb6594b,0x7d3423,0x91503f,0xc17e57,0x9c6338},
@@ -57,4 +70,16 @@ static constexpr uint32 Complexion[][7]={
  {0x794035,0x592e36,0x9a4546,0x241526,0x483741,0x8d594c,0x9c6338},
  {0x853f26,0x602d2d,0x9f443f,0x27131b,0x4a3538,0x97583f,0x189c91},
  {0x9f75b9,0x6e4b80,0xab5d81,0x372545,0x58445b,0xad86bb,0x189c91},
+ {0xa3593f,0x6b383b,0xae5147,0x1b132d,0x3d354f,0xb37258,0x3084a0},
+ {0x804037,0x592b37,0x9a4342,0x201825,0x423a47,0x965e52,0x15544b},
+ {0x72b68c,0x526862,0x928774,0x06434c,0x28656e,0x8bbe97,0x15544b},
+ {0x743829,0x532730,0x933e3a,0x37202c,0x59424e,0x8d5847,0x3084a0},
+ {0x804037,0x592b37,0x9a4342,0x201825,0x423a47,0x965e52,0x15544b},
+ {0xcb7dba,0x7f4b7a,0xc6668e,0x3a184d,0x5c3a6f,0xd38fbc,0x15544b},
+ {0x804037,0x592b37,0x9a4342,0x201825,0x423a47,0x965e52,0x15544b},
+ {0xce7851,0x814844,0xc76351,0x27192b,0x493b4d,0xd68b67,0x3084a0},
+ {0x804037,0x592b37,0x9a4342,0x201825,0x423a47,0x965e52,0x15544b},
+ {0x71a6db,0x515f8b,0x917ea1,0x293776,0x4b5998,0x8ab1d7,0x15544b},
+ {0xedb482,0x90675d,0xd9866e,0x693d29,0x8b5f4b,0xefbc8f,0x3084a0},
+ {0xea8792,0x8f5065,0xd86c77,0x721740,0x943962,0xec989c,0x15544b},
 };

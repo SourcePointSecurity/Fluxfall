@@ -2,6 +2,13 @@
 #include "CoreMinimal.h"
 #include "JourneyRules.h"
 
+namespace JourneyArt
+{
+    // Keep pointer targets stable while the selected artwork animates.
+    static constexpr float Width=224,Stride=238;
+    static constexpr float X(int32 Id){return 52.f+Stride*Id;}
+}
+
 class AField;
 class AFluxHUD;
 class APlayerController;

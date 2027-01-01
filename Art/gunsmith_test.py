@@ -73,16 +73,16 @@ with sync_playwright() as pw:
         result=page.evaluate("""async()=>{
             const verify=(condition,note)=>{if(!condition)throw Error(note)};
             const base=blank();
-            verify(data.slots.length===18&&data.guns.length===1120&&data.swatches.length===24,'content');
-            verify(data.registration.length===134&&data.registration.every(v=>v.length===4&&v.every(Number.isFinite)&&v[0]>.95&&v[0]<1.05&&Math.abs(v[1])<.052),'registration');
+            verify(data.slots.length===18&&data.guns.length===1400&&data.swatches.length===24,'content');
+            verify(data.registration.length===168&&data.registration.every(v=>v.length===4&&v.every(Number.isFinite)&&v[0]>.95&&v[0]<1.05&&Math.abs(v[1])<.052),'registration');
             verify(data.registration[0][1]===.02184&&data.registration[4][1]===-.01456,'signed fractional cuts');
             const releases=data.swatches.slice(20);
             verify(releases.map(s=>s.name).join('|')==='Crownstone|Kiln Bloom|Tempest Tail|North Rose','plate names');
             verify(releases.map(s=>s.need).join('|')==='1|5|10|16','plate victories');
             verify(new Set(releases.map(s=>s.ink)).size===4&&releases.every(s=>atob(s.ink).length===data.inkSize**2&&s.wire.length===3),'engraving');
-            for(let m=61;m<=133;++m){
+            for(let m=61;m<=167;++m){
               let family=data.guns.filter(g=>g.m===m);
-              verify(family.length===(m>=67&&m<91?9:8)&&family.every(g=>g.art===m&&g.behavior.length>8),'family '+m);
+              verify(family.length===((m>=67&&m<91)||(m>=134&&m<142)?9:8)&&family.every(g=>g.art===m&&g.behavior.length>8),'family '+m);
               verify(data.seats[m].length===30&&data.moving[m].length===20&&data.hooks[m].length===4&&data.rail[m].length===9,'fit '+m);
             }
             verify(Fittings.encode(current().parts)==='FF2-04320-08800-00000-007-39','fixed code');

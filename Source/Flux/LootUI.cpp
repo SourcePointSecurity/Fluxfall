@@ -35,7 +35,7 @@ namespace FluxArmory
         TEXT("Afterstorm"),TEXT("Mainspring SMGs"),TEXT("Turnstile sixes"),TEXT("Crosstie rifles"),TEXT("Palisade bores"),TEXT("Branded"),
         TEXT("Highwater"),TEXT("Gannet arcs"),TEXT("Killick pistols"),TEXT("Snowline rails"),TEXT("Thresher drums"),TEXT("Temper training"),
         TEXT("Fulmar triples"),TEXT("Catspaw pistols"),TEXT("Polestar rails"),TEXT("Cutwater fans"),TEXT("Helmsman LMGs"),TEXT("Shearwater tips"),
-        TEXT("Bellworks"),TEXT("Orchard"),TEXT("Cinder Hall"),TEXT("Undersound"),TEXT("Star Court"),TEXT("Tocsin"),
+        TEXT("Bellworks"),TEXT("Orchard"),TEXT("Cinder Hall"),TEXT("Undersound"),TEXT("Star Court"),TEXT("Ropewalk"),TEXT("Icehouse"),TEXT("Tocsin"),
         TEXT("Caroler"),TEXT("Calliope"),TEXT("Dulcet"),TEXT("Campana"),TEXT("Rattlepin"),TEXT("Timbrel"),
         TEXT("Octave"),TEXT("Chancery"),TEXT("Bellowsong"),TEXT("Chorister"),TEXT("Sorrel"),TEXT("Nectar"),
         TEXT("Briar"),TEXT("Sundew"),TEXT("Morel"),TEXT("Kumquat"),TEXT("Hazel"),TEXT("Wisteria"),
@@ -46,16 +46,15 @@ namespace FluxArmory
         TEXT("Corsair"),TEXT("Cowrie"),TEXT("Remora"),TEXT("Paddle"),TEXT("Trawler"),TEXT("Narwhal"),
         TEXT("Oarfish"),TEXT("Orison"),TEXT("Scarab"),TEXT("Estrella"),TEXT("Janus"),TEXT("Lunette"),
         TEXT("Obelisk"),TEXT("Serpentis"),TEXT("Sundial"),TEXT("Nebula"),TEXT("Gemina"),TEXT("Analemma"),
-        TEXT("Khepri"),TEXT("Equinox"),TEXT("Coronet"),TEXT("Ananke"),TEXT("Meteora"),TEXT("Celestine")};
+        TEXT("Khepri"),TEXT("Equinox"),TEXT("Coronet"),TEXT("Ananke"),TEXT("Meteora"),TEXT("Celestine"),
+        TEXT("Gantline"),TEXT("Lanyard"),TEXT("Hawser"),TEXT("Marline"),TEXT("Rigger"),TEXT("Bowline"),TEXT("Splice"),TEXT("Ratline"),TEXT("Halyard"),TEXT("Carrick"),TEXT("Bower"),TEXT("Shackle"),TEXT("Deadeye"),TEXT("Clipper"),TEXT("Bobstay"),TEXT("Flemish"),TEXT("Jackstay"),TEXT("Rimewing"),TEXT("Floe"),TEXT("Albedo"),TEXT("Moraine"),TEXT("Niveus"),TEXT("Icefall"),TEXT("Firn"),TEXT("Nunatak"),TEXT("Glissade"),TEXT("Snowcap"),TEXT("Vitrice"),TEXT("Rookery"),TEXT("Facet"),TEXT("Driftglass"),TEXT("Halite"),TEXT("Skater"),TEXT("Whiteout")};
     const TCHAR* const Sorts[]={TEXT("Found"),TEXT("Latest"),TEXT("Rarity"),TEXT("DPS"),TEXT("Mastery")};
     static_assert(UE_ARRAY_COUNT(Groups)==VaultTrail::Recent);
     const TCHAR* FilterName(int32 Index){return Groups[Index];}
     int32 Group(int32 Model)
     {
         constexpr int32 Categories[]={1,2,3,4,5,6,1,2,3,6,4,5,1,6,3,5,4,1,1,3,6,4,7,8,9,10,11,12,13,14,19,20,21,22,23,25,26,27,28,30,31,32,33,35,36,37,38,40,41,42,43,44,45,48,49,50,51,54,55,56,57,59,60,61,62,63,64,
-            70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,
-            94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,
-            118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136};
+            72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172};
         static_assert(UE_ARRAY_COUNT(Categories)==Highwater::ModelCount);
         return Categories[Model];
     }
@@ -218,9 +217,7 @@ int32 MoveLootFilter(int32 Filter,int32 DX)
     // Preserve the existing quick access from All: left opens Favorites,
     // another left opens Vector. Filter IDs are stable across versions.
     static constexpr int32 Order[]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,59,60,61,62,63,64,
-        65,70,71,72,73,74,75,76,77,78,79,80,66,81,82,83,84,85,86,87,88,89,90,91,
-        67,92,93,94,95,96,97,98,99,100,101,102,68,103,104,105,106,107,108,109,110,111,112,113,
-        114,115,116,117,118,119,69,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,
+        65,72,73,74,75,76,77,78,79,80,81,82,66,83,84,85,86,87,88,89,90,91,92,93,67,94,95,96,97,98,99,100,101,102,103,104,68,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,69,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,70,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,71,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,
         54,55,56,57,53,58,48,49,50,51,47,52,40,41,42,43,44,45,46,39,35,36,37,38,34,30,31,32,33,29,25,26,27,28,24,19,20,21,22,23,18,15,16,17};
     constexpr int32 N=UE_ARRAY_COUNT(Order);
     static_assert(N==UE_ARRAY_COUNT(FluxArmory::Groups));

@@ -168,9 +168,24 @@ void FluxOutfitTrial(AField& F,float Previous)
   if(I==W::Mangrove)Click(Mark,59+54*I,492);
   else Key(Mark,I%2?EKeys::E:EKeys::Gamepad_RightShoulder);
   if(Due(Mark+.29f)){
-   if(!Check(F.Deck.Dressed&&Dress.Preview==I&&Dress.Shown==I&&!W::Worn(&P)&&
-     !Dress.Plates.IsEmpty()&&Surface(F.DisplayGun.Get(),I)&&Surface(F.Deck.Portrait.Part[0].Get(),I)&&
-     Surface(F.Deck.Cuirass.Get(),I)&&P.Plate==0&&P.Lining==0&&P.Alloy==1100,TEXT("preview, tangent frames, no spend")))return;
+   if(!Check(F.Deck.Dressed&&F.Deck.Fitting&&Dress.Pilot==P.Hero&&P.Hero==0&&
+     Dress.Preview==I&&Dress.Shown==I&&!W::Worn(&P)&&!Dress.Plates.IsEmpty()&&
+     P.Plate==0&&P.Lining==0&&P.Alloy==1100,TEXT("preview without equip or spend")))return;
+   auto DressedPart=[&](UProceduralMeshComponent* C,const TCHAR* Label){
+    return Check(C&&C->IsVisible()&&C->IsRegistered()&&Surface(C,I),Label);
+   };
+   if(!DressedPart(F.DisplayGun.Get(),TEXT("body finish and tangents"))||
+      !DressedPart(F.Deck.Cuirass.Get(),TEXT("armor finish and tangents")))return;
+   // The Keel torso is the display receiver itself. In this rig the old
+   // chest component is either absent or left hidden from an earlier pilot.
+   const auto& Rig=F.Deck.CastRig;
+   if(Afterimage::Keel(P.Hero)){
+    if(!Check(Rig.Last==P.Hero&&!Rig.Whole&&F.Deck.Portrait.Active==INDEX_NONE,TEXT("fitting rig active"))||
+       !DressedPart(F.Deck.Drive.Get(),TEXT("head finish and tangents"))||
+       !DressedPart(Rig.Part[Afterimage::UpperL].Get(),TEXT("left arm finish and tangents"))||
+       !DressedPart(Rig.Part[Afterimage::UpperR].Get(),TEXT("right arm finish and tangents")))return;
+   }else if(!Check(F.Deck.Portrait.Active==P.Hero,TEXT("legacy fitting rig active"))||
+            !DressedPart(F.Deck.Portrait.Part[0].Get(),TEXT("legacy chest finish and tangents")))return;
    Snap(I);
   }
  }
@@ -240,7 +255,8 @@ void FluxMedalTrial(AField& F,float Previous)
   1526,1319,1086,1838,1258,1210,1256,1102,1210,1006,1220,1166,
   1172,1046,1138,1354,1022,1030,1286,1248,1170,1152,1040,1170,
   1195,1346,1224,1268,1400,1436,1024,1184,1606,1240,1600,994,
-  1418,1344,1366,1538,1324,1312,1744,1450,1532,1268,1966,1494
+  1418,1344,1366,1538,1324,1312,1744,1450,1532,1268,1966,1494,
+#include "VocationSeasPins.inl"
  };
  static_assert(UE_ARRAY_COUNT(PinFaces)==FluxClasses::Count);
  constexpr float End=.28f+.33f*float(FluxClasses::Count);

@@ -18,18 +18,44 @@ QUICKSTART = rf"""FLUXFALL    /    {VERSION}
 
 START A GAME
 1. Extract the full ZIP to a new folder. Keep Engine and Flux beside Flux.exe.
-   Open Flux.exe. Choose Campaign, PvE Expedition or Endless Swarm with the
-   D-pad or arrow keys. Press A or Enter.
-2. Choose one of ten slots per mode. Slot 01 continues your original save.
+   Open Flux.exe. Use the D-pad or arrow keys to choose Campaign, PvE Expedition,
+   Endless Swarm, Outlands or Lifeline. Press A or Enter.
+2. Choose one of ten slots per mode. The three original modes keep your slots.
    Press A or Enter to select. Press B or Esc to go back to mode select.
    On an occupied slot, X / Delete opens the deletion prompt. A / Enter cancels.
    Check the slot name before pressing X / Delete again to confirm deletion.
 3. Pick an operator with the left stick, LB / RB or the left and right arrows.
-   Press A or Space to deploy. In Expedition, choose a route at the junction
-   and press A or Enter.
+   Press A or Space to deploy. Keep RT released while browsing. Pulling it
+   also deploys. In Expedition, choose a route at the junction and press
+   A or Enter.
 
 Buttons below list controller / keyboard. L3 and R3 mean click the left or
 right stick. Menu is the Start button.
+
+OUTLANDS
+Light three lamps, then stand on the pad at Compass Dock until the warning.
+Defeat two waves and the guardian to unlock Aurora Post and Cinder Sound.
+You can explore through a blue arch earlier. Press A / Space at a wall to
+take cover. Aim to peek, release to tuck in. Tap A / Space while moving
+forward to vault. From cover, release aim and fire, point at a nearby wall
+and tap B / Ctrl to roll across a clear gap. Release LT and open the map
+with D-pad right / M. Track a district and confirm at a crossing.
+On the map press View / H to train Slipstream, Breakwater or Arc Lamp.
+Press L3 / G on the region map to sail between reaches after a victory.
+
+CAMERA IN OUTLANDS AND LIFELINE
+In third person, tap X while aiming or hit Left Alt to switch shoulders.
+Hold LT + X or press F6 to change between first and third person.
+
+LIFELINE
+Fight alongside three allies. Hold LT and tap View, or tap Y on the keyboard,
+to send a team ping. This clears individual orders. Release LT first if you
+want View to open the Control Room instead. On the ground, hold
+LT + View or hold Y on the keyboard to open the radio. Choose an order with
+the right stick or mouse and release to issue it. B / Esc cancels.
+Stay near an injured ally to revive them. Complete both jobs, rescue the crew,
+escort the tender and take down the Warden. Keep yourself and the tender in
+the windlift ring. Your loose cargo only counts if you make it out on the lift.
 
 PRACTICE
 At mode select, X / T opens the Practice Range with a loan kit. To train
@@ -61,8 +87,9 @@ with View / O, then press X / R for Audio & display.
   R3 / N switches between rotating and north up.
   L3 / H toggles Bold map for larger, higher-contrast enemy markers.
 Use either setting or both. Press A / Enter to apply or B / Esc to cancel.
-In combat, release LT and press D-pad right / M for the full map. There,
-R3 / N cycles available climbs. L3 / T clears a climb pin or cycles routes.
+In combat, release LT and press D-pad right / M for the full map.
+On an ordinary district map, R3 / N cycles available climbs. L3 / T clears
+a climb pin or cycles routes. Outlands and Lifeline have their own maps.
 At an unsigned Expedition contract, Menu / M opens the Route Atlas.
 From the Atlas, RT / H opens Trip finder and R3 / T opens Warden crests.
 
@@ -110,12 +137,16 @@ Planning tools section to try builds offline. In Handbook/Classes.html,
 press 4, 5 or 6 to watch a class action.
 Release Notes.html shows the new abilities in action. For Expedition builds
 and gear suggestions, open PvE/Playbook.html.
-  Handbook/FirstSector.html compares 288 opening runs across the three modes.
+  Handbook/FirstSector.html compares 360 runs across the three original modes.
   Handbook/Bearings.html has 12 minimap drills. In the drills, use D-pad up
   or N to switch views.
   Handbook/Highlights/Skystep.html shows two slow-motion jump lessons.
+  Open Handbook/Highlights/DeckDrill.html to practice Xbox combinations.
   Handbook/Wardens.html lets you study a boss and try a drill.
-Keep ClassesMedia, CrewMedia and WardenMedia beside their HTML pages.
+  Handbook/LifelineBriefing.html previews the 120 stages and veteran circuit.
+  Handbook/ShoreChart.html maps 100 Outlands districts and ten ferries.
+  In Handbook/Partners.html, press R3 / J to watch a pet assist.
+Keep ClassesMedia, CrewMedia, PartnerMedia and WardenMedia beside the pages.
 
 YOUR SAVE
 Find your saves in %LOCALAPPDATA%\Flux\Saved\SaveGames.
@@ -164,12 +195,23 @@ def collect(folder):
         aliases.add(key.casefold())
     return files
 
+def planner_payload(src):
+    """Windows keeps the curated gallery in Start Here beside the handbook."""
+    body=src.read_bytes()
+    if src.name=='Armorer.html':
+        key=b'href="Gallery.html"'
+        require(body.count(key)==1,'Unexpected Armorer gallery navigation')
+        body=body.replace(key,b'href="../Start%20Here.html#gallery"')
+    return body
+
+
 def guides(root, folder):
+    from BundleSource import project_file
     dest = folder / 'Handbook'
     dest.mkdir(parents=True, exist_ok=True)
     for _, name, _ in INSTRUCTIONS:
         page = name + '.md'
-        body = player(page, (root / page).read_text(encoding='utf-8-sig'))
+        body = player(page, project_file(root, page).read_text(encoding='utf-8-sig'))
         # The HTML handbook embeds a curated gallery. The original frame sets
         # and development notes are distributed with the source archive.
         body = re.sub(r'\[[^\]\n]+\]\(Previews/'+re.escape(page)+r'\)',
@@ -187,14 +229,7 @@ def guides(root, folder):
     for name in PLANNERS:
         src=root/'Previews'/(name+'.html')
         target=dest/src.name
-        if name=='Armorer':
-            # The source gallery contains the whole art collection. The
-            # Windows edition has a curated gallery in the start guide.
-            html=src.read_text(encoding='utf-8')
-            require(html.count('href="Gallery.html"')==1,'Unexpected Armorer gallery navigation')
-            target.write_text(html.replace('href="Gallery.html"','href="../Start%20Here.html#gallery"'),encoding='utf-8')
-        else:
-            shutil.copyfile(src,target)
+        target.write_bytes(planner_payload(src))
     # This viewer accompanies the planners and links to the same clips.
     for page in ('FirstSector.html','Checkpoint.html','Bearings.html'):
         shutil.copyfile(root/'Previews'/page,dest/page)
@@ -209,13 +244,19 @@ def guides(root, folder):
     for clip in operator_files(root/'Previews'/'CrewMedia',root):
         shutil.copyfile(clip,crew_dest/clip.name)
     operator_files(crew_dest,root)
+    from PartnerFilms import partner_files
+    partner_dest=dest/'PartnerMedia'
+    partner_dest.mkdir(exist_ok=True)
+    for clip in partner_files(root/'Previews'/'PartnerMedia',root):
+        shutil.copyfile(clip,partner_dest/clip.name)
+    partner_files(partner_dest,root)
     from WardenFilms import warden_files
     warden_dest=dest/'WardenMedia'
     warden_dest.mkdir(exist_ok=True)
     for clip in warden_files(root/'Previews'/'WardenMedia',root):
         shutil.copyfile(clip,warden_dest/clip.name)
     warden_files(warden_dest,root)
-    from HighwaterNotes import build as make_notes
+    from FarShoreNotes import build as make_notes
     make_notes(root,folder/'Release Notes.html',windows=True)
     require((folder/'Release Notes.html').is_file(),'Missing release notes')
     from ExpeditionBook import build as make_playbook
@@ -277,6 +318,9 @@ if __name__ == "__main__":
     out=opt.out.resolve()
     require(out.suffix.lower()=='.zip' and not out.is_relative_to(folder),'Choose a ZIP outside the deployment folder')
     check_target(folder)
+    if out.name.casefold()==(NAME+'-Windows-x64.zip').casefold():
+        from FarShoreNotes import require_release
+        require_release()
     collect(folder)
     guides(ROOT, folder)
     archive(folder, out)
