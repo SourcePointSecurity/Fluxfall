@@ -1,1099 +1,797 @@
 window.FLUX_FILMS={
-  "gameplay": [
-    {
-      "t": 0.0,
-      "title": "A distress call from the Tower of Signs",
-      "guide": "atlas",
-      "detail": "303",
-      "terms": "The city|went quiet Track the last transmission. 01   /   Highwater Rain Bazaar"
-    },
-    {
-      "t": 2.85,
-      "title": "Daybreak over Amber Oasis",
-      "guide": "atlas",
-      "detail": "68",
-      "terms": "Sunveil Dunes"
-    },
-    {
-      "t": 4.283333,
-      "title": "Wings above Red Quarry",
-      "guide": "atlas",
-      "detail": "192",
-      "terms": "Rift Kilns"
-    },
-    {
-      "t": 5.716667,
-      "title": "The first wave at Blackiron Pour",
-      "guide": "enemies",
-      "terms": "Rift Kilns"
-    },
-    {
-      "t": 7.15,
-      "title": "Mechs push through Sounding Lock",
-      "guide": "enemies",
-      "terms": "Abyssal Reach"
-    },
-    {
-      "t": 7.85,
-      "title": "Ambush at Pearled Weir",
-      "guide": "enemies",
-      "terms": "Verdant Terraces"
-    },
-    {
-      "t": 8.566667,
-      "title": "Hammer Choir opens fire",
-      "guide": "wardens",
-      "detail": "13/0",
-      "terms": "Sled Exchange Kite Stations"
-    },
-    {
-      "t": 10.0,
-      "title": "Tycho casts Chain Lightning",
-      "guide": "spells",
-      "detail": "0",
-      "kit": "29.93.784.0.5.2",
-      "terms": "Automaton Striker Rime Sled Exchange Kite Stations"
-    },
-    {
-      "t": 11.433333,
-      "title": "Blindneedle charges the ramp",
-      "guide": "wardens",
-      "detail": "16/0",
-      "terms": "Cinder Launch Mountain Driver"
-    },
-    {
-      "t": 12.85,
-      "title": "Jada answers with Thornwake",
-      "guide": "spells",
-      "detail": "6",
-      "kit": "45.58.952.0.4.1",
-      "terms": "Swordmaster Paddle Tock Cinder Launch Mountain Driver"
-    },
-    {
-      "t": 14.283333,
-      "title": "Moon Pearl under ice",
-      "guide": "atlas",
-      "detail": "129",
-      "terms": "Through the north gate District   /   129 Midnight Shoal"
-    },
-    {
-      "t": 16.433333,
-      "title": "Ice Storm at the edge of the shell",
-      "guide": "spells",
-      "detail": "2",
-      "kit": "24.13.904.0.3.1",
-      "terms": "Druid Ione Whalefall Cirrus Lantern Drydock Floe Harbor"
-    },
-    {
-      "t": 17.85,
-      "title": "Spirit Wolf charges Brambleheart",
-      "guide": "wardens",
-      "detail": "42/0",
-      "terms": "Meridian Steps Sun Clock"
-    },
-    {
-      "t": 20.0,
-      "title": "Thornwake against the roots",
-      "guide": "spells",
-      "detail": "6",
-      "kit": "36.82.1096.0.4.1",
-      "terms": "Sunweaver Zeno Ananke Tock Meridian Steps Sun Clock"
-    },
-    {
-      "t": 21.433333,
-      "title": "Suko answers with Red Tide",
-      "guide": "operators",
-      "kit": "44.31.760.0.6.0",
-      "terms": "Furnacer Cinder Mill Tuyere Brim Lotus Cascade Glassfen"
-    },
-    {
-      "t": 22.85,
-      "title": "Lucent Spillway from above",
-      "guide": "atlas",
-      "detail": "336",
-      "terms": "350 districts A new route with every run Campaign Mother-of-Pearl Gardens"
-    },
-    {
-      "t": 25.0,
-      "title": "Choose an Expedition contract",
-      "guide": "expedition"
-    },
-    {
-      "t": 26.066667,
-      "title": "Track a threat on the minimap",
-      "guide": "radar",
-      "detail": "0"
-    },
-    {
-      "t": 27.85,
-      "title": "Fight through the courtyard",
-      "guide": "expedition"
-    },
-    {
-      "t": 29.283333,
-      "title": "Push through the Expedition patrol",
-      "guide": "expedition"
-    },
-    {
-      "t": 31.433333,
-      "title": "The Iron Archivist draws a Harrow",
-      "guide": "wardens",
-      "detail": "28/0",
-      "terms": "Read the|attack Step clear before the strike. 45 field encounters Glass Orchard Verdant Terraces"
-    },
-    {
-      "t": 34.283333,
-      "title": "Bellows Rex winds up",
-      "guide": "wardens",
-      "detail": "2/0",
-      "terms": "Twin rails Permafrost Piers Blueglass Dam"
-    },
-    {
-      "t": 36.433333,
-      "title": "Sounder at the Lantern Eels",
-      "guide": "wardens",
-      "detail": "7/0",
-      "terms": "Midnight Shoal"
-    },
-    {
-      "t": 37.85,
-      "title": "Daybreak paints the floor",
-      "guide": "wardens",
-      "detail": "41/0",
-      "terms": "Quincunx Palm Exchange Glass Palms"
-    },
-    {
-      "t": 40.0,
-      "title": "Thunderbloom opens",
-      "guide": "wardens",
-      "detail": "43/0",
-      "terms": "Eye wall Chain Locks Tidal Reservoir"
-    },
-    {
-      "t": 42.15,
-      "title": "Breakwater closing in",
-      "guide": "wardens",
-      "detail": "19/0",
-      "terms": "Quiet Aperture Eventide Array"
-    },
-    {
-      "t": 42.85,
-      "title": "Take aim at the Molten Titan",
-      "guide": "wardens",
-      "detail": "0/0",
-      "terms": "Clover Exchange Verdant Terraces"
-    },
-    {
-      "t": 44.283333,
-      "title": "A Fireball meets Seismic Wave",
-      "guide": "spells",
-      "detail": "1",
-      "kit": "31.66.616.0.6.0",
-      "terms": "Bladesinger Brax Dancer Timbrel Brim Clover Exchange Verdant Terraces"
-    },
-    {
-      "t": 46.433333,
-      "title": "Brax summons Undertide",
-      "guide": "spells",
-      "detail": "4",
-      "kit": "31.66.616.0.6.0",
-      "terms": "Bladesinger Dancer Timbrel Brim Clover Exchange Verdant Terraces"
-    },
-    {
-      "t": 48.566667,
-      "title": "Crash Rail and the spoils",
-      "guide": "operators",
-      "kit": "31.66.616.0.6.0",
-      "terms": "Bladesinger Brax Dancer Timbrel Brim Clover Exchange Verdant Terraces"
-    },
-    {
-      "t": 50.0,
-      "title": "Nimbus changes altitude",
-      "guide": "wardens",
-      "detail": "33/0",
-      "terms": "Floodgate Copper Delta"
-    },
-    {
-      "t": 51.433333,
-      "title": "Ice Storm across Sun Clock",
-      "guide": "spells",
-      "detail": "2",
-      "kit": "27.24.904.0.7.2",
-      "terms": "Hydromancer Seya Whalefall Fin Meridian Steps"
-    },
-    {
-      "t": 53.566667,
-      "title": "Goldwing bears down on Seya",
-      "guide": "wardens",
-      "detail": "26/0",
-      "terms": "Windfall Press Cloud Orchard"
-    },
-    {
-      "t": 55.0,
-      "title": "Ignite the lane with Sun Lens",
-      "guide": "spells",
-      "detail": "7",
-      "kit": "27.24.616.0.1.0",
-      "terms": "Hydromancer Seya Dancer Timbrel Gasket Windfall Press Cloud Orchard"
-    },
-    {
-      "t": 56.433333,
-      "title": "Parallax Reach in a snowstorm",
-      "guide": "atlas",
-      "detail": "291",
-      "terms": "District   /   291 Eventide Array"
-    },
-    {
-      "t": 58.566667,
-      "title": "High Prism cuts across the ice",
-      "guide": "wardens",
-      "detail": "5/0",
-      "terms": "Zenith Laboratory Eventide Array"
-    },
-    {
-      "t": 60.0,
-      "title": "A Moon Gate under High Prism",
-      "guide": "spells",
-      "detail": "5",
-      "kit": "28.19.1096.0.5.2",
-      "terms": "Stormcaller Nox Ananke Rime Zenith Laboratory Eventide Array"
-    },
-    {
-      "t": 62.15,
-      "title": "Chain Lightning against Carillon",
-      "guide": "spells",
-      "detail": "0",
-      "kit": "42.76.856.0.3.0",
-      "terms": "Swarmwright Neve Skate Cirrus Umbra Flight Eventide Array"
-    },
-    {
-      "t": 63.566667,
-      "title": "Tycho calls a Spirit Wolf",
-      "guide": "spells",
-      "detail": "3",
-      "kit": "29.93.784.0.5.2",
-      "terms": "Automaton Striker Rime Sled Exchange Kite Stations"
-    },
-    {
-      "t": 65.0,
-      "title": "A Fireball for the Bright Taxman",
-      "guide": "spells",
-      "detail": "1",
-      "kit": "17.4.856.0.0.2",
-      "terms": "Sorcerer Cairn Skate Faro Powder Switch Blueglass Dam"
-    },
-    {
-      "t": 66.433333,
-      "title": "Cairn closes with Tremor",
-      "guide": "operators",
-      "kit": "17.4.856.0.0.2",
-      "terms": "Sorcerer Skate Faro Powder Switch Blueglass Dam"
-    },
-    {
-      "t": 67.85,
-      "title": "Break into Red Corner",
-      "guide": "atlas",
-      "detail": "232",
-      "terms": "Skyhook League"
-    },
-    {
-      "t": 68.566667,
-      "title": "Polar Leviathan at Salt Cathedral",
-      "guide": "wardens",
-      "detail": "47/0",
-      "terms": "The Summit Nine encounters above the city. Final ascent"
-    },
-    {
-      "t": 71.433333,
-      "title": "Amra snares the Abyss Duchess",
-      "guide": "spells",
-      "detail": "6",
-      "kit": "37.29.832.0.1.1",
-      "terms": "Thunderer Swage Gasket Salt Cathedral"
-    },
-    {
-      "t": 72.85,
-      "title": "Hold the Cyclone line",
-      "guide": "wardens",
-      "detail": "46/0",
-      "terms": "Salt Cathedral"
-    },
-    {
-      "t": 74.283333,
-      "title": "Fireball at Salt Cathedral",
-      "guide": "spells",
-      "detail": "1",
-      "kit": "37.29.832.0.1.1",
-      "terms": "Thunderer Amra Swage Gasket"
-    },
-    {
-      "t": 75.716667,
-      "title": "The Anvil rolls in",
-      "guide": "wardens",
-      "detail": "48/0",
-      "terms": "Watch the impact zone Hollow Dynamo"
-    },
-    {
-      "t": 77.15,
-      "title": "Doro shocks the Anvil",
-      "guide": "spells",
-      "detail": "0",
-      "kit": "43.21.1072.0.8.1",
-      "terms": "Cryomancer Khepri Mica Hollow Dynamo"
-    },
-    {
-      "t": 78.566667,
-      "title": "The Weaver casts a net",
-      "guide": "wardens",
-      "detail": "51/0",
-      "terms": "Escape the crossing lines Celestial Loom"
-    },
-    {
-      "t": 80.0,
-      "title": "Glass Harrier draws Twin rails",
-      "guide": "wardens",
-      "detail": "52/0",
-      "terms": "Celestial Loom"
-    },
-    {
-      "t": 81.433333,
-      "title": "Opia ignites Sun Lens",
-      "guide": "spells",
-      "detail": "7",
-      "kit": "40.54.928.0.0.0",
-      "terms": "Railgunner Corsair Faro Celestial Loom"
-    },
-    {
-      "t": 82.85,
-      "title": "Freeze the floor",
-      "guide": "spells",
-      "detail": "2",
-      "kit": "40.54.928.0.0.0",
-      "terms": "Railgunner Opia Corsair Faro Celestial Loom"
-    },
-    {
-      "t": 84.283333,
-      "title": "Glass Harrier dives into phase two",
-      "guide": "wardens",
-      "detail": "52/1",
-      "terms": "Celestial Loom"
-    },
-    {
-      "t": 85.716667,
-      "title": "Assemble your first loadout",
-      "guide": "builds",
-      "terms": "Cinnabar Wharf Red Kite Reach"
-    }
-  ],
-  "skills": [
-    {
-      "t": 0.0,
-      "title": "Dawn at Seaclock Temple",
-      "guide": "atlas",
-      "detail": "223",
-      "terms": "Who will|you become? One operator. A choice of 96 classes. 02   /   Skills Azure Baths"
-    },
-    {
-      "t": 3.2,
-      "title": "Pick a mode and enter PvE Expedition",
-      "guide": "expedition"
-    },
-    {
-      "t": 4.4,
-      "title": "Choose a new save slot",
-      "guide": "manual"
-    },
-    {
-      "t": 5.2,
-      "title": "Vega and the first companion",
-      "guide": "operators",
-      "kit": "0.0.0.0.3.0"
-    },
-    {
-      "t": 6.4,
-      "title": "From Gunner to Paladin",
-      "guide": "skills",
-      "kit": "0.3.0.0.3.0"
-    },
-    {
-      "t": 7.6,
-      "title": "Three paths for the Paladin",
-      "guide": "skills",
-      "detail": "play/path09",
-      "kit": "0.3.0.0.3.0"
-    },
-    {
-      "t": 9.2,
-      "title": "Opia makes a Paladin vow",
-      "guide": "skills",
-      "detail": "play/power03",
-      "kit": "40.3.1000.0.2.2",
-      "terms": "Vow of steel Paladin signature LT + Y / 3 Estrella Nori Last Coupling Wreck Salt"
-    },
-    {
-      "t": 11.2,
-      "title": "Engage with the Paladin hammer",
-      "guide": "skills",
-      "detail": "action",
-      "kit": "40.3.1000.0.2.2",
-      "terms": "Hammer of noon Paladin path Y + RB / 6 Opia Estrella Nori Last Coupling Wreck Salt"
-    },
-    {
-      "t": 13.2,
-      "title": "Ziva fires Crosswind",
-      "guide": "operators",
-      "kit": "22.66.784.0.0.0",
-      "terms": "Ziva's power DOWN / Z Bladesinger Striker Faro Indigo Meridian Ink Observatory"
-    },
-    {
-      "t": 15.2,
-      "title": "Ziva changes class to Bladesinger",
-      "guide": "skills",
-      "detail": "play/power66",
-      "kit": "22.66.688.0.3.0",
-      "terms": "Singing steel Bladesinger signature LT + Y / 3 Rain Cup Sundew Cirrus Field Observatory Lodestone Range"
-    },
-    {
-      "t": 17.2,
-      "title": "Strike while moving",
-      "guide": "skills",
-      "detail": "action",
-      "kit": "22.66.688.0.3.0",
-      "terms": "Tuning blades Bladesinger path Y + LB / 4 Bladesinger Ziva Rain Cup Sundew Cirrus Field Observatory Lodestone Range"
-    },
-    {
-      "t": 19.2,
-      "title": "Suko sends out Ground wire",
-      "guide": "skills",
-      "kit": "44.19.952.0.5.1",
-      "terms": "Stormcaller Paddle Rime Vitrified Stack Rift Kilns"
-    },
-    {
-      "t": 20.8,
-      "title": "Walk inside two rings of lightning",
-      "guide": "skills",
-      "detail": "action",
-      "kit": "44.19.952.0.5.1",
-      "terms": "Tempest orbit Stormcaller path Y + X / 5 Stormcaller Suko Paddle Rime Vitrified Stack Rift Kilns"
-    },
-    {
-      "t": 22.8,
-      "title": "Neve spins a Frost wheel",
-      "guide": "operators",
-      "kit": "42.21.688.0.5.1",
-      "terms": "Cryomancer Rain Cup Sundew Rime Signal Psalter Summit Monastery"
-    },
-    {
-      "t": 24.0,
-      "title": "Doro answers with Bore line",
-      "guide": "operators",
-      "kit": "43.95.1072.0.7.1",
-      "terms": "Shipwright Khepri Fin Petal Press Copper Bloom"
-    },
-    {
-      "t": 25.6,
-      "title": "Visit Fountain Twelve",
-      "guide": "atlas",
-      "detail": "110",
-      "terms": "Try it first Borrow a kit in the Practice Range. The Proofroom Azure Baths"
-    },
-    {
-      "t": 28.0,
-      "title": "Test a loan kit without changing a save",
-      "guide": "workshop"
-    },
-    {
-      "t": 29.6,
-      "title": "Choose a drill and a weapon",
-      "guide": "workshop"
-    },
-    {
-      "t": 30.4,
-      "title": "Look for a new class",
-      "guide": "skills",
-      "kit": "0.9.0.0.1.1"
-    },
-    {
-      "t": 31.2,
-      "title": "Follow the Ossuary path",
-      "guide": "skills",
-      "detail": "play/path28",
-      "kit": "0.9.0.0.1.1"
-    },
-    {
-      "t": 32.8,
-      "title": "Invest in the mastery tree",
-      "guide": "skills",
-      "detail": "play/echo139",
-      "kit": "0.9.0.0.1.1"
-    },
-    {
-      "t": 34.0,
-      "title": "See Bone sanctuary before committing",
-      "guide": "skills",
-      "detail": "play/path28",
-      "kit": "0.9.0.0.1.1"
-    },
-    {
-      "t": 34.8,
-      "title": "Find Sanctum Bell",
-      "guide": "skills",
-      "detail": "play/echo142",
-      "kit": "0.9.0.0.1.1"
-    },
-    {
-      "t": 35.6,
-      "title": "Compare Bone Shiver and the base cast",
-      "guide": "skills",
-      "detail": "play/echo139",
-      "kit": "0.9.0.0.1.1"
-    },
-    {
-      "t": 36.8,
-      "title": "Play the Sanctum Bell preview",
-      "guide": "skills",
-      "detail": "play/echo142",
-      "kit": "0.9.0.0.1.1"
-    },
-    {
-      "t": 38.4,
-      "title": "Vega raises allies as a Necromancer",
-      "guide": "skills",
-      "detail": "play/power09",
-      "kit": "0.9.0.0.1.1",
-      "terms": "Wake the fallen Necromancer signature LT + Y / 3 Kestrel AR Rifles Gasket Papyrus Lock Verdant Terraces"
-    },
-    {
-      "t": 40.8,
-      "title": "The Ossuary path in combat",
-      "guide": "skills",
-      "detail": "action",
-      "kit": "0.9.0.0.1.1",
-      "terms": "Bone sanctuary Protect the ground Y + X / 5 Necromancer Vega Kestrel AR Rifles Gasket Papyrus Lock Verdant Terraces"
-    },
-    {
-      "t": 43.2,
-      "title": "Myra opens Firebreak",
-      "guide": "skills",
-      "kit": "47.20.760.0.8.0",
-      "terms": "Pyromancer Cinder Mill Tuyere Mica Obsidian Works Thermal Rift"
-    },
-    {
-      "t": 44.8,
-      "title": "Open a furnace on the front line",
-      "guide": "skills",
-      "detail": "action",
-      "kit": "47.20.760.0.8.0",
-      "terms": "Flash furnace Pyromancer path Y + LB / 4 Pyromancer Myra Cinder Mill Tuyere Mica Obsidian Works Thermal Rift"
-    },
-    {
-      "t": 46.8,
-      "title": "Stun enemies in the center",
-      "guide": "skills",
-      "detail": "action",
-      "kit": "42.21.952.0.5.1",
-      "terms": "Glacier hammer Cryomancer path Y + X / 5 Cryomancer Neve Paddle Rime The Arctic Locks Blueglass Dam"
-    },
-    {
-      "t": 48.8,
-      "title": "Sweep a line with the Railweaver",
-      "guide": "skills",
-      "detail": "action",
-      "kit": "44.44.1072.0.9.1",
-      "terms": "Magnetic lance Railweaver path Y + X / 5 Suko Khepri Lux Mosaic Spring Limestone Baths"
-    },
-    {
-      "t": 50.8,
-      "title": "Wren cuts a path through the pack",
-      "guide": "skills",
-      "kit": "41.58.736.0.0.2",
-      "terms": "Swordmaster Fire Leaf Croton Faro The Crown Match Skyhook League"
-    },
-    {
-      "t": 52.4,
-      "title": "Cut through a moving crowd",
-      "guide": "skills",
-      "detail": "action",
-      "kit": "41.58.736.0.0.2",
-      "terms": "Claymore sweep Swordmaster path Y + RB / 6 Swordmaster Wren Fire Leaf Croton Faro The Crown Match Skyhook League"
-    },
-    {
-      "t": 54.4,
-      "title": "Neve calls the hive",
-      "guide": "skills",
-      "detail": "play/power76",
-      "kit": "42.76.856.0.3.0",
-      "terms": "Hive signal Swarmwright signature LT + Y / 3 Swarmwright Skate Cirrus Hanging Lights Night Orchard"
-    },
-    {
-      "t": 56.8,
-      "title": "Set a gun where you aim",
-      "guide": "skills",
-      "detail": "action",
-      "kit": "42.76.856.0.3.0",
-      "terms": "Honeycomb hive Swarmwright path Y + LB / 4 Swarmwright Neve Skate Cirrus Hanging Lights Night Orchard"
-    },
-    {
-      "t": 59.2,
-      "title": "Ione takes another path",
-      "guide": "skills",
-      "detail": "action",
-      "kit": "24.76.784.0.2.2",
-      "terms": "Wasp cyclone Swarmwright path Y + RB / 6 Swarmwright Striker Nori Lotus Lanterns Rain Bazaar"
-    },
-    {
-      "t": 61.6,
-      "title": "Seya sends out a spiral of water",
-      "guide": "skills",
-      "detail": "action",
-      "kit": "27.24.856.0.7.2",
-      "terms": "Spindrift cage Hydromancer path Y + RB / 6 Hydromancer Skate Fin Turquoise Spa Azure Baths"
-    },
-    {
-      "t": 64.0,
-      "title": "Cross Greenhouse Spiral",
-      "guide": "atlas",
-      "detail": "197",
-      "terms": "Pair two|spells Cast with either shoulder button. The spellbook Glass Palms"
-    },
-    {
-      "t": 67.2,
-      "title": "Start with Chain Lightning",
-      "guide": "spells",
-      "detail": "0",
-      "kit": "27.24.592.0.2.0",
-      "terms": "Seya   /   Slot 1 LT + LB / 1 Hydromancer Seya Silver Swell Dulcet Nori Horizon Laboratory Lodestone Range"
-    },
-    {
-      "t": 68.8,
-      "title": "Follow with a Fireball",
-      "guide": "spells",
-      "detail": "1",
-      "kit": "27.24.592.0.2.0",
-      "terms": "Seya   /   Slot 2 LT + RB / 2 Hydromancer Seya Silver Swell Dulcet Nori Horizon Laboratory Lodestone Range"
-    },
-    {
-      "t": 70.4,
-      "title": "Tangle the front line",
-      "guide": "spells",
-      "detail": "6",
-      "kit": "25.9.928.0.9.2",
-      "terms": "Thornwake Hexa   /   Slot 1 LT + LB / 1 Necromancer Hexa Corsair Lux Teahouse Keys Rain Bazaar"
-    },
-    {
-      "t": 72.0,
-      "title": "Turn sunlight into a weapon",
-      "guide": "spells",
-      "detail": "7",
-      "kit": "25.9.928.0.9.2",
-      "terms": "Sun Lens Hexa   /   Slot 2 LT + RB / 2 Necromancer Hexa Corsair Lux Teahouse Keys Rain Bazaar"
-    },
-    {
-      "t": 73.6,
-      "title": "Make space with Undertide",
-      "guide": "spells",
-      "detail": "4",
-      "kit": "47.3.904.0.8.0",
-      "terms": "Paladin Myra Whalefall Mica Lantern Pens Scriptorium Deep"
-    },
-    {
-      "t": 75.2,
-      "title": "Send a Moon Gate through the crowd",
-      "guide": "spells",
-      "detail": "5",
-      "kit": "47.3.904.0.8.0",
-      "terms": "Paladin Myra Whalefall Mica Lantern Pens Scriptorium Deep"
-    },
-    {
-      "t": 76.8,
-      "title": "Lock down a lane with Ice Storm",
-      "guide": "spells",
-      "detail": "2",
-      "kit": "29.93.616.0.1.1",
-      "terms": "Automaton Tycho Dancer Timbrel Gasket Arcglass Jade Night"
-    },
-    {
-      "t": 78.4,
-      "title": "Ziva levels up against the swarm",
-      "guide": "operators",
-      "kit": "22.19.688.0.2.0",
-      "terms": "Level 30 to 31 Ziva   /   Stormcaller Operator Stormcaller Rain Cup Sundew Nori Clover Exchange Verdant Terraces"
-    },
-    {
-      "t": 80.4,
-      "title": "Tala reaches Cryomancer rank six",
-      "guide": "skills",
-      "kit": "32.21.736.0.5.1",
-      "terms": "Rank 5 to 6 Tala   /   Cryomancer Class Fire Leaf Croton Rime Slipstream Floodwater"
-    },
-    {
-      "t": 82.4,
-      "title": "Suko gains another level",
-      "guide": "operators",
-      "kit": "44.31.760.0.6.0",
-      "terms": "Level 55 to 56 Suko   /   Furnacer Operator Furnacer Cinder Mill Tuyere Brim Lotus Cascade Glassfen"
-    },
-    {
-      "t": 84.4,
-      "title": "Phoenix stride through the last wave",
-      "guide": "skills",
-      "kit": "39.80.664.0.4.2",
-      "terms": "Firetail Reko Pear Valley Sorrel Tock Glassworks Lava Fields"
-    },
-    {
-      "t": 86.4,
-      "title": "Plan a class and a first path",
-      "guide": "builds",
-      "terms": "Magnetic Crest Lodestone Range"
-    }
-  ],
-  "gear": [
-    {
-      "t": 0.0,
-      "title": "Myra turns in a suit of Ashcoil",
-      "guide": "armor",
-      "kit": "47.47.1119.8.9.1",
-      "terms": "Built for|the breach Pick an operator. Build a loadout. 03   /   Gear"
-    },
-    {
-      "t": 3.0,
-      "title": "Inspect Vega in the operator bay",
-      "guide": "operators",
-      "kit": "0.0.0.0.1.0"
-    },
-    {
-      "t": 4.133333,
-      "title": "Rotate Ziva at the launch screen",
-      "guide": "operators",
-      "kit": "22.0.0.0.1.0"
-    },
-    {
-      "t": 5.25,
-      "title": "Select Neve",
-      "guide": "operators",
-      "kit": "42.0.0.0.1.0"
-    },
-    {
-      "t": 6.0,
-      "title": "Neve in Rimeshell",
-      "guide": "armor",
-      "kit": "42.21.688.9.5.1",
-      "terms": "Dash to prime a freezing hit"
-    },
-    {
-      "t": 8.25,
-      "title": "Try on a helmet and turn the model",
-      "guide": "armor",
-      "kit": "0.0.0.0.0.0"
-    },
-    {
-      "t": 10.133333,
-      "title": "Preview Heartroot before buying",
-      "guide": "armor",
-      "kit": "0.0.0.1.0.0"
-    },
-    {
-      "t": 11.633333,
-      "title": "Train Guard, Arcana and Arsenal",
-      "guide": "armor",
-      "kit": "0.0.0.0.0.0"
-    },
-    {
-      "t": 13.5,
-      "title": "Moonglass helmet",
-      "guide": "armor",
-      "kit": "44.19.952.15.5.1"
-    },
-    {
-      "t": 15.0,
-      "title": "Thornjaw cuirass",
-      "guide": "armor",
-      "kit": "24.75.664.14.2.1"
-    },
-    {
-      "t": 16.5,
-      "title": "Sparkline gauntlets",
-      "guide": "armor",
-      "kit": "22.66.736.10.3.0"
-    },
-    {
-      "t": 18.0,
-      "title": "Hoarfrost in the fitting lens",
-      "guide": "armor",
-      "kit": "42.21.688.9.5.1",
-      "terms": "Choose a ring for each finger Rimeshell"
-    },
-    {
-      "t": 19.866667,
-      "title": "Inspect a cloak in the Armor Shop",
-      "guide": "armor",
-      "kit": "27.24.904.11.7.0"
-    },
-    {
-      "t": 21.75,
-      "title": "Seya turns to show the full cloak",
-      "guide": "armor",
-      "kit": "27.24.904.11.7.0",
-      "terms": "Seabound A kill primes a soaking hit"
-    },
-    {
-      "t": 24.0,
-      "title": "Pear Valley on the turntable",
-      "guide": "gear",
-      "kit": "24.75.664.0.2.1",
-      "terms": "Gunsmith Test a build in the range 15 sockets   /   120 parts Nestwarden Ione Sorrel Nori"
-    },
-    {
-      "t": 26.633333,
-      "title": "Add a scope to a Kestrel AR",
-      "guide": "gear",
-      "kit": "0.0.0.0.0.0"
-    },
-    {
-      "t": 27.75,
-      "title": "Check magazine size against reload time",
-      "guide": "gear",
-      "kit": "0.0.0.0.0.0"
-    },
-    {
-      "t": 28.866667,
-      "title": "Fit a suppressor, tint and reticle",
-      "guide": "gear",
-      "kit": "0.0.0.0.0.0"
-    },
-    {
-      "t": 30.75,
-      "title": "Save a design before installing",
-      "guide": "gear",
-      "kit": "0.0.0.0.0.0"
-    },
-    {
-      "t": 31.5,
-      "title": "Apply the new configuration",
-      "guide": "gear",
-      "kit": "0.0.0.0.0.0"
-    },
-    {
-      "t": 32.25,
-      "title": "Shoulder the rifle and fire at a target",
-      "guide": "workshop"
-    },
-    {
-      "t": 33.75,
-      "title": "Look through the new scope",
-      "guide": "workshop"
-    },
-    {
-      "t": 35.25,
-      "title": "Compare buffer, sensor and throw lever",
-      "guide": "gear",
-      "kit": "0.0.0.0.0.0"
-    },
-    {
-      "t": 37.133333,
-      "title": "Inspect receiver hardware in close-up",
-      "guide": "gear",
-      "kit": "0.0.0.0.0.0"
-    },
-    {
-      "t": 38.25,
-      "title": "Preview a rescue stripe skin",
-      "guide": "gear",
-      "kit": "0.0.0.0.0.0"
-    },
-    {
-      "t": 39.75,
-      "title": "Switch to Alpine digital",
-      "guide": "gear",
-      "kit": "0.0.0.0.0.0"
-    },
-    {
-      "t": 41.25,
-      "title": "Chain three hits with Pear Valley",
-      "guide": "weapons",
-      "kit": "24.75.664.0.2.1",
-      "terms": "Nestwarden Ione Sorrel Nori Halo Halo Stadium"
-    },
-    {
-      "t": 42.0,
-      "title": "Meet Fire Leaf of the Croton family",
-      "guide": "weapons",
-      "kit": "22.66.736.0.3.0",
-      "terms": "Backpedal to chain a shot Bladesinger Ziva Cirrus"
-    },
-    {
-      "t": 43.866667,
-      "title": "Ziva fires on the move",
-      "guide": "gear",
-      "kit": "22.66.736.0.3.0",
-      "terms": "Bladesinger Fire Leaf Croton Cirrus Cobbler Lane Rain Bazaar"
-    },
-    {
-      "t": 45.75,
-      "title": "A closer look at Skate",
-      "guide": "weapons",
-      "kit": "31.54.856.0.8.2",
-      "terms": "Strafe to freeze a target Automatic Railgunner Brax Mica"
-    },
-    {
-      "t": 47.633333,
-      "title": "Brax strafes into a freezing shot",
-      "guide": "gear",
-      "kit": "31.54.856.0.8.2",
-      "terms": "Railgunner Skate Mica Bone Coral Midnight Shoal"
-    },
-    {
-      "t": 49.5,
-      "title": "Khepri turns under the lights",
-      "guide": "weapons",
-      "kit": "46.93.1072.0.6.1",
-      "terms": "Stand still for pinpoint fire Precision Automaton Voss Brim"
-    },
-    {
-      "t": 51.366667,
-      "title": "Voss stops to line up a shot",
-      "guide": "gear",
-      "kit": "46.93.1072.0.6.1",
-      "terms": "Automaton Khepri Brim Petal Press Copper Bloom"
-    },
-    {
-      "t": 53.25,
-      "title": "The Tuyere family and Cinder Mill",
-      "guide": "weapons",
-      "kit": "33.29.760.0.0.0",
-      "terms": "Tap in rhythm to burn a target Thunderer Orin Faro"
-    },
-    {
-      "t": 55.133333,
-      "title": "Orin lights up the barracks",
-      "guide": "gear",
-      "kit": "33.29.760.0.0.0",
-      "terms": "Thunderer Cinder Mill Tuyere Faro Prism Barracks Solar Cloisters"
-    },
-    {
-      "t": 57.0,
-      "title": "Striker on the bench",
-      "guide": "weapons",
-      "kit": "41.82.784.0.0.2",
-      "terms": "A blast on round five Automatic Sunweaver Wren Faro"
-    },
-    {
-      "t": 58.5,
-      "title": "Wren keeps the trigger down",
-      "guide": "gear",
-      "kit": "41.82.784.0.0.2",
-      "terms": "Sunweaver Striker Faro The Crown Match Skyhook League"
-    },
-    {
-      "t": 60.0,
-      "title": "Highest Star from the Celestine family",
-      "guide": "weapons",
-      "kit": "47.47.1119.0.9.1",
-      "terms": "The last two rounds pierce Astronomer Myra Lux"
-    },
-    {
-      "t": 61.866667,
-      "title": "Myra sights through the long scope",
-      "guide": "gear",
-      "kit": "47.47.1119.0.9.1",
-      "terms": "Astronomer Highest Star Celestine Lux Clearvault Open Skyhook League"
-    },
-    {
-      "t": 63.75,
-      "title": "Down to the last two rounds",
-      "guide": "weapons",
-      "kit": "47.47.1119.0.9.1",
-      "terms": "Astronomer Myra Highest Star Celestine Lux Pavilion of Rain Mother-of-Pearl Gardens"
-    },
-    {
-      "t": 65.25,
-      "title": "A look at Whalefall",
-      "guide": "weapons",
-      "kit": "27.24.904.0.7.0",
-      "terms": "Nine explosive rounds at the end Automatic Hydromancer Seya Fin"
-    },
-    {
-      "t": 67.5,
-      "title": "Whalefall blast rounds hit the Anvil",
-      "guide": "gear",
-      "kit": "27.24.904.0.7.0",
-      "terms": "Hydromancer Seya Fin Hollow Dynamo"
-    },
-    {
-      "t": 69.0,
-      "title": "Paddle in close quarters",
-      "guide": "weapons",
-      "kit": "44.19.952.0.5.1",
-      "terms": "Aim, hit, then fire from the hip Close quarters Stormcaller Suko Rime"
-    },
-    {
-      "t": 70.866667,
-      "title": "Suko freezes a target with Paddle",
-      "guide": "gear",
-      "kit": "44.19.952.0.5.1",
-      "terms": "Stormcaller Rime Steam Cathedral Thermal Rift"
-    },
-    {
-      "t": 72.75,
-      "title": "Ananke with a blue finish",
-      "guide": "weapons",
-      "kit": "34.95.1096.0.1.0",
-      "terms": "Shipwright Vexa Gasket"
-    },
-    {
-      "t": 73.866667,
-      "title": "Vexa lets off the trigger to finish",
-      "guide": "weapons",
-      "kit": "34.95.1096.0.1.0",
-      "terms": "Shipwright Ananke Gasket Teahouse Keys Rain Bazaar"
-    },
-    {
-      "t": 75.75,
-      "title": "Estrella in violet",
-      "guide": "weapons",
-      "kit": "40.3.1000.0.2.2",
-      "terms": "Paladin Opia Nori"
-    },
-    {
-      "t": 76.866667,
-      "title": "Opia rests the trigger for a piercing shot",
-      "guide": "weapons",
-      "kit": "40.3.1000.0.2.2",
-      "terms": "Paladin Estrella Nori Lantern Court Copper Delta"
-    },
-    {
-      "t": 78.366667,
-      "title": "Dancer from the Timbrel family",
-      "guide": "weapons",
-      "kit": "25.9.616.0.4.2",
-      "terms": "Reclaim on the last three rounds Necromancer Hexa Tock"
-    },
-    {
-      "t": 80.25,
-      "title": "Hexa hits the last rounds",
-      "guide": "gear",
-      "kit": "25.9.616.0.4.2",
-      "terms": "Necromancer Dancer Timbrel Tock Blackiron Pour Rift Kilns"
-    },
-    {
-      "t": 82.133333,
-      "title": "Jada advances Obelisk to mark ten",
-      "guide": "weapons",
-      "kit": "45.95.1024.0.9.2",
-      "terms": "Mark 9 to 10 Jada   /   Obelisk Weapon Shipwright Lux Drum Street Rain Bazaar"
-    },
-    {
-      "t": 84.366667,
-      "title": "Opia finishes in Starweave",
-      "guide": "armor",
-      "kit": "40.3.1000.2.2.2",
-      "terms": "Cast a spell to restore mana"
-    },
-    {
-      "t": 87.0,
-      "title": "Set up a loadout for the next run",
-      "guide": "builds",
-      "terms": "Firewheel Court Copper Bloom"
-    }
-  ]
+ "gameplay": [
+  {
+   "t": 0,
+   "title": "Lacuna Bell closes its jaws",
+   "guide": "wardens",
+   "detail": "37/0",
+   "kit": "49.96.1138.4.0.0",
+   "terms": "First contact The Reed Shuttle Spindle Delta Hawser Bell return BECK"
+  },
+  {
+   "t": 0.75,
+   "title": "Lumi casts Sun Lens",
+   "guide": "spells",
+   "detail": "7",
+   "kit": "57.96.1392.8.0.0",
+   "terms": "First contact Ochre Spindle Delta Whiteout Moon pool LUMI"
+  },
+  {
+   "t": 1.5,
+   "title": "Rimewing opens fire",
+   "guide": "weapons",
+   "kit": "56.96.1264.7.0.0",
+   "terms": "First contact Weaver Landing Spindle Delta Rimewing Pin rain IVAR"
+  },
+  {
+   "t": 3,
+   "title": "The Last Sail",
+   "guide": "atlas",
+   "detail": "441",
+   "kit": "48.96.1120.8.0.0",
+   "terms": "First contact The Last Sail Sailmaker Strand Gantline Dawn fan ARIS"
+  },
+  {
+   "t": 6,
+   "title": "Keelhaul turns its armor",
+   "guide": "wardens",
+   "detail": "26/0",
+   "terms": "First contact CAMPAIGN / KEELHAUL Strafe left and shoot to expose the armor. LS + RT"
+  },
+  {
+   "t": 9,
+   "title": "Strafe into an opening",
+   "guide": "farshore",
+   "detail": "clip/warden",
+   "terms": "First contact"
+  },
+  {
+   "t": 10.5,
+   "title": "Solar Cloisters",
+   "guide": "farshore",
+   "detail": "clip/gates",
+   "terms": "First contact SWARM / SOLAR CLOISTERS Watch both entrances. LT + RT"
+  },
+  {
+   "t": 13.5,
+   "title": "Hold both entrances",
+   "guide": "radar",
+   "detail": "0",
+   "terms": "First contact"
+  },
+  {
+   "t": 15,
+   "title": "Pick up a bounty",
+   "guide": "expedition",
+   "terms": "First contact PVE EXPEDITION Hunt the bounty. Clear district for seal."
+  },
+  {
+   "t": 18,
+   "title": "Secure the district seal",
+   "guide": "farshore",
+   "detail": "clip/expedition",
+   "terms": "First contact"
+  },
+  {
+   "t": 19.5,
+   "title": "Pendrake starts the clock",
+   "guide": "wardens",
+   "detail": "38/0",
+   "kit": "50.96.1174.9.0.0",
+   "terms": "Read the warning Longbill Docks Pelican Reaches Splice Wellspring CETO"
+  },
+  {
+   "t": 21,
+   "title": "Backrush pulls the tide",
+   "guide": "wardens",
+   "detail": "39/0",
+   "kit": "51.96.1216.2.0.0",
+   "terms": "Read the warning Tern Reserve Kelp Ice Shackle Scissor rail DIAN"
+  },
+  {
+   "t": 24,
+   "title": "Gilt Rook lights the floor",
+   "guide": "wardens",
+   "detail": "40/0",
+   "kit": "52.96.1224.7.0.0",
+   "terms": "Read the warning Nine Fathoms Sailmaker Strand Deadeye Bathysphere ENZO"
+  },
+  {
+   "t": 25.5,
+   "title": "Moth Clock sweeps the lane",
+   "guide": "wardens",
+   "detail": "44/0",
+   "kit": "54.96.1272.5.0.0",
+   "terms": "Read the warning Rippling Silk Spindle Delta Floe Breakwater GORO"
+  },
+  {
+   "t": 27,
+   "title": "Cinderspire sends a spiral",
+   "guide": "wardens",
+   "detail": "41/0",
+   "kit": "53.96.1248.0.0.0",
+   "terms": "Read the warning WARDEN / SPIRAL Cinderspire Step off center mark before spiral hits. Electric Chamber Night Parliament Flemish Outriders FAYE"
+  },
+  {
+   "t": 30,
+   "title": "Lantern Coast",
+   "guide": "outlands",
+   "kit": "48.96.1120.5.0.0",
+   "terms": "From rail to OUTLANDS Lantern Coast The first of two maps. 50 districts on each. Blue Bunting Sailmaker Strand Gantline Dawn fan ARIS"
+  },
+  {
+   "t": 33,
+   "title": "Light the first lamp",
+   "guide": "farshore",
+   "detail": "clip/lantern",
+   "terms": "From rail to COMPASS DOCK / FIRST LAMP Hold the circle until flame catches."
+  },
+  {
+   "t": 36,
+   "title": "Hold Compass Dock",
+   "guide": "outlands",
+   "terms": "From rail to"
+  },
+  {
+   "t": 37.5,
+   "title": "Roll between cover",
+   "guide": "outlands",
+   "terms": "From rail to OUTLANDS / IN COVER Aim the stick at next and roll. LS + B"
+  },
+  {
+   "t": 40.5,
+   "title": "Delta Loom",
+   "guide": "atlas",
+   "detail": "359",
+   "kit": "48.96.1120.0.0.0",
+   "terms": "From rail to Delta Loom Spindle Gantline Dawn fan ARIS"
+  },
+  {
+   "t": 42,
+   "title": "A second wave at Marrow Kilns",
+   "guide": "outlands",
+   "detail": "cinder",
+   "kit": "59.119.0.0.0.2",
+   "terms": "From rail to CINDER SOUND / MARROW KILNS Catch the second wave on open flank."
+  },
+  {
+   "t": 45,
+   "title": "Last Compass winds up",
+   "guide": "wardens",
+   "detail": "50/0",
+   "kit": "56.96.1392.3.0.0",
+   "terms": "From rail to Glaze School Vermilion Whiteout Pin rain IVAR"
+  },
+  {
+   "t": 48,
+   "title": "Lead the rescue squad",
+   "guide": "lifeline",
+   "detail": "5",
+   "terms": "The depot detour LIFELINE / THREE AI SQUADMATES Stay with the tender and rescue crew."
+  },
+  {
+   "t": 51,
+   "title": "Catch up with the tender",
+   "guide": "farshore",
+   "detail": "clip/tender",
+   "terms": "The depot detour"
+  },
+  {
+   "t": 52.5,
+   "title": "Bring the crew home",
+   "guide": "lifeline",
+   "detail": "5",
+   "terms": "The depot detour"
+  },
+  {
+   "t": 54,
+   "title": "Pick the Aster Yard detour",
+   "guide": "lifeline",
+   "detail": "5",
+   "terms": "The depot detour ASTER YARD / RESUPPLY Take the longer route for supplies and extra cargo."
+  },
+  {
+   "t": 57,
+   "title": "Load more cargo",
+   "guide": "lifeline",
+   "detail": "5",
+   "terms": "The depot detour"
+  },
+  {
+   "t": 58.5,
+   "title": "Defend the ring",
+   "guide": "lifeline",
+   "detail": "5",
+   "terms": "The depot detour"
+  },
+  {
+   "t": 60,
+   "title": "Salt Diver surfaces",
+   "guide": "wardens",
+   "detail": "10/0",
+   "terms": "Salt Diver"
+  },
+  {
+   "t": 63,
+   "title": "Hold the line against Salt Diver",
+   "guide": "lifeline",
+   "detail": "5",
+   "terms": "Salt Diver"
+  },
+  {
+   "t": 66,
+   "title": "Gravemast fires a broadside",
+   "guide": "wardens",
+   "detail": "36/0",
+   "kit": "48.96.1120.11.0.0",
+   "terms": "Salt Diver WARDEN / BROADSIDE Gravemast Watch the lanes before volley. Canvas Reach Sailmaker Strand Gantline Dawn fan ARIS"
+  },
+  {
+   "t": 69,
+   "title": "Stay beside the tender",
+   "guide": "farshore",
+   "detail": "clip/tender",
+   "terms": "Salt Diver"
+  },
+  {
+   "t": 72,
+   "title": "Reach the final stage",
+   "guide": "lifeline",
+   "detail": "120",
+   "terms": "Hold the lift"
+  },
+  {
+   "t": 73.5,
+   "title": "Cut a shield link",
+   "guide": "lifeline",
+   "detail": "120",
+   "terms": "Hold the lift STAGE 120 / BRAMBLEHEART Mark a guard to cut shield link. LT + TAP VIEW"
+  },
+  {
+   "t": 76.5,
+   "title": "Windlift under fire",
+   "guide": "farshore",
+   "detail": "clip/lift",
+   "terms": "Hold the lift"
+  },
+  {
+   "t": 79.5,
+   "title": "Call for a field kit",
+   "guide": "lifeline",
+   "detail": "16",
+   "terms": "Hold the lift SQUAD RADIO Call a field kit. LT + HOLD VIEW"
+  },
+  {
+   "t": 81,
+   "title": "Squad radio and support",
+   "guide": "lifeline",
+   "detail": "16",
+   "terms": "Hold the lift"
+  },
+  {
+   "t": 84,
+   "title": "Restart the lift at Ochre Spindle",
+   "guide": "lifeline",
+   "detail": "16",
+   "terms": "Hold the lift LIFELINE / OCHRE SPINDLE Clear ring to restart lift."
+  },
+  {
+   "t": 87,
+   "title": "Luffing Row at sea level",
+   "guide": "atlas",
+   "detail": "351",
+   "kit": "48.96.1120.2.0.0",
+   "terms": "Hold the lift Luffing Row Sailmaker Strand Gantline Dawn fan ARIS"
+  }
+ ],
+ "skills": [
+  {
+   "t": 0,
+   "title": "Yara draws a vortex",
+   "guide": "operators",
+   "kit": "59.96.1344.11.0.0",
+   "terms": "Vortex Prawn Alley Pelican Reaches Vitrice YARA"
+  },
+  {
+   "t": 3.2,
+   "title": "The Jetty Fair",
+   "guide": "atlas",
+   "detail": "445",
+   "kit": "48.96.1120.1.0.0",
+   "terms": "Vortex The Jetty Fair Pelican Reaches Gantline Dawn fan ARIS"
+  },
+  {
+   "t": 6.4,
+   "title": "Select Yara in Outlands",
+   "guide": "operators",
+   "kit": "59.119.0.17.10.2",
+   "terms": "Vortex OUTLANDS / YARA Open Classes before deployment. START"
+  },
+  {
+   "t": 9.6,
+   "title": "Find Stormpilot in High Seas",
+   "guide": "skills",
+   "kit": "59.119.0.17.10.2",
+   "terms": "Vortex HIGH SEAS Choose Stormpilot. A"
+  },
+  {
+   "t": 11.2,
+   "title": "Train Cell Stride",
+   "guide": "skills",
+   "detail": "action",
+   "kit": "59.119.0.17.10.2",
+   "terms": "Vortex STORM CELL / RIGHT PATH Train Cell Stride. Apply the build. A THEN START"
+  },
+  {
+   "t": 14.4,
+   "title": "Apply the Storm Cell build",
+   "guide": "builds",
+   "kit": "59.119.0.17.10.2",
+   "terms": "Vortex"
+  },
+  {
+   "t": 16,
+   "title": "Two ranks at Compass Dock",
+   "guide": "runs",
+   "kit": "59.119.0.17.10.2",
+   "terms": "Vortex COMPASS DOCK / WAVE ONE Watch both ranks climb at the lower left."
+  },
+  {
+   "t": 19.2,
+   "title": "Gunner earns Steady Hand",
+   "guide": "skills",
+   "kit": "0.0.0.0.0.0",
+   "terms": "Spend a point SKILLS / GUNNER on Steady Hand. A"
+  },
+  {
+   "t": 22.4,
+   "title": "Train Tight Bore",
+   "guide": "weapons",
+   "kit": "0.0.0.0.0.0",
+   "terms": "Spend a point WEAPON ARTS / KESTREL AR Train Tight Bore on the rifle. A"
+  },
+  {
+   "t": 24.8,
+   "title": "Return to the rifle",
+   "guide": "gear",
+   "kit": "0.0.0.0.0.0",
+   "terms": "Spend a point"
+  },
+  {
+   "t": 25.6,
+   "title": "Preview Lee Shore",
+   "guide": "skills",
+   "detail": "action",
+   "kit": "0.96.0.16.2.0",
+   "terms": "Three taps CLASS LAB / HELMSMAN Look for the crossing strikes at end. LEE SHORE"
+  },
+  {
+   "t": 28.8,
+   "title": "Chain three taps at the range",
+   "guide": "drills",
+   "detail": "class",
+   "kit": "0.96.0.16.2.0",
+   "terms": "Three taps PRACTICE RANGE / LEE SHORE Hold Y. Tap LB at each prompt. Y + × 3"
+  },
+  {
+   "t": 32,
+   "title": "Select Stormpilot",
+   "guide": "skills",
+   "kit": "59.119.0.17.10.0",
+   "terms": "Three taps HIGH SEAS / 24 CLASSES Choose Stormpilot."
+  },
+  {
+   "t": 33.6,
+   "title": "Unlock the Storm Eye path",
+   "guide": "skills",
+   "detail": "action",
+   "kit": "59.119.0.17.10.0",
+   "terms": "Three taps STORM EYE / LEFT PATH Train the first skill and apply. A THEN START"
+  },
+  {
+   "t": 36,
+   "title": "Squall Shelter to Sky Hammer",
+   "guide": "farshore",
+   "detail": "clip/storm",
+   "kit": "59.119.0.17.10.0",
+   "terms": "Three taps SQUALL SHELTER / LIGHTNING SKY HAMMER Keep Y held through the finisher. + LB × 3"
+  },
+  {
+   "t": 38.4,
+   "title": "Repel the first wave",
+   "guide": "farshore",
+   "detail": "clip/lantern",
+   "kit": "59.119.0.17.10.2",
+   "terms": "Three taps"
+  },
+  {
+   "t": 41.6,
+   "title": "Pick a crossing",
+   "guide": "outlands",
+   "terms": "Three taps"
+  },
+  {
+   "t": 43.2,
+   "title": "Equip Arc Lamp in Dockcraft",
+   "guide": "outlands",
+   "terms": "Across the sound DOCKCRAFT / ARC LAMP Open Dockcraft on map. Equip a path. VIEW RB A"
+  },
+  {
+   "t": 46.4,
+   "title": "Travel to Cinder Sound",
+   "guide": "outlands",
+   "detail": "cinder",
+   "terms": "Across the sound"
+  },
+  {
+   "t": 48,
+   "title": "Dian pairs water and lightning",
+   "guide": "spells",
+   "detail": "4",
+   "kit": "51.96.1120.10.0.0",
+   "terms": "Two spells SPELLS / DIAN Undertide, then Chain Lightning. LT + LB RB Winding Yard Spindle Delta Gantline Scissor rail"
+  },
+  {
+   "t": 52,
+   "title": "Faye follows thorns with fire",
+   "guide": "spells",
+   "detail": "6",
+   "kit": "53.96.1165.3.0.0",
+   "terms": "Two spells SPELLS / FAYE Thornwake, then Fireball. LT + LB RB Threadwater Sailmaker Strand Bowline Outriders"
+  },
+  {
+   "t": 56,
+   "title": "Summon a Spirit Wolf",
+   "guide": "spells",
+   "detail": "3",
+   "terms": "Two spells SUMMON Spirit wolf"
+  },
+  {
+   "t": 58.4,
+   "title": "Train Nacre",
+   "guide": "pets",
+   "kit": "0.0.0.0.10.0",
+   "terms": "Two spells COMPANION / NACRE Train your partner alongside operator."
+  },
+  {
+   "t": 60.8,
+   "title": "Rook previews Aegis Net",
+   "guide": "operators",
+   "kit": "6.1.0.0.0.0",
+   "terms": "Two spells HANGAR / ROOK Preview a different operator power. LT"
+  },
+  {
+   "t": 64,
+   "title": "Aris takes the field",
+   "guide": "operators",
+   "kit": "48.96.1120.16.0.0",
+   "terms": "Two spells"
+  },
+  {
+   "t": 67.2,
+   "title": "Lumi aims Sun Lens",
+   "guide": "spells",
+   "detail": "7",
+   "kit": "57.96.1392.8.0.0",
+   "terms": "Two spells SPELLS / LUMI Sun Lens Ochre Spindle Delta Whiteout Moon pool"
+  },
+  {
+   "t": 70.4,
+   "title": "Reach rank four at Marrow Kilns",
+   "guide": "outlands",
+   "detail": "cinder",
+   "kit": "59.119.0.17.10.2",
+   "terms": "The last wave MARROW KILNS / RANK FOUR Bring the class back into field."
+  },
+  {
+   "t": 73.6,
+   "title": "Survive the last wave",
+   "guide": "runs",
+   "kit": "59.119.0.17.10.2",
+   "terms": "The last wave"
+  },
+  {
+   "t": 76.8,
+   "title": "Faro interrupts an attack",
+   "guide": "pets",
+   "kit": "59.119.0.17.0.2",
+   "terms": "The last wave FARO / AEGIS CHARGE Interrupt an attack and brace your shield."
+  },
+  {
+   "t": 80,
+   "title": "Yara finishes the fight",
+   "guide": "outlands",
+   "detail": "cinder",
+   "kit": "59.119.0.17.0.2",
+   "terms": "The last wave"
+  },
+  {
+   "t": 83.2,
+   "title": "Vortex from the operator view",
+   "guide": "farshore",
+   "detail": "clip/pilot59",
+   "kit": "59.119.0.17.0.2",
+   "terms": "The last wave YARA / D-PAD DOWN Vortex Pull enemies into a spiral."
+  },
+  {
+   "t": 86.4,
+   "title": "The River Warp",
+   "guide": "atlas",
+   "detail": "449",
+   "kit": "48.96.1120.6.0.0",
+   "terms": "The last wave River Warp Spindle Delta Gantline Dawn fan ARIS"
+  }
+ ],
+ "gear": [
+  {
+   "t": 0,
+   "title": "Driftglass in the field",
+   "guide": "weapons",
+   "kit": "59.96.1368.5.0.0",
+   "terms": "The operator Trawler Green Pelican Reaches Driftglass Vortex YARA"
+  },
+  {
+   "t": 1.334,
+   "title": "Yara at Trawler Green",
+   "guide": "atlas",
+   "detail": "415",
+   "kit": "59.96.1368.5.0.0",
+   "terms": "The operator Trawler Green Pelican Reaches Driftglass Vortex YARA"
+  },
+  {
+   "t": 2.667,
+   "title": "Catch of Dawn",
+   "guide": "atlas",
+   "detail": "405",
+   "kit": "48.96.1120.10.0.0",
+   "terms": "The operator Catch of Dawn Pelican Reaches Gantline fan ARIS"
+  },
+  {
+   "t": 5.334,
+   "title": "Explore the hangar",
+   "guide": "farshore",
+   "detail": "clip/hangar",
+   "terms": "The operator HANGAR Choose one of 60 operators. D-PAD"
+  },
+  {
+   "t": 8,
+   "title": "Compare operators",
+   "guide": "operators",
+   "kit": "48.96.1120.16.0.0",
+   "terms": "The operator"
+  },
+  {
+   "t": 10.667,
+   "title": "Find a signature power",
+   "guide": "operators",
+   "kit": "59.119.1368.17.10.2",
+   "terms": "The operator"
+  },
+  {
+   "t": 13.334,
+   "title": "Build a loadout",
+   "guide": "builds",
+   "kit": "59.119.1368.17.10.2",
+   "terms": "The operator"
+  },
+  {
+   "t": 16,
+   "title": "Pair Yara with Stormpilot",
+   "guide": "skills",
+   "kit": "59.119.1368.17.10.2",
+   "terms": "The operator"
+  },
+  {
+   "t": 18.667,
+   "title": "Try an open sight on the Kestrel",
+   "guide": "gear",
+   "kit": "0.0.0.0.0.0",
+   "terms": "Through the sight GUNSMITH / KESTREL AR Try open iron sight. Switch back to glass."
+  },
+  {
+   "t": 21.334,
+   "title": "Compare rifle attachments",
+   "guide": "gear",
+   "kit": "0.0.0.0.0.0",
+   "terms": "Through the sight"
+  },
+  {
+   "t": 23,
+   "title": "Inspect the fit",
+   "guide": "gear",
+   "kit": "0.0.0.0.0.0",
+   "terms": "Through the sight"
+  },
+  {
+   "t": 24.667,
+   "title": "Change the finish",
+   "guide": "gear",
+   "kit": "0.0.0.0.0.0",
+   "terms": "Through the sight FINISHES Preview a finish before you apply it. LT"
+  },
+  {
+   "t": 26.667,
+   "title": "From the bench to the workshop",
+   "guide": "workshop",
+   "terms": "Through the sight"
+  },
+  {
+   "t": 29.334,
+   "title": "Strafe to pierce with Marline",
+   "guide": "weapons",
+   "kit": "49.96.1147.4.0.0",
+   "terms": "On the trigger MARLINE / PIERCE Aim and strafe before shot. LT + LS Canvas Exchange Sailmaker Strand Marline Bell return BECK"
+  },
+  {
+   "t": 32,
+   "title": "Prime a Shackle freeze",
+   "guide": "weapons",
+   "kit": "55.96.1216.2.0.0",
+   "terms": "On the trigger SHACKLE / FREEZE Move diagonally to prime next volley. LS Herring Loop Pelican Reaches Shackle Wake drum HALI"
+  },
+  {
+   "t": 34.667,
+   "title": "Hawser at Gannet Net",
+   "guide": "weapons",
+   "kit": "52.96.1138.9.0.0",
+   "terms": "On the trigger Gannet Net Pelican Reaches Hawser Bathysphere ENZO"
+  },
+  {
+   "t": 36,
+   "title": "Halite in action",
+   "guide": "weapons",
+   "kit": "58.96.1376.0.0.0",
+   "terms": "On the trigger The Tacking Line Sailmaker Strand Halite Long convoy PAX"
+  },
+  {
+   "t": 37.334,
+   "title": "Follow up with Hawser",
+   "guide": "gear",
+   "kit": "52.96.1138.9.0.0",
+   "terms": "On the trigger Gannet Net Pelican Reaches Hawser Bathysphere ENZO"
+  },
+  {
+   "t": 40,
+   "title": "Open the locker",
+   "guide": "armor",
+   "terms": "On the trigger"
+  },
+  {
+   "t": 41.334,
+   "title": "Select an armor piece",
+   "guide": "armor",
+   "terms": "On the trigger"
+  },
+  {
+   "t": 42.667,
+   "title": "Turn the full suit",
+   "guide": "armor",
+   "terms": "Fit the armor ARMOR SHOP Turn whole suit to check fit. RIGHT STICK"
+  },
+  {
+   "t": 45.334,
+   "title": "Compare the set",
+   "guide": "armor",
+   "terms": "Fit the armor"
+  },
+  {
+   "t": 48,
+   "title": "Inspect a ring",
+   "guide": "armor",
+   "terms": "Fit the armor"
+  },
+  {
+   "t": 49.334,
+   "title": "Fit a chest plate",
+   "guide": "armor",
+   "terms": "Fit the armor"
+  },
+  {
+   "t": 50.667,
+   "title": "Inspect the mantle",
+   "guide": "armor",
+   "terms": "Fit the armor"
+  },
+  {
+   "t": 53.334,
+   "title": "Trigger a cape with a dash",
+   "guide": "armor",
+   "terms": "Fit the armor CAPE / OUTLANDS Hold dash to trigger your cape. HOLD B"
+  },
+  {
+   "t": 56,
+   "title": "Aris at Marrow Kilns",
+   "guide": "outlands",
+   "detail": "cinder",
+   "kit": "48.96.1120.16.0.0",
+   "terms": "Fit the armor"
+  },
+  {
+   "t": 58.667,
+   "title": "Choose a close-range weapon",
+   "guide": "melee",
+   "detail": "29/0/0/0",
+   "terms": "Up close"
+  },
+  {
+   "t": 60,
+   "title": "Inspect a pocket scythe",
+   "guide": "melee",
+   "detail": "29/0/0/0",
+   "terms": "Up close MELEE / POCKET SCYTHE Choose a technique and inspect the blade. LT + D-PAD LEFT"
+  },
+  {
+   "t": 62.667,
+   "title": "Pick a melee technique",
+   "guide": "melee",
+   "detail": "29/0/0/0",
+   "terms": "Up close"
+  },
+  {
+   "t": 65.334,
+   "title": "Tide harrow",
+   "guide": "melee",
+   "detail": "25/0/0/0",
+   "terms": "Up close"
+  },
+  {
+   "t": 66.667,
+   "title": "Tether orrery",
+   "guide": "melee",
+   "detail": "27/0/0/0",
+   "terms": "Up close"
+  },
+  {
+   "t": 68,
+   "title": "Pocket scythe in motion",
+   "guide": "melee",
+   "detail": "29/0/0/0",
+   "terms": "Up close MELEE / 360 WEAPONS Pocket scythe"
+  },
+  {
+   "t": 70.667,
+   "title": "Ceto releases Wellspring",
+   "guide": "operators",
+   "kit": "50.96.1208.1.0.0",
+   "terms": "The crew OPERATOR / WELLSPRING Ceto Bobbins Afloat Spindle Delta Bower Wellspring CETO"
+  },
+  {
+   "t": 74,
+   "title": "Goro raises Breakwater",
+   "guide": "operators",
+   "kit": "54.96.1304.6.0.0",
+   "terms": "The crew OPERATOR / BREAKWATER Goro Crayfish Pier Pelican Reaches Icefall Breakwater GORO"
+  },
+  {
+   "t": 76.667,
+   "title": "Aris casts Dawn Fan",
+   "guide": "operators",
+   "kit": "48.96.1156.8.0.0",
+   "terms": "The crew OPERATOR / DAWN FAN Aris Loose Sheet Sailmaker Strand Rigger Dawn fan ARIS"
+  },
+  {
+   "t": 80,
+   "title": "Dawn Fan from the operator view",
+   "guide": "farshore",
+   "detail": "clip/pilot48",
+   "kit": "48.96.1120.16.0.0",
+   "terms": "The crew"
+  },
+  {
+   "t": 82.667,
+   "title": "Aris holds the open flank",
+   "guide": "outlands",
+   "detail": "cinder",
+   "kit": "48.96.1120.16.0.0",
+   "terms": "The crew"
+  },
+  {
+   "t": 86.667,
+   "title": "Dyewater Locks",
+   "guide": "atlas",
+   "detail": "409",
+   "kit": "48.96.1120.3.0.0",
+   "terms": "The crew Dyewater Locks Spindle Delta Gantline Dawn fan ARIS"
+  }
+ ]
 };

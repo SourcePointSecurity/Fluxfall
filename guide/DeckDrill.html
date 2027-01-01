@@ -1,0 +1,1457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Deck drill · Fluxfall</title>
+<style>
+:root{--dark:#071218;--panel:#101f28;--line:#2d4450;--soft:#abc1ca;--sea:#69ead5;--paper:#eff9f9;--warm:#ffca79;--warn:#ff9991;--ice:#85cffe;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace;--gap:clamp(12px,1.35vw,22px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 23% 0,#17353f88,transparent 57%),var(--dark);font:15px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--paper)}
+body:before{position:absolute;z-index:-1;inset:0 0 auto;height:225px;background:repeating-linear-gradient(117deg,transparent 0 12px,#abffff06 12px 13px);content:""}
+main{max-width:1376px;margin:auto;padding:0 clamp(12px,3.25vw,48px)}
+header,.row,.mast,.actions,.sub,.state,footer,.progress,.instruments,.keyline{display:flex;align-items:center;gap:12px}
+header,.mast,.sub,.state,footer,.progress,.instruments{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--line)}
+h1,h2,h3,p,ol{margin:0}
+h1,h2{line-height:1.23;letter-spacing:-.035em}
+h1{font-size:clamp(32px,3.5vw,50px);font-weight:750}
+h2{font-size:clamp(24px,2.2vw,33px)}
+h3{font-size:17px}
+.mono,.brand,.id,.spot,.strap,.steps li:before,output,kbd,.bar-name,.navkey,.read,.tip,.paneltitle{font:600 13px/1.3 var(--mono);letter-spacing:.02em}
+.brand,.strap,.spot,.bar-name,.paneltitle{text-transform:uppercase;letter-spacing:.11em}
+.brand{display:flex;align-items:center;gap:10px;color:var(--sea);font-size:15px}
+.brand i{width:23px;height:24px;display:inline-block;transform:skew(-15deg);background:var(--sea);clip-path:polygon(0 0,100% 0,100% 23%,29% 23%,29% 39%,78% 39%,78% 60%,29% 60%,29% 100%,0 100%)}
+.brand span{color:var(--soft);letter-spacing:.05em;font-size:12px;padding:2px 0 2px 12px;border-left:1px solid #53737e}
+.mast{padding:14px 0 12px;gap:20px}
+.mast .actions{justify-content:flex-end}
+button,a,input,label,summary{touch-action:manipulation}
+button,a{color:inherit}
+a{text-underline-offset:4px}
+a:hover{color:var(--sea)}
+button{border:1px solid #48616f;background:#1b323e;border-radius:8px;font:650 14px/1.23 "Segoe UI",system-ui,sans-serif;padding:10px 14px;min-height:41px;cursor:pointer}
+button:hover{background:#2a4755;border-color:#89c8d3}
+.primary{background:var(--sea);border-color:var(--sea);color:#04201f}
+.primary:hover{background:#a7fff1}
+:focus-visible{outline:3px solid var(--warm)!important;outline-offset:3px;z-index:3}
+button:disabled{cursor:default;opacity:.52}
+button[aria-disabled=true]{cursor:default}
+#source{font-size:14px;color:var(--soft);max-width:340px;text-align:right;line-height:1.32}
+#source strong{display:block;color:var(--paper)}
+#inputAction{min-width:146px;white-space:nowrap}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:var(--gap)}
+nav a{text-decoration:none;background:#13232c;border:1px solid #2b424d;border-radius:7px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:650;color:#c4d4dc;position:relative;min-height:49px}
+.navkey{color:#90aab7}
+nav a[aria-current]{color:var(--sea);background:#173d3d;border-color:#539f99}
+nav a[aria-current] .navkey,nav a.done .navkey{color:var(--sea)}
+nav a:hover{border-color:var(--sea)}
+nav a.done .navkey:before{content:"✓ ";speak:none}
+.progress{color:var(--soft);font-size:14px}
+.progress b{color:var(--sea)}
+.progress span:first-child{border-right:1px solid #385361;padding-right:13px}
+.columns{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--gap);align-items:stretch}
+.panel{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);position:relative}
+#hardware{display:flex;flex-direction:column;background:linear-gradient(155deg,#18323d,#0d1b24 53%);padding:18px var(--gap) 16px;isolation:isolate}
+#hardware:before{content:"";position:absolute;inset:50px 0 90px;background-image:radial-gradient(#adc8d537 1px,transparent 1px);background-size:16px 16px;mask-image:linear-gradient(transparent,#000 24%,#000 72%,transparent);pointer-events:none;z-index:-1}
+.paneltitle{color:#c5d7de}
+#invertLabel,#wideLabel{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;cursor:pointer;min-height:26px}
+.settings{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+input[type=checkbox]{accent-color:var(--sea);width:18px;height:18px;margin:0}
+.sub{flex-wrap:wrap}
+kbd{border:1px solid #55707e;border-bottom-width:2px;color:var(--paper);border-radius:5px;background:#182a35;letter-spacing:0;padding:1px 5px;white-space:nowrap}
+.device{width:100%;max-width:625px;margin:auto;position:relative}
+.triggers,.sticks{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+.triggers{margin:12px 0 0}
+.pull{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;touch-action:none;background:#081720;color:var(--paper);border:1px solid #43616e;border-radius:9px;user-select:none}
+.pull b{font:700 15px/1 var(--mono)}
+.pull output{width:35px;text-align:right}
+.meter,.rail{display:block;position:relative;height:9px;border-radius:3px;overflow:hidden;flex:1;background:#35505e}
+.meter:after{content:"";position:absolute;inset:0 auto 0 var(--mark,24%);background:#fffd;width:1px}
+.meter i,.rail i{display:block;background:var(--sea);height:100%;width:0}
+#rtMeter{background:var(--warm)}
+#pad{position:relative;aspect-ratio:620/362;max-width:100%;margin:8px 0 5px;container-type:inline-size}
+#pad>svg{width:100%;height:100%;display:block}
+.control,.cap{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);touch-action:none;user-select:none;-webkit-user-select:none;min-height:0}
+.control{padding:0;background:linear-gradient(#274554,#132832);border:1px solid #547180;border-radius:50%;font:700 clamp(11px,3.2cqw,21px)/1 var(--mono);display:grid;place-items:center;box-shadow:0 3px 0 2px #050e16,0 0 0 5px #12212a;width:7.8%;aspect-ratio:1;cursor:pointer}
+.control.face{color:var(--face)}
+.control.bump{border-radius:20px 20px 8px 8px;width:19%;aspect-ratio:3.4;font-size:clamp(11px,2.55cqw,17px)}
+.control.small{width:8.2%;aspect-ratio:1.3;border-radius:47%;font-size:clamp(10px,2cqw,14px);box-shadow:0 2px 1px 2px #06101b}
+.control.dir{border-radius:5px;box-shadow:none;width:6%;font-size:clamp(12px,2.6cqw,17px);color:#d4eef4;background:#1c3442}
+.control.suggest,.pull.suggest{border-color:var(--warm);outline:2px dashed #ffca79ab;outline-offset:4px}
+.control.pressed,.pull.pressed,.control.face.pressed{background:#234e4f;color:white;border-color:var(--sea);outline:2px solid var(--sea);outline-offset:2px}
+.control.stick{width:19.6%;aspect-ratio:1;border:1px solid #395565;background:radial-gradient(circle,#152c35 0 67%,#0c1920 68%);box-shadow:0 0 0 2px #071419,0 0 0 6px #1c3340;cursor:grab}
+.control.stick:active{cursor:grabbing}
+.cap{--x:50%;--y:50%;pointer-events:none;width:62%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(ellipse at 50% 10%,#42606d 0,#263d49 59%,#1d3441 62%,#2b4654 68%);border:2px solid #638290;color:#e3f5f8;box-shadow:0 4px 6px 2px #030b11af}
+.pressed .cap{color:var(--sea);border-color:var(--sea)}
+#pad.large{display:grid;grid-template-columns:repeat(4,1fr);aspect-ratio:auto;gap:10px;margin:15px 0}
+#pad.large>svg{display:none}
+#pad.large button{position:relative;transform:none;top:auto;left:auto;border-radius:9px;width:auto;min-height:45px;aspect-ratio:auto;font-size:17px;box-shadow:0 2px 1px #030e16}
+#pad.large .bump,#pad.large .small,#pad.large .stick{grid-column:span 2}
+#pad.large .stick{width:102px;aspect-ratio:1;justify-self:center;border-radius:50%}
+#pad.large .suggest{outline-offset:2px}
+.sticks{gap:10px}
+.stickval{padding:9px 11px;flex-wrap:wrap;gap:5px 8px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:7px;background:#071820ac}
+.stickval output{color:var(--sea);font-size:13px;white-space:pre}
+.bar-name{font-size:12px;color:#c4d6de}
+.tip{color:var(--soft);font-size:12px;font-weight:500;line-height:1.48;letter-spacing:0}
+#helpLine{margin:13px auto 0;max-width:625px;width:100%;min-height:36px}
+#lesson{display:flex;flex-direction:column}
+.brief{padding:17px var(--gap) 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.strap{color:var(--sea);font-size:12px;margin-bottom:6px}
+#restart{padding:8px 11px;min-height:36px;font-size:14px;flex-shrink:0}
+.stage{position:relative;background:linear-gradient(128deg,#0a1a24,#122c39);isolation:isolate;border-block:1px solid var(--line)}
+#range{width:100%;display:block;aspect-ratio:540/195;touch-action:none}
+.stage[data-drill=aim] #range{cursor:crosshair}
+#cameraActor{transform-origin:0 0}
+.stage[data-drill=roll] :is(#sight,#plate){visibility:hidden}
+.stage:not([data-drill=roll]) #rollLane{display:none}
+#rollKit{container-type:inline-size;padding:5px var(--gap) 10px;background:#091820}
+#rollTimers{display:grid;grid-template-columns:1fr 1fr;gap:16px;font:600 clamp(11px,3.35cqw,14px)/1.4 var(--mono)}
+#rollTimers div{display:flex;align-items:center;justify-content:space-between;gap:2px;flex-wrap:wrap}
+#rollTimers .rail{flex-basis:100%;height:5px}
+#evadeClock{color:var(--ice)}
+#slipClock{color:var(--sea)}
+#rollButtons{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:11px}
+#rollKit button{padding:5px 2px;min-height:44px;font-size:clamp(12px,3.65cqw,14px)}
+#rollKit button[aria-pressed=true]{background:var(--warm);border-color:var(--warm);color:var(--dark)}
+#tuckBtn{color:var(--sea)}
+#evadeBtn{color:#ffb4ac}
+#rollChallenge{display:flex;align-items:center;justify-content:space-between;font-size:clamp(12px,3.7cqw,14px);gap:8px;color:#c5d7de;margin-top:8px}
+#rollChallenge button{min-width:104px}
+#rollTarget{font:700 17px var(--mono);text-anchor:middle;letter-spacing:1px}
+.stage[data-drill=roll] #range{touch-action:pan-y}
+@container (max-width:304px){
+ #rollTimers{gap:10px}
+ #rollButtons{gap:5px}
+}
+.stage .hud{position:absolute;top:10px;left:13px;font:600 12px/1 var(--mono);padding:5px 8px;color:#efffff;letter-spacing:.03em;background:#071722dc;border-left:2px solid var(--sea);border-radius:3px;pointer-events:none}
+#scope{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(155deg,#0c202b,#081722);container-type:inline-size}
+#wheel{width:87%;height:100%;position:relative;display:grid;place-items:center}
+#wheel svg{height:93%;position:absolute;width:100%}
+#choice{color:var(--warm);font-size:clamp(10px,2.2cqw,15px);display:block;text-align:center}
+#who{font-size:clamp(9px,1.93cqw,13px);text-align:center;display:block;color:var(--soft)}
+.order{font-size:clamp(10px,2.46cqw,16px);position:absolute;min-height:0;width:31.5%;padding:clamp(3px,1.05cqw,8px) 1px;white-space:nowrap;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border-radius:6px}
+.order b{font-weight:700;color:var(--sea);margin-right:4px}
+.order.chosen{background:var(--warm);border-color:var(--warm);color:#182128}
+.order.chosen b{color:#282411}
+#dial{z-index:1;pointer-events:none}
+#needle{transform-origin:center}
+.ruling{background:#091820;color:var(--soft);padding:10px var(--gap) 11px}
+.read{font-size:13px;display:flex;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;margin-bottom:7px}
+#action{color:var(--sea)}
+#elapsed{color:var(--warm)}
+.rail{height:5px;display:block}
+#meterLine{position:absolute;top:0;height:100%;width:3px;background:var(--warm)}
+.assignment{display:flex;flex-direction:column;flex:1;padding:13px var(--gap) 14px;gap:12px}
+.steps{list-style:none;padding:0;display:grid;gap:7px;counter-reset:step}
+.steps li{color:#aec4ce;position:relative;padding-left:30px;min-height:22px;counter-increment:step}
+.steps li:before{content:counter(step);color:var(--soft);position:absolute;left:0;top:0;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;border:1px solid #4a6471;font-size:12px}
+.steps li.current{color:#fcf9f1;font-weight:650}
+.steps li.current:before{color:#291800;background:var(--warm);border-color:var(--warm)}
+.steps li.checked:before{content:"✓";color:#07211f;background:var(--sea);border-color:var(--sea)}
+#note{color:var(--ice);font-size:14px;line-height:1.38;padding:9px 12px;background:#162f3c;border-left:3px solid var(--ice);border-radius:4px;min-height:54px;margin-top:auto}
+#note[data-tone=success]{color:#a5ffed;background:#133a36;border-color:var(--sea)}
+#note[data-tone=caution]{color:#ffdda6;background:#382e1c;border-color:var(--warm)}
+#lessonActions{display:flex;flex-wrap:wrap;gap:9px}
+#lessonActions:empty{display:none}
+#next{margin-left:auto}
+#pin[aria-pressed=true]{background:var(--warm);color:var(--dark)}
+.instructions{margin:var(--gap) 0;color:var(--soft);border:1px solid var(--line);border-radius:12px;background:#0c1c25}
+.instructions summary{color:var(--paper);cursor:pointer;font-weight:650;padding:13px var(--gap)}
+.instructions summary::marker{color:var(--sea)}
+.quicklist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);padding:6px var(--gap) 18px}
+.quicklist p{font-size:14px;line-height:1.55}
+.quicklist strong{display:block;color:var(--paper);margin-bottom:5px}
+.state{background:#132834;padding:11px var(--gap);color:#d8e9ee;font-size:14px;border-radius:9px;line-height:1.45;margin-top:var(--gap)}
+.state strong{color:var(--sea)}
+.state .keyline{flex-wrap:wrap;gap:8px}
+#keyTip{min-width:0}
+#keyTip strong+span{margin-right:13px}
+#keyTip strong{white-space:nowrap}
+footer{color:var(--soft);font-size:13px;flex-wrap:wrap;padding:0 0 24px}
+#paused{border:1px solid var(--warm);background:#34291c;border-radius:9px;padding:13px;margin:0 auto 14px;color:#ffdda6}
+#paused button{margin:6px 0 0}
+@media(min-width:846px) and (max-height:820px){
+ header{padding:9px 0}
+ .mast{padding:8px 0}
+ h1{font-size:36px}
+ nav{margin-bottom:11px}
+ nav a{padding:8px 12px;min-height:42px}
+ .brief{padding-block:10px}
+ #hardware{padding-block:12px}
+ .device{max-width:536px}
+ .assignment{gap:8px;padding-block:10px}
+ .state{margin-top:11px}
+ .ruling{padding-block:7px}
+ #helpLine{margin-top:9px}
+}
+@media(max-width:1050px){
+ .columns{grid-template-columns:1fr 1.04fr}
+ nav a{padding:10px;gap:7px}
+ .steps{font-size:14px}
+ .brief{padding-top:15px}
+ #source{max-width:285px}
+ .brand span{display:none}
+ .sticks output{font-size:12px}
+}
+@media(max-width:845px){
+ .mast{gap:10px}#source{max-width:224px;font-size:13px}
+ main{max-width:680px}
+ nav a{font-size:14px;flex-direction:column;justify-content:center;padding:7px 1px;gap:3px;line-height:1.18}
+ .navkey{font-size:11px}
+ nav{gap:4px}
+ .columns{display:flex;flex-direction:column;gap:11px}
+ #lesson{order:-1}
+ .brief{padding:12px}
+ .assignment{padding:10px 12px;gap:9px}
+ #hardware{padding:12px}
+ .steps{gap:5px}
+ #note{min-height:0}
+ .stage{display:flex;justify-content:center}
+ #range{max-height:205px}
+ #scope{max-width:560px;margin:auto}
+ .quicklist{grid-template-columns:1fr}
+ .progress{gap:9px}
+ .device{max-width:516px}
+ #helpLine{min-height:0}
+}
+@media(max-width:555px){
+ header{padding:10px 0}
+ header a{font-size:13px}
+ .brand{font-size:13px}
+ .brand i{width:18px;height:19px}
+ .progress span:first-child{border:0;padding:0}
+ .progress{font-size:12px}
+ .mast{flex-wrap:wrap;padding:12px 0 10px}
+ .mast .actions{width:100%;justify-content:space-between;gap:7px}
+ #inputAction{min-width:0;font-size:13px;padding:8px 10px}
+ #source{max-width:none;text-align:left;min-width:0}
+ #inputAction{flex-shrink:0}
+ .triggers{gap:10px}
+ .pull{padding:9px 7px;gap:7px}
+ .stickval{padding:6px}
+ .tip{font-size:12px}
+ .read{font-size:12px}
+ .stage .hud{font-size:10px;top:5px;left:8px;padding:4px 6px}
+ .stage[data-drill=radio] #range{min-height:165px}
+ #wheel{width:96%}
+ .order{min-height:32px;font-size:clamp(11px,3.2vw,14px)}
+ nav a{font-size:12px}
+ .strap{font-size:11px;margin-bottom:4px}
+ .steps li{font-size:13.5px}
+ .brief{padding:10px 12px}
+ .ruling{padding:7px 12px}
+ #note{font-size:13px}
+ .paneltitle{font-size:11px}
+ #pickHelp{display:none}
+ #lessonActions button{font-size:13px;padding:7px 10px;min-height:38px}
+}
+@media(max-width:379px){
+ .progress .countLabel,.navkey{font-size:10px}
+ .brand{gap:6px;font-size:12px}
+ .progress{gap:5px}
+ nav a{font-size:11.5px}
+ #pad .control{box-shadow:0 1px 0 1px #04111b}
+ #pad .control.suggest{outline-offset:1px;outline-width:1px}
+ .stickval output{font-size:11.5px}
+ .control.small{font-size:9px}
+ #invertLabel,#wideLabel{font-size:13px}
+}
+@media(forced-colors:active){.steps li:before,nav a[aria-current],.control.suggest{border:2px solid Highlight}.pressed{outline:2px solid Highlight}}
+@media print{body{background:white;color:black}nav,.actions,#restart,#lessonActions,#paused{display:none}.columns{display:block}.panel{break-inside:avoid;print-color-adjust:exact;color:white}.instructions{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><i aria-hidden="true"></i>Fluxfall <span>Field handbook</span></div>
+<div class="progress"><span><b id="count">0 / 6</b> <span class="countLabel">done</span></span><a id="back" href="Manual.html#controls">← Back to controls</a></div></header>
+<div class="mast"><h1>Deck drill</h1><div class="actions">
+<div id="source" role="status"><strong>Keyboard &amp; on-screen pad</strong>Use the diagram or try the listed keys.</div>
+<button type="button" id="inputAction" class="primary">Use gamepad</button></div></div>
+<nav aria-label="Choose a practice drill">
+<a href="#aim"><span class="navkey">01</span>Aim</a>
+<a href="#class"><span class="navkey">02</span>Class</a>
+<a href="#camera"><span class="navkey">03</span>Camera</a>
+<a href="#radio"><span class="navkey">04</span>Radio</a>
+<a href="#reset"><span class="navkey">05</span>Rejoin</a>
+<a href="#roll"><span class="navkey">06</span>Roll</a>
+</nav>
+<aside id="paused" hidden><p id="reason" role="alert"></p><button type="button" id="resume">Resume on-screen pad</button></aside>
+<noscript><p>This local exercise needs JavaScript. You can still read the control reference below.</p></noscript>
+<div class="columns">
+<section class="panel" id="hardware" aria-label="Practice controls and live input">
+<div class="sub"><div class="paneltitle" id="deckState">Virtual controller</div>
+<div class="settings"><label id="wideLabel"><input id="wide" type="checkbox" aria-controls="pad"> Large keys</label>
+<label id="invertLabel"><input id="invert" type="checkbox"> Invert Y <kbd>I</kbd></label></div></div>
+<div class="device">
+<div class="triggers">
+<button class="pull" data-key="LT" aria-label="Left trigger, aim" aria-pressed="false"><b>LT</b><span class="meter"><i id="ltMeter"></i></span><output id="ltValue">0%</output></button>
+<button class="pull" data-key="RT" aria-label="Right trigger, fire"><b>RT</b><span class="meter"><i id="rtMeter"></i></span><output id="rtValue">0%</output></button>
+</div>
+<div id="pad">
+<svg aria-hidden="true" viewBox="0 0 620 362" width="620" height="362">
+<defs>
+<linearGradient id="hull" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#456272"/><stop offset=".3" stop-color="#2c4656"/><stop offset="1" stop-color="#152530"/></linearGradient>
+<linearGradient id="grip" x2="1" y2=".2"><stop stop-color="#1d3440"/><stop offset="1" stop-color="#0c1920"/></linearGradient>
+<pattern id="tread" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(40)"><rect width="10" height="10" fill="#112632"/><path d="M1 0V10" stroke="#325060" stroke-width="3"/></pattern>
+<path id="base" d="M117 33 Q149 16 212 34 L268 47 Q310 39 352 47 L408 34 Q471 16 503 33 Q564 61 583 150 C605 241 612 319 579 343 Q549 364 516 335 L451 275 Q438 264 422 269 Q310 289 198 269 Q182 264 169 275 L104 335 Q71 364 41 343 C8 319 15 241 37 150 Q56 61 117 33Z"/>
+<g id="handle">
+<path d="M68 82 C44 126 26 220 25 282 Q23 330 54 340 Q75 348 103 321 L156 266 Q78 262 58 190 C44 137 64 112 68 82" fill="url(#tread)"/>
+<path d="M32 207 Q28 231 28 249 M27 256 V273" fill="none" stroke="#76ddcb" stroke-width="3"/>
+<path d="M68 84 Q53 164 89 217 Q107 246 172 263" fill="none" stroke="#0b1f2a" stroke-width="3"/>
+<circle cx="69" cy="306" r="8" fill="#06111a"/><path d="M65 306H73" stroke="#476679" stroke-width="2"/>
+</g>
+</defs>
+<use href="#base" transform="translate(0 8)" fill="#040c12" stroke="#071119" stroke-width="5"/>
+<use href="#base" fill="url(#hull)" stroke="#658392" stroke-width="2"/>
+<use href="#handle"/><use href="#handle" transform="translate(620 0) scale(-1 1)"/>
+<path d="M182 84 L252 63 Q310 53 368 63 L438 84 M263 255 L357 255" fill="none" stroke="#55778a"/>
+<path d="M215 40 L262 51 H358 L405 40 M310 161 V220 M267 196 H353" fill="none" stroke="#112635" stroke-width="2"/>
+<circle cx="310" cy="105" r="33" fill="#0b1c26" stroke="#496d7a" stroke-width="2"/>
+<circle cx="310" cy="105" r="27" fill="url(#grip)" stroke="#4a8283"/>
+<path d="M301 91H327L325 97H307L305 102H320L318 108H303L299 120H292Z" fill="#6dedda"/>
+<g fill="#90b8c4"><circle cx="303" cy="194" r="1.7"/><circle cx="310" cy="194" r="1.7"/><circle cx="317" cy="194" r="1.7"/></g>
+<path d="M192 198 V234 H156 V279 H192 V315 H238 V279 H274 V234 H238 V198 Z" transform="translate(22 -39)" fill="#0b1b27" stroke="#476373" stroke-width="2"/>
+</svg>
+<button class="control bump" style="--x:23%;--y:11%" data-key="LB" aria-label="Left bumper">LB</button>
+<button class="control bump" style="--x:77%;--y:11%" data-key="RB" aria-label="Right bumper">RB</button>
+<button class="control stick" style="--x:22.5%;--y:40.2%" data-stick="LS" aria-label="Left stick. Drag or use W A S D."><span id="leftCap" class="cap">LS</span></button>
+<button class="control stick" style="--x:64.5%;--y:68%" data-stick="RS" aria-label="Right stick. Drag or use arrows."><span id="rightCap" class="cap">RS</span></button>
+<button class="control small" style="--x:41%;--y:36%" data-key="View" aria-label="View">View</button>
+<button class="control small" style="--x:59%;--y:36%" data-key="Menu" aria-label="Menu, pause this exercise">☰</button>
+<button class="control face" style="--x:78.5%;--y:27%;--face:#ffdb70" data-key="Y" aria-pressed="false">Y</button>
+<button class="control face" style="--x:70.6%;--y:40.7%;--face:#8cd4ff" data-key="X">X</button>
+<button class="control face" style="--x:86.4%;--y:40.7%;--face:#ffaaa4" data-key="B">B</button>
+<button class="control face" style="--x:78.5%;--y:54.4%;--face:#a4f490" data-key="A">A</button>
+<button class="control dir" style="--x:38.25%;--y:49.5%" data-key="Up" aria-label="D-pad up">↑</button>
+<button class="control dir" style="--x:32%;--y:60%" data-key="Left" aria-label="D-pad left">←</button>
+<button class="control dir" style="--x:44.5%;--y:60%" data-key="Right" aria-label="D-pad right">→</button>
+<button class="control dir" style="--x:38.25%;--y:70.5%" data-key="Down" aria-label="D-pad down">↓</button>
+</div>
+<div class="sticks">
+<div class="stickval"><span class="bar-name">LS · move</span><output id="lsValue">+00 / +00</output></div>
+<div class="stickval"><span class="bar-name">RS · look</span><output id="rsValue">+00 / +00</output></div>
+</div>
+</div>
+<p class="tip" id="helpLine">Drag either stick. Tap LT or Y to keep it down on this diagram. Tap again to release. Hold other buttons normally.</p>
+</section>
+<section id="lesson" class="panel" aria-labelledby="heading">
+<div class="brief"><div><div class="strap" id="unit">01 · Outlands / Practice range</div><h2 id="heading" tabindex="-1">Fire from cover</h2></div><button type="button" id="restart">↺ Retry</button></div>
+<div class="stage" id="stage" data-drill="aim">
+<svg viewBox="0 0 540 195" id="range" role="img" aria-label="Harbor practice range with a movable sight and a target">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#143d55"/><stop offset="1" stop-color="#5f94a2"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#234655"/><stop offset="1" stop-color="#0c1c29"/></linearGradient>
+<pattern id="lines" width="27" height="27" patternUnits="userSpaceOnUse"><path d="M27 0H0V27" stroke="#9dd6eb30" fill="none"/></pattern>
+<g id="beacon">
+<path d="M-8 14H8L13 69H-13Z" fill="#183447" stroke="#0e293a"/>
+<path d="M-8 22L9 28L11 39L-9 32Z" fill="#d8b16d"/>
+<path d="M-12 10H12V15H-12Z M-8 -3H8V10H-8Z M-11 -4L0 -12L11 -4Z" fill="#0c2330"/>
+<path d="M-4 1H4V8H-4Z" fill="#ffdc93"/>
+</g>
+</defs>
+<rect width="540" height="112" fill="url(#sky)"/>
+<circle cx="462" cy="42" r="19" fill="#f7dca2"/><path d="M438 41H506M426 47H476" stroke="#b4d6d8" stroke-width="2"/>
+<path d="M0 61L70 53L111 74L164 34L242 72L290 69L314 53L372 89L421 62L478 73L530 40L540 45V111H0" fill="#356478"/>
+<path d="M0 67H39V57H54V87H77V77H85V88H111V62H137V89H190V82H210V98H254V89H290V96H356V86H389V71H408V77H451V97H488V68H505V89H526V79H540V121H0" fill="#204557"/>
+<path d="M147 97V38L187 59V62H131M150 43V97M178 62V76M397 80V51L424 63H388" fill="none" stroke="#19384d" stroke-width="3"/>
+<path d="M23 81H56M113 89H125M129 89H136M210 99H230M403 87H440M485 80H501" stroke="#efc884" stroke-width="3" stroke-dasharray="5 4"/>
+<use href="#beacon" transform="translate(88 48)"/>
+<rect y="110" width="540" height="85" fill="url(#water)"/>
+<path d="M0 111H540M70 130H126M369 134H494M252 124H317M25 170H100M322 176H393M4 146H218M482 147H540" stroke="#6198a4" fill="none"/>
+<path d="M178 111L68 195H476L362 111Z" fill="#183445" stroke="#6d97a3"/>
+<path d="M213 111L148 195 M327 111L391 195 M136 145H404M103 169H437M161 125H382" stroke="#426171" fill="none"/>
+<path d="M169 132L136 158M375 134L410 160" stroke="#ffca79" stroke-width="3"/>
+<rect width="540" height="195" fill="url(#lines)"/>
+<g id="plate" transform="translate(385 61)">
+<path d="M-5 13V51H5V13" fill="#12232d"/><path d="M-15 50H15V55H-15" fill="#081724"/>
+<path d="M-10 -21H10L21 -10V10L10 21H-10L-21 10V-10Z" fill="#8e4228" stroke="#ffd084" stroke-width="2"/>
+<circle r="13" fill="#ffc779" stroke="#291f19" stroke-width="2"/><circle r="6" fill="#774124"/>
+</g>
+<g id="cameraActor" transform="translate(186 83)" visibility="hidden">
+<path d="M-34 48L-55 54L-65 104L-37 119H39L57 98L48 57L31 46L22 26H-20Z" fill="#0d202b" stroke="#70c2c3" stroke-width="2"/>
+<path d="M-25 12L-16 0H12L27 12L25 31L13 44H-12L-25 29Z" fill="#376077" stroke="#8bb4c4" stroke-width="2"/>
+<path d="M-20 13H23V25H-20Z M-10 31H12V39H-10Z" fill="#091824"/>
+<path d="M-16 18H17M-30 59L-3 70L27 59M-30 72L-3 83L27 72" fill="none" stroke="#66f4d7" stroke-width="4"/>
+<path d="M35 56L70 21H88L68 43L60 71Z" fill="#102532" stroke="#578b99" stroke-width="2"/>
+<path d="M-60 52L-34 48L-37 68L-65 74Z M28 47L48 52L53 65L30 62Z" fill="#f8bb6d"/>
+</g>
+<g id="effect" visibility="hidden" fill="none" stroke="#92ffeb" stroke-width="4" stroke-linecap="round">
+<path id="wake" d="M137 155 Q224 80 260 99 T385 61"/><path id="cross" d="M350 30L417 91M417 30L350 92"/>
+</g>
+<g id="rail" visibility="hidden" transform="translate(0 170)">
+<path d="M47 100V11L60 0H480L493 11V100" fill="#122433" stroke="#4e7886" stroke-width="2"/>
+<path d="M47 12L60 0H480L493 12Z" fill="#7596a2"/>
+<path d="M70 16H470V21H70Z" fill="#508294"/>
+<path d="M55 18H72L61 39H55ZM79 18H96L85 39H68ZM485 18H468L479 39H485ZM461 18H444L455 39H472Z" fill="#ffd384"/>
+<path d="M113 55L143 28H397L427 55V93H113Z" fill="#233f4c" stroke="#487280"/>
+<path d="M171 37H369M171 44H369M171 51H369" stroke="#0d202b" stroke-width="4"/>
+<path d="M222 5H318" stroke="#d4f8fc" stroke-width="3"/>
+</g>
+<g id="sight" transform="translate(270 97.5)" stroke-linecap="round">
+<circle r="11" fill="none" stroke="#05121b" stroke-width="4"/><circle r="11" fill="none" stroke="#fbfafa" stroke-width="1.7"/>
+<path d="M-18 0H-7M7 0H18M0 -18V-7M0 7V18" stroke="#081721" stroke-width="5"/>
+<path d="M-18 0H-7M7 0H18M0 -18V-7M0 7V18" stroke="#fff" stroke-width="2"/>
+<circle r="2.4" fill="#fff"/>
+</g>
+<g id="rollLane" visibility="hidden">
+  <!-- A side view of the same harbor, with two separate low rails. -->
+  <defs><g id="rollBarrier">
+    <path d="M0 48V9L10 0H120L130 9V48Z" fill="#112536" stroke="#041623" stroke-width="2"/>
+    <path d="M0 10L10 0H120L130 10Z" fill="#638fa3"/>
+    <path d="M9 16H121V42H9Z" fill="#234054"/><path d="M15 38V21H51L69 38H79L97 21H114V38" fill="none" stroke="#102d3e" stroke-width="4"/>
+    <path d="M0 13H13L5 26H0ZM21 13H31L23 26H13ZM130 13H117L125 26H130ZM109 13H99L107 26H117Z" fill="#f1bf78"/>
+    <path d="M36 7H94" stroke="#e2f9fe" stroke-width="3"/>
+    <path d="M11 43H120" stroke="#45768c" stroke-width="2"/>
+  </g></defs>
+  <path d="M0 133H540V195H0Z" fill="#122c3b"/>
+  <path d="M0 133H540M0 178H540M60 133L35 194M180 133L166 194M360 133L374 194M480 133L505 194" stroke="#376075" stroke-width="2"/>
+  <path d="M0 187H540" stroke="#527389" stroke-width="4" stroke-dasharray="24 6"/>
+  <path d="M50 163H490" stroke="#70909f" stroke-width="2" stroke-dasharray="7 9"/>
+  <use href="#rollBarrier" x="30" y="85"/><use href="#rollBarrier" x="380" y="85"/>
+  <path id="rollLamp" d="M58 92H132" stroke="#69ead5" stroke-width="5" stroke-linecap="round"/>
+  <rect id="rollGoal" x="383" y="82" rx="7" width="124" height="54" fill="none" stroke="#ffdd98" stroke-width="2" stroke-dasharray="7 5"/>
+  <g id="rollVector" transform="translate(270 113)">
+    <path d="M-72 0H68M53 -12L69 0L53 12" stroke="#92ffe8" stroke-width="5" fill="none" stroke-linejoin="round"/>
+    <path d="M-67 -4H-56V4H-67Z" fill="#92ffe8"/>
+  </g>
+  <g id="rollCrate" visibility="hidden">
+    <path d="M-25 -124V-38M25 -124V-38" fill="none" stroke="#102332" stroke-width="4"/>
+    <path d="M-31 -40H31L37 -34V25L31 32H-31L-37 25V-34Z" fill="#c5583d" stroke="#2c1f21" stroke-width="3"/>
+    <rect x="-29" y="-33" width="58" height="58" rx="3" fill="#843c38" stroke="#f69970" stroke-width="3"/>
+    <path d="M-30 -21H30M-30 14H30" stroke="#f8c577" stroke-width="8" stroke-dasharray="8 6"/>
+    <path d="M-8 -13L9 5M-8 5L9 -13" stroke="#ffe4d2" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <ellipse id="rollShadow" cx="95" cy="163" rx="38" ry="6" fill="#05141c" opacity=".8"/>
+  <g id="rollTrail" visibility="hidden" fill="none" stroke="#76e9d8" stroke-linecap="round">
+    <path d="M-80 -6H-34M-65 1H-37" stroke-width="3"/><path d="M-91 9H-24" stroke-width="2"/>
+  </g>
+  <g id="rollActor">
+    <g id="rollTurn">
+      <path id="bootBack" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#061620" stroke-width="14"/>
+      <path id="bootFront" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#578499" stroke-width="12"/>
+      <g id="rollBody" stroke-linejoin="round">
+        <path d="M-18 -12H-6V14H-18L-21 8V-6Z" fill="#da814d" stroke="#071823" stroke-width="2.5"/>
+        <path d="M-12 -13L3 -18L15 -9L10 18L-11 17L-14 3Z" fill="#254860" stroke="#04151d" stroke-width="3"/>
+        <path d="M-8 8H10L11 15H-10Z" fill="#79aaaf"/>
+        <path d="M-6 -17L-7 -28L-1 -35L11 -34L17 -26L15 -15L11 -11L-1 -12Z" fill="#37677d" stroke="#061c29" stroke-width="3"/>
+        <path d="M1 -26L17 -25V-20L1 -19Z" fill="#8bffe4"/><path d="M-8 -29L-1 -36L11 -35L16 -31" stroke="#e6f9f5" stroke-width="3" fill="none"/>
+        <path d="M1 -4H28V3H18L13 9H9L10 3H1Z" fill="#071b28" stroke="#829ba5" stroke-width="1.5"/>
+        <path d="M19 -3H27" stroke="#ffc67b" stroke-width="2"/>
+        <path d="M-7 -5L2 6L12 2" fill="none" stroke="#0a2734" stroke-width="9" stroke-linecap="round"/>
+        <path d="M-14 -9L-8 -13L-1 -9L1 -4L-9 2L-15 -2Z" fill="#69ead5" stroke="#0b3642" stroke-width="2"/>
+      </g>
+    </g>
+    <circle id="evadeRing" r="35" stroke="#9bfff1" stroke-width="3" stroke-dasharray="29 8" fill="none" visibility="hidden"/>
+  </g>
+  <g transform="translate(270 68)">
+    <rect x="-83" y="-14" width="166" height="27" rx="5" fill="#0b202e" stroke="#416476"/>
+    <text id="rollTarget" y="6" fill="#c5f8f6">5.8 m</text>
+  </g>
+</g>
+</svg>
+<div id="hud" class="hud">Range 01</div>
+<div id="scope" hidden><div id="wheel">
+<svg viewBox="0 0 480 170" aria-hidden="true">
+<circle cx="240" cy="85" r="72" stroke="#508392" stroke-width="1.5" stroke-dasharray="2 6" fill="#102b36"/>
+<circle cx="240" cy="85" r="49" stroke="#31616e" stroke-width="2" fill="#0a1a25"/>
+<path id="needle" d="M232 33L240 21L248 33Z" fill="#ffca79"/>
+</svg>
+<div id="dial"><strong id="choice">Ping</strong><span id="who">Everyone</span></div>
+<button class="order" data-order="0" style="--x:50%;--y:12%"><b>1</b>Ping</button>
+<button class="order" data-order="1" style="--x:84%;--y:30%"><b>2</b>Hold</button>
+<button class="order" data-order="2" style="--x:84%;--y:70%"><b>3</b>Field Kit</button>
+<button class="order" data-order="3" style="--x:50%;--y:88%"><b>4</b>Rally</button>
+<button class="order" data-order="4" style="--x:16%;--y:70%"><b>5</b>Sky Lances</button>
+<button class="order" data-order="5" style="--x:16%;--y:30%"><b>6</b>Close Guard</button>
+</div></div>
+</div>
+<div class="ruling">
+<div class="read"><span id="action">Ready</span><span id="elapsed"></span></div>
+<div class="rail" aria-hidden="true"><i id="fill"></i><i id="meterLine"></i></div>
+</div>
+<div id="rollKit" hidden>
+ <div id="rollTimers" aria-live="off">
+  <div><strong>Evade</strong><span id="evadeClock">Ready</span><span class="rail" aria-hidden="true"><i id="evadeFill" style="background:var(--ice)"></i></span></div>
+  <div><strong>Slipstream</strong><span id="slipClock">Ready</span><span class="rail" aria-hidden="true"><i id="slipFill"></i></span></div>
+ </div>
+ <div id="rollButtons" role="group" aria-label="One-handed practice controls">
+  <button type="button" id="tuckBtn">A · Tuck</button>
+  <button type="button" id="leanLeft" aria-label="Hold the left stick left for the next move" aria-pressed="false">← LS</button>
+  <button type="button" id="leanRight" aria-label="Hold the left stick right for the next move" aria-pressed="false">LS →</button>
+  <button type="button" id="evadeBtn">B · Evade</button>
+ </div>
+ <div id="rollChallenge"><span>Drill only · D-pad ↓ / O</span><button id="crateBtn" type="button" aria-pressed="false">Drop crate</button></div>
+</div>
+<div class="assignment">
+<ol id="steps" class="steps"></ol>
+<div role="status" aria-live="polite" aria-atomic="true" id="note"></div>
+<div id="lessonActions" hidden>
+<button type="button" id="pin" aria-pressed="false" hidden>Pin View</button>
+<button type="button" id="cancel" hidden>Cancel · B</button>
+<button type="button" id="next" class="primary" hidden>Next drill →</button>
+</div>
+</div>
+</section>
+</div>
+<div class="state"><div id="keyTip"></div></div>
+<details class="instructions">
+<summary>Controls, timing and practice limits</summary>
+<div class="quicklist">
+<p><strong>Use a controller</strong>Choose Use gamepad, press A on one standard Xbox-style pad, then let go and center the sticks. Once a drill is complete, press A to advance or X to retry. Menu pauses practice. Choose Use keyboard to stop reading the pad. Browser access can vary.</p>
+<p><strong>Play with a pointer</strong>Turn on Large keys for bigger targets. Tap LT or Y on the diagram to latch them. Tap again to release. Drag either stick. On the radio, Pin View holds the button for you while you choose an order. Send with A or Release View. Use B to cancel.</p>
+<p><strong>Rehearse with keys</strong>Here, Shift holds LT, J holds RT and F holds the yellow Y button. Z, X and C stand for LB, X and RB. V is View. Use WASD for LS and arrows for RS. Press I to invert vertical aim. In the cover drill, Space or C enters and leaves cover. These shortcuts apply on this page only.</p>
+<p><strong>Aim · standard rifle</strong>Classic uses a 13% center on each stick axis. Stick values show raw X and Y percentages with up positive. Invert Y changes aim only. After a 5% trigger dead zone, LT aims above 20% and RT engages above 22%. RT stays held above 18%. The bars show raw travel. A white tick shows the current threshold.</p>
+<p><strong>High Seas · Helmsman</strong>Train Lee shore first. Hold Y without LT. The tray appears after 240 ms, but you can press LB immediately. Wait 180 ms for Wash line and another 280 ms for Hard port. Finish before 2.6 s from the opener. The drill skips the 13 s cooldown. Use 4 for each press, 5 and 6 for other paths, or LT + Y for the class signature.</p>
+<p><strong>Outlands &amp; Lifeline</strong>Pull LT past 30% for camera and 35% for radio. A digital LT press also works. Tap X to switch shoulders or hold X for 550 ms to change perspective. In game, Left Alt switches shoulder and F6 changes perspective.</p>
+<p><strong>Outlands · low cover</strong>Face a low wall and tap A or Space. Aim or fire to peek. Release both triggers and wait for the duck. A tucked rail can stop direct fire from ahead. Flanks, blasts and melee still hurt. Tap A again with LS centered to leave. Forward + A attempts a vault. This practice rail has no clear landing.</p>
+<p><strong>Roll between rails</strong>Point LS toward the next rail and tap B, or hold D or A and tap Ctrl. With one pointer, tap an LS arrow and then B. Let go as you land. A weak or misdirected push spends Evade on a normal dodge. This drill places you back by the same rail after a dodge. In Outlands, check where you ended up before taking cover again.</p>
+<p><strong>Practice a blocked roll</strong>Tap D-pad down, O or Drop crate before rolling. If the crate cuts you off, walk back to the rail where you started, tuck in and try again. The crate switch is only for practice.</p>
+<p><strong>Evade and Slipstream</strong>The 5.8 m roll takes about 0.65 s. The first 0.27 s carry Evade protection. Base Evade recovers in 3.4 s. With rank 1 Slipstream equipped, the next dodge tops up a fifth of your magazine if you aren’t reloading. On a roll, the effect waits for the end. It takes 7 s to recover. This drill starts at 11 of 30 rounds and skips live gunfire. In Outlands, press View or H on the map to equip Dockcraft.</p>
+<p><strong>Lifeline · squad radio</strong>LT + View or keyboard Y pings on a quick release. Hold for 160 ms on foot to open orders. Aim RS or tap D-pad left or right. Release View or press A to send. B cancels. From your first rescue, tap RB or D-pad up or down to cycle teammates. Support calls apply to the team.</p>
+<p><strong>Call Sky Lances</strong>From the wheel, tilt RS down-left or press D-pad left twice. On keyboard, hold Y, press 5 and release Y. In game this spends two radio charges for three strikes at the aim point. The drill assumes a full radio on each try. A Field Kit costs one charge.</p>
+<p><strong>Stay in control</strong>On a lost signal, stop pulling the triggers, let go of buttons and return the sticks to center. This page cancels pending actions if you leave it. Choose a device again to resume. Drill progress lasts only until the page closes or reloads.</p>
+</div>
+</details>
+<footer><span>Offline practice only · No game saves, settings or telemetry.</span><span>Browser input cannot verify native Xbox routing.</span></footer>
+</main>
+<script>
+'use strict';
+(() => {
+ const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
+ const put=(el,text)=>{if(el.textContent!==text)el.textContent=text};
+ const show=(el,flag)=>{if(el.hidden===flag)el.hidden=!flag};
+ const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+ const pct=x=>(100*clip(x)).toFixed(2)+'%';
+ const stamp=x=>Math.ceil(Math.max(0,x)/100)/10;
+ const seconds=x=>stamp(x).toFixed(1)+' s';
+ const orderNames=['Ping','Hold','Field Kit','Rally','Sky Lances','Close Guard'];
+ const people=['Everyone','Medic','Breacher','Scout'];
+ const controls=all('[data-key],[data-stick]'), calls=all('.order'), pages=all('nav a');
+ // The packaged copy lives one folder deeper than the source copy.
+ if(/\/Handbook\/Highlights\/DeckDrill\.html$/i.test(location.pathname))
+   $('back').setAttribute('href','Manual.html#controls');
+ const lessons={
+  aim:{
+   unit:'01 · Outlands / Practice range',title:'Fire from cover',
+   steps:['Push LS forward, then let it center.','Tap A by the rail to take cover.','Steer RS onto the plate. Hold LT and tap RT.','Release both triggers until tucked in.','Center LS and tap A to leave.'],
+   welcome:'Drag LS up or press W to approach the rail. Try Invert Y to look up by pulling RS down.',
+   keys:'Use W to approach, Space for cover, and arrows or a click to aim at the plate. Hold Shift and tap J to fire. Release both, then tap Space.',
+   game:'Space or C toggles cover. Right mouse aims. Left mouse fires.'},
+  class:{
+   unit:'02 · Helmsman / Lee shore',title:'Chain three casts',
+   steps:['With LT up, hold Y and press LB for Tacking turn.','Release LB. After 180 ms, press LB for Wash line.','Wait 280 ms, then press LB for Hard port before 2.6 s.'],
+   welcome:'Hold Y through the chain. Each LB press must be fresh. The drill skips the 13 s cooldown.',
+   keys:'Hold F for the yellow Y button and tap Z three times, or press 4 for each cast.',
+   game:'Use 4 for Lee shore. Train the path first.'},
+  camera:{
+   unit:'03 · Outlands / Lifeline',title:'Change the view',
+   steps:['Hold LT and tap X to switch shoulders.','With LT down, hold X for 550 ms to enter first person.','Release X. Hold LT + X again to return.'],
+   welcome:'For a shoulder swap, release X before the line. A hold changes perspective once, even if you keep holding.',
+   keys:'Hold Shift for LT. Tap X, hold X, then release and hold X again.',
+   game:'Left Alt swaps shoulders. F6 changes perspective.'},
+  radio:{
+   unit:'04 · Lifeline / On foot',title:'Call Sky Lances',
+   steps:['Hold LT and tap View in under 160 ms to ping.','Hold LT + View for the wheel, then press B to cancel.','Open it again. Tilt RS down-left and release View.'],
+   welcome:'Start with a quick ping. On the diagram, latch LT and tap View. Pin View helps you steer with one pointer.',
+   keys:'Tap the Y key to ping. Hold Y for the wheel. Esc cancels. Hold Y, press 5, then release Y to send.',
+   game:'Y opens the radio. The yellow pad button uses class controls.'},
+  reset:{
+   unit:'05 · Signal practice',title:'Recover safely',
+   steps:['Hold RT for a simulated signal loss.','Release every button and center both sticks.','Make a fresh RT pull, then let go.'],
+   welcome:'The drill cuts its own input after 0.6 s. Your controller stays connected. No shot is counted during that pull.',
+   keys:'Hold J until the simulated interruption. Release it, then tap again.',
+   game:'After a disconnect, let go first. Reconnect and make a fresh press.'},
+  roll:{
+   unit:'06 · Outlands / Slipstream 1',title:'Roll between rails',
+   steps:['Tap A to tuck by the left rail. Release aim and fire.','Point LS right and tap B. Watch the magazine on landing.','When Evade is ready, roll left to return.'],
+   welcome:'Tap A or press Space. With one pointer, choose an LS arrow and tap B. Arm the crate for an optional obstacle.',
+   keys:'Space or C tucks. Hold D for right or A for left, then tap Ctrl. B also works here. O arms the practice crate.',
+   game:'From cover, point LS at the next wall and tap B. Ease off as you land. Slipstream tops up 6 of 30 rounds when ready. X or R starts a normal reload.'}
+ };
+ const names=Object.keys(lessons), completed=new Set();
+ const timing={reveal:240,reply:180,finish:280,limit:2600,view:550,radio:160};
+ // Classic movement, two rails 580 cm apart, unmodified Kestrel AR,
+ // base Evade and rank 1 Slipstream. All clocks below use milliseconds.
+ const rail={length:580,travel:470+.31*580,grace:270,evade:3400,slip:7000,settle:220,
+  strength:.43,alignment:.845,mag:30,reload:1720};
+ const gentle=matchMedia('(prefers-reduced-motion: reduce)');
+ const idle=()=>({lx:0,ly:0,rx:0,ry:0,LT:0,RT:0});
+ let mode='local', chosen=null, settled=0, page='aim', state, previous=idle(), lastTick=0;
+ const keys=new Map(), pointers=new Map(), locks=new Set();
+ let pinned=false, blink='', message='', lastButtons='', lastAnalog='';
+ function note(text,tone='info'){
+  if(message===text&&$('note').dataset.tone===tone)return;
+  message=text;put($('note'),text);$('note').dataset.tone=tone;
+ }
+ function hint(text){note(text,'caution')}
+ function device(title,detail){
+  const el=$('source');
+  if(el.dataset.label===title+detail)return;
+  const strong=document.createElement('strong');strong.textContent=title;
+  el.replaceChildren(strong,document.createTextNode(detail));el.dataset.label=title+detail;
+ }
+ function changeMode(value){
+  mode=value;settled=0;
+  const human=mode==='local',blocked=mode==='paused';
+  show($('paused'),blocked);
+  const reading=!(human||blocked);
+  put($('inputAction'),reading?'Use keyboard':'Use gamepad');
+  put($('deckState'),human?'Virtual controller':blocked?'Input paused':mode==='connected'?'Live browser input':'Waiting for pad');
+  for(const el of controls)el.setAttribute('aria-disabled',String(!human));
+  put($('helpLine'),human?
+    'Drag either stick. Tap LT or Y to latch it on the diagram. Tap again to release. Hold other buttons normally.':
+    blocked?'Pending actions cleared. Choose a controller or resume the on-screen pad.':
+    'Raw browser values. Sticks show horizontal and vertical travel in percent. Release all controls before switching input.');
+  if(human)device('Keyboard & on-screen pad','Use the diagram or try the listed keys.');
+  if(mode==='search')device('Waiting for a gamepad','Press A on one standard pad, then let go.');
+  if(mode==='verify')device('Release all controls','Center both sticks. Let go of every button.');
+  if(mode==='connected')device('Gamepad '+(chosen.index+1)+' active','Standard browser mapping · Menu pauses');
+  if(blocked)device('Input paused','Choose a device when ready.');
+  extra();
+ }
+ function extra(){
+  const isRadio=page==='radio'&&mode==='local';
+  show($('pin'),isRadio);show($('cancel'),isRadio);
+  $('pin').setAttribute('aria-pressed',String(pinned));
+  put($('pin'),pinned?'Release View':'Pin View');
+  show($('next'),!!(state&&state.pass));
+  show($('lessonActions'),isRadio||!!(state&&state.pass));
+  show($('rollKit'),page==='roll');
+  show($('rollButtons'),mode==='local'&&page==='roll'&&!state?.pass);
+  show($('rollChallenge'),page==='roll'&&!state?.pass);
+  $('crateBtn').disabled=mode!=='local';
+ }
+ function releaseAll(){
+  const ids=[...pointers.entries()];
+  keys.clear();locks.clear();pointers.clear();pinned=false;previous=idle();lastTick=0;
+  for(const [id,val] of ids)if(val.node.hasPointerCapture(id))val.node.releasePointerCapture(id);
+  light(previous);extra();
+ }
+ function fresh(){
+  state={step:0,pass:false,fire:false,zoom:0,left:false,first:false,view:null,viewUsed:false,
+   ax:270,ay:97.5,mx:0,my:0,moved:false,aimed:false,cover:false,free:0,peek:0,duck:0,withdraw:0,
+   opened:null,next:0,held:null,
+   busy:false,signature:false,radio:null,order:0,who:0,chooser:false,latched:false,engaged:false,
+   cut:null,rearmed:false,pulled:false,score:0,waiting:false,event:''};
+  if(page==='roll')state.roll={home:0,position:0,lean:0,motion:null,armed:false,crate:0,ammo:11,
+   dodge:0,slip:0,reload:0,stamp:0,grant:0,settle:0,cooling:false,refillCue:false};
+  lastButtons='';lastAnalog='';blink='';
+  $('stage').dataset.drill=page;
+  $('effect').setAttribute('visibility','hidden');
+  $('cross').setAttribute('visibility','hidden');
+  $('rail').setAttribute('visibility',page==='aim'?'visible':'hidden');
+  $('rollLane').setAttribute('visibility',page==='roll'?'visible':'hidden');
+  $('cameraActor').setAttribute('visibility','hidden');
+  $('sight').setAttribute('transform','translate(270 97.5)');
+  $('plate').setAttribute('transform','translate(385 61)');
+  $('range').setAttribute('aria-label',lessons[page].title+' practice range');
+  show($('scope'),false);
+ }
+ function progress(){
+  const labels=lessons[page].steps;
+  if($('steps').dataset.drill!==page){
+   $('steps').replaceChildren(...labels.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));
+   $('steps').dataset.drill=page;
+  }
+  Array.from($('steps').children).forEach((li,i)=>{
+   li.className=i<state.step?'checked':i===state.step?'current':'';
+   if(i===state.step)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');
+   li.setAttribute('aria-label',(i<state.step?'Done. ':i===state.step?'Next. ':'')+labels[i]);
+  });
+  $('steps').dataset.step=state.step;
+  for(const link of pages){
+   const to=link.hash.slice(1);
+   if(to===page)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+   link.classList.toggle('done',completed.has(to));
+   link.setAttribute('aria-label',lessons[to].title+(completed.has(to)?', complete':''));
+  }
+  put($('count'),completed.size+' / '+names.length);
+  const i=names.indexOf(page);
+  put($('next'),(mode==='connected'?'A  ·  ':'')+(i===names.length-1?(completed.size===names.length?'Back to aim':'Next unfinished →'):'Next drill →'));
+  extra();
+ }
+ function advance(text){
+  if(state.pass)return;
+  state.step++;
+  if(state.step>=lessons[page].steps.length){state.pass=true;completed.add(page)}
+  progress();note(text,'success');
+ }
+ function setup(reset=true){
+  const name=location.hash.slice(1).toLowerCase();
+  const next=Object.hasOwn(lessons,name)?name:'aim';
+  if(!reset&&next===page)return;
+  releaseAll();page=next;fresh();
+  if(mode==='connected')changeMode('verify');
+  const lesson=lessons[page];
+  document.title=lesson.title+' · Deck drill · Fluxfall';
+  put($('unit'),lesson.unit);put($('heading'),lesson.title);
+  $('keyTip').replaceChildren();
+  for(const [label,tip] of [['Practice keys  ',lesson.keys],['In game  ',lesson.game]]){
+   const strong=document.createElement('strong');strong.textContent=label;
+   const span=document.createElement('span');span.textContent=tip+' ';
+   $('keyTip').append(strong,span);
+  }
+  note(lesson.welcome);progress();light(idle());render(idle(),performance.now());
+ }
+ function interrupt(reason){
+  if(mode==='paused')return;
+  const active=mode!=='local'||keys.size||pointers.size||locks.size||pinned||state?.radio!=null||
+   state?.view!=null||state?.opened!=null||state?.held!=null||state?.cut!=null||
+   state?.roll?.motion||state?.roll?.lean||state?.roll?.reload;
+  if(!active&&reason!=='Menu pressed.')return;
+  chosen=null;changeMode('paused');setup();
+  put($('reason'),reason+' The attempt was cleared. Release every button and center both sticks before resuming.');
+  hint('No pending action will be sent. Choose a device above to try again.');
+ }
+ function local(){
+  chosen=null;changeMode('local');setup();$('heading').focus({preventScroll:true});
+ }
+ $('inputAction').addEventListener('click',()=>{
+  if(mode==='local'||mode==='paused'){
+   chosen=null;changeMode('search');setup();poll(performance.now());
+  }else local();
+ });
+ $('resume').addEventListener('click',local);
+ $('restart').addEventListener('click',()=>{setup();$('heading').focus({preventScroll:true})});
+ function switchLesson(name){
+  // A new key can arrive before the browser dispatches hashchange.
+  // Start the exercise on activation, and keep native history for Back.
+  location.hash=name;setup(false);$('heading').focus({preventScroll:true});
+ }
+ for(const link of pages)link.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+  e.preventDefault();switchLesson(link.hash.slice(1));
+ });
+ $('next').addEventListener('click',()=>{
+  const i=names.indexOf(page);
+  switchLesson(names[i+1]||names.find(n=>!completed.has(n))||'aim');
+ });
+ window.addEventListener('hashchange',()=>{
+  if(location.hash.slice(1).toLowerCase()!==page){setup(false);$('heading').focus({preventScroll:true})}
+ });
+ window.addEventListener('blur',()=>interrupt('Window focus lost.'));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt('Practice tab hidden.')});
+ window.addEventListener('pagehide',()=>interrupt('Page closed.'));
+ window.addEventListener('gamepaddisconnected',e=>{
+  if(chosen&&chosen.index===e.gamepad.index)interrupt('Controller disconnected.');
+ });
+ // Standard browser mapping. Never poll the controller until Use gamepad is selected.
+ const padNames=['A','B','X','Y','LB','RB','LT','RT','View','Menu','LeftClick','RightClick','Up','Down','Left','Right'];
+ function usable(p){
+  return p&&p.connected&&p.mapping==='standard'&&Number.isInteger(p.index)&&p.index>=0&&
+   p.axes?.length>=4&&p.buttons?.length>=16&&
+   Array.from(p.axes).slice(0,4).every(n=>Number.isFinite(n)&&Math.abs(n)<=1.01)&&
+   Array.from(p.buttons).every(b=>b&&typeof b.pressed==='boolean'&&Number.isFinite(b.value)&&b.value>=0&&b.value<=1);
+ }
+ function sample(p){
+  const f=idle();
+  [f.lx,f.ly,f.rx,f.ry]=[p.axes[0],-p.axes[1],p.axes[2],-p.axes[3]].map(n=>clip(n,-1,1));
+  padNames.forEach((name,i)=>{
+   const b=p.buttons[i];
+   if(name==='LT'||name==='RT'){f[name]=b.value;f[name+'Digital']=b.pressed}
+   else f[name]=b.pressed||b.value>.5;
+  });
+  f.extra=Array.from(p.buttons).slice(16).some(b=>b.pressed||b.value>.5);
+  return f;
+ }
+ function neutral(f){
+  return Math.hypot(f.lx,f.ly)<=.16&&Math.hypot(f.rx,f.ry)<=.16&&
+   f.LT<=.05&&f.RT<=.12&&!f.LTDigital&&!f.RTDigital&&!f.extra&&
+   !padNames.some(k=>k!=='LT'&&k!=='RT'&&f[k])&&!f.keyRadio&&!f.digit;
+ }
+ function poll(t){
+  if(mode==='local'||mode==='paused'||document.hidden)return;
+  let list;
+  try{list=Array.from(navigator.getGamepads()||[]).filter(usable)}
+  catch{
+   if(chosen){interrupt('Controller access stopped.');return}
+   local();device('Gamepad access unavailable','Keyboard and on-screen controls are ready.');return;
+  }
+  if(mode==='search'){
+   const ready=list.filter(p=>p.buttons[0].pressed);
+   if(ready.length!==1){
+    if(ready.length>1)device('Choose just one pad','Release A on the other controllers.');
+    else if(!list.length)device('Waiting for a standard pad','Press A. If blocked, choose Use keyboard.');
+    else device('Choose a controller','Press and release A on one standard pad.');
+    return;
+   }
+   chosen={index:ready[0].index,id:ready[0].id};changeMode('verify');
+  }
+  const valid=list.filter(p=>p.index===chosen.index&&p.id===chosen.id);
+  if(valid.length!==1){interrupt('Controller missing or reassigned.');return}
+  const f=sample(valid[0]);
+  if(mode==='verify'){
+   light(f);
+   settled=neutral(f)?settled+1:0;
+   if(settled>=3){changeMode('connected');lastTick=t;previous=idle();render(f,t)}
+   return;
+  }
+  if(lastTick&&t-lastTick>500){interrupt('Controller sample interrupted.');return}
+  take(f,t);
+ }
+ function localRead(){
+  const f=idle();
+  const add=k=>{
+   if(k==='LT'||k==='RT')f[k]=1;
+   else if(/^digit[1-6]$/.test(k))f.digit=Number(k.slice(-1));
+   else f[k]=true;
+  };
+  for(const value of keys.values())add(value);
+  for(const value of locks)add(value);
+  if(pinned)add('View');
+  f.lx=Number(!!f.moveRight)-Number(!!f.moveLeft);f.ly=Number(!!f.moveUp)-Number(!!f.moveDown);
+  if(page==='roll'&&!f.lx&&!f.ly)f.lx=state.roll.lean;
+  if(page==='radio'){
+   for(const key of ['Left','Right','Up','Down'])if(f['look'+key])f[key]=true;
+  }else{
+   f.rx=.48*(Number(!!f.lookRight)-Number(!!f.lookLeft));f.ry=.48*(Number(!!f.lookUp)-Number(!!f.lookDown));
+  }
+  for(const p of pointers.values()){
+   if(p.stick==='LS'){f.lx=p.x;f.ly=p.y}
+   else if(p.stick==='RS'){f.rx=p.x;f.ry=p.y}
+   else if(p.button)add(p.button);
+  }
+  return f;
+ }
+ const sync=()=>{if(mode==='local')take(localRead(),performance.now())};
+ function setLock(k){
+  if(locks.has(k))locks.delete(k);else locks.add(k);
+  sync();
+ }
+ function buttonDown(e){
+  if(mode!=='local'||e.button!==0)return;
+  const node=e.currentTarget,button=node.dataset.key,stick=node.dataset.stick;
+  e.preventDefault();
+  if(button==='LT'||button==='Y'){
+   node.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{node});setLock(button);return;
+  }
+  const p={node,button,stick,x:0,y:0};
+  node.setPointerCapture(e.pointerId);pointers.set(e.pointerId,p);pointerMove(e);
+ }
+ function pointerMove(e){
+  const p=pointers.get(e.pointerId);if(!p)return;
+  if(p.stick){
+   const r=p.node.getBoundingClientRect();
+   const x=(e.clientX-r.left-r.width/2)/(.42*r.width),y=(r.top+r.height/2-e.clientY)/(.42*r.height);
+   const d=Math.max(1,Math.hypot(x,y));p.x=x/d;p.y=y/d;
+  }
+  sync();
+ }
+ function pointerUp(e){
+  if(!pointers.has(e.pointerId))return;
+  pointers.delete(e.pointerId);sync();
+ }
+ function cancelPointer(e){
+  if(pointers.has(e.pointerId))interrupt('Pointer interrupted.');
+ }
+ for(const node of controls){
+  node.addEventListener('pointerdown',buttonDown);node.addEventListener('pointermove',pointerMove);
+  node.addEventListener('pointerup',pointerUp);node.addEventListener('pointercancel',cancelPointer);
+  node.addEventListener('lostpointercapture',cancelPointer);
+  node.addEventListener('contextmenu',e=>e.preventDefault());
+  node.addEventListener('click',e=>{
+   if(e.detail!==0||mode!=='local')return;
+   const k=node.dataset.key;if(!k)return;
+   if(k==='LT'||k==='Y')setLock(k);else{keys.set('access',k);sync();keys.delete('access');sync()}
+  });
+ }
+ $('range').addEventListener('pointerdown',e=>{
+  if(page!=='aim'||mode!=='local'||state.pass||e.button!==0)return;
+  const matrix=$('range').getScreenCTM();
+  if(!matrix)return;
+  const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+  state.ax=clip(point.x,18,522);state.ay=clip(point.y,18,177);
+  state.mx=state.my=0;sync();
+ });
+ const keymap={ShiftLeft:'LT',ShiftRight:'LT',Space:'A',KeyJ:'RT',KeyF:'Y',KeyZ:'LB',KeyC:'RB',KeyX:'X',
+  KeyW:'moveUp',KeyA:'moveLeft',KeyS:'moveDown',KeyD:'moveRight',
+  ArrowUp:'lookUp',ArrowDown:'lookDown',ArrowLeft:'lookLeft',ArrowRight:'lookRight',
+  KeyV:'View',KeyY:'keyRadio',KeyB:'B',Escape:'B',Enter:'A'};
+ window.addEventListener('keydown',e=>{
+  const drill=page==='roll'&&mode==='local',ctrl=e.code==='ControlLeft'||e.code==='ControlRight';
+  if(e.altKey||e.metaKey||document.hidden)return;
+  // Direction first, then Ctrl. Leave browser shortcuts alone when the
+  // user is not steering. Plain B also works for a neutral dodge.
+  if(e.ctrlKey&&!ctrl)return;
+  if(ctrl&&(!drill||(!state.roll.lean&&!['KeyW','KeyA','KeyS','KeyD'].some(k=>keys.has(k)))))return;
+  if(e.code==='KeyI'&&!e.repeat){$('invert').click();return}
+  if(mode!=='local'){
+   if(e.code==='Escape'&&mode!=='paused'){e.preventDefault();local()}
+   return;
+  }
+  if((e.code==='Space'||e.code==='Enter')&&e.target.closest?.('a,button,summary,input')&&
+   !(state.chooser&&e.code==='Enter'))return;
+  if(drill&&e.code==='Escape'){state.roll.lean=0;sync();return}
+  const mapped=drill&&ctrl?'B':drill&&e.code==='KeyO'?'Down':drill&&e.code==='KeyR'?'reloadKey':
+   (page==='aim'||drill)&&e.code==='KeyC'?'coverKey':keymap[e.code]||(/^Digit[1-6]$/.test(e.code)?'digit'+e.code.slice(-1):'');
+  if(!mapped)return;
+  if(mapped==='LT'&&e.shiftKey&&e.repeat)return;
+  e.preventDefault();if(e.repeat||keys.has(e.code))return;
+  keys.set(e.code,mapped);sync();
+ });
+ window.addEventListener('keyup',e=>{if(keys.delete(e.code))sync()});
+ $('invert').addEventListener('change',()=>{
+  if(page==='aim'&&!state.pass){
+   note($('invert').checked?'Inverted. Down on RS now raises the sight.':'Normal. Up on RS raises the sight.');
+   render(previous,performance.now());
+  }
+ });
+ $('wide').addEventListener('change',()=>$('pad').classList.toggle('large',$('wide').checked));
+ for(const [id,action] of [['tuckBtn','A'],['leanLeft',-1],['leanRight',1],['evadeBtn','B'],['crateBtn','Down']]){
+  $(id).addEventListener('click',()=>{
+   if(mode!=='local'||page!=='roll'||state.pass)return;
+   const q=state.roll;
+   if(typeof action==='number'){
+    if(q.motion)return;
+    q.lean=q.lean===action?0:action;
+    if(q.lean&&state.cover)note('LS held '+(action>0?'right':'left')+'. Tap B when Evade is ready, or tap the arrow again to center.');
+    sync();return;
+   }
+   keys.set('railButton',action);sync();keys.delete('railButton');sync();
+  });
+ }
+ $('pin').addEventListener('click',()=>{
+  if(mode!=='local'||page!=='radio')return;
+  if(!pinned&&(!localRead().LT||state.radio!==null)){
+   hint('Tap LT on the diagram first. Pin View then holds the wheel open.');return;
+  }
+  pinned=!pinned;extra();sync();
+ });
+ $('cancel').addEventListener('click',()=>{
+  if(mode!=='local')return;
+  keys.set('cancel','B');sync();keys.delete('cancel');sync();
+ });
+ for(const node of calls)node.addEventListener('click',()=>{
+  if(!state.chooser||mode!=='local')return;
+  keys.set('order','digit'+(Number(node.dataset.order)+1));sync();keys.delete('order');sync();
+ });
+ // Match the game's default Classic stick, aim and legacy trigger gates.
+ const travel=x=>clip((x-.05)/.95);
+ const look=x=>{
+  const u=clip((Math.abs(x)-.13)/.87);
+  return Math.sign(x)*u*(.52+.48*u);
+ };
+ function turn(old,target,dt){
+  if(!target||!dt)return [0,0];
+  if(old*target<=0)old=0;
+  const k=dt/(1/32-1/60),end=Math.exp(-k);
+  return [target+(old-target)*end,target+(old-target)*(1-end)/k];
+ }
+ function target(){return Math.hypot(state.ax-385,state.ay-61)<=20}
+ function tucked(s,t){
+  return s.cover&&s.peek<=t&&s.duck>.7&&s.zoom<.1&&!s.fire;
+ }
+ function practiceAim(f,dt,pull,edge,t){
+  const s=state;
+  if(dt>0){
+   const [mx,dx]=turn(state.mx,look(f.rx),dt),[my,dy]=turn(state.my,look(f.ry),dt);
+   state.mx=mx;state.my=my;
+   const speed=1-.52*state.zoom;
+   state.ax=clip(state.ax+dx*225*6*dt*speed,18,522);
+   state.ay=clip(state.ay+dy*165*4.5*dt*speed*($('invert').checked?1:-1),18,177);
+  }
+  const raw=Math.hypot(f.lx,f.ly);
+  const forward=Math.sign(f.ly)*clip((Math.abs(f.ly)-.13)/.87);
+  const tap=edge('A')||edge('coverKey');
+  if(!s.step){
+   if(forward>.33){s.moved=true;note('At the rail. Let LS return to center.')}
+   if(s.moved&&raw<=.16)advance('Rail in reach. Tap A or Space. Keep the stick centered to leave without vaulting.');
+   else if(tap)hint('Too far away. Push LS forward toward the low wall, then release.');
+  }
+  if(!s.step)return;
+  if(!s.cover&&tap){
+   if(t<s.free){hint('Just left cover. Wait for the rail, then tap A again.');return}
+   s.cover=true;s.duck=0;s.peek=0;s.withdraw=0;
+   advance('Attached. Aim up and right, or click the amber plate. Hold LT and tap RT to fire.');
+  }else if(s.cover){
+   // The rail faces the sight. The landing beyond it is blocked.
+   s.withdraw=forward<-.49?s.withdraw+dt:0;
+   const retreat=forward<=-.87||s.withdraw>=.07;
+   if(tap&&edge('A')&&forward>.33){
+    hint('Vault blocked. Let LS center before tapping A to leave.');
+   }else if(tap||retreat){
+    s.cover=false;s.free=t+180;s.duck=s.withdraw=0;
+    if(s.step===4)advance('Clear of cover. You approached the rail, hit the plate and ducked before leaving.');
+    else{s.step=1;s.score=0;progress();hint('Left cover early. Center LS and take cover again to finish the shot.')}
+    return;
+   }
+  }
+  if(!s.cover)return;
+  // Outlands keeps the operator exposed briefly after aim or fire. A trigger
+  // release alone does not count until the tuck has crossed the cover gate.
+  if(s.zoom>.08||s.aimed||f.RT>.18)s.peek=t+260;
+  else if(s.zoom>.06||s.fire)s.peek=t+240;
+  const goal=s.peek<=t?1:0;
+  s.duck=goal+(s.duck-goal)*Math.exp(-18.609296*dt);
+  if(pull&&s.step===2){
+   if(!s.aimed)hint('Aim first. Let RT up, hold LT, then pull RT again.');
+   else if(!target())hint('Miss. Bring the sight back to the plate and try a fresh pull.');
+   else{s.score++;advance('Hit. Let go of LT and RT. Wait for the rail to protect you.')}
+  }
+  if(s.step===3&&tucked(s,t)&&f.LT<=.05&&f.RT<=.12&&!f.LTDigital&&!f.RTDigital)
+   advance('Tucked in. The rail can stop frontal fire. Tap A or Space with no forward input.');
+ }
+ // Slipstream 1 triggers on a dodge or on the end of a transfer, including
+ // an interrupted one. It never spends the charge on a full or busy magazine.
+ function slipstream(q,t){
+  q.grant=0;
+  if(t<q.slip)return 'Slipstream is recovering.';
+  if(q.reload||q.ammo===rail.mag)return (q.reload?'Reload in progress.':'Magazine full.')+' Slipstream stays ready.';
+  q.grant=Math.min(rail.mag-q.ammo,Math.ceil(rail.mag/5));
+  q.ammo+=q.grant;q.slip=t+rail.slip;q.stamp=t;q.refillCue=true;
+  return 'Slipstream +'+q.grant+' rounds. '+q.ammo+' of '+rail.mag+'.';
+ }
+ const easeRoll=x=>{const u=clip(x);return u*u*(3-2*u)};
+ function practiceRoll(f,dt,edge,t){
+  const s=state,q=s.roll,dir=q.home?-1:1,back=dir>0?'left':'right',next=dir>0?'right':'left';
+  const axis=v=>Math.sign(v)*clip((Math.abs(v)-.13)/.87);
+  const side=axis(f.lx),forward=axis(f.ly),strength=Math.hypot(side,forward);
+  const tap=edge('A')||edge('coverKey');
+  const leave=()=>{
+   s.cover=false;s.duck=s.peek=s.withdraw=0;q.lean=0;
+   if(!q.home&&s.step===1){s.step=0;progress()}
+  };
+  const attach=()=>{
+   s.cover=true;s.duck=1;s.peek=s.withdraw=0;q.lean=0;q.settle=t+rail.settle;
+  };
+  if(edge('X')||edge('reloadKey')){
+   if(!q.reload&&q.ammo<rail.mag){q.reload=t+rail.reload;note('Full reload started. Slipstream saves its charge while reloading.')}
+   else hint(q.reload?'Already reloading.':'Magazine full.');
+  }
+  if(q.motion){
+   const m=q.motion,p=clip((t-m.at)/m.duration);
+   if(m.kind==='roll'){
+    q.position=q.home+dir*easeRoll(p);
+    if(q.armed&&p>=.4){
+     const stop=m.at+m.duration*.4;
+     q.position=q.home+dir*easeRoll(.4);
+     q.armed=false;q.crate=stop+850;q.motion=null;s.free=stop+140;
+     leave();hint('Crate blocked the roll. Walk '+back+' to your rail, then tuck again. '+slipstream(q,stop));
+     return;
+    }
+   }
+   if(p<1)return;
+   q.motion=null;
+   if(m.kind==='roll'){
+    q.position=q.home=1-q.home;attach();
+    const perk=slipstream(q,m.at+m.duration);
+    advance(q.home?'Attached at the right rail. '+perk+' You can roll back as soon as Evade is ready.':
+     'Back in cover. '+perk+' You made both transfers.');
+   }
+   return;
+  }
+  // Speak each recovery once. The visible tenths stay out of the live region.
+  if(q.cooling&&t>=q.dodge){
+   q.cooling=false;
+   if(s.cover)note('Evade ready. Point '+next+' and tap B.'+
+    (t<q.slip&&!q.reload&&q.ammo<rail.mag?' Roll now or wait for another top-up.':''));
+  }
+  if(q.refillCue&&t>=q.slip){
+   q.refillCue=false;
+   if(s.cover&&!q.reload&&q.ammo<rail.mag)
+    note('Slipstream ready. Your next dodge can add '+Math.min(rail.mag-q.ammo,Math.ceil(rail.mag/5))+' rounds.');
+  }
+  if(edge('Down')){
+   q.armed=!q.armed;q.crate=0;
+   note(q.armed?'Crate armed for the next roll. If it drops, walk '+back+' to safety.':'Crate removed. The lane is clear.');
+  }
+  if(q.position!==q.home){
+   if(side*dir<0){
+    const distance=Math.max(0,Math.abs(q.position-q.home)-660*dt*Math.abs(side)/rail.length);
+    q.position=q.home+dir*distance;
+    if(!distance){q.lean=0;note('Back at the '+back+' rail. Tap A to tuck again.')}
+   }
+   if(q.position!==q.home&&(tap||edge('B')||side*dir>0))hint('Out of reach. Move '+back+' back to your rail, then tap A.');
+   if(q.position!==q.home)return;
+  }
+  if(!s.cover&&tap){
+   if(t<s.free){hint('Let the rail settle, then tap A.');return}
+   attach();
+   if(!s.step)advance('Tucked. Point right and tap B. The ring shows the brief Evade protection.');
+   else note('Tucked again. Point '+next+' and tap B when Evade is ready.');
+  }else if(s.cover){
+   s.withdraw=forward<-.49&&t>=q.settle?s.withdraw+dt:0;
+   if(tap&&edge('A')&&forward>.33)hint('Vault blocked. Release forward to stay here.');
+   else if(tap||forward<=-.87||s.withdraw>=.07){
+    leave();s.free=t+180;hint('Left cover. Tap A again before trying the roll.');return;
+   }
+  }
+  if(s.cover){
+   if(s.zoom>.08||s.aimed||f.RT>.18)s.peek=t+260;
+   else if(s.zoom>.06||s.fire)s.peek=t+240;
+   const goal=s.peek<=t?1:0;
+   s.duck=goal+(s.duck-goal)*Math.exp(-18.609296*dt);
+  }
+  if(!edge('B'))return;
+  if(q.dodge>t){hint('Evade needs '+seconds(q.dodge-t)+'. Release B and tap again when ready.');return}
+  const miss=!s.cover?'Tuck first.':s.peek>t||s.zoom>.08||s.fire?'Release aim and fire, then wait for cover.':
+   strength<rail.strength?'Push LS further.':dir*side/strength<rail.alignment?'Point straight '+next+'.':'';
+  q.dodge=t+rail.evade;q.cooling=true;q.grant=0;q.lean=0;
+  s.cover=false;s.peek=s.duck=s.withdraw=0;
+  q.motion={kind:miss?'dodge':'roll',at:t,duration:miss?350:rail.travel,side};
+  if(miss){
+   leave();hint('Ordinary evade. '+miss+' '+slipstream(q,t)+' Tap A to retry.');
+  }else note(q.armed?'Rolling. Watch for the crate.':'Rolling '+next+'. Protection ends before the landing.');
+ }
+ function practiceClass(f,t,edge){
+  const s=state;
+  if(s.opened!==null&&t-s.opened>=timing.limit){
+   s.step=0;s.opened=null;progress();hint('The 2.6 s window closed. Press LB again while holding Y to start a new chain.');
+  }
+  if(edge('Y')){
+   s.held=t;s.busy=false;s.signature=f.LTDigital||travel(f.LT)>.45;
+   if(s.signature)hint('LT + Y is the class signature. Release both. Begin with Y alone.');
+  }
+  const top=s.held!==null&&!s.signature;
+  let send=f.digit===4&&previous.digit!==4;
+  const path=['LB','X','RB'].filter(edge);
+  if(top&&path.length){
+   s.busy=true;send=path.length===1&&path[0]==='LB';
+   if(!send)hint(path.length>1?'Press one path button at a time. Neither path fired.':'That selects another path. Use Y + LB for Lee shore.');
+  }else if(edge('LB')&&!top&&!s.signature)hint('Start by holding Y without LT. On the diagram, tap Y once to latch it.');
+  if(!f.Y&&s.held!==null){
+   if(top&&!s.busy&&t-s.held<timing.reveal)hint('A quick Y tap swaps weapons. Keep Y held and tap LB instead.');
+   s.held=null;s.busy=s.signature=false;
+  }
+  if(!send)return;
+  if(s.opened===null){
+   s.opened=t;s.next=t+timing.reply;
+   advance('Tacking turn. Lift LB before pressing it again. The second press opens after 180 ms.');
+  }else if(t<s.next){
+   hint('Too early by '+Math.ceil(s.next-t)+' ms. Release LB and press it again when Ready appears.');
+  }else if(s.step===1){
+   s.next=t+timing.finish;
+   advance('Wash line. Lift LB, wait for Ready, then press it once more.');
+   if(s.next>=s.opened+timing.limit)hint('Wash line landed too late for Hard port. Retry and send the second press before 2.32 s.');
+  }else if(s.step===2)advance('Hard port. Three separate casts in '+(Math.floor(t-s.opened)/1000).toFixed(3)+' s. Release Y when you are done.');
+ }
+ function practiceCamera(f,t,edge){
+  const s=state;
+  if(edge('X')){
+   if(f.LT>.3||f.LTDigital){s.view=t;s.viewUsed=false}
+   else hint(f.LT>0?'Squeeze LT past 30%, then press X again.':'Hold LT before pressing X. X alone is tied to reload or interaction.');
+  }
+  if(s.view===null)return;
+  if(!s.viewUsed&&t-s.view>=timing.view){
+   s.viewUsed=true;s.first=!s.first;
+   if(!s.step)hint(s.first?'That was a hold. Hold X again with LT to return, then try a shorter tap.':'Back in third person. Tap X quickly while LT is down.');
+   else if(s.step===1&&s.first)advance('First person. Let X up and use a new hold for the return.');
+   else if(s.step===2&&!s.first)advance('Third person restored. Your shoulder choice stays with you.');
+  }
+  if(!f.X){
+   if(!s.viewUsed){
+    s.left=!s.left;
+    if(s.first)hint('Shoulder saved. Hold X for 550 ms to return to third person.');
+    else if(s.step===0)advance((s.left?'Left':'Right')+' shoulder after '+Math.round(t-s.view)+' ms. Now hold X a little longer.');
+    else hint('That tap swapped shoulders. Keep X down for 550 ms to change perspective.');
+   }
+   s.view=null;
+  }
+ }
+ // Six 60-degree sectors. A latched stick has about five degrees of edge tolerance.
+ function steer(f){
+  const s=state,r2=f.rx*f.rx+f.ry*f.ry;
+  if(r2<.15)s.engaged=false;
+  if(s.engaged||r2<=.26)return;
+  const a=(Math.atan2(f.rx,f.ry)*3/Math.PI+6)%6;
+  const d=Math.abs(a-s.order);
+  if(!s.latched||!(d<.585||d>6-.585))s.order=Math.floor(a+.5)%6;
+  s.latched=true;
+ }
+ function closeRadio(){
+  const s=state;
+  s.radio=null;s.chooser=false;s.latched=s.engaged=false;pinned=false;extra();
+ }
+ function practiceRadio(f,t,edge){
+  const s=state;
+  const direct=f.digit&&previous.digit!==f.digit?f.digit-1:-1;
+  if(s.radio===null){
+   if(!edge('keyRadio')&&!edge('View')){
+    if(edge('Y'))hint('Use View with LT. The yellow Y button is for class moves. The keyboard shortcut for radio is Y.');
+    return;
+   }
+   s.byKey=edge('keyRadio');
+   if(!s.byKey&&!(f.LT>.35||f.LTDigital)){hint(f.LT>0?'Squeeze LT past 35%, then press View again.':'Hold LT before pressing View. On the diagram, tap LT to latch it.');return}
+   s.radio=t;s.order=0;s.who=0;s.latched=false;
+   s.engaged=Math.abs(f.rx)>.38||Math.abs(f.ry)>.38;
+  }
+  const elapsed=t-s.radio;
+  const down=!!(s.byKey?f.keyRadio:f.View);
+  const next=edge('Down')||(!s.byKey&&edge('RB')),prior=edge('Up');
+  const prevOrder=edge('Left'),nextOrder=edge('Right');
+  const early=next||prior||prevOrder||nextOrder||direct>=0;
+  if(edge('B')){
+   const wheel=s.chooser;closeRadio();
+   if(wheel&&s.step===1)advance('Canceled. No order issued. Open the wheel again for Sky Lances.');
+   else note('Canceled. No order or ping was sent. Release View before trying again.');
+   return;
+  }
+  if(!s.chooser&&(early||elapsed>=timing.radio)){
+   s.chooser=true;
+   note(s.step===1?'Wheel open. Press B or Esc to cancel without sending an order.':
+    s.step===0?'That hold opened the wheel. Cancel with B and try a quicker tap.':
+    'Choose Sky Lances down-left, then let go of View or press A.');
+  }
+  if(s.chooser){
+   if(next!==prior)s.who=(s.who+(next?1:3))%4;
+   steer(f);
+   if(nextOrder!==prevOrder||direct>=0){
+    s.order=direct>=0?direct:(s.order+(nextOrder?1:5))%6;
+    s.latched=false;s.engaged=f.rx*f.rx+f.ry*f.ry>=.15;
+   }
+  }
+  if(down&&!(s.chooser&&edge('A')))return;
+  const wheel=s.chooser,order=wheel?s.order:0;
+  s.event=orderNames[order];s.score++;closeRadio();
+  if(!wheel&&s.step===0)advance('Quick ping at '+Math.round(elapsed)+' ms. Open the wheel now and cancel with B.');
+  else if(wheel&&s.step===2&&order===4){
+   s.sent=t;advance('Sky Lances sent. Two radio charges buy three strikes. Release all controls.');
+  }else if(!s.step)hint('You sent '+s.event+' from the wheel. Try a tap shorter than 160 ms.');
+  else if(s.step===1)hint('Order sent. Hold for the wheel again, then press B while it is open.');
+  else hint(s.event+' sent. Choose Sky Lances down-left, or press 5 with the radio open.');
+ }
+ function practiceReset(f,t,pull){
+  const s=state;
+  if(!s.step){
+   if(!s.fire){s.cut=null;return}
+   if(s.cut===null)s.cut=t;
+   if(t-s.cut>=600){
+    s.fire=false;s.cut=null;s.waiting=true;
+    advance('Simulated loss. No shot counted. Release RT and any other held controls.');
+   }
+  }else if(s.step===1){
+   s.fire=false;
+   if(neutral(f)){
+    s.waiting=false;advance('All clear. A new RT pull is safe. Squeeze it, then release.');
+   }
+  }else if(s.step===2){
+   if(pull){s.pulled=true;note('Fresh pull accepted. Release RT to finish.')}
+   if(s.pulled&&!s.fire&&neutral(f)){s.score=1;advance('One fresh pull. No stale shot or release crossed the interruption.')}
+  }
+ }
+ function take(f,t){
+  if(document.hidden||mode==='paused')return;
+  const dt=lastTick?clip((t-lastTick)/1000,0,.05):0;
+  lastTick=t;
+  const edge=k=>!!f[k]&&!previous[k];
+  if(edge('Menu')){interrupt('Menu pressed.');return}
+  const s=state;
+  if(s.pass&&mode==='connected'&&(edge('A')||edge('X'))){
+   const forward=edge('A');previous=f;
+   if(forward)$('next').click();else $('restart').click();
+   return;
+  }
+  // A reload begun on the way home may finish after the last landing.
+  if(s.roll?.reload&&t>=s.roll.reload){s.roll.reload=0;s.roll.ammo=rail.mag}
+  s.aimed=travel(f.LT)>.2;
+  const before=s.fire;
+  s.fire=travel(f.RT)>(before?.18:.22);
+  const pull=s.fire&&!before;
+  s.zoom=(s.aimed?1:0)+(s.zoom-(s.aimed?1:0))*Math.exp(-18.609295698*dt);
+  if(!s.pass){
+   if(page==='aim')practiceAim(f,dt,pull,edge,t);
+   if(page==='class')practiceClass(f,t,edge);
+   if(page==='camera')practiceCamera(f,t,edge);
+   if(page==='radio')practiceRadio(f,t,edge);
+   if(page==='reset')practiceReset(f,t,pull);
+   if(page==='roll')practiceRoll(f,dt,edge,t);
+  }
+  light(f);render(f,t);previous=f;
+ }
+ function light(f){
+  const leftGate=page==='camera' ? .3 : page==='radio' ? .35 : page==='class' ? .4775 : .24;
+  const rightGate=state?.fire ? .221 : .259;
+  const signature=controls.map(el=>{
+   const k=el.dataset.key;
+   if(k==='LT')return Number(f.LT>leftGate||!!f.LTDigital);
+   if(k==='RT')return Number(!!state?.fire);
+   if(k)return Number(!!f[k]);
+   return Number(Math.hypot(...(el.dataset.stick==='LS'?[f.lx,f.ly]:[f.rx,f.ry]))>.13);
+  }).join(',');
+  if(signature!==lastButtons){
+   lastButtons=signature;
+   $('ltMeter').parentElement.style.setProperty('--mark',pct(leftGate));
+   $('rtMeter').parentElement.style.setProperty('--mark',pct(rightGate));
+   const active=signature.split(',');
+   controls.forEach((node,i)=>{
+    node.classList.toggle('pressed',Number(active[i])>0);
+    if(node.hasAttribute('aria-pressed'))node.setAttribute('aria-pressed',String(Number(active[i])>0));
+   });
+  }
+  const v=[f.lx,f.ly,f.rx,f.ry,f.LT,f.RT].map(n=>Math.round(n*100));
+  if(lastAnalog===v.join(','))return;
+  lastAnalog=v.join(',');
+  const signed=n=>(n<0?'−':'+')+String(Math.abs(n)).padStart(2,'0');
+  for(let n=0;n<2;n++){
+   const i=n*2,cap=$(n?'rightCap':'leftCap');
+   cap.style.left=(50+v[i]*.19)+'%';cap.style.top=(50-v[i+1]*.19)+'%';
+   put($(n?'rsValue':'lsValue'),signed(v[i])+' / '+signed(v[i+1]));
+   const name=n?'rt':'lt';
+   $(name+'Meter').style.width=v[n+4]+'%';put($(name+'Value'),v[n+4]+'%');
+  }
+ }
+ function suggest(list){
+  const text=list.join();
+  if(blink===text)return;blink=text;
+  for(const node of controls)node.classList.toggle('suggest',list.includes(node.dataset.key||node.dataset.stick));
+ }
+ function drawRoll(f,t){
+  const s=state,q=s.roll,m=q.motion,dir=q.home?-1:1,blocked=q.crate>t;
+  const p=m?clip((t-m.at)/m.duration):0,roll=m?.kind==='roll',protectedNow=m&&t-m.at<rail.grace;
+  const offRail=!m&&q.position!==q.home,safe=s.cover&&s.peek<=t;
+  const pose=m?m.kind:offRail?'open':safe?'tucked':s.cover?'exposed':'ready';
+  const attr=(id,k,v)=>{const el=$(id);if(el.getAttribute(k)!==String(v))el.setAttribute(k,String(v))};
+  const transform=(id,v)=>attr(id,'transform',v),vis=(id,on)=>attr(id,'visibility',on?'visible':'hidden');
+  const facing=q.home?'left':'right',back=q.home?'right':'left';
+  // Low-motion mode keeps an unmoving silhouette and the same timing cues.
+  const moving=m&&!gentle.matches,curve=moving?Math.sin(Math.PI*p):0,walk=offRail&&dir*f.lx<-.13&&!gentle.matches;
+  const stride=walk?Math.sin(t*.021):0,evade=roll?0:curve;
+  const tuck=s.duck,curl=moving&&roll?easeRoll(p/.24)*easeRoll((1-p)/.26):0;
+  const x=95+350*(gentle.matches&&roll?q.home:q.position)+47*evade*(m?.side||0);
+  const y=119+12*tuck+4*curve-2*Math.abs(stride)-16*evade;
+  const direction=offRail?-dir:dir;
+  transform('rollActor','translate('+x+' '+y+') scale('+direction+' 1)');
+  transform('rollTurn','rotate('+(moving&&roll?360*easeRoll((p-.06)/.88):0)+')');
+  transform('rollBody','rotate('+(13*tuck+28*curve+8*Math.abs(stride))+')');
+  // Pull both feet in while turning. Alternate the planted foot on recovery.
+  for(const k of [-1,1]){
+   const foot=k*(10+9*tuck+7*stride)*(1-curl)-10*curl;
+   const height=38-12*tuck-26*curl-Math.max(0,k*stride)*9;
+   attr(k<0?'bootBack':'bootFront','d','M0 11L'+(10+8*k+8*tuck+16*curl)+' '+(24-8*tuck-18*curl)+
+    'L'+foot+' '+height+'h8');
+  }
+  attr('rollShadow','cx',x);attr('rollShadow','rx',35-10*curve);
+  vis('evadeRing',protectedNow);vis('rollTrail',moving&&roll&&p>.12&&p<.95);
+  transform('rollTrail','translate('+x+' '+y+') scale('+dir+' 1)');
+  transform('rollLamp','translate('+(q.home?350:0)+' 0)');vis('rollLamp',safe);
+  attr('rollGoal','x',(q.home!==Number(offRail))?33:383);
+  transform('rollVector','translate(270 113) scale('+direction+' 1)');vis('rollVector',!m&&!blocked&&!s.pass);
+  vis('rollCrate',q.armed||blocked);
+  const fall=blocked?clip((q.crate-t)/245):roll&&!gentle.matches?easeRoll((p-.15)/.23):0;
+  transform('rollCrate','translate(270 '+(-8+139*fall)+')');
+  attr('rollLane','data-pose',pose);attr('rollLane','data-ammo',q.ammo);
+  const topUp=q.grant&&t<q.stamp+1200;
+  put($('rollTarget'),blocked?'BLOCKED':m?protectedNow?'PROTECTED':'EXPOSED':offRail?'WALK '+back.toUpperCase():
+   q.armed?'CRATE SET':topUp?'+'+q.grant+' ROUNDS':s.pass?'HOME':q.reload?'RELOADING':'5.8 m');
+  for(const [key,until,duration] of [['evade',q.dodge,rail.evade],['slip',q.slip,rail.slip]]){
+   put($(key+'Clock'),until>t?seconds(until-t):'Ready');
+   $(key+'Fill').style.width=pct(1-(until-t)/duration);
+  }
+  attr('leanLeft','aria-pressed',q.lean===-1);attr('leanRight','aria-pressed',q.lean===1);
+  attr('crateBtn','aria-pressed',q.armed);put($('crateBtn'),q.armed?'Disarm crate':'Drop crate');
+  put($('tuckBtn'),s.cover?'A · Exit':'A · Tuck');
+  const left=m?roll?'Rolling '+facing:'Ordinary evade':offRail?'Walk '+back:!s.cover?'Take cover':
+   !safe?'Release aim and fire':q.dodge>t?'Evade recovering':'Roll '+facing;
+  const right=q.reload?'Reload '+seconds(q.reload-t):q.ammo+' / '+rail.mag+' rounds';
+  const hud=(m?roll?'ROLL':'DODGE':offRail?'OPEN':s.cover?safe?'TUCKED':'PEEKING':'BY RAIL')+'  /  '+q.ammo+' OF '+rail.mag;
+  return {left,right,hud,amount:m?p:q.dodge>t?1-(q.dodge-t)/rail.evade:safe?1:0,
+   tick:m?rail.grace/m.duration:-1,guide:m?[]:offRail?['LS']:!s.cover?['A']:safe?['LS','B']:[]};
+ }
+ function render(f,t){
+  const s=state;
+  let left='',right='',hud='',amount=0,tick=-1,guide=[];
+  if(page==='roll'){
+   ({left,right,hud,amount,tick,guide}=drawRoll(f,t));
+  }else if(page==='aim'){
+   $('sight').setAttribute('transform','translate('+state.ax+' '+state.ay+')');
+   const safe=tucked(s,t),place=!s.moved?'RANGE 01':!s.cover?'BY RAIL':safe?'TUCKED':s.peek>t?'EXPOSED':'DUCKING';
+   $('rail').setAttribute('transform','translate(0 '+(s.cover?164-52*s.duck:s.moved?153:178)+')');
+   guide=[['LS'],['A'],target()?['LT','RT']:['RS'],['LT','RT'],['A']][s.step]||[];
+   left=!s.step?(s.moved?'Center LS':'Move forward'):s.step===1?(s.free>t?'Stand clear':'Take cover'):
+    s.step===2?(target()?'On target':'Find the plate'):s.step===3?(s.aimed||s.fire?'Release both':'Ducking'):'Leave cover';
+   hud=($('invert').checked?'INVERT Y':'CLASSIC')+'  /  '+place;
+   right=(s.aimed?'AIM':'HIP')+' · '+(s.fire?'RT DOWN':'RT UP');
+   amount=!s.step?f.ly:s.step===1?.25:s.step===2?1-Math.hypot(s.ax-385,s.ay-61)/250:s.duck;
+  }else if(page==='class'){
+   const active=s.opened!==null,age=active?t-s.opened:0;
+   const ready=active&&t>=s.next;
+   const tooLate=s.step===2&&s.next>=s.opened+timing.limit;
+   const finalChance=s.step===1&&age+timing.finish>=timing.limit;
+   guide=['Y','LB'];
+   left=!active?(s.signature?'Signature':s.held!==null&&t-s.held>=timing.reveal?'Class tray open':'Y + LB  /  4'):
+    tooLate?'Finish unavailable':finalChance?'Reply only':(ready?'Ready · ':Math.ceil(s.next-t)+' ms · ')+(s.step===1?'Wash line':'Hard port');
+   right=active?seconds(timing.limit-age)+' left':'2.6 s window';
+   hud=['LEE SHORE','1 / TACKING TURN','2 / WASH LINE','3 / HARD PORT'][s.step];
+   $('effect').setAttribute('visibility',s.step?'visible':'hidden');
+   $('cross').setAttribute('visibility',s.step===3?'visible':'hidden');
+   $('wake').setAttribute('d',s.step===1?'M137 155 Q224 80 260 99 T385 61':'M137 155 Q224 80 260 99 T385 61 M137 162 Q224 87 260 106 T385 68');
+   amount=age/timing.limit;tick=active?(s.next-s.opened)/timing.limit:timing.reply/timing.limit;
+  }else if(page==='camera'){
+   const age=s.view===null?0:t-s.view;
+   guide=['LT','X'];
+   left=s.first?'First person':s.left?'Left shoulder':'Right shoulder';
+   right=s.view===null?'Hold · 550 ms':s.viewUsed?'Hold registered':Math.floor(age)+' / 550 ms';
+   hud=s.first?'FIRST PERSON':'SHOULDER  /  '+(s.left?'LEFT':'RIGHT');
+   $('cameraActor').setAttribute('visibility',s.first?'hidden':'visible');
+   $('cameraActor').setAttribute('transform',s.left?'translate(354 83) scale(-1 1)':'translate(186 83)');
+   amount=Math.min(age,timing.view)/750;tick=timing.view/750;
+  }else if(page==='radio'){
+   const age=s.radio===null?0:t-s.radio;
+   show($('scope'),s.chooser);
+   guide=s.chooser?(s.step===1?['B']:['RS','Left']):['LT','View'];
+   left=s.chooser?orderNames[s.order]:s.radio!==null?'Quick ping':s.event||'Squad radio';
+   right=s.chooser?(s.engaged?'Center RS':s.order===4?'2 charges':s.order===2?'1 charge':'Free order'):
+    s.radio!==null?Math.floor(age)+' / 160 ms':'Wheel · 160 ms';
+   hud='LIFELINE  /  '+(s.score?'SENT '+s.score:'RADIO READY');
+   amount=age/200;tick=.8;
+   if(s.chooser){
+    calls.forEach((node,i)=>{
+     node.classList.toggle('chosen',s.order===i);
+     node.setAttribute('aria-pressed',String(s.order===i));
+     node.setAttribute('aria-disabled',String(mode!=='local'));
+    });
+    put($('choice'),orderNames[s.order]);put($('who'),s.order===2||s.order===4?'Team support':people[s.who]);
+    $('needle').style.transform='rotate('+s.order*60+'deg)';
+   }
+   if(s.sent!==undefined){
+    const after=t-s.sent;
+    const hits=after<1150?0:after<1630?1:after<2110?2:3;
+    hud='SKY LANCES  /  '+hits+' OF 3';
+    $('effect').setAttribute('visibility',hits?'visible':'hidden');$('cross').setAttribute('visibility','hidden');
+    $('wake').setAttribute('d',['M385 8V61','M363 10L379 67','M405 9L391 69'].slice(0,hits).join(' '));
+   }
+  }else{
+   guide=s.step===1?[]:['RT'];
+   left=s.waiting?'Signal interrupted':s.pulled?'Fresh pull':'RT release gate';
+   right=s.step===0?'Hold · 600 ms':s.waiting?'Awaiting neutral':s.pulled?'Release RT':'Rearmed';
+   hud='SIMULATION  /  '+(s.waiting?'INPUT BLOCKED':s.step===0?'HOLD RT':'ARMED');
+   amount=s.step===0?(s.cut===null?0:(t-s.cut)/600):s.waiting?0:s.pulled?1:.5;
+  }
+  if(s.pass){
+   guide=[];amount=1;tick=-1;left='Drill complete';
+   if(page!=='roll')right=page==='class'?'3 / 3 casts':page==='radio'?'Sky Lances':page==='reset'?'1 fresh pull':page==='camera'?'Third person':'Clear of cover';
+  }
+  if(mode==='paused'||mode==='verify'||mode==='search'){
+   guide=[];left=mode==='paused'?'Paused':mode==='verify'?'Center and release':'Waiting for A';
+   right='Input blocked';amount=0;tick=-1;
+  }
+  put($('hud'),hud);put($('action'),left);put($('elapsed'),right);
+  $('fill').style.width=pct(amount);
+  $('meterLine').hidden=tick<0||tick>1;
+  if(tick>=0)$('meterLine').style.left=pct(tick);
+  suggest(guide);
+ }
+ function frame(now){
+  if(!document.hidden){
+   const t=Math.max(performance.now(),lastTick);
+   if(mode==='local'){
+    const active=keys.size||pointers.size||!state.pass&&(
+     state.opened!==null||state.view!==null||state.radio!==null||state.cut!==null||state.held!==null||
+     state.cover||state.free+32>t||Math.abs((state.aimed?1:0)-state.zoom)>.001)||
+   state.sent!==undefined&&t<=state.sent+2200||
+   state.roll&&(state.roll.motion||state.roll.lean||state.roll.reload||
+    Math.max(state.roll.dodge,state.roll.slip,state.roll.crate)+32>t);
+    if(active)take(localRead(),t);else lastTick=t;
+   }else if(mode!=='paused')poll(t);
+  }
+  requestAnimationFrame(frame);
+ }
+ setup();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

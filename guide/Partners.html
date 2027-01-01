@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' file:">
 <script>
 function guidePick(name,length,otherwise){
  const raw=new URLSearchParams(location.search).get(name);
@@ -69,6 +69,16 @@ main{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,2.05fr) minmax(
 #linkToggle input{flex:none;margin:0;width:18px;height:18px}
 #linkToggle b{color:var(--accent);display:block}
 #linkHint{display:block;font-size:.9em;color:var(--muted)}
+#padGuide{position:fixed;z-index:7;bottom:12px;left:50%;transform:translateX(-50%);max-width:94vw;width:max-content;background:#0e2434fa;color:#f3faff;border:1px solid #71929e;border-radius:8px;padding:9px 16px;box-shadow:0 8px 22px #04111aaa;font-weight:700;text-align:center;font-size:.93rem;pointer-events:none}
+.padOn :focus{outline:3px solid #ffdd8c;outline-offset:3px}
+.padOn .cell:focus-within{border-color:var(--accent)}
+.padOn body{padding-bottom:100px}
+#schoolBlock{display:grid;gap:.4em;margin:.55em 0 .7em}
+#school{min-width:0;width:100%}
+#schoolRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.48em;align-items:center}
+#schoolMatch{font-size:.89em;line-height:1.36;color:var(--muted)}
+#schoolMatch[data-active="true"]{color:var(--mint)}
+#cycleMatch{white-space:normal;padding:.52em .7em;color:var(--accent)}
 #bondArts{margin-top:12px}
 #artBody{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2.05fr) minmax(0,1fr);gap:12px;align-items:start}
 #artBody h2{color:var(--accent);margin:.25em 0}
@@ -189,6 +199,36 @@ details p{margin-top:.7em}
  .branch+.branch{margin-top:10px}
  nav b{font-size:.96em}.brand{display:none}#steps button{font-size:1em}
 }
+#lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}
+#lessons button{padding:.48em .22em;color:var(--accent);font-weight:600;background:var(--tint);font-size:.94em}
+#lessons button::before{content:'▶';margin-right:.5em;font-size:.8em}
+#film{width:min(95vw,1180px);max-width:none;max-height:96dvh;overscroll-behavior:contain;padding:clamp(9px,1.3vw,22px);color:#edf6ff;background:#0a1925;border:1px solid #526576;border-radius:13px;box-shadow:0 0 80px #0009}
+#film::backdrop{background:#02080fdf}
+html:has(#film[open]){overflow:hidden}
+#filmHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35em .8em;align-items:center}
+#filmType{color:var(--accent);white-space:pre}
+#filmTitle{margin-top:.24em;letter-spacing:.01em;font-size:clamp(18px,1.8vw,29px)}
+#filmScreen{display:block;width:100%;aspect-ratio:16/9;max-height:calc(92dvh - 208px);min-height:132px;margin:12px auto 0;background:#020910;object-fit:contain;cursor:pointer}
+#filmText{margin:.7em 0 .2em;font-size:.95em;color:#d8edff}
+#filmNote{color:#ffcc95;padding:.6em 0}
+#filmRuler{display:flex;gap:14px;align-items:center}
+#filmRead{font-size:.86em;letter-spacing:.08em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#filmControls{display:flex;flex-wrap:wrap;align-items:center;gap:.46em;margin-top:.44em}
+#filmControls div{display:flex;gap:.46em}
+#filmControls button{padding:.52em .85em;min-height:38px}
+#filmSkip{margin-left:auto}
+#filmPlay{min-width:5.1em}
+#filmSpeed[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#filmHelp{margin-top:.8em;font-size:.88em}
+@media(max-width:620px){
+ #filmControls{display:grid;grid-template-columns:auto auto;gap:.6em}
+ #filmControls button{padding:.55em .28em;font-size:.94em}
+ #filmControls div{display:grid;grid-template-columns:auto auto}
+ #filmMain,#filmSkip{margin:0;grid-column:1/-1}
+ #filmMain{grid-row:1}
+ #filmTitle{letter-spacing:0}
+ #filmScreen{max-height:46dvh}
+}
 </style>
 </head>
 <body>
@@ -210,6 +250,14 @@ details p{margin-top:.7em}
    <label for="scenario" class="eyebrow" id="scenarioTitle">Try an assist</label>
    <select id="scenario"><option value="lane">Open lane</option><option value="pack">Close pack</option><option value="boss">Boss fight</option><option value="rescue">Low health</option><option value="custom">Custom conditions</option></select>
    <label id="linkToggle"><input id="link" type="checkbox"><span><b id="linkName"></b><span id="linkHint"></span></span></label>
+   <div id="schoolBlock">
+    <label for="school" class="eyebrow">Spell pairing</label>
+    <div id="schoolRow"><select id="school" aria-describedby="schoolMatch"></select>
+     <button id="cycleMatch" aria-label="Try a matching spell">Try match</button></div>
+    <div id="schoolMatch" aria-live="polite" aria-atomic="true"></div>
+    <div id="lessons"><button id="watchPet" aria-haspopup="dialog">Watch pet</button>
+     <button id="watchSpell" aria-haspopup="dialog">Watch spell</button></div>
+   </div>
    <dl id="stats"></dl>
    <p id="benefit" class="small"></p>
    <button id="conditions">Adjust conditions</button>
@@ -278,14 +326,38 @@ details p{margin-top:.7em}
  <p id="forecast" aria-live="polite"></p>
  <p id="triggered"></p>
  <p class="small">Damage estimates use your weapon’s DPS before enemy defenses. Each hit is capped at 55% of a regular foe’s max HP or 1.9% of a boss’s max HP. Nearby hits deal 65% before those caps. An echo attacks again after 0.62s without repeating support effects. The estimate keeps the same visible targets and assumes regular secondary foes with the same maximum health. It excludes overkill adjustments, special immunity and later player shots.</p>
- <p class="small">Cooldown is the recovery after release. A new assist winds up for 0.33s. Marks affect follow-up damage to the main foe. Regular foes can be stunned. A shield floor keeps a stronger shield. Eligible bolts are approaching in clear view within 5.4 m. Magazine estimates assume a settled weapon and show the percentage before round-count rounding. Timer reductions stop at zero.</p>
+ <p class="small">Cooldown starts on release. A new assist winds up for 0.33s. Your pet can mark one enemy at a time. On the same foe, the stronger bonus and longer remaining time win. Regular foes can be stunned. A shield floor keeps a stronger shield. Eligible bolts approach you in clear view within 5.4 m. Ammo from a regular assist goes to your current gun. Finish switching before it lands. Magazine estimates show the percentage before rounding to whole rounds. Timer reductions stop at zero.</p>
  <div class="row" style="margin-top:12px"><button id="back">Back to build</button><button id="restore">Restore open lane</button></div>
 </details>
+<dialog id="film" aria-labelledby="filmTitle" aria-describedby="filmText">
+ <div id="filmHead"><div><span class="eyebrow" id="filmType"></span><h2 id="filmTitle" aria-live="polite"></h2></div>
+  <button data-film="back" id="filmClose">Close</button></div>
+ <video id="filmScreen" playsinline muted disablepictureinpicture disableremoteplayback preload="none"></video>
+ <div id="filmRuler">
+  <input type="range" id="filmPos" min="0" max="83" step="1" value="0" aria-label="Replay frame">
+  <output id="filmRead" aria-live="off" for="filmPos">01 / 84</output>
+ </div>
+ <p id="filmNote" hidden role="alert"></p>
+ <div id="filmControls" role="group" aria-label="Replay controls">
+  <div id="filmMain"><button class="primary" data-film="accept" id="filmPlay">Play</button>
+   <button data-film="x" aria-pressed="false" id="filmSpeed">Half speed</button></div>
+  <div><button data-film="left" aria-label="Step back one frame">−1</button>
+   <button data-film="right" aria-label="Step forward one frame">+1</button></div>
+  <button data-film="y" id="filmSwap">My spell</button>
+  <div id="filmSkip"><button data-film="lb">← Previous</button>
+   <button data-film="rb">Next →</button></div>
+ </div>
+ <p id="filmText"></p>
+ <p id="filmHelp" class="muted">A / K play · X / S speed · ← → step · LB RB / Q E browse · Y / J swap · B / Esc close</p>
+</dialog>
+<div hidden id="padGuide"></div>
 <details id="rules">
  <summary id="ruleTitle">Game controls and planner shortcuts</summary>
- <p><b>Deploy a partner.</b> After choosing a save slot, press L3 / P on the operator screen or use the pet portrait. Deploy confirms the choice. New Campaign slots start with Nori, Expedition with Cirrus and Endless Swarm with Tock. Returning slots keep their partner or Solo.</p>
- <p><b>Practice with all ten.</b> Choose Practice Range with X / T at the title. Press R3 / G for Spell Garden, choose a partner and start with A / Enter. Cast a spell to see the partner answer. To test a class and pet together, try the rank 30 loan in Class Lab with Start / C at the range desk.</p>
+ <p><b>Deploy a partner.</b> After choosing a save slot, press L3 / P on the operator screen or use the pet portrait. Deploy confirms the choice. New Campaign slots start with Nori, Expedition with Cirrus, Endless Swarm with Tock, Lifeline with Gasket and Outlands with Faro. Returning slots keep their partner or Solo.</p>
+ <p><b>Practice with all 20.</b> Choose Practice Range with X / T at the title. Press R3 / G for Spell Garden, choose a partner and start with A / Enter. Cast a spell to see the partner answer. To test a class and pet together, try the rank 30 loan in Class Lab with Start / C at the range desk.</p>
+ <p><b>Plan with an Xbox controller.</b> In this planner, release the buttons once after connecting. LB and RB change pets. LT and RT step between trees, pairs, bond, medals, assist and spell. The D-pad navigates. A selects, X refunds a rank, Y previews a pair or finds a matching spell and B cancels. View undoes an edit. Press Menu for these controls. The right stick scrolls.</p>
  <p><b>Link a spell.</b> Cast with LT + LB / 1 or LT + RB / 2. Your partner can answer with an enhanced assist for five seconds. The gold line fills in ten seconds. Enable the link switch to preview a successful answer. “Cast in last 4s” controls recent-cast talents independently.</p>
+ <p><b>Try a Wild Duet.</b> With any pet, use your class signature with LT + Y / 3. Land a gunshot or melee hit within four seconds while the white line shrinks. Your pet attacks the spot you hit. Look in the game’s Pets screen for your class challenge. Duet damage is separate from this planner’s estimates.</p>
  <p><b>Release a Bond Art.</b> After six ordinary kills with your pet, watch its four marks. The emblem appears at full charge. The pet keeps its charge if a wall interrupts the windup. Recovery starts on release and falls from 17 to 15 seconds at bond 8. Changing pets clears marks and preserves recovery. The estimate below your trees is for a single charged move, separate from the regular assist.</p>
  <p><b>Call a partner.</b> Open Skills with D-pad up / K, then Pets with RT / P. Pick a pet with LB / RB or Q / E. Use Y / C to call it or travel solo. Partners assist automatically in combat.</p>
  <p><b>Watch a partner.</b> In Pets, flick the right stick up or press J to preview an assist and charged move. Pause with A / Space. Step with left or right. Press B / Esc to return to the same skill.</p>
@@ -295,11 +367,13 @@ details p{margin-top:.7em}
  <p><b>Earn medals.</b> Your active pet earns a medal when it hits an enemy in a district where the boss pays out for the first time. Bank medals at any bond. At bond 12, learn two finishers in any order and earn at least one medal to activate their perk. The perk improves at 1, 8, 20, 48 and 100 medals.</p>
  <p><b>Try a pair in game.</b> Use L3 / T on the pet page, move left or right to preview, then A / Enter to apply or B / Esc to cancel. A suggested build replaces that pet’s ranks and uses only available points. Apply it again after your bond rises. No currency is required.</p>
  <p><b>In this planner.</b> Use Q / E to change pets. Tab to controls, then use arrows on the roster, skills or pairs. Enter or Space selects. R refunds the focused skill. Esc closes a pair preview. Ctrl + Z undoes the last edit for this pet. Copy plan creates a checklist you can bring into the game.</p>
+ <p>Press R3 or J for a recorded assist. Choose Watch spell to see your selected cast. These films show fixed builds. You can step one frame at a time and browse without changing your plan. If reduced motion is on, press Play to start.</p>
  <p>Each pet has a separate plan in this tab. Lowering bond trims a custom plan in branch order. Raising it restores the plan until you edit it. Fitted presets adapt while you move the slider. Reloading the page resets this offline preview.</p>
 </details>
 <script id="model">
 'use strict';
-const pets=[{"name": "Faro", "kind": "Ram", "move": "Aegis charge", "about": "Breaks a nearby windup and braces your shield.", "trees": ["Battering ram", "Stone wall", "Tremors"], "call": [18.0, 6.5, 0.32], "art": ["Gatehouse", "Block incoming fire in three pulses.", "Stagger nearby attackers", "+5% shield floor", "Block an extra bolt per pulse"], "link": "Breakwater", "hint": "+5% shield and block 2 shots", "effects": {"Screen": 2.0, "Guard": 5.0}, "techniques": [["Assist > melee hit", "12% shield floor + 5m stun (0.8s)", "BRACE"], ["Cast > melee hit", "Block 4 bolts + heal timer -2s", "BLOCK"], ["Melee hit > gun hit", "Mark +16% for 4s + nova timer -1.5s", "EXPOSE"]], "base": {"Guard": 7.0, "Stun": 0.7}, "skills": [["Iron crown", "Always", "Power", 0.17], ["First strike", "Warning", "Power", 0.34], ["Trailblazer", "Dodge", "Power", 0.38], ["Stagger", "Always", "Stun", 0.46], ["Headlong", "Always", "Echo", 0.7], ["Capstone", "Always", "Guard", 3.0], ["Redoubt", "Low", "Guard", 4.0], ["Firm footing", "Hurt", "Screen", 1.0], ["Stony hide", "Always", "Mend", 1.5], ["Portcullis", "Always", "Screen", 5.0], ["Aftershock", "Always", "Chain", 1.0], ["Flint", "Pack", "Power", 0.21], ["Rockslide", "Close", "Stun", 0.29], ["Rebound", "Always", "Evade", 0.9], ["Ground fault", "Always", "Mark", 11.0]], "perks": [["Warm hearth", "Cure", 1.0], ["Earth drum", "Nova", 0.3], ["Fault line", "Duration", 0.3]], "side": [1, 2, 1]}, {"name": "Gasket", "kind": "Beetle", "move": "Field service", "about": "Strikes a target and feeds your magazine.", "trees": ["Loader", "Blasting", "Armorer"], "call": [23.0, 6.0, 0.275], "art": ["Clockfire", "Three blasts return ammo on hit.", "+2% magazine per hit", "+25% blast damage", "Gain 3 mana per hit"], "link": "Hot reload", "hint": "+18% ammo and +30% power", "effects": {"Rounds": 18.0, "Power": 0.3}, "techniques": [["Cast > gun crit", "20% mag refill + assist timer -1s", "REFILL"], ["Gun crit > melee hit", "5m stun (0.6s) + next assist +35%", "FUSE"], ["Melee hit > cast", "14% shield floor + 10% mag refill", "WELD"]], "base": {"Rounds": 12.0}, "skills": [["Belt drive", "Always", "Rounds", 5.0], ["Empty clip", "Dry", "Rounds", 8.0], ["Spot weld", "Aim", "Power", 0.26], ["Auto clutch", "Always", "Tempo", 0.65], ["Spare drum", "Always", "Rounds", 25.0], ["Shrapnel", "Always", "Chain", 1.0], ["Fuse", "Reload", "Power", 0.35], ["Bomblets", "Pack", "Power", 0.24], ["Shell shock", "Always", "Stun", 0.52], ["Second fuse", "Always", "Echo", 0.67], ["Plating", "Always", "Guard", 4.0], ["Spare plate", "Hurt", "Guard", 4.0], ["Heat sink", "Cast", "Mana", 8.0], ["Field repair", "Always", "Cure", 4.0], ["Arc weld", "Always", "Mark", 14.0]], "perks": [["Spark trap", "Screen", 1.0], ["Heat transfer", "Mana", 3.0], ["Field patch", "Mend", 0.3]], "side": [2, 1, 2]}, {"name": "Nori", "kind": "Axolotl", "move": "Mending wave", "about": "Attacks, heals you and restores mana.", "trees": ["Regrowth", "River song", "Bubble veil"], "call": [20.0, 7.5, 0.17], "art": ["Springwell", "Three pulses heal and refill mana.", "+1% HP per pulse", "+3 mana per pulse", "Block a bolt per pulse"], "link": "Spring tide", "hint": "+6% health and +12 mana", "effects": {"Cure": 6.0, "Mana": 12.0}, "techniques": [["Melee hit > assist", "7% heal, excess shields + dash -1s", "REGROW"], ["Cast > different school", "14 mana + assist timer -1.2s", "FLOW"], ["Assist > gun crit", "Block 3 bolts + 12 mana", "TIDE"]], "base": {"Cure": 7.0, "Mana": 11.0}, "skills": [["New buds", "Always", "Cure", 2.0], ["Cold spring", "Low", "Cure", 3.0], ["High tide", "Healthy", "Guard", 6.0], ["Rejuvenate", "Always", "Mend", 2.0], ["Overflow", "Always", "Guard", 17.0], ["Flow", "Always", "Mana", 4.0], ["Deep well", "Spent", "Mana", 8.0], ["Spell pearl", "Cast", "Power", 0.46], ["Ripples", "Always", "Nova", 1.8], ["Ebb tide", "Always", "Tempo", 1.9], ["Foam", "Always", "Screen", 1.0], ["Spray", "Close", "Stun", 0.3], ["Rain", "Pack", "Chain", 1.0], ["Pearl coat", "Always", "Guard", 7.0], ["Undertow", "Always", "Stun", 1.15]], "perks": [["Healing rain", "Screen", 1.0], ["Flood tide", "Guard", 2.0], ["Waterwheel", "Rounds", 3.0]], "side": [1, 1, 2]}, {"name": "Cirrus", "kind": "Hawk", "move": "Target paint", "about": "Tags a foe for increased follow-up damage.", "trees": ["Farsight", "Talon", "Slipstream"], "call": [34.0, 5.5, 0.3], "art": ["High dive", "Shoot the prey to call a talon.", "One extra second to hit", "+25% talon damage", "Recover 1.5s of Evade"], "link": "Keen eye", "hint": "+8% mark for 1.5s longer", "effects": {"Mark": 8.0, "Duration": 1.5}, "techniques": [["Assist > aimed gun hit", "Mark +20% for 5s + 5% mag refill", "SIGHT"], ["Aimed gun hit > melee hit", "Next assist +40% + 1 extra foe", "TALONS"], ["Melee hit > gun crit", "Dash timer -2s + 12% mag refill", "GLIDE"]], "base": {"Mark": 12.0}, "skills": [["Sightline", "Always", "Mark", 3.0], ["High perch", "Far", "Mark", 5.0], ["Dive focus", "Aim", "Mark", 4.0], ["Long watch", "Always", "Duration", 1.7], ["Open sky", "Always", "Chain", 2.0], ["Razor beak", "Always", "Power", 0.19], ["Execution", "Wounded", "Power", 0.38], ["Big game", "Boss", "Power", 0.4], ["Downstroke", "Always", "Stun", 0.45], ["Twin talons", "Always", "Echo", 0.85], ["Tailwind", "Always", "Tempo", 0.33], ["Flyby", "Dodge", "Tempo", 0.56], ["Updraft", "Reload", "Rounds", 10.0], ["Wind shear", "Always", "Evade", 1.25], ["Feather fan", "Always", "Screen", 4.0]], "perks": [["Crosswind", "Evade", 0.2], ["Swift return", "Rounds", 3.0], ["Headwind", "Mana", 3.0]], "side": [2, 2, 1]}, {"name": "Tock", "kind": "Storm hare", "move": "Chain spark", "about": "Jolts up to three targets with an electric arc.", "trees": ["Lightning", "Static", "Momentum"], "call": [22.0, 6.5, 0.265], "art": ["Storm hop", "Leap between three separate foes.", "Leap to a fourth foe", "+0.25s stun per hop", "Recover 0.6s of Nova per hop"], "link": "Forked bolt", "hint": "+1 target and +0.25s stun", "effects": {"Chain": 1.0, "Stun": 0.25}, "techniques": [["Gun crit > cast", "Next assist +25% + 0.35s stun", "SURGE"], ["Cast > gun hit", "3m hit stun (0.65s) + block 2 bolts", "DARK"], ["Assist > melee hit", "Assist timer -2s + dash timer -1.5s", "HASTE"]], "base": {"Chain": 2.0, "Stun": 0.31}, "skills": [["Polarity", "Always", "Power", 0.17], ["Conduction", "Pack", "Power", 0.22], ["Capacitor", "Cast", "Power", 0.33], ["Fork", "Always", "Chain", 1.0], ["Thunderhead", "Always", "Echo", 0.65], ["Static cling", "Always", "Stun", 0.22], ["Dynamo", "Aim", "Mark", 4.0], ["Flicker", "Warning", "Stun", 0.28], ["Current", "Always", "Mana", 10.0], ["Blackout", "Always", "Mark", 10.0], ["Quick feet", "Always", "Evade", 0.55], ["Live wire", "Dodge", "Power", 0.32], ["Grounded", "Hurt", "Guard", 7.0], ["Backbeat", "Always", "Nova", 1.6], ["Overdrive", "Always", "Tempo", 1.55]], "perks": [["Static bloom", "Duration", 0.3], ["Live circuit", "Cure", 1.0], ["Thunder step", "Guard", 2.0]], "side": [1, 2, 2]}, {"name": "Rime", "kind": "Snow lynx", "move": "Frost pounce", "about": "Leaps onto a foe, freezes it and leaves it chilled.", "trees": ["Pounce", "Glacier", "Snow veil"], "call": [24.0, 6.0, 0.285], "art": ["Glass hunt", "Pounce on two foes and freeze them.", "+25% pounce damage", "Leap to a third foe", "Recover 0.7s of Evade per hit"], "link": "Frost twins", "hint": "+1 target and +1.5s chill", "effects": {"Chain": 1.0, "Chill": 1.5}, "techniques": [["Melee hit > cast", "Next leap +30% and 0.5s stun", "LEAP"], ["Assist > gun crit", "4m hit stun (0.7s) + 8 mana", "FROST"], ["Cast > aimed gun hit", "12% shield + Evade timer -1.5s", "VEIL"]], "base": {"Chill": 2.4, "Stun": 0.65}, "skills": [["Ice claws", "Always", "Power", 0.16], ["Ambush", "Far", "Power", 0.36], ["Spring step", "Dodge", "Power", 0.34], ["Soft landing", "Always", "Evade", 0.9], ["Second leap", "Always", "Echo", 0.68], ["Hoarfrost", "Always", "Chill", 0.65], ["Cold snap", "Warning", "Stun", 0.34], ["Snow pack", "Pack", "Chain", 1.0], ["Rime fang", "Always", "Stun", 0.41], ["Whiteout", "Always", "Chain", 1.0], ["Fur lining", "Always", "Guard", 3.0], ["Drift", "Hurt", "Screen", 1.0], ["Still hunt", "Aim", "Mark", 5.0], ["Mist paws", "Always", "Tempo", 0.48], ["Ice shelter", "Always", "Guard", 11.0]], "perks": [["Snowslide", "Evade", 0.24], ["Cold front", "Screen", 1.0], ["Winter cache", "Rounds", 3.0]], "side": [2, 1, 1]}, {"name": "Brim", "kind": "Salamander", "move": "Cinder wake", "about": "Scorches a lane. Enemies crossing it take repeated fire damage.", "trees": ["Fire trail", "Kiln", "Stoke"], "call": [19.0, 6.5, 0.205], "art": ["Kiln spiral", "Three blasts ignite a fire trail.", "+2 trail pulses", "Set a 10% shield floor", "+25% blast damage"], "link": "Firewalk", "hint": "+2 fire pulses and +25% power", "effects": {"Cinders": 2.0, "Power": 0.25}, "techniques": [["Cast > gun hit", "Mark +17% for 4s + 8% mag refill", "SEAR"], ["Melee hit > assist", "Block 3 bolts + heal 5% HP", "SMELT"], ["Gun crit > cast", "Next strike +30% and 1 extra foe", "FLARE"]], "base": {"Cinders": 3.0}, "skills": [["Long fuse", "Always", "Cinders", 1.0], ["Firebreak", "Close", "Screen", 1.0], ["Kindling", "Pack", "Power", 0.23], ["Sear", "Always", "Mark", 7.0], ["Rekindle", "Always", "Cinders", 2.0], ["Hot scales", "Always", "Guard", 4.0], ["Smelt", "Reload", "Rounds", 10.0], ["Anneal", "Low", "Cure", 3.0], ["Forge bell", "Always", "Stun", 0.44], ["Fire shell", "Always", "Screen", 5.0], ["Flare", "Always", "Power", 0.17], ["Singe", "Wounded", "Power", 0.36], ["Fire eater", "Cast", "Mana", 8.0], ["Hot breath", "Always", "Chain", 1.0], ["Backdraft", "Always", "Tempo", 1.52]], "perks": [["Warm coals", "Cure", 1.0], ["Molten heart", "Mend", 0.3], ["Hot spring", "Mana", 3.0]], "side": [2, 1, 2]}, {"name": "Fin", "kind": "Stingray", "move": "Surf arc", "about": "Soaks nearby foes and shocks them. Wet targets conduct more damage.", "trees": ["Wake", "Conduct", "Tide pool"], "call": [25.0, 6.5, 0.215], "art": ["Reef relay", "Carry a wave through three foes.", "Arc to a fourth foe", "Stun for 0.4s per hit", "Gain 4 mana per hit"], "link": "High tide", "hint": "+1.5s soak and 0.45s stun", "effects": {"Soak": 1.5, "Stun": 0.45}, "techniques": [["Cast > different school", "10 mana + Nova timer -2s", "WAVE"], ["Aimed gun hit > melee hit", "Next arc +30% and 0.4s stun", "SPARK"], ["Assist > gun hit", "15% mag refill + Evade timer -1s", "SURF"]], "base": {"Soak": 3.0, "Chain": 2.0}, "skills": [["Deep water", "Always", "Soak", 0.7], ["Break surf", "Dodge", "Tempo", 0.55], ["Salt spray", "Hurt", "Guard", 6.0], ["High water", "Always", "Mark", 8.0], ["Riptide", "Always", "Chain", 1.0], ["Arc fin", "Always", "Power", 0.15], ["Rip current", "Cast", "Power", 0.31], ["Sea storm", "Pack", "Power", 0.21], ["Tingle", "Always", "Stun", 0.33], ["Double wave", "Always", "Echo", 0.61], ["Gills", "Always", "Mana", 5.0], ["Upwelling", "Spent", "Mana", 7.0], ["Beachhead", "Healthy", "Rounds", 7.0], ["Sea glass", "Always", "Screen", 2.0], ["Blue hour", "Always", "Nova", 2.2]], "perks": [["Rip tide", "Duration", 0.35], ["Salt lantern", "Guard", 2.0], ["Shore break", "Evade", 0.22]], "side": [1, 2, 1]}, {"name": "Mica", "kind": "Pangolin", "move": "Shale roll", "about": "Burrows under a foe and cracks its guard. Armored targets take a deeper mark.", "trees": ["Fault", "Roll", "Bastion"], "call": [21.0, 6.0, 0.285], "art": ["Quartz drill", "Crack a seam with two strikes.", "+8% damage to the mark", "+25% strike damage", "Set a 12% shield floor"], "link": "Deep cut", "hint": "+8% vs armor, +1.5s mark", "effects": {"Breach": 8.0, "Duration": 1.5}, "techniques": [["Melee hit > gun crit", "Mark +23% for 5s + 6 mana", "SPLIT"], ["Cast > melee hit", "Next roll +38% and 1 extra foe", "BORE"], ["Gun crit > assist", "Block 3 bolts + 11% shield", "FORT"]], "base": {"Breach": 12.0, "Mark": 8.0}, "skills": [["Split seam", "Always", "Breach", 4.0], ["Core drill", "Armor", "Power", 0.36], ["Bore sight", "Aim", "Mark", 4.0], ["Outcrop", "Always", "Duration", 1.3], ["Rift", "Always", "Mark", 10.0], ["Ballast", "Always", "Power", 0.17], ["Ricochet", "Pack", "Chain", 1.0], ["Head start", "Reload", "Tempo", 0.55], ["Stone skip", "Always", "Stun", 0.39], ["Return roll", "Always", "Echo", 0.69], ["Laminate", "Always", "Guard", 4.0], ["Cairn", "Low", "Guard", 5.0], ["Scree", "Warning", "Screen", 1.0], ["Brace", "Always", "Mend", 1.5], ["Avalanche", "Always", "Screen", 4.0]], "perks": [["Stone wheel", "Rounds", 3.0], ["Crag walk", "Nova", 0.32], ["Lodestone", "Duration", 0.32]], "side": [1, 2, 2]}, {"name": "Lux", "kind": "Moth", "move": "Lamp sip", "about": "Blinds attackers and draws health from a confirmed hit.", "trees": ["Siphon", "Dazzle", "Moon dust"], "call": [22.0, 7.0, 0.215], "art": ["Lantern drift", "Three pulses drain and blind foes.", "+1% drain per pulse", "+0.5s blind per pulse", "Block one bolt per pulse"], "link": "Dusk sip", "hint": "+3% drain and +0.5s blind", "effects": {"Drain": 3.0, "Daze": 0.5}, "techniques": [["Assist > melee hit", "Heal 6%, excess shields + 7 mana", "SIPHON"], ["Cast > gun crit", "4m hit stun (0.7s) + block 2 bolts", "BLIND"], ["Melee hit > cast", "Assist timer -1.5s + 12 mana", "MOON"]], "base": {"Daze": 1.05, "Drain": 5.0}, "skills": [["Long straw", "Always", "Drain", 1.5], ["Hungry", "Low", "Drain", 2.0], ["Nectar", "Healthy", "Mana", 7.0], ["Dew drop", "Always", "Mend", 1.4], ["Life lamp", "Always", "Guard", 13.0], ["Eye spots", "Always", "Daze", 0.24], ["Daybreak", "Warning", "Daze", 0.3], ["Halo", "Pack", "Chain", 1.0], ["Sun fleck", "Always", "Power", 0.23], ["Afterimage", "Always", "Echo", 0.64], ["Silk", "Always", "Screen", 1.0], ["Pollen", "Cast", "Mark", 6.0], ["Night flight", "Dodge", "Evade", 0.75], ["Glimmer", "Always", "Mana", 8.0], ["Full moon", "Always", "Tempo", 1.67]], "perks": [["Afterglow", "Mana", 3.0], ["Dust cloud", "Screen", 1.0], ["Night watch", "Mend", 0.33]], "side": [2, 1, 1]}],when={"Warning": "Foe winding up", "Dodge": "Within 4s of an evade", "Low": "Below half health", "Hurt": "Recently hit", "Pack": "Another foe within 6 m", "Close": "Target within 7 m", "Dry": "Magazine at 35% or less", "Aim": "While aiming", "Reload": "Within 4s of a reload", "Cast": "Within 4s of a cast", "Healthy": "At 80% health or more", "Spent": "At half mana or less", "Far": "Target at least 14 m away", "Wounded": "Target at 40% HP or less", "Boss": "Against a boss", "Armor": "Against an armored foe", "Always": "Every assist"},goals=[1, 8, 20, 48, 100],layout=[0, 0, -1, -1, 3, 4],hashes={"PetLaw.h": "8b65d5be2b136bf98f4b9d8333eb747454883105adbe88a86792a7a672e9bc37", "PetTraits.h": "4ff102dc5e5725e84e62d84509dc5f866b0f06d09ad02fb61252f69e1a93b995", "PetLaurel.h": "5955e691e6b5b0dc5663bd3dd65aea92d8796775d5ed5aab7ac12e3b8e179a59", "PetTeam.cpp": "627f2973d87b835a37c49a72fd3eb57cfdcdeb10044ed6123254ba126156848f", "PetDeskView.cpp": "8f3e501f5f0a54564d970342d0d1c58f2087d5422314a04c302f99222f42aebb", "PetBond.h": "882bbfb540025b808966f0c9a33caf31c7f392b9ded4d0a4c47d8db8da7c4e21", "BondArts.h": "6c23dcadf0b2309344b7081f0028acaba26e88ad46401ebd7d7ae68f2c267fc4", "PetArts.inl": "16a688039e85d1543355dd4b1b6713e2ce906a455a0563327d821a1cb2a0c17a", "PetTraining.h": "201cd06049ba634c03813e33284f06557abd40b44441ea9a64707342c2eefcca", "PetTraining.inl": "468efefb27254dc8f172b0f3623768374a1c187b00c9214fbe84ff0c46458c9c", "PartnerRules.h": "7adc59cc46a89da049f1d13b49200a5cf89ddb1da2be9155412db806337b523a"};
+const schools=["Chain Lightning", "Fireball", "Ice Storm", "Spirit Wolf", "Undertide", "Moon Gate", "Thornwake", "Sun Lens"];
+const pets=[{"name": "Faro", "kind": "Ram", "move": "Aegis charge", "about": "Breaks a nearby windup and braces your shield.", "trees": ["Battering ram", "Stone wall", "Tremors"], "call": [18.0, 6.5, 0.32], "affinity": null, "art": ["Gatehouse", "Block incoming fire in three pulses.", "Stagger nearby attackers", "+5% shield floor", "Block an extra bolt per pulse"], "link": "Breakwater", "hint": "+5% shield and block 2 shots", "effects": {"Screen": 2.0, "Guard": 5.0}, "techniques": [["Assist > melee hit", "12% shield floor + 5m stun (0.8s)", "BRACE"], ["Cast > melee hit", "Block 4 bolts + heal timer -2s", "BLOCK"], ["Melee hit > gun hit", "Mark +16% for 4s + nova timer -1.5s", "EXPOSE"]], "base": {"Guard": 7.0, "Stun": 0.7}, "skills": [["Iron crown", "Always", "Power", 0.17], ["First strike", "Warning", "Power", 0.34], ["Trailblazer", "Dodge", "Power", 0.38], ["Stagger", "Always", "Stun", 0.46], ["Headlong", "Always", "Echo", 0.7], ["Capstone", "Always", "Guard", 3.0], ["Redoubt", "Low", "Guard", 4.0], ["Firm footing", "Hurt", "Screen", 1.0], ["Stony hide", "Always", "Mend", 1.5], ["Portcullis", "Always", "Screen", 5.0], ["Aftershock", "Always", "Chain", 1.0], ["Flint", "Pack", "Power", 0.21], ["Rockslide", "Close", "Stun", 0.29], ["Rebound", "Always", "Evade", 0.9], ["Ground fault", "Always", "Mark", 11.0]], "perks": [["Warm hearth", "Cure", 1.0], ["Earth drum", "Nova", 0.3], ["Fault line", "Duration", 0.3]], "side": [1, 2, 1]}, {"name": "Gasket", "kind": "Beetle", "move": "Field service", "about": "Strikes a target and feeds your magazine.", "trees": ["Loader", "Blasting", "Armorer"], "call": [23.0, 6.0, 0.275], "affinity": null, "art": ["Clockfire", "Three blasts return ammo on hit.", "+2% magazine per hit", "+25% blast damage", "Gain 3 mana per hit"], "link": "Hot reload", "hint": "+18% ammo and +30% power", "effects": {"Rounds": 18.0, "Power": 0.3}, "techniques": [["Cast > gun crit", "20% mag refill + assist timer -1s", "REFILL"], ["Gun crit > melee hit", "5m stun (0.6s) + next assist +35%", "FUSE"], ["Melee hit > cast", "14% shield floor + 10% mag refill", "WELD"]], "base": {"Rounds": 12.0}, "skills": [["Belt drive", "Always", "Rounds", 5.0], ["Empty clip", "Dry", "Rounds", 8.0], ["Spot weld", "Aim", "Power", 0.26], ["Auto clutch", "Always", "Tempo", 0.65], ["Spare drum", "Always", "Rounds", 25.0], ["Shrapnel", "Always", "Chain", 1.0], ["Fuse", "Reload", "Power", 0.35], ["Bomblets", "Pack", "Power", 0.24], ["Shell shock", "Always", "Stun", 0.52], ["Second fuse", "Always", "Echo", 0.67], ["Plating", "Always", "Guard", 4.0], ["Spare plate", "Hurt", "Guard", 4.0], ["Heat sink", "Cast", "Mana", 8.0], ["Field repair", "Always", "Cure", 4.0], ["Arc weld", "Always", "Mark", 14.0]], "perks": [["Spark trap", "Screen", 1.0], ["Heat transfer", "Mana", 3.0], ["Field patch", "Mend", 0.3]], "side": [2, 1, 2]}, {"name": "Nori", "kind": "Axolotl", "move": "Mending wave", "about": "Attacks, heals you and restores mana.", "trees": ["Regrowth", "River song", "Bubble veil"], "call": [20.0, 7.5, 0.17], "affinity": null, "art": ["Springwell", "Three pulses heal and refill mana.", "+1% HP per pulse", "+3 mana per pulse", "Block a bolt per pulse"], "link": "Spring tide", "hint": "+6% health and +12 mana", "effects": {"Cure": 6.0, "Mana": 12.0}, "techniques": [["Melee hit > assist", "7% heal, excess shields + dash -1s", "REGROW"], ["Cast > different school", "14 mana + assist timer -1.2s", "FLOW"], ["Assist > gun crit", "Block 3 bolts + 12 mana", "TIDE"]], "base": {"Cure": 7.0, "Mana": 11.0}, "skills": [["New buds", "Always", "Cure", 2.0], ["Cold spring", "Low", "Cure", 3.0], ["High tide", "Healthy", "Guard", 6.0], ["Rejuvenate", "Always", "Mend", 2.0], ["Overflow", "Always", "Guard", 17.0], ["Flow", "Always", "Mana", 4.0], ["Deep well", "Spent", "Mana", 8.0], ["Spell pearl", "Cast", "Power", 0.46], ["Ripples", "Always", "Nova", 1.8], ["Ebb tide", "Always", "Tempo", 1.9], ["Foam", "Always", "Screen", 1.0], ["Spray", "Close", "Stun", 0.3], ["Rain", "Pack", "Chain", 1.0], ["Pearl coat", "Always", "Guard", 7.0], ["Undertow", "Always", "Stun", 1.15]], "perks": [["Healing rain", "Screen", 1.0], ["Flood tide", "Guard", 2.0], ["Waterwheel", "Rounds", 3.0]], "side": [1, 1, 2]}, {"name": "Cirrus", "kind": "Hawk", "move": "Target paint", "about": "Tags a foe for increased follow-up damage.", "trees": ["Farsight", "Talon", "Slipstream"], "call": [34.0, 5.5, 0.3], "affinity": null, "art": ["High dive", "Shoot the prey to call a talon.", "One extra second to hit", "+25% talon damage", "Recover 1.5s of Evade"], "link": "Keen eye", "hint": "+8% mark for 1.5s longer", "effects": {"Mark": 8.0, "Duration": 1.5}, "techniques": [["Assist > aimed gun hit", "Mark +20% for 5s + 5% mag refill", "SIGHT"], ["Aimed gun hit > melee hit", "Next assist +40% + 1 extra foe", "TALONS"], ["Melee hit > gun crit", "Dash timer -2s + 12% mag refill", "GLIDE"]], "base": {"Mark": 12.0}, "skills": [["Sightline", "Always", "Mark", 3.0], ["High perch", "Far", "Mark", 5.0], ["Dive focus", "Aim", "Mark", 4.0], ["Long watch", "Always", "Duration", 1.7], ["Open sky", "Always", "Chain", 2.0], ["Razor beak", "Always", "Power", 0.19], ["Execution", "Wounded", "Power", 0.38], ["Big game", "Boss", "Power", 0.4], ["Downstroke", "Always", "Stun", 0.45], ["Twin talons", "Always", "Echo", 0.85], ["Tailwind", "Always", "Tempo", 0.33], ["Flyby", "Dodge", "Tempo", 0.56], ["Updraft", "Reload", "Rounds", 10.0], ["Wind shear", "Always", "Evade", 1.25], ["Feather fan", "Always", "Screen", 4.0]], "perks": [["Crosswind", "Evade", 0.2], ["Swift return", "Rounds", 3.0], ["Headwind", "Mana", 3.0]], "side": [2, 2, 1]}, {"name": "Tock", "kind": "Storm hare", "move": "Chain spark", "about": "Jolts up to three targets with an electric arc.", "trees": ["Lightning", "Static", "Momentum"], "call": [22.0, 6.5, 0.265], "affinity": null, "art": ["Storm hop", "Leap between three separate foes.", "Leap to a fourth foe", "+0.25s stun per hop", "Recover 0.6s of Nova per hop"], "link": "Forked bolt", "hint": "+1 target and +0.25s stun", "effects": {"Chain": 1.0, "Stun": 0.25}, "techniques": [["Gun crit > cast", "Next assist +25% + 0.35s stun", "SURGE"], ["Cast > gun hit", "3m hit stun (0.65s) + block 2 bolts", "DARK"], ["Assist > melee hit", "Assist timer -2s + dash timer -1.5s", "HASTE"]], "base": {"Chain": 2.0, "Stun": 0.31}, "skills": [["Polarity", "Always", "Power", 0.17], ["Conduction", "Pack", "Power", 0.22], ["Capacitor", "Cast", "Power", 0.33], ["Fork", "Always", "Chain", 1.0], ["Thunderhead", "Always", "Echo", 0.65], ["Static cling", "Always", "Stun", 0.22], ["Dynamo", "Aim", "Mark", 4.0], ["Flicker", "Warning", "Stun", 0.28], ["Current", "Always", "Mana", 10.0], ["Blackout", "Always", "Mark", 10.0], ["Quick feet", "Always", "Evade", 0.55], ["Live wire", "Dodge", "Power", 0.32], ["Grounded", "Hurt", "Guard", 7.0], ["Backbeat", "Always", "Nova", 1.6], ["Overdrive", "Always", "Tempo", 1.55]], "perks": [["Static bloom", "Duration", 0.3], ["Live circuit", "Cure", 1.0], ["Thunder step", "Guard", 2.0]], "side": [1, 2, 2]}, {"name": "Rime", "kind": "Snow lynx", "move": "Frost pounce", "about": "Leaps onto a foe, freezes it and leaves it chilled.", "trees": ["Pounce", "Glacier", "Snow veil"], "call": [24.0, 6.0, 0.285], "affinity": {"choices": [2, 3], "stat": "Evade", "value": 1.2, "benefit": "Recover Evade 1.2s sooner"}, "art": ["Glass hunt", "Pounce on two foes and freeze them.", "+25% pounce damage", "Leap to a third foe", "Recover 0.7s of Evade per hit"], "link": "Frost twins", "hint": "+1 target and +1.5s chill", "effects": {"Chain": 1.0, "Chill": 1.5}, "techniques": [["Melee hit > cast", "Next leap +30% and 0.5s stun", "LEAP"], ["Assist > gun crit", "4m hit stun (0.7s) + 8 mana", "FROST"], ["Cast > aimed gun hit", "12% shield + Evade timer -1.5s", "VEIL"]], "base": {"Chill": 2.4, "Stun": 0.65}, "skills": [["Ice claws", "Always", "Power", 0.16], ["Ambush", "Far", "Power", 0.36], ["Spring step", "Dodge", "Power", 0.34], ["Soft landing", "Always", "Evade", 0.9], ["Second leap", "Always", "Echo", 0.68], ["Hoarfrost", "Always", "Chill", 0.65], ["Cold snap", "Warning", "Stun", 0.34], ["Snow pack", "Pack", "Chain", 1.0], ["Rime fang", "Always", "Stun", 0.41], ["Whiteout", "Always", "Chain", 1.0], ["Fur lining", "Always", "Guard", 3.0], ["Drift", "Hurt", "Screen", 1.0], ["Still hunt", "Aim", "Mark", 5.0], ["Mist paws", "Always", "Tempo", 0.48], ["Ice shelter", "Always", "Guard", 11.0]], "perks": [["Snowslide", "Evade", 0.24], ["Cold front", "Screen", 1.0], ["Winter cache", "Rounds", 3.0]], "side": [2, 1, 1]}, {"name": "Brim", "kind": "Salamander", "move": "Cinder wake", "about": "Scorches a lane. Enemies crossing it take repeated fire damage.", "trees": ["Fire trail", "Kiln", "Stoke"], "call": [19.0, 6.5, 0.205], "affinity": {"choices": [1, 7], "stat": "Rounds", "value": 12.0, "benefit": "Refill 12% of your magazine"}, "art": ["Kiln spiral", "Three blasts ignite a fire trail.", "+2 trail pulses", "Set a 10% shield floor", "+25% blast damage"], "link": "Firewalk", "hint": "+2 fire pulses and +25% power", "effects": {"Cinders": 2.0, "Power": 0.25}, "techniques": [["Cast > gun hit", "Mark +17% for 4s + 8% mag refill", "SEAR"], ["Melee hit > assist", "Block 3 bolts + heal 5% HP", "SMELT"], ["Gun crit > cast", "Next strike +30% and 1 extra foe", "FLARE"]], "base": {"Cinders": 3.0}, "skills": [["Long fuse", "Always", "Cinders", 1.0], ["Firebreak", "Close", "Screen", 1.0], ["Kindling", "Pack", "Power", 0.23], ["Sear", "Always", "Mark", 7.0], ["Rekindle", "Always", "Cinders", 2.0], ["Hot scales", "Always", "Guard", 4.0], ["Smelt", "Reload", "Rounds", 10.0], ["Anneal", "Low", "Cure", 3.0], ["Forge bell", "Always", "Stun", 0.44], ["Fire shell", "Always", "Screen", 5.0], ["Flare", "Always", "Power", 0.17], ["Singe", "Wounded", "Power", 0.36], ["Fire eater", "Cast", "Mana", 8.0], ["Hot breath", "Always", "Chain", 1.0], ["Backdraft", "Always", "Tempo", 1.52]], "perks": [["Warm coals", "Cure", 1.0], ["Molten heart", "Mend", 0.3], ["Hot spring", "Mana", 3.0]], "side": [2, 1, 2]}, {"name": "Fin", "kind": "Stingray", "move": "Surf arc", "about": "Soaks nearby foes and shocks them. Wet targets conduct more damage.", "trees": ["Wake", "Conduct", "Tide pool"], "call": [25.0, 6.5, 0.215], "affinity": {"choices": [0, 4], "stat": "Mana", "value": 9.0, "benefit": "Restore 9 mana"}, "art": ["Reef relay", "Carry a wave through three foes.", "Arc to a fourth foe", "Stun for 0.4s per hit", "Gain 4 mana per hit"], "link": "High tide", "hint": "+1.5s soak and 0.45s stun", "effects": {"Soak": 1.5, "Stun": 0.45}, "techniques": [["Cast > different school", "10 mana + Nova timer -2s", "WAVE"], ["Aimed gun hit > melee hit", "Next arc +30% and 0.4s stun", "SPARK"], ["Assist > gun hit", "15% mag refill + Evade timer -1s", "SURF"]], "base": {"Soak": 3.0, "Chain": 2.0}, "skills": [["Deep water", "Always", "Soak", 0.7], ["Break surf", "Dodge", "Tempo", 0.55], ["Salt spray", "Hurt", "Guard", 6.0], ["High water", "Always", "Mark", 8.0], ["Riptide", "Always", "Chain", 1.0], ["Arc fin", "Always", "Power", 0.15], ["Rip current", "Cast", "Power", 0.31], ["Sea storm", "Pack", "Power", 0.21], ["Tingle", "Always", "Stun", 0.33], ["Double wave", "Always", "Echo", 0.61], ["Gills", "Always", "Mana", 5.0], ["Upwelling", "Spent", "Mana", 7.0], ["Beachhead", "Healthy", "Rounds", 7.0], ["Sea glass", "Always", "Screen", 2.0], ["Blue hour", "Always", "Nova", 2.2]], "perks": [["Rip tide", "Duration", 0.35], ["Salt lantern", "Guard", 2.0], ["Shore break", "Evade", 0.22]], "side": [1, 2, 1]}, {"name": "Mica", "kind": "Pangolin", "move": "Shale roll", "about": "Burrows under a foe and cracks its guard. Armored targets take a deeper mark.", "trees": ["Fault", "Roll", "Bastion"], "call": [21.0, 6.0, 0.285], "affinity": {"choices": [3, 6], "stat": "Guard", "value": 9.0, "benefit": "Set a 9% shield floor"}, "art": ["Quartz drill", "Crack a seam with two strikes.", "+8% damage to the mark", "+25% strike damage", "Set a 12% shield floor"], "link": "Deep cut", "hint": "+8% vs armor, +1.5s mark", "effects": {"Breach": 8.0, "Duration": 1.5}, "techniques": [["Melee hit > gun crit", "Mark +23% for 5s + 6 mana", "SPLIT"], ["Cast > melee hit", "Next roll +38% and 1 extra foe", "BORE"], ["Gun crit > assist", "Block 3 bolts + 11% shield", "FORT"]], "base": {"Breach": 12.0, "Mark": 8.0}, "skills": [["Split seam", "Always", "Breach", 4.0], ["Core drill", "Armor", "Power", 0.36], ["Bore sight", "Aim", "Mark", 4.0], ["Outcrop", "Always", "Duration", 1.3], ["Rift", "Always", "Mark", 10.0], ["Ballast", "Always", "Power", 0.17], ["Ricochet", "Pack", "Chain", 1.0], ["Head start", "Reload", "Tempo", 0.55], ["Stone skip", "Always", "Stun", 0.39], ["Return roll", "Always", "Echo", 0.69], ["Laminate", "Always", "Guard", 4.0], ["Cairn", "Low", "Guard", 5.0], ["Scree", "Warning", "Screen", 1.0], ["Brace", "Always", "Mend", 1.5], ["Avalanche", "Always", "Screen", 4.0]], "perks": [["Stone wheel", "Rounds", 3.0], ["Crag walk", "Nova", 0.32], ["Lodestone", "Duration", 0.32]], "side": [1, 2, 2]}, {"name": "Lux", "kind": "Moth", "move": "Lamp sip", "about": "Blinds attackers and draws health from a confirmed hit.", "trees": ["Siphon", "Dazzle", "Moon dust"], "call": [22.0, 7.0, 0.215], "affinity": {"choices": [5, 7], "stat": "Screen", "value": 3.0, "benefit": "Erase 3 incoming bolts"}, "art": ["Lantern drift", "Three pulses drain and blind foes.", "+1% drain per pulse", "+0.5s blind per pulse", "Block one bolt per pulse"], "link": "Dusk sip", "hint": "+3% drain and +0.5s blind", "effects": {"Drain": 3.0, "Daze": 0.5}, "techniques": [["Assist > melee hit", "Heal 6%, excess shields + 7 mana", "SIPHON"], ["Cast > gun crit", "4m hit stun (0.7s) + block 2 bolts", "BLIND"], ["Melee hit > cast", "Assist timer -1.5s + 12 mana", "MOON"]], "base": {"Daze": 1.05, "Drain": 5.0}, "skills": [["Long straw", "Always", "Drain", 1.5], ["Hungry", "Low", "Drain", 2.0], ["Nectar", "Healthy", "Mana", 7.0], ["Dew drop", "Always", "Mend", 1.4], ["Life lamp", "Always", "Guard", 13.0], ["Eye spots", "Always", "Daze", 0.24], ["Daybreak", "Warning", "Daze", 0.3], ["Halo", "Pack", "Chain", 1.0], ["Sun fleck", "Always", "Power", 0.23], ["Afterimage", "Always", "Echo", 0.64], ["Silk", "Always", "Screen", 1.0], ["Pollen", "Cast", "Mark", 6.0], ["Night flight", "Dodge", "Evade", 0.75], ["Glimmer", "Always", "Mana", 8.0], ["Full moon", "Always", "Tempo", 1.67]], "perks": [["Afterglow", "Mana", 3.0], ["Dust cloud", "Screen", 1.0], ["Night watch", "Mend", 0.33]], "side": [2, 1, 1]}, {"name": "Nacre", "kind": "Sea turtle", "move": "Pearl dome", "about": "Intercepts bolts while reinforcing your shield.", "trees": ["Shell guard", "Breakers", "First aid"], "call": [20.0, 7.0, 0.19], "affinity": {"choices": [0, 2], "stat": "Mana", "value": 10.0, "benefit": "Restore 10 mana"}, "art": ["Breakwater fan", "Three pulses knock down incoming fire.", "+4% shield per pulse", "Stagger for 0.45s", "Recover 0.5s of Heal"], "link": "Pearl wall", "hint": "+5% shield and +0.4s stun", "effects": {"Guard": 5.0, "Stun": 0.4}, "techniques": [["Assist > melee hit", "12% shield + block 2 bolts", "SHELL"], ["Melee hit > cast", "Next pulse +35% + 0.5s stun", "BREAK"], ["Cast > aimed gun hit", "Heal 6%, excess shields + 4 mana", "TEND"]], "base": {"Guard": 7.0, "Screen": 2.0}, "skills": [["Inlaid plating", "Always", "Guard", 3.0], ["Spill guard", "Low", "Guard", 5.0], ["Shelter", "Hurt", "Screen", 2.0], ["Turning tide", "Always", "Screen", 1.0], ["Citadel", "Always", "Mend", 1.2], ["Hammer shell", "Always", "Power", 0.14], ["Counterroll", "Warning", "Stun", 0.36], ["Rolling start", "Dodge", "Power", 0.31], ["Reef hammer", "Always", "Stun", 0.45], ["Split marble", "Always", "Echo", 0.52], ["Life buoy", "Always", "Cure", 1.5], ["Pressure valve", "Spent", "Mana", 7.0], ["Field salve", "Low", "Cure", 2.5], ["Anchor line", "Always", "Mend", 0.76], ["Safe passage", "Always", "Evade", 1.3]], "perks": [["Mother pearl", "Mana", 3.0], ["Surge break", "Evade", 0.22], ["Harbor light", "Cure", 1.0]], "side": [1, 1, 2]}, {"name": "Ora", "kind": "Moon jelly", "move": "Brine pulse", "about": "Soaks two enemies and blanks a ranged attack.", "trees": ["Brine", "Lumens", "Refraction"], "call": [23.0, 6.65, 0.205], "affinity": {"choices": [4, 6], "stat": "Rounds", "value": 12.0, "benefit": "Refill 12% of your magazine"}, "art": ["Aurora bell", "Bounce a blinding pulse between foes.", "+1s soak", "+0.4s blind", "Block one bolt per bounce"], "link": "Moon bloom", "hint": "+1 target and +1.5s soak", "effects": {"Chain": 1.0, "Soak": 1.5}, "techniques": [["Cast > different school", "4m stun (0.6s) + 9 mana", "BRINE"], ["Aimed gun hit > assist", "Assist timer -1.6s + 8% shield", "SHINE"], ["Assist > gun crit", "Mark +18% for 5s + block 1 bolt", "GLASS"]], "base": {"Soak": 3.0, "Daze": 0.8, "Chain": 1.0}, "skills": [["Foam net", "Always", "Soak", 0.8], ["Storm basin", "Pack", "Power", 0.23], ["Moon jelly", "Dodge", "Soak", 1.5], ["Cold surf", "Always", "Stun", 0.33], ["Abyssal reach", "Always", "Chain", 1.0], ["Nerve lights", "Always", "Daze", 0.22], ["Starlit drift", "Warning", "Daze", 0.45], ["Silver veil", "Hurt", "Screen", 1.0], ["Sundog", "Always", "Tempo", 0.52], ["Eclipse", "Always", "Echo", 0.58], ["Sun scatter", "Always", "Mana", 3.0], ["Gale lens", "Cast", "Mana", 6.0], ["Slip lens", "Dodge", "Guard", 4.0], ["Broken glass", "Always", "Power", 0.24], ["Prism gate", "Always", "Screen", 2.0]], "perks": [["Still bay", "Guard", 2.0], ["Lens array", "Rounds", 3.0], ["Moonrise", "Screen", 1.0]], "side": [2, 1, 2]}, {"name": "Skip", "kind": "River otter", "move": "Pocket dive", "about": "Chills a foe and reloads your active weapon.", "trees": ["Scavenge", "Ice line", "Recovery"], "call": [22.0, 5.8, 0.234], "affinity": {"choices": [1, 4], "stat": "Guard", "value": 9.0, "benefit": "Set a 9% shield floor"}, "art": ["Diving run", "Dive three times for rounds and frost.", "+3% rounds per hit", "+0.8s chill", "Recover 0.4s of Evade"], "link": "Cold haul", "hint": "+16% ammo and +1s chill", "effects": {"Rounds": 16.0, "Chill": 1.0}, "techniques": [["Melee hit > aimed gun hit", "18% mag refill + 8 mana", "CATCH"], ["Cast > gun hit", "Next dive +20% and 1 extra foe", "FLOE"], ["Assist > cast", "Heal 5% + Evade timer -1.7s", "RAISE"]], "base": {"Rounds": 10.0, "Chill": 1.65}, "skills": [["Loose rounds", "Always", "Rounds", 4.0], ["Low water", "Dry", "Rounds", 8.0], ["Smart catch", "Reload", "Tempo", 0.56], ["Side pocket", "Always", "Rounds", 9.0], ["Reel it in", "Always", "Evade", 1.2], ["Shiver", "Always", "Chill", 0.8], ["Frozen wake", "Dodge", "Chill", 1.2], ["Ice spike", "Aim", "Power", 0.26], ["White spray", "Always", "Stun", 0.46], ["Ice floe", "Always", "Chain", 1.0], ["Warm meal", "Always", "Cure", 2.0], ["Lifebelt", "Hurt", "Guard", 4.0], ["Clear head", "Spent", "Mana", 8.0], ["Hasty mend", "Always", "Mend", 0.7], ["Twice shy", "Always", "Echo", 0.59]], "perks": [["Hidden stock", "Rounds", 3.0], ["Ice pouch", "Mend", 0.32], ["Escape raft", "Guard", 2.0]], "side": [1, 2, 1]}, {"name": "Rasp", "kind": "Hammerhead", "move": "Shark bite", "about": "Tracks wounded enemies and exposes their armor.", "trees": ["Blood trail", "Jawbreaker", "Feeding"], "call": [29.0, 6.3, 0.303], "affinity": {"choices": [1, 5], "stat": "Nova", "value": 1.5, "benefit": "Recover Nova 1.5s sooner"}, "art": ["Hammer turn", "Circle back for two armor-breaking bites.", "+20% hit power", "+6% armor mark", "Drain 3% health per bite"], "link": "Blood scent", "hint": "+6% mark and +4% drain", "effects": {"Mark": 6.0, "Drain": 4.0}, "techniques": [["Gun crit > melee hit", "Mark +22% for 4s + heal 4%", "FANG"], ["Aimed gun hit > cast", "Next bite +45% and 0.25s stun", "BITE"], ["Assist > gun crit", "Heal 7%, excess shields + 5% ammo", "FEED"]], "base": {"Mark": 8.0, "Breach": 7.0, "Drain": 2.0}, "skills": [["Dash tooth", "Always", "Power", 0.13], ["Finish prey", "Wounded", "Power", 0.34], ["Long chase", "Far", "Tempo", 0.47], ["Lacerate", "Always", "Drain", 2.0], ["Second bite", "Always", "Echo", 0.59], ["Serration", "Always", "Breach", 4.0], ["Saw jaw", "Armor", "Mark", 4.0], ["Lure", "Boss", "Duration", 1.2], ["Steel trap", "Always", "Mark", 5.0], ["Vise grip", "Always", "Stun", 0.72], ["Trawl", "Always", "Drain", 1.0], ["Iron feast", "Low", "Drain", 2.0], ["Blood rush", "Wounded", "Evade", 0.56], ["Reef runner", "Always", "Tempo", 0.6], ["Full belly", "Always", "Guard", 9.0]], "perks": [["Razor wake", "Duration", 0.33], ["Warm blood", "Cure", 1.0], ["Frenzy", "Nova", 0.3]], "side": [1, 2, 2]}, {"name": "Chit", "kind": "Fiddler crab", "move": "Pincer lock", "about": "Pins an attacker and deflects the next incoming bolt.", "trees": ["Clamps", "Bulkhead", "Drumbeat"], "call": [18.0, 5.65, 0.247], "affinity": {"choices": [2, 6], "stat": "Rounds", "value": 10.0, "benefit": "Refill 10% of your magazine"}, "art": ["Twin pincers", "Catch a target between two claw strikes.", "+0.5s stun", "Block 2 bolts per hit", "+25% second strike power"], "link": "Second claw", "hint": "+1 target and +0.45s stun", "effects": {"Chain": 1.0, "Stun": 0.45}, "techniques": [["Assist > melee hit", "3m hit stun (0.9s) + 7% shield", "TRAP"], ["Gun hit > cast", "Block 3 bolts + Evade timer -2s", "HULL"], ["Cast > gun crit", "Assist timer -1.6s + Nova -1s", "DRUM"]], "base": {"Stun": 0.85, "Screen": 1.0}, "skills": [["Toe pinch", "Always", "Stun", 0.28], ["Tell breaker", "Warning", "Power", 0.31], ["Squeeze", "Close", "Stun", 0.37], ["Power claw", "Always", "Power", 0.26], ["Crush line", "Always", "Chain", 1.0], ["Carapace", "Always", "Guard", 3.0], ["Quick cover", "Hurt", "Guard", 5.0], ["Tide shield", "Pack", "Screen", 1.0], ["Iron lid", "Always", "Screen", 1.0], ["Lifeguard", "Always", "Cure", 5.0], ["Quickstep", "Always", "Tempo", 0.34], ["Sideways", "Dodge", "Evade", 0.64], ["Fast hands", "Reload", "Rounds", 7.0], ["War drum", "Always", "Nova", 0.9], ["Double beat", "Always", "Echo", 0.62]], "perks": [["Lock plate", "Screen", 1.0], ["Tap dance", "Evade", 0.22], ["Sidewinder", "Rounds", 3.0]], "side": [2, 2, 1]}, {"name": "Flit", "kind": "Kingfisher", "move": "Needle dive", "about": "Singles out distant enemies and shortens Evade.", "trees": ["Skyline", "Raking dive", "Tailwind"], "call": [37.0, 5.7, 0.27], "affinity": {"choices": [3, 5], "stat": "Mana", "value": 9.0, "benefit": "Restore 9 mana"}, "art": ["Prism flight", "Dive across three separate targets.", "+2s mark", "+20% dive power", "Recover 0.6s of Evade"], "link": "Shining line", "hint": "+8% mark and +0.7s Evade", "effects": {"Mark": 8.0, "Evade": 0.7}, "techniques": [["Cast > aimed gun hit", "Mark +19% for 5s + 9% ammo", "PERCH"], ["Gun crit > assist", "4m stun (0.6s) + Nova timer -1.4s", "SWOOP"], ["Melee hit > gun hit", "Evade timer -2.2s + 7 mana", "TAIL"]], "base": {"Mark": 10.0, "Evade": 0.75}, "skills": [["Clear air", "Always", "Mark", 3.0], ["Long sight", "Far", "Mark", 4.0], ["Hover", "Aim", "Duration", 1.3], ["Skylight", "Always", "Power", 0.2], ["Guide star", "Always", "Duration", 2.2], ["Pinion rake", "Always", "Power", 0.15], ["Power dive", "Healthy", "Power", 0.24], ["Needle eye", "Wounded", "Mark", 4.0], ["Riposte", "Always", "Stun", 0.37], ["Double dive", "Always", "Echo", 0.61], ["Wind slip", "Always", "Evade", 0.39], ["Return flight", "Reload", "Tempo", 0.51], ["Blue nimbus", "Cast", "Mana", 6.0], ["Whirlwind", "Always", "Nova", 0.79], ["Flight circle", "Always", "Chain", 1.0]], "perks": [["Blue beacon", "Duration", 0.33], ["Wing beat", "Mana", 3.0], ["Short flight", "Evade", 0.22]], "side": [2, 1, 1]}, {"name": "Pogo", "kind": "Mantis shrimp", "move": "Cavitation", "about": "Opens armor with a shock and accelerates Nova.", "trees": ["Shockwave", "Prism claw", "Compression"], "call": [19.0, 6.25, 0.262], "affinity": {"choices": [0, 1], "stat": "Screen", "value": 3.0, "benefit": "Erase 3 incoming bolts"}, "art": ["Pressure drum", "Three shock punches expose plated foes.", "0.4s stun per hit", "+7% mark on armor", "Recover 0.5s of Nova"], "link": "Sonic shell", "hint": "+8% vs armor and +0.5s stun", "effects": {"Breach": 8.0, "Stun": 0.5}, "techniques": [["Assist > aimed gun hit", "5m hit stun (0.6s) + block 2 bolts", "PUNCH"], ["Melee hit > gun crit", "Mark +24% for 4s + 6% ammo", "PRISM"], ["Cast > melee hit", "Nova timer -2s + 10% shield", "PRESS"]], "base": {"Mark": 6.0, "Breach": 12.0, "Nova": 0.95}, "skills": [["Pressure ring", "Always", "Power", 0.15], ["Windup", "Close", "Power", 0.23], ["Hydroshock", "Warning", "Stun", 0.37], ["Sonic kick", "Always", "Stun", 0.38], ["Cascade", "Always", "Chain", 1.0], ["Shard point", "Always", "Breach", 4.0], ["Prism cut", "Armor", "Mark", 4.0], ["Royal flush", "Boss", "Power", 0.21], ["Glint", "Always", "Duration", 1.75], ["Split light", "Always", "Echo", 0.54], ["Spring coil", "Always", "Nova", 0.47], ["Counterflow", "Hurt", "Guard", 5.0], ["Half tide", "Spent", "Mana", 7.0], ["Rearm", "Always", "Rounds", 12.0], ["Detonation", "Always", "Nova", 1.4]], "perks": [["Sonic boom", "Nova", 0.3], ["Mirror cell", "Guard", 2.0], ["Deep bell", "Screen", 1.0]], "side": [1, 2, 2]}, {"name": "Coil", "kind": "Nautilus", "move": "Shell siphon", "about": "Feeds on enemy energy, restoring health and mana.", "trees": ["Siphon", "Salt mist", "Gyroscope"], "call": [21.0, 7.4, 0.19], "affinity": {"choices": [0, 7], "stat": "Guard", "value": 10.0, "benefit": "Set a 10% shield floor"}, "art": ["Deep spiral", "Four short pulses replenish your mana.", "+1% drain per pulse", "+0.35s blind", "+2 mana per pulse"], "link": "Chamber song", "hint": "+4% drain and +0.5s blind", "effects": {"Drain": 4.0, "Daze": 0.5}, "techniques": [["Melee hit > cast", "Heal 5%, excess shields + 10 mana", "DRAW"], ["Aimed gun hit > gun crit", "4m hit stun (0.75s) + 7% shield", "MIST"], ["Cast > different school", "Next siphon +28% and 1 extra foe", "GYRO"]], "base": {"Mana": 10.0, "Drain": 4.0, "Daze": 0.55}, "skills": [["Inner spring", "Always", "Drain", 0.95], ["Gather", "Low", "Drain", 2.0], ["Harvester", "Wounded", "Mana", 6.0], ["Fresh drink", "Always", "Mend", 0.75], ["Healing rain", "Always", "Cure", 4.0], ["Pale veil", "Always", "Daze", 0.22], ["Blank shot", "Warning", "Daze", 0.37], ["Foam fence", "Pack", "Screen", 2.0], ["Deflect", "Always", "Screen", 1.0], ["Ghost shell", "Always", "Chain", 1.0], ["Coiling", "Always", "Mana", 4.0], ["Second wind", "Cast", "Tempo", 0.53], ["Ebb", "Spent", "Mana", 7.0], ["Sailcloth", "Always", "Evade", 0.89], ["Returning arc", "Always", "Echo", 0.52]], "perks": [["Drift net", "Mana", 3.0], ["Vapor layer", "Screen", 1.0], ["Vortex", "Mend", 0.32]], "side": [1, 1, 2]}, {"name": "Burr", "kind": "Reef iguana", "move": "Solar spine", "about": "Ignites a path and drives attackers out of cover.", "trees": ["Coal seam", "Ember fan", "Sunstones"], "call": [20.0, 6.95, 0.195], "affinity": {"choices": [1, 6], "stat": "Evade", "value": 1.2, "benefit": "Recover Evade 1.2s sooner"}, "art": ["Heat bloom", "Burn a trail then stun its defenders.", "+2 trail pulses", "+0.4s stun", "Recover 0.6s of Heal"], "link": "Scorch line", "hint": "+2 fire pulses and +25% power", "effects": {"Cinders": 2.0, "Power": 0.25}, "techniques": [["Aimed gun hit > melee hit", "Mark +16% for 5s + Nova -1.6s", "COAL"], ["Assist > cast", "Next flare +40% and 0.35s stun", "EMBER"], ["Gun crit > gun hit", "Heal timer -2s + 12% ammo", "SOLAR"]], "base": {"Cinders": 3.0, "Stun": 0.36}, "skills": [["Hot coals", "Always", "Cinders", 1.0], ["Cinder patch", "Pack", "Power", 0.23], ["Sun bath", "Healthy", "Cinders", 1.0], ["Smolder", "Always", "Tempo", 0.49], ["Ash field", "Always", "Cinders", 2.0], ["Flint tooth", "Always", "Power", 0.17], ["Quick flare", "Dodge", "Power", 0.29], ["Spine toss", "Far", "Stun", 0.26], ["Crown sparks", "Always", "Chain", 1.0], ["Flashover", "Always", "Echo", 0.62], ["Lava plate", "Always", "Guard", 3.0], ["Warm heart", "Low", "Cure", 3.0], ["Hard scales", "Hurt", "Screen", 1.0], ["Earthfire", "Always", "Nova", 0.85], ["Hot spring", "Always", "Mend", 1.32]], "perks": [["Sun ash", "Cure", 1.0], ["Fire line", "Guard", 2.0], ["Basalt core", "Mana", 3.0]], "side": [2, 1, 2]}, {"name": "Silt", "kind": "Ribbon eel", "move": "Arc stitch", "about": "Chains through wet targets and collects a guard charge.", "trees": ["Voltage", "Stream", "Safe harbor"], "call": [26.0, 6.75, 0.199], "affinity": {"choices": [3, 7], "stat": "Nova", "value": 1.3, "benefit": "Recover Nova 1.3s sooner"}, "art": ["Living wire", "Arc across three different enemies.", "Jump to a fourth foe", "+1s soak", "Set a 9% shield floor"], "link": "Storm thread", "hint": "+1 target and +0.35s stun", "effects": {"Chain": 1.0, "Stun": 0.35}, "techniques": [["Gun crit > cast", "Next arc +24% and 1 extra foe", "VOLT"], ["Cast > melee hit", "4m hit stun (0.8s) + Evade -1.2s", "EDDIES"], ["Assist > aimed gun hit", "9% shield + heal 5% HP", "PORT"]], "base": {"Chain": 2.0, "Soak": 2.5, "Guard": 4.0}, "skills": [["Copper coil", "Always", "Power", 0.14], ["Scale charge", "Armor", "Power", 0.28], ["Cross current", "Pack", "Stun", 0.26], ["Contact", "Always", "Stun", 0.43], ["Fork lightning", "Always", "Chain", 1.0], ["Long current", "Always", "Soak", 1.0], ["Wet season", "Cast", "Mana", 5.0], ["Quick stream", "Dodge", "Tempo", 0.58], ["Eddy", "Always", "Evade", 0.66], ["Counterwave", "Always", "Echo", 0.55], ["Slip knot", "Always", "Guard", 3.0], ["Life line", "Low", "Guard", 4.0], ["Surge barrier", "Hurt", "Screen", 1.0], ["Mooring", "Always", "Cure", 3.0], ["Lightning rod", "Always", "Screen", 2.0]], "perks": [["Salt bridge", "Rounds", 3.0], ["Far buoy", "Evade", 0.22], ["Surge coil", "Nova", 0.3]], "side": [2, 2, 1]}],when={"Warning": "Foe winding up", "Dodge": "Within 4s of an evade", "Low": "Below half health", "Hurt": "Recently hit", "Pack": "Another foe within 6 m", "Close": "Target within 7 m", "Dry": "Magazine at 35% or less", "Aim": "While aiming", "Reload": "Within 4s of a reload", "Cast": "Within 4s of a cast", "Healthy": "At 80% health or more", "Spent": "At half mana or less", "Far": "Target at least 14 m away", "Wounded": "Target at 40% HP or less", "Boss": "Against a boss", "Armor": "Against an armored foe", "Always": "Every assist"},goals=[1, 8, 20, 48, 100],layout=[0, 0, -1, -1, 3, 4],hashes={"PetLaw.h": "dde2348bb468b2a68673020b681ac58c5339b2f602998c5d0713c5d8301f8176", "PetTraits.h": "f52ffcbbd040fcc98e8f903c2f6e10f4cbe56f894398d2e9028b9a6ccf2df8e3", "PetLaurel.h": "861adf2d4f0a388180217080c95e242dc6799242448bac0320014c7d4a562f34", "PetTeam.cpp": "3944f3a459eff1afe6df2f5ebe97abf74ef7a498258e4a6d4cbd390f24c3bc56", "PetDeskView.cpp": "f44c2444915abdb8622f8b58e4a9372e15265b2181fd36511cad62d4b32b7392", "PetBond.h": "8fa53cae3428286a44ad0c608e0b58e5822fafb34a901e8d6537bb16cc0b6abe", "BondArts.h": "6049cff795de0af0b328125545c5291cf2de2a12f290130e8832e40ee66834c8", "PetArts.inl": "a4b5bf25aeaebfcd3057426240bfe1b734d74d755da7c3636109c372c3ff0a65", "PetTraining.h": "8a9fa63321dbe2f6c9cb82df4eb65908d2359cd10d2feb41bf82f63d6936058b", "PetTraining.inl": "ee09183535878ef0aca74149f95c5ab4b02025e197b66c8eaa0fafd90e4315d5", "PartnerRules.h": "074ae3bdf74c867e1a1bcfda1995b943a8e9a9fb153bcd86bd47212ccdefb1e0", "SpellProgress.cpp": "47aca2e8a2fae5d10bdf9442f98e3719692d23c1fe6294d4d298d67b6b540e5d"};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),threshold=b=>8*(b-1)*(b+4);
 const tier=awards=>goals.filter(n=>awards>=n).length;
 const rank=(code,i)=>code<0||i<0||i>=15?0:(code>>>(2*i))&3;
@@ -389,7 +463,10 @@ function check(k,s){
   default:return false;
  }
 }
-function prepare(id,code,awards,s,linked=false){
+function suits(pet,school){
+ return !!pet.affinity&&pet.affinity.choices.includes(school);
+}
+function prepare(id,code,awards,s,linked=false,school=-1){
  const pet=pets[id-1],values={...pet.base},pair=route(code),grade=tier(awards);
  const add=(k,x)=>{values[k]=(values[k]||0)+x};
  let enabled=0;
@@ -398,21 +475,24 @@ function prepare(id,code,awards,s,linked=false){
    add(effect,v*rank(code,i));enabled|=1<<i;
   }
  });
+ const matched=!!linked&&suits(pet,school);
  if(linked)for(const [key,value] of Object.entries(pet.effects))add(key,value);
+ if(matched)add(pet.affinity.stat,pet.affinity.value);
  if(pair>=0&&grade){
   const [,effect,step]=pet.perks[pair];add(effect,step*grade);
  }
- return {values,enabled,pair:grade?pair:-1,period:Math.max(3.2,pet.call[1]-(values.Tempo||0)),
+ return {values,enabled,matched,pair:grade?pair:-1,period:Math.max(3.2,pet.call[1]-(values.Tempo||0)),
   hits:1+clamp(values.Chain||0,0,3),strength:pet.call[2]*(1+(values.Power||0))};
 }
 function signal(q){
  return {Winding:q.wind,Dodged:q.dodge,Hurt:q.hurt,Crowd:q.foes>=2,Aimed:q.aim,Loaded:q.reload,Spell:q.spell,
-  Warden:q.boss,HP:q.hp/100,Enemy:q.enemy/100,Magazine:q.mag/100,Mana:q.mana/100,Distance:q.distance};
+  Warden:q.boss,Plated:!!q.armor,HP:q.hp/100,Enemy:q.enemy/100,Magazine:q.mag/100,Mana:q.mana/100,Distance:q.distance};
 }
 function simulate(id,code,awards,q){
- const a=prepare(id,code,awards,signal(q),q.link),v=a.values;
+ const a=prepare(id,code,awards,signal(q),q.link,q.school),v=a.values;
  const range=pets[id-1].call[0],visible=q.distance<=range,targets=visible?Math.min(q.foes,a.hits):0;
- const base=Math.max(q.dps,1)*a.strength;
+ const scaleHit=id===8&&q.wet?1.20:id===20&&q.wet?1.25:id===9&&q.armor?1.18:1;
+ const base=Math.max(q.dps,1)*a.strength*scaleHit;
  function damage(scale){
   const primary=Math.min(base*scale,q.full*(q.boss?.019:.55));
   const secondary=Math.min(base*scale*.65,q.full*.55);
@@ -426,7 +506,7 @@ function simulate(id,code,awards,q){
   guard:visible?q.life*Math.max(0,(v.Guard||0)-q.shield)/100:0,
   mana:visible?Math.min(v.Mana||0,q.pool*(100-q.mana)/100):0,
   mag:visible?Math.min(v.Rounds||0,100-q.mag):0,
-  screen:visible?Math.min(v.Screen||0,q.bolts):0,mark:visible&&v.Mark?3.2+(v.Duration||0):0};
+  screen:visible?Math.min(v.Screen||0,q.bolts):0,mark:visible&&markPower?3.2+(v.Duration||0):0};
 }
 function charged(id,code,bond,q){
  const perks=[0,1,2].map(i=>spent(code,i)>=3&&bond>=2),[a,b,c]=perks;
@@ -455,15 +535,46 @@ function charged(id,code,bond,q){
    mark:(q.armor?22:12)+(a?8:0),guard:c?q.life*Math.max(0,12-q.shield)/100:0};
  if(id===10)return {...out,damage:3*power(.075,q.boss?.0025:.085),heal:q.life*Math.min((a?3:2)*3,100-q.hp)/100,
    screen:c?Math.min(q.bolts,3):0,blind:b?1.7:1.2};
+ // Repeated blows are capped per impact. Jumps spend one hit per distinct foe.
+ const repeat=hit=>power(hit,q.boss?.0025:.085);
+ const bite=hit=>power(hit,q.boss?.0038:.125);
+ const leap=(hit,count)=>power(hit,q.boss?.005:.23)+(count-1)*power(hit,.23);
+ const n=Math.min(q.foes,3),drain=pct=>q.life*Math.min(pct,100-q.hp)/100;
+ const floor=pct=>q.life*Math.max(0,pct-q.shield)/100;
+ switch(id){
+  case 11:return {...out,damage:3*repeat(.074),screen:Math.min(3,q.bolts),guard:a?floor(4):0,
+    lock:b&&!q.boss?.45:0,mend:c?1.5:0};
+  case 12:return {...out,count:n,damage:leap(.141,n),screen:c?Math.min(n,q.bolts):0,
+    soak:a?4:3,blind:q.boss?0:b?1.35:.95};
+  case 13:return {...out,damage:3*repeat(.091),mag:Math.min(100-q.mag,a?18:9),
+    chill:b?3.3:2.5,evade:c?1.2:0};
+  case 14:return {...out,damage:2*bite(a?.18:.15),mark:q.armor?(b?24:18):10.5,heal:c?drain(6):0};
+  case 15:return {...out,damage:bite(.155)+bite(.155*(c?1.25:1)),screen:b?Math.min(4,q.bolts):0,
+    lock:q.boss?0:a?1.13:.63};
+  case 16:return {...out,count:n,damage:leap(b?.2136:.178,n),window:a?5.5:3.5,mark:15,evade:c?.6*n:0};
+  case 17:return {...out,damage:3*repeat(.096),mark:q.armor?(b?27:20):8,
+    lock:a&&!q.boss?.4:0,nova:c?1.5:0};
+  case 18:return {...out,damage:4*power(.061,q.boss?.0019:.065),heal:drain(a?8:4),
+    mana:Math.min(c?16:8,q.pool*(1-q.mana/100)),blind:q.boss?0:b?.93:.58};
+  case 19:{
+   const pulses=a?5:3,heat=q.laneHold?pulses*power(.032,q.boss?.00063:.026):0;
+   return {...out,damage:3*repeat(.079)+heat,pulses,heat,lock:q.boss?0:b?.75:.35,mend:c?1.8:0};
+  }
+  case 20:{
+   const count=Math.min(q.foes,a?4:3);
+   return {...out,count,damage:leap(.149*(q.wet?1.25:1),count),soak:b?4:3,guard:c?floor(9):0};
+  }
+ }
  const count=Math.min(q.foes,a?4:3);
  return {...out,count,damage:power(.19,q.boss?.005:.23)+(count-1)*power(.19,.23),nova:c?.6*count:0};
 }
 </script>
-<script type="application/json" id="portraits">["art/baa7db449cf91bce08c70cb0.webp","art/07773bec254304c844261e12.webp","art/841894f271868b88f1887e98.webp","art/427f20edd214626877c24d5a.webp","art/9fb81662bfcdec8f23173361.webp","art/4d4acb0348130e9de13cfb29.webp","art/ef0c11867f376d60efc8b46d.webp","art/a089ee1c5dd4e6c8b16013cf.webp","art/43f40668e85d4f5e2ec02a61.webp","art/f49c48146af8942f0a22f779.webp"]</script>
+<script type="application/json" id="portraits">["art/baa7db449cf91bce08c70cb0.webp","art/07773bec254304c844261e12.webp","art/841894f271868b88f1887e98.webp","art/427f20edd214626877c24d5a.webp","art/9fb81662bfcdec8f23173361.webp","art/4d4acb0348130e9de13cfb29.webp","art/ef0c11867f376d60efc8b46d.webp","art/a089ee1c5dd4e6c8b16013cf.webp","art/43f40668e85d4f5e2ec02a61.webp","art/f49c48146af8942f0a22f779.webp","art/068c7292c55fbe8bb30569e0.webp","art/9bd48dda7c3fcdc895959d4a.webp","art/16cdc0b6d44c55281eece615.webp","art/c5c10551a90b0d44fb217842.webp","art/3b95e46ace2c48491c0d2390.webp","art/e3009dffd9f56149a6ea7bbc.webp","art/cd512fd5614f561c4a5b4837.webp","art/a8f7358619ce8ac3e5e5b4b6.webp","art/03c028a147badf23c5d0c9f2.webp","art/8e812ad26ad894af90be2538.webp"]</script>
 <script id="app">
 'use strict';
 const $=id=>document.getElementById(id),portraits=JSON.parse($('portraits').textContent);
-const colors=['#ffc876','#ffa576','#ff9cba','#75deff','#cfadff','#8febff','#f49351','#84f8df','#c9e98b','#ffb4ed'];
+const colors=['#ffc876','#ffa576','#ff9cba','#75deff','#cfadff','#8febff','#f49351','#84f8df','#c9e98b','#ffb4ed',
+ '#88e9c6','#baa9ff','#74cafc','#ff816f','#ffa883','#65ecfe','#ffcb72','#c4a2ff','#f48d52','#c0ec83'];
 const fmt=x=>String(Math.round(x*100)/100),sec=x=>fmt(x)+'s',pct=x=>fmt(x)+'%';
 const qty=(v,noun)=>fmt(v)+' '+noun+(v===1?'':'s');
 const labels={
@@ -562,7 +673,7 @@ const scene={
 };
 const controls=Object.keys(scene.lane);
 function situation(){
- const q={};
+ const q={school:Number($('school').value)};
  for(const key of controls){
   const field=$(key);
   if(field.type==='checkbox')q[key]=field.checked;
@@ -614,7 +725,7 @@ function forecast(a,q){
  if(v.Drain)effects.push('+'+fmt(a.heal)+' HP drained');
  if(v.Daze)effects.push(q.boss?'Boss resists blind':sec(v.Daze)+' blind');
  if(v.Chill)effects.push(sec(v.Chill)+' chill');
- if(v.Soak)effects.push(sec(v.Soak)+' soak · 1.9s arc');
+ if(v.Soak)effects.push(sec(v.Soak)+(id===12?' soak':' soak · 1.9s arc'));
  if(a.pulses)effects.push(qty(a.pulses,'fire pulse')+' every 0.46s'+(q.laneHold?' · '+fmt(a.heat)+' damage included on the primary target':' · turn on Stays in fire to include damage'));
  if(a.mark)effects.push('Mark +'+pct(a.markPower)+' for '+sec(a.mark));
  if(v.Stun)effects.push(q.boss&&a.targets===1?'Boss resists stun':sec(v.Stun)+' stun on regular foes');
@@ -683,6 +794,14 @@ function drawArt(x,code,q){
  const p=pet(),a=charged(id,code,x.bond,q);
  $('linkName').textContent='Link · '+p.link;
  $('linkHint').textContent=p.hint;
+ const pair=p.affinity,bonus=q.link&&suits(p,q.school);
+ $('cycleMatch').hidden=!pair;
+ $('schoolMatch').dataset.active=String(!!bonus);
+ const focus=pair?pair.choices.map(i=>schools[i]).join(' or '):'';
+ $('schoolMatch').textContent=pair?
+  (bonus?'Matched · '+pair.benefit+'.':focus+' · '+pair.benefit+'.')+
+  (q.link?(bonus?'':' Base reply selected.'):' Check Link to preview.') :
+  (q.link?'All eight spells trigger the same reply.':'Any spell works. Check Link to preview.');
  $('artStatus').textContent=a.ready?'Bond Art · '+sec(a.recovery)+' recovery':'Bond Art · Unlocks at bond 2';
  $('artName').textContent=p.art[0];
  $('artGuide').textContent=p.art[1];
@@ -700,13 +819,14 @@ function drawArt(x,code,q){
  if(a.screen)gains.push('Block '+qty(a.screen,'bolt'));
  if(a.mana)gains.push('+'+fmt(a.mana)+' mana');
  if(a.mag)gains.push('+'+pct(a.mag)+' magazine');
- if(a.nova)gains.push(sec(a.nova)+' off Nova');
+ if(a.mend)gains.push(sec(a.mend)+' off Heal');
+  if(a.nova)gains.push(sec(a.nova)+' off Nova');
  if(a.evade)gains.push(sec(a.evade)+' off Evade');
  $('artResult').textContent=!a.ready?'48 bond XP to unlock.':!a.inRange?'Move within '+p.call[0]+' m.':
   gains.join(' · ')||'No extra recovery needed now.';
  $('artLimits').textContent=a.ready&&a.inRange?[
   'Three sweeps. Counts approaching, unprotected bolts.',
-  'Assumes three hits and the same gun. Magazine value precedes rounding.',
+  'Keep the gun you held at release. Each of the three hits can refill it if you have finished switching and reloading. Ammo shown before rounding.',
   'Totals assume you receive three pulses without spending resources.',
   'Shoot the marked target within '+a.window+'s. The estimate excludes the triggering shot.',
   'Up to '+qty(a.count,'foe')+' in this group. Each target can be struck once.',
@@ -714,7 +834,17 @@ function drawArt(x,code,q){
   'Three strikes and '+qty(a.pulses,'fire pulse')+'. '+(q.laneHold?fmt(a.heat)+' fire damage included.':'Enable Stays in fire for direct lane damage.'),
   qty(a.count,'arc hit')+' · Soak for 3.5s. Soaked foes take 20% extra before caps.'+(a.lock?' Regular foes stunned for 0.4s.':''),
   'Two strikes · +'+pct(a.mark)+' mark for 4.2s. Armor increases initial damage by 18% before caps.',
-  'Three siphons. '+(q.boss?'Boss resists blind.':'Blind for '+sec(a.blind)+'.')
+  'Three siphons. '+(q.boss?'Boss resists blind.':'Blind for '+sec(a.blind)+'.'),
+   'Three sweeps, one bolt each. A shield floor refreshes instead of stacking.'+(a.lock?' Stagger for '+sec(a.lock)+'.':''),
+   qty(a.count,'bounce')+' · Soak for '+sec(a.soak)+(a.blind?' and blind for '+sec(a.blind)+'.':'.'),
+   'Three dives · Chill for '+sec(a.chill)+'. Each hit refills the gun you held at release if it is still equipped and you have finished switching and reloading. Ammo shown before rounding.',
+   'Two bites · Mark for +'+pct(a.mark)+' damage for 4.3s. Armor makes the mark stronger.',
+   'Two strikes.'+(a.lock?' Pin for '+sec(a.lock)+'.':' Bosses resist the pin.'),
+   qty(a.count,'dive')+' · The +15% mark moves to the last enemy that survives a dive and lasts '+sec(a.window)+'.',
+   'Three punches · Mark +'+pct(a.mark)+' for 3.8s.'+(a.lock?' Stun for '+sec(a.lock)+'.':''),
+   'Four pulses.'+(a.blind?' Blind for '+sec(a.blind)+'.':' Bosses resist the blind.'),
+   'Three hits and '+qty(a.pulses,'fire pulse')+'. '+(q.laneHold?fmt(a.heat)+' fire damage included.':'Enable Stays in fire to include burn damage.'),
+   qty(a.count,'arc hit')+' · Soak for '+sec(a.soak)+'. Wet foes take 25% extra before caps.',
  ][id-1]:'Change the bond or encounter to inspect your charged move.';
 }
 function draw(){
@@ -723,6 +853,8 @@ function draw(){
  document.documentElement.style.setProperty('--accent',colors[id-1]);
  for(const b of $('roster').children)b.setAttribute('aria-pressed',Number(b.dataset.pet)===id);
  if($('name').textContent!==p.name)$('portrait').src=portraits[id-1];
+ $('watchPet').textContent='Watch '+p.name;
+ $('watchSpell').setAttribute('aria-label','Watch '+schools[Number($('school').value)]);
  $('name').textContent=p.name;$('kind').textContent=p.kind;$('move').textContent=p.move;
  $('about').textContent=p.about;$('count').textContent=x.bond+' / 12';
  $('bond').value=x.bond;if(document.activeElement!==$('awards'))$('awards').value=x.awards;
@@ -751,6 +883,9 @@ function checklist(){
  }
  if(which!==-1)list.push(pairName(which)+' · '+(grade?pairText(which,grade):'Needs the first medal'));
  list.push('Spell link · '+p.link+' · '+p.hint);
+ const link=situation();
+ if(link.link)list.push('Cast '+schools[link.school]+' · '+(suits(p,link.school)?p.affinity.benefit:'Base reply'));
+ if(p.affinity)list.push('Best matches · '+p.affinity.choices.map(i=>schools[i]).join(' or ')+' · '+p.affinity.benefit);
  if(x.bond>=2){
   const move=charged(id,code,x.bond,situation());
   list.push(p.art[0]+' · '+sec(move.recovery)+' recovery · '+p.art[1]);
@@ -814,6 +949,15 @@ $('copy').onclick=async()=>{
   const el=$('guide');el.value=text;el.hidden=false;el.rows=6;el.focus();el.select();
  }
 };
+schools.forEach((label,i)=>$('school').add(new Option(label,i)));
+$('school').onchange=()=>{$('link').checked=true;draw()};
+$('cycleMatch').onclick=()=>{
+ const pair=pet().affinity;
+ if(!pair)return;
+ const [left,right]=pair.choices;
+ $('school').value=String(Number($('school').value)===left&&$('link').checked?right:left);
+ $('link').checked=true;draw();
+};
 $('scenario').onchange=e=>useSituation(e.target.value);
 for(const key of controls){
  const el=$(key);
@@ -825,17 +969,136 @@ $('help').onclick=$('tips').onclick=()=>openPanel('rules','ruleTitle');
 $('conditions').onclick=()=>openPanel('lab','labTitle');
 $('back').onclick=returnBuild;
 $('restore').onclick=()=>useSituation('lane');
+// Silent 18 fps takes recorded in Unreal. Navigation changes only the replay,
+// never the focused planner, its suggested pair or its current choice of spell.
+const film=(()=>{
+ const panel=$('film'),view=$('filmScreen'),toggle=$('filmPlay');
+ const still=matchMedia('(prefers-reduced-motion: reduce)');
+ const frameCount=84,hz=18;
+ let kind='pet',index=0,speed=1,frame=0,handle=0;
+ const size=()=>kind==='pet'?pets.length:schools.length;
+ const open=()=>panel.open;
+ const answer=i=>pets[i].affinity?.choices[pets[i].name==='Mica'?1:0]??0;
+ const group=k=>k==='pet'?id-1:Number($('school').value);
+ function paint(){
+  const current=Number.isFinite(view.currentTime)?Math.floor(view.currentTime*hz+1e-5):0;
+  frame=Math.min(frameCount-1,Math.max(current,0));
+  $('filmPos').value=frame;
+  $('filmPos').setAttribute('aria-valuetext','Frame '+(frame+1)+' of '+frameCount);
+  $('filmRead').textContent=String(frame+1).padStart(2,'0')+' / '+frameCount;
+  toggle.textContent=view.paused?'Play':'Pause';
+  $('filmSpeed').setAttribute('aria-pressed',String(speed!==1));
+ }
+ function tick(){
+  handle=0;
+  if(!open())return;
+  paint();
+  if(!view.paused)handle=requestAnimationFrame(tick);
+ }
+ function alertError(){
+  if(!open()||!view.error)return;
+  $('filmNote').textContent='Unable to load the replay. Keep the PartnerMedia folder beside Partners.html and open the extracted page in an H.264 browser.';
+  $('filmNote').hidden=false;
+  paint();
+ }
+ function play(){
+  if(!open())return;
+  if(view.error){alertError();return}
+  view.playbackRate=speed;
+  view.play().catch(error=>{
+   if(!open()||error.name==='AbortError')return;
+   if(view.error)alertError();else paint();
+  });
+ }
+ function start(k='pet',i=group(k)){
+  const first=!open(),run=first?!still.matches:!view.paused;
+  kind=k;
+  index=(i+size())%size();
+  const partner=kind==='pet',subject=partner?pets[index]:pet();
+  const spell=partner?answer(index):index;
+  const title=partner?subject.name+' · '+subject.move:schools[spell];
+  $('filmTitle').textContent=title;
+  $('filmType').textContent=(partner?'Companions':'Spells')+'    '+String(index+1).padStart(2,'0')+' / '+size();
+  $('filmText').textContent=partner?'Recorded with '+schools[spell]+'. Watch '+subject.name+' answer the cast and spend a full charge.':
+   'Cast and follow-up. '+(suits(subject,spell)?subject.name+' can add '+subject.affinity.benefit+'.':'Try it with '+subject.name+' in the planner.');
+  $('filmSwap').textContent=partner?'My spell':'My pet';
+  $('filmNote').hidden=true;
+  panel.style.setProperty('--accent',colors[partner?index:id-1]);
+  view.setAttribute('aria-label',title+' combat replay');
+  view.pause();
+  view.src='PartnerMedia/'+kind+String(index).padStart(2,'0')+'.mp4';
+  view.muted=true;
+  view.loop=!still.matches;
+  view.load();
+  if(first){
+   panel.showModal();
+   toggle.focus({preventScroll:true});
+   panel.scrollTop=0;
+  }
+  if(run)play();
+  paint();
+ }
+ function seek(n){
+  if(view.readyState<1)return;
+  view.pause();
+  // Center the timestamp in the requested frame to avoid rounding backwards.
+  view.currentTime=((n+frameCount)%frameCount+.5)/hz;
+  paint();
+ }
+ function act(key){
+  if(!open())return;
+  switch(key){
+   case 'back':case 'film':panel.close();return;
+   case 'lb':case 'rb':start(kind,index+(key==='lb'?-1:1));return;
+   case 'left':case 'right':seek(frame+(key==='left'?-1:1));return;
+   case 'accept':if(view.paused)play();else view.pause();return;
+   case 'x':speed=speed===1?.5:1;view.playbackRate=speed;paint();return;
+   case 'y':start(kind==='pet'?'spell':'pet');return;
+  }
+ }
+ function cleanup(){
+  if(open())return;
+  cancelAnimationFrame(handle);handle=0;
+  view.pause();
+  view.removeAttribute('src');
+  view.load();
+  speed=1;
+ }
+ $('watchPet').onclick=()=>start();
+ $('watchSpell').onclick=()=>start('spell');
+ for(const button of panel.querySelectorAll('button[data-film]'))button.onclick=()=>act(button.dataset.film);
+ $('filmPos').oninput=event=>seek(+event.target.value);
+ view.onplay=()=>{if(!handle)tick()};
+ view.onpause=view.onloadeddata=view.onseeked=view.onended=paint;
+ view.onerror=alertError;
+ view.onclick=()=>act('accept');
+ panel.onclose=cleanup;
+ panel.addEventListener('keydown',event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey)return;
+  const key=event.key.toLowerCase(),command={arrowleft:'left',arrowright:'right',q:'lb',e:'rb',j:'y',k:'accept',s:'x'}[key];
+  if(!command)return;
+  event.preventDefault();
+  if(!event.repeat||key.startsWith('arrow'))act(command);
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&open())view.pause()});
+ return {start,act,open};
+})();
+
 document.addEventListener('keydown',e=>{
+ if(film.open())return;
  if(e.defaultPrevented||e.altKey||e.target.matches('select,input,textarea'))return;
  const key=e.key.toLowerCase(),dx=Number(key==='arrowright')-Number(key==='arrowleft'),dy=Number(key==='arrowdown')-Number(key==='arrowup');
  if(e.ctrlKey||e.metaKey){
   if(key==='z'&&!e.shiftKey){e.preventDefault();if(!e.repeat)undo()}
   return;
  }
+ if(key==='j'){e.preventDefault();if(!e.repeat)film.start();return}
  const target=e.target.dataset;
  if(key==='escape'&&preview>=0){e.preventDefault();$('cancel').click();return}
  if(key==='q'||key==='e'||target.pet&&(dx||dy)){
-  e.preventDefault();selectPet(id+(key==='q'?-1:key==='e'?1:dx||dy));
+  e.preventDefault();
+  const row=getComputedStyle($('roster')).gridTemplateColumns.split(' ').length;
+  selectPet(id+(key==='q'?-1:key==='e'?1:dx||dy*row));
   $('roster').children[id-1].focus();return;
  }
  if(target.pair!==undefined&&(dx||dy)){
@@ -850,9 +1113,119 @@ document.addEventListener('keydown',e=>{
    if(key==='r'&&target.action!=='tree'){e.preventDefault();if(!e.repeat)manual(i,'refund')}
  }
 });
+// A browser may expose a controller only after the first button press.
+// Arm on a neutral sample every time focus, controller or visibility changes.
+(function attachPad(){
+ if(!navigator.getGamepads)return;
+ const bar=$('padGuide');
+ const labels=['Trees','Pairs','Bond','Medals','Assist','Spell'];
+ let zone=0,skill=0,pair=0,active=null,armed=false,last='',next=0,frame=0;
+ function hide(){
+  bar.hidden=true;
+  document.documentElement.classList.remove('padOn');
+ }
+ function reset(){
+  active=null;armed=false;last='';next=0;hide();
+ }
+ function jump(){
+  const button=zone===0?document.querySelector('[data-key="learn'+skill+'"]'):
+   zone===1?document.querySelector('[data-pair="'+pair+'"]'):
+   $([null,null,'bond','awards','scenario','school'][zone]);
+  if(!button)return;
+  bar.hidden=false;
+  document.documentElement.classList.add('padOn');
+  const action=['A Learn · X Refund · Y Preview','A '+(preview<0?'Preview':'Apply')+' · B Back',
+   '← → Adjust · A Trees','← → Adjust · ↑ ↓ ±10','← → Scenario · A Conditions','← → Choose · A Link · Y Match'][zone];
+  bar.textContent=pet().name+' · '+labels[zone]+'   /   '+action+'   /   LT RT Tab · LB RB Pet · R3 Film';
+  button.focus({preventScroll:true});button.scrollIntoView({block:'center',inline:'nearest'});
+ }
+ function act(key){
+  if(film.open()){film.act(key);return}
+  if(key==='film'){film.start(zone===5?'spell':'pet');return}
+  if(key==='menu'){$('help').click();hide();return}
+  if(key==='view'){undo();jump();return}
+  if(key==='lb'||key==='rb'){
+   selectPet(id+(key==='lb'?-1:1));
+  }else if(key==='lt'||key==='rt'){
+   cancel();zone=(zone+(key==='rt'?1:5))%6;
+  }else if(key==='back'){
+   if(preview>=0)cancel();
+   else {zone=0;returnBuild();hide();return}
+  }else if(key==='y'&&zone===5){
+   if(pet().affinity)$('cycleMatch').click();else $('link').click();
+  }else if(key==='y'){
+   zone=1;if(preview>=0)pair=(preview+1)%3;pickPair(pair);
+  }else if(key==='accept'){
+   if(zone===0)manual(skill,'learn');
+   else if(zone===1){if(preview===pair)fit();else pickPair(pair)}
+   else if(zone===4){$('conditions').click();hide();return}
+   else if(zone===5)$('link').click();
+   else zone=0;
+  }else if(key==='x'){
+   if(zone===0)manual(skill,'refund');else undo();
+  }else{
+   const dx=Number(key==='right')-Number(key==='left'),dy=Number(key==='down')-Number(key==='up');
+   if(zone===0)skill=((Math.floor(skill/5)+dx+3)%3)*5+(skill%5+dy+5)%5;
+   else if(zone===1){
+    pair=(pair+3+(dx||dy))%3;
+    if(preview>=0&&pair!==preview)pickPair(pair);
+   }else if(zone===2)adjust('bond',current().bond+(dx||-dy),true);
+   else if(zone===3)adjust('awards',current().awards+(dx||-10*dy),true);
+   else if(zone===4){
+    const modes=Object.keys(scene);
+    useSituation(modes[(Math.max(0,modes.indexOf($('scenario').value))+(dx||dy)+modes.length)%modes.length]);
+   }else{
+    $('school').value=String((Number($('school').value)+schools.length+(dx||dy))%schools.length);
+    $('school').onchange();
+   }
+  }
+  jump();
+ }
+ function poll(now){
+  frame=0;
+  if(document.hidden){reset();return}
+  let pads;
+  try{pads=Array.from(navigator.getGamepads()).filter(p=>p&&p.connected!==false&&p.mapping==='standard')}
+  catch{reset();return}
+  if(!pads.length){reset();return}
+  frame=requestAnimationFrame(poll);
+  if(!document.hasFocus()){if(active!==null)reset();return}
+  const pad=pads.find(p=>p.index===active)||pads[0];
+  if(active!==pad.index){reset();active=pad.index}
+  const pressed=i=>pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.66);
+  const keys=['accept','back','x','y','lb','rb','lt','rt','view','menu','','film','up','down','left','right'];
+  const horizontal=pad.axes[0]||0,vertical=pad.axes[1]||0;
+  const stick=Math.max(Math.abs(horizontal),Math.abs(vertical))<.58?'':Math.abs(horizontal)>Math.abs(vertical)?
+    (horizontal>0?'right':'left'):(vertical>0?'down':'up');
+  const action=keys.find((v,i)=>v&&pressed(i))||stick;
+  if(!armed){
+   if(!action&&Math.abs(pad.axes[3]||0)<.38)armed=true;
+   return;
+  }
+  if(!film.open()&&Math.abs(pad.axes[3]||0)>.46)window.scrollBy(0,Math.round(pad.axes[3]*12));
+  if(!action){last='';return}
+  if(action===last){
+   if(now<next||!['up','down','left','right'].includes(action))return;
+   next=now+184;
+  }else{
+   if(last){armed=false;last='';return}
+   next=now+425;last=action;
+  }
+  act(action);
+ }
+ function wake(){if(!frame&&!document.hidden)frame=requestAnimationFrame(poll)}
+ window.addEventListener('gamepadconnected',()=>{reset();wake()});
+ window.addEventListener('gamepaddisconnected',()=>{reset();wake()});
+ window.addEventListener('blur',reset);
+ window.addEventListener('focus',()=>{reset();wake()});
+ window.addEventListener('pointerdown',hide);
+ document.addEventListener('visibilitychange',()=>{reset();wake()});
+ document.addEventListener('keydown',hide);
+ wake();
+})();
 useSituation('lane');
 tell('Start with an empty build, or preview a finisher pair. Pick any bond to see the available points.');
 </script><script>{
- const picked=guidePick('pick',10,-1);
+ const picked=guidePick('pick',20,-1);
  if(picked!==-1)selectPet(picked+1);
 }</script></body></html>

@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Field gallery · Fluxfall 1.3.0 Far Shore</title>
+<style>
+:root {
+ --paper:#eff7ff;--sub:#a6becd;--ocean:#081521;--surface:#0f2232;--line:#254053;
+ --gold:#ffcc7d;--mint:#6aefd9;--clock:ui-monospace,Consolas,monospace;
+ --frame:min(1536px,94vw);--rail:clamp(288px,24vw,375px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#06121c;color:var(--paper);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 5% 0%,#15374780,transparent 58%),linear-gradient(165deg,#0b1b28,#06131e 65%)}
+h1,h2,p,figure{margin:0}
+button,input{color:inherit;font:inherit}
+button,a{touch-action:manipulation}
+a{text-decoration:none;color:var(--mint);font-weight:650}
+a:hover{text-decoration:underline;text-underline-offset:.22em}
+button{padding:0;cursor:pointer;border:0;background:none}
+button:disabled{opacity:.44;cursor:default}
+:is(a,button,input):focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;width:19px;height:19px;flex:none}
+.icon{display:inline-flex;align-items:center;justify-content:center}
+.shell{width:var(--frame);margin:auto}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.top{border-bottom:1px solid var(--line);background:#081723cc}
+.top>.shell{min-height:58px;padding:9px 0}
+.wordmark{color:white;letter-spacing:.065em;font-weight:900;font-size:21px;line-height:1;gap:9px}
+.wordmark:hover{text-decoration:none;color:var(--mint)}
+.mark{display:block;transform:skew(-19deg);position:relative;width:22px;height:21px;border-top:6px solid var(--mint);border-left:6px solid var(--mint)}
+.mark::after,.mark::before{content:"";position:absolute;left:0;top:3px;background:var(--mint);height:5px;width:13px}
+.mark::before{top:11px;left:-6px;width:11px;background:var(--gold)}
+.nav{gap:24px;font-size:14px}
+.nav a{color:#c6d9e5}
+.nav a:hover{color:var(--mint)}
+.bindings{position:relative}
+.bindings summary{cursor:pointer;color:var(--mint);font-weight:700;list-style:none;display:flex;gap:6px;align-items:center;min-height:34px}
+.bindings summary::-webkit-details-marker{display:none}
+.bindings summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.bindings[open] summary{color:var(--gold)}
+.help{position:absolute;z-index:5;top:calc(100% + 8px);right:0;background:#102536;color:var(--paper);box-shadow:0 16px 40px #010914a6;
+ border:1px solid #48677a;border-radius:7px;width:min(415px,92vw);max-height:calc(100dvh - 96px);overflow:auto;padding:15px;font-size:14px}
+.help table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.help th{color:var(--mint);font-weight:650}
+.help th,.help td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.help td:last-child{font-family:var(--clock);color:#f8d79d}
+.help p{margin:10px 3px 2px;color:#c3d5e2;font-size:13px}
+.help .row{margin-bottom:5px}
+#dismiss{font-size:13px;color:var(--mint);padding:5px}
+main{padding:23px 0 18px}
+h1{letter-spacing:-.045em;font-size:clamp(29px,2.75vw,43px);font-weight:730;line-height:1.1}
+.mast{gap:18px}
+.editions{display:inline-flex;gap:4px;align-items:center;background:#06131e;border:1px solid var(--line);padding:4px;border-radius:7px}
+.editions button{color:var(--sub);font-size:14px;font-weight:670;min-height:35px;padding:7px 13px;border-radius:4px;white-space:nowrap}
+.editions button[aria-pressed=true]{background:#174348;color:#96ffec;box-shadow:inset 0 0 0 1px #2a6664}
+.editions button[data-release=highwater][aria-pressed=true]{background:#1f3858;color:#c8dfff;box-shadow:inset 0 0 0 1px #4a6c90}
+.editions button[data-release=eclipse][aria-pressed=true]{background:#403526;color:var(--gold);box-shadow:inset 0 0 0 1px #826448}
+.editions button:hover,.tab:hover,.controls button:hover:not(:disabled){color:white;background:#203749}
+.find{width:var(--rail);background:#081722;display:flex;align-items:center;gap:8px;color:var(--sub);padding:0 10px 0 13px;height:45px;border:1px solid #355265;border-radius:6px}
+.find:focus-within{border-color:var(--mint);box-shadow:0 0 0 2px #61e0ca38}
+.find input{background:none;min-width:0;width:100%;border:0;padding:5px;color:white;outline:none}
+.find input::placeholder{color:#9db3c3;opacity:1}
+.find input::-webkit-search-cancel-button{display:none}
+.find input:focus-visible{outline:none}
+.find button{color:var(--mint);font-size:14px;font-weight:650;min-height:40px;padding:0 3px}
+kbd{display:inline-block;font:13px var(--clock);border:1px solid #3c586b;background:#112432;border-radius:4px;padding:3px 6px;color:#bdd3de}
+#filters{gap:6px;margin:17px 0 15px}
+.tab{border-radius:4px;min-height:37px;padding:7px 15px;color:#ccdeeb;letter-spacing:.005em;font-size:14px;font-weight:650}
+.tab[aria-pressed=true]{color:#051d24;background:var(--mint)}
+.tab .count{font:12px var(--clock);opacity:.8;margin-left:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:clamp(14px,1.5vw,26px)}
+.card,.panel{min-width:0;border-radius:8px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 29px #030e1721}
+#expand{display:block;background:#050d14;width:100%;aspect-ratio:16/9;position:relative;cursor:zoom-in}
+#expand,.zoomView:not(.actual) button{touch-action:pan-y pinch-zoom}
+#expand:focus-visible{outline-offset:-4px}
+#main{display:block;width:100%;position:absolute;inset:0;height:100%;object-fit:contain}
+#enlarge{position:absolute;right:11px;bottom:11px;background:#051522e6;border-radius:5px;padding:9px;color:white;border:1px solid #a6becd8a}
+#expand:hover #enlarge{background:var(--mint);color:#061b25}
+figcaption{padding:18px 22px 19px;border-top:1px solid var(--line)}
+.eyebrow{font-size:11.5px;line-height:1.25;letter-spacing:.125em;text-transform:uppercase;font-weight:750;color:var(--mint)}
+.meta{gap:10px}
+.meta small,.footnote{color:var(--sub);font-size:13px}
+.meta small{font:12px var(--clock)}
+.sceneLinks{gap:8px 16px;font-size:13px}
+.sceneLinks a{color:#c9dfea}
+.sceneLinks #compare{color:var(--gold)}
+.sceneLinks a:hover{color:white}
+.caption{gap:16px;margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+h2{font-size:clamp(22px,1.9vw,32px);line-height:1.19;letter-spacing:-.027em;overflow-wrap:anywhere}
+#detail{color:#c3d5e2;margin-top:6px;max-width:76ch;font-size:clamp(14px,1.07vw,16px);line-height:1.5}
+.destination{display:flex;align-items:center;flex-direction:column;gap:10px;padding-top:3px}
+#action{background:#65edd7;color:#081d26;border-radius:4px;padding:11px 17px;min-height:43px;font-size:14px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px;max-width:228px;text-align:center}
+#action:hover{background:#a0ffed;text-decoration:none}
+#action[data-film=true]{background:var(--gold);color:#231a0d}
+#action[data-film=true]:hover{background:#ffe0a8}
+#guide{font-size:13px;color:#d1e4ef}
+.keyline{font-size:13px;line-height:1.45;color:#bdd3de;gap:6px 16px;margin-top:14px}
+.keyline span{display:inline-flex;align-items:center;gap:6px}
+.keyline button{font-size:13px;color:var(--mint);font-weight:650;padding:5px 0}
+.keyline button:hover{text-decoration:underline}
+.keyline kbd{font-size:12px;padding:2px 5px}
+.keyline .device{color:var(--gold);font-weight:650}
+.panel{display:flex;flex-direction:column}
+.panelhead{padding:12px 13px 12px 17px;gap:4px;border-bottom:1px solid var(--line)}
+.panelhead .eyebrow{color:var(--sub);font-size:11px}
+.controls{display:flex;align-items:center;justify-content:center;gap:7px}
+.controls button{display:flex;align-items:center;justify-content:center;min-width:38px;height:39px;border:1px solid #355264;border-radius:5px;background:#162b3c;color:#cfe2ed}
+#position,#zoomPosition{font:650 13px var(--clock);font-variant-numeric:tabular-nums;color:var(--gold)}
+.list{position:relative;flex:1;min-height:0}
+#tiles{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-color:#3e6071 #0b1d2a;padding:6px}
+.tile{border-radius:4px;border:1px solid transparent;padding:7px;display:grid;width:100%;grid-template-columns:38% minmax(0,1fr);align-items:center;text-align:left;gap:12px}
+.tile+.tile{margin-top:3px}
+.tile:focus-visible{outline-offset:-2px}
+.tile:hover{background:#162f42}
+.tile img{background:#08151f;width:100%;aspect-ratio:16/9;display:block;object-fit:cover;border-radius:3px}
+.tile strong{display:block;overflow-wrap:anywhere;line-height:1.32;font-size:14px;font-weight:650}
+.tile small{color:#9fbacc;font-size:12px;display:block;margin-top:4px}
+.tile i{font-style:normal;color:var(--gold)}
+.tile[aria-current=true]{border-color:#337378;box-shadow:inset 3px 0 var(--mint);background:#153a44}
+.tile[aria-current=true] strong{color:var(--mint)}
+#empty{padding:56px 20px;min-height:300px;border:1px dashed #537388;border-radius:8px;text-align:center}
+#empty button{margin-top:19px;background:var(--mint);color:#102532;font-weight:750;padding:11px 25px;border-radius:5px}
+#empty p{margin-top:8px;color:#bdcdd7}
+.reels{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-top:20px;padding:17px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.reels h2{font-size:17px;font-weight:670;letter-spacing:-.01em}
+.reels+.reels{margin-top:0}
+.reels .eyebrow{color:var(--gold);margin-bottom:4px}
+.reels nav{gap:6px}
+.reels a{padding:9px 12px;border-radius:5px;border:1px solid #30475a;color:#d8e3ee;font-size:13px;display:inline-flex;align-items:center;min-height:39px;gap:7px}
+.reels a:hover,.reels a[aria-current=true],.reels a:focus{text-decoration:none;border-color:#eeb858;color:#ffe5bb;background:#27281f}
+.reels a:focus{outline:2px solid var(--gold);outline-offset:2px}
+.reels i,.play{display:inline-block;border:5px solid transparent;border-left:8px solid var(--gold);border-right:none}
+.play{border-left-color:currentColor}
+footer{padding:0 0 24px;color:var(--sub);font-size:13px}
+footer nav{font-size:13px}
+footer p{max-width:80ch}
+footer a{color:#c3dae7}
+dialog{margin:0;width:100vw;height:100dvh;max-height:none;max-width:none;padding:0;background:#040b11;border:0;color:var(--paper);overflow:hidden}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+dialog::backdrop{background:#040b11}
+body:has(dialog[open]){overflow:hidden}
+.zoomTop{padding:10px clamp(12px,2vw,30px);background:var(--ocean);border-bottom:1px solid var(--line)}
+.zoomTop h2{font-size:18px}
+.zoomTop .controls{flex-wrap:wrap}
+.zoomTop .controls button{font-size:14px;padding:0 10px}
+.zoomTop a{font-size:14px;padding:9px}
+.zoomView{position:relative;overflow:auto;display:grid}
+.zoomView button{width:100%;height:100%;position:absolute;inset:0;cursor:zoom-in}
+.zoomView img{display:block;margin:auto;height:100%;width:100%;object-fit:contain}
+.zoomView.actual button{position:relative;margin:auto;width:max-content;height:max-content;cursor:zoom-out}
+.zoomView.actual img{width:auto;height:auto;max-width:none}
+#zoomHint{font-size:13px;color:#caddea}
+#zoomTarget:focus-visible{outline-offset:-3px}
+#zoomTarget:focus:not(:focus-visible){outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%);white-space:nowrap}
+@media(max-width:1250px){
+ .tab{padding-inline:11px}
+ #filters{gap:4px}
+ #filters .tab:not(:first-child) .count{display:none}
+}
+@media(max-width:1090px){
+ .caption{gap:12px}
+ .destination{flex-direction:row;flex-wrap:wrap;gap:16px}
+ .caption{grid-template-columns:1fr}
+ figcaption{padding:14px 17px 16px}
+ .find{width:246px}
+}
+@media(min-width:921px) and (max-height:1000px){
+ :root{--frame:min(1536px,94vw,max(950px,calc((100dvh - 304px)*16/9 + var(--rail) + 1.5vw)))}
+ .top>.shell{min-height:44px;padding:4px 0}
+ main{padding-top:10px}
+ h1{font-size:30px}
+ #filters{margin:8px 0 10px}
+ .tab{min-height:32px;padding:5px 9px}
+ figcaption{padding:11px 16px 14px}
+ h2{font-size:22px}
+ #detail{margin-top:4px;font-size:14px}
+ .caption{gap:10px}
+ .keyline{margin-top:7px}
+}
+@media(max-width:920px){
+ .grid{grid-template-columns:1fr}
+ .top>.shell{min-height:53px}
+ main{padding:17px 0}
+ .mast{gap:11px}
+ h1{font-size:27px}
+ .editions button{padding:5px 10px}
+ .find{width:218px;height:43px}
+ .list{min-height:0}
+ #tiles{position:relative;display:grid;grid-template-columns:1fr 1fr;max-height:390px;align-items:center;gap:5px}
+ .tile+.tile{margin-top:0}
+ .tile{height:100%}
+ #filters{margin:13px 0}
+ .nav{gap:17px}
+ .reels{margin-top:15px}
+ .reels h2{font-size:17px}
+}
+@media(max-width:815px){
+ .searchRow,.mast{width:100%;justify-content:space-between}
+ .find{width:100%;height:41px}
+}
+@media(max-width:730px){
+ .top>.shell{gap:11px}
+ .wordmark{font-size:17px}
+ .mark{transform:skew(-19deg) scale(.85);margin-left:1px}
+ .nav{font-size:13px;gap:14px}
+ .top>.shell{position:relative}
+ .bindings{position:static}
+ .help{top:100%;right:0}
+ .tile{gap:8px;padding:5px}
+ .tile strong{font-size:13px}
+ .tile small{font-size:11px}
+ #filters{gap:5px}
+ .tab{font-size:13px;padding:7px 10px;border:1px solid #253f50}
+ #filters .count{display:none}
+ .zoomTop h2{max-width:100%;font-size:16px}
+ .zoomTop,.zoomTop .controls{gap:5px}
+ .zoomTop a,.zoomTop .controls button{font-size:13px;padding:5px}
+ .zoomTop .controls{width:100%;justify-content:space-between}
+ .meta small{font-size:11px}
+}
+@media(max-width:540px){
+ :root{--frame:92vw}
+ .nav{font-size:12px;gap:10px}
+ .wordmark{font-size:16px;gap:6px}
+ .mast{gap:12px;flex-wrap:wrap}
+ .nav{width:100%;justify-content:space-between;gap:6px}
+ .top>.shell{justify-content:center;gap:6px}
+ .editions{padding:3px;flex:1;min-width:min(100%,322px)}
+ .editions button{font-size:13px;flex:1;padding:6px 4px;white-space:normal;line-height:1.22}
+ .editions button span{display:block;font:11px var(--clock);margin-top:3px}
+ .sceneLinks{gap:5px 10px;font-size:12px}
+ .keyline{gap:6px 12px;margin-top:9px}
+ .help{padding:9px}
+ .help td,.help th{font-size:12px;padding:6px 3px}
+ #tiles{display:block;max-height:328px}
+ .tile{height:auto;grid-template-columns:112px minmax(0,1fr);padding:7px;gap:13px}
+ .tile strong{font-size:14px}
+ .tile small{font-size:12px}
+ .panelhead{padding:8px 11px 8px 15px}
+ .tile+.tile{margin-top:4px}
+ .tab{min-height:36px;padding:6px 9px}
+ #filters{gap:5px;margin:12px 0}
+ .reels a{font-size:13px;padding:10px}
+ footer p{font-size:12px}
+ .meta .eyebrow{font-size:10.5px}
+ .destination{gap:10px 14px}
+ #action{font-size:13px;padding:10px 13px}
+ #enlarge{bottom:6px;right:6px;padding:7px}
+}
+@media(max-width:360px){
+ .nav{width:100%;justify-content:space-between}
+ .top>.shell{justify-content:center}
+ .tile{grid-template-columns:96px minmax(0,1fr)}
+ .controls{gap:6px}
+ .panelhead .eyebrow{font-size:10px}
+ #zoomPosition{font-size:11px}
+ .zoomTop .controls{justify-content:center}
+}
+@media(max-width:380px){
+ .nav .wide{display:none}
+ .help td:nth-child(2){white-space:nowrap}
+}
+@media(max-width:440px){
+ #filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tab{padding-inline:4px;min-height:39px}
+ #filters:has([data-group="Cinder Sound"]) [data-group="All"]{grid-column:1/-1}
+ #filters:has([data-group="Cinder Sound"]) [data-group="All"] .count{display:inline}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none">
+ <symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol>
+ <symbol id="right" viewBox="0 0 24 24"><path d="M4 12H20m-7-7 7 7-7 7"/></symbol>
+ <symbol id="fullscreen" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+</svg>
+<header class="top">
+ <div class="shell row spread">
+  <a href="Manual.html" class="row wordmark" aria-label="Fluxfall handbook"><span class="mark" aria-hidden="true"></span>FLUXFALL</a>
+  <nav class="nav row" aria-label="Player guides">
+   <a href="Manual.html" aria-label="Start Here">Start<span class="wide"> Here</span></a>
+   <a href="Expedition.html" aria-label="PvE playbook">PvE<span class="wide"> playbook</span></a>
+   <a id="releaseNotes" href="FarShore.html">Release notes</a>
+   <details class="bindings" id="bindings">
+    <summary aria-label="Xbox and keyboard controls">
+     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6h10c3 0 4 3 5 10 0 3-2 4-4 2l-3-3H9l-3 3c-2 2-4 1-4-2C3 9 4 6 7 6Z M6 10.5h4M8 8.5v4M16 11.5h.1M18 9.5h.1"/></svg>
+     Controls
+    </summary>
+    <div class="help">
+     <div class="row spread"><strong>Gallery controls</strong><button id="dismiss">Close</button></div>
+     <table>
+      <thead><tr><th>Action</th><th>Xbox</th><th>Keyboard</th></tr></thead>
+      <tbody>
+       <tr><td>Scene</td><td>D-pad ← →</td><td>← →</td></tr>
+       <tr><td>Collection</td><td>D-pad ↑ ↓</td><td>Page Up / Down</td></tr>
+       <tr><td>Edition</td><td>LB / RB</td><td>[ ]</td></tr>
+       <tr><td>Enlarge, then 1:1</td><td>A</td><td>Z</td></tr>
+       <tr><td>Pan at 1:1</td><td>Right stick</td><td>W A S D</td></tr>
+       <tr><td>Planner or replay</td><td>X</td><td>P</td></tr>
+       <tr><td>Handbook</td><td>Y</td><td>G</td></tr>
+       <tr><td>Release notes</td><td>View</td><td>R</td></tr>
+       <tr><td>Compare editions</td><td>R3</td><td>C</td></tr>
+       <tr><td>Browse clips</td><td>L3</td><td>V</td></tr>
+       <tr><td>Play selected clip</td><td>A</td><td>Enter</td></tr>
+       <tr><td>Back or clear</td><td>B</td><td>Esc</td></tr>
+       <tr><td>Controls</td><td>Menu</td><td>?</td></tr>
+      </tbody>
+     </table>
+     <p>Press a button, then release all controls to connect a standard pad. Use the left stick like the D-pad. Press / to search. On a touchscreen, swipe the photo to browse.</p>
+    </div>
+   </details>
+  </nav>
+ </div>
+</header>
+<main class="shell">
+ <div class="row spread searchRow">
+  <div class="row mast">
+   <h1>Field gallery</h1>
+   <div class="editions" role="group" aria-label="Select an edition">
+    <button data-release="farshore" aria-pressed="true">Far Shore <span>1.3.0</span></button>
+    <button data-release="highwater" aria-pressed="false">Highwater <span>1.2.1</span></button>
+    <button data-release="eclipse" aria-pressed="false">Eclipse <span>archive</span></button>
+   </div>
+  </div>
+  <div class="find">
+   <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+   <input id="query" type="search" autocomplete="off" spellcheck="false" maxlength="90" placeholder="Search Far Shore" aria-label="Search Far Shore">
+   <kbd id="findKey" aria-hidden="true">/</kbd>
+   <button id="clear" type="button" hidden>Clear</button>
+  </div>
+ </div>
+ <nav id="filters" class="row" aria-label="Scene collections"></nav>
+ <noscript>Enable JavaScript to browse the gallery or <a href="FarShore.html">read the release notes</a>.</noscript>
+ <div id="announcement" class="sr" role="status"></div>
+ <section id="empty" hidden>
+  <h2>No matching scenes</h2>
+  <p id="suggest"></p>
+  <button id="reset">Show all scenes</button>
+ </section>
+ <section id="gallery" class="grid" aria-label="Scene viewer">
+  <figure class="card">
+   <button id="expand" aria-label="Enlarge scene" aria-haspopup="dialog">
+    <img id="main" decoding="sync" fetchpriority="high" alt="">
+    <span id="enlarge" class="icon"><svg aria-hidden="true"><use href="#fullscreen"/></svg></span>
+   </button>
+   <figcaption>
+    <div class="row meta spread">
+     <div class="eyebrow" id="category"></div>
+     <div class="row sceneLinks"><a id="compare" hidden></a><a id="still" hidden>In release notes ↗</a><small id="origin"></small></div>
+    </div>
+    <div class="caption">
+     <div><h2 id="caption"></h2><p id="detail"></p></div>
+     <div class="destination"><a id="action"></a><a id="guide">Read the guide ↗</a></div>
+    </div>
+   </figcaption>
+  </figure>
+  <aside class="panel" aria-label="Browse scenes">
+   <div class="row spread panelhead">
+    <div class="eyebrow" id="collection">All scenes</div>
+    <div class="controls">
+     <button id="prev" aria-label="Previous image" title="Previous (←)"><svg aria-hidden="true"><use href="#left"/></svg></button>
+     <output id="position" aria-live="off"></output>
+     <button id="next" aria-label="Next image" title="Next (→)"><svg aria-hidden="true"><use href="#right"/></svg></button>
+    </div>
+   </div>
+   <div class="list"><div id="tiles"></div></div>
+  </aside>
+ </section>
+ <div class="row keyline" id="hints">
+  <span id="device" class="device" hidden>Xbox</span>
+  <span><kbd id="sceneKeys">← →</kbd> Scene</span>
+  <span><kbd id="groupKeys">PgUp PgDn</kbd> Collection</span>
+  <span><kbd id="editionKeys">[ ]</kbd> Edition</span>
+  <span><kbd id="zoomKeys">Z</kbd> Enlarge</span>
+  <span id="clipHint"><kbd id="clipKeys">V</kbd> Clips</span>
+  <button id="how">All controls</button>
+ </div>
+ <section class="reels" id="newReels" aria-label="Watch Far Shore clips">
+  <div><div class="eyebrow">Watch in motion</div><h2>Far Shore clips</h2></div>
+  <nav class="row" id="clips" aria-label="Power previews in the release notes"></nav>
+ </section>
+ <section class="reels" id="reels" aria-label="Watch Paladin actions">
+  <div><div class="eyebrow">Watch in motion</div><h2>Paladin actions</h2></div>
+  <nav class="row" id="movies" aria-label="Paladin clips in the class planner"></nav>
+ </section>
+</main>
+<footer class="shell row spread">
+ <p id="credit"></p>
+ <nav class="row" aria-label="Planners">
+  <a href="Classes.html">Classes</a><a href="Armorer.html">Armorer</a><a href="Gunsmith.html">Gunsmith</a><a href="Arsenal.html">Arsenal</a>
+ </nav>
+</footer>
+<dialog id="zoom" aria-labelledby="zoomTitle">
+ <div class="zoomTop row spread">
+  <h2 id="zoomTitle"></h2>
+  <span id="zoomHint"></span>
+  <div class="controls">
+   <button id="zoomPrev" aria-label="Previous image"><svg aria-hidden="true"><use href="#left"/></svg></button>
+   <span id="zoomPosition"></span>
+   <button id="zoomNext" aria-label="Next image"><svg aria-hidden="true"><use href="#right"/></svg></button>
+   <a id="full" target="_blank" rel="noopener" title="Open the original image in a new tab">PNG ↗</a>
+   <button id="actual" aria-pressed="false">1:1</button>
+   <button id="close" autofocus>Close</button>
+  </div>
+ </div>
+ <div id="viewport" class="zoomView">
+  <button id="zoomTarget" aria-label="Toggle original image size"><img alt="" id="zoomImage"></button>
+ </div>
+</dialog>
+<script type="application/json" id="data">{"scenes":{"farshore":[{"id":"Outlands04Cover","src":"art/81bc0c5cd8a3bd18961190fa.webp","title":"Under cover at Compass Dock","detail":"Face the low rail and press A or Space. Aris can peek over it with LT or the right mouse button.","group":"Outlands","topic":"Low cover","action":"DeckDrill.html#aim","label":"Practice taking cover","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands04Cover"},{"id":"Outlands20Incoming","src":"art/780867081ee165c183b9a654.webp","title":"Duck the next shot","detail":"When INCOMING appears, release both triggers or both mouse buttons. Let the shot pass, then aim again.","group":"Outlands","topic":"Low cover","action":"DeckDrill.html#aim","label":"Practice taking cover","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands20Incoming"},{"id":"LifelineMedic","src":"art/0a71d7a1667d21f8c4b69155.webp","title":"Give Ione a post","detail":"Hold LT + View and tap RB once for the medic. Tilt the right stick up and right for Hold. Release View or press A to send.","group":"Lifeline","topic":"Squad radio","action":"DeckDrill.html#radio","label":"Try the radio drill","guide":"Manual.html#read/Lifeline","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/LifelineMedic"},{"id":"OutlandsYard02","src":"art/58e01fe4317b1d5e54751b41.webp","title":"Glass towers at Tideglass Hall","detail":"Use the lit glass towers to find A3. For the courier order shown here, stay within 12 m and follow the route in order.","group":"Cinder Sound","topic":"Kilnwater · A3","action":"ShoreChart.html#C3-A3?reach=cinder&jobs=A31.B32","label":"Open A3 on the chart","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsYard02"},{"id":"SailmakerStrand130","src":"art/5ea2633c702ad798dee581ea.webp","title":"Sailmaker Strand","detail":"Dash across the sand, then run through a rolling breaker to refresh your dodge. Use the lighthouse to keep your bearings.","group":"Coast","topic":"Sandbar beach","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Breakshore","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/SailmakerStrand130"},{"id":"Deckhands12Stand","src":"art/12082b42356f2d5607140988.webp","title":"Echo’s hourglass","detail":"Choose tile 13 in the hangar. Compare the hourglass on Echo’s belt with the badge on the chest and the device in hand.","group":"Crew","topic":"Flight suits","action":"Crew.html","label":"Compare operators","guide":"Manual.html#read/Operators60","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Deckhands12Stand"},{"id":"SkiffGantry130","src":"art/fc5d12d2eb2af97d89fc7677.webp","title":"A skiff above the palms","detail":"The suspended boat is visible above the low roofs. Use the yellow crossbeam to find the gantry from the next street.","group":"Landmarks","topic":"Skyline","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/SkiffGantry130"},{"id":"SignalEcho130","src":"art/19daa144c75bc0af76f4b42a.webp","title":"Claim the landing pad","detail":"The diamond points to a striped pad. Get there before the Specter blinks, or land a critical hit during the warning.","group":"Threats","topic":"Specter","action":"Contacts.html#specter","label":"Counter a Specter","guide":"Manual.html#read/Contacts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/SignalEcho130"},{"id":"ScopeNorth130","src":"art/f8347c5d467bca16c3ca39cf.webp","title":"Follow · facing north","detail":"Start with the white direction arrow and the bright north notch. Each square on the map spans ten metres.","group":"Minimap","topic":"Facing north","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":""},{"id":"FarShoreTitle130","src":"art/c76e23cdd9e754d3eff77b87.webp","title":"Choose a mode","detail":"Use the stick, D-pad or arrows to compare the five journeys. Each has ten slots. Press A or Enter to see them.","group":"Start","topic":"Mode select","action":"FirstSector.html#try/0/0","label":"Plan a first sector","guide":"Manual.html#read/Production","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/FarShoreTitle130"},{"id":"Outlands27RollReady","src":"art/768fd6a26abad673e1fffff0.webp","title":"Choose a second rail","detail":"Tuck in with A or Space. Let go of aim and fire, check that Evade is ready and look for a clear gap to another wall.","group":"Outlands","topic":"Cover roll","action":"ShoreChart.html#C3-C3?lesson=roll1","label":"Choose the next wall","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands27RollReady"},{"id":"Outlands28RollTurn","src":"art/6c70808898e8b2c0c544a335.webp","title":"Roll across the gap","detail":"Push the left stick toward the next rail and tap B. On keyboard, hold a movement key and tap Ctrl. If the route is blocked, you evade instead.","group":"Outlands","topic":"Cover roll","action":"ShoreChart.html#C3-C3?lesson=roll2","label":"Review the roll","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands28RollTurn"},{"id":"Outlands29RollLand","src":"art/c1f3380aa0ab989ab97cb2dd.webp","title":"Settle before peeking","detail":"Wait for the cover prompt at the new rail. Aim again to peek. The Evade timer tells you when you can move to the next wall.","group":"Outlands","topic":"Cover roll","action":"ShoreChart.html#C3-C3?lesson=roll3","label":"Check the landing","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands29RollLand"},{"id":"Outlands03District","src":"art/7bd26c25c0b326c51918fcbf.webp","title":"Pin a harbor lamp","detail":"Open the map with D-pad right or M. Switch to District with RB or E, select a diamond and press A or Enter to track it.","group":"Outlands","topic":"Local map","action":"ShoreChart.html#C3-F3","label":"Plan a harbor route","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands03District"},{"id":"Docklight130","src":"art/bc1d95b4fced2341a31c1304.webp","title":"Find the brass compass","detail":"Follow the amber marker to the first lamp. Look for the bright compass face between the two blue towers.","group":"Outlands","topic":"Harbor lamps","action":"ShoreChart.html#C3-F3","label":"Plan a harbor route","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Docklight130"},{"id":"DockSteady130","src":"art/0846f51a6fb5b719acae2f82.webp","title":"Stay beside the lamp","detail":"Keep close as the lamp charges. Check the time remaining before leaving cover for the next diamond.","group":"Outlands","topic":"Harbor lamps","action":"ShoreChart.html#C3-F3","label":"Plan a harbor route","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/DockSteady130"},{"id":"DockInterrupted130","src":"art/49b443c3d4d41bd4f1c65b75.webp","title":"Recover a partial charge","detail":"Watch the percentage beside Step back in. Return before the remaining charge drains and finish lighting this lamp.","group":"Outlands","topic":"Harbor lamps","action":"ShoreChart.html#C3-F3","label":"Plan a harbor route","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/DockInterrupted130"},{"id":"DockLock130","src":"art/64dc3d936abde9ab4c3800a8.webp","title":"A raised compass","detail":"The compass rises when a lamp locks. Light all three and return to the dock. Clear the waves before facing the guardian.","group":"Outlands","topic":"Harbor lamps","action":"ShoreChart.html#C3-C3?lesson=watch","label":"Scout the dock waves","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/DockLock130"},{"id":"PicketCaller130","src":"art/41dcf57e8b29f7428dda7b18.webp","title":"Cut off a patrol call","detail":"Find the SIGNAL gauge. Block a frontal bolt from cover with both triggers released, or stop the caller before backup arrives.","group":"Outlands","topic":"Patrols","action":"DeckDrill.html#aim","label":"Practice taking cover","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/PicketCaller130"},{"id":"Outlands25DockWarning","src":"art/6b6be4a4eebd7e6d03172290.webp","title":"Watch the approach","detail":"Stand at the mast for 1.35 seconds to start. Move freely once the countdown appears. The first group approaches from the west in this run.","group":"Outlands","topic":"Dock waves","action":"ShoreChart.html#C3-C3?lesson=watch","label":"Scout the dock waves","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands25DockWarning"},{"id":"Outlands26DockFight","src":"art/c2a3275dfec2011222b7a0b3.webp","title":"Find the four Vanguard raiders","detail":"The arrow now points toward the nearest raider. Clear all four for health and a short break before the next warning.","group":"Outlands","topic":"Dock waves","action":"ShoreChart.html#C3-C3?lesson=watch","label":"Scout the dock waves","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands26DockFight"},{"id":"Outlands05Guardian","src":"art/e56fc251a4b543428bf7c50f.webp","title":"Gravemast at the dock","detail":"The guardian arrives after the final wave. Strafe across the locked attack line and aim at the exposed plate.","group":"Outlands","topic":"Dock guardian","action":"Wardens.html#fight/54/0","label":"Practice Gravemast","guide":"Manual.html#read/Wardens","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands05Guardian"},{"id":"Outlands15Critical","src":"art/b78d5497bda2465e8fec6757.webp","title":"Six rounds left","detail":"The dock is secure, but Aris is low on health. Check the red health readout and the last magazine notch before moving out.","group":"Outlands","topic":"Survival","action":"DeckDrill.html#camera","label":"Try the camera drill","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands15Critical"},{"id":"Outlands24Spells","src":"art/ae50cc7eeddb6b0a229d5b76.webp","title":"Two spells under the sights","detail":"Hold LT to see mana and both costs. In this loadout, LT + LB casts Chain Lightning and LT + RB casts Fireball.","group":"Outlands","topic":"Spell slots","action":"Spellbook.html","label":"Compare spells","guide":"Manual.html#read/SpellVerses","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands24Spells"},{"id":"Outlands23CapeCast","src":"art/9def2efc6fc08ba623f53f02.webp","title":"Sun guard","detail":"Hold B or Ctrl to cast the cape power. Look above health for the shield, then check the timer above Evade.","group":"Outlands","topic":"Mantles","action":"Armorer.html","label":"Try the Armorer","guide":"Manual.html#read/Mantles","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands23CapeCast"},{"id":"Outlands07Arrival","src":"art/320e72e752bae8ea216c6bd5.webp","title":"Enter Evenfall","detail":"The far arch opens onto a new district. Follow the yellow counter marker through the rain and check your arrival shield.","group":"Outlands","topic":"Crossings","action":"ShoreChart.html#C3-C4","label":"Chart the east crossing","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands07Arrival"},{"id":"Outlands14Chase","src":"art/1e2c72a1436e73f8bbe4b92d.webp","title":"Catch the Pearl Stair carrier","detail":"The briefcase shows how far away the carrier is. Watch the clock and close the gap before the carrier reaches the exit.","group":"Outlands","topic":"Guarded caches","action":"ShoreChart.html#E3-F3","label":"Chart the ferry","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands14Chase"},{"id":"OutlandsLine05Ferry","src":"art/e13b5414bc657ece8ecfd5ea.webp","title":"Ferry to The Salt Road","detail":"The case travels with you from Pearl Stair. Press A or Enter to sail, or B or Escape to stay on this shore.","group":"Outlands","topic":"Lantern Lines","action":"ShoreChart.html#E3-F3","label":"Chart the ferry","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsLine05Ferry"},{"id":"OutlandsLine06Storm","src":"art/1ec64e6a745cf7006aca1630.webp","title":"A light in the storm","detail":"Aim between the brackets at the blue light. Dodge a ground strike with B or Ctrl, then aim again for the fourth stamp.","group":"Outlands","topic":"Lantern Lines","action":"ShoreChart.html#E3-F3","label":"Chart the ferry","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsLine06Storm"},{"id":"OutlandsLine08Complete","src":"art/0b6edad621e252fd1320845c.webp","title":"Five stamps at Aurora Lane","detail":"Aurora Post is complete. Check the new arrival shield along the line. You can still hunt the bounty, clear the dock waves and face the guardian.","group":"Outlands","topic":"Lantern Lines","action":"ShoreChart.html#F3-G3","label":"Chart the last delivery","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsLine08Complete"},{"id":"Outlands30Dockcraft","src":"art/c8189db530038dbe314339dc.webp","title":"Try Breakwater","detail":"From the map, press View or H. Move right to preview Breakwater and press A or Enter to equip. A block from cover now sends a shockwave.","group":"Outlands","topic":"Dockcraft","action":"ShoreChart.html#C3-C3?lesson=breakwater","label":"Preview Breakwater","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands30Dockcraft"},{"id":"Outlands31CinderPass","src":"art/1ce897e9ecf8d8d1efec1605.webp","title":"Sail to Cinder Sound","detail":"Secure one dock, finish active deliveries and leave combat. On Region, press the left stick or G. Check the arrival dock before confirming with A or Enter.","group":"Outlands","topic":"Changing atlases","action":"ShoreChart.html#C3-C3?lesson=atlas","label":"Find Cinder Sound","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands31CinderPass"},{"id":"Outlands32CinderArrival","src":"art/124e1fa62252c70e44892f1d.webp","title":"Start among the kilns","detail":"Find the amber marker and shoot the three red reactors. Each broken reactor gives a short damage boost. Return to the mast for the waves.","group":"Outlands","topic":"Marrow Kilns","action":"ShoreChart.html#C3-C3?reach=cinder","label":"Open Marrow Kilns","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands32CinderArrival"},{"id":"Outlands33CinderChart","src":"art/b8f2689e8e8876859eab481f.webp","title":"Three bars below Salt Orchard","detail":"The cyan bars at E3 mark a ferry to F3 on Moonreef. Use LT or RT to change shores, then A or Enter to track the district.","group":"Outlands","topic":"Cinder Sound map","action":"ShoreChart.html#C3-F3?reach=cinder","label":"Plot the Moonreef ferry","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands33CinderChart"},{"id":"Outlands34CinderValve","src":"art/f686b680d1bf69313dd6a45a.webp","title":"Cool the yard","detail":"Enter the cyan ring during the wave to gain shield, ready your dodge and stagger nearby enemies. Each valve works once.","group":"Outlands","topic":"Cooling valve","action":"ShoreChart.html#C3-C3?reach=cinder&lesson=watch","label":"Scout the Kilns waves","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands34CinderValve"},{"id":"Outlands35CompactWave","src":"art/5325d09debce8ad9c4824298.webp","title":"Read a compact warning","detail":"The Marksmen wave has six enemies left. The arrow tracks the nearest one. Release both triggers behind low cover to block frontal shots.","group":"Outlands","topic":"Dock waves","action":"ShoreChart.html#C3-C3?reach=cinder&lesson=watch","label":"Scout the Kilns waves","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands35CompactWave"},{"id":"Outlands36LanternPass","src":"art/e153aa14a2a8448c9b72935e.webp","title":"Return to Lantern Coast","detail":"Check the remembered dock and region before sailing back. Both atlases keep their own district progress and share your Dockcraft ranks.","group":"Outlands","topic":"Changing atlases","action":"ShoreChart.html#C3-C3?reach=cinder&lesson=atlas","label":"Find Lantern Coast","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Outlands36LanternPass"},{"id":"LifelineTender","src":"art/967cee0aac86bc62d036007f.webp","title":"Bring the tender along","detail":"Lead the rescue craft with the green cross toward the crew. Gasket is the green pet beside it. Look for the assist above your health.","group":"Lifeline","topic":"Escort","action":"LifelineBriefing.html","label":"Plan a rescue","guide":"Manual.html#read/Lifeline","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/LifelineTender"},{"id":"LifelineDepot","src":"art/023c93dc143a45e84e69e29d.webp","title":"Seven freight or eight?","detail":"X or C swaps the direct route for a guarded depot. In this run the detour adds 23 seconds and one cargo. Bring everyone home for a ninth freight.","group":"Lifeline","topic":"Rescue route","action":"LifelineBriefing.html","label":"Plan a rescue","guide":"Manual.html#read/Lifeline","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/LifelineDepot"},{"id":"LanceOrder130","src":"art/e036e2b290c7246fc9823ed6.webp","title":"Two charges, one intruder","detail":"Keep the intruder in your sights. Hold LT + View, tilt the right stick down and left, then release View. On keyboard, hold Y, press 5 and release Y.","group":"Lifeline","topic":"Sky Lances","action":"DeckDrill.html#radio","label":"Try the radio drill","guide":"Manual.html#read/Lifeline","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/LanceOrder130"},{"id":"LanceLaunch130","src":"art/9365f783b8ea4695d10a726a.webp","title":"Follow the scout’s mark","detail":"Wren’s row reads MARK SET. Three pulses land on the marked intruder. Keep firing while the lift is contested.","group":"Lifeline","topic":"Sky Lances","action":"DeckDrill.html#radio","label":"Try the radio drill","guide":"Manual.html#read/Lifeline","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/LanceLaunch130"},{"id":"LifelineReceipt","src":"art/b126a87666ec49f3a42889e7.webp","title":"Everyone made it home","detail":"Nine freight includes the crew bonus. Ione made three revives and Gasket assisted twice. The next sortie starts with a full radio.","group":"Lifeline","topic":"Extraction","action":"LifelineBriefing.html","label":"Plan a rescue","guide":"Manual.html#read/Lifeline","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/LifelineReceipt"},{"id":"OutlandsYard07","src":"art/dd9d2dfb97d86e0aef1bb5cf.webp","title":"The bells of Brass Sound","detail":"Look for the brass bells north of Marrow Kilns on the chart. In this run B3 has three reactors. Shoot them from a clear angle.","group":"Cinder Sound","topic":"Kilnwater · B3","action":"ShoreChart.html#C3-B3?reach=cinder&jobs=A31.B32","label":"Open B3 on the chart","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsYard07"},{"id":"OutlandsYard12","src":"art/c9e24183ba4e5e4cd4c8c8d7.webp","title":"Chimneys at Marrow Kilns","detail":"The tall red stacks mark C3, the first landing in Cinder Sound. Check the District map for the three reactor markers.","group":"Cinder Sound","topic":"Kilnwater · C3","action":"ShoreChart.html#C3-C3?reach=cinder&jobs=A31.B32","label":"Open C3 on the chart","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsYard12"},{"id":"OutlandsYard17","src":"art/daf6247a98f9c7d1a3df49bf.webp","title":"Twin sails at Threadwind","detail":"Travel one gate south from C3 to the striped sails. For this lens order, aim from within 36 m and hold each sight line for 1.4 seconds.","group":"Cinder Sound","topic":"Kilnwater · D3","action":"ShoreChart.html#C3-D3?reach=cinder&jobs=A31.B32","label":"Open D3 on the chart","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsYard17"},{"id":"OutlandsYard22","src":"art/a0dad551f5fbda6d52e60f72.webp","title":"Frost spires at Salt Orchard","detail":"The spires mark the last district before the central ferry. With this lamp order, stay at each lamp for 2.25 seconds before moving on.","group":"Cinder Sound","topic":"Kilnwater · E3","action":"ShoreChart.html#C3-E3?reach=cinder&jobs=A31.B32","label":"Open E3 on the chart","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsYard22"},{"id":"OutlandsYard27","src":"art/39c6aabc1515b3b01f333220.webp","title":"The telescope at Moonreef Dome","detail":"Take the E3 ferry to F3. Look for the telescope across the rooftops, then check District for your first order marker.","group":"Cinder Sound","topic":"Moonreef · F3","action":"ShoreChart.html#C3-F3?reach=cinder&jobs=A31.B32","label":"Open F3 on the chart","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsYard27"},{"id":"OutlandsYard32","src":"art/1e15efa7b2dd8ed09ede309e.webp","title":"The wheel at Copper Narrows","detail":"Cross south from Moonreef Dome and look for the wheel. For this bounty, approach a post and defeat its captain before moving to another.","group":"Cinder Sound","topic":"Moonreef · G3","action":"ShoreChart.html#C3-G3?reach=cinder&jobs=A31.B32","label":"Open G3 on the chart","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsYard32"},{"id":"OutlandsYard37","src":"art/2c96f952d13db6add0050cdd.webp","title":"Striped awnings at Kite Market","detail":"Find the hanging awnings at H3. Bring each lifepod back to the dock before collecting the next. Mark the mast on the district map.","group":"Cinder Sound","topic":"Moonreef · H3","action":"ShoreChart.html#C3-H3?reach=cinder&jobs=A31.B32","label":"Open H3 on the chart","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsYard37"},{"id":"OutlandsYard42","src":"art/d42939b93266252684a8eb30.webp","title":"Copper towers at Storm Coil","detail":"The coil towers rise above I3. For the order shown here, stay inside each circle for eight seconds. Leaving costs progress.","group":"Cinder Sound","topic":"Moonreef · I3","action":"ShoreChart.html#C3-I3?reach=cinder&jobs=A31.B32","label":"Open I3 on the chart","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsYard42"},{"id":"OutlandsYard47","src":"art/70c8316d0bff5415229bc903.webp","title":"The lighthouse at Beacon Crown","detail":"Look for the striped lighthouse on the southern edge. Check the chart’s lens order. Choose Edit in the order card to enter your own clues.","group":"Cinder Sound","topic":"Moonreef · J3","action":"ShoreChart.html#C3-J3?reach=cinder&jobs=A31.B32","label":"Open J3 on the chart","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsYard47"},{"id":"PelicanReaches130","src":"art/c4a26b9fb038ca20a26ef8a2.webp","title":"Pelican Reaches","detail":"Follow the buoy line across open water. Pass alongside a striped buoy to top up your shield.","group":"Coast","topic":"Ocean rig","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Breakshore","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/PelicanReaches130"},{"id":"SpindleDelta130","src":"art/9182450a7cf6a0f31126b633.webp","title":"Spindle Delta","detail":"Follow the white arrows between the flat banks. Two red supply cases sit along this route through the delta.","group":"Coast","topic":"Tidal channel","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Breakshore","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/SpindleDelta130"},{"id":"SurfConduct130","src":"art/bdca32e1f796f8d1ca850acd.webp","title":"Shock in the surf","detail":"Watch the left target conduct electricity while the middle target is soaked. The two fish turn away from the splash.","group":"Coast","topic":"Shallows","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Breakshore","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/SurfConduct130"},{"id":"SurfCrown130","src":"art/90bc8a5ad5d7fc832ed75ff3.webp","title":"A shot hits the channel","detail":"Look just above the sights for the ring of spray where the round struck the water. Follow the wake toward the sea arch.","group":"Coast","topic":"Shallows","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Breakshore","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/SurfCrown130"},{"id":"SurfWildlife130","src":"art/6e204942680216fc952c02ff.webp","title":"A crab on the waterline","detail":"At Pelican Reaches, look along the foam near the striped buoy. The red crab has gold tips on its claws.","group":"Coast","topic":"Tide pools","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Breakshore","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/SurfWildlife130"},{"id":"BankDunes130","src":"art/5a0a6ca470b2feec2f466111.webp","title":"Sea oats on the sand","detail":"At Sailmaker Strand the grass grows just above the wash. Follow the sand between the stems and the water.","group":"Coast","topic":"Beach grass","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Breakshore","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/BankDunes130"},{"id":"BankKelp130","src":"art/930225b366463e287820f101.webp","title":"Kelp on the dock","detail":"Look down beside the striped buoy for a gold frond and pale limpets on the blue tiles of Pelican Reaches.","group":"Coast","topic":"Ocean rig","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Breakshore","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/BankKelp130"},{"id":"BankCattails130","src":"art/a506a839df454224a013351a.webp","title":"Below the boardwalk","detail":"Cattails rise from the dark bank at Spindle Delta. Follow the bright edge of the channel to find the next crossing.","group":"Coast","topic":"Tidal channel","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Breakshore","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/BankCattails130"},{"id":"WetBoots130","src":"art/fb273b0f1d93708f3b568a1f.webp","title":"Wet boot prints","detail":"Step out of the shallows onto dry ground. Follow the alternating heel and toe marks back to the waterline.","group":"Coast","topic":"Tracks","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Breakshore","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/WetBoots130"},{"id":"PetTracks130","src":"art/71c3231915c9122c3343d732.webp","title":"A smaller print","detail":"Look beside the grass for Skip’s paw print. Compare it with the larger boot marks on the sand.","group":"Coast","topic":"Tracks","action":"Partners.html","label":"Compare partners","guide":"Manual.html#read/ShorePets","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/PetTracks130"},{"id":"Deckhands16Step","src":"art/308b32d42a87c21fda59b5d6.webp","title":"Juno in stride","detail":"Tile 17 shows Juno lifting the left foot from the platform. Watch the disc beside the open hand as the suit turns.","group":"Crew","topic":"Flight suits","action":"Crew.html","label":"Compare operators","guide":"Manual.html#read/Operators60","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Deckhands16Step"},{"id":"NacreGuard130","src":"art/2f7db04964ebc47a0c36485f.webp","title":"Nacre braces","detail":"Nacre blocks the guard’s shot from the central lane. Check the added shield and the assist timer above health.","group":"Crew","topic":"Field partners","action":"Partners.html","label":"Compare partners","guide":"Manual.html#read/ShorePets","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/NacreGuard130"},{"id":"SequenceForms130","src":"art/305ef85fe4005d0f5525cd5c.webp","title":"Tacking turn","detail":"Choose Lee shore and inspect the three-part cast. The opening dash leaves a trail. Use the next two presses before the sequence ends.","group":"Crew","topic":"Helmsman","action":"Classes.html#play/path288","label":"Play Tacking turn","guide":"Manual.html#read/HighSeas","film":"path288","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/SequenceForms130"},{"id":"SequenceReply130","src":"art/874dc716549d77d9e0972613.webp","title":"Wash line","detail":"Watch for the blue reply marker. The second press sends a stream back down the path of your dash.","group":"Crew","topic":"Helmsman","action":"DeckDrill.html#class","label":"Practice the sequence","guide":"Manual.html#read/HighSeas","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/SequenceReply130"},{"id":"SequenceFinish130","src":"art/187647bb5992f523f5dda752.webp","title":"Hard port","detail":"Press a third time to cut across the target twice. Pause the replay where the two blue arcs meet.","group":"Crew","topic":"Helmsman","action":"Classes.html#play/path288","label":"Play Tacking turn","guide":"Manual.html#read/HighSeas","film":"path288","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/SequenceFinish130"},{"id":"GardenRoof130","src":"art/5652412bafc24597d6238da7.webp","title":"A garden on the roof","detail":"Look above the pink storefronts for the raised garden. The arch behind the trees frames a route through the block.","group":"Landmarks","topic":"Skyline","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/GardenRoof130"},{"id":"NorthGate130","src":"art/313df163c705315b04a77bf9.webp","title":"North Gate","detail":"Find the white N between the two chevrons above the silo. You can spot it from below the hanging lights.","group":"Landmarks","topic":"Wayfinding","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/NorthGate130"},{"id":"CommonsBell130","src":"art/4c9ab7d36517c34fc8a47f39.webp","title":"The commons bell","detail":"Look above the striped stands. A brass bell under a small roof marks the center of this side of the arena.","group":"Landmarks","topic":"Wayfinding","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/CommonsBell130"},{"id":"Cistern130","src":"art/92cc76dcb81c6c8951f74cb9.webp","title":"Inside the cistern","detail":"Follow the blue floor lines through the hall. Check the side openings before crossing the next pool of light.","group":"Landmarks","topic":"Interior","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Cistern130"},{"id":"StationBonus130","src":"art/54d608ebeb11e91bbd399426.webp","title":"A station pays out","detail":"Read the Station line after the third surge. Completing Stride adds a spark. Check Available for the next reward.","group":"Landmarks","topic":"Endless Swarm","action":"Expedition.html","label":"Open the PvE playbook","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/StationBonus130"},{"id":"SignalLine130","src":"art/486a54246b7305efe718b820.webp","title":"Three shells in a line","detail":"When CRIT CUTS LINE appears, aim at the Sapper’s core. A critical hit cuts the two outer shells from the volley.","group":"Threats","topic":"Sapper","action":"Contacts.html#sapper","label":"Counter a Sapper","guide":"Manual.html#read/Contacts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/SignalLine130"},{"id":"SignalCut130","src":"art/babfa6592bbc92bc0aaac4f6.webp","title":"The center shell remains","detail":"CENTER ONLY confirms the interruption. Step away from the cross that remains on the ground.","group":"Threats","topic":"Sapper","action":"Contacts.html#sapper","label":"Counter a Sapper","guide":"Manual.html#read/Contacts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/SignalCut130"},{"id":"GravemastCast130","src":"art/ae179b3fc68a88f8de721861.webp","title":"A broadside at Orchid Reactor","detail":"Find the three bars in the crown beside Gravemast’s left arm. Watch the circular shoulder plates as the broadside charges.","group":"Threats","topic":"Warden","action":"Wardens.html#fight/54/0","label":"Practice Gravemast","guide":"Manual.html#read/Wardens","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/GravemastCast130"},{"id":"GravemastHit130","src":"art/0274a851471a8f7d9272c1d0.webp","title":"A critical hit lands","detail":"Compare the same stance after the hit. The plates draw back and bright splinters scatter from the shoulders.","group":"Threats","topic":"Warden","action":"Wardens.html#fight/54/0","label":"Practice Gravemast","guide":"Manual.html#read/Wardens","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/GravemastHit130"},{"id":"ImpactBolt130","src":"art/11601f94b1f9aab55fcbeb42.webp","title":"Trace the red arc","detail":"Turn toward the short red arc beside your sights. When it reaches the top, you face the direction the hit came from.","group":"Threats","topic":"Incoming fire","action":"Bearings.html","label":"Practice bearings","guide":"Manual.html#read/Vantage","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/ImpactBolt130"},{"id":"ImpactShield130","src":"art/b439df14c2f723c4b712b784.webp","title":"Your shield held","detail":"The split blue arc on the left means the shield took the entire hit. Vega keeps 91 HP with 17 shield remaining.","group":"Threats","topic":"Incoming fire","action":"Bearings.html","label":"Practice bearings","guide":"Manual.html#read/Vantage","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/ImpactShield130"},{"id":"ImpactGuard130","src":"art/5f6fafe98874ed7e1650cc14.webp","title":"Escape during Last Stand","detail":"The gold arc signals protection. Watch the bar shrink above health and reach cover before it runs out.","group":"Threats","topic":"Incoming fire","action":"Bearings.html","label":"Practice bearings","guide":"Manual.html#read/Vantage","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/ImpactGuard130"},{"id":"ImpactDefeat130","src":"art/e0d21e0c695eeeb494ea2d0c.webp","title":"Read the cause of defeat","detail":"Boss beam appears under Redeploying. Move behind solid cover when the beam starts again. This Campaign run retains your gear and XP.","group":"Threats","topic":"Incoming fire","action":"Bearings.html","label":"Practice bearings","guide":"Manual.html#read/Vantage","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/ImpactDefeat130"},{"id":"ScopeFixedNorth130","src":"art/b10b8ffc891cb7c76411f56f.webp","title":"North up · facing north","detail":"With north fixed at the top, the arrow and notch agree while you face north. Compare the streets after turning east.","group":"Minimap","topic":"Facing north","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":""},{"id":"ScopeBoldNorth130","src":"art/a2f11beb8e11524feebbdcbc.webp","title":"Bold follow · facing north","detail":"Bold enlarges the contacts. Look for the nearby dots and the triangles pointing to enemies beyond the edge.","group":"Minimap","topic":"Facing north","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":""},{"id":"ScopeBoldFixedNorth130","src":"art/38dac5c5909c6f3cdde8a6d2.webp","title":"Bold north up · facing north","detail":"The north notch stays at the top. Compare the large markers with the nearby street corners to judge distance.","group":"Minimap","topic":"Facing north","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":""},{"id":"ScopeEast130","src":"art/3f7ed925158ee318dbac1cd5.webp","title":"Follow · facing east","detail":"The arrow still points up. The streets rotate beneath it and the north notch moves to the left.","group":"Minimap","topic":"Facing east","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/ScopeEast130"},{"id":"ScopeFixedEast130","src":"art/aadedae054fee539d9056de4.webp","title":"North up · facing east","detail":"The streets stay aligned with the full map. The white arrow turns right as you face east.","group":"Minimap","topic":"Facing east","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/ScopeFixedEast130"},{"id":"ScopeBoldEast130","src":"art/f53dba25db33708db6e37c1d.webp","title":"Bold follow · facing east","detail":"Find the larger edge triangles while the streets turn. A ring around a white diamond identifies the major threat.","group":"Minimap","topic":"Facing east","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/ScopeBoldEast130"},{"id":"ScopeBoldFixedEast130","src":"art/faa8766b86a7f81313401082.webp","title":"Bold north up · facing east","detail":"The enlarged markers sit on a fixed street plan. The arrow points right and north stays at the top.","group":"Minimap","topic":"Facing east","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/ScopeBoldFixedEast130"},{"id":"ScopeNotices130","src":"art/a86a75361eeb00a37b413751.webp","title":"Follow · notices","detail":"Follow the gold angle inside the diamond to the pinned climb. Read the distance above the map before running.","group":"Minimap","topic":"Notices","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":""},{"id":"ScopeFixedNotices130","src":"art/a31f1da0a85478aa1b78a042.webp","title":"North up · notices","detail":"The arrow turns toward the upper right. Use the fixed street corners to orient yourself while notices are on screen.","group":"Minimap","topic":"Notices","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":""},{"id":"ScopeBoldNotices130","src":"art/45615fd35b987559014ff1a0.webp","title":"Bold follow · notices","detail":"Look for the larger contacts beside the route marker. Leave solid blast circles and jump over broken rings.","group":"Minimap","topic":"Notices","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":""},{"id":"ScopeBoldFixedNotices130","src":"art/946ea24bb6533f414dbc115d.webp","title":"Bold north up · notices","detail":"Keep the north notch at the top. Read the enlarged threat markers and the pinned route while notices are active.","group":"Minimap","topic":"Notices","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal","still":""},{"id":"Hangar130","src":"art/860176ceb497bb8a1cd539c3.webp","title":"Meet the crew","detail":"Vega is first on the 60-operator roster. Use LB and RB to browse. Try a power preview before choosing a class.","group":"Start","topic":"Hangar","action":"Crew.html","label":"Compare operators","guide":"Manual.html#read/Operators60","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Hangar130"},{"id":"Slots130","src":"art/65a5ad21d62ad067c8933c08.webp","title":"Ten Expedition slots","detail":"Check the mode at the top, then select an empty slot to start a separate operator. Slot 03 is highlighted here.","group":"Start","topic":"Save slots","action":"Checkpoint.html","label":"Back up checkpoints","guide":"Manual.html#read/Production","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/Slots130"},{"id":"OutlandsBrief130","src":"art/9ebba0944c10fa6b7a51e7f0.webp","title":"Read a district order","detail":"Find the grid address below the district name. At C3, stand by all three lamps, then return to the dock to call the guardian.","group":"Start","topic":"Operator select","action":"ShoreChart.html#C3-F3","label":"Plan a harbor route","guide":"Manual.html#read/Outlands","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/OutlandsBrief130"},{"id":"LifelineBrief130","src":"art/bdd2bd225dfee9bbfad779fe.webp","title":"Read the first order","detail":"Check your banked cargo and the first order. After deploying, hold LT and tap View to mark a target. Hold both to call the squad.","group":"Start","topic":"Operator select","action":"LifelineBriefing.html","label":"Plan a rescue","guide":"Manual.html#read/Lifeline","film":"","size":"1920 × 1080","type":"Unreal","still":"FarShore.html#still/LifelineBrief130"},{"id":"Erase130","src":"art/c908fb322a9de8a4b6797a7d.webp","title":"Keep a save","detail":"Check the mode, slot number and operator before confirming. A or Enter keeps this slot. Back up checkpoints before deleting progress.","group":"Start","topic":"Save slots","action":"Checkpoint.html","label":"Back up checkpoints","guide":"Manual.html#read/Production","film":"","size":"1920 × 1080","type":"Unreal","still":""}],"highwater":[{"id":"Wildcoast2Peak","src":"art/993300b75525a0991d0cffb2.webp","title":"Palm Island","detail":"Use the palm outcrops to break sightlines, then flank under the bridge awnings. A blue well restores 9% of maximum health.","group":"Wildcoast","topic":"Regional wells","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Action_path09","src":"art/42053456f26d285462aaf1b7.webp","title":"Oathkeeper","detail":"Hold Y and tap LB, or press 4. Citadel reply turns incoming fire into a stun.","group":"Classes","topic":"Paladin","action":"Classes.html#play/path09","label":"Watch Oathkeeper","guide":"Manual.html#read/Classes","film":"path09","size":"1920 × 1080","type":"Unreal"},{"id":"SuitComplete","src":"art/c3901ec99e3149486c35a811.webp","title":"All 24 slots","detail":"All 24 slots filled on one rig.","group":"Armor","topic":"Fitting room","action":"Armorer.html","label":"Try the Armorer","guide":"Manual.html#read/Armorer","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Heron","src":"art/4e864b6e3f6b85501e37df64.webp","title":"Cinder Heron","detail":"Watch the target prompt and shoot the seed before the next attack.","group":"Bosses","topic":"WakeEngines","action":"Manual.html#read/WakeEngines","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"BenchExpandedInspect","src":"art/81105368158cc51911281c58.webp","title":"Inspect the assembly","detail":"Inspect the working parts in a larger view.","group":"Weapons","topic":"Fittings, finishes and inspection","action":"Gunsmith.html","label":"Open Gunsmith","guide":"Manual.html#read/Gunsmith","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Species_04_Split","src":"art/5492a0c26abcec8ad2652e59.webp","title":"Brass Strider","detail":"The treads split just before the pods rise. Two critical hits on the lens can cancel the volley.","group":"Enemies","topic":"Enemy tells","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Action_path10","src":"art/e8e15e7c5af47858e2b666f9.webp","title":"Beacon guard","detail":"Hold Y and tap X, or press 5. Watch for a pet pulse halfway through Lantern march.","group":"Classes","topic":"Paladin","action":"Classes.html#play/path10","label":"Watch Beacon guard","guide":"Manual.html#read/Classes","film":"path10","size":"1920 × 1080","type":"Unreal"},{"id":"Action_path11","src":"art/96c006c6b9f82f64f0d50205.webp","title":"Sun hammer","detail":"Hold Y and tap RB, or press 6. Hammer of noon ends with a burn at your aim point.","group":"Classes","topic":"Paladin","action":"Classes.html#play/path11","label":"Watch Sun hammer","guide":"Manual.html#read/Classes","film":"path11","size":"1920 × 1080","type":"Unreal"},{"id":"ClassPrecision","src":"art/3a4774c743e50cfb5083bc88.webp","title":"Precision playback","detail":"Slow down to quarter speed. Step one frame at a time with the D-pad or the comma and period keys.","group":"Classes","topic":"Berserker","action":"Classes.html#play/path23","label":"Watch Hound pursuit","guide":"Manual.html#read/Classes","film":"path23","size":"1920 × 1080","type":"Unreal"},{"id":"Captain1Tell","src":"art/fd042bc29a47f0c57d8e745a.webp","title":"Pyre captain","detail":"Chill the captain or land a critical hit when the orange panels open. Move out of the line of circles.","group":"Enemies","topic":"Read the captain","action":"Manual.html#read/Captains","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"EdgeCutlass","src":"art/5ae877818d5f9ff292236084.webp","title":"Cutlass","detail":"The cutlass in a live lane.","group":"Weapons","topic":"Melee weapons","action":"Manual.html#read/Edges","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ClassFirstSkill","src":"art/290c102be12d3a0a175e27d9.webp","title":"Paladin skill tree","detail":"The Paladin tree. Click any of its three action headers.","group":"Classes","topic":"Paladin","action":"Classes.html#play/skill057","label":"Watch Knock at dusk","guide":"Manual.html#read/Classes","film":"skill057","size":"1920 × 1080","type":"Unreal"},{"id":"Wildcoast0Peak","src":"art/e2b00ec0cfec1188eaa08113.webp","title":"Lava Fields","detail":"Take a ramp above the furnace grates. A blue well takes four seconds off Nova.","group":"Wildcoast","topic":"Regional wells","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"RangeHouseTrack","src":"art/8c1f2ff00557345e6c4f3d3e.webp","title":"Moving targets","detail":"Track a moving target.","group":"Range","topic":"Practice drills","action":"Expedition.html#practice/garden","label":"Try a drill","guide":"Manual.html#read/RangeHouse","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ClassNecromancer","src":"art/a65002eeeb73b972e62a63f1.webp","title":"Necromancer","detail":"Open the Ossuary path to see Bone sanctuary. Compare its effect with the other two paths.","group":"Classes","topic":"Necromancer","action":"Classes.html#play/path28","label":"Watch Bone sanctuary","guide":"Manual.html#read/Classes","film":"path28","size":"1920 × 1080","type":"Unreal"},{"id":"FieldSuitLineup","src":"art/42b6e768975502650365afef.webp","title":"Eight armor families","detail":"The eight armor families.","group":"Armor","topic":"Fitting room","action":"Armorer.html","label":"Try the Armorer","guide":"Manual.html#read/Armorer","film":"","size":"2304 × 586","type":"Blender"},{"id":"ClassPathPlayer","src":"art/d02901be755966683ffba5b0.webp","title":"Crimson reaper","detail":"The larger player. Use the tabs, controller chords or number keys to compare.","group":"Classes","topic":"Berserker","action":"Classes.html#play/path21","label":"Watch Crimson reaper","guide":"Manual.html#read/Classes","film":"path21","size":"1920 × 1080","type":"Unreal"},{"id":"ClassAllSkills","src":"art/03b7e68c1dbaa086eb8b9688.webp","title":"Eleven skills per path","detail":"Use up or down to step through 11 playable effects.","group":"Classes","topic":"Berserker","action":"Classes.html#play/echo117","label":"Watch Final Reaping","guide":"Manual.html#read/Classes","film":"echo117","size":"1920 × 1080","type":"Unreal"},{"id":"Action_power03","src":"art/408e01ddf067d2466239e2cd.webp","title":"Vow of steel","detail":"Use LT + Y or 3 for the Paladin signature. Guard an incoming hit, then aim the smite.","group":"Classes","topic":"Paladin","action":"Classes.html#play/power03","label":"Watch Vow of steel","guide":"Manual.html#read/Classes","film":"power03","size":"1920 × 1080","type":"Unreal"},{"id":"Action_skill054","src":"art/2232dccc6e62a245c01bd0f2.webp","title":"Tempered oath","detail":"Watch the opening Oathkeeper skill before spending a point. Use V to pause at the gold marker.","group":"Classes","topic":"Paladin","action":"Classes.html#play/skill054","label":"Watch Tempered oath","guide":"Manual.html#read/Classes","film":"skill054","size":"1920 × 1080","type":"Unreal"},{"id":"Action_echo045","src":"art/7c0a62097c848971a059024e.webp","title":"Shield Psalm","detail":"Train the follow-up, then press 4 again during Citadel reply to brace and push nearby enemies away.","group":"Classes","topic":"Paladin","action":"Classes.html#play/echo045","label":"Watch Shield Psalm","guide":"Manual.html#read/Classes","film":"echo045","size":"1920 × 1080","type":"Unreal"},{"id":"Action_form018","src":"art/3cf690f7b46c58976615a2e5.webp","title":"Radiant crest","detail":"Compare the second Oathkeeper form. Hold your ground inside the ward as its four pulses land.","group":"Classes","topic":"Paladin","action":"Classes.html#play/form018","label":"Watch Radiant crest","guide":"Manual.html#read/Classes","film":"form018","size":"1920 × 1080","type":"Unreal"},{"id":"GuideActions","src":"art/3362f71c6395ec47f439323a.webp","title":"The Field Guide","detail":"Open the Field Guide from the title screen. No slot is needed.","group":"Classes","topic":"Demolitionist","action":"Classes.html#play/path67","label":"Watch Howitzer rain","guide":"Manual.html#read/Classes","film":"path67","size":"1920 × 1080","type":"Unreal"},{"id":"GuideFreeze","src":"art/38389eed71f6c72b149b35f3.webp","title":"Freeze the warning","detail":"Freeze a preview at the warning for a Rimclaw attack.","group":"Enemies","topic":"Field Guide","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ClassChooseForm","src":"art/f905c21d2204d0203e5f4a2f.webp","title":"Choose a form","detail":"The same branch can have three forms.","group":"Classes","topic":"Necromancer","action":"Classes.html#play/form057","label":"Watch Crypt storm","guide":"Manual.html#read/Classes","film":"form057","size":"1920 × 1080","type":"Unreal"},{"id":"ClassEncore","src":"art/3a6e029f9daba6332550a5f3.webp","title":"Choose a follow-up","detail":"Five further choices for the second press.","group":"Classes","topic":"Necromancer","action":"Classes.html#play/echo139","label":"Watch Bone Shiver","guide":"Manual.html#read/Classes","film":"echo139","size":"1920 × 1080","type":"Unreal"},{"id":"ClassEncorePlay","src":"art/db52ee9449a7691c37b4e25f.webp","title":"Bone Shiver","detail":"The effect marker shows when the second press takes effect.","group":"Classes","topic":"Necromancer","action":"Classes.html#play/echo139","label":"Watch Bone Shiver","guide":"Manual.html#read/Classes","film":"echo139","size":"1920 × 1080","type":"Unreal"},{"id":"ClassGear","src":"art/574af9d752b72642d204c2cd.webp","title":"Equipment matches","detail":"Check the equipped items before changing class.","group":"Classes","topic":"Check an equipment match","action":"Classes.html","label":"Plan a build","guide":"Manual.html#read/ClassGear","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ClassReady","src":"art/d633bdbd6a7bdf8aec6d18c8.webp","title":"Equipped class","detail":"Check the class shown next to Start before deploying. This operator has Paladin equipped.","group":"Classes","topic":"Check an equipment match","action":"Classes.html","label":"Plan a build","guide":"Manual.html#read/ClassGear","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SuitFirst","src":"art/b012bbdfc210a85e55cd6d83.webp","title":"Try a helmet","detail":"Try a helmet before equipping it.","group":"Armor","topic":"Fitting room","action":"Armorer.html","label":"Try the Armorer","guide":"Manual.html#read/Armorer","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SuitRing","src":"art/0a1340b2e66d86a00c888be4.webp","title":"Ring fitting","detail":"The index finger with a fitted ring.","group":"Armor","topic":"Fitting room","action":"Armorer.html","label":"Try the Armorer","guide":"Manual.html#read/Armorer","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SuitTraining","src":"art/fe2cd1dc7236e0ae49648e26.webp","title":"Train one piece","detail":"A separate point budget belongs to this piece.","group":"Armor","topic":"Fitting room","action":"Armorer.html","label":"Try the Armorer","guide":"Manual.html#read/Armorer","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SuitRear","src":"art/0cbf464372387ffadf2f0e78.webp","title":"Cloak and back","detail":"The back of the armor with a cloak.","group":"Armor","topic":"Fitting room","action":"Armorer.html","label":"Try the Armorer","guide":"Manual.html#read/Armorer","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SuitChest","src":"art/fe967037d8dc2b134456d61a.webp","title":"Chest and amulet","detail":"Detail view of the chest and amulet.","group":"Armor","topic":"Fitting room","action":"Armorer.html","label":"Try the Armorer","guide":"Manual.html#read/Armorer","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"BenchHome","src":"art/0720280dee20fac1d47291c1.webp","title":"Factory setup","detail":"A factory setup and its comparison panel.","group":"Weapons","topic":"Fittings, finishes and inspection","action":"Gunsmith.html","label":"Open Gunsmith","guide":"Manual.html#read/Gunsmith","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"BenchSensor","src":"art/70507ade9910ce574b3f685d.webp","title":"Sight sensor","detail":"Preview a sensor before installing it.","group":"Weapons","topic":"Fittings, finishes and inspection","action":"Gunsmith.html","label":"Open Gunsmith","guide":"Manual.html#read/Gunsmith","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"BenchCoat","src":"art/aafa9257d7cdfe95b739a58b.webp","title":"Weapon finishes","detail":"Select a finish.","group":"Weapons","topic":"Fittings, finishes and inspection","action":"Gunsmith.html","label":"Open Gunsmith","guide":"Manual.html#read/Gunsmith","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"BenchCoatDrag","src":"art/2dffe860faa2eb5c6057ec37.webp","title":"Rotate a finish","detail":"Turn the weapon to check the opposite side.","group":"Weapons","topic":"Fittings, finishes and inspection","action":"Gunsmith.html","label":"Open Gunsmith","guide":"Manual.html#read/Gunsmith","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Shoulder58Kick","src":"art/124b34a43df7e6e60a513b9b.webp","title":"Killick","detail":"Killick on the firing lane.","group":"Weapons","topic":"Four new receiver families","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Shoulder58Extract","src":"art/6691779ba7e60db14bc38dfb.webp","title":"Killick extraction","detail":"The extraction cycle.","group":"Weapons","topic":"Four new receiver families","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Shoulder59Hold","src":"art/91af6ee9d25a56c82057aa5a.webp","title":"Snowline","detail":"Snowline ready.","group":"Weapons","topic":"Four new receiver families","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Shoulder60Kick","src":"art/88b475bac9ad6d2adfd06852.webp","title":"Thresher","detail":"Thresher on firing.","group":"Weapons","topic":"Four new receiver families","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"EdgeLocker","src":"art/44c8913d8312adb9afa405a4.webp","title":"Melee locker","detail":"The melee locker.","group":"Weapons","topic":"Melee weapons","action":"Manual.html#read/Edges","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"EdgeSkills","src":"art/83fa59a8e99605c5b974b43b.webp","title":"Melee skills","detail":"Choose a melee skill.","group":"Weapons","topic":"Melee weapons","action":"Manual.html#read/Edges","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"EdgeMaul","src":"art/b8d9a49b69218a37ac645027.webp","title":"Maul","detail":"A maul swing.","group":"Weapons","topic":"Melee weapons","action":"Manual.html#read/Edges","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"RangeHouseDesk","src":"art/bb1a6d1fbe91b0c01ac5f975.webp","title":"Pick a drill","detail":"Choose a drill and a firing lane.","group":"Range","topic":"Practice drills","action":"Expedition.html#practice/garden","label":"Try a drill","guide":"Manual.html#read/RangeHouse","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"RangeHouseResults","src":"art/8f8ec7ff1f2d5f25ccc66f52.webp","title":"Drill results","detail":"Read the drill results.","group":"Range","topic":"Practice drills","action":"Expedition.html#practice/garden","label":"Try a drill","guide":"Manual.html#read/RangeHouse","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Species_01_Tell","src":"art/40a12e9be93ef19f641ce245.webp","title":"Needlewing","detail":"When one wing dips, cross its aim. A shot through the eyes can stop the stingers.","group":"Enemies","topic":"Enemy tells","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Species_02_Tell","src":"art/b3de5caa2cfc57116a0997d4.webp","title":"Coal Skitter","detail":"Step across the arrow as the legs fold. Keep moving after the leap to avoid the burning patch.","group":"Enemies","topic":"Enemy tells","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Species_03_Fire","src":"art/93764a0e382a476d342bb16f.webp","title":"Thunder Kite","detail":"Cut across the lightning marks. The forked pass places a bolt between the two outer strikes.","group":"Enemies","topic":"Enemy tells","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Species_05_Split","src":"art/f25114e3a20162c11e82f72d.webp","title":"Rimclaw","detail":"When the wheel opens, cross the charge lane. Give the following blade sweep extra room.","group":"Enemies","topic":"Enemy tells","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Captain2Tell","src":"art/959fd521e0457299c341aaec.webp","title":"Coil captain","detail":"Burn the captain or land a critical hit when the blue panels open.","group":"Enemies","topic":"Read the captain","action":"Manual.html#read/Captains","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Captain2Signal","src":"art/efe89a1c0d2cef527c9e645d.webp","title":"Coil firing lane","detail":"Five bolts spread from the locked line. Duck behind cover or move past the edge of the fan.","group":"Enemies","topic":"Read the captain","action":"Manual.html#read/Captains","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Captain3Tell","src":"art/787ac8ace2c8245b4a0fceed.webp","title":"Ward captain","detail":"Shock or critically hit the captain during the green pulse to stop the protection spreading to allies.","group":"Enemies","topic":"Read the captain","action":"Manual.html#read/Captains","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Captain3Guard","src":"art/a23f18ab382a52f30411f6c3.webp","title":"Captain3Guard","detail":"When no allies are nearby, a Ward can protect itself. A critical hit pierces the shield.","group":"Enemies","topic":"Read the captain","action":"Manual.html#read/Captains","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Captain0Approach","src":"art/44757b0cc90349595ee3c4f3.webp","title":"Captain0Approach","detail":"Get ready for the next ring. The timer follows it as you move.","group":"Enemies","topic":"Read the captain","action":"Manual.html#read/Captains","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Captain0Jump","src":"art/810e99f9078b0517c078e524.webp","title":"Captain0Jump","detail":"Jump at the white tick. The red bar tracks the next blast that could reach you.","group":"Enemies","topic":"Read the captain","action":"Manual.html#read/Captains","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Captain0Royal","src":"art/25cac5d79d80e2fca79de4f4.webp","title":"Captain0Royal","detail":"The first rank of Royal Guard leaves a route forward. Backpedaling can take you into the next one.","group":"Enemies","topic":"Read the captain","action":"Manual.html#read/Captains","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Captain0Seam","src":"art/e0c4c0de4ce4f2f95bf02611.webp","title":"Captain0Seam","detail":"An enraged Eclipse fires two fans. The opening moves to the opposite side on the next volley.","group":"Enemies","topic":"Read the captain","action":"Manual.html#read/Captains","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"RivetGuard_00_Parade","src":"art/f10346f979fb2bd4c411dcec.webp","title":"Frontline armor","detail":"Frontline rig.","group":"Enemies","topic":"Rivet Guard","action":"Manual.html#read/RivetGuard","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"RivetGuard_01_Compare","src":"art/32cbcc91ee178c6513c82306.webp","title":"Ranged armor","detail":"Ranged rig comparison.","group":"Enemies","topic":"Rivet Guard","action":"Manual.html#read/RivetGuard","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"RivetGuard_10_Parade","src":"art/6bb19462c93587e41921632c.webp","title":"Armor profile","detail":"A different armor profile.","group":"Enemies","topic":"Rivet Guard","action":"Manual.html#read/RivetGuard","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"KilnCrab_Wind","src":"art/635267bed8b2d0a0320f97d1.webp","title":"Kiln Crab","detail":"Look between the two raised claws. A critical hit on the boiler stops the three-shot fan.","group":"Enemies","topic":"Kiln Crab and Needletail","action":"Manual.html#read/ShellBeasts","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"KilnCrab_Cracked","src":"art/b9fcf02f46af6ebc868e2e3c.webp","title":"Exposed boiler","detail":"Press the attack when the crab slumps. Its open shell takes 35% extra damage.","group":"Enemies","topic":"Kiln Crab and Needletail","action":"Manual.html#read/ShellBeasts","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Needletail_Release","src":"art/99f5ca86a9a23e4f92056391.webp","title":"Needletail","detail":"Change direction when the spine opens. Both darts travel toward your last marked position.","group":"Enemies","topic":"Kiln Crab and Needletail","action":"Manual.html#read/ShellBeasts","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Needletail_Cracked","src":"art/29ffbfe4d3e1b922cf340b81.webp","title":"Open spine","detail":"Shoot between the launchers to interrupt the attack. Follow with a spell or heavy hit while the shell is open.","group":"Enemies","topic":"Kiln Crab and Needletail","action":"Manual.html#read/ShellBeasts","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SignalWorks_01_Charge","src":"art/cce2af28f355b6d100082fac.webp","title":"Lancer windup","detail":"Track the blue rails on the Longglass rifle. Step sideways as the shot builds.","group":"Enemies","topic":"Attack signals","action":"Manual.html#read/SignalWorks","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SignalWorks_01_Fire","src":"art/b407b8f11b2a916eb22a941e.webp","title":"Longglass shot","detail":"The bolt travels in a straight line. Move across its path and keep the shooter in sight.","group":"Enemies","topic":"Attack signals","action":"Manual.html#read/SignalWorks","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SignalWorks_15_Charge","src":"art/86cbb4a3a6df8094ece06b88.webp","title":"Bastion warning","detail":"Look for the raised guard above the cannon and move across the three incoming bolts.","group":"Enemies","topic":"Attack signals","action":"Manual.html#read/SignalWorks","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Marshal_1_0_First","src":"art/f216c8525baabf0a4fa06b4b.webp","title":"Glass Marshal","detail":"Hold near the first mark until the second chime. Move at least two metres away as soon as you hear it.","group":"Bosses","topic":"Read the Glass Marshal","action":"Manual.html#read/GlassMarshal","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Marshal_1_1_Lens","src":"art/f875288fedfec88e49277ed2.webp","title":"Marshal’s exposed lens","detail":"Land a critical hit on the rotating eye to cut the volley short. The open Marshal takes 36% more damage.","group":"Bosses","topic":"Read the Glass Marshal","action":"Manual.html#read/GlassMarshal","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Marshal_1_2_Split","src":"art/c17cb1dec1528e0590a47309.webp","title":"Split formation","detail":"If the two blasts stay separate, move clear of both markers after the second chime.","group":"Bosses","topic":"Read the Glass Marshal","action":"Manual.html#read/GlassMarshal","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Chainwright_0_Tell","src":"art/08f88463820be62c545ee20a.webp","title":"Chainwright","detail":"Move across the marked line as the crane raises its anchor. Watch where the weight swings on its return.","group":"Bosses","topic":"Chainwright and Cinder Heron","action":"Manual.html#read/WakeEngines","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Chainwright_1_Flight","src":"art/4bb89f82f6d808df07ebad39.webp","title":"Flying anchor","detail":"Aim for the weight in flight or swing a melee weapon into it. A slower blade needs an earlier start.","group":"Bosses","topic":"Chainwright and Cinder Heron","action":"Manual.html#read/WakeEngines","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"CinderHeron_1_Tell","src":"art/179ee5a7ca8fc9a9820ca0bb.webp","title":"Heron warning","detail":"Follow the brightest seed out of the beak. A critical hit can put it out in flight.","group":"Bosses","topic":"Chainwright and Cinder Heron","action":"Manual.html#read/WakeEngines","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"CinderHeron_2_Flight","src":"art/91ffd18470d202c625c5133b.webp","title":"Heron projectiles","detail":"Three seeds launch in the final stage. Watch for the next bright seed after you destroy the first.","group":"Bosses","topic":"Chainwright and Cinder Heron","action":"Manual.html#read/WakeEngines","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"CoalFerry_Wind","src":"art/a884219aa137d7c5a6b96f5c.webp","title":"Coal Ferry","detail":"Look for the turquoise plate with a notch. It marks the gap in the sweep. Aim between the hammers for a bright vent.","group":"Bosses","topic":"Convoy giants","action":"Manual.html#read/ConvoyGiants","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"CoalFerry_Open","src":"art/fd3df73f7e10eba136d2ce05.webp","title":"Ferry break","detail":"Fire into the exposed machine as its deck buckles. Keep clear of the smaller blast at the center.","group":"Bosses","topic":"Convoy giants","action":"Manual.html#read/ConvoyGiants","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"StormRay_Wind","src":"art/da4a65bb206b0e8cb98bb9fc.webp","title":"Storm Ray","detail":"Move across the lightning marks and shoot the lit relay under the folded wing.","group":"Bosses","topic":"Convoy giants","action":"Manual.html#read/ConvoyGiants","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"StormRay_Open","src":"art/c9d5094ecbd90b99de22a76b.webp","title":"Ground the ray","detail":"Lower your aim with the wing as the ray drops. You have about two seconds of increased damage.","group":"Bosses","topic":"Convoy giants","action":"Manual.html#read/ConvoyGiants","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Pressure_0_Ready","src":"art/ef110d07759d878894e42800.webp","title":"Ram Jack","detail":"Line up the piston with an enemy and a wall, then shoot the press to launch it.","group":"Field","topic":"Pressureworks","action":"Manual.html#read/Pressureworks","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Pressure_0_Break","src":"art/10459053bcb44a1639f13b56.webp","title":"Second impact","detail":"A target slammed into a wall takes a second hit. Each machine works once per attempt.","group":"Field","topic":"Pressureworks","action":"Manual.html#read/Pressureworks","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Pressure_2_Ready","src":"art/68ebe23cc81d9d0a686ed3e2.webp","title":"Arc Reel","detail":"Step to the side before shooting the reel. Your position determines its launch angle.","group":"Field","topic":"Pressureworks","action":"Manual.html#read/Pressureworks","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Gate_1_0_Volley","src":"art/47ea26e0a66930fe36cecad4.webp","title":"Through the gate","detail":"In a regular Expedition, land hits through the opening between the brass posts. Watch the objective for the order.","group":"Field","topic":"Thread the Gate","action":"Expedition.html","label":"Open the PvE playbook","guide":"Manual.html#read/ThreadGate","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Gate_1_2_Cross","src":"art/d03dd65e0377475ceb6fc382.webp","title":"Fire and cross","detail":"On wave six, land one hit through the gap, release aim and move through the posts.","group":"Field","topic":"Thread the Gate","action":"Expedition.html","label":"Open the PvE playbook","guide":"Manual.html#read/ThreadGate","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Gate_2_2_Cross","src":"art/d1bdc4dd4e10df375aa2ed56.webp","title":"Cross and fire","detail":"On wave eight, cross first, then shoot back through the gap twice. Backing through helps you keep your aim.","group":"Field","topic":"Thread the Gate","action":"Expedition.html","label":"Open the PvE playbook","guide":"Manual.html#read/ThreadGate","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Wildcoast1Peak","src":"art/050948cb2027124d69f470e9.webp","title":"Floodwater","detail":"Follow the shallow channels and use the pumps for cover. A blue well takes four seconds off Heal.","group":"Wildcoast","topic":"Regional wells","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Wildcoast3Peak","src":"art/50fdcf39f84bda70c4d91945.webp","title":"Ochre Desert","detail":"Move between sundials and watch for the next blue well. Stepping in readies your dodge.","group":"Wildcoast","topic":"Regional wells","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Wildcoast4Peak","src":"art/9c48ddc1bf5a9d9566392969.webp","title":"Halo Stadium","detail":"Use the bleachers for cover and judge dashes by the yard lines. A blue well takes five seconds off your hero power.","group":"Wildcoast","topic":"Regional wells","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Wildcoast5Peak","src":"art/87ac06698d3fa156ff713d6e.webp","title":"Cloud Hills","detail":"Take the ridge for a long shot. Drop behind the pines for a blue well to take five seconds off your pet power.","group":"Wildcoast","topic":"Regional wells","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ClassGallery","src":"art/164e1be1e10471c5ec37acc7.webp","title":"Class roster","detail":"Preview a signature before you commit to a class.","group":"Classes","topic":"Paladin","action":"Classes.html#play/power03","label":"Watch Vow of steel","guide":"Manual.html#read/Classes","film":"power03","size":"1920 × 1080","type":"Unreal"},{"id":"ClassFilmPlayer","src":"art/4797a339c58fa2696e0f1169.webp","title":"Element wheel","detail":"Pause at the gold marker to see the instant an effect takes hold.","group":"Classes","topic":"Sorcerer","action":"Classes.html#play/power04","label":"Watch Element wheel","guide":"Manual.html#read/Classes","film":"power04","size":"1920 × 1080","type":"Unreal"},{"id":"ClassSkillPlayer","src":"art/4388b75aee359f3257669e9e.webp","title":"Heavy haft","detail":"Compare a skill in motion with its written effect.","group":"Classes","topic":"Berserker","action":"Classes.html#play/skill126","label":"Watch Heavy haft","guide":"Manual.html#read/Classes","film":"skill126","size":"1920 × 1080","type":"Unreal"},{"id":"CastControls","src":"art/bf0ebd1247e4fd66dd308079.webp","title":"Casting controls","detail":"Check the bindings for the action you want to practice.","group":"Classes","topic":"Classes","action":"Classes.html","label":"Compare classes","guide":"Manual.html#read/Classes","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Gear","src":"art/b4e5b386f9b0531f6532c3cb.webp","title":"Vortex AR","detail":"Rotate the rifle and compare its handling with your equipped weapon.","group":"Weapons","topic":"Gunsmith","action":"Gunsmith.html","label":"Open Gunsmith","guide":"Manual.html#read/Gunsmith","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"HighwaterTitle","src":"art/f1ef2e12cf907d8cfab351ee.webp","title":"Title screen","detail":"The Field Guide lets you look at abilities and enemies before choosing a slot.","group":"Classes","topic":"Classes","action":"Classes.html","label":"Compare classes","guide":"Manual.html#read/Classes","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Operator","src":"art/b404a851e9b6a32630177765.webp","title":"Choose an operator","detail":"Compare operators before you choose a class.","group":"Classes","topic":"Daybreak","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Daybreak","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"TrainOperator","src":"art/3d06bb568f6cd3eac3a28fe8.webp","title":"Operator practice","detail":"Try an operator in the practice range before choosing a build.","group":"Range","topic":"RangeHouse","action":"Expedition.html#practice/garden","label":"Try a drill","guide":"Manual.html#read/RangeHouse","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Reaper","src":"art/254e940b2e26406e931b1d70.webp","title":"Reaper armor","detail":"Compare the silhouette and blade position across two finishes.","group":"Enemies","topic":"RivetGuard","action":"Manual.html#read/RivetGuard","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"RivetGuard","src":"art/8c9964c98539a57ef4ff6fa5.webp","title":"Rivet Guard","detail":"Track the weapon and shoulder plates to read the attack.","group":"Enemies","topic":"RivetGuard","action":"Manual.html#read/RivetGuard","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Skyvault","src":"art/3da5197105113d1034a961ac.webp","title":"Skyvault 121","detail":"In this Crosswind district, look for raised routes when moving between lanes.","group":"Field","topic":"Aperture","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Aperture","film":"","size":"1280 × 720","type":"Unreal"},{"id":"ScopePlay","src":"art/30bf09409fe3cd333acde442.webp","title":"Read the minimap","detail":"Each square spans ten metres. Aim down sights to narrow the blue cone without changing the scale.","group":"Field","topic":"Minimap","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ScopeNorth","src":"art/fd7de281c42ddd4d7a3d62f6.webp","title":"Find north","detail":"The bright notch points north. Follow the diamond and distance to your objective.","group":"Field","topic":"Minimap","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ScopeEast","src":"art/2a8df596b27af23ddeabe6f0.webp","title":"Turn east","detail":"In rotating mode the arrow stays pointed up. Watch the streets turn beneath it as you change direction.","group":"Field","topic":"Minimap","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ScopeFixedEast","src":"art/6e6f84eda0113e10299b0fe5.webp","title":"East with north up","detail":"Your arrow turns while the streets stay aligned with the full map. Leave solid blast circles and jump over broken rings.","group":"Field","topic":"Minimap","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ScopeBoldEast","src":"art/2e988e31d09216eb0e0c956b.webp","title":"Bold map","detail":"Use the larger dots and edge triangles to pick out enemies. A ring around a white diamond marks a major threat.","group":"Field","topic":"Minimap","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ScopeNotices","src":"art/924ebbf6047c2607a1f8ac36.webp","title":"Compact HUD","detail":"Look for a gold angle inside the diamond. It marks a pinned climb and guides you to the next landing.","group":"Field","topic":"Minimap","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"CabinetComfort","src":"art/d7d931a5cad4e850d3571469.webp","title":"Audio & display","detail":"Open View / O, then X / R. Use L3 / H for Bold map and R3 / N for north up. Apply with A / Enter.","group":"Field","topic":"Minimap","action":"Bearings.html","label":"Practice map reading","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ImpactBolt","src":"art/4e31a5d792179de3a7c41263.webp","title":"Trace a hit","detail":"Turn toward the short arc beside your sights. When it reaches the top, you face the direction the hit came from.","group":"Field","topic":"Incoming fire","action":"Manual.html#read/Vantage","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ImpactShield","src":"art/e877db2afaf8abb1f96875be.webp","title":"Shield hit","detail":"A split blue arc means your shield took the entire hit. A white diamond identifies a boss attack.","group":"Field","topic":"Incoming fire","action":"Manual.html#read/Vantage","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ImpactGuard","src":"art/431b58f1c4142143e5b1b7af.webp","title":"Last Stand","detail":"Use the shrinking gold bar above health to time your escape. Heal to 80% to prepare for another heavy boss hit.","group":"Field","topic":"Incoming fire","action":"Manual.html#read/Vantage","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"ImpactDefeat","src":"art/f0371b7bb4bbd37a263bf4c8.webp","title":"Before redeploying","detail":"Read the tip for the attack that dropped you. Look for its warning when you return.","group":"Field","topic":"Incoming fire","action":"Manual.html#read/Vantage","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SkystepMap","src":"art/44294bb5be168b846d8dbb29.webp","title":"Pin a climb","detail":"Open the map with D-pad right / M. Use R3 / N to cycle through unclaimed routes and L3 / T to clear the pin.","group":"Field","topic":"Skystep","action":"Skystep.html","label":"Watch the jump lessons","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SkystepApproach","src":"art/d043cd7592ad7dbf48dc212c.webp","title":"Line up the jump","detail":"Follow the dashed route to the flat ground before the first arrow. Take a short run and jump with A / Space.","group":"Field","topic":"Skystep","action":"Skystep.html","label":"Watch the jump lessons","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SkystepClimb","src":"art/6b56f8b699c8de53d1129fff.webp","title":"Climb in order","detail":"Land on each arrow before jumping again. A fast climb earns five extra Alloy. The main prize has no time limit.","group":"Field","topic":"Skystep","action":"Skystep.html","label":"Watch the jump lessons","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SkyRangeLaunch","src":"art/a823ff3e81ac47b6ab4660e8.webp","title":"Behind the firing line","detail":"Choose Single and start fresh. Turn around before firing to find the three steps. Line up your first shot before the clock starts.","group":"Range","topic":"Skystep practice","action":"Skystep.html","label":"Watch the jump lessons","guide":"Manual.html#read/RangeHouse","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SkyRangeClear","src":"art/56f4d12564744c4162bb500e.webp","title":"Three direct hits","detail":"Hit the plate from each step in order. Your time stops on the third direct hit. Shots fired in the air do not count.","group":"Range","topic":"Skystep practice","action":"Skystep.html","label":"Watch the jump lessons","guide":"Manual.html#read/RangeHouse","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"AzureBaths","src":"art/827d0535059074e47809bc95.webp","title":"Azure Baths","detail":"Stay grounded in a pool as it crests to recover up to 18 mana. The water also soaks enemies on the ground.","group":"Field","topic":"Rainfront","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Districts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"WardensDesk","src":"art/855ec2b7757912429caa6253.webp","title":"Choose a Warden","detail":"Move up or down for a family and left or right for a form. Use R3 / H to study the film before starting the duel.","group":"Bosses","topic":"Warden drills","action":"Wardens.html","label":"Practice Warden counters","guide":"Manual.html#read/Wardens","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"GlassHarrier","src":"art/34311be64ea841edbe2b34bd.webp","title":"Glass Harrier","detail":"When Twin rails lights up the red lanes, move sideways. Keep firing to break the attack.","group":"Bosses","topic":"Warden drills","action":"Wardens.html","label":"Practice Warden counters","guide":"Manual.html#read/Wardens","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"RehearsalJudgeStep","src":"art/2578661fced9c54ea66f31b6.webp","title":"Tide Judge","detail":"In Broadside, shoot the center plate and move 1.8 metres left. Fire a fresh shot when the left plate lights up.","group":"Range","topic":"The Rehearsal","action":"Manual.html#read/Rehearsal","label":"Read the guide","guide":"","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"HuntPrismTell","src":"art/308b38cd49562c19a1af1143.webp","title":"Prism shield","detail":"Watch for a blue panel covering another enemy. Flank the shield or interrupt the projector.","group":"Enemies","topic":"Specialists","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"HuntWeevilTell","src":"art/d2e424bd323d44c8fe38fda2.webp","title":"Weevil shutters","detail":"The mortar shutters spread before launch. Leave the ring for all three pulses, even if you defeat the Weevil first.","group":"Enemies","topic":"Specialists","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"HuntSentryTell","src":"art/6f39a1779e90ae41c77ba5d0.webp","title":"Sentry beam","detail":"Watch the sight close around the beam. When the warning reads Locked, strafe across the line or get behind cover.","group":"Enemies","topic":"Specialists","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Corsair","src":"art/14ce12fe8c92ade05e862ada.webp","title":"Corsair in Cluster","detail":"Try the Corsair against the Cluster plates. Compare your accuracy at 6 and 14 metres before taking it into a Keep.","group":"Weapons","topic":"Highwater","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"LegacyBeatSight","src":"art/9648fd18d2c56a1ce78fc08b.webp","title":"Faultline aftershock","detail":"At MK 80, release the trigger after the blast. Aim down sights and shoot the marked survivor when the bar turns gold.","group":"Weapons","topic":"Gun Legacy","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/GunLegacy","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SalvageTarget","src":"art/5d08e580fedeb4ecf3de3b4b.webp","title":"Choose a missing gun","detail":"After Silver, open Elite Request in the Armory with N. Press Y / F for Find a gun and confirm a target before the third mark.","group":"Weapons","topic":"Elite Request","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SalvageGold","src":"art/5179f4912fc14bb0c244c679.webp","title":"Gold delivery","detail":"Use two different finishes across three marks for Gold. Press A / Enter on the receipt to inspect the gun without equipping it.","group":"Weapons","topic":"Elite Request","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SuitRightBand","src":"art/70fb88a5095ab4e507c90848.webp","title":"Right-hand ring","detail":"Select a finger and inspect the ring with R3 / Z. Check the stone at the top for its grade.","group":"Armor","topic":"Fitting room","action":"Armorer.html","label":"Try the Armorer","guide":"Manual.html#read/Armorer","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"SuitCapeLoupe","src":"art/ba59655af1d1a8c0990afc34.webp","title":"Cloak close-up","detail":"Turn the suit to see the cloak from behind. Read the three groups of lights around the rim for its training ranks.","group":"Armor","topic":"Fitting room","action":"Armorer.html","label":"Try the Armorer","guide":"Manual.html#read/Armorer","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"WildDuetGasket","src":"art/d4b88f161dac58516a383c27.webp","title":"Gasket’s Cinder latch","detail":"Cast a class power and strike within four seconds. Pick a stationary group so the delayed explosion catches the pack.","group":"Classes","topic":"Wild Duets","action":"Partners.html","label":"Compare partners","guide":"Manual.html#read/WildDuets","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"WildDuetCirrus","src":"art/1442dfbd70435dc456b858d9.webp","title":"Cirrus’s Scissorwing","detail":"After a class power, hit the middle of the front rank. The two cuts reach 4.75 metres to either side.","group":"Classes","topic":"Wild Duets","action":"Partners.html","label":"Compare partners","guide":"Manual.html#read/WildDuets","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Slots","src":"art/cd1cd3fa22e017133dc9c34d.webp","title":"Choose a slot","detail":"Each mode has ten slots. Pick an empty one to start a new build while keeping your current operator.","group":"Field","topic":"Save slots","action":"Checkpoint.html","label":"Back up checkpoints","guide":"Manual.html#read/Production","film":"","size":"1920 × 1080","type":"Unreal"},{"id":"Erase","src":"art/d7144ed27cc07e5fca3566eb.webp","title":"Check before deleting","detail":"Check the mode, slot and operator. Press A / Enter to keep the character. There is no in-game undo for deletion.","group":"Field","topic":"Save slots","action":"Checkpoint.html","label":"Back up checkpoints","guide":"Manual.html#read/Production","film":"","size":"1920 × 1080","type":"Unreal"}],"eclipse":[{"id":"Eclipse","src":"art/f0244ceaf331918cf5e9f527.webp","title":"Eclipse","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Umbra","src":"art/0fdbdefc8f0bc55379331eb2.webp","title":"Closing spiral","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Citadel","src":"art/566e2abb95e121422094b284.webp","title":"The Citadel","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Fault","src":"art/1c6ec1de1e214a5b3f93fd4b.webp","title":"Fault line","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Contact21","src":"art/ab2d85d94bdad962ad071e6c.webp","title":"The Hydra","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Blast21","src":"art/54f7a863ea167efee6867b03.webp","title":"Trident volley","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Contact22","src":"art/c7316ca7f12471139b8db860.webp","title":"The Regent","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Blast22","src":"art/f658603fde8aafe976e563f7.webp","title":"Royal Guard","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Warden1","src":"art/4a7db1362c0a6f3d03c61561.webp","title":"The Kraken","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Strike1","src":"art/fa5151ff77facc365acc8f49.webp","title":"Undertow","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Warden2","src":"art/9059dacec8b18c63da159b92.webp","title":"Sun King","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Strike2","src":"art/53ccf7fc5dc93d3685937eaf.webp","title":"Solar cage","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Warden3","src":"art/b876407ed0b8ac5f8da05083.webp","title":"Forgeheart","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Strike3","src":"art/948b503a0c11840c8e4c8422.webp","title":"Forge quake","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Warden4","src":"art/fbe880c7e0bc9fc20f05b59c.webp","title":"The Oracle","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Strike4","src":"art/ea923ed6339ff9bb8d850b93.webp","title":"Foresight","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"MOLTEN-TITAN","src":"art/a5cdb61a662afd8708ac2d20.webp","title":"Molten Titan","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"THE-SERAPH","src":"art/505fbbd12e6836c5d2ec555d.webp","title":"The Seraph","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Hazard0","src":"art/0613e260d2a38c290f237de0.webp","title":"Titan warning","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Hazard1","src":"art/171d58d9ed665d59b01ecf33.webp","title":"Seraph warning","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Enrage0","src":"art/51f0c7e1cb38be733b6647b9.webp","title":"Seismic wave","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Enrage1","src":"art/74c6e1d539d4c128c7e70537.webp","title":"Lance","detail":"Compare the opening stance with the shape of the attack that follows.","group":"Bosses","topic":"Eclipse archive","action":"Expedition.html","label":"Plan an Expedition","guide":"Manual.html#read/Wardens","film":"","size":"1280 × 720","type":"Unreal"},{"id":"WeaponArts","src":"art/e87518696989f57c230b0755.webp","title":"Weapon Arts","detail":"An early look at the weapon families and the original upgrade screens.","group":"Equipment","topic":"Eclipse archive","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Engraving","src":"art/102d87ea292a9cf0ce0224b3.webp","title":"Engraving","detail":"An early look at the weapon families and the original upgrade screens.","group":"Equipment","topic":"Eclipse archive","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Arms18","src":"art/b128a3419d4f3a6ad318c1d1.webp","title":"Vortex","detail":"An early look at the weapon families and the original upgrade screens.","group":"Equipment","topic":"Eclipse archive","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Arms19","src":"art/dffe14bc5bdc165cc6c46511.webp","title":"Breaker","detail":"An early look at the weapon families and the original upgrade screens.","group":"Equipment","topic":"Eclipse archive","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Arms20","src":"art/faf20f7ca34e97b7441f2f98.webp","title":"Needle","detail":"An early look at the weapon families and the original upgrade screens.","group":"Equipment","topic":"Eclipse archive","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Arms21","src":"art/8aed12f879c0940786e5ee46.webp","title":"Cyclone","detail":"An early look at the weapon families and the original upgrade screens.","group":"Equipment","topic":"Eclipse archive","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Enamel","src":"art/164b4744c6d2d6a201488313.webp","title":"Finish Studio","detail":"An early look at the weapon families and the original upgrade screens.","group":"Equipment","topic":"Eclipse archive","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Forge","src":"art/2bb5671ddda5010a09179fcc.webp","title":"Weapon Forge","detail":"An early look at the weapon families and the original upgrade screens.","group":"Equipment","topic":"Eclipse archive","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Calibration","src":"art/afdefc1177fdc36021d657ed.webp","title":"Calibration","detail":"An early look at the weapon families and the original upgrade screens.","group":"Equipment","topic":"Eclipse archive","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Collection","src":"art/7f54a66d5b6bd825cedd9338.webp","title":"Full collection","detail":"An early look at the weapon families and the original upgrade screens.","group":"Equipment","topic":"Eclipse archive","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Armory","src":"art/00fd31075ae7efe4a578e158.webp","title":"Campaign inventory","detail":"An early look at the weapon families and the original upgrade screens.","group":"Equipment","topic":"Eclipse archive","action":"Arsenal.html","label":"Browse the Arsenal","guide":"Manual.html#read/Highwater","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Rook","src":"art/92971df1a41859110c401e8c.webp","title":"Rook","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Aegis","src":"art/49fa4706aed5aacc06cbac90.webp","title":"Aegis Net","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Iris","src":"art/92e1121bf36a0b47893775a3.webp","title":"Iris","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Tidal","src":"art/e07400b01bb6a79320dfdd5c.webp","title":"Tidal Well","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"FLINT","src":"art/4fbd3983f309c9a66c40b9d1.webp","title":"Flint","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Power3","src":"art/6335db5c164c28803e2f3542.webp","title":"Firestorm","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"NYX","src":"art/4481cbde09ac956dd38ac814.webp","title":"Nyx","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Power4","src":"art/23ef46299b4c7ad218a186f3.webp","title":"Phase step","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"SOL","src":"art/b71ad710f8330da8086d0bf5.webp","title":"Sol","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Power5","src":"art/5977f783a384dfd99868fc34.webp","title":"Sun swarm","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Operator","src":"art/57536206b097a78bf994e643.webp","title":"Vega","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Ascension","src":"art/89764dc5ff2a4b05eb27f442.webp","title":"Ascension","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Doctrines","src":"art/b7677d810ed85ce6804376a7.webp","title":"Doctrines","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Gunner","src":"art/ff4c487cb9e047b3b7b1faf7.webp","title":"Gunner","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Arcanist","src":"art/f589244376ae7e6c4451da1e.webp","title":"Arcanist","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Medic","src":"art/0b3c19a6eb39cc8268098b15.webp","title":"Medic","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Capstone","src":"art/2971e36394a7483ecd605d4a.webp","title":"Capstone","detail":"These early screens show the original crew. In Highwater you can play 48 operators and choose from 96 classes.","group":"Operators","topic":"Eclipse archive","action":"Crew.html","label":"Browse operators","guide":"Manual.html#read/Classes","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Contact15","src":"art/25634d91ca3632a102476d96.webp","title":"Bastion","detail":"Each pair shows an enemy at rest and in combat. Look for the change in stance.","group":"Hostiles","topic":"Eclipse archive","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Blast15","src":"art/ee256041274ecaa7ec70343a.webp","title":"Bastion in combat","detail":"Each pair shows an enemy at rest and in combat. Look for the change in stance.","group":"Hostiles","topic":"Eclipse archive","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Contact16","src":"art/174231648dcdea3d0ea2d704.webp","title":"Scorpion","detail":"Each pair shows an enemy at rest and in combat. Look for the change in stance.","group":"Hostiles","topic":"Eclipse archive","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Blast16","src":"art/66b99b7e220d8734292cf344.webp","title":"Scorpion in combat","detail":"Each pair shows an enemy at rest and in combat. Look for the change in stance.","group":"Hostiles","topic":"Eclipse archive","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Contact17","src":"art/c13733e1d02322c62d4457c6.webp","title":"Specter","detail":"Each pair shows an enemy at rest and in combat. Look for the change in stance.","group":"Hostiles","topic":"Eclipse archive","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Blast17","src":"art/025a1c3a8de2126256988222.webp","title":"Specter in combat","detail":"Each pair shows an enemy at rest and in combat. Look for the change in stance.","group":"Hostiles","topic":"Eclipse archive","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Contact18","src":"art/948b61af73e00f196ad9ad52.webp","title":"Sapper","detail":"Each pair shows an enemy at rest and in combat. Look for the change in stance.","group":"Hostiles","topic":"Eclipse archive","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Blast18","src":"art/bcf4ab16b6db314052e1eab4.webp","title":"Sapper in combat","detail":"Each pair shows an enemy at rest and in combat. Look for the change in stance.","group":"Hostiles","topic":"Eclipse archive","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Contact19","src":"art/b719ce52fc53e49c987d4156.webp","title":"Monk","detail":"Each pair shows an enemy at rest and in combat. Look for the change in stance.","group":"Hostiles","topic":"Eclipse archive","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Blast19","src":"art/6e2e0c7e28c683892b96765b.webp","title":"Monk in combat","detail":"Each pair shows an enemy at rest and in combat. Look for the change in stance.","group":"Hostiles","topic":"Eclipse archive","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Contact20","src":"art/64c1e0c26cd7a964f07e9cf0.webp","title":"Wasp","detail":"Each pair shows an enemy at rest and in combat. Look for the change in stance.","group":"Hostiles","topic":"Eclipse archive","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Blast20","src":"art/5e1800b777818a1747637e17.webp","title":"Wasp in combat","detail":"Each pair shows an enemy at rest and in combat. Look for the change in stance.","group":"Hostiles","topic":"Eclipse archive","action":"Contacts.html","label":"Study enemy moves","guide":"Manual.html#read/Contacts","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Vista1","src":"art/895998b60c076eaf671c1751.webp","title":"Aster Yard","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Vista2","src":"art/6f4addf7ddb04dbe43b1a5ae.webp","title":"Railhead","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Vista3","src":"art/f3806a50ef3a5144dffe8c75.webp","title":"Aqueduct","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Vista4","src":"art/f535451831e63ad8034574d4.webp","title":"Reliquary","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Vista5","src":"art/add84680dea0edd4ee43edee.webp","title":"Windfarm","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Vista6","src":"art/47715360ff892ead2985e69a.webp","title":"Sunken Court","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Vista7","src":"art/d68aaaba03b0278f491b1e0f.webp","title":"Signal Hill","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Vista8","src":"art/f07b55072c7b621b85ab6d08.webp","title":"Halo","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"District","src":"art/49d3d2f372fb1854a2638e56.webp","title":"Tactical map","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Inside","src":"art/655d16abea75a251c5910419.webp","title":"Gear cache","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Zone1","src":"art/0c8dad21997c11992c3c16e5.webp","title":"Orbital Dock","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Zone2","src":"art/52d510c4db6e3275d200dc44.webp","title":"Cinderworks","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Zone3","src":"art/919f2a53dff19f4ee1f9a2aa.webp","title":"Frostline","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Zone4","src":"art/5e26c044644570c3e2b449a6.webp","title":"Neon Ward","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Deploy","src":"art/0710080d1edca09660b33a6e.webp","title":"Deployment","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Controls","src":"art/229f55e132c054038dc030a3.webp","title":"Control room","detail":"The streets before Wildcoast. Compare these views with the new routes in the atlas.","group":"Districts","topic":"Eclipse archive","action":"Atlas.html","label":"Explore the atlas","guide":"Manual.html#read/Wildcoast","film":"","size":"1280 × 720","type":"Unreal"},{"id":"Art-EclipseReview","src":"art/ed7f49d5d0153ee329d2aa8a.webp","title":"EclipseReview","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1970 × 1070","type":"Blender"},{"id":"Art-Eclipse","src":"art/a552e52b31633f9e18512e66.webp","title":"Eclipse","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1200 × 980","type":"Blender"},{"id":"Art-Eclipse-pose","src":"art/304a3d2fcde51357984f5702.webp","title":"Eclipse-pose","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1200 × 980","type":"Blender"},{"id":"Art-Citadel","src":"art/357ac2925d8de6b80c027703.webp","title":"Citadel","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1200 × 980","type":"Blender"},{"id":"Art-Citadel-pose","src":"art/7535041fb6734ee2660c8446.webp","title":"Citadel-pose","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1200 × 980","type":"Blender"},{"id":"Art-Signal","src":"art/fb55a0a379ad7707ea644b40.webp","title":"Signal","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1090 × 760","type":"Blender"},{"id":"Art-Pathfinders","src":"art/af8f3be020e53a02fa9d44bb.webp","title":"Pathfinders","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1500 × 915","type":"Blender"},{"id":"Art-Helix","src":"art/50f508b4626e8e0aea529bfa.webp","title":"Helix","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1390 × 1780","type":"Blender"},{"id":"Art-Vortex-view","src":"art/e36b315771020742a33a817a.webp","title":"Vortex-view","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"840 × 530","type":"Blender"},{"id":"Art-Breaker-view","src":"art/31f35189316b293c7e7768ca.webp","title":"Breaker-view","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"840 × 530","type":"Blender"},{"id":"Art-Needle-view","src":"art/17c5229f7c2822cd3128cff5.webp","title":"Needle-view","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"840 × 530","type":"Blender"},{"id":"Art-Cyclone-view","src":"art/a1c84b575e526dcf11df62ab.webp","title":"Cyclone-view","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"840 × 530","type":"Blender"},{"id":"Art-ForgeReview","src":"art/652de4486e6c19725a94eebd.webp","title":"Model lineup","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"2670 × 855","type":"Blender"},{"id":"Art-Gear","src":"art/1a5c771399537a22c594aaeb.webp","title":"Gear","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1350 × 1060","type":"Blender"},{"id":"Art-Outriders","src":"art/9bfe9a320337096b5e2c2dac.webp","title":"Outriders","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1810 × 765","type":"Blender"},{"id":"Art-Hydra","src":"art/f585a7ec34262763cc26f388.webp","title":"Hydra","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1570 × 1030","type":"Blender"},{"id":"Art-Regent","src":"art/62cb7a66fa311b4a2f3560ab.webp","title":"Regent","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1570 × 1030","type":"Blender"},{"id":"Art-Vigil","src":"art/b2548c9a82c76d10e02d5251.webp","title":"Vigil","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1570 × 1030","type":"Blender"},{"id":"Art-Blackout","src":"art/f1635a1738eaf0d77f77ea5f.webp","title":"Blackout","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1570 × 1030","type":"Blender"},{"id":"Art-Ironclad","src":"art/4971bbac21899a05664596bb.webp","title":"Ironclad","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1570 × 1030","type":"Blender"},{"id":"Art-Siege","src":"art/a7f10464414e646d03285628.webp","title":"Siege","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1620 × 1040","type":"Blender"},{"id":"Art-Tempest","src":"art/63cdcef29cdad88189cd67a0.webp","title":"Tempest","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1540 × 1330","type":"Blender"},{"id":"Art-Foundry","src":"art/6d8c4de743a5652506eac5c5.webp","title":"Foundry","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1750 × 1000","type":"Blender"},{"id":"Art-Operators","src":"art/d25f27415cd13620cff19bad.webp","title":"Operators","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1800 × 756","type":"Blender"},{"id":"Art-Sovereigns","src":"art/b1f349cca9014ee14edf8699.webp","title":"Sovereigns","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"2100 × 900","type":"Blender"},{"id":"Art-Vanguard","src":"art/ae58ce82fa5c149284b52832.webp","title":"Vanguard","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"2100 × 900","type":"Blender"},{"id":"Art-Props","src":"art/97769db2f56628d2aabde3f2.webp","title":"Props","detail":"An original Blender study from the Eclipse collection.","group":"Blender","topic":"Eclipse archive","action":"","label":"Read the guide","guide":"","film":"","size":"1650 × 870","type":"Blender"}]},"actions":[{"film":"path09","title":"Oathkeeper","short":"Oathkeeper"},{"film":"path10","title":"Beacon guard","short":"Beacon guard"},{"film":"path11","title":"Sun hammer","short":"Sun hammer"},{"film":"power03","title":"Vow of steel","short":"Signature"},{"film":"form018","title":"Radiant crest","short":"Alternate form"},{"film":"skill054","title":"Tempered oath","short":"First skill"},{"film":"echo045","title":"Shield Psalm","short":"Second press"}],"clips":[{"film":"path09","title":"Citadel reply","short":"Oathkeeper"},{"film":"path10","title":"Lantern march","short":"Beacon guard"},{"film":"path11","title":"Hammer of noon","short":"Sun hammer"},{"film":"power03","title":"Vow of steel","short":"Paladin"},{"film":"pilot48","title":"Dawn fan","short":"Aris"},{"film":"pilot59","title":"Vortex","short":"Yara"}],"pairs":{"ScopeNorth130":"ScopeNorth","ImpactBolt130":"ImpactBolt","ImpactShield130":"ImpactShield","ImpactGuard130":"ImpactGuard","ImpactDefeat130":"ImpactDefeat","ScopeEast130":"ScopeEast","ScopeFixedEast130":"ScopeFixedEast","ScopeBoldEast130":"ScopeBoldEast","ScopeNotices130":"ScopeNotices","Slots130":"Slots","Erase130":"Erase"}}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {scenes,actions,clips,pairs}=JSON.parse($('data').textContent);
+const packs={farshore:'Far Shore',highwater:'Highwater',eclipse:'Eclipse'};
+const editions=Object.keys(packs);
+const newer=Object.fromEntries(Object.entries(pairs).map(([a,b])=>[b,a]));
+const sections={farshore:[...new Set(scenes.farshore.map(c=>c.group))],
+               highwater:['Classes','Armor','Weapons','Range','Enemies','Bosses','Field','Wildcoast'],
+               eclipse:['Bosses','Equipment','Operators','Hostiles','Districts','Blender']};
+const query=$('query'),tiles=$('tiles'),zoom=$('zoom'),help=$('bindings');
+let pack='farshore',group='All',rows=[],current=0,onPad=false;
+const fold=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+for(const bank of Object.values(scenes)){
+ for(const c of bank){
+  c.search=fold([c.group,c.topic,c.title,c.detail,c.label,c.film,c.id,c.type,c.guide.split('/').at(-1)].join(' '));
+ }
+}
+for(const movie of actions){
+ const link=document.createElement('a');
+ link.href='Classes.html#play/'+movie.film;
+ link.dataset.play=movie.film;
+ link.title='Watch '+movie.title+' in the class planner';
+ link.setAttribute('aria-label',link.title);
+ link.append(document.createElement('i'),movie.short);
+ $('movies').append(link);
+}
+for(const clip of clips){
+ const link=document.createElement('a');
+ link.href='FarShore.html#clip/'+clip.film;
+ link.dataset.clip=clip.film;
+ link.title='Watch '+clip.title+' in the release notes';
+ link.setAttribute('aria-label',clip.short+' · '+link.title);
+ link.append(document.createElement('i'),clip.short);
+ $('clips').append(link);
+}
+function setEdition(name){
+ pack=name;
+ const high=pack==='highwater',shore=pack==='farshore';
+ for(const b of document.querySelectorAll('[data-release]')){
+  b.setAttribute('aria-pressed',String(pack===b.dataset.release));
+ }
+ $('reels').hidden=!high;
+ $('newReels').hidden=!shore;
+ $('clipHint').hidden=!(high||shore);
+ $('releaseNotes').href=shore?'FarShore.html':'Highwater.html';
+ query.placeholder='Search '+packs[pack];
+ query.setAttribute('aria-label',query.placeholder);
+ $('credit').textContent=shore?
+  'Far Shore 1.3.0 · Original 1920 × 1080 frames from Unreal rehearsals. Bookmark the current address to return to a scene.':
+  high?'Highwater 1.2.1 · Original screens and controls. The armor lineup is a Blender render. Guide links open the current handbook.':
+  'Eclipse archive · Early equipment, controls and maps. Guide links open the current handbook.';
+}
+function button(label,cls){
+ const b=document.createElement('button');
+ b.type='button';b.className=cls;b.textContent=label;
+ return b;
+}
+function createFilters(){
+ $('filters').replaceChildren();
+ for(const tag of ['All',...sections[pack]]){
+  const n=scenes[pack].filter(c=>tag==='All'||c.group===tag).length;
+  if(!n)continue;
+  const b=button(tag==='All'?'All scenes':tag,'tab');
+  const count=document.createElement('span');
+  count.className='count';count.textContent=n;
+  b.append(count);b.dataset.group=tag;
+  b.onclick=()=>{group=tag;query.value='';filter()};
+  $('filters').append(b);
+ }
+}
+function remember(){
+ const c=rows[current];
+ const parts=[pack,group,c?c.id:''];
+ if(query.value.trim())parts.push(query.value.trim());
+ const path='#'+parts.map(encodeURIComponent).join('/');
+ if(location.hash!==path)history.replaceState(null,'',path);
+}
+function readAddress(){
+ let parts=[];
+ try{parts=location.hash.slice(1).split('/').map(decodeURIComponent)}catch{}
+ let [edition,tag,key,term='']=parts;
+ // The release notes also use #still/<image>. Accept those IDs directly
+ // and retain the edition/group/image/search links in the two archives.
+ if(edition==='still')edition='farshore';
+ if(zoom.open)zoom.close();
+ help.open=false;
+ setEdition(Object.hasOwn(scenes,edition)?edition:'farshore');
+ if(!key&&scenes[pack].some(c=>c.id===tag)){key=tag;tag='All'}
+ group=sections[pack].includes(tag)?tag:'All';
+ query.value=term.slice(0,90);
+ createFilters();
+ filter(key);
+}
+function filter(id){
+ const words=fold(query.value).split(' ').filter(Boolean);
+ $('clear').hidden=!query.value;
+ $('findKey').hidden=!!query.value;
+ for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.dataset.group===group));
+ rows=scenes[pack].filter(c=>(group==='All'||c.group===group)&&words.every(w=>c.search.includes(w)));
+ $('empty').hidden=rows.length>0;
+ $('gallery').hidden=!rows.length;
+ $('collection').textContent=words.length?'Matches':group==='All'?'All scenes':group;
+ const items=document.createDocumentFragment();
+ for(const [i,c] of rows.entries()){
+  const b=button('','tile'),img=new Image(),copy=document.createElement('span');
+  img.alt='';img.loading=i<5?'eager':'lazy';img.decoding='async';img.fetchPriority='low';img.src=c.src;
+  const title=document.createElement('strong'),label=document.createElement('small');
+  title.textContent=c.title;
+  label.textContent=group==='All'?c.group:c.topic;
+  if(c.film){
+   const symbol=document.createElement('i');
+   symbol.textContent='  ·  Replay';
+   label.append(symbol);
+  }
+  copy.append(title,label);
+  b.append(img,copy);
+  b.dataset.id=c.id;b.tabIndex=-1;b.setAttribute('aria-current','false');
+  b.onclick=()=>{
+   show(i);
+   if(matchMedia('(max-width:920px)').matches&&$('expand').getBoundingClientRect().top<0){
+    $('expand').focus({preventScroll:true});
+    $('expand').scrollIntoView({block:'start'});
+   }
+  };
+  items.append(b);
+ }
+ tiles.replaceChildren(items);
+ tiles.scrollTop=0;current=0;
+ if(rows.length){show(Math.max(0,rows.findIndex(c=>c.id===id)));return}
+ $('suggest').textContent=group==='All'?'Try a shorter name or switch editions.':
+  'Try a shorter name or search all '+packs[pack]+' scenes.';
+ for(const a of $('movies').children)a.removeAttribute('aria-current');
+ for(const name of ['action','guide','still','compare'])destination($(name),'');
+ document.title='No matches · '+packs[pack]+' · Fluxfall gallery';
+ $('announcement').textContent='No matching scenes';
+ remember();
+}
+function destination(link,href,label){
+ link.hidden=!href;
+ if(!href){link.removeAttribute('href');return}
+ link.href=href;
+ if(label)link.textContent=label;
+}
+function show(index){
+ if(!rows.length)return;
+ const focusList=tiles.contains(document.activeElement);
+ const prior=tiles.children[current];
+ prior.tabIndex=-1;prior.setAttribute('aria-current','false');
+ current=(index+rows.length)%rows.length;
+ const c=rows[current],active=tiles.children[current];
+ const count=(current+1)+' / '+rows.length;
+ $('caption').textContent=c.title;$('detail').textContent=c.detail;
+ $('category').textContent=pack==='eclipse'?'Eclipse  /  '+c.group:c.group+'  /  '+c.topic;
+ $('origin').textContent=c.type+' · '+c.size;
+ $('position').textContent=count;
+ $('main').alt=c.title+'. '+c.detail;$('main').src=c.src;
+ $('expand').setAttribute('aria-label','Enlarge '+c.title);
+ $('action').dataset.film=String(!!c.film);
+ destination($('action'),c.action,c.label+(c.film?'':' ↗'));
+ if(c.film){
+  const symbol=document.createElement('i');
+  symbol.className='play';$('action').prepend(symbol);
+ }
+ destination($('guide'),c.guide);
+ destination($('still'),c.still);
+ const match=pack==='farshore'?pairs[c.id]:pack==='highwater'?newer[c.id]:'';
+ const other=pack==='farshore'?'highwater':'farshore';
+ const twin=match&&scenes[other].find(s=>s.id===match);
+ destination($('compare'),twin?'#'+[other,twin.group,twin.id].map(encodeURIComponent).join('/'):'',
+             'Compare '+packs[other]+' ↔');
+ for(const a of $('movies').children)a.setAttribute('aria-current',String(a.dataset.play===c.film));
+ for(const k of ['prev','next','zoomPrev','zoomNext'])$(k).disabled=rows.length<2;
+ active.tabIndex=0;active.setAttribute('aria-current','true');
+ if(focusList)active.focus({preventScroll:true});
+ const a=active.getBoundingClientRect(),v=tiles.getBoundingClientRect();
+ if(a.top<v.top)tiles.scrollTop+=a.top-v.top-4;
+ if(a.bottom>v.bottom)tiles.scrollTop+=a.bottom-v.bottom+4;
+ $('announcement').textContent=c.title+', image '+(current+1)+' of '+rows.length;
+ document.title=c.title+' · '+packs[pack]+' · Fluxfall gallery';
+ if(zoom.open)zoomScene();
+ remember();
+}
+function zoomSize(original){
+ const box=$('viewport');
+ box.classList.toggle('actual',original);
+ $('actual').setAttribute('aria-pressed',String(original));
+ $('actual').textContent=original?'Fit':'1:1';
+ zoomHint();
+ box.scrollTop=(box.scrollHeight-box.clientHeight)/2;
+ box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;
+}
+function zoomScene(){
+ const c=rows[current];
+ $('zoomTitle').textContent=c.title;
+ $('zoomImage').alt=$('main').alt;
+ $('zoomImage').src=c.src;
+ $('full').href=c.src;
+ $('zoomPosition').textContent=$('position').textContent;
+ zoomSize(false);
+}
+function zoomHint(){
+ const full=$('viewport').classList.contains('actual');
+ $('zoomHint').textContent=onPad?
+  (full?'Right stick to pan · A to fit · B to close':'A for 1:1 · D-pad to browse · B to close'):
+  (full?'W A S D to pan · Z to fit · Esc to close':'Z for 1:1 · ← → to browse · Esc to close');
+}
+function navigate(step){show(current+step)}
+function all(){group='All';query.value='';filter()}
+function changePack(name){
+ setEdition(name);
+ createFilters();
+ all();
+}
+for(const b of document.querySelectorAll('[data-release]'))b.onclick=()=>changePack(b.dataset.release);
+query.oninput=()=>filter();
+$('clear').onclick=()=>{query.value='';filter();query.focus()};
+$('reset').onclick=()=>{all();query.focus()};
+$('prev').onclick=$('zoomPrev').onclick=()=>navigate(-1);
+$('next').onclick=$('zoomNext').onclick=()=>navigate(1);
+$('expand').onclick=()=>{if(rows.length&&!zoom.open){zoom.showModal();zoomScene()}};
+$('actual').onclick=$('zoomTarget').onclick=()=>zoomSize(!$('viewport').classList.contains('actual'));
+$('close').onclick=()=>zoom.close();
+zoom.onclose=()=>{if(!zoom.open)$('zoomImage').removeAttribute('src')};
+
+// Keep vertical scrolling and pinch zoom native. At actual size a horizontal
+// drag also belongs to the browser, so the player can inspect the entire HUD.
+function swipe(node){
+ let touch=null,ignoreClick=false;
+ node.addEventListener('pointerdown',e=>{
+  ignoreClick=false;
+  touch=e.pointerType==='touch'&&e.isPrimary&&rows.length>1&&
+    !(zoom.open&&$('viewport').classList.contains('actual'))?
+    {id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+ });
+ node.addEventListener('pointercancel',()=>{touch=null});
+ node.addEventListener('pointerup',e=>{
+  if(!touch||touch.id!==e.pointerId)return;
+  const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
+  touch=null;
+  if(Math.abs(dx)<44||Math.abs(dx)<1.5*Math.abs(dy))return;
+  ignoreClick=true;
+  navigate(dx<0?1:-1);
+ });
+ node.addEventListener('click',e=>{
+  if(ignoreClick&&e.detail){e.preventDefault();e.stopImmediatePropagation()}
+  ignoreClick=false;
+ },true);
+}
+swipe($('expand'));
+swipe($('zoomTarget'));
+
+function controls(open){
+ help.open=open;
+ help.querySelector('summary').focus();
+}
+$('how').onclick=()=>controls(true);
+$('dismiss').onclick=()=>controls(false);
+document.addEventListener('pointerdown',e=>{
+ if(help.open&&!help.contains(e.target))help.open=false;
+});
+document.addEventListener('focusin',e=>{
+ if(help.open&&!help.contains(e.target))help.open=false;
+});
+function step(list,name,direction){
+ return list[(list.indexOf(name)+direction+list.length)%list.length];
+}
+function nextGroup(direction){
+ const next=step(['All',...sections[pack]],group,direction);
+ $('filters').querySelector('[data-group="'+next+'"]').click();
+}
+function nextPack(direction){
+ changePack(step(editions,pack,direction));
+}
+function inClips(){
+ return !!document.activeElement?.closest('.reels');
+}
+function chooseClip(direction=0){
+ if(zoom.open||help.open||pack==='eclipse')return;
+ const strip=$(pack==='farshore'?'clips':'movies');
+ const items=[...strip.children];
+ if(!items.length)return;
+ const clip=inClips()?step(items,document.activeElement,direction):items[0];
+ clip.focus({preventScroll:true});
+ clip.scrollIntoView({block:'nearest',inline:'nearest'});
+ $('announcement').textContent=clip.title+(onPad?' · A to play · B to return':' · Enter to play · Esc to return');
+}
+function leaveClips(){
+ (rows.length?$('expand'):$('reset')).focus({preventScroll:true});
+ reveal();
+}
+function back(){
+ if(help.open){controls(false);return}
+ if(zoom.open){zoom.close();return}
+ if(inClips()){leaveClips();return}
+ if(query.value){query.value='';filter();return}
+ if(group!=='All')all();
+}
+function openLink(id){
+ if(!rows.length&&id!=='notes')return;
+ const link=id==='notes'?($('still').hidden?$('releaseNotes'):$('still')):
+  id==='guide'&&$('guide').hidden&&$('action').getAttribute('href')?.includes('#read/')?$('action'):$(id);
+ if(link.hidden||!link.hasAttribute('href'))return;
+ if(zoom.open)zoom.close();
+ link.click();
+}
+function enlarge(){
+ if(rows.length)$(zoom.open?'actual':'expand').click();
+}
+function pan(x,y){
+ const frame=$('viewport');
+ if(!zoom.open||!frame.classList.contains('actual'))return false;
+ frame.scrollBy(x,y);
+ return true;
+}
+function reveal(){
+ if(zoom.open||help.open)return;
+ const target=rows.length?$('gallery').querySelector('figure'):$('empty');
+ const box=target.getBoundingClientRect();
+ if(box.top<0||box.bottom>innerHeight)target.scrollIntoView({block:'start'});
+}
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.defaultPrevented)return;
+ const key=e.key;
+ if(e.target===query){
+  if(key==='Escape'){e.preventDefault();query.value='';filter();query.blur()}
+  else if(key==='Enter'&&rows.length){e.preventDefault();$('expand').focus()}
+  return;
+ }
+ if(key==='Escape'){e.preventDefault();if(!e.repeat)back();return}
+ if(!zoom.open&&key==='?'){e.preventDefault();if(!e.repeat)controls(!help.open);return}
+ if(help.open)return;
+ if(!zoom.open&&key==='/'){e.preventDefault();query.focus();query.select();return}
+ const lower=key.toLowerCase();
+ if(!zoom.open&&lower==='v'){
+  e.preventDefault();if(!e.repeat){if(inClips())leaveClips();else chooseClip()}return;
+ }
+ if(inClips()&&(key==='ArrowLeft'||key==='ArrowRight')){
+  e.preventDefault();chooseClip(key==='ArrowLeft'?-1:1);return;
+ }
+ if(zoom.open&&['w','a','s','d'].includes(lower)&&
+   pan((Number(lower==='d')-Number(lower==='a'))*72,(Number(lower==='s')-Number(lower==='w'))*72)){
+  e.preventDefault();return;
+ }
+ if(key==='PageUp'||key==='PageDown'){
+  e.preventDefault();if(!e.repeat){nextGroup(key==='PageUp'?-1:1);reveal()}return;
+ }
+ if(key==='['||key===']'){
+  e.preventDefault();if(!e.repeat){nextPack(key==='['?-1:1);reveal()}return;
+ }
+ if(!rows.length)return;
+ if(key==='ArrowLeft'||key==='ArrowRight'||(tiles.contains(e.target)&&(key==='ArrowUp'||key==='ArrowDown'))){
+  e.preventDefault();navigate(key==='ArrowLeft'||key==='ArrowUp'?-1:1);
+ }else if(tiles.contains(e.target)&&(key==='Home'||key==='End')){
+  e.preventDefault();show(key==='Home'?0:rows.length-1);
+ }else if(lower==='z'){
+  e.preventDefault();if(!e.repeat)enlarge();
+ }else if(['p','g','r','c'].includes(lower)){
+  e.preventDefault();if(!e.repeat)openLink({p:'action',g:'guide',r:'notes',c:'compare'}[lower]);
+ }
+});
+
+function setDevice(active){
+ if(onPad===active)return;
+ onPad=active;
+ $('device').hidden=!active;
+ $('sceneKeys').textContent=active?'D-pad ← →':'← →';
+ $('groupKeys').textContent=active?'↑ ↓':'PgUp PgDn';
+ $('editionKeys').textContent=active?'LB RB':'[ ]';
+ $('zoomKeys').textContent=active?'A':'Z';
+ $('clipKeys').textContent=active?'L3':'V';
+ if(zoom.open)zoomHint();
+}
+function command(n){
+ if(help.open){
+  if(n===1||n===9)controls(false);
+  if(n===12||n===13)help.querySelector('.help').scrollBy(0,n===12?-100:100);
+  return;
+ }
+ if(n===9){if(!zoom.open)controls(true);return}
+ if(n===1){back();return}
+ if(n===10){if(inClips())leaveClips();else chooseClip();return}
+ if(inClips()){
+  if(n===0)document.activeElement.click();
+  else if(n===14||n===15)chooseClip(n===14?-1:1);
+  else if(n===4||n===5){leaveClips();nextPack(n===4?-1:1)}
+  return;
+ }
+ if(n===0){enlarge();return}
+ if(n===2||n===3||n===8||n===11){
+  openLink({2:'action',3:'guide',8:'notes',11:'compare'}[n]);
+  return;
+ }
+ if(n===4||n===5)nextPack(n===4?-1:1);
+ else if(n===12||n===13)nextGroup(n===12?-1:1);
+ else if(n===14||n===15)navigate(n===14?-1:1);
+ else return;
+ reveal();
+}
+// A controller may first be exposed to the page while a button is already
+// down. Never spend that press on navigation, including on return from a tool.
+let source='',armed=false,last=-1,repeatDelay=0,request=0,priorTick=0;
+function disarm(){
+ source='';armed=false;last=-1;repeatDelay=0;priorTick=0;
+ setDevice(false);
+}
+function schedule(){
+ if(!request&&!document.hidden&&document.hasFocus())request=requestAnimationFrame(poll);
+}
+function resetController(){
+ if(request)cancelAnimationFrame(request);
+ request=0;
+ disarm();
+}
+function poll(now){
+ request=0;
+ if(document.hidden||!document.hasFocus()){disarm();return}
+ let pad;
+ try{
+  const usable=Array.from(navigator.getGamepads?.()||[]).filter(p=>
+   p?.connected&&p.mapping==='standard'&&p.buttons?.length>=16);
+  pad=usable.find(p=>source===p.index+':'+p.id)||usable[0];
+ }catch{disarm();return}
+ if(!pad){disarm();return}
+ schedule();
+ const identity=pad.index+':'+pad.id;
+ if(identity!==source){disarm();source=identity}
+ const pressed=[];
+ for(let n=0;n<pad.buttons.length;n++){
+  const b=pad.buttons[n];
+  if(b?.pressed||b?.value>.55)pressed.push(n);
+ }
+ const axis=n=>Number.isFinite(pad.axes?.[n])?pad.axes[n]:0;
+ const x=axis(0),y=axis(1),rx=axis(2),ry=axis(3);
+ const moving=Math.max(Math.abs(x),Math.abs(y));
+ const dt=Math.max(0,Math.min(40,now-priorTick));
+ priorTick=now;
+ if(!armed){
+  if(!pressed.length&&moving<.32&&Math.max(Math.abs(rx),Math.abs(ry))<.32){
+   armed=true;last=-1;setDevice(true);
+  }
+  return;
+ }
+ if(moving>.62){
+  if(Math.abs(Math.abs(x)-Math.abs(y))<.12){last=-1;return}
+  pressed.push(Math.abs(x)>Math.abs(y)?(x>0?15:14):(y>0?13:12));
+ }else if(moving>.32&&last>=12&&!pressed.length)return;
+ if(pressed.length>1){armed=false;last=-1;return}
+ if(!pressed.length){
+  last=-1;
+  if(Math.max(Math.abs(rx),Math.abs(ry))>.2)pan(rx*dt*1.2,ry*dt*1.2);
+  return;
+ }
+ const next=pressed[0];
+ if(next!==last){
+  last=next;
+  repeatDelay=470;
+  command(next);
+ }else if(next===14||next===15){
+  // Only count observed input time. Decoding a large image or restoring
+  // a suspended tab must not turn a single tap into an extra step.
+  repeatDelay-=dt;
+  if(repeatDelay<=0){repeatDelay=165;command(next)}
+ }
+}
+window.addEventListener('gamepadconnected',schedule);
+window.addEventListener('gamepaddisconnected',()=>{resetController();schedule()});
+window.addEventListener('focus',schedule);
+window.addEventListener('blur',resetController);
+window.addEventListener('pagehide',resetController);
+window.addEventListener('pageshow',schedule);
+document.addEventListener('visibilitychange',()=>{resetController();schedule()});
+window.addEventListener('hashchange',()=>{resetController();readAddress();schedule()});
+readAddress();
+schedule();
+</script>
+</body>
+</html>

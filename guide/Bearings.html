@@ -96,9 +96,23 @@ summary{cursor:pointer;color:#d9e6ef;font-weight:620}
 footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:7px 0 23px;font-size:.86rem}
 dialog{width:min(1160px,96%);padding:16px;background:#0c1c28;color:inherit;border:1px solid #466178;border-radius:12px}
 dialog::backdrop{background:#030b11e0}
-.dialogtip{margin-top:12px}
-#shot{width:100%;display:block;margin-top:14px;border-radius:4px}
-.photos{margin-top:12px;display:flex;gap:7px;flex-wrap:wrap}
+.photos{margin:12px 0 16px;display:flex;gap:7px;flex-wrap:wrap}
+.photos button{flex:1;padding-inline:8px}
+.replay{display:grid;grid-template-columns:minmax(0,1fr) 32%;align-items:start;gap:16px}
+.replay figure{min-width:0;margin:0;grid-column:2;grid-row:1}
+.replay figcaption{margin-top:10px;color:var(--soft)}
+#shot{width:100%;display:block;grid-column:1;grid-row:1;border-radius:5px}
+/* The HUD sits 30 logical pixels from the right and 28 from the top.
+   Enlarge that area of the same image, with no second embedded file. */
+#scopeDetail{position:relative;overflow:hidden;aspect-ratio:158/156;border-radius:5px;outline:1px solid var(--border)}
+#scopeDetail img{position:absolute;max-width:none;width:calc(100% * 1280 / 158);top:calc(-100% * 28 / 156);right:calc(-100% * 30 / 158)}
+@media(max-width:760px){
+ dialog{padding:12px}.photos button{font-size:.85rem;padding:8px 5px}
+ #photos>.line{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #photoTitle{font-size:1rem;line-height:1.25}
+ .replay{display:flex;flex-direction:column}.replay figure{width:100%}
+ #scopeDetail{max-width:350px;margin:auto}
+}
 @media(min-width:1030px) and (max-height:790px){.screen{padding:12px}.brief,.respond,.course{padding:15px 20px}.layout{margin-top:12px;gap:10px 18px}header{padding:9px 0}#map{width: min(100%,55vh)}#lessons{margin:12px 0}.control{margin-top:8px}h2{font-size:2.05rem}details{margin:11px 0}}
 @media(max-width:1080px){#lessons{grid-template-columns:repeat(6,1fr)}.brief,.respond,.course{padding:15px}.actions kbd{display:none}}
 @media(max-width:940px){.layout{grid-template-columns:1fr 1fr;grid-template-areas:"screen brief" "screen actions" "course course";gap:12px}.nav{gap:6px}.brand{gap:7px}.brand svg{width:34px}.brand strong{font-size:1rem}h1{font-size:1rem}#lessons{grid-template-columns:repeat(12,minmax(0,1fr))}.screen{padding:13px}.chart{grid-template-columns:1fr}.respond .actions button{padding:9px 10px}#padStatus{max-width:145px}}
@@ -181,7 +195,7 @@ dialog::backdrop{background:#030b11e0}
   </div>
 </section>
 </div>
-<details>
+<details id="controls">
 <summary>Controls and map symbols</summary>
 <div class="chart">
 <div><h3>Turn in place</h3><p>Drag the map, move the slider, use the arrow keys or press A and D. On a controller, turn with the right stick or D-pad left and right. LT or Z narrows the cone for fine turns.</p></div>
@@ -192,12 +206,19 @@ dialog::backdrop{background:#030b11e0}
 <p>Red dots mark enemies. A white centre signals a marked target or an attack. The angle above or below a dot indicates height. The large diamond marks your destination. A shield means defend, a doorway marks an exit and a cross identifies supplies.</p>
 </details>
 </main>
-<footer><span>Practice only · No save changes</span><span>Fluxfall 1.2.1 &nbsp; / &nbsp; Each grid square is 10 metres</span></footer>
+<footer><span>Practice only · No save changes</span><span>Fluxfall 1.3.0 &nbsp; / &nbsp; Each grid square is 10 metres</span></footer>
 <dialog id="photos" aria-labelledby="photoTitle">
- <div class="line"><h3 id="photoTitle">The rotating minimap in play</h3><button id="photoClose">Close</button></div>
- <p class="dialogtip" id="caption"></p>
- <img id="shot" alt="">
- <div class="photos"><button data-view="0">Live combat</button><button data-view="1">Facing north</button><button data-view="2">Facing east</button></div>
+ <div class="line"><h3 id="photoTitle">The climb · rotating and north-up maps</h3><button id="photoClose">Close</button></div>
+ <div class="photos" role="group" aria-label="Spindle Delta · drill 12">
+  <button data-view="0">Face north</button><button data-view="1">Turn east</button><button data-view="2">East · north up</button>
+ </div>
+ <div class="replay">
+  <figure>
+   <div id="scopeDetail" aria-hidden="true"><img alt=""></div>
+   <figcaption id="caption" aria-live="polite"></figcaption>
+  </figure>
+  <img id="shot" alt="" aria-describedby="caption">
+ </div>
 </dialog>
 <script>
 'use strict';
@@ -231,13 +252,20 @@ const BearingsModel = (() => {
     [[2,-8,0,3,38],[3,-8,1,6,4],[3,5,-9,31,3],[0,16,9,7,4],
      [0,21,-21,5,7],[0,-21,-19,6,8],[0,-23,17,6,11],[1,1,15,1,4],[1,3,-16,3,1]],
     [[3,0,-8,39,4],[2,2,20,37,3],[3,-8,19,3,8],[0,-20,8,12,5],
-     [0,-12,-20,7,5],[0,18,-20,7,7],[0,24,6,5,9],[1,8,-5,1,3],[1,1,12,3,1]]
+     [0,-12,-20,7,5],[0,18,-20,7,7],[0,24,6,5,9],[1,8,-5,1,3],[1,1,12,3,1]],
+    // Spindle Delta. Approximate the visible piers, paired posts and
+    // low rails from the three native views, in metres from the player.
+    [[0,24.5,24.25,3.4,1.05],[0,15.4,15.75,3.35,.95],
+     ...[-1,1].flatMap(d=>[[0,23.7,d*7.35,.95,.9],[0,20,d*7.5,.85,.85],
+       [0,14.5,d*6.7,.9,.9],[0,6.5,d*6.75,.78,1.2],[0,-6.5,d*6.75,.63,2.15]]),
+     ...[-1,1].flatMap(d=>[[0,-20+d*6.1,20,.6,2.5],[0,-20+d*6.3,13.5,.65,.7],
+       [0,-20+d*6.3,26.5,.65,.7]]),[0,-4.7,-36.2,.96,1.25]]
   ];
 
-  // ScopeMap::Trial, seed 757, sector four. The north-up chart in
-  // Art/ScopeMapQA.py gives the launch direction in image pixels and its
-  // range in metres. Buildings are practice scenery, not a district export.
-  const launchScale = 39 / Math.hypot(99, 19);
+  // ScopeMap::Trial, seed 757, sector four. The launch is measured from
+  // the trial's world origin. The painted leg turns just outside the map.
+  const climb = pin('jump',26.20,47.35);
+  const approach = point(36*.64,73*.64); // visible slope ~.493, 64 cm nav cells
   const staging = [
     contact('left',10.70,-2.94), contact('right',9.40,6.08),
     contact('rear',-13.40,-9.97), contact('flyer',16.50,11.30,2.83),
@@ -368,10 +396,10 @@ const BearingsModel = (() => {
     },
     {
       title:'The climb', task:'Face the gold diamond with a white angle inside.',
-      hint:'Seven contacts surround the route. Follow the gold line out to the pinned climb on the rim.',
-      success:'The line leads to the run-up. In the game, press A or Space to jump to the first landing.',
-      yaw:0, target:'pin', tolerance:5, layout:3,
-      contacts:staging, goals:[pin('jump',-99*launchScale,-19*launchScale)], via:[]
+      hint:'Aim at the small gold pointer beyond the diamond. The line shows the approach.',
+      success:'At the run-up, press A or Space to jump to the first landing.',
+      yaw:0, target:'pin', tolerance:5, layout:4,
+      contacts:staging, goals:[climb,local('supply',7.33,1.67)], via:[approach]
     }
   ];
   const lessons = freeze(drills.map(({title,task,hint,success,fixedTask=task,fixedHint=hint}) =>
@@ -396,6 +424,11 @@ const BearingsModel = (() => {
     const route = drill.via ? [point(0,0), ...drill.via.map(move), point(goals[0].n,goals[0].e)] : [];
     const {target, tolerance} = drill;
     const scene = {index,seed,...lessons[index],yaw:drill.yaw,target,tolerance,contacts,goals,blocks,route};
+    if (index===11 && seed===0) {
+      scene.task='Face the gold climb diamond, 54 metres away. Watch for the blast on the route.';
+      scene.fixedTask='Point your arrow at the gold climb diamond, 54 metres away. Watch for the blast on the route.';
+      scene.success='Wait for the blast to clear. Follow the line to the run-up, then press A or Space to jump.';
+    }
     if (seed) {
       const offset = (random() < .5 ? -1 : 1) * (46 + random()*120);
       scene.yaw = Math.round(wrap(heading(scene) + offset)) % 360;
@@ -596,11 +629,11 @@ const BearingsPad = (() => {
 const M=BearingsModel;
 const by=id=>document.getElementById(id);
 const map=by('map'),dialog=by('photos'),total=M.lessons.length;
-const views=["art/30bf09409fe3cd333acde442.webp","art/fd7de281c42ddd4d7a3d62f6.webp","art/2a8df596b27af23ddeabe6f0.webp"];
+const views=["art/f8347c5d467bca16c3ca39cf.webp","art/3f7ed925158ee318dbac1cd5.webp","art/aadedae054fee539d9056de4.webp"];
 const captions=[
- ['Live play. The header counts eight contacts and tracks an objective 21 metres away. The top-left count includes enemies yet to arrive.','A live fight in Solar Cloisters with the minimap at the upper right.'],
- ['The final drill uses this test formation. The small ring with a white diamond marks the boss. The low gold diamond points to the climb behind you.','A staged north-facing fight with a high contact, boss and pinned climb.'],
- ['The same contacts after a quarter turn to the right. The boss now sits low on the left. The north notch has moved to the left edge.','The same minimap facing east, with north on the left.']
+ ['Drill 12 starts here. The gold diamond at upper right marks the climb 54 metres away. The solid blast circle crosses your route.','Spindle Delta facing north. Seven contacts surround the player. The white diamond inside a red ring marks the boss at upper left.'],
+ ['Turn east and the map rotates. The climb moves to the upper left, the boss to the lower left. Find the mint north notch on the left edge.','Facing east with the rotating map. The player arrow points up. The climb is 54 metres away and to the left.'],
+ ['Still facing east. North stays at the top and your arrow points right. The climb stays at the upper right, just as it did facing north.','Facing east with north up. The climb 54 metres away and the boss are in their starting positions. The view cone points right.']
 ];
 const P={ink:'#061424',paper:'#f3ffff',mint:'#73f4dd',red:'#ff5450',gold:'#ffd075',gear:'#d9b8ff',defend:'#6ec3eb'};
 let scene, yaw=0, northUp=false, zoom=false, trigger=false, seed=0,index=0,checked=false, hint=false, dragging=null;
@@ -666,7 +699,7 @@ function paint(){
   const shades=['#4a6977','#63868f','#215b5f','#3c4a56'];
   let s='<g id="terrain" clip-path="url(#box)">'+rotate(-b.mapYaw,'<rect x="-110" y="-110" width="220" height="220" fill="url(#squares)"/>');
   for(const wall of b.blocks)s+=poly(wall.points,shades[wall.kind]||shades[0]);
-  if(b.route.length>1)s+='<polyline points="'+b.route.map(p=>f(p.x)+','+f(p.y)).join(' ')+'" stroke="'+P.gold+'" stroke-width="1.9" fill="none"/>';
+  if(b.route.length>1)s+='<polyline points="'+b.route.map(p=>f(p.x)+','+f(p.y)).join(' ')+'" stroke="'+P.gold+'" stroke-width="1.8" fill="none"/>';
   s+='</g><g clip-path="url(#box)"><g id="beam" transform="rotate('+f(b.playerYaw)+')">';
   s+='<path id="aimCone" d="M0 0L-'+a+' -'+h+'L'+a+' -'+h+'Z" fill="'+(northUp?'url(#longCone)':'url(#cone)')+'"/>';
   s+=shape('M-'+a+' -'+h+'L-4 -6M4 -6L'+a+' -'+h,'none','#5d9fae',.95)+'</g></g>';
@@ -981,15 +1014,20 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>{if(keyOf(e)===keyHeld)keyHeld=''});
 function photo(i){
  by('shot').src=views[i];by('shot').alt=captions[i][1];
+ by('scopeDetail').firstElementChild.src=views[i];
  by('caption').textContent=captions[i][0];
  for(const btn of document.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.view)===i));
 }
 for(const btn of document.querySelectorAll('[data-view]'))btn.addEventListener('click',()=>photo(Number(btn.dataset.view)));
 by('compare').addEventListener('click',()=>{
-  cancelTurn();pauseDrill();pad.disable();trigger=false;paint();photo(0);dialog.showModal();
+  cancelTurn();pauseDrill();pad.disable();trigger=false;paint();
+  photo(northUp?2:0);dialog.showModal();dialog.scrollTop=0;
 });
 by('photoClose').addEventListener('click',()=>dialog.close());
-dialog.addEventListener('close',()=>{by('shot').removeAttribute('src');by('compare').focus()});
+dialog.addEventListener('close',()=>{
+ by('shot').removeAttribute('src');by('scopeDetail').firstElementChild.removeAttribute('src');
+ by('compare').focus();
+});
 load(guidePick('pick',total,0));
 })();
 </script></body></html>
